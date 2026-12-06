@@ -41,3 +41,16 @@ class NetworkAnalysisTests(unittest.TestCase):
             'Active default network: 4\nNetworkAgentInfo{ ni{[type: WIFI[] network{3}\n'
             'NetworkAgentInfo{ ni{[type: Ethernet[] network{4}\n'})
         self.assertEqual(result['active_default_transport'], 'ETHERNET')
+
+    def test_buffered_failure_and_ignored_parameters_are_separate_evidence(self):
+        result = analysis.analyze({
+            'hotspot-buffered.txt': "hostapd : Add interface 'wlan0'\n"
+                'hostapd : nl80211: Could not configure driver mode\n',
+            'kernel-after.txt': "wlan_mt76x8_sdio: unknown parameter 'ap' ignored\n",
+            'hostapd-state.txt': 'stopped\nhostapd_wlan0.conf\n'})
+        self.assertEqual(result['buffered_hostapd_driver_mode_failure_count'], 1)
+        self.assertEqual(result['ignored_module_parameters'], ['ap'])
+        self.assertTrue(result['hostapd_config_filename_observed'])
+        self.assertTrue(result['hostapd_stopped_in_snapshot'])
+        self.assertFalse(result['firmware_failure_proven'])
+        self.assertFalse(result['fix_verified'])

@@ -17,5 +17,16 @@
   ],
   "firmware_failure_proven": false,
   "fix_verified": false,
-  "raw_logs_emitted": false
+  "raw_logs_emitted": false,
+  "buffered_hostapd_wlan0_add_observed": true,
+  "buffered_hostapd_driver_mode_failure_count": 4,
+  "ignored_module_parameters": [
+    "ap",
+    "sta",
+    "p2p"
+  ],
+  "kernel_manufacture_data_load_failure_observed": true,
+  "kernel_bss_index_out_of_bound_observed": true,
+  "hostapd_config_filename_observed": true,
+  "hostapd_stopped_in_snapshot": true
 }

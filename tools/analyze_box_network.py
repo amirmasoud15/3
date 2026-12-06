@@ -10,7 +10,8 @@ from pathlib import Path
 import re
 
 FILES = ('driver-info.txt', 'module-status.txt', 'config-paths.txt', 'hotspot-log.txt',
-         'wifi-after.txt', 'connectivity-after.txt', 'ethernet-after.txt')
+         'wifi-after.txt', 'connectivity-after.txt', 'ethernet-after.txt',
+         'hotspot-buffered.txt', 'kernel-after.txt', 'mt7668-params.txt', 'hostapd-state.txt')
 MODE_SHAPE = ('availableModes=[{.id = 0, .availableCombinations = [{.limits = '
               '[{.types = [0], .maxIfaces = 1}, {.types = [2], .maxIfaces = 1}]}]}, '
               '{.id = 1, .availableCombinations = [{.limits = [{.types = [1], .maxIfaces = 1}]}]}]')
@@ -21,6 +22,9 @@ def analyze(texts):
     driver = texts.get('driver-info.txt', '')
     module = texts.get('module-status.txt', '')
     log = texts.get('hotspot-log.txt', '')
+    buffered = texts.get('hotspot-buffered.txt', '')
+    kernel = texts.get('kernel-after.txt', '')
+    hostapd_state = texts.get('hostapd-state.txt', '')
     wifi = texts.get('wifi-after.txt', '')
     connectivity = texts.get('connectivity-after.txt', '')
     ethernet = texts.get('ethernet-after.txt', '')
@@ -65,6 +69,19 @@ def analyze(texts):
                  '/data/vendor/wifi/wifi.cfg', '/data/vendor/wifi/TxPwrLimit_MT76x8.dat'):
         if any('ls: '+path+': No such file or directory' in text for text in texts.values()):
             result['missing_runtime_config_reported'].append(path)
+    result['buffered_hostapd_wlan0_add_observed'] = "hostapd : Add interface 'wlan0'" in buffered
+    result['buffered_hostapd_driver_mode_failure_count'] = buffered.count(
+        'hostapd : nl80211: Could not configure driver mode')
+    result['ignored_module_parameters'] = [name for name in ('ap', 'sta', 'p2p')
+        if "wlan_mt76x8_sdio: unknown parameter '"+name+"' ignored" in kernel]
+    result['kernel_manufacture_data_load_failure_observed'] = (
+        'wlanAdapterStart: load manufacture data fail' in kernel)
+    result['kernel_bss_index_out_of_bound_observed'] = (
+        'wlanBindBssIdxToNetInterface:(INIT ERROR) Array index out of bound' in kernel)
+    result['hostapd_config_filename_observed'] = (
+        'hostapd_wlan0.conf' in hostapd_state)
+    result['hostapd_stopped_in_snapshot'] = any(
+        line.strip() == 'stopped' for line in hostapd_state.splitlines())
     return result
 
 
