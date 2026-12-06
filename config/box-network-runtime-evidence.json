@@ -1,0 +1,21 @@
+{
+  "scope": "Allowlisted offline observations, not an automatic diagnosis or firmware patch",
+  "active_module": "wlan_mt76x8_sdio",
+  "module_arg_softap_warning_observed": true,
+  "advertised_wifi_modes": "STA+P2P or AP, not simultaneous STA+AP",
+  "sta_ap_concurrency_hardware_impossible": false,
+  "ethernet_link_up_in_snapshot": false,
+  "active_default_transport": "WIFI",
+  "softap_hostapd_setup_failures": 6,
+  "hostapd_crashes": 0,
+  "hostapd_1_0_initialization_observed": true,
+  "stream_stops_during_sta_removal": true,
+  "ap0_ignored_by_tethering_observed": true,
+  "missing_runtime_config_reported": [
+    "/data/vendor/wifi/wifi.cfg",
+    "/data/vendor/wifi/TxPwrLimit_MT76x8.dat"
+  ],
+  "firmware_failure_proven": false,
+  "fix_verified": false,
+  "raw_logs_emitted": false
+}

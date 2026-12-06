@@ -65,12 +65,12 @@
     "wifi_etc_regular_files": 104,
     "selected_modules_analyzed": 29,
     "hostapd_binary_and_init_definition_present": true,
-    "runtime_chipset_identified": false,
+    "runtime_chipset_identified": true,
     "hotspot_failure_cause_proven": false,
     "firmware_modified": false
   },
   "chip_specific_focus": {
-    "source": "Explicit user identification; active module/bus not independently read yet",
+    "source": "User identifies MT7668RSN; uploaded ADB reports independently confirm wlan_mt76x8_sdio active module",
     "family": "MediaTek MT7668",
     "candidate_modules": [
       "/vendor/lib/modules/wlan_mt76x8_sdio.ko",
@@ -89,7 +89,8 @@
       "/data/misc/wifi/TxPwrLimit_MT76x8.dat"
     ],
     "broadcom_nvram_missing_path_not_established_as_relevant": true,
-    "active_module_confirmed": false,
-    "hotspot_cause_proven": false
+    "active_module_confirmed": true,
+    "hotspot_cause_proven": false,
+    "runtime_evidence": "config/box-network-runtime-evidence.json"
   }
 }

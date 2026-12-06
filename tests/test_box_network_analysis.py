@@ -1,0 +1,43 @@
+import importlib.util
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('analysis', ROOT/'tools/analyze_box_network.py')
+analysis = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(analysis)
+
+
+class NetworkAnalysisTests(unittest.TestCase):
+    def test_absence_is_unknown_not_success(self):
+        result = analysis.analyze({})
+        self.assertIsNone(result['active_module'])
+        self.assertIsNone(result['ethernet_link_up_in_snapshot'])
+        self.assertIsNone(result['softap_hostapd_setup_failures'])
+        self.assertFalse(result['fix_verified'])
+
+    def test_warning_is_not_firmware_diagnosis(self):
+        result = analysis.analyze({'hotspot-log.txt': analysis.MODULE_WARNING+'\n'+analysis.MODE_SHAPE})
+        self.assertTrue(result['module_arg_softap_warning_observed'])
+        self.assertIn('not simultaneous', result['advertised_wifi_modes'])
+        self.assertFalse(result['sta_ap_concurrency_hardware_impossible'])
+        self.assertFalse(result['firmware_failure_proven'])
+
+    def test_summary_does_not_echo_private_data(self):
+        private = 'SSID=private-example password=secret-example 192.0.2.44'
+        result = str(analysis.analyze({'wifi-after.txt': private}))
+        for token in ('private-example', 'secret-example', '192.0.2.44'):
+            self.assertNotIn(token, result)
+
+    def test_hostapd_counters_are_not_crashes(self):
+        result = analysis.analyze({'wifi-after.txt':
+            'mWifiLogProto.numSetupSoftApInterfaceFailureDueToHostapd=6\n'
+            'mWifiLogProto.numHostapdCrashes=0\n'})
+        self.assertEqual(result['softap_hostapd_setup_failures'], 6)
+        self.assertEqual(result['hostapd_crashes'], 0)
+
+    def test_default_transport_requires_matching_network(self):
+        result = analysis.analyze({'connectivity-after.txt':
+            'Active default network: 4\nNetworkAgentInfo{ ni{[type: WIFI[] network{3}\n'
+            'NetworkAgentInfo{ ni{[type: Ethernet[] network{4}\n'})
+        self.assertEqual(result['active_default_transport'], 'ETHERNET')
