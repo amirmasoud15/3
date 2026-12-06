@@ -208,7 +208,7 @@ def vintf_summary(data):
     return {"hal_count": sum(1 for el in root.iter() if el.tag.split("}")[-1] == "hal")}
 
 
-def inspect(directory, expected, report):
+def inspect(directory, expected, report, deep=False):
     if not shutil.which("debugfs"):
         raise ValueError("debugfs is required (e2fsprogs package)")
     records = {}
@@ -228,12 +228,17 @@ def inspect(directory, expected, report):
             data = read_metadata(image, path)
             if data:
                 record["vintf"][path] = vintf_summary(data)
+        if deep:
+            import hardware_probe
+            record["hardware"] = hardware_probe.collect(image, read_metadata)
         records[name] = record
         print(f"Inspected: {name}", flush=True)
         if os.environ.get("GITHUB_ACTIONS") == "true":
             print(f"::notice title=Static inspection::{name}: "
                   f"properties={len(record['properties'])}; "
                   f"VINTF={len(record['vintf'])}; {safe_numeric_facts(record)}", flush=True)
+            if deep:
+                hardware_probe.emit_evidence(name, record["hardware"])
     report.parent.mkdir(parents=True, exist_ok=True)
     with report.open("x") as stream:
         json.dump({"scope": "Static metadata only; no hardware/GSI compatibility guarantee",
@@ -257,6 +262,8 @@ def main():
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--expected", type=Path, default=Path("config/stock-firmware.json"))
     parser.add_argument("--report", type=Path, default=Path("reports/stock-intake.json"))
+    parser.add_argument("--deep-audit", action="store_true",
+                        help="Inventory HALs, ELF and IR-related asset hashes without modifying images")
     args = parser.parse_args()
     os.umask(0o077)
     expected = load_expected(args.expected)
@@ -265,11 +272,11 @@ def main():
         if args.command == "public-download":
             public_download(args.directory, expected, name, file_id)
         else:
-            inspect(args.directory, {name: expected[name]}, args.report)
+            inspect(args.directory, {name: expected[name]}, args.report, deep=args.deep_audit)
     elif args.command == "download":
         download(args.directory, expected)
     else:
-        inspect(args.directory, expected, args.report)
+        inspect(args.directory, expected, args.report, deep=args.deep_audit)
 
 
 if __name__ == "__main__":

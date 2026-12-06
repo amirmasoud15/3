@@ -1,0 +1,88 @@
+{
+  "boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "boot_bytes": 16777216,
+  "header_version": 1,
+  "page_size": 2048,
+  "header_addresses": {
+    "kernel": 17301504,
+    "ramdisk": 16777216,
+    "second": 15728640,
+    "tags": 256
+  },
+  "header_android_version": [
+    9,
+    0,
+    0
+  ],
+  "kernel": {
+    "sha256": "cf3a939e69755fa46a4d0ea0fe9ff7cc9dc85f57bdd85842b8e025fb5f9d7cb0",
+    "bytes": 9880968,
+    "architecture": "ARM32",
+    "version": "4.9.113-g209e59b9-dirty",
+    "uimage_header_crc_verified": true,
+    "uimage_payload_crc_verified": true,
+    "embedded_config_sha256": "9cd48d72920143b14b4a1812851d2b31c17252105ad36c59887f355c796d473f",
+    "config": {
+      "CONFIG_ARM": "y",
+      "CONFIG_ARM64": null,
+      "CONFIG_ARM64_A32": "y",
+      "CONFIG_ANDROID_BINDER_IPC": "y",
+      "CONFIG_ANDROID_BINDER_IPC_32BIT": null,
+      "CONFIG_ANDROID_BINDER_DEVICES": "\"binder,hwbinder,vndbinder\"",
+      "CONFIG_AMLOGIC_REMOTE": "y",
+      "CONFIG_AMLOGIC_MESON_REMOTE": "y",
+      "CONFIG_INPUT_EVDEV": "y",
+      "CONFIG_SECURITY_SELINUX": "y",
+      "CONFIG_SECURITY_SELINUX_DEVELOP": "y",
+      "CONFIG_SECCOMP": "y",
+      "CONFIG_SECCOMP_FILTER": "y",
+      "CONFIG_NAMESPACES": "n",
+      "CONFIG_DM_VERITY": "y",
+      "CONFIG_DM_VERITY_AVB": "n",
+      "CONFIG_OVERLAY_FS": "n"
+    }
+  },
+  "ramdisk": {
+    "sha256": "db7637f88b556a48ca471c630119b2390dde1524cb77f9ee7e5309afad6bc1db",
+    "bytes": 1486460,
+    "init": {
+      "bits": 32,
+      "machine": 40,
+      "sha256": "32e4498b8b8bb7958256b7307272d7ddacae45c4862ba6e4dbf7142e70f7d3e1"
+    }
+  },
+  "second_sha256": "3064a4783e0c50162260f0ebc3c0b080374acb0d9f2c90b3d260307434c986c4",
+  "dtbs": [
+    {
+      "identifiers": [
+        "gxlx",
+        "p271",
+        "2g"
+      ],
+      "sha256": "6aa6a19f023218ce5d63a775ba24cc492903d58abe1cf9bb228fd140599fb171"
+    },
+    {
+      "identifiers": [
+        "gxlx2",
+        "p291",
+        "1g"
+      ],
+      "sha256": "b0cbe2e08bfda5c129ac193dc839903d76b836bc23b03c26e8a6fad958ae239c"
+    },
+    {
+      "identifiers": [
+        "gxlx2",
+        "p291",
+        "2g"
+      ],
+      "sha256": "44b054a312a84127fd66709fb31dfb50d6111758f6c44f9c6f27d5ffb83a88d9"
+    }
+  ],
+  "constraints": [
+    "Preserve the entire stock kernel payload byte-for-byte",
+    "Keep bootloader, logo, dtbo and security partitions unchanged",
+    "Android 10 init/ramdisk compatibility is not yet established",
+    "Binder ABI needs userspace/runtime evidence; absent Kconfig keys are not proof",
+    "No boot, USB-flash compatibility or hardware-function claim"
+  ]
+}
