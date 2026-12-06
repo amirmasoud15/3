@@ -54,3 +54,15 @@ class NetworkAnalysisTests(unittest.TestCase):
         self.assertTrue(result['hostapd_stopped_in_snapshot'])
         self.assertFalse(result['firmware_failure_proven'])
         self.assertFalse(result['fix_verified'])
+
+    def test_iw_roles_do_not_mix_wiphys_or_frame_capabilities(self):
+        text = ('phy#20\n Interface ap0\n addr private-mac\n type AP\n'
+                'phy#18\n Interface wlan0\n ssid private-ssid\n type managed\n'
+                'Wiphy phy20\n Supported interface modes:\n  * managed\n  * AP\n'
+                ' Band 1:\nWiphy phy18\n Supported interface modes:\n  * IBSS\n'
+                '  * managed\n Supported TX frame types:\n  * AP: 0x00\n')
+        result = analysis.parse_iw_roles(text)
+        self.assertEqual(result['ap0']['type'], 'AP')
+        self.assertIn('AP', result['ap0']['supported_interface_modes'])
+        self.assertNotIn('AP', result['wlan0']['supported_interface_modes'])
+        self.assertNotIn('private-', str(result))

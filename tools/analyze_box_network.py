@@ -11,7 +11,8 @@ import re
 
 FILES = ('driver-info.txt', 'module-status.txt', 'config-paths.txt', 'hotspot-log.txt',
          'wifi-after.txt', 'connectivity-after.txt', 'ethernet-after.txt',
-         'hotspot-buffered.txt', 'kernel-after.txt', 'mt7668-params.txt', 'hostapd-state.txt')
+         'hotspot-buffered.txt', 'kernel-after.txt', 'mt7668-params.txt', 'hostapd-state.txt',
+         'wifi-capabilities.txt')
 MODE_SHAPE = ('availableModes=[{.id = 0, .availableCombinations = [{.limits = '
               '[{.types = [0], .maxIfaces = 1}, {.types = [2], .maxIfaces = 1}]}]}, '
               '{.id = 1, .availableCombinations = [{.limits = [{.types = [1], .maxIfaces = 1}]}]}]')
@@ -82,7 +83,48 @@ def analyze(texts):
         'hostapd_wlan0.conf' in hostapd_state)
     result['hostapd_stopped_in_snapshot'] = any(
         line.strip() == 'stopped' for line in hostapd_state.splitlines())
+    result['iw_interface_roles'] = parse_iw_roles(texts.get('wifi-capabilities.txt', ''))
     return result
+
+
+def parse_iw_roles(text):
+    """Only known interface names/roles; associate capabilities with its own wiphy.
+
+    Never echo SSIDs/MACs or mistake TX/RX frame type support for interface modes.
+    Multiple reported wiphys do not imply multiple physical radios.
+    """
+    devices, modes = {}, {}
+    phy = iface = None
+    in_modes = False
+    for line in text.splitlines():
+        match = re.fullmatch(r'phy#(\d+)', line.strip())
+        if match:
+            phy, iface, in_modes = match[1], None, False
+            continue
+        match = re.fullmatch(r'Wiphy phy(\d+)', line.strip())
+        if match:
+            phy, iface, in_modes = match[1], None, False
+            modes[phy] = []
+            continue
+        match = re.fullmatch(r'Interface (ap0|wlan0|p2p0)', line.strip())
+        if match:
+            iface = match[1]
+            devices[iface] = {'phy': phy, 'type': 'unknown'}
+            continue
+        match = re.fullmatch(r'type (AP|managed|P2P-client|P2P-GO|P2P-device|IBSS)', line.strip())
+        if match and iface:
+            devices[iface]['type'] = match[1]
+        if line.strip() == 'Supported interface modes:':
+            in_modes = True
+            continue
+        if in_modes:
+            match = re.fullmatch(r'\s*\* (AP|managed|P2P-client|P2P-GO|P2P-device|IBSS)', line)
+            if match and phy in modes:
+                modes[phy].append(match[1])
+            else:
+                in_modes = False
+    return {name: {'type': data['type'], 'supported_interface_modes': modes.get(data['phy'], [])}
+            for name, data in sorted(devices.items())}
 
 
 def read_inputs(directory):

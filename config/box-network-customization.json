@@ -91,6 +91,10 @@
     "broadcom_nvram_missing_path_not_established_as_relevant": true,
     "active_module_confirmed": true,
     "hotspot_cause_proven": false,
-    "runtime_evidence": "config/box-network-runtime-evidence.json"
+    "runtime_evidence": "config/box-network-runtime-evidence.json",
+    "ap_interface_runtime_confirmed": "ap0",
+    "sta_interface_runtime_confirmed": "wlan0",
+    "ap_interface_selection_mismatch_confirmed": true,
+    "fix_device_verified": false
   }
 }

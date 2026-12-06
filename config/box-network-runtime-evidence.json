@@ -28,5 +28,54 @@
   "kernel_manufacture_data_load_failure_observed": true,
   "kernel_bss_index_out_of_bound_observed": true,
   "hostapd_config_filename_observed": true,
-  "hostapd_stopped_in_snapshot": true
+  "hostapd_stopped_in_snapshot": true,
+  "iw_interface_roles": {
+    "ap0": {
+      "type": "AP",
+      "supported_interface_modes": [
+        "managed",
+        "AP",
+        "P2P-client",
+        "P2P-GO"
+      ]
+    },
+    "p2p0": {
+      "type": "managed",
+      "supported_interface_modes": [
+        "managed",
+        "AP",
+        "P2P-client",
+        "P2P-GO"
+      ]
+    },
+    "wlan0": {
+      "type": "managed",
+      "supported_interface_modes": [
+        "IBSS",
+        "managed"
+      ]
+    }
+  },
+  "desktop_binary_verification": {
+    "wlan_mt76x8_sdio.ko": {
+      "bytes": 2257324,
+      "sha256": "3141c9680ce23c0ef178aa76b031e03057bf9a8df761068c695b8d6cff7c9b0d",
+      "matches_verified_stock_audit": true
+    },
+    "libwifi-hal-common-ext.so": {
+      "bytes": 107868,
+      "sha256": "d21c322df975ff4ee9865f6af1efbd5c002cc9d60c15e3ffebd6cabb4eb2e365",
+      "matches_verified_stock_audit": true
+    },
+    "libwifi-hal.so": {
+      "bytes": 103048,
+      "sha256": "f05b9d3e16a69973c856b6ebb166e49b66dd5d87012ffae389435376c6ffba02",
+      "matches_verified_stock_audit": true
+    },
+    "android.hardware.wifi@1.0-service": {
+      "bytes": 267516,
+      "sha256": "f46e66793fcdfb0c52a645b0275ef20a9704790b1091b265e49ddf26146e76e8",
+      "matches_verified_stock_audit": true
+    }
+  }
 }
