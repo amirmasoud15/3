@@ -77,7 +77,7 @@ class LocalDumpTests(unittest.TestCase):
     def test_data_policy_rejects_encryption_or_missing_entries(self):
         base = b'/dev/block/cache /cache ext4 rw wait\n'
         for flags in ('forceencrypt=footer', 'fileencryption=ice', 'encryptable=/dev/secret',
-                      'metadata_encryption=aes', 'length=-16384', 'reservedsize=128M', 'verify'):
+                      'metadata_encryption=aes', 'length=-16384', 'reservedsize=-1', 'verify'):
             with self.assertRaises(ValueError):
                 builder.data_policy(base + ('/dev/block/data /data ext4 rw wait,' + flags).encode())
         good = builder.data_policy(base + b'/dev/block/data /data ext4 rw wait,length=-16384,encryptable=footer\n')
@@ -87,6 +87,54 @@ class LocalDumpTests(unittest.TestCase):
                     base + b'/dev/data /data ext4 rw wait\n/dev/b /data ext4 rw wait'):
             with self.assertRaises(ValueError):
                 builder.data_policy(bad)
+
+    def test_reservedsize_parser_accepts_android_units_and_rejects_ambiguous_values(self):
+        for value, expected in [('0', 0), ('4096', 4096), ('4K', 4096), ('4k', 4096),
+                                ('128M', 128*1024**2), ('1g', 1024**3),
+                                (str(2**64-1), 2**64-1)]:
+            self.assertEqual(builder.parse_reserved_size(value), expected)
+        for value in ('', '-1', '+1', '1.5G', '0x1000', '128MB', '128 M', '1T',
+                      '1G;bad', str(2**64), '18446744073709551615G'):
+            with self.assertRaises(ValueError):
+                builder.parse_reserved_size(value)
+        base = b'/dev/cache /cache ext4 rw wait\n/dev/data /data ext4 rw wait,'
+        policy = builder.data_policy(base + b'reservedsize=128M,encryptable=footer,length=-16384')
+        self.assertEqual(policy['/data']['reserved_size_bytes'], 128*1024**2)
+        self.assertEqual(policy['/data']['optional_crypto_footer_bytes'], 16384)
+        self.assertEqual(builder.data_policy(base + b'reservedsize=0')['/data']['reserved_size_bytes'], 0)
+        with self.assertRaises(ValueError):
+            builder.data_policy(base + b'reservedsize=0,reservedsize=128M')
+
+    def test_android_reserved_blocks_cap_and_round_down(self):
+        self.assertEqual(builder.reserved_block_count(10000, 128*1024**2), 200)
+        self.assertEqual(builder.reserved_block_count(10000, 4095), 0)
+        self.assertEqual(builder.reserved_block_count(10000, 4097), 1)
+        self.assertEqual(builder.reserved_block_count(16380, 2**64-1), 327)
+        for invalid in (-1, 2**64, True, '128M'):
+            with self.assertRaises(ValueError):
+                builder.reserved_block_count(16380, invalid)
+
+    @unittest.skipUnless(all(shutil.which(t) for t in ('mke2fs', 'debugfs', 'tune2fs', 'e2fsck')),
+                         'e2fsprogs required')
+    def test_real_reservedsize_tunes_superblock_not_partition_length_or_crypto_footer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            size, footer = 64*1024**2, 16384
+            for index, requested in enumerate((None, 0, 4096, 128*1024**2)):
+                path = Path(tmp) / ('data' + str(index) + '.img')
+                result = builder.fresh_ext4(path, size, footer, 'data', reserved_bytes=requested)
+                self.assertEqual(path.stat().st_size, size)
+                self.assertEqual(result['filesystem_bytes'], size-footer)
+                expected = min((requested or 0)//4096, ((size-footer)//4096)//50)
+                self.assertEqual(result['reserved_blocks'], expected)
+                self.assertEqual(result['reserved_bytes_effective'], expected*4096)
+                self.assertEqual(result['reserved_gid'], 1065 if requested is not None else 0)
+                with path.open('rb') as stream:
+                    stream.seek(1024)
+                    sb = stream.read(1024)
+                    stream.seek(-footer, 2)
+                    self.assertEqual(stream.read(), bytes(footer))
+                self.assertEqual(struct.unpack_from('<I', sb, 8)[0], expected)
+                self.assertEqual(struct.unpack_from('<I', sb, 4)[0], (size-footer)//4096)
 
     def test_copy_never_reads_userdata_and_range_verification_excludes_changes(self):
         class Guard(io.BytesIO):
@@ -192,7 +240,7 @@ class LocalDumpTests(unittest.TestCase):
             self.assertEqual(marker.read_bytes(), b'do not overwrite')
             self.assertEqual(backup.read_bytes(), b'input')
 
-    @unittest.skipUnless(all(shutil.which(tool) for tool in ('mke2fs', 'debugfs', 'e2fsck')),
+    @unittest.skipUnless(all(shutil.which(tool) for tool in ('mke2fs', 'debugfs', 'tune2fs', 'e2fsck')),
                          'e2fsprogs required')
     def test_real_fresh_ext4_has_empty_userdata_and_zero_footer(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -207,7 +255,7 @@ class LocalDumpTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 builder.fresh_ext4(path, 64 * 1024**2, 16384, 'data')
 
-    @unittest.skipUnless(all(shutil.which(tool) for tool in ('mke2fs', 'debugfs', 'e2fsck')),
+    @unittest.skipUnless(all(shutil.which(tool) for tool in ('mke2fs', 'debugfs', 'tune2fs', 'e2fsck')),
                          'e2fsprogs required')
     def test_synthetic_end_to_end_dump_never_copies_old_data_and_preserves_source(self):
         mib = 1024**2
@@ -237,7 +285,7 @@ class LocalDumpTests(unittest.TestCase):
             original_tool = builder.tool
             def fixture_tool(args, timeout=600):
                 if args[0] == 'debugfs' and args[2] == 'cat /etc/fstab.amlogic':
-                    return b'/dev/cache /cache ext4 rw wait\n/dev/data /data ext4 rw wait,encryptable=footer\n'
+                    return b'/dev/cache /cache ext4 rw wait\n/dev/data /data ext4 rw wait,encryptable=footer,reservedsize=128M\n'
                 if args[0] == 'e2fsck' and Path(args[-1]).name == 'system.img':
                     return b''  # fixture is bytes, not a real Android system
                 return original_tool(args, timeout)
@@ -249,6 +297,9 @@ class LocalDumpTests(unittest.TestCase):
             report = json.loads((output / 'REPORT.json').read_text())
             self.assertFalse(report['ready_for_flash'])
             self.assertFalse(report['original_userdata_read'])
+            self.assertEqual(report['tool_version'], '1.1-reservedsize')
+            self.assertEqual(report['fresh_filesystems']['data']['reserved_gid'], 1065)
+            self.assertEqual(report['fresh_filesystem_policy']['/data']['reserved_size_bytes'], 128*1024**2)
             self.assertTrue(report['status'].startswith('experimental-dump-created'))
             with gzip.open(next(output.glob('*.img.gz')), 'rb') as stream:
                 stream.seek(123)

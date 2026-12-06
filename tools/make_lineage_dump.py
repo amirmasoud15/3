@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a LOCAL UNTESTED eMMC user-area dump. Never open a block device.
 
-Requires Python 3.9+, debugfs, mke2fs and e2fsck. No root or loop mounts needed.
+Requires Python 3.9+, debugfs, mke2fs, tune2fs and e2fsck. No root or loop mounts needed.
 Stock backup is read-only; original userdata is never read. No flash command exists.
 """
 import argparse
@@ -22,6 +22,7 @@ from urllib.parse import urlparse
 import zlib
 
 BUNDLE_CONFIG = None
+TOOL_VERSION = '1.1-reservedsize'
 CHUNK = 8 * 1024**2
 
 
@@ -108,6 +109,25 @@ def tool(args, timeout=600):
     return result.stdout
 
 
+def parse_reserved_size(value):
+    # Android 9 fs_mgr parse_size uses decimal bytes with optional binary K/M/G.
+    match = re.fullmatch(r'([0-9]{1,20})([kKmMgG]?)', value)
+    if not match:
+        raise ValueError('Invalid reservedsize: expected nonnegative decimal bytes or K/M/G')
+    size = int(match[1]) * (1024 ** {'': 0, 'K': 1, 'M': 2, 'G': 3}[match[2].upper()])
+    if size > 2**64 - 1:
+        raise ValueError('reservedsize exceeds unsigned 64-bit size')
+    return size
+
+
+def reserved_block_count(filesystem_blocks, requested_bytes):
+    if type(requested_bytes) is not int or not 0 <= requested_bytes <= 2**64 - 1:
+        raise ValueError('Invalid reserved-size policy')
+    # Android 9 tune_reserved_size caps reservations at 2% of ALL filesystem
+    # blocks, not 2% of free space, and sets reserved-disk GID 1065.
+    return min(requested_bytes // 4096, filesystem_blocks // 50)
+
+
 def data_policy(text):
     entries = {}
     for line in text.decode('utf-8', errors='strict').splitlines():
@@ -120,6 +140,7 @@ def data_policy(text):
         flags = fields[4].split(',')
         footer = False
         length_reservation = False
+        reserved_bytes = None
         for flag in flags:
             key, sep, value = flag.partition('=')
             if key in ('forceencrypt', 'forcefdeorfbe', 'fileencryption', 'metadata_encryption', 'keydirectory',
@@ -134,11 +155,14 @@ def data_policy(text):
                     raise ValueError('Unsupported explicit filesystem length')
                 length_reservation = True
             if key == 'reservedsize':
-                raise ValueError('Explicit filesystem reservation needs review')
+                if reserved_bytes is not None:
+                    raise ValueError('Duplicate reservedsize policy')
+                reserved_bytes = parse_reserved_size(value)
         if length_reservation and not footer:
             raise ValueError('A footer length without optional encryptable=footer needs review')
         # Do not export original block paths or arbitrary fstab values into reports.
-        entries[mount] = {'filesystem': 'ext4', 'optional_crypto_footer_bytes': 16384 if footer else 0}
+        entries[mount] = {'filesystem': 'ext4', 'optional_crypto_footer_bytes': 16384 if footer else 0,
+                          'reserved_size_bytes': reserved_bytes}
     if set(entries) != {'/data', '/cache'}:
         raise ValueError('Both /data and /cache ext4 entries are required in stock vendor fstab')
     return entries
@@ -167,17 +191,34 @@ def preserved_ranges(end, changed):
     return result
 
 
-def fresh_ext4(path, size, footer, label):
+def fresh_ext4(path, size, footer, label, reserved_bytes=None):
     filesystem_size = (size - footer) // 4096 * 4096
     if filesystem_size < 32 * 1024**2:
         raise ValueError('Fresh filesystem size is too small')
+    blocks = filesystem_size // 4096
+    reserved = reserved_block_count(blocks, reserved_bytes) if reserved_bytes is not None else 0
     with path.open('xb') as output:
         output.truncate(size)
     # Explicit legacy feature set: do not inherit modern host mke2fs defaults.
     features = 'none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,sparse_super,large_file,uninit_bg,dir_nlink,extra_isize'
     tool(['mke2fs', '-q', '-t', 'ext4', '-b', '4096', '-I', '256', '-m', '0', '-L', label,
           '-O', features, '-E', 'lazy_itable_init=0,lazy_journal_init=0', '-F', str(path), str(filesystem_size // 4096)])
+    if reserved_bytes is not None:
+        tool(['tune2fs', '-r', str(reserved), '-g', '1065', str(path)])
+    # Verify numeric superblock fields directly; never infer success from a log.
+    with path.open('rb') as stream:
+        stream.seek(1024)
+        sb = stream.read(1024)
+    if (len(sb) != 1024 or sb[56:58] != b'\x53\xef' or
+            struct.unpack_from('<I', sb, 4)[0] != blocks or
+            struct.unpack_from('<I', sb, 8)[0] != reserved or
+            (reserved_bytes is not None and struct.unpack_from('<H', sb, 82)[0] != 1065)):
+        raise ValueError('Fresh ext4 reservation/superblock verification failed')
     tool(['e2fsck', '-fn', str(path)])
+    return {'filesystem_bytes': filesystem_size, 'optional_crypto_footer_bytes': footer,
+            'reserved_size_requested_bytes': reserved_bytes, 'reserved_blocks': reserved,
+            'reserved_bytes_effective': reserved * 4096,
+            'reserved_gid': struct.unpack_from('<H', sb, 82)[0]}
 
 
 def decoded_chunks(stream):
@@ -322,7 +363,7 @@ def verify_stock(source, parts, config):
 
 
 def run(args, config):
-    for name in ('debugfs', 'mke2fs', 'e2fsck'):
+    for name in ('debugfs', 'mke2fs', 'tune2fs', 'e2fsck'):
         if not shutil.which(name):
             raise ValueError('Missing host tool: ' + name + '; install the e2fsprogs package first')
     # Open/validate the source before making any output. Never accept a live disk.
@@ -331,7 +372,7 @@ def run(args, config):
         parts = parse_mpt(source, config['layout'])
         verify_stock(source, parts, config)
         args.output.mkdir(parents=False, exist_ok=False)
-        report = {'status': 'started', 'ready_for_flash': False, 'ready_for_usb_boot': False,
+        report = {'tool_version': TOOL_VERSION, 'status': 'started', 'ready_for_flash': False, 'ready_for_usb_boot': False,
                   'boot_tested': False, 'hardware_tested': False, 'stock_kernel_boot_modified': False,
                   'stock_backup_modified': False, 'original_userdata_read': False,
                   'contains_device_specific_non_userdata_state': True,
@@ -364,11 +405,14 @@ def run(args, config):
                 if system.stat().st_size > parts['system']['size_bytes']:
                     raise ValueError('Candidate exceeds system partition')
                 fresh = {}
+                report['fresh_filesystems'] = {}
                 for name in ('data', 'cache'):
                     fresh[name] = work / (name + '.img')
                     policy = report['fresh_filesystem_policy']['/' + name]
                     print('Creating EMPTY ' + name + ' filesystem...', flush=True)
-                    fresh_ext4(fresh[name], parts[name]['size_bytes'], policy['optional_crypto_footer_bytes'], name)
+                    report['fresh_filesystems'][name] = fresh_ext4(
+                        fresh[name], parts[name]['size_bytes'], policy['optional_crypto_footer_bytes'],
+                        name, reserved_bytes=policy['reserved_size_bytes'])
                 raw = work / 'dump.img'
                 end = parts['data']['offset_bytes']
                 # New file starts empty: no old data sectors are read/copied at all.
@@ -445,6 +489,7 @@ def run(args, config):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--version', action='version', version='%(prog)s ' + TOOL_VERSION)
     parser.add_argument('--backup', type=Path, default=Path('/ddbr/stock-emmc.raw.img'))
     parser.add_argument('--system', type=Path, help='Optional pinned raw .img or .img.xz; otherwise download the pinned upstream base')
     parser.add_argument('--output', type=Path, default=Path('/ddbr/lineage17-dump-UNTESTED'), help='NEW directory on a filesystem with 32 GiB free for build mode')
