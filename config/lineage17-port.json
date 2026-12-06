@@ -112,7 +112,8 @@
     "usb_boot_demonstrated": false,
     "boot_script_review": "config/usb-boot-chain-audit.json",
     "supplied_boot_script_text_reviewed": true,
-    "active_bootloader_aarch32_handoff_confirmed": false
+    "active_bootloader_aarch32_handoff_confirmed": false,
+    "status": "Earlier USB-boot goal; latest requested deliverable is a local eMMC dump construction tool, not a USB boot image"
   },
   "ready_for_usb_boot": false,
   "system_only_preparation": {
@@ -125,5 +126,19 @@
     "ready_for_flash": false,
     "filesystem_modified": false,
     "upstream_avb_footer_preserved": true
+  },
+  "deployment_target": {
+    "requested_method": "Prepare a full eMMC user-area dump locally from the original stock backup; eventual restoration via external Armbian is a separate step",
+    "user_supplied_complete_mpt_layout": "config/stock-emmc-layout.json",
+    "local_builder": "tools/make_lineage_dump.py",
+    "standalone_packager": "tools/package_local_dump_builder.py",
+    "instructions": "docs/local-emmc-dump-builder.fa.md",
+    "complete_user_backup_available_to_agent": false,
+    "real_full_dump_created_by_agent": false,
+    "synthetic_fixture_end_to_end_tested": true,
+    "stock_boot_ramdisk_adapted_for_android10": false,
+    "device_write_implemented": false,
+    "flash_execution_authorized_by_tool_delivery": false,
+    "ready_for_flash": false
   }
 }

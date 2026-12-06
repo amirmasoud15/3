@@ -1,0 +1,29 @@
+{
+  "provenance": "User-supplied read-only MPT report from stock-emmc.raw.img; version-1 checksum reported verified. Rechecked against the actual input by the local builder.",
+  "backup_bytes": 15634268160,
+  "mpt_offset": 37748736,
+  "mpt_version": "01.00.00",
+  "partition_count": 20,
+  "partitions": [
+    {"name":"bootloader","offset_bytes":0,"size_bytes":4194304,"flags":0},
+    {"name":"reserved","offset_bytes":37748736,"size_bytes":67108864,"flags":0},
+    {"name":"cache","offset_bytes":113246208,"size_bytes":1174405120,"flags":2},
+    {"name":"env","offset_bytes":1296039936,"size_bytes":8388608,"flags":0},
+    {"name":"logo","offset_bytes":1312817152,"size_bytes":8388608,"flags":1},
+    {"name":"recovery","offset_bytes":1329594368,"size_bytes":25165824,"flags":1},
+    {"name":"misc","offset_bytes":1363148800,"size_bytes":8388608,"flags":1},
+    {"name":"dtbo","offset_bytes":1379926016,"size_bytes":8388608,"flags":1},
+    {"name":"cri_data","offset_bytes":1396703232,"size_bytes":8388608,"flags":2},
+    {"name":"param","offset_bytes":1413480448,"size_bytes":16777216,"flags":2},
+    {"name":"boot","offset_bytes":1438646272,"size_bytes":16777216,"flags":1},
+    {"name":"rsv","offset_bytes":1463812096,"size_bytes":16777216,"flags":1},
+    {"name":"metadata","offset_bytes":1488977920,"size_bytes":16777216,"flags":1},
+    {"name":"vbmeta","offset_bytes":1514143744,"size_bytes":2097152,"flags":1},
+    {"name":"tee","offset_bytes":1524629504,"size_bytes":33554432,"flags":1},
+    {"name":"vendor","offset_bytes":1566572544,"size_bytes":335544320,"flags":1},
+    {"name":"odm","offset_bytes":1910505472,"size_bytes":134217728,"flags":1},
+    {"name":"system","offset_bytes":2053111808,"size_bytes":1610612736,"flags":1},
+    {"name":"product","offset_bytes":3672113152,"size_bytes":134217728,"flags":1},
+    {"name":"data","offset_bytes":3814719488,"size_bytes":11819548672,"flags":4}
+  ]
+}

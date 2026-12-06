@@ -1,7 +1,8 @@
 # Stock Android firmware investigation
 
-Read-only tooling for investigating the stock Amlogic Android images before deciding on stock-based customization or a LineageOS 16 port.
+Read-only tooling for investigating the stock Amlogic Android images and experimental LineageOS 17.1 / Android 10 preparation.
 
+- [ابزار تک‌فایلی ساخت دامپ آزمایشی روی خود آرمبیان، بدون فلش](docs/local-emmc-dump-builder.fa.md)
 - [بوت خارجی از USB، پیش‌نیازها و بررسی فقط‌خواندنی](docs/external-usb-boot.fa.md)
 - [پورت اندروید ۱۰ در ۱۰ مرحله: شواهد، پیشرفت واقعی و موانع باقی‌مانده](docs/lineage17-ten-stages.fa.md)
 - [راهنمای فارسی GitHub Actions و دسترسی خصوصی Drive](docs/github-actions-intake.fa.md)

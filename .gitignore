@@ -6,3 +6,6 @@ candidate-output/
 __pycache__/
 *.pyc
 .venv/
+
+# Generated standalone tools (reproducible from tools/package_local_dump_builder.py)
+deliverables/
