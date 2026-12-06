@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -56,6 +58,19 @@ class HardwareProbeTests(unittest.TestCase):
         self.assertNotIn("DO_NOT_EXPORT", json.dumps(result))
         with self.assertRaises(ValueError):
             probe.hal_inventory(b'<!DOCTYPE x><manifest/>')
+
+    def test_evidence_chunks_fit_annotation_limit_and_round_trip(self):
+        sections = {name: {} for name in ("inventory", "preservation_assets", "elf_probes",
+                                          "hardware_startup_references", "hal_inventory")}
+        sections["inventory"] = {"/test": ["test" * 25] * 80}
+        chunks = list(probe.evidence_chunks("system.img", sections))
+        self.assertTrue(all(len(json.dumps(chunk)) < 3500 for chunk in chunks))
+        for section, expected in sections.items():
+            pieces = sorted((c for c in chunks if c['section'] == section), key=lambda c: c['part'])
+            self.assertEqual(len(pieces), pieces[0]['parts'])
+            raw = b''.join(base64.b64decode(c['data'], validate=True) for c in pieces)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), pieces[0]['sha256'])
+            self.assertEqual(json.loads(raw), expected)
 
     def test_boot_config_distinguishes_disabled_and_absent(self):
         result = boot.config_values("CONFIG_ARM=y\n# CONFIG_OVERLAY_FS is not set\n")

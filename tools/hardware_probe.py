@@ -1,4 +1,5 @@
 """Bounded static hardware inventory; firmware code is never executed."""
+import base64
 import hashlib
 import io
 import json
@@ -198,12 +199,21 @@ def collect(image, read):
             "limits": "Bounded standard paths only. Symlinks, fragments and absent files may need further inspection; IR function untested."}
 
 
-def emit_evidence(name, hardware):
-    # Only bounded structural hardware evidence, no raw properties/configs or Drive IDs.
+def evidence_chunks(name, hardware):
+    # GitHub may truncate annotation messages at 4096 characters. Keep each well
+    # below that boundary, and checksum the complete section for reassembly.
     for section in ("inventory", "preservation_assets", "elf_probes", "hardware_startup_references", "hal_inventory"):
-        payload = json.dumps({"image": name, "section": section, "evidence": hardware[section]},
-                             separators=(",", ":"), ensure_ascii=True)
+        payload = json.dumps(hardware[section], separators=(",", ":"), ensure_ascii=True).encode()
         if len(payload) > 55000:
             raise ValueError("Hardware evidence exceeds annotation budget")
-        escaped = payload.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-        print("::notice title=Hardware evidence::" + escaped, flush=True)
+        pieces = [payload[i:i + 2000] for i in range(0, len(payload), 2000)]
+        for i, piece in enumerate(pieces):
+            yield {"image": name, "section": section, "part": i, "parts": len(pieces),
+                   "sha256": hashlib.sha256(payload).hexdigest(),
+                   "data": base64.b64encode(piece).decode("ascii")}
+
+
+def emit_evidence(name, hardware):
+    # Only structural evidence. Base64 is framing, NOT encryption or privacy.
+    for chunk in evidence_chunks(name, hardware):
+        print("::notice title=Hardware evidence chunk::" + json.dumps(chunk, separators=(",", ":")), flush=True)
