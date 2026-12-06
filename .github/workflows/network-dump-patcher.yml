@@ -41,6 +41,7 @@ jobs:
           grep 'ap0' overlay-resources.txt
       - name: Bundle tool with overlay (NO device dump or stock binaries)
         run: |
+          rm -f -- deliverables/patch-lineage-network-v1.3.py
           python3 tools/package_network_dump_patcher.py --overlay deliverables/mt7668-network-overlay.apk --output deliverables/patch-lineage-network-v1.3.py > deliverables/SHA256SUMS
           python3 deliverables/patch-lineage-network-v1.3.py --help
       - name: Upload offline tool only
