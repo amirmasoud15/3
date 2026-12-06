@@ -57,6 +57,29 @@ def valid_candidate(link):
             'root_variant': 'upstream S (superuser included)' if match[2] == 'S' else 'upstream N (no superuser)'}
 
 
+def publisher_metadata(text, filename):
+    result = {}
+    for match in re.finditer(r'net\.sf\.files\s*=\s*', text):
+        try:
+            table, _ = json.JSONDecoder().raw_decode(text[match.end():])
+        except ValueError:
+            continue
+        if not isinstance(table, dict):
+            continue
+        item = table.get(filename)
+        if not isinstance(item, dict):
+            item = next((v for v in table.values() if isinstance(v, dict) and v.get('name') == filename), None)
+        if not item:
+            continue
+        for key, length in (('md5', 32), ('sha1', 40), ('sha256', 64)):
+            value = item.get(key, '')
+            if isinstance(value, str) and re.fullmatch('[0-9a-fA-F]{' + str(length) + '}', value):
+                result[key] = value.lower()
+        if type(item.get('size')) is int and 0 < item['size'] < 2 * 1024**3:
+            result['size'] = item['size']
+    return result
+
+
 def candidates_from_page(text):
     parser = Links()
     parser.feed(text)
@@ -69,6 +92,7 @@ def candidates_from_page(text):
     for link in links:
         candidate = valid_candidate(link.replace('\\/', '/'))
         if candidate:
+            candidate['publisher_metadata'] = publisher_metadata(text, candidate['filename'])
             result[candidate['filename']] = candidate
     return list(result.values())
 
@@ -90,6 +114,9 @@ def discover():
             candidates = candidates_from_page(text)
             attempts.append({'catalog': url, 'status': status, 'matches': len(candidates)})
             for candidate in candidates:
+                previous = found.get(candidate['filename'])
+                if previous and previous.get('publisher_metadata') and not candidate.get('publisher_metadata'):
+                    candidate['publisher_metadata'] = previous['publisher_metadata']
                 found[candidate['filename']] = candidate
         except Exception as error:
             # Catalog URLs contain no secrets; exception bodies/HTML are not emitted.

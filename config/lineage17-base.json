@@ -1,0 +1,21 @@
+{
+  "publisher_project": "andyyan-gsi",
+  "filename": "lineage-17.1-20210808-UNOFFICIAL-treble_a64_avS.img.xz",
+  "download_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-17.x/lineage-17.1-20210808-UNOFFICIAL-treble_a64_avS.img.xz/download",
+  "discovered_in_run": "https://github.com/amirmasoud15/3/actions/runs/47636987194",
+  "android_api_required": 29,
+  "lineage_version_required": "17.1",
+  "userspace_elf_bits_required": 32,
+  "binder_struct_bits_required": 64,
+  "layout_required": "non-SAR A-only",
+  "system_partition_budget_bytes": 1610612736,
+  "publisher_signature_verified": false,
+  "expected_download_sha256": null,
+  "notes": [
+    "The exact entry was observed in both the publisher HTML catalog and RSS, not inferred from a filename guess.",
+    "This is a 2021 UNOFFICIAL third-party prebuilt base, not a fresh source build or official device release.",
+    "The upstream S variant includes superuser. No security or root-access-policy guarantee is made.",
+    "First acquisition must record actual hashes and compare publisher catalog hashes when present; a locally computed hash is not a publisher signature.",
+    "No kernel, bootloader, logo, vendor, ODM or product image is included in the proposed system-only artifact."
+  ]
+}

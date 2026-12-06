@@ -1,11 +1,22 @@
+import hashlib
 import importlib.util
+import json
+import lzma
 from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('discover_lineage17', ROOT / 'tools/discover_lineage17.py')
 discovery = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(discovery)
+sys.path.insert(0, str(ROOT / 'tools'))
+import prepare_lineage17 as preparation
 
 
 class Lineage17SourceTests(unittest.TestCase):
@@ -29,6 +40,85 @@ class Lineage17SourceTests(unittest.TestCase):
         result = discovery.candidates_from_page(page)
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]['variant'], 'N')
+
+    def test_publisher_metadata_is_parsed_without_eval(self):
+        name = 'lineage-17.1-20200101-UNOFFICIAL-treble_a64_avS.img.xz'
+        text = 'net.sf.files = ' + json.dumps({name: {'name': name, 'size': 10, 'sha1': 'a' * 40}}) + '; DO_NOT_EXECUTE()'
+        self.assertEqual(discovery.publisher_metadata(text, name), {'size': 10, 'sha1': 'a' * 40})
+
+
+class Lineage17PreparationTests(unittest.TestCase):
+    def test_xz_decompression_is_complete_and_bounded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, target = Path(tmp) / 'source.xz', Path(tmp) / 'image.img'
+            source.write_bytes(lzma.compress(b'example image'))
+            self.assertEqual(preparation.decompress_xz(source, target), 13)
+            self.assertEqual(target.read_bytes(), b'example image')
+            target.unlink()
+            with patch.object(preparation, 'MAX_RAW', 5):
+                with self.assertRaises(ValueError):
+                    preparation.decompress_xz(source, target)
+
+    def test_fstab_verification_flags_are_not_silently_ignored(self):
+        for flags, expected in (('wait', False), ('wait,avb', True),
+                                ('wait,verify=/dev/block/metadata', True), ('wait,verifyatboot', True)):
+            data = ('/dev/block/system /system ext4 ro ' + flags + '\n').encode()
+            self.assertEqual(preparation.fstab_system(data)['verification_requested'], expected)
+        with self.assertRaises(ValueError):
+            preparation.fstab_system(b'/dev/a /vendor ext4 ro wait\n')
+        with self.assertRaises(ValueError):
+            preparation.fstab_system(b'/dev/a /system ext4 ro wait\n/dev/b /system ext4 ro wait\n')
+
+    def test_ext_superblock_budget_detection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'test.img'
+            data = bytearray(8192)
+            data[1080:1082] = b'\x53\xef'
+            struct.pack_into('<I', data, 1028, 2)
+            struct.pack_into('<I', data, 1048, 2)
+            path.write_bytes(data)
+            self.assertEqual(preparation.ext_info(path)['filesystem_bytes'], 8192)
+            struct.pack_into('<I', data, 1028, 3)
+            path.write_bytes(data)
+            with self.assertRaises(ValueError):
+                preparation.ext_info(path)
+
+    def test_oversized_verified_image_cannot_be_shrunk_or_have_avb_removed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, target = Path(tmp) / 'source.img', Path(tmp) / 'candidate.img'
+            source.write_bytes(b'source not to modify')
+            with patch.object(preparation, 'ext_info', return_value={'shared_blocks': False}), \
+                    patch.object(preparation, 'run_tool') as tool:
+                with self.assertRaises(ValueError):
+                    preparation.make_candidate(source, target, 1, {'version': [1, 0]},
+                                               {'system_fstab': {'verification_requested': True}})
+                tool.assert_not_called()
+            self.assertFalse(target.exists())
+            self.assertEqual(source.read_bytes(), b'source not to modify')
+
+    def test_wrong_android_api_is_rejected_before_any_patch(self):
+        def read(image, path):
+            return b'ro.build.version.sdk=28\nro.build.version.release=9\nro.lineage.version=16.0-test\n' if path == '/build.prop' else b''
+        with patch.object(preparation, 'read_metadata', side_effect=read):
+            with self.assertRaises(ValueError):
+                preparation.inspect_android(Path('not-opened.img'))
+
+    @unittest.skipUnless(shutil.which('mke2fs') and shutil.which('e2fsck') and shutil.which('resize2fs'),
+                         'host e2fsprogs required for working-copy integration test')
+    def test_real_filesystem_preparation_preserves_original(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, target = Path(tmp) / 'original.img', Path(tmp) / 'candidate.img'
+            with source.open('xb') as stream:
+                stream.truncate(32 * 1024**2)
+            subprocess.run(['mke2fs', '-q', '-t', 'ext4', '-F', str(source)], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            before = hashlib.sha256(source.read_bytes()).hexdigest()
+            report = preparation.make_candidate(source, target, 32 * 1024**2, None,
+                                                  {'system_fstab': {'verification_requested': False}})
+            self.assertTrue(report['filesystem_modified'])
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), before)
+            self.assertLessEqual(target.stat().st_size, 32 * 1024**2)
+            self.assertEqual(preparation.run_tool(['e2fsck', '-fn', str(target)]).find('UNEXPECTED'), -1)
 
 
 if __name__ == '__main__':
