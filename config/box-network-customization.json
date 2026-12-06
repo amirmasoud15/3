@@ -7,7 +7,8 @@
     "wifi_connects_when_ethernet_unplugged": true,
     "wifi_behavior_when_ethernet_connected": "Reported unable to connect; actual disconnection versus default-network selection not yet distinguished",
     "hotspot_success_confirmed": false,
-    "stress_stability_confirmed": false
+    "stress_stability_confirmed": false,
+    "wifi_chip_model": "MediaTek MT7668RSN"
   },
   "requested_focus": [
     "LAN upstream to secured Wi-Fi hotspot",
@@ -67,5 +68,28 @@
     "runtime_chipset_identified": false,
     "hotspot_failure_cause_proven": false,
     "firmware_modified": false
+  },
+  "chip_specific_focus": {
+    "source": "Explicit user identification; active module/bus not independently read yet",
+    "family": "MediaTek MT7668",
+    "candidate_modules": [
+      "/vendor/lib/modules/wlan_mt76x8_sdio.ko",
+      "/vendor/lib/modules/wlan_mt76x8_usb.ko"
+    ],
+    "verified_firmware_paths": [
+      "/vendor/firmware/WIFI_RAM_CODE_MT7668.bin",
+      "/vendor/firmware/WIFI_RAM_CODE2_SDIO_MT7668.bin",
+      "/vendor/firmware/WIFI_RAM_CODE2_USB_MT7668.bin",
+      "/vendor/firmware/mt7668_patch_e1_hdr.bin",
+      "/vendor/firmware/mt7668_patch_e2_hdr.bin",
+      "/vendor/firmware/EEPROM_MT7668.bin"
+    ],
+    "runtime_config_paths_referenced_by_modules": [
+      "/data/misc/wifi/wifi.cfg",
+      "/data/misc/wifi/TxPwrLimit_MT76x8.dat"
+    ],
+    "broadcom_nvram_missing_path_not_established_as_relevant": true,
+    "active_module_confirmed": false,
+    "hotspot_cause_proven": false
   }
 }
