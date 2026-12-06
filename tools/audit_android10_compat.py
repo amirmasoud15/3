@@ -54,7 +54,7 @@ def ramdisk_entries(data):
 
 
 def fs(image, path, command='cat'):
-    if not SAFE_PATH.fullmatch(path) or '..' in path.split('/') or command not in ('cat', 'ls -p'):
+    if not SAFE_PATH.fullmatch(path) or '..' in path.split('/') or command not in ('cat', 'ls -p', 'stat'):
         raise ValueError('Unsafe read-only debugfs request')
     with tempfile.TemporaryFile() as output:
         subprocess.run(['debugfs', '-R', command+' '+path, str(image)], stdout=output,
@@ -62,7 +62,7 @@ def fs(image, path, command='cat'):
         output.seek(0)
         data = output.read(LIMIT+1)
         if len(data) > LIMIT:
-            raise ValueError('Metadata read exceeds limit')
+            raise ValueError('Metadata read exceeds limit: '+path)
         return data
 
 
@@ -143,7 +143,7 @@ def analyze(boot, system, vendor=None):
     classpaths = report['stock_rc']['/init.environ.rc']['exports']
     report['stock_classpaths_missing_in_candidate'] = {}
     for variable, paths in classpaths.items():
-        report['stock_classpaths_missing_in_candidate'][variable] = [p for p in paths if not fs(system, p.removeprefix('/system'))]
+        report['stock_classpaths_missing_in_candidate'][variable] = [p for p in paths if not re.search(rb'Inode: +[0-9]+', fs(system, p.removeprefix('/system'), 'stat'))]
     # Report candidate references to /apex and classpath exports without publishing raw rc files.
     report['candidate_classpath_exports'] = {p: facts['exports'] for p, facts in report['candidate_rc'].items() if facts['exports']}
     report['candidate_apex_commands'] = {p: [c for c in f['commands'] if 'apex' in c] for p, f in report['candidate_rc'].items() if any('apex' in c for c in f['commands'])}
@@ -179,6 +179,20 @@ def analyze(boot, system, vendor=None):
             info = elf(fs(vendor, path))
             if info:
                 report['vendor_elf_probes'][path] = {'elf': info, 'direct_needed_name_candidates': {n: providers.get(n, []) for n in info['needed']}}
+    report['security_properties'] = {}
+    security_keys = ('ro.secure', 'ro.adb.secure', 'ro.debuggable', 'service.adb.tcp.port',
+                     'persist.adb.tcp.port', 'persist.sys.usb.config', 'ro.zygote', 'ro.vndk.version')
+    for origin, image in [('system', system), ('vendor', vendor)]:
+        if not image:
+            continue
+        for path in ('/build.prop', '/default.prop', '/etc/prop.default'):
+            values = {}
+            for line in fs(image, path).decode('utf-8', errors='replace').splitlines():
+                key, sep, value = line.partition('=')
+                if key.strip() in security_keys and sep and re.fullmatch(r'[A-Za-z0-9_,.-]{1,64}', value.strip()):
+                    values[key.strip()] = value.strip()
+            if values:
+                report['security_properties'][origin+path] = values
     report['stock_init_command_literals'] = {key: key.encode() in entries['init']['data'] for key in
         ('perform_apex_config', 'load_apex_configs', 'apexd.status', 'updatable')}
     report['scope'] = 'Static integration facts, not a full dependency, init-parser, VINTF, AVB or boot acceptance test'
@@ -234,5 +248,6 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as error:
-        print('::error::Static integration audit failed: '+type(error).__name__)
+        message = str(error) if type(error) is ValueError else type(error).__name__
+        print('::error::Static integration audit failed: '+message.replace('%', '%25').replace('\n', '%0A').replace('\r', '%0D'))
         raise SystemExit(1) from None
