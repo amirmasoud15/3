@@ -10,8 +10,8 @@ Sizes from Drive metadata match the partition sizes previously extracted by the 
 
 | File | Bytes | MiB | Downloaded and inspected locally |
 | --- | ---: | ---: | --- |
-| system.img | 1610612736 | 1536 | No: connector download limit |
-| vendor.img | 335544320 | 320 | No: connector download limit |
+| system.img | 1610612736 | 1536 | Actions only; not retained locally |
+| vendor.img | 335544320 | 320 | Actions only; not retained locally |
 | odm.img | 134217728 | 128 | No: connector download limit |
 | product.img | 134217728 | 128 | No: connector download limit |
 | boot.img | 16777216 | 16 | Yes |
@@ -21,7 +21,7 @@ Sizes from Drive metadata match the partition sizes previously extracted by the 
 | bootloader.img | 4194304 | 4 | No |
 | logo.img | 8388608 | 8 | No |
 
-The current Drive download tool accepts individual files only up to 104857600 bytes. An initial suggested workaround was to compress/split into 90 MiB parts. The user subsequently requested GitHub Actions instead: see `github-actions-intake.fa.md` for private service-account access and a read-only runner workflow. Large image contents have not yet been analyzed; that requires successful private runner authentication and download.
+The current Drive download tool accepts individual files only up to 104857600 bytes. An initial suggested workaround was to compress/split into 90 MiB parts. The user subsequently requested GitHub Actions instead and authorized temporarily public downloads of system/vendor. Both were downloaded, hash-checked and statically inspected on ephemeral Actions runners; see the execution evidence below. Neither large image is retained in this local workspace. ODM/product filesystem contents still await inspection.
 
 ## Verified local image hashes
 
@@ -45,7 +45,7 @@ A fresh read of `amirmasoud15/2`, ref `22`, `boot.img` produced the same MD5 as 
 - Boot and recovery `init` executables identify as ELF32, machine ARM (40).
 - Boot command line requests SELinux permissive mode and userdebug.
 - Both images contain the same three multi-DTB identifiers: `gxlx/p271/2g`, `gxlx2/p291/1g`, `gxlx2/p291/2g`. Runtime board selection and RAM size remain unverified.
-- Recovery fstab describes system/vendor/odm/product as ext4. The actual four filesystem images still need inspection.
+- Recovery fstab describes system/vendor/odm/product as ext4. Subsequent Actions inspection accepted raw ext-family filesystems for system/vendor; ODM/product remain uninspected.
 - `dtbo.img` begins with the Android DT table magic; overlays have not yet been fully decoded.
 - `vbmeta.img` is entirely zero-filled. This alone does **not** establish that Verified Boot or secure boot is disabled elsewhere.
 
@@ -62,9 +62,22 @@ Recovery ramdisk `prop.default` contains:
 
 The property file also contains a vendor FOTA secret field. Its value is intentionally omitted from this report; avoid publishing raw property dumps without review.
 
+## Successful Actions inspection of system and vendor
+
+After the user supplied temporarily public links, two manual runs completed successfully:
+
+| Image | Run | Verified evidence |
+| --- | --- | --- |
+| system.img | [47633112111](https://github.com/amirmasoud15/3/actions/runs/47633112111) | Exact expected size and MD5 match; raw ext-family filesystem; 1 allowlisted-property source; 2 standard VINTF files; SDK=28; Treble=true |
+| vendor.img | [47633114597](https://github.com/amirmasoud15/3/actions/runs/47633114597) | Exact expected size and MD5 match; raw ext-family filesystem; 2 allowlisted-property sources; 2 standard VINTF files; VNDK=28 |
+
+Evidence was read from the successful download/inspection job statuses and their GitHub Check annotations, not inferred from overall workflow color. Synthetic fixture test annotations are excluded from the observations above. The numerical properties are on-disk declarations, not live-device tests or proof of GSI compatibility.
+
+Raw images and detailed JSON reports were removed at the end of each job. Report artifact upload was skipped (the public-repository opt-in was not enabled). No persistent copy of either large image or its full filtered property/VINTF report was returned to the local workspace. A future build or deeper inspection will need another authorized download. SHA-256 was computed by the runner code but its value was not retrieved; no unobserved hash is recorded here.
+
 ## Remaining gates before a LineageOS port
 
-1. Obtain the four filesystem images via size-compatible transfer parts; hash and inspect them without modifying originals.
+1. Inspect ODM/product, and arrange authorized access to the binaries for deeper work. System/vendor already passed a first Actions download/hash/metadata check, but their binaries and detailed reports were not retained.
 2. Examine VINTF manifests/matrices, fstab/init, HAL/library ABIs, VNDK layout, kernel modules, firmware, SELinux policies and proprietary service dependencies.
 3. Confirm live board selection, recovery path, boot verification requirements and USB flashing package format.
 4. Choose stock-based customization or a LineageOS 16 port based on evidence. Independent vendor and Treble properties do not by themselves establish GSI compatibility, correct binder ABI, or complete hardware functionality.
