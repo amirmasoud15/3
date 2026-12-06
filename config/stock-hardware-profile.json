@@ -1,0 +1,1310 @@
+{
+  "scope": "Static hardware evidence only; no OS build or hardware functionality claim",
+  "raw_images_retained": false,
+  "images": {
+    "system.img": {
+      "run_id": 47634612667,
+      "source_commit": "5314e9d38c9c1c3d4dce6e2245e1e977e9b388ec",
+      "run_url": "https://github.com/amirmasoud15/3/actions/runs/47634612667",
+      "download_verified": true,
+      "evidence": {
+        "hal_inventory": {
+          "/etc/vintf/manifest.xml": [
+            {
+              "name": "android.hardware.graphics.composer",
+              "versions": [
+                "2.1"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.health",
+              "versions": [],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "vendor.amlogic.hardware.screencontrol",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            }
+          ],
+          "/compatibility_matrix.xml": [
+            {
+              "name": "android.hardware.audio",
+              "versions": [
+                "4.0"
+              ]
+            },
+            {
+              "name": "android.hardware.audio.effect",
+              "versions": [
+                "4.0"
+              ]
+            },
+            {
+              "name": "android.hardware.authsecret",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.automotive.audiocontrol",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.automotive.evs",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.automotive.vehicle",
+              "versions": [
+                "2.0"
+              ]
+            },
+            {
+              "name": "android.hardware.biometrics.fingerprint",
+              "versions": [
+                "2.1"
+              ]
+            },
+            {
+              "name": "android.hardware.bluetooth",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.bluetooth.a2dp",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.boot",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.broadcastradio",
+              "versions": [
+                "1.0-1"
+              ]
+            },
+            {
+              "name": "android.hardware.broadcastradio",
+              "versions": [
+                "2.0"
+              ]
+            },
+            {
+              "name": "android.hardware.camera.provider",
+              "versions": [
+                "2.4"
+              ]
+            },
+            {
+              "name": "android.hardware.cas",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.configstore",
+              "versions": [
+                "1.0-1"
+              ]
+            },
+            {
+              "name": "android.hardware.confirmationui",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.contexthub",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.drm",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.drm",
+              "versions": [
+                "1.1"
+              ]
+            },
+            {
+              "name": "android.hardware.dumpstate",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.gatekeeper",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.gnss",
+              "versions": [
+                "1.0-1"
+              ]
+            },
+            {
+              "name": "android.hardware.graphics.allocator",
+              "versions": [
+                "2.0"
+              ]
+            },
+            {
+              "name": "android.hardware.graphics.composer",
+              "versions": [
+                "2.1-2"
+              ]
+            },
+            {
+              "name": "android.hardware.graphics.mapper",
+              "versions": [
+                "2.0-1"
+              ]
+            },
+            {
+              "name": "android.hardware.health",
+              "versions": [
+                "2.0"
+              ]
+            },
+            {
+              "name": "android.hardware.ir",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.keymaster",
+              "versions": [
+                "3.0",
+                "4.0"
+              ]
+            },
+            {
+              "name": "android.hardware.keymaster",
+              "versions": [
+                "4.0"
+              ]
+            },
+            {
+              "name": "android.hardware.light",
+              "versions": [
+                "2.0"
+              ]
+            },
+            {
+              "name": "android.hardware.media.omx",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.memtrack",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.neuralnetworks",
+              "versions": [
+                "1.0-1"
+              ]
+            },
+            {
+              "name": "android.hardware.nfc",
+              "versions": [
+                "1.1"
+              ]
+            },
+            {
+              "name": "android.hardware.oemlock",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.power",
+              "versions": [
+                "1.0-2"
+              ]
+            },
+            {
+              "name": "android.hardware.radio",
+              "versions": [
+                "1.0-2"
+              ]
+            },
+            {
+              "name": "android.hardware.radio.config",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.renderscript",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.secure_element",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.sensors",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.soundtrigger",
+              "versions": [
+                "2.0-1"
+              ]
+            },
+            {
+              "name": "android.hardware.tetheroffload.config",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.tetheroffload.control",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.thermal",
+              "versions": [
+                "1.0-1"
+              ]
+            },
+            {
+              "name": "android.hardware.tv.cec",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.tv.input",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.usb",
+              "versions": [
+                "1.0-1"
+              ]
+            },
+            {
+              "name": "android.hardware.usb.gadget",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.vibrator",
+              "versions": [
+                "1.0-2"
+              ]
+            },
+            {
+              "name": "android.hardware.vr",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.weaver",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.wifi",
+              "versions": [
+                "1.0-2"
+              ]
+            },
+            {
+              "name": "android.hardware.wifi.hostapd",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.wifi.offload",
+              "versions": [
+                "1.0"
+              ]
+            },
+            {
+              "name": "android.hardware.wifi.supplicant",
+              "versions": [
+                "1.0-1"
+              ]
+            }
+          ]
+        },
+        "hardware_startup_references": {},
+        "elf_probes": {
+          "/lib/libbinder.so": {
+            "bits": 32,
+            "machine": 40,
+            "binder_write_read_ioctl_literals": [],
+            "binder_abi": {
+              "status": "static-evidence",
+              "binder_struct_bits": [
+                64
+              ],
+              "meaning": "Compiler constants in stock libbinder; runtime BINDER_VERSION still required"
+            }
+          }
+        },
+        "preservation_assets": {
+          "/usr/keylayout/AVRCP.kl": {
+            "size": 811,
+            "sha256": "bce0de89d54c072dedc3025dce55ab2e3009fcd23c01c22c189cdc74eed4ba2e",
+            "key_entries": 7
+          },
+          "/usr/keylayout/Generic.kl": {
+            "size": 9173,
+            "sha256": "3a64cfbf789a0b41846ce3ffbc82fad1265e7b4840c07ce74d3a5b81722edff1",
+            "key_entries": 239
+          },
+          "/usr/keylayout/Vendor_0079_Product_0011.kl": {
+            "size": 810,
+            "sha256": "fbc04cb1038fb3ee439e7ff66c23292abebfbc9e669f29ceb404393e480e5c0b",
+            "key_entries": 8
+          },
+          "/usr/keylayout/Vendor_045e_Product_028e.kl": {
+            "size": 1277,
+            "sha256": "ee3a51c7963c4eb964a7543678e44a6ad965f708f717b842e2b6b3b7e1eb72eb",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_045e_Product_02d1.kl": {
+            "size": 1277,
+            "sha256": "fae181db54adc70a57f184256c92bcaea26bee5cd852958de657339e791466be",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_045e_Product_02e0.kl": {
+            "size": 1395,
+            "sha256": "f76c3e09360223a050b38268497dd23361b6c3351e39a0eaccc9564dadd06846",
+            "key_entries": 0
+          },
+          "/usr/keylayout/Vendor_046d_Product_b501.kl": {
+            "size": 1416,
+            "sha256": "44f92cd2121beceb55fba4dcdeab16a2cac002dba7b9d167bece46aeac643851",
+            "key_entries": 30
+          },
+          "/usr/keylayout/Vendor_046d_Product_c216.kl": {
+            "size": 1027,
+            "sha256": "5bc9d7777660a7f92a197bd5ccf39788e2433a30c224c58bf2d7e1158dcd9921",
+            "key_entries": 0
+          },
+          "/usr/keylayout/Vendor_046d_Product_c219.kl": {
+            "size": 943,
+            "sha256": "738ea5393578328f9a3bfe70b527e520d133b83f5b4e5d34da94930f1b471b63",
+            "key_entries": 12
+          },
+          "/usr/keylayout/Vendor_046d_Product_c21d.kl": {
+            "size": 925,
+            "sha256": "eee743911e25fb58e8288b285c2dc2046f4ccb381eb881d1465e7ddfab5abf4e",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_046d_Product_c21f.kl": {
+            "size": 950,
+            "sha256": "ff5da9a1d4944cdd5e7e6921867e54fac9747735fef196f16c83d696f3f3d10e",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_046d_Product_c294.kl": {
+            "size": 1325,
+            "sha256": "bb37625cac3c96647932e715479d15bafc729a2a3c29eb8daf1e99860f746d1e",
+            "key_entries": 0
+          },
+          "/usr/keylayout/Vendor_046d_Product_c299.kl": {
+            "size": 1392,
+            "sha256": "ff5ebb8ece58ab909af3538a8a89dc62959d3a5cb8d4cf6ec81521fb044e683c",
+            "key_entries": 0
+          },
+          "/usr/keylayout/Vendor_046d_Product_c532.kl": {
+            "size": 2793,
+            "sha256": "adb12e9f67cecb798648e46e71c437000d69b76ee284188064e2b462fc2c16c7",
+            "key_entries": 104
+          },
+          "/usr/keylayout/Vendor_054c_Product_0268.kl": {
+            "size": 1454,
+            "sha256": "4b467e6e22d52667c8c12c3e4df96e52fab09580ba88bcd09337cc66c4bb0e7a",
+            "key_entries": 0
+          },
+          "/usr/keylayout/Vendor_054c_Product_05c4.kl": {
+            "size": 1746,
+            "sha256": "75a51c0947d8d86c3d72c33988d0482d1ee7735e5ee22a0413e063f8377ace08",
+            "key_entries": 0
+          },
+          "/usr/keylayout/Vendor_054c_Product_09cc.kl": {
+            "size": 1746,
+            "sha256": "75a51c0947d8d86c3d72c33988d0482d1ee7735e5ee22a0413e063f8377ace08",
+            "key_entries": 0
+          },
+          "/usr/keylayout/Vendor_0583_Product_2060.kl": {
+            "size": 788,
+            "sha256": "cf807d3df2a451ef1ba8c67942584b649cc72cf571c58a59763c4866ded46586",
+            "key_entries": 8
+          },
+          "/usr/keylayout/Vendor_05ac_Product_0239.kl": {
+            "size": 2399,
+            "sha256": "6e31ce1f1b45147002a5b83f37ba1caf4242ea6db6a85dec40ad0c8af91b9276",
+            "key_entries": 93
+          },
+          "/usr/keylayout/Vendor_0b05_Product_4500.kl": {
+            "size": 1021,
+            "sha256": "70272b1f948db26f53d2a6ca5f5f021244dfea93e96908860cd2290e4e78101e",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_1038_Product_1412.kl": {
+            "size": 850,
+            "sha256": "b99b31b6baaa5733b84c832ab72e326ae58cbad926af82a592121bbee02c79ff",
+            "key_entries": 8
+          },
+          "/usr/keylayout/Vendor_12bd_Product_d015.kl": {
+            "size": 805,
+            "sha256": "2af703379a3c9f6c77b14c20b4ebc852f7b10e45e6eae9e6f68bf5743e862dbc",
+            "key_entries": 8
+          },
+          "/usr/keylayout/Vendor_1532_Product_0900.kl": {
+            "size": 1021,
+            "sha256": "fa75ecd4640c4f565b08f123ac3d2be6369e7d136fd5f25374ee480b8112c503",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_1689_Product_fd00.kl": {
+            "size": 988,
+            "sha256": "947e09d1c0f79e71a581c8861609eec2da8b084df0e34c20a27336aa4bb678f3",
+            "key_entries": 15
+          },
+          "/usr/keylayout/Vendor_1689_Product_fd01.kl": {
+            "size": 942,
+            "sha256": "b1e954b43b52ad82290859c8d9737f24b927e3cec5cc6a04d7cd011c62963a7a",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_1689_Product_fe00.kl": {
+            "size": 942,
+            "sha256": "83d9e1841f261d174ae5b3a675fa2c71fdabf9bf770710b1be079cd1cb5b8ee7",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_18d1_Product_2c40.kl": {
+            "size": 1013,
+            "sha256": "7168845cf3d59c824312b11506c48efd3971f906daf6bbf556e7201bddbbd3f9",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_18d1_Product_5018.kl": {
+            "size": 1544,
+            "sha256": "81c355325515df84293b2746e0c9176f7d549b39d84be8c73723c7d7fef9a7f3",
+            "key_entries": 57
+          },
+          "/usr/keylayout/Vendor_1949_Product_0401.kl": {
+            "size": 831,
+            "sha256": "6da139238a79463fadd4eafb133ef75f3b3208d7682018f1dceab03306867a5b",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_1bad_Product_f016.kl": {
+            "size": 935,
+            "sha256": "2b67e16a321d66ffa26ee708cfd3602ec2abe2fbeab7a457cd347eeeb30393b8",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_1bad_Product_f023.kl": {
+            "size": 940,
+            "sha256": "129334073ee5ebd742f6ee72e5f3427ce937ea8e25b49711e7eb8d0fd9ffb06d",
+            "key_entries": 10
+          },
+          "/usr/keylayout/Vendor_1bad_Product_f027.kl": {
+            "size": 935,
+            "sha256": "ea00e14c1f7972307f86ede2b31caf0ba1fe908fff9b8a1c5faf9fc1c410f583",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_1bad_Product_f036.kl": {
+            "size": 951,
+            "sha256": "bdb74e2c1224bf33eda8a41b3ca9e77a48a2cea98a1903490889a643a7d2202d",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_1d79_Product_0009.kl": {
+            "size": 1017,
+            "sha256": "1723364da48d9a4d0a2d1e7e38dde3cc0e447f076f6ab5dd4203c70ecf5088b9",
+            "key_entries": 15
+          },
+          "/usr/keylayout/Vendor_22b8_Product_093d.kl": {
+            "size": 1994,
+            "sha256": "7f0309c1de67a80778fc204fd615de9545680f786e5a3a7781ff73385dfa7714",
+            "key_entries": 86
+          },
+          "/usr/keylayout/Vendor_2378_Product_1008.kl": {
+            "size": 968,
+            "sha256": "b8125324952fbc686273abea889619de9bc41ab6a6b4ab3cfccd4a12168e23b8",
+            "key_entries": 10
+          },
+          "/usr/keylayout/Vendor_2378_Product_100a.kl": {
+            "size": 955,
+            "sha256": "fea4575d11be8ccb12a614ac1fe9af648986bea8d241e59cd6c4f64cdfe88bfe",
+            "key_entries": 10
+          },
+          "/usr/keylayout/qwerty.kl": {
+            "size": 2410,
+            "sha256": "b18555881a90808b5b9189f6d34ed37731365f6b4bcd4ab6c00fd56010c4f7bd",
+            "key_entries": 98
+          }
+        },
+        "inventory": {
+          "/": [
+            "app",
+            "bin",
+            "build.prop",
+            "compatibility_matrix.xml",
+            "etc",
+            "fake-libs",
+            "fonts",
+            "framework",
+            "lib",
+            "lost+found",
+            "media",
+            "preinstall",
+            "priv-app",
+            "product",
+            "recovery-from-boot.p",
+            "usr",
+            "vendor",
+            "xbin"
+          ],
+          "/etc/init": [
+            "android.hidl.allocator@1.0-service.rc",
+            "atrace.rc",
+            "atrace_userdebug.rc",
+            "audioserver.rc",
+            "blank_screen.rc",
+            "bootanim.rc",
+            "bootstat-debug.rc",
+            "bootstat.rc",
+            "cameraserver.rc",
+            "drmserver.rc",
+            "dumpstate.rc",
+            "gatekeeperd.rc",
+            "hwservicemanager.rc",
+            "incidentd.rc",
+            "init-debug.rc",
+            "installd.rc",
+            "keystore.rc",
+            "lmkd.rc",
+            "logcatd.rc",
+            "logd.rc",
+            "logtagd.rc",
+            "mdnsd.rc",
+            "mediadrmserver.rc",
+            "mediaextractor.rc",
+            "mediametrics.rc",
+            "mediaserver.rc",
+            "mtpd.rc",
+            "netd.rc",
+            "perfetto.rc",
+            "perfprofd.rc",
+            "racoon.rc",
+            "screencontrol.rc",
+            "servicemanager.rc",
+            "statsd.rc",
+            "storaged.rc",
+            "surfaceflinger.rc",
+            "thermalservice.rc",
+            "tombstoned.rc",
+            "uncrypt.rc",
+            "usbd.rc",
+            "vdc.rc",
+            "vold.rc",
+            "wait_for_keymaster.rc",
+            "wifi-events.rc",
+            "wificond.rc"
+          ],
+          "/etc/vintf": [
+            "compatibility_matrix.1.xml",
+            "compatibility_matrix.2.xml",
+            "compatibility_matrix.3.xml",
+            "compatibility_matrix.device.xml",
+            "compatibility_matrix.legacy.xml",
+            "manifest.xml"
+          ],
+          "/usr/keylayout": [
+            "AVRCP.kl",
+            "Generic.kl",
+            "Vendor_0079_Product_0011.kl",
+            "Vendor_045e_Product_028e.kl",
+            "Vendor_045e_Product_02d1.kl",
+            "Vendor_045e_Product_02e0.kl",
+            "Vendor_046d_Product_b501.kl",
+            "Vendor_046d_Product_c216.kl",
+            "Vendor_046d_Product_c219.kl",
+            "Vendor_046d_Product_c21d.kl",
+            "Vendor_046d_Product_c21f.kl",
+            "Vendor_046d_Product_c294.kl",
+            "Vendor_046d_Product_c299.kl",
+            "Vendor_046d_Product_c532.kl",
+            "Vendor_054c_Product_0268.kl",
+            "Vendor_054c_Product_05c4.kl",
+            "Vendor_054c_Product_09cc.kl",
+            "Vendor_0583_Product_2060.kl",
+            "Vendor_05ac_Product_0239.kl",
+            "Vendor_0b05_Product_4500.kl",
+            "Vendor_1038_Product_1412.kl",
+            "Vendor_12bd_Product_d015.kl",
+            "Vendor_1532_Product_0900.kl",
+            "Vendor_1689_Product_fd00.kl",
+            "Vendor_1689_Product_fd01.kl",
+            "Vendor_1689_Product_fe00.kl",
+            "Vendor_18d1_Product_2c40.kl",
+            "Vendor_18d1_Product_5018.kl",
+            "Vendor_1949_Product_0401.kl",
+            "Vendor_1bad_Product_f016.kl",
+            "Vendor_1bad_Product_f023.kl",
+            "Vendor_1bad_Product_f027.kl",
+            "Vendor_1bad_Product_f036.kl",
+            "Vendor_1d79_Product_0009.kl",
+            "Vendor_22b8_Product_093d.kl",
+            "Vendor_2378_Product_1008.kl",
+            "Vendor_2378_Product_100a.kl",
+            "qwerty.kl"
+          ],
+          "/usr/idc": [
+            "AVRCP.idc",
+            "qwerty.idc",
+            "qwerty2.idc"
+          ],
+          "/lib/hw": [
+            "android.hidl.memory@1.0-impl.so",
+            "audio.a2dp.default.so",
+            "screen_source.amlogic.so"
+          ]
+        }
+      }
+    },
+    "vendor.img": {
+      "run_id": 47634614669,
+      "source_commit": "5314e9d38c9c1c3d4dce6e2245e1e977e9b388ec",
+      "run_url": "https://github.com/amirmasoud15/3/actions/runs/47634614669",
+      "download_verified": true,
+      "evidence": {
+        "hal_inventory": {
+          "/etc/vintf/manifest.xml": [
+            {
+              "name": "android.hardware.audio",
+              "versions": [
+                "4.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.audio.effect",
+              "versions": [
+                "4.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.bluetooth",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.camera.provider",
+              "versions": [
+                "2.4"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.cas",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.configstore",
+              "versions": [
+                "1.1"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.drm",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.dumpstate",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.gatekeeper",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.graphics.allocator",
+              "versions": [
+                "2.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.graphics.composer",
+              "versions": [
+                "2.2"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.graphics.mapper",
+              "versions": [
+                "2.1"
+              ],
+              "transport": "passthrough",
+              "arch": "32+64"
+            },
+            {
+              "name": "android.hardware.health",
+              "versions": [
+                "2.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.ir",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.keymaster",
+              "versions": [
+                "3.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.light",
+              "versions": [
+                "2.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.media.omx",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.memtrack",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.power",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.soundtrigger",
+              "versions": [
+                "2.1"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.thermal",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.tv.cec",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.usb",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.wifi",
+              "versions": [
+                "1.2"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.wifi.hostapd",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "android.hardware.wifi.supplicant",
+              "versions": [
+                "1.1"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "vendor.amlogic.hardware.hdmicec",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "vendor.amlogic.hardware.miracast_hdcp2",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "vendor.amlogic.hardware.remotecontrol",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "vendor.amlogic.hardware.subtitleserver",
+              "versions": [
+                "1.0"
+              ],
+              "transport": "hwbinder"
+            },
+            {
+              "name": "vendor.amlogic.hardware.systemcontrol",
+              "versions": [
+                "1.1"
+              ],
+              "transport": "hwbinder"
+            }
+          ],
+          "/etc/vintf/compatibility_matrix.xml": []
+        },
+        "hardware_startup_references": {
+          "/etc/init/init.hbg.remote.rc": [
+            "/data/vendor/HBG/remote.txt",
+            "/vendor/etc/remote.txt"
+          ],
+          "/etc/init/hw/init.amlogic.board.rc": [
+            "/boot/aml_nftl_dev.ko",
+            "/vendor/bin/remotecfg.sh",
+            "/vendor/lib/modules/aml_hardware_dmx.ko",
+            "/vendor/lib/modules/cfg80211.ko",
+            "/vendor/lib/modules/dovi.ko",
+            "/vendor/lib/modules/hdr10_tmo_alg.ko",
+            "/vendor/lib/modules/mali.ko",
+            "/vendor/lib/sl_hdr.ko"
+          ],
+          "/etc/init/hw/init.amlogic.media.rc": [
+            "/vendor/lib/modules/amvdec_avs.ko",
+            "/vendor/lib/modules/amvdec_avs2.ko",
+            "/vendor/lib/modules/amvdec_h264.ko",
+            "/vendor/lib/modules/amvdec_h264mvc.ko",
+            "/vendor/lib/modules/amvdec_h265.ko",
+            "/vendor/lib/modules/amvdec_mavs.ko",
+            "/vendor/lib/modules/amvdec_mh264.ko",
+            "/vendor/lib/modules/amvdec_mjpeg.ko",
+            "/vendor/lib/modules/amvdec_mmjpeg.ko",
+            "/vendor/lib/modules/amvdec_mmpeg12.ko",
+            "/vendor/lib/modules/amvdec_mmpeg4.ko",
+            "/vendor/lib/modules/amvdec_mpeg12.ko",
+            "/vendor/lib/modules/amvdec_mpeg4.ko",
+            "/vendor/lib/modules/amvdec_real.ko",
+            "/vendor/lib/modules/amvdec_vc1.ko",
+            "/vendor/lib/modules/amvdec_vp9.ko",
+            "/vendor/lib/modules/decoder_common.ko",
+            "/vendor/lib/modules/encoder.ko",
+            "/vendor/lib/modules/firmware.ko",
+            "/vendor/lib/modules/media_clock.ko",
+            "/vendor/lib/modules/stream_input.ko",
+            "/vendor/lib/modules/vpu.ko"
+          ],
+          "/etc/init/hw/init.amlogic.rc": [
+            "/vendor/lib/modules/aml_thermal.ko",
+            "/vendor/lib/modules/btmtksdio.ko",
+            "/vendor/lib/modules/sprdbt_tty.ko",
+            "/vendor/lib/modules/uwe5621_bsp_sdio.ko"
+          ],
+          "/etc/init/hw/init.amlogic.tb_detect.rc": [
+            "/vendor/lib/modules/tb_detect.ko"
+          ]
+        },
+        "elf_probes": {
+          "/lib/hw/gralloc.amlogic.so": {
+            "bits": 32,
+            "machine": 40,
+            "binder_write_read_ioctl_literals": []
+          },
+          "/lib/egl/libGLES_mali.so": {
+            "bits": 32,
+            "machine": 40,
+            "binder_write_read_ioctl_literals": []
+          },
+          "/bin/remotecfg": {
+            "bits": 32,
+            "machine": 40,
+            "binder_write_read_ioctl_literals": []
+          }
+        },
+        "preservation_assets": {
+          "/etc/fstab.amlogic": {
+            "size": 1931,
+            "sha256": "a5c58fd993a73425463d8899df77e27ee431a1a75d98f2d86430ad9704977d08"
+          },
+          "/etc/remote.cfg": {
+            "size": 598,
+            "sha256": "9b7a4a0c50a994caa5ac85fe1d0e89007b15388d6bdd39d54d8e2ca372a7b50f"
+          },
+          "/etc/remote.txt": {
+            "size": 169,
+            "sha256": "651ec99c867f0902024262d22ba1865354941b6d72a5dcc9f55d0955002c3c37"
+          },
+          "/etc/init/init.hbg.remote.rc": {
+            "size": 135,
+            "sha256": "ff46bd6a7dec9806ed7a19dfd466b0215cb220b5df6f0c6010fe703075ac89f3"
+          },
+          "/usr/keylayout/Generic.kl": {
+            "size": 9485,
+            "sha256": "93c10f1281e5a9e998256867a641360c9229963a6dc1671affd96b7171781ad3",
+            "key_entries": 239
+          },
+          "/usr/keylayout/Vendor_0001_Product_0001.kl": {
+            "size": 2118,
+            "sha256": "7502a619ec14555108b0136dba0642bf9078e7aaeeb09c425851e9590b698594",
+            "key_entries": 117
+          },
+          "/usr/keylayout/Vendor_005d_Product_0001.kl": {
+            "size": 492,
+            "sha256": "eefddf1896b98ec85b06227c9661e9dbe2fe87b815e70fc1e30d9b12da60902d",
+            "key_entries": 23
+          },
+          "/usr/keylayout/Vendor_005d_Product_0002.kl": {
+            "size": 1399,
+            "sha256": "bc201c3d96c0ad2de5c8bac85d5f3b69d2ec0bdb6ba115c4ae3a556829bd3879",
+            "key_entries": 27
+          },
+          "/usr/keylayout/Vendor_0484_Product_5738.kl": {
+            "size": 9191,
+            "sha256": "352a85d27464d642dfac89691ea3ae85e58c76eca9eda3262b0d45eee012c1be",
+            "key_entries": 236
+          },
+          "/usr/keylayout/Vendor_0508_Product_0110.kl": {
+            "size": 492,
+            "sha256": "eefddf1896b98ec85b06227c9661e9dbe2fe87b815e70fc1e30d9b12da60902d",
+            "key_entries": 23
+          },
+          "/usr/keylayout/Vendor_0c45_Product_1109.kl": {
+            "size": 1155,
+            "sha256": "b36100200f14685c7697955d859d0666187734a9c525e35b13a19b02500ac255",
+            "key_entries": 11
+          },
+          "/usr/keylayout/Vendor_1d5a_Product_c082.kl": {
+            "size": 493,
+            "sha256": "321d05ed1ddf3f2c277a0e3e59e7c819ca7d00610675ecde7aee4a9d451aa23e",
+            "key_entries": 23
+          },
+          "/usr/keylayout/Vendor_7045_Product_1820.kl": {
+            "size": 1167,
+            "sha256": "9e184b5b1cc98e6ebfd39de39622641de60f4067968d186b718e8516d6ae53a5",
+            "key_entries": 12
+          },
+          "/usr/keylayout/Vendor_7545_Product_0180.kl": {
+            "size": 1111,
+            "sha256": "4c20cd6fe5e4922670af99fbc64ccc9f2593ec0d13c1e940925713d4924ed7aa",
+            "key_entries": 30
+          }
+        },
+        "inventory": {
+          "/": [
+            "app",
+            "bin",
+            "build.prop",
+            "default.prop",
+            "etc",
+            "firmware",
+            "framework",
+            "lib",
+            "lost+found",
+            "package_config",
+            "preinstall",
+            "ueventd.rc",
+            "usr",
+            "xbin"
+          ],
+          "/etc": [
+            "fstab.amlogic",
+            "remote.cfg",
+            "remote.txt"
+          ],
+          "/etc/init": [
+            "android.hardware.audio@2.0-service.rc",
+            "android.hardware.bluetooth@1.0-service.rc",
+            "android.hardware.camera.provider@2.4-service.rc",
+            "android.hardware.cas@1.0-service.rc",
+            "android.hardware.configstore@1.1-service.rc",
+            "android.hardware.drm@1.0-service.rc",
+            "android.hardware.drm@1.1-service.clearkey.rc",
+            "android.hardware.drm@1.1-service.widevine.rc",
+            "android.hardware.gatekeeper@1.0-service.rc",
+            "android.hardware.graphics.allocator@2.0-service.rc",
+            "android.hardware.graphics.composer@2.2-service.rc",
+            "android.hardware.health@2.0-service.rc",
+            "android.hardware.ir@1.0-service.rc",
+            "android.hardware.keymaster@3.0-service.rc",
+            "android.hardware.light@2.0-service.rc",
+            "android.hardware.media.omx@1.0-service.rc",
+            "android.hardware.memtrack@1.0-service.rc",
+            "android.hardware.power@1.0-service.rc",
+            "android.hardware.thermal@1.0-service.rc",
+            "android.hardware.tv.cec@1.0-service.rc",
+            "android.hardware.usb@1.0-service.rc",
+            "android.hardware.wifi@1.0-service.rc",
+            "hdmicecd.rc",
+            "hostapd.android.rc",
+            "hw",
+            "init.hbg.remote.rc",
+            "init.proj.rc",
+            "miracast_hdcp2.rc",
+            "rc_server.rc",
+            "subtitleserver.rc",
+            "systemcontrol.rc",
+            "vndservicemanager.rc",
+            "wifi_preload.rc"
+          ],
+          "/etc/init/hw": [
+            "init.amlogic.bluetooth.rc",
+            "init.amlogic.board.rc",
+            "init.amlogic.media.rc",
+            "init.amlogic.rc",
+            "init.amlogic.tb_detect.rc",
+            "init.amlogic.usb.rc",
+            "init.amlogic.wifi.rc",
+            "init.amlogic.wifi_buildin.rc"
+          ],
+          "/etc/vintf": [
+            "compatibility_matrix.xml",
+            "manifest.xml"
+          ],
+          "/usr/keylayout": [
+            "Generic.kl",
+            "Vendor_0001_Product_0001.kl",
+            "Vendor_005d_Product_0001.kl",
+            "Vendor_005d_Product_0002.kl",
+            "Vendor_0484_Product_5738.kl",
+            "Vendor_0508_Product_0110.kl",
+            "Vendor_0c45_Product_1109.kl",
+            "Vendor_1d5a_Product_c082.kl",
+            "Vendor_7045_Product_1820.kl",
+            "Vendor_7545_Product_0180.kl"
+          ],
+          "/usr/idc": [
+            "Vendor_1915_Product_0001.idc",
+            "Vendor_1d5a_Product_c082.idc"
+          ],
+          "/lib/hw": [
+            "android.hardware.audio.effect@4.0-impl.so",
+            "android.hardware.audio@4.0-impl.so",
+            "android.hardware.bluetooth@1.0-impl.so",
+            "android.hardware.camera.provider@2.4-impl.so",
+            "android.hardware.drm@1.0-impl.so",
+            "android.hardware.gatekeeper@1.0-impl.so",
+            "android.hardware.graphics.allocator@2.0-impl.so",
+            "android.hardware.graphics.mapper@2.0-impl-2.1.so",
+            "android.hardware.ir@1.0-impl.so",
+            "android.hardware.keymaster@3.0-impl.so",
+            "android.hardware.light@2.0-impl.so",
+            "android.hardware.memtrack@1.0-impl.so",
+            "android.hardware.power@1.0-impl.so",
+            "android.hardware.soundtrigger@2.0-impl.so",
+            "android.hardware.soundtrigger@2.1-impl.so",
+            "android.hardware.thermal@1.0-impl.so",
+            "android.hardware.tv.cec@1.0-impl.so",
+            "audio.primary.amlogic.so",
+            "audio.primary.default.so",
+            "audio.r_submix.default.so",
+            "audio.stub.default.so",
+            "audio.usb.default.so",
+            "camera.amlogic.so",
+            "consumerir.amlogic.so",
+            "gatekeeper.amlogic.so",
+            "gralloc.amlogic.so",
+            "gralloc.default.so",
+            "hdmi_cec.amlogic.so",
+            "hwcomposer.amlogic.so",
+            "local_time.default.so",
+            "memtrack.amlogic.so",
+            "power.amlogic.so",
+            "power.default.so",
+            "thermal.amlogic.so",
+            "tv_input.default.so",
+            "vibrator.default.so"
+          ],
+          "/lib/egl": [
+            "libGLES_mali.so"
+          ],
+          "/lib/modules": [
+            "8188eu.ko",
+            "8189es.ko",
+            "8189fs.ko",
+            "8723bs.ko",
+            "8723bu.ko",
+            "8723ds.ko",
+            "8723du.ko",
+            "8821au.ko",
+            "8821cs.ko",
+            "8821cu.ko",
+            "8822bs.ko",
+            "8822bu.ko",
+            "8822cs.ko",
+            "aml_hardware_dmx.ko",
+            "amvdec_avs.ko",
+            "amvdec_avs2.ko",
+            "amvdec_h264.ko",
+            "amvdec_h264mvc.ko",
+            "amvdec_h265.ko",
+            "amvdec_mavs.ko",
+            "amvdec_mh264.ko",
+            "amvdec_mjpeg.ko",
+            "amvdec_mmjpeg.ko",
+            "amvdec_mmpeg12.ko",
+            "amvdec_mmpeg4.ko",
+            "amvdec_mpeg12.ko",
+            "amvdec_mpeg4.ko",
+            "amvdec_real.ko",
+            "amvdec_vc1.ko",
+            "amvdec_vp9.ko",
+            "bcmdhd.ko",
+            "btmtk_usb.ko",
+            "btmtksdio.ko",
+            "btusb.ko",
+            "ci.ko",
+            "cimax-usb.ko",
+            "decoder_common.ko",
+            "dhd.ko",
+            "encoder.ko",
+            "firmware.ko",
+            "hdr10_tmo_alg.ko",
+            "mali.ko",
+            "media_clock.ko",
+            "modules.alias",
+            "modules.dep",
+            "mt7601usta.ko",
+            "mt7603usta.ko",
+            "mtprealloc.ko",
+            "rtk_btusb.ko",
+            "sprdbt_tty.ko",
+            "sprdwl_ng.ko",
+            "ssv6051.ko",
+            "ssv6x5x.ko",
+            "ssv_hwif_ctrl.ko",
+            "stream_input.ko",
+            "tb_detect.ko",
+            "uwe5621_bsp_sdio.ko",
+            "vpu.ko",
+            "wlan_6174.ko",
+            "wlan_9377.ko",
+            "wlan_9379.ko",
+            "wlan_mt7663_sdio.ko",
+            "wlan_mt76x8_sdio.ko",
+            "wlan_mt76x8_usb.ko"
+          ]
+        }
+      }
+    },
+    "odm.img": {
+      "run_id": 47634409023,
+      "source_commit": "8971733f31cf22ce98a759c7651fe889b99338b7",
+      "run_url": "https://github.com/amirmasoud15/3/actions/runs/47634409023",
+      "download_verified": true,
+      "evidence": {
+        "hal_inventory": {},
+        "hardware_startup_references": {},
+        "elf_probes": {},
+        "preservation_assets": {},
+        "inventory": {
+          "/": [
+            "etc",
+            "lost+found"
+          ]
+        }
+      }
+    },
+    "product.img": {
+      "run_id": 47634411296,
+      "source_commit": "8971733f31cf22ce98a759c7651fe889b99338b7",
+      "run_url": "https://github.com/amirmasoud15/3/actions/runs/47634411296",
+      "download_verified": true,
+      "evidence": {
+        "hal_inventory": {},
+        "hardware_startup_references": {},
+        "elf_probes": {},
+        "preservation_assets": {},
+        "inventory": {
+          "/": [
+            "app",
+            "build.prop",
+            "lib",
+            "lost+found",
+            "media",
+            "priv-app"
+          ]
+        }
+      }
+    }
+  }
+}

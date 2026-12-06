@@ -1,4 +1,5 @@
 import base64
+import copy
 import hashlib
 import importlib.util
 import json
@@ -6,6 +7,8 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+import sys
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,8 +20,11 @@ def module(name):
     return result
 
 
+collector = module("collect_actions_evidence")
 probe = module("hardware_probe")
 boot = module("stock_boot_audit")
+with patch.dict(sys.modules, {"stock_boot_audit": boot}):
+    guard = module("verify_boot_preservation")
 
 
 class HardwareProbeTests(unittest.TestCase):
@@ -72,11 +78,45 @@ class HardwareProbeTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(raw).hexdigest(), pieces[0]['sha256'])
             self.assertEqual(json.loads(raw), expected)
 
+    def test_collector_rejects_missing_duplicate_and_corrupt_chunks(self):
+        hardware = {section: {} for section in collector.SECTIONS}
+        chunks = list(probe.evidence_chunks('system.img', hardware))
+        def annotations(items):
+            return ([{'title': 'Download verified',
+                      'message': 'system.img: exact size and recorded MD5 match.'}]
+                    + [{'title': 'Hardware evidence chunk', 'message': json.dumps(item)} for item in items])
+        self.assertEqual(collector.reassemble(annotations(chunks), 'system.img'), hardware)
+        with self.assertRaises(ValueError):
+            collector.reassemble(annotations(chunks[:-1]), 'system.img')
+        with self.assertRaises(ValueError):
+            collector.reassemble(annotations(chunks + [chunks[0]]), 'system.img')
+        corrupt = copy.deepcopy(chunks)
+        corrupt[0]['data'] = base64.b64encode(b'wrong').decode()
+        with self.assertRaises(ValueError):
+            collector.reassemble(annotations(corrupt), 'system.img')
+        with self.assertRaises(ValueError):
+            collector.reassemble(annotations(chunks)[1:], 'system.img')
+
     def test_boot_config_distinguishes_disabled_and_absent(self):
         result = boot.config_values("CONFIG_ARM=y\n# CONFIG_OVERLAY_FS is not set\n")
         self.assertEqual(result["CONFIG_ARM"], "y")
         self.assertEqual(result["CONFIG_OVERLAY_FS"], "n")
         self.assertIsNone(result["CONFIG_ANDROID_BINDER_IPC_32BIT"])
+
+    def test_candidate_guard_rejects_kernel_layout_size_and_arch_changes(self):
+        stock = json.loads((ROOT / "config/stock-boot-profile.json").read_text())
+        self.assertEqual(guard.preservation_errors(stock, stock), [])
+        for key in ("kernel", "layout", "size", "arch"):
+            candidate = copy.deepcopy(stock)
+            if key == "kernel":
+                candidate['kernel']['sha256'] = '0' * 64
+            elif key == "layout":
+                candidate['header_addresses']['kernel'] += 2048
+            elif key == "size":
+                candidate['boot_bytes'] += 1
+            else:
+                candidate['ramdisk']['init']['bits'] = 64
+            self.assertTrue(guard.preservation_errors(stock, candidate), key)
 
     def test_boot_audit_rejects_non_images(self):
         with tempfile.TemporaryDirectory() as tmp:

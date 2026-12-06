@@ -2,7 +2,11 @@
 
 Read-only tooling for investigating the stock Amlogic Android images before deciding on stock-based customization or a LineageOS 16 port.
 
+- [پورت اندروید ۱۰ در ۱۰ مرحله: شواهد، پیشرفت واقعی و موانع باقی‌مانده](docs/lineage17-ten-stages.fa.md)
 - [راهنمای فارسی GitHub Actions و دسترسی خصوصی Drive](docs/github-actions-intake.fa.md)
+- Audited stock kernel/boot invariants: `config/stock-boot-profile.json`
+- Verified HAL/IR/keylayout evidence: `config/stock-hardware-profile.json`
+- Android 10 port requirements and release gates: `config/lineage17-port.json`
 - [Verified intake findings and remaining compatibility gates](docs/stock-firmware-intake.md)
 - Workflow: `.github/workflows/stock-firmware-intake.yml`
 

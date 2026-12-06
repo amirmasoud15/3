@@ -1,0 +1,56 @@
+{
+  "project": "UNOFFICIAL LineageOS 17.1 investigation for Amlogic p291-family",
+  "android_target": {"release": "10", "api": 29, "lineage_branch": "lineage-17.1"},
+  "architecture": {
+    "userspace": "ARM32",
+    "kernel": "ARM32",
+    "stock_libbinder_struct_bits_static_evidence": 64,
+    "provisional_gsi_family": "a64",
+    "a64_means": "32-bit ARM userspace with 64-bit Binder structures; NOT ARM64",
+    "runtime_binder_version_confirmed": false,
+    "live_board_and_ram_variant_confirmed": false
+  },
+  "stock_boot_profile": "config/stock-boot-profile.json",
+  "preserve": {
+    "kernel_payload_sha256": "cf3a939e69755fa46a4d0ea0fe9ff7cc9dc85f57bdd85842b8e025fb5f9d7cb0",
+    "bootloader_partition": "leave untouched",
+    "logo_partition": "leave untouched",
+    "dtbo_partition": "leave untouched",
+    "security_and_calibration_partitions": "leave untouched",
+    "vendor": "retain stock hardware stack; assess any changes individually",
+    "ir": "retain vendor remote configs, init services and input keylayouts; verify live scan codes and any data override",
+    "bootanimation": "not yet inventoried; bootloader logo and Android boot animation are separate"
+  },
+  "partition_budgets_bytes": {
+    "boot": 16777216,
+    "system": 1610612736,
+    "vendor": 335544320,
+    "odm": 134217728,
+    "product": 134217728
+  },
+  "sources_checked_not_synced_or_built": [
+    {"repository": "LineageOS/android", "branch": "lineage-17.1", "commit": "c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56"},
+    {"repository": "phhusson/device_phh_treble", "branch": "android-10.0", "commit": "54d34268cbe47331cb58f9f26b6d4b715b325b59"},
+    {"repository": "AndyCGYan/lineage_build_unified", "branch": "lineage-17.1", "commit": "06f242ffe4563a57af4d9ca4f82dbed6127f5256"},
+    {"repository": "AndyCGYan/treble_patches", "branch": "lineage-17.1", "commit": "79b5b414a751c82b32c67e691bf542f4844216be"}
+  ],
+  "security_policy": {
+    "do_not_copy_fota_credentials_or_user_data": true,
+    "do_not_enable_unauthenticated_network_adb": true,
+    "do_not_blindly_apply_upstream_signature_spoofing_or_ignore_neverallows_patches": true,
+    "adb_root_only_with_explicit_development_configuration": true,
+    "android_10_is_legacy_not_a_current_security_upgrade": true
+  },
+  "release_gates": {
+    "lineage_android10_system_built_or_verified": false,
+    "android10_init_ramdisk_compatible": false,
+    "kernel_payload_preserved_in_candidate": false,
+    "vintf_and_linker_compatibility_checked_against_candidate": false,
+    "ir_mapping_confirmed_on_device": false,
+    "hardware_acceptance_tests_passed": false,
+    "current_bootloader_and_usb_package_format_confirmed": false,
+    "recovery_path_tested": false
+  },
+  "ready_for_flash": false,
+  "generated_os_image": null
+}

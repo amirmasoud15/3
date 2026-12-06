@@ -12,8 +12,8 @@ Sizes from Drive metadata match the partition sizes previously extracted by the 
 | --- | ---: | ---: | --- |
 | system.img | 1610612736 | 1536 | Actions only; not retained locally |
 | vendor.img | 335544320 | 320 | Actions only; not retained locally |
-| odm.img | 134217728 | 128 | No: connector download limit |
-| product.img | 134217728 | 128 | No: connector download limit |
+| odm.img | 134217728 | 128 | Actions only; not retained locally |
+| product.img | 134217728 | 128 | Actions only; not retained locally |
 | boot.img | 16777216 | 16 | Yes |
 | dtbo.img | 8388608 | 8 | Yes |
 | recovery.img | 25165824 | 24 | Yes |
@@ -21,7 +21,7 @@ Sizes from Drive metadata match the partition sizes previously extracted by the 
 | bootloader.img | 4194304 | 4 | No |
 | logo.img | 8388608 | 8 | No |
 
-The current Drive download tool accepts individual files only up to 104857600 bytes. An initial suggested workaround was to compress/split into 90 MiB parts. The user subsequently requested GitHub Actions instead and authorized temporarily public downloads of system/vendor. Both were downloaded, hash-checked and statically inspected on ephemeral Actions runners; see the execution evidence below. Neither large image is retained in this local workspace. ODM/product filesystem contents still await inspection.
+The current Drive download tool accepts individual files only up to 104857600 bytes. An initial suggested workaround was to compress/split into 90 MiB parts. The user subsequently requested GitHub Actions instead and authorized temporarily public downloads of system/vendor. Both were downloaded, hash-checked and statically inspected on ephemeral Actions runners; see the execution evidence below. None of the four filesystem image binaries is retained in this local workspace. Later deep audits also verified ODM/product and collected bounded HAL/IR/ELF evidence from all four; see `config/stock-hardware-profile.json` and `docs/lineage17-ten-stages.fa.md`.
 
 ## Verified local image hashes
 
@@ -77,7 +77,7 @@ Raw images and detailed JSON reports were removed at the end of each job. Report
 
 ## Remaining gates before a LineageOS port
 
-1. Inspect ODM/product, and arrange authorized access to the binaries for deeper work. System/vendor already passed a first Actions download/hash/metadata check, but their binaries and detailed reports were not retained.
+1. Use the subsequent four-image structural evidence in `config/stock-hardware-profile.json`. Arrange authorized binary access again when needed for actual integration/build; the raw images were not retained. Static inspection is not a complete compatibility test.
 2. Examine VINTF manifests/matrices, fstab/init, HAL/library ABIs, VNDK layout, kernel modules, firmware, SELinux policies and proprietary service dependencies.
 3. Confirm live board selection, recovery path, boot verification requirements and USB flashing package format.
 4. Choose stock-based customization or a LineageOS 16 port based on evidence. Independent vendor and Treble properties do not by themselves establish GSI compatibility, correct binder ABI, or complete hardware functionality.
