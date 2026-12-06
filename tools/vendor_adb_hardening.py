@@ -8,12 +8,12 @@ import struct
 def tcp_edits(data, rc=False):
     edits, offset = [], 0
     for line in data.splitlines(keepends=True):
-        pattern = (rb'^\s*setprop\s+(service\.adb\.tcp\.port|persist\.adb\.tcp\.port)\s+([^#\r\n]+)' if rc else
-                   rb'^\s*(service\.adb\.tcp\.port|persist\.adb\.tcp\.port)\s*=([^#\r\n]+)')
+        pattern = (rb'^\s*setprop\s+(service\.adb\.tcp\.port|persist\.adb\.tcp\.port|adb\.network\.port)\s+([^#\r\n]+)' if rc else
+                   rb'^\s*(service\.adb\.tcp\.port|persist\.adb\.tcp\.port|adb\.network\.port)\s*=([^#\r\n]+)')
         match = re.match(pattern, line)
         if match:
             value = match[2].strip()
-            if value in (b'${persist.adb.tcp.port}', b'${service.adb.tcp.port}') and rc:
+            if value in (b'${persist.adb.tcp.port}', b'${service.adb.tcp.port}', b'${adb.network.port}') and rc:
                 offset += len(line)
                 continue
             if not re.fullmatch(rb'-?[0-9]{1,6}', value):

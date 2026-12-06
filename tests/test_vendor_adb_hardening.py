@@ -34,6 +34,8 @@ class VendorAdbHardeningTests(unittest.TestCase):
 
     def test_rc_dynamic_forwarding_is_not_an_unconditional_numeric_default(self):
         self.assertEqual(hardening.tcp_edits(b'on init\n setprop service.adb.tcp.port ${persist.adb.tcp.port}\n', rc=True), [])
+        self.assertEqual(hardening.tcp_edits(b'on property:adb.network.port=*\n setprop service.adb.tcp.port ${adb.network.port}\n', rc=True), [])
+        self.assertEqual(len(hardening.tcp_edits(b'adb.network.port=5555\n')), 1)
         self.assertEqual(len(hardening.tcp_edits(b'on init\n setprop service.adb.tcp.port 5555\n', rc=True)), 1)
         for value in (b'foo', b'"5555"', b'${unknown}', b'1;bad'):
             with self.assertRaises(ValueError):
