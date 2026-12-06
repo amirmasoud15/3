@@ -30,6 +30,15 @@ def tcp_edits(data, rc=False):
     return edits
 
 
+def reject_remote_defaults(data, rc=False):
+    pattern = (rb'^\s*setprop\s+persist\.sys\.phh\.remote\s+([^#\r\n]+)' if rc else
+               rb'^\s*persist\.sys\.phh\.remote\s*=([^#\r\n]+)')
+    for line in data.splitlines():
+        match = re.match(pattern, line)
+        if match and match[1].strip() != b'false':
+            raise ValueError('PHH remote-support enablement/default expression needs review')
+
+
 def image_names(image, directory, tool):
     data = tool(['debugfs', '-R', 'ls -p '+directory, str(image)], timeout=60)
     names = set()
@@ -48,14 +57,24 @@ def review_system_integration(image, profile, tool):
         if not re.search(rb'Inode: +[0-9]+', tool(['debugfs', '-R', 'stat '+path, str(image)])):
             raise ValueError('Required audited SELinux/FCM/APEX resource is missing')
     # Never silently alter system: the upstream image has an AVB footer.
+    optional_features = []
     for path in ['/etc/prop.default', '/build.prop', *profile['candidate_rc_paths']]:
-        findings = tcp_edits(tool(['debugfs', '-R', 'cat '+path, str(image)]), rc=path.endswith('.rc'))
+        data = tool(['debugfs', '-R', 'cat '+path, str(image)])
+        reject_remote_defaults(data, rc=path.endswith('.rc'))
+        findings = tcp_edits(data, rc=path.endswith('.rc'))
         if findings:
-            raise ValueError('System positive TCP ADB default needs review in '+path+' '+findings[0]['action'])
+            allowed = profile.get('opt_in_tcp_actions', {}).get(path, {})
+            if (hashlib.sha256(data).hexdigest() != allowed.get('sha256') or
+                    any(f['action'] != allowed.get('action') for f in findings)):
+                raise ValueError('System positive TCP ADB default needs review in '+path+' '+findings[0]['action'])
+            optional_features.append({'path': path, 'requires_explicit_opt_in': allowed['action'],
+                                      'default_enablement_found_in_scanned_props_rc': False})
+
     return {'review_run_url': profile['audit_run_url'], 'legacy_init_apex_files_match': True,
             'selinux28_fcm3_resources_present': True, 'positive_system_tcp_defaults_found': False,
             'formal_checkvintf_passed': False, 'full_linker_compatibility_proven': False,
-            'usb_adb_requires_separate_security_review': True, 'boot_tested': False}
+            'usb_adb_requires_separate_security_review': True, 'boot_tested': False,
+            'optional_tcp_adb_features_not_removed': optional_features}
 
 
 def patch_ext4_file(image, path, edits, tool):
@@ -119,7 +138,9 @@ def harden_vendor_adb(image, tool):
         paths += [directory+'/'+name for name in image_names(image, directory, tool) if name.endswith('.rc')]
     patches = []
     for path in sorted(set(paths)):
-        edits = tcp_edits(tool(['debugfs', '-R', 'cat '+path, str(image)]), rc=path.endswith('.rc'))
+        data = tool(['debugfs', '-R', 'cat '+path, str(image)])
+        reject_remote_defaults(data, rc=path.endswith('.rc'))
+        edits = tcp_edits(data, rc=path.endswith('.rc'))
         if edits:
             patches += patch_ext4_file(image, path, edits, tool)
     for path in sorted(set(paths)):

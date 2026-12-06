@@ -41,6 +41,15 @@ class VendorAdbHardeningTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 hardening.tcp_edits(b'service.adb.tcp.port='+value)
 
+    def test_optional_remote_feature_must_not_be_enabled_by_any_scanned_default(self):
+        hardening.reject_remote_defaults(b'persist.sys.phh.remote=false\n')
+        hardening.reject_remote_defaults(b'on property:persist.sys.phh.remote=true\n start phh-remotectl\n', rc=True)
+        for value in (b'true', b'1', b'${unknown}'):
+            with self.assertRaises(ValueError):
+                hardening.reject_remote_defaults(b'persist.sys.phh.remote='+value)
+            with self.assertRaises(ValueError):
+                hardening.reject_remote_defaults(b'on init\n setprop persist.sys.phh.remote '+value, rc=True)
+
     def test_vendor_avb_metadata_blocks_unsigned_patch_before_running_any_tool(self):
         with tempfile.TemporaryDirectory() as tmp:
             image = Path(tmp)/'vendor.img'

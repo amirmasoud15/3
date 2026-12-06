@@ -125,5 +125,12 @@
   "formal_checkvintf_passed": false,
   "full_symbol_namespace_resolution_passed": false,
   "boot_tested": false,
-  "ready_for_flash": false
+  "ready_for_flash": false,
+  "opt_in_tcp_actions": {
+    "/etc/init/phh-remotectl.rc": {
+      "sha256": "73b284ca417a64dc48dc48f150940e88beb3fa534b26a418131b10fc92dad03a",
+      "action": "on property:persist.sys.phh.remote=true",
+      "disabled_unless_explicitly_enabled": true
+    }
+  }
 }
