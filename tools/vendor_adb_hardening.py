@@ -6,8 +6,10 @@ import struct
 
 
 def tcp_edits(data, rc=False):
-    edits, offset = [], 0
+    edits, offset, action = [], 0, ''
     for line in data.splitlines(keepends=True):
+        if rc and line.startswith(b'on '):
+            action = line.strip().decode('ascii', errors='replace')[:200]
         pattern = (rb'^\s*setprop\s+(service\.adb\.tcp\.port|persist\.adb\.tcp\.port|adb\.network\.port)\s+([^#\r\n]+)' if rc else
                    rb'^\s*(service\.adb\.tcp\.port|persist\.adb\.tcp\.port|adb\.network\.port)\s*=([^#\r\n]+)')
         match = re.match(pattern, line)
@@ -23,7 +25,7 @@ def tcp_edits(data, rc=False):
                 leading = len(match[2])-len(match[2].lstrip())
                 new = (b'-1' if len(old) >= 2 else b'0').ljust(len(old), b' ')
                 edits.append({'offset': offset+match.start(2)+leading, 'old': old, 'new': new,
-                              'property': match[1].decode(), 'original_port': int(value)})
+                              'property': match[1].decode(), 'original_port': int(value), 'action': action})
         offset += len(line)
     return edits
 
@@ -47,8 +49,9 @@ def review_system_integration(image, profile, tool):
             raise ValueError('Required audited SELinux/FCM/APEX resource is missing')
     # Never silently alter system: the upstream image has an AVB footer.
     for path in ['/etc/prop.default', '/build.prop', *profile['candidate_rc_paths']]:
-        if tcp_edits(tool(['debugfs', '-R', 'cat '+path, str(image)]), rc=path.endswith('.rc')):
-            raise ValueError('System contains a positive TCP ADB default; signed-system adaptation needs review')
+        findings = tcp_edits(tool(['debugfs', '-R', 'cat '+path, str(image)]), rc=path.endswith('.rc'))
+        if findings:
+            raise ValueError('System positive TCP ADB default needs review in '+path+' '+findings[0]['action'])
     return {'review_run_url': profile['audit_run_url'], 'legacy_init_apex_files_match': True,
             'selinux28_fcm3_resources_present': True, 'positive_system_tcp_defaults_found': False,
             'formal_checkvintf_passed': False, 'full_linker_compatibility_proven': False,
