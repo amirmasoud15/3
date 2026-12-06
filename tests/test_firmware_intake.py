@@ -1,11 +1,15 @@
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -28,6 +32,61 @@ class FirmwareIntakeTests(unittest.TestCase):
             path.write_text(json.dumps({"data.img": {"size": 1, "md5": "0" * 32}}))
             with self.assertRaises(ValueError):
                 intake.load_expected(path)
+
+    def test_public_request_accepts_only_image_allowlist_and_bare_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            event = Path(tmp) / "event.json"
+            event.write_text(json.dumps({"inputs": {"public_image": "system.img",
+                                                    "public_file_id": "test_file_id_12345"}}))
+            self.assertEqual(intake.public_request(event), ("system.img", "test_file_id_12345"))
+            for name, file_id in (("data.img", "test_file_id_12345"),
+                                  ("system.img", "https://example.com/not-an-id"),
+                                  ("../../data.img", "test_file_id_12345"),
+                                  ("system.img", "bad\n::warning::input")):
+                event.write_text(json.dumps({"inputs": {"public_image": name,
+                                                        "public_file_id": file_id}}))
+                with self.assertRaises(ValueError):
+                    intake.public_request(event)
+
+    def test_public_download_verifies_bytes_and_suppresses_downloader_output(self):
+        def fake_download(**kwargs):
+            self.assertTrue(kwargs["quiet"])
+            self.assertFalse(kwargs["use_cookies"])
+            print("DO_NOT_LOG_URL")
+            Path(kwargs["output"]).write_bytes(b"stock")
+            return kwargs["output"]
+        expected = {"system.img": {"size": 5, "md5": hashlib.md5(b"stock").hexdigest()}}
+        with tempfile.TemporaryDirectory() as tmp:
+            output = io.StringIO()
+            with patch.dict(sys.modules, {"gdown": SimpleNamespace(download=fake_download)}), \
+                    patch.dict(intake.os.environ, {"GITHUB_ACTIONS": "false"}), \
+                    contextlib.redirect_stdout(output):
+                intake.public_download(Path(tmp), expected, "system.img", "test_file_id_12345")
+                with self.assertRaises(ValueError):
+                    intake.public_download(Path(tmp), expected, "system.img", "test_file_id_12345")
+            self.assertEqual((Path(tmp) / "system.img").read_bytes(), b"stock")
+            self.assertFalse((Path(tmp) / "system.img.partial").exists())
+            self.assertNotIn("DO_NOT_LOG_URL", output.getvalue())
+            self.assertNotIn("test_file_id_12345", output.getvalue())
+
+    def test_public_download_never_publishes_corrupt_bytes(self):
+        def fake_download(**kwargs):
+            Path(kwargs["output"]).write_bytes(b"wrong")
+            return kwargs["output"]
+        expected = {"system.img": {"size": 5, "md5": hashlib.md5(b"stock").hexdigest()}}
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(sys.modules, {"gdown": SimpleNamespace(download=fake_download)}), \
+                    patch.dict(intake.os.environ, {"GITHUB_ACTIONS": "false"}), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(ValueError):
+                    intake.public_download(Path(tmp), expected, "system.img", "test_file_id_12345")
+            self.assertFalse((Path(tmp) / "system.img").exists())
+
+    def test_public_numeric_annotations_do_not_export_arbitrary_values(self):
+        record = {"properties": {"/build.prop": {
+            "ro.build.version.sdk": "28", "ro.treble.enabled": "true",
+            "ro.vndk.version": "DO_NOT_EXPORT\n::warning::bad"}}}
+        self.assertEqual(intake.safe_numeric_facts(record), "SDK=28; Treble=true")
 
     def test_properties_are_allowlisted(self):
         data = (b"ro.build.version.sdk=28\nro.treble.enabled=true\n"

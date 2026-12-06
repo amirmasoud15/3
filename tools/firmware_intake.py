@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Read-only stock firmware intake. Never mounts images or executes their contents."""
 import argparse
+import contextlib
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -104,6 +106,55 @@ def download(directory, expected):
             print(f"Verified download: {name}", flush=True)
 
 
+def public_request(event_path):
+    """Read a dispatch input without embedding Drive links in repository files."""
+    inputs = json.loads(Path(event_path).read_text()).get("inputs", {})
+    name = inputs.get("public_image", "system.img")
+    file_id = inputs.get("public_file_id", "")
+    if name not in NAMES or not isinstance(file_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{10,200}", file_id):
+        raise ValueError("Invalid public image selection or Drive file ID")
+    return name, file_id
+
+
+def public_download(directory, expected, name, file_id):
+    import gdown
+
+    # Register masking before any downloader output. The event payload is not printed.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print("::add-mask::" + file_id, flush=True)
+    directory.mkdir(parents=True, exist_ok=True)
+    item = expected[name]
+    if shutil.disk_usage(directory).free < item["size"] + 1024**3:
+        raise ValueError("Insufficient free runner disk space")
+    dest = directory / name
+    partial = directory / (name + ".partial")
+    if any(p.exists() or p.is_symlink() for p in (dest, partial)):
+        raise ValueError("Download destination already exists")
+    print(f"Downloading public image: {name}", flush=True)
+    # gdown handles the large-file confirmation page; never print its URLs/errors.
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        result = gdown.download(id=file_id, output=str(partial), quiet=True, use_cookies=False)
+    if result is None:
+        raise ValueError("Public Drive download did not complete")
+    checksums(partial, item)
+    os.link(partial, dest)
+    partial.unlink()
+    print(f"::notice title=Download verified::{name}: exact size and recorded MD5 match.", flush=True)
+
+
+def safe_numeric_facts(record):
+    """Only numeric/boolean evidence may enter public Actions annotations."""
+    facts = set()
+    labels = {"ro.build.version.sdk": "SDK", "ro.vndk.version": "VNDK",
+              "ro.treble.enabled": "Treble"}
+    for properties in record["properties"].values():
+        for key, label in labels.items():
+            value = properties.get(key, "")
+            if re.fullmatch(r"[0-9]{1,3}(?:\.[0-9]{1,3}){0,2}|true|false", value):
+                facts.add(label + "=" + value)
+    return "; ".join(sorted(facts))
+
+
 def ext4_info(path):
     with path.open("rb") as stream:
         stream.seek(1024)
@@ -179,6 +230,10 @@ def inspect(directory, expected, report):
                 record["vintf"][path] = vintf_summary(data)
         records[name] = record
         print(f"Inspected: {name}", flush=True)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::notice title=Static inspection::{name}: "
+                  f"properties={len(record['properties'])}; "
+                  f"VINTF={len(record['vintf'])}; {safe_numeric_facts(record)}", flush=True)
     report.parent.mkdir(parents=True, exist_ok=True)
     with report.open("x") as stream:
         json.dump({"scope": "Static metadata only; no hardware/GSI compatibility guarantee",
@@ -188,7 +243,7 @@ def inspect(directory, expected, report):
     if summary_path:
         with open(summary_path, "a") as summary:
             summary.write("## Stock firmware static inspection\n\n")
-            summary.write("Four expected image sizes/checksums verified. No mount or flashing performed.\n\n")
+            summary.write(f"{len(records)} expected image size(s)/checksum(s) verified. No mount or flashing performed.\n\n")
             summary.write("| Image | Property files | VINTF files |\n|---|---:|---:|\n")
             for name, record in records.items():
                 summary.write(f"| {name} | {len(record['properties'])} | {len(record['vintf'])} |\n")
@@ -198,14 +253,20 @@ def inspect(directory, expected, report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("download", "inspect"))
+    parser.add_argument("command", choices=("download", "inspect", "public-download", "inspect-public"))
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--expected", type=Path, default=Path("config/stock-firmware.json"))
     parser.add_argument("--report", type=Path, default=Path("reports/stock-intake.json"))
     args = parser.parse_args()
     os.umask(0o077)
     expected = load_expected(args.expected)
-    if args.command == "download":
+    if args.command in ("public-download", "inspect-public"):
+        name, file_id = public_request(os.environ["GITHUB_EVENT_PATH"])
+        if args.command == "public-download":
+            public_download(args.directory, expected, name, file_id)
+        else:
+            inspect(args.directory, {name: expected[name]}, args.report)
+    elif args.command == "download":
         download(args.directory, expected)
     else:
         inspect(args.directory, expected, args.report)
