@@ -17,7 +17,7 @@ def tcp_edits(data, rc=False):
                 offset += len(line)
                 continue
             if not re.fullmatch(rb'-?[0-9]{1,6}', value):
-                raise ValueError('Unknown TCP ADB default expression needs review')
+                raise ValueError('Unknown TCP ADB default expression needs review: '+repr(value[:100]))
             if int(value) > 0:
                 old = value
                 leading = len(match[2])-len(match[2].lstrip())
