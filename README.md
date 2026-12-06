@@ -19,3 +19,10 @@ No flashable firmware or working LineageOS build is claimed. Raw firmware, accou
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Network customization on the booted port
+
+- [پنل تنظیمات شبکه، هات‌اسپات و بررسی هم‌زمانی LAN/Wi-Fi](docs/box-network-settings.fa.md)
+- Non-privileged APK source: `apps/network-settings`; build: `.github/workflows/network-settings.yml`.
+- Read-only Android diagnostics: `tools/collect_box_network.sh`; no root, ADB enablement, routing, firewall or firmware changes are automated.
+- User reports successful boot/IR and Ethernet IP acquisition; hotspot and concurrent-link behavior remain unverified. This panel is not a driver fix or a firmware update.

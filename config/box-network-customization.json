@@ -1,0 +1,58 @@
+{
+  "target": "Existing LineageOS 17.1 Android 10 port on preserved stock ARM32 boot/kernel",
+  "user_observations_not_independently_measured": {
+    "device_boots": true,
+    "remote_buttons_work": true,
+    "ethernet_gets_ip": true,
+    "wifi_connects_when_ethernet_unplugged": true,
+    "wifi_behavior_when_ethernet_connected": "Reported unable to connect; actual disconnection versus default-network selection not yet distinguished",
+    "hotspot_success_confirmed": false,
+    "stress_stability_confirmed": false
+  },
+  "requested_focus": [
+    "LAN upstream to secured Wi-Fi hotspot",
+    "Concurrent Ethernet and Wi-Fi client connectivity with framework-managed default selection",
+    "Remote-friendly access to network settings and live status"
+  ],
+  "not_claimed": [
+    "Internet bandwidth aggregation",
+    "Guaranteed uninterrupted sessions on failover",
+    "Guaranteed Wi-Fi STA plus AP concurrency",
+    "Working missing Ethernet static-IP system UI",
+    "Hardware or driver fix from a settings shortcut"
+  ],
+  "deliverables": {
+    "settings_hub_source": "apps/network-settings",
+    "apk_version": "0.1",
+    "android_permission": "android.permission.ACCESS_NETWORK_STATE",
+    "requires_root": false,
+    "opens_adb_or_support_tunnel": false,
+    "changes_radio_routes_or_tethering_directly": false,
+    "collector": "tools/collect_box_network.sh",
+    "guide": "docs/box-network-settings.fa.md"
+  },
+  "firmware_changes_in_this_stage": false,
+  "device_ui_tested": false,
+  "device_hotspot_tested": false,
+  "device_concurrent_networks_tested": false,
+  "next_evidence": [
+    "Snapshot A: Wi-Fi client with Ethernet unplugged",
+    "Snapshot B: same Wi-Fi client after Ethernet is inserted",
+    "Snapshot C: secured hotspot with working Ethernet upstream and a second client",
+    "Bounded driver/HAL/hostapd/tethering logs if failure is reproduced"
+  ],
+  "build_validation": {
+    "run_url": "https://github.com/amirmasoud15/3/actions/runs/47677039403",
+    "source_commit": "58d44cb8c8db57d55e6001d55a968e9447b1cb50",
+    "artifact_id": 15999465955,
+    "artifact_name": "box-network-settings-v0.1-NOT-A-DRIVER-FIX",
+    "compile_and_development_signature_verification": "success",
+    "new_safety_contract_tests_passed": 5,
+    "full_local_suite": {
+      "tests_discovered": 77,
+      "passed": 75,
+      "skipped_missing_optional_fixtures": 2
+    },
+    "device_ui_tested": false
+  }
+}
