@@ -290,11 +290,16 @@ class LocalDumpTests(unittest.TestCase):
                 if args[0] == 'e2fsck' and Path(args[-1]).name == 'system.img':
                     return b''  # fixture is bytes, not a real Android system
                 return original_tool(args, timeout)
+            def fixture_hardening(vendor, tool):
+                with vendor.open('r+b') as stream:
+                    stream.seek(4096)
+                    stream.write(b'-1  ')
+                return {'patches': [{'offset_bytes': 4096, 'size_bytes': 4}]}
             args = argparse.Namespace(backup=backup, output=output, system=system, build_untested=True)
             with patch.object(builder, 'parse_mpt', return_value=parts), \
                     patch.object(builder, 'verify_stock'), patch.object(builder, 'tool', side_effect=fixture_tool), \
                     patch.object(builder, 'review_system_integration', return_value={'boot_tested': False}), \
-                    patch.object(builder, 'harden_vendor_adb', return_value={'patches': []}), \
+                    patch.object(builder, 'harden_vendor_adb', side_effect=fixture_hardening), \
                     patch.object(builder.shutil, 'disk_usage', return_value=shutil._ntuple_diskusage(100*1024**3, 0, 100*1024**3)):
                 builder.run(args, config)
             report = json.loads((output / 'REPORT.json').read_text())
@@ -307,6 +312,8 @@ class LocalDumpTests(unittest.TestCase):
             with gzip.open(next(output.glob('*.img.gz')), 'rb') as stream:
                 stream.seek(123)
                 self.assertEqual(stream.read(9), b'preserved')
+                stream.seek(4096)
+                self.assertEqual(stream.read(4), b'-1  ')
                 stream.seek(67*mib)
                 self.assertEqual(stream.read(len(system_bytes)), system_bytes)
                 stream.seek(68*mib)
