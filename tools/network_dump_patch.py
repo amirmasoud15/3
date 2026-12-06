@@ -46,8 +46,14 @@ def patch_network_vendor(image, overlay, tool):
         fields = line.split('/')
         if len(fields) >= 6 and re.fullmatch(r'[A-Za-z0-9_.+-]+\.ko', fields[5]):
             protected.append('/lib/modules/'+fields[5])
-    snapshots = {path: hashlib.sha256(tool(['debugfs', '-R', 'cat '+path, str(image)])).hexdigest()
-                 for path in protected}
+    snapshots = {}
+    absent = []
+    for path in protected:
+        info = tool(['debugfs', '-R', 'stat '+path, str(image)])
+        if re.search(rb'Type: +regular', info):
+            snapshots[path] = hashlib.sha256(tool(['debugfs', '-R', 'cat '+path, str(image)])).hexdigest()
+        else:
+            absent.append(path)
     original = tool(['debugfs', '-R', 'cat '+SERVICE_PATH, str(image)])
     candidate, report = patch_ap0_service(original)
     # Same-length data writes retain original service inode, owner, mode and labels.
@@ -97,8 +103,14 @@ def patch_network_vendor(image, overlay, tool):
     for path, digest in snapshots.items():
         if hashlib.sha256(tool(['debugfs', '-R', 'cat '+path, str(image)])).hexdigest() != digest:
             raise ValueError('Protected vendor content changed: '+path)
+    info = tool(['debugfs', '-R', 'stat '+OVERLAY_PATH, str(image)])
+    if not (re.search(rb'Type: +regular +Mode: +0644', info) and
+            re.search(rb'User: +0 +Group: +0', info)):
+        raise ValueError('Overlay owner/mode readback mismatch')
     tool(['e2fsck', '-fn', str(image)])
-    return {'protected_vendor_content_checks': len(snapshots), 'hal_candidate': report, 'overlay_sha256': hashlib.sha256(overlay).hexdigest(),
+    report['remaining_requirement'] = 'Resource overlay included; real device boot, overlay activation and network tests remain; no live ADB root needed for offline build'
+    return {'protected_vendor_content_checks': len(snapshots),
+            'absent_protected_paths_not_counted': absent, 'hal_candidate': report, 'overlay_sha256': hashlib.sha256(overlay).hexdigest(),
             'overlay_path': '/vendor'+OVERLAY_PATH,
             'overlay_device_activation_verified': False,
             'ethernet_policy': 'Explicit eth0 matching; normal Android DHCP and default selection retained',
