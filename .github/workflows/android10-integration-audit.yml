@@ -30,6 +30,8 @@ jobs:
           sudo apt-get install --no-install-recommends -y e2fsprogs
           PATH="/usr/sbin:$PATH" python -m unittest discover -s tests -v
       - name: Audit real pinned system, exact stock boot and optional verified vendor
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: PATH="/usr/sbin:$PATH" python tools/audit_android10_compat.py
       - name: Upload structural integration facts, NEVER stock binaries
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
