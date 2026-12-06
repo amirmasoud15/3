@@ -62,7 +62,7 @@
     "android_10_is_legacy_not_a_current_security_upgrade": true
   },
   "release_gates": {
-    "lineage_android10_system_built_or_verified": false,
+    "lineage_android10_system_built_or_verified": true,
     "android10_init_ramdisk_compatible": false,
     "kernel_payload_preserved_in_candidate": false,
     "vintf_and_linker_compatibility_checked_against_candidate": false,
@@ -73,7 +73,16 @@
     "external_usb_init_mounts_isolated_from_emmc": false
   },
   "ready_for_flash": false,
-  "generated_os_image": null,
+  "generated_os_image": {
+    "kind": "Experimental verified third-party system-only base; not a device-tested port",
+    "filename": "system-lineage17.1-a64-aonly-UNTESTED.img.xz",
+    "run_url": "https://github.com/amirmasoud15/3/actions/runs/47639402092",
+    "artifact_id": 15983662389,
+    "evidence": "config/lineage17-candidate-evidence.json",
+    "compiled_from_source": false,
+    "flash_ready": false,
+    "usb_boot_ready": false
+  },
   "source_build_capacity_preflight": {
     "run_url": "https://github.com/amirmasoud15/3/actions/runs/47634971101",
     "cpu_count": 4,
@@ -83,7 +92,7 @@
     "project_disk_budget_gib": 200,
     "meets_project_budget": false,
     "build_started": false,
-    "note": "Project budget is conservative, not proof that all optimized builds are impossible. Larger build storage or a verified prebuilt LineageOS base remains to be arranged."
+    "note": "Full source build was not started. An exact third-party Lineage17.1 base has now been acquired and statically verified; this is not a source build."
   },
   "boot_target": {
     "method": "External USB boot, not USB Burning Tool flashing",
@@ -109,10 +118,12 @@
   "system_only_preparation": {
     "scope": "Experimental filesystem-only prebuilt preparation; not USB boot or permission to flash eMMC",
     "source_spec": "config/lineage17-base.json",
-    "workflow_run": "https://github.com/amirmasoud15/3/actions/runs/47637606420",
-    "status": "acquisition-and-static-validation-requested",
+    "workflow_run": "https://github.com/amirmasoud15/3/actions/runs/47639402092",
+    "status": "experimental-system-candidate-created",
     "stock_boot_kernel_vendor_logo_bootloader_modified": false,
     "internal_installation_authorized": false,
-    "ready_for_flash": false
+    "ready_for_flash": false,
+    "filesystem_modified": false,
+    "upstream_avb_footer_preserved": true
   }
 }
