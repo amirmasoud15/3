@@ -1,0 +1,7 @@
+# Firmware binaries, downloads and local analysis artifacts
+.cache/
+google_drive/
+reports/
+__pycache__/
+*.pyc
+.venv/
