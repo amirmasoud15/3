@@ -1,5 +1,8 @@
 name: Audit Android10 stock-boot integration (no flashing)
 on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths: [".github/workflows/android10-integration-audit.yml"]
   workflow_dispatch:
     inputs:
       stock_vendor_id:
@@ -10,6 +13,7 @@ permissions:
   contents: read
 jobs:
   integration:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
