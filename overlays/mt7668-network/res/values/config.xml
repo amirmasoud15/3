@@ -1,0 +1,14 @@
+<resources>
+    <!-- Keep all observed downstream regexes; add the confirmed MediaTek AP. -->
+    <string-array name="config_tether_wifi_regexs" translatable="false">
+        <item>wlan0</item>
+        <item>softap.*</item>
+        <item>wifi_br0</item>
+        <item>wigig0</item>
+        <item>ap0</item>
+    </string-array>
+    <!-- Board's known Ethernet interface. No static IP/DNS/default-route hacks.
+         EthernetTracker retains its normal DHCP/validation/default-selection policy.
+         This does not repair a physical link or prove a LAN driver defect. -->
+    <string name="config_ethernet_iface_regex" translatable="false">eth0</string>
+</resources>

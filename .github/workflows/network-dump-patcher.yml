@@ -1,0 +1,54 @@
+name: Build offline network dump patcher (not a ROM)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - "tools/network_dump_patch.py"
+      - "tools/patch_lineage_network_dump.py"
+      - "tools/package_network_dump_patcher.py"
+      - "tools/build_network_overlay.sh"
+      - "overlays/mt7668-network/**"
+      - "tests/test_network_dump_patch.py"
+      - ".github/workflows/network-dump-patcher.yml"
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          python3 -m pip install unicorn==2.1.4
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs
+      - name: Test offline patching and preservation
+        run: PATH="/usr/sbin:$PATH" python3 -m unittest discover -s tests -v
+      - name: Install fixed Android build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Compile and verify resource-only overlay
+        run: |
+          bash tools/build_network_overlay.sh
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump resources deliverables/mt7668-network-overlay.apk > overlay-resources.txt
+          grep config_tether_wifi_regexs overlay-resources.txt
+          grep config_ethernet_iface_regex overlay-resources.txt
+          grep 'ap0' overlay-resources.txt
+      - name: Bundle tool with overlay (NO device dump or stock binaries)
+        run: |
+          python3 tools/package_network_dump_patcher.py --overlay deliverables/mt7668-network-overlay.apk --output deliverables/patch-lineage-network-v1.3.py > deliverables/SHA256SUMS
+          python3 deliverables/patch-lineage-network-v1.3.py --help
+      - name: Upload offline tool only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: offline-network-patcher-v1.3-NOT-A-ROM
+          path: |
+            deliverables/patch-lineage-network-v1.3.py
+            deliverables/SHA256SUMS
+            overlay-resources.txt
+          if-no-files-found: error
+          retention-days: 14
