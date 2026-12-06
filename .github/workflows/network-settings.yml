@@ -22,7 +22,10 @@ jobs:
       - name: Test panel and read-only collector safety contracts
         run: python3 -m unittest discover -s tests -p test_network_settings.py -v
       - name: Install fixed Android build tools
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" 'platforms;android-35' 'build-tools;35.0.0'
       - name: Compile APK and verify development signature
         run: bash tools/build_network_settings.sh
       - name: Upload APK only, not firmware or device diagnostics
