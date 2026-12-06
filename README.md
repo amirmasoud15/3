@@ -28,3 +28,7 @@ python3 -m unittest discover -s tests -v
 - User reports successful boot/IR and Ethernet IP acquisition; hotspot and concurrent-link behavior remain unverified. This panel is not a driver fix or a firmware update.
 
 - [بررسی واقعی محل firmware وای‌فای و AP، ماژول‌ها و hostapd](docs/wifi-firmware-review.fa.md) — structural evidence: `config/wifi-firmware-evidence.json`; active chipset and hotspot failure still need runtime evidence.
+
+## پچ آفلاین شبکهٔ دامپ 1.2
+
+[راهنمای نسخهٔ آزمایشی 1.3](docs/network-dump-v1.3.fa.md): ابزار تک‌فایلی برای اصلاح مسیر AP به ap0 و overlay شبکه، بدون تغییر کرنل/لوگو/IR. فقط vendor در فایل خروجی جدید تغییر می‌کند؛ موفقیت LAN/هات‌اسپات روی دستگاه هنوز تأیید نشده است.

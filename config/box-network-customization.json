@@ -96,5 +96,23 @@
     "sta_interface_runtime_confirmed": "wlan0",
     "ap_interface_selection_mismatch_confirmed": true,
     "fix_device_verified": false
+  },
+  "offline_network_dump_patch": {
+    "version": "1.3-network-experimental",
+    "input": "Exact previously generated v1.2 dump FILE; not original stock backup or current userdata backup",
+    "guide": "docs/network-dump-v1.3.fa.md",
+    "standalone": "deliverables/patch-lineage-network-v1.3.py",
+    "evidence": "config/network-dump-v1.3-evidence.json",
+    "patcher_build_run": "https://github.com/amirmasoud15/3/actions/runs/47685243397",
+    "build_success": true,
+    "user_full_dump_patched_in_this_environment": false,
+    "device_tested": false,
+    "lan_driver_repair_proven": false,
+    "changes": [
+      "AP-specific HAL interface selection ap0",
+      "Static resource overlay adds ap0 to tetherable Wi-Fi regexes",
+      "Explicit eth0 Ethernet matching, framework DHCP/default-selection retained"
+    ],
+    "kernel_logo_ir_preservation": "All bytes outside vendor compared with verified v1.2 input; no boot/kernel/logo/IR edits"
   }
 }

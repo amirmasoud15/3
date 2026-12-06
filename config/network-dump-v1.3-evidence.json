@@ -1,0 +1,38 @@
+{
+  "protected_vendor_content_checks": 3,
+  "absent_protected_paths_not_counted": [
+    "/bin/hw/hostapd",
+    "/firmware/WIFI_RAM_CODE_MT7668.bin",
+    "/firmware/WIFI_RAM_CODE2_SDIO_MT7668.bin",
+    "/firmware/EEPROM_MT7668.bin",
+    "/firmware/wifi.cfg",
+    "/firmware/TxPwrLimit_MT76x8.dat"
+  ],
+  "hal_candidate": {
+    "status": "EXPERIMENTAL OFFLINE CANDIDATE; NOT DEVICE TESTED; NOT FULL TETHERING FIX",
+    "input_sha256": "f46e66793fcdfb0c52a645b0275ef20a9704790b1091b265e49ddf26146e76e8",
+    "output_sha256": "51250982b1d37db565257ffd90b29beea218485ca1ee8217e16097e4b058354a",
+    "size": 267516,
+    "changed_bytes": 30,
+    "ap_call_offset": "0xfa72",
+    "ap_helper_offset": "0x38880",
+    "sta_call_unchanged": true,
+    "kernel_or_module_or_firmware_modified": false,
+    "install_performed": false,
+    "remaining_requirement": "Resource overlay included; real device boot, overlay activation and network tests remain; no live ADB root needed for offline build"
+  },
+  "overlay_sha256": "963b506dd2beb19ce1b7a2989b2ce51d306db0a214c1807f2f273a889cb19cab",
+  "overlay_path": "/vendor/overlay/BoxNetwork/BoxNetwork.apk",
+  "overlay_device_activation_verified": false,
+  "ethernet_policy": "Explicit eth0 matching; normal Android DHCP and default selection retained",
+  "lan_driver_repair_proven": false,
+  "device_tested": false,
+  "scope": "Real uploaded HAL/module/libraries + CI overlay in synthetic ext4; NOT full stock vendor or device test",
+  "build_run_url": "https://github.com/amirmasoud15/3/actions/runs/47685243397",
+  "standalone_sha256": "97698e402693b9645506670c2de8cb6affab5b31b7025ec9352f4000f90a7f5a",
+  "local_suite": {
+    "discovered": 100,
+    "skipped": 2,
+    "failed": 0
+  }
+}
