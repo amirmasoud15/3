@@ -15,6 +15,7 @@ import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+import zlib
 
 from hardware_probe import parse_listing
 from make_lineage_dump import download_system, unpack_system
@@ -211,9 +212,12 @@ def emit_report(report):
     raw = json.dumps(report, separators=(',', ':'), sort_keys=True).encode()
     if len(raw) > 120000:
         raise ValueError('Report exceeds evidence limit')
-    chunks = [raw[i:i+1800] for i in range(0, len(raw), 1800)]
+    packed = zlib.compress(raw, 9)
+    chunks = [packed[i:i+2200] for i in range(0, len(packed), 2200)]
+    if len(chunks) > 8:
+        raise ValueError('Compressed report exceeds the eight-annotation budget')
     for i, data in enumerate(chunks):
-        item = {'part': i, 'parts': len(chunks), 'sha256': hashlib.sha256(raw).hexdigest(), 'data': base64.b64encode(data).decode()}
+        item = {'encoding': 'zlib+base64', 'part': i, 'parts': len(chunks), 'sha256': hashlib.sha256(raw).hexdigest(), 'data': base64.b64encode(data).decode()}
         print('::notice title=Android10 integration chunk::'+json.dumps(item, separators=(',', ':')), flush=True)
 
 
@@ -226,7 +230,7 @@ def main():
     config = {n: json.loads((Path('config')/p).read_text()) for n, p in (
         ('base', 'lineage17-base.json'), ('evidence', 'lineage17-candidate-evidence.json'))}
     archive, system = work/'base.img.xz', work/'system.img'
-    print('::notice title=Audit stage::Downloading pinned system', flush=True)
+    print('AUDIT STAGE: Downloading pinned system', flush=True)
     for attempt in range(3):
         try:
             download_system(archive, config['base'])
@@ -239,11 +243,11 @@ def main():
                 raise
             time.sleep(10 * (attempt+1))
     unpack_system(archive, system, config['evidence']['records']['Lineage candidate created'])
-    print('::notice title=Audit stage::Pinned system raw hash verified', flush=True)
+    print('AUDIT STAGE: Pinned system raw hash verified', flush=True)
     boot = args.boot or work/'boot.img'
     if not args.boot:
         url = 'https://api.github.com/repos/amirmasoud15/2/contents/boot.img?ref=3b1b60e3a8e3cc755685208c300b38e57d9bd5f2'
-        print('::notice title=Audit stage::Downloading exact public stock boot reference', flush=True)
+        print('AUDIT STAGE: Downloading exact public stock boot reference', flush=True)
         headers = {'Accept': 'application/vnd.github.raw+json', 'User-Agent': 'AndroidCompatibilityAudit'}
         if os.environ.get('GH_TOKEN'):
             headers['Authorization'] = 'Bearer '+os.environ['GH_TOKEN']
@@ -260,7 +264,7 @@ def main():
         if len(data) != 16777216 or hashlib.sha256(data).hexdigest() != BOOT_SHA:
             raise ValueError('Public stock boot reference does not match verified stock boot')
         boot.write_bytes(data)
-    print('::notice title=Audit stage::Stock boot reference ready', flush=True)
+    print('AUDIT STAGE: Stock boot reference ready', flush=True)
     vendor = None
     event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
     file_id = event.get('inputs', {}).get('stock_vendor_id', '')
@@ -270,7 +274,7 @@ def main():
         from firmware_intake import public_download, load_expected
         public_download(work, load_expected('config/stock-firmware.json'), 'vendor.img', file_id)
         vendor = work/'vendor.img'
-    print('::notice title=Audit stage::Analyzing init, classpaths, APEX, VINTF and ELF', flush=True)
+    print('AUDIT STAGE: Analyzing init, classpaths, APEX, VINTF and ELF', flush=True)
     report = analyze(boot, system, vendor)
     Path('reports').mkdir(exist_ok=True)
     Path('reports/android10-integration.json').write_text(json.dumps(report, indent=2)+'\n')

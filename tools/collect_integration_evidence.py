@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import zlib
 
 
 def reassemble(annotations):
@@ -20,9 +21,19 @@ def reassemble(annotations):
             raise ValueError('Invalid integration framing')
     pieces.sort(key=lambda item: item['part'])
     if (len(pieces) != pieces[0]['parts'] or [p['part'] for p in pieces] != list(range(len(pieces))) or
-            len({(p['parts'], p['sha256']) for p in pieces}) != 1):
+            len({(p['parts'], p['sha256'], p.get('encoding', 'base64')) for p in pieces}) != 1):
         raise ValueError('Incomplete/duplicate integration evidence')
-    raw = b''.join(base64.b64decode(p['data'], validate=True) for p in pieces)
+    packed = b''.join(base64.b64decode(p['data'], validate=True) for p in pieces)
+    encoding = pieces[0].get('encoding', 'base64')
+    if encoding == 'zlib+base64':
+        decoder = zlib.decompressobj()
+        raw = decoder.decompress(packed, 120001)
+        if not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+            raise ValueError('Incomplete/oversized compressed integration evidence')
+    elif encoding == 'base64':
+        raw = packed
+    else:
+        raise ValueError('Unknown integration encoding')
     if len(raw) > 120000 or hashlib.sha256(raw).hexdigest() != pieces[0]['sha256']:
         raise ValueError('Integration evidence checksum mismatch')
     return json.loads(raw)

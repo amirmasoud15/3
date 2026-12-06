@@ -1,5 +1,6 @@
 import importlib.util
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -32,7 +33,7 @@ class Android10IntegrationTests(unittest.TestCase):
         self.assertEqual(len(facts['sha256']), 64)
 
     def test_integration_chunks_reject_truncation_duplicate_and_corruption(self):
-        report = {'facts': 'x'*5000, 'ready_for_flash': False}
+        report = {'facts': [hashlib.sha256(str(i).encode()).hexdigest() for i in range(100)], 'ready_for_flash': False}
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             audit.emit_report(report)
