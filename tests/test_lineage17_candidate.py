@@ -1,4 +1,5 @@
 import hashlib
+import io
 import importlib.util
 import json
 import lzma
@@ -60,6 +61,40 @@ class Lineage17PreparationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     preparation.decompress_xz(source, target)
 
+    def test_xz_rejects_truncation_and_trailing_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'source.xz'
+            encoded = lzma.compress(b'example image')
+            for index, damaged in enumerate((encoded[:-4], encoded + b'extra', encoded + encoded)):
+                source.write_bytes(damaged)
+                with self.assertRaises(ValueError):
+                    preparation.decompress_xz(source, Path(tmp) / ('target' + str(index)))
+
+    def test_source_download_checks_publisher_hashes_and_acquisition_pin(self):
+        data = b'public source bytes'
+        class Response(io.BytesIO):
+            headers = {'Content-Type': 'application/octet-stream'}
+            def geturl(self):
+                return 'https://mirror.dl.sourceforge.net/source.img.xz'
+        spec = {'filename': 'source.img.xz', 'download_url': 'https://sourceforge.net/source.img.xz',
+                'expected_download_sha256': hashlib.sha256(data).hexdigest()}
+        selected = {'filename': spec['filename'], 'url': spec['download_url'],
+                    'publisher_metadata': {'md5': hashlib.md5(data).hexdigest(), 'size': len(data)}}
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(preparation.urllib.request, 'urlopen', return_value=Response(data)):
+                result = preparation.download_base(spec, selected, Path(tmp) / 'good.xz')
+                self.assertEqual(result['sha256'], spec['expected_download_sha256'])
+                self.assertFalse(result['publisher_signature_verified'])
+            selected['publisher_metadata']['md5'] = '0' * 32
+            with patch.object(preparation.urllib.request, 'urlopen', return_value=Response(data)):
+                with self.assertRaises(ValueError):
+                    preparation.download_base(spec, selected, Path(tmp) / 'bad.xz')
+            selected['publisher_metadata'] = {}
+            spec['expected_download_sha256'] = '0' * 64
+            with patch.object(preparation.urllib.request, 'urlopen', return_value=Response(data)):
+                with self.assertRaises(ValueError):
+                    preparation.download_base(spec, selected, Path(tmp) / 'changed.xz')
+
     def test_fstab_verification_flags_are_not_silently_ignored(self):
         for flags, expected in (('wait', False), ('wait,avb', True),
                                 ('wait,verify=/dev/block/metadata', True), ('wait,verifyatboot', True)):
@@ -118,6 +153,19 @@ class Lineage17PreparationTests(unittest.TestCase):
             self.assertFalse(target.exists())
             self.assertEqual(source.read_bytes(), b'source not to modify')
 
+    def test_fitting_source_is_byte_preserved_with_footer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, target = Path(tmp) / 'source.img', Path(tmp) / 'candidate.img'
+            source.write_bytes(b'original filesystem plus AVB metadata')
+            with patch.object(preparation, 'ext_info', return_value={'shared_blocks': False}), \
+                    patch.object(preparation, 'run_tool') as tool:
+                report = preparation.make_candidate(source, target, 1024, {'version': [1, 0]},
+                                                      {'system_fstab': {'verification_requested': False}})
+                tool.assert_called_once_with(['e2fsck', '-fn', str(target)])
+            self.assertFalse(report['filesystem_modified'])
+            self.assertTrue(report['upstream_avb_footer_preserved'])
+            self.assertEqual(source.read_bytes(), target.read_bytes())
+
     def test_wrong_android_api_is_rejected_before_any_patch(self):
         def read(image, path):
             return b'ro.build.version.sdk=28\nro.build.version.release=9\nro.lineage.version=16.0-test\n' if path == '/build.prop' else b''
@@ -135,7 +183,7 @@ class Lineage17PreparationTests(unittest.TestCase):
             subprocess.run(['mke2fs', '-q', '-t', 'ext4', '-F', str(source)], check=True,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             before = hashlib.sha256(source.read_bytes()).hexdigest()
-            report = preparation.make_candidate(source, target, 32 * 1024**2, None,
+            report = preparation.make_candidate(source, target, 16 * 1024**2, None,
                                                   {'system_fstab': {'verification_requested': False}})
             self.assertTrue(report['filesystem_modified'])
             self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), before)

@@ -242,13 +242,16 @@ def inspect_android(image):
 def make_candidate(raw, target, budget, source_avb, stock):
     before = ext_info(raw)
     verified = stock['system_fstab']['verification_requested']
-    if verified:
-        if raw.stat().st_size > budget:
-            raise ValueError('Stock fstab requests verification and upstream image exceeds partition; refusing AVB/verity surgery')
+    if raw.stat().st_size <= budget:
+        # Do not strip a valid upstream footer or resize an already fitting image.
         shutil.copyfile(raw, target)
+        run_tool(['e2fsck', '-fn', str(target)])
         return {'filesystem_modified': False, 'verification_unresolved': True,
-                'reason': 'Stock fstab requests verification; original source bytes/footer preserved',
-                'filesystem': before}
+                'reason': 'Source already fits; original bytes and any AVB footer preserved',
+                'upstream_avb_footer_preserved': source_avb is not None,
+                'actions': ['read-only filesystem check passed'], 'filesystem': before}
+    if verified or source_avb is not None:
+        raise ValueError('Oversized source has AVB metadata or stock verification flags; refusing AVB/verity surgery')
     shutil.copyfile(raw, target)
     actions = []
     if before['shared_blocks']:
@@ -327,7 +330,7 @@ def prepare(work, output, spec_path):
                                   'stock_bootloader_modified': False, 'stock_logo_modified': False,
                                   'stock_vendor_modified': False, 'stock_files_copied_into_system': False}
         archive = output / 'system-lineage17.1-a64-aonly-UNTESTED.img.xz'
-        with target.open('rb') as source, lzma.open(archive, 'xb', preset=6) as dest:
+        with target.open('rb') as source, lzma.open(archive, 'xb', preset=1) as dest:
             shutil.copyfileobj(source, dest, 8 * 1024**2)
         report['archive'] = file_hashes(archive)
         report['status'] = 'experimental-system-candidate-created'
@@ -350,7 +353,10 @@ def prepare(work, output, spec_path):
             'هیچ دستور نصب خودکار یا دورزدن بررسی صحت ارائه نشده است.\n')
         notice('Lineage candidate created', {'status': report['status'], 'image_bytes': report['candidate']['size'],
                                            'image_sha256': report['candidate']['sha256'],
-                                           'archive_sha256': report['archive']['sha256'], 'ready_for_flash': False})
+                                           'archive_sha256': report['archive']['sha256'], 'archive_bytes': report['archive']['size'],
+                                           'filesystem_modified': report['transformation']['filesystem_modified'],
+                                           'upstream_avb_footer_preserved': bool(report['source_avb_footer']) and not report['transformation']['filesystem_modified'],
+                                           'ready_for_flash': False})
     except Exception as error:
         report['status'] = 'blocked-before-candidate-release'
         report['error_type'] = type(error).__name__
