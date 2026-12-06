@@ -1,0 +1,34 @@
+name: Build non-privileged box network settings
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - "apps/network-settings/**"
+      - "tools/build_network_settings.sh"
+      - "tools/collect_box_network.sh"
+      - "tests/test_network_settings.py"
+      - ".github/workflows/network-settings.yml"
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Test panel and read-only collector safety contracts
+        run: python3 -m unittest discover -s tests -p test_network_settings.py -v
+      - name: Install fixed Android build tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Compile APK and verify development signature
+        run: bash tools/build_network_settings.sh
+      - name: Upload APK only, not firmware or device diagnostics
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: box-network-settings-v0.1-NOT-A-DRIVER-FIX
+          path: deliverables/box-network-settings-v0.1.apk
+          if-no-files-found: error
+          retention-days: 14
