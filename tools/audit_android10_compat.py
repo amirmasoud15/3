@@ -56,7 +56,7 @@ def ramdisk_entries(data):
 
 
 def fs(image, path, command='cat'):
-    if not SAFE_PATH.fullmatch(path) or '..' in path.split('/') or command not in ('cat', 'ls -p', 'stat'):
+    if not (path == '/' or SAFE_PATH.fullmatch(path)) or '..' in path.split('/') or command not in ('cat', 'ls -p', 'stat'):
         raise ValueError('Unsafe read-only debugfs request')
     with tempfile.TemporaryFile() as output:
         subprocess.run(['debugfs', '-R', command+' '+path, str(image)], stdout=output,
@@ -107,7 +107,9 @@ def rc_facts(data):
         if re.fullmatch(r'[a-z_]{1,40}', fields[0]):
             commands.add(fields[0])
     return {'sha256': hashlib.sha256(data).hexdigest(), 'exports': exports, 'imports': imports,
-            'commands': sorted(commands), 'services': services}
+            'commands': sorted(commands), 'services': services,
+            'apex_bootstrap_exec': bool(re.search(r'(?m)^\s*exec(?: +[^\n]*)? +/system/bin/apexd +--bootstrap(?:\s|$)', text)),
+            'apex_tmpfs_mount': bool(re.search(r'(?m)^\s*mount +tmpfs +tmpfs +/apex(?:\s|$)', text))}
 
 
 def xml(data):
@@ -125,11 +127,12 @@ def analyze(boot, system, vendor=None):
     for path in ('init.rc', 'init.environ.rc', 'init.zygote32.rc', 'init.usb.rc', 'init.usb.configfs.rc'):
         report['stock_rc']['/'+path] = rc_facts(entries[path]['data'])
     for directory in ('/', '/bin', '/etc/init', '/etc/init/hw', '/etc/vintf', '/etc/selinux',
-                      '/etc/selinux/mapping', '/framework', '/apex', '/phh', '/lib/vndk-28', '/lib/vndk-sp-28'):
+                      '/etc/selinux/mapping', '/etc/init/zygote', '/framework', '/apex', '/phh', '/lib/vndk-28', '/lib/vndk-sp-28'):
         listing = names(system, directory)
         report['candidate_inventory'][directory] = listing
     rc_paths = ['/etc/init/'+name for name in report['candidate_inventory']['/etc/init'] if name.endswith('.rc')]
     rc_paths += ['/etc/init/hw/'+name for name in report['candidate_inventory']['/etc/init/hw'] if name.endswith('.rc')]
+    rc_paths += ['/etc/init/zygote/'+name for name in report['candidate_inventory']['/etc/init/zygote'] if name.endswith('.rc')]
     rc_paths += ['/phh/'+name for name in report['candidate_inventory']['/phh'] if name.endswith('.rc')]
     for path in rc_paths:
         report['candidate_rc'][path] = rc_facts(fs(system, path))
@@ -160,6 +163,9 @@ def analyze(boot, system, vendor=None):
             report['candidate_vintf_matrices'][name] = {'level': root.get('level'), 'type': root.get('type'),
                 'required_hal_names': sorted({h.findtext('name', '') for h in root.findall('hal') if h.get('optional') != 'true'})}
     if vendor:
+        with vendor.open('rb') as stream:
+            stream.seek(-64, 2)
+            report['vendor_avb_footer_present'] = stream.read(4) == b'AVBf'
         root = xml(fs(vendor, '/etc/vintf/manifest.xml'))
         report['vendor_vintf'] = {'target_level': root.get('target-level'), 'hal_names': sorted({h.findtext('name', '') for h in root.findall('hal')})}
         version = fs(vendor, '/etc/selinux/plat_sepolicy_vers.txt').strip()

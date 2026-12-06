@@ -1,7 +1,12 @@
 import importlib.util
+import contextlib
+import io
 import json
 from pathlib import Path
 import sys
+import shutil
+import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -10,6 +15,7 @@ sys.path.insert(0, str(ROOT/'tools'))
 SPEC = importlib.util.spec_from_file_location('android10_audit', ROOT/'tools/audit_android10_compat.py')
 audit = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(audit)
+import collect_integration_evidence as collector
 
 
 class Android10IntegrationTests(unittest.TestCase):
@@ -24,6 +30,25 @@ class Android10IntegrationTests(unittest.TestCase):
         self.assertEqual(facts['services'], [{'name': 'zygote', 'executable': '/system/bin/app_process'}])
         self.assertNotIn('DO_NOT_EXPORT', json.dumps(facts))
         self.assertEqual(len(facts['sha256']), 64)
+
+    def test_integration_chunks_reject_truncation_duplicate_and_corruption(self):
+        report = {'facts': 'x'*5000, 'ready_for_flash': False}
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            audit.emit_report(report)
+        annotations = [{'title': 'Android10 integration chunk', 'message': line.split('::', 2)[2]}
+                       for line in output.getvalue().splitlines()]
+        self.assertTrue(all(len(a['message']) < 3500 for a in annotations))
+        self.assertEqual(collector.reassemble(annotations), report)
+        for bad in (annotations[:-1], annotations+annotations[:1]):
+            with self.assertRaises(ValueError):
+                collector.reassemble(bad)
+        damaged = [dict(a) for a in annotations]
+        item = json.loads(damaged[0]['message'])
+        item['sha256'] = '0'*64
+        damaged[0]['message'] = json.dumps(item)
+        with self.assertRaises(ValueError):
+            collector.reassemble(damaged)
 
     def test_classpath_presence_uses_inode_stat_not_large_jar_reads(self):
         entries = {name: {'data': b'on init\n'} for name in
@@ -50,6 +75,26 @@ class Android10IntegrationTests(unittest.TestCase):
                 audit.fs(Path('not-opened'), path)
         with self.assertRaises(ValueError):
             audit.fs(Path('not-opened'), '/etc', command='write')
+
+    @unittest.skipUnless(shutil.which('debugfs') and shutil.which('mke2fs'), 'e2fsprogs needed')
+    def test_actual_ext4_root_inventory_is_allowed_but_unsafe_names_are_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'system.img'
+            with path.open('wb') as stream:
+                stream.truncate(32*1024**2)
+            subprocess.run(['mke2fs', '-q', '-t', 'ext4', '-F', str(path)], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.assertIn('lost+found', audit.names(path, '/'))
+            self.assertIn(b'Inode:', audit.fs(path, '/', 'stat'))
+            with self.assertRaises(ValueError):
+                audit.fs(path, '/;quit')
+
+    def test_legacy_apex_bootstrap_facts_are_detected_without_executing_rc(self):
+        data = b'on early-fs\n mount tmpfs tmpfs /apex mode=0755\n exec -- /system/bin/apexd --bootstrap\n'
+        facts = audit.rc_facts(data)
+        self.assertTrue(facts['apex_bootstrap_exec'])
+        self.assertTrue(facts['apex_tmpfs_mount'])
+        self.assertFalse(audit.rc_facts(b'# exec -- /system/bin/apexd --bootstrap')['apex_bootstrap_exec'])
 
     def test_xml_entity_and_wrong_stock_boot_rejected(self):
         with self.assertRaises(ValueError):
