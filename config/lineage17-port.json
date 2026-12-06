@@ -95,7 +95,12 @@
     "internal_partitions_must_not_be_mounted_writable_by_candidate": true,
     "separate_usb_userdata_required": true,
     "persistent_uboot_environment_changes_allowed": false,
-    "note": "Boot-ROM/bootloader may still reside internally; USB boot is not proof of complete independence from eMMC. No USB disk image has been generated."
+    "note": "Boot-ROM/bootloader may still reside internally; USB boot is not proof of complete independence from eMMC. No USB disk image has been generated.",
+    "live_observations": "config/live-boot-observations.json",
+    "current_armbian_root": "internal eMMC /dev/mmcblk2p2",
+    "current_armbian_kernel": "aarch64 / 6.18.63-ophub, not the target stock kernel",
+    "stock_android_boot_route_confirmed": false,
+    "usb_boot_demonstrated": false
   },
   "ready_for_usb_boot": false
 }
