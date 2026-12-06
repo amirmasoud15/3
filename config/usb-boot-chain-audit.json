@@ -1,0 +1,74 @@
+{
+  "provenance": "Static review of boot script text provided by the user; no script executed and no bootloader environment read or changed",
+  "reviewed_on": "2026-12-06",
+  "scripts": {
+    "boot.cmd": {
+      "banner": "Start AMLOGIC mainline U-boot",
+      "early_exit_if_environment_variable_present": "bootfromsd",
+      "literal_devtype": "mmc",
+      "literal_mmc_scan_order": [
+        2,
+        1,
+        0
+      ],
+      "imports": "uEnv.txt",
+      "boot_command": "booti",
+      "literal_usb_load_or_usb_scan_present": false,
+      "mkimage_script_arch_tag_does_not_establish_kernel_architecture": true
+    },
+    "boot.ini": {
+      "template_marker": "ODROIDN2-UBOOT-CONFIG",
+      "literal_devtype": "mmc",
+      "literal_devnum": "0",
+      "imports": "uEnv.txt",
+      "boot_command": "booti",
+      "template_marker_proves_physical_board_model": false
+    },
+    "uEnv.txt": {
+      "configured_kernel_path": "/zImage",
+      "configured_initrd_path": "/uInitrd",
+      "configured_dtb_path": "/dtb/amlogic/meson-gxl-s905l3b-m302a.dtb",
+      "configured_dtb_proves_physical_board_model_or_active_path": false,
+      "root_selector": "UUID; value intentionally not recorded",
+      "root_mode": "rw",
+      "root_fstype": "ext4",
+      "fsck_fix_enabled": true,
+      "fsck_repair_enabled": true,
+      "safe_to_reuse_append_for_isolated_android_usb_boot": false
+    },
+    "emmc_autoscript.cmd": {
+      "optional_chainload": "fatload mmc 1 ... u-boot.emmc, then go to its load address",
+      "chainloaded_binary_executed_or_identified_by_this_review": false,
+      "literal_load_transport": "mmc",
+      "literal_devnum": "1",
+      "imports": "uEnv.txt",
+      "boot_command": "booti",
+      "literal_usb_load_or_usb_scan_present": false
+    },
+    "extlinux/extlinux.conf": {
+      "content_supplied": false,
+      "absence_proven": false
+    }
+  },
+  "findings": {
+    "shown_load_paths_use_mmc_not_usb": true,
+    "bootloader_usb_support_ruled_out": false,
+    "booti_is_not_a_drop_in_loader_for_the_stock_arm32_uimage": true,
+    "stock_kernel_container": "ARM32 legacy uImage wrapping a zImage; verified from stock boot.img",
+    "bootm_support_on_active_bootloader_confirmed": false,
+    "aarch32_handoff_support_on_active_bootloader_confirmed": false,
+    "current_root_observation": "Armbian ARM64 / 6.18.63-ophub on /dev/mmcblk2p2",
+    "active_bootloader_binary_identified": false,
+    "stock_android_switch_or_restore_procedure_confirmed": false,
+    "explicit_persistent_storage_write_command_seen_in_supplied_script_text": false,
+    "complete_chain_proven_nonwriting": false,
+    "notes": [
+      "Only the supplied scripts were reviewed. Earlier boot stages or environment-defined commands may scan USB.",
+      "setenv and env import change the in-memory environment; no literal saveenv was supplied. The chainloaded binary, Linux rw root and repair options prevent claiming that the complete chain cannot write eMMC.",
+      "MMC indices in U-Boot cannot be assumed to map directly to Linux mmcblk indices.",
+      "Do not infer CPU/kernel architecture from the filename zImage or physical board identity from a generic boot.ini marker.",
+      "Do not replace booti with bootm, reuse Armbian addresses, or change the configured DTB without a verified loading and AArch32 handoff plan."
+    ]
+  },
+  "ready_for_usb_boot": false
+}

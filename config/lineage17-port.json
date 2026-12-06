@@ -100,7 +100,10 @@
     "current_armbian_root": "internal eMMC /dev/mmcblk2p2",
     "current_armbian_kernel": "aarch64 / 6.18.63-ophub, not the target stock kernel",
     "stock_android_boot_route_confirmed": false,
-    "usb_boot_demonstrated": false
+    "usb_boot_demonstrated": false,
+    "boot_script_review": "config/usb-boot-chain-audit.json",
+    "supplied_boot_script_text_reviewed": true,
+    "active_bootloader_aarch32_handoff_confirmed": false
   },
   "ready_for_usb_boot": false
 }
