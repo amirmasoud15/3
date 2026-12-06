@@ -139,6 +139,16 @@
     "stock_boot_ramdisk_adapted_for_android10": false,
     "device_write_implemented": false,
     "flash_execution_authorized_by_tool_delivery": false,
-    "ready_for_flash": false
+    "ready_for_flash": false,
+    "builder_validation": {
+      "run_url": "https://github.com/amirmasoud15/3/actions/runs/47644409329",
+      "conclusion": "success",
+      "tool_commit": "8c9f1e3874e96b3030a8bd3381a394fdf4d0c8ad",
+      "standalone_artifact_id": 15985835771,
+      "standalone_sha256": "fc8c1f2c1d0ae43e2219f7652528a42534b0b03f44fddf5d040c489118412176",
+      "local_tests_passed": 54,
+      "real_user_backup_tested": false,
+      "device_boot_tested": false
+    }
   }
 }
