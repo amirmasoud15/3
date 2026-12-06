@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: stock-firmware-intake-${{ github.ref }}
+  group: stock-firmware-intake-${{ github.ref }}-${{ github.event_name }}-${{ inputs.public_image || 'private' }}
   cancel-in-progress: false
 
 jobs:
