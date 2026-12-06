@@ -50,6 +50,10 @@ class NetworkSettingsSafetyTests(unittest.TestCase):
         self.assertNotIn('logcat -c', source)
         self.assertIn('dumpsys wifi', source)
         self.assertIn('dumpsys ethernet', source)
+        self.assertIn(r'ro\.product\.wifichiptype', source)
+        self.assertIn(r'persist\.vendor\.wifi_name', source)
+        self.assertIn('/sys/module/dhd/parameters/firmware_path', source)
+        self.assertIn('readlink -f', source)
 
     def test_collector_best_effort_redaction(self):
         source = (ROOT/'tools/collect_box_network.sh').read_text()

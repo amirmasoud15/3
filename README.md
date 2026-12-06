@@ -26,3 +26,5 @@ python3 -m unittest discover -s tests -v
 - Non-privileged APK source: `apps/network-settings`; build: `.github/workflows/network-settings.yml`.
 - Read-only Android diagnostics: `tools/collect_box_network.sh`; no root, ADB enablement, routing, firewall or firmware changes are automated.
 - User reports successful boot/IR and Ethernet IP acquisition; hotspot and concurrent-link behavior remain unverified. This panel is not a driver fix or a firmware update.
+
+- [بررسی واقعی محل firmware وای‌فای و AP، ماژول‌ها و hostapd](docs/wifi-firmware-review.fa.md) — structural evidence: `config/wifi-firmware-evidence.json`; active chipset and hotspot failure still need runtime evidence.

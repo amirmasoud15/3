@@ -54,5 +54,18 @@
       "skipped_missing_optional_fixtures": 2
     },
     "device_ui_tested": false
+  },
+  "static_wifi_firmware_review": {
+    "run_url": "https://github.com/amirmasoud15/3/actions/runs/47677835415",
+    "evidence": "config/wifi-firmware-evidence.json",
+    "guide": "docs/wifi-firmware-review.fa.md",
+    "vendor_input_verified": true,
+    "cleanup_succeeded": true,
+    "wifi_etc_regular_files": 104,
+    "selected_modules_analyzed": 29,
+    "hostapd_binary_and_init_definition_present": true,
+    "runtime_chipset_identified": false,
+    "hotspot_failure_cause_proven": false,
+    "firmware_modified": false
   }
 }

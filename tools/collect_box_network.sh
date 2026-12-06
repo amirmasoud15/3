@@ -36,8 +36,14 @@ section 'Routes and rules' ip route show table all
 section 'Routing policy' ip rule
 section 'Loaded kernel modules' cat /proc/modules
 printf '\n=== Network-related service properties ===\n' >&3
-getprop 2>/dev/null | grep -Ei '^\[(init\.svc\..*(wifi|wlan|supplicant|hostapd|netd)|wifi\.[a-zA-Z0-9_.]+|wlan\.[a-zA-Z0-9_.]+|ro\.hardware|ro\.vndk\.version)\]' | redact >&3
+getprop 2>/dev/null | grep -Ei '^\[(init\.svc\..*(wifi|wlan|supplicant|hostapd|netd)|wifi\.[a-zA-Z0-9_.]+|wlan\.[a-zA-Z0-9_.]+|ro\.hardware|ro\.vndk\.version|ro\.product\.wifichiptype|persist\.vendor\.wifi_name)\]' | redact >&3
 for FILE in /sys/class/net/*/operstate /sys/class/net/*/carrier /sys/class/net/*/device/uevent; do
+    [ -r "$FILE" ] && section "$FILE" cat "$FILE"
+done
+for LINK in /sys/class/net/*/device/driver/module; do
+    [ -L "$LINK" ] && section "$LINK" readlink -f "$LINK"
+done
+for FILE in /sys/module/dhd/parameters/firmware_path /sys/module/dhd/parameters/nvram_path /sys/module/bcmdhd/parameters/firmware_path /sys/module/bcmdhd/parameters/nvram_path; do
     [ -r "$FILE" ] && section "$FILE" cat "$FILE"
 done
 section 'Ethernet framework service' dumpsys ethernet
