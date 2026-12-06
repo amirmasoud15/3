@@ -1,0 +1,13 @@
+{
+  "status": "EXPERIMENTAL OFFLINE CANDIDATE; NOT DEVICE TESTED; NOT FULL TETHERING FIX",
+  "input_sha256": "f46e66793fcdfb0c52a645b0275ef20a9704790b1091b265e49ddf26146e76e8",
+  "output_sha256": "51250982b1d37db565257ffd90b29beea218485ca1ee8217e16097e4b058354a",
+  "size": 267516,
+  "changed_bytes": 30,
+  "ap_call_offset": "0xfa72",
+  "ap_helper_offset": "0x38880",
+  "sta_call_unchanged": true,
+  "kernel_or_module_or_firmware_modified": false,
+  "install_performed": false,
+  "remaining_requirement": "Framework tethering must accept ap0; stable recovery/ADB and root prerequisites must be verified before any device test"
+}
