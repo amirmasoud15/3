@@ -1,6 +1,10 @@
 {
   "project": "UNOFFICIAL LineageOS 17.1 investigation for Amlogic p291-family",
-  "android_target": {"release": "10", "api": 29, "lineage_branch": "lineage-17.1"},
+  "android_target": {
+    "release": "10",
+    "api": 29,
+    "lineage_branch": "lineage-17.1"
+  },
   "architecture": {
     "userspace": "ARM32",
     "kernel": "ARM32",
@@ -29,10 +33,26 @@
     "product": 134217728
   },
   "sources_checked_not_synced_or_built": [
-    {"repository": "LineageOS/android", "branch": "lineage-17.1", "commit": "c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56"},
-    {"repository": "phhusson/device_phh_treble", "branch": "android-10.0", "commit": "54d34268cbe47331cb58f9f26b6d4b715b325b59"},
-    {"repository": "AndyCGYan/lineage_build_unified", "branch": "lineage-17.1", "commit": "06f242ffe4563a57af4d9ca4f82dbed6127f5256"},
-    {"repository": "AndyCGYan/treble_patches", "branch": "lineage-17.1", "commit": "79b5b414a751c82b32c67e691bf542f4844216be"}
+    {
+      "repository": "LineageOS/android",
+      "branch": "lineage-17.1",
+      "commit": "c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56"
+    },
+    {
+      "repository": "phhusson/device_phh_treble",
+      "branch": "android-10.0",
+      "commit": "54d34268cbe47331cb58f9f26b6d4b715b325b59"
+    },
+    {
+      "repository": "AndyCGYan/lineage_build_unified",
+      "branch": "lineage-17.1",
+      "commit": "06f242ffe4563a57af4d9ca4f82dbed6127f5256"
+    },
+    {
+      "repository": "AndyCGYan/treble_patches",
+      "branch": "lineage-17.1",
+      "commit": "79b5b414a751c82b32c67e691bf542f4844216be"
+    }
   ],
   "security_policy": {
     "do_not_copy_fota_credentials_or_user_data": true,
@@ -52,5 +72,16 @@
     "recovery_path_tested": false
   },
   "ready_for_flash": false,
-  "generated_os_image": null
+  "generated_os_image": null,
+  "source_build_capacity_preflight": {
+    "run_url": "https://github.com/amirmasoud15/3/actions/runs/47634971101",
+    "cpu_count": 4,
+    "available_disk_gib": 84.8,
+    "total_disk_gib": 144.3,
+    "memory_gib": 15.6,
+    "project_disk_budget_gib": 200,
+    "meets_project_budget": false,
+    "build_started": false,
+    "note": "Project budget is conservative, not proof that all optimized builds are impossible. Larger build storage or a verified prebuilt LineageOS base remains to be arranged."
+  }
 }
