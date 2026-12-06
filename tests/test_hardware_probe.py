@@ -36,6 +36,16 @@ class HardwareProbeTests(unittest.TestCase):
         self.assertEqual(result["binder_write_read_ioctl_literals"], ["64-bit-struct"])
         self.assertIsNone(probe.elf_probe(b"not an ELF"))
 
+    @unittest.skipUnless(importlib.util.find_spec("capstone"), "capstone optional offline")
+    def test_arm_movw_movt_binder_width_and_register_invalidation(self):
+        # ARM: movw r1,#0x6201; movt r1,#0xc030
+        code = struct.pack("<II", 0xE3061201, 0xE34C1030)
+        self.assertEqual(probe.arm_ioctl_constants(code), [0xC0306201])
+        code32 = struct.pack("<II", 0xE3061201, 0xE34C1018)
+        self.assertEqual(probe.arm_ioctl_constants(code32), [0xC0186201])
+        overwritten = struct.pack("<III", 0xE3061201, 0xE3A01000, 0xE34C1030)
+        self.assertEqual(probe.arm_ioctl_constants(overwritten), [])
+
     def test_hal_inventory_only_exports_hardware_fields(self):
         data = b'''<manifest><hal><name>android.hardware.graphics.composer</name>
           <transport arch="32">hwbinder</transport><version>2.1</version>

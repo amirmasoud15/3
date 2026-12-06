@@ -1,5 +1,6 @@
 """Bounded static hardware inventory; firmware code is never executed."""
 import hashlib
+import io
 import json
 from pathlib import PurePosixPath
 import re
@@ -12,7 +13,7 @@ import xml.etree.ElementTree as ET
 MAX_OUTPUT = 2 * 1024 * 1024
 SAFE_NAME = re.compile(r"[A-Za-z0-9_.@+-]{1,120}")
 DIRECTORIES = (
-    "/etc", "/etc/init", "/etc/init/hw", "/etc/vintf", "/etc/amremote",
+    "/", "/etc", "/etc/init", "/etc/init/hw", "/etc/vintf", "/etc/amremote",
     "/usr/keylayout", "/usr/idc", "/lib/hw", "/lib/egl", "/lib/modules",
     "/system/etc", "/system/etc/init", "/system/etc/init/hw",
     "/system/etc/vintf", "/system/usr/keylayout", "/system/lib/hw",
@@ -53,7 +54,7 @@ def parse_listing(data):
         fields = line.split("/")
         if len(fields) >= 6 and SAFE_NAME.fullmatch(fields[5]) and fields[5] not in (".", ".."):
             names.add(fields[5])
-    return sorted(names)[:96]
+    return sorted(names)[:512]
 
 
 def elf_probe(data):
@@ -67,6 +68,64 @@ def elf_probe(data):
         if struct.pack("<I", value) in data
     ]
     return result
+
+
+def arm_ioctl_constants(code, thumb=False):
+    """Track nearby MOVW/MOVT pairs, invalidating overwritten registers."""
+    from capstone import Cs, CS_ARCH_ARM, CS_MODE_ARM, CS_MODE_THUMB
+    from capstone.arm import ARM_OP_REG, ARM_OP_IMM
+    decoder = Cs(CS_ARCH_ARM, CS_MODE_THUMB if thumb else CS_MODE_ARM)
+    decoder.detail = True
+    values, found = {}, set()
+    for index, insn in enumerate(decoder.disasm(code, 0)):
+        ops = insn.operands
+        if (insn.mnemonic in ("movw", "movt") and len(ops) == 2
+                and ops[0].type == ARM_OP_REG and ops[1].type == ARM_OP_IMM):
+            reg, immediate = ops[0].reg, ops[1].imm & 0xFFFF
+            if insn.mnemonic == "movw":
+                values[reg] = (immediate, index)
+            elif reg in values and index - values[reg][1] <= 8:
+                value = (values[reg][0] & 0xFFFF) | (immediate << 16)
+                values[reg] = (value, index)
+                if value in (0xC0186201, 0xC0306201):
+                    found.add(value)
+            else:
+                values.pop(reg, None)
+        else:
+            for reg in insn.regs_access()[1]:
+                values.pop(reg, None)
+            if insn.mnemonic.startswith("b"):
+                values.clear()
+    return sorted(found)
+
+
+def binder_abi_probe(data):
+    """Disassemble only exported IPCThreadState::talkWithDriver, never execute it."""
+    from elftools.elf.elffile import ELFFile
+    elf = ELFFile(io.BytesIO(data))
+    if elf.elfclass != 32 or elf['e_machine'] != 'EM_ARM':
+        return {"status": "not-arm32"}
+    symbols = elf.get_section_by_name(".dynsym")
+    matches = []
+    if symbols is not None:
+        for symbol in symbols.iter_symbols():
+            if "IPCThreadState" not in symbol.name or "talkWithDriver" not in symbol.name:
+                continue
+            address, size = symbol['st_value'], symbol['st_size']
+            start = address & ~1
+            if not 0 < size <= 65536:
+                continue
+            for segment in elf.iter_segments():
+                if (segment['p_type'] == 'PT_LOAD' and segment['p_vaddr'] <= start
+                        and start + size <= segment['p_vaddr'] + segment['p_filesz']):
+                    offset = segment['p_offset'] + start - segment['p_vaddr']
+                    constants = arm_ioctl_constants(data[offset:offset + size], bool(address & 1))
+                    matches.extend(constants)
+                    break
+    widths = sorted({32 if value == 0xC0186201 else 64 for value in matches})
+    return {"status": "static-evidence" if widths else "unresolved",
+            "binder_struct_bits": widths,
+            "meaning": "Compiler constants in stock libbinder; runtime BINDER_VERSION still required"}
 
 
 def hal_inventory(data):
@@ -100,12 +159,13 @@ def collect(image, read):
         # /etc may also contain unrelated metadata: expose hardware-relevant names only.
         if directory in ("/etc", "/system/etc"):
             names = [n for n in names if re.search(r"remote|keymap|fstab|^ir[._-]", n, re.I)]
+        names = names[:96]
         if names:
             inventory[directory] = names
         for name in names:
             path = str(PurePosixPath(directory) / name)
             if (re.search(r"remote|keymap|^ir[._-]", name, re.I)
-                    or ("keylayout" in directory and re.search(r"remote|meson|amlogic|generic", name, re.I))
+                    or ("keylayout" in directory and name.endswith(".kl"))
                     or name.startswith("fstab")):
                 data = read(image, path)
                 if data:
@@ -125,6 +185,8 @@ def collect(image, read):
         if data:
             info = elf_probe(data)
             if info:
+                if path.endswith("/libbinder.so"):
+                    info["binder_abi"] = binder_abi_probe(data)
                 binaries[path] = info
     for path in MANIFESTS:
         data = read(image, path)

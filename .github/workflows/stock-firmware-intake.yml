@@ -83,6 +83,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install --no-install-recommends -y e2fsprogs
           }
+          python -m unittest discover -s tests -v
 
       - name: Download and verify four private images
         if: steps.access.outputs.ready == 'true'
@@ -137,6 +138,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install --no-install-recommends -y e2fsprogs
           }
+          python -m unittest discover -s tests -v
 
       # IDs come from the event file, never shell interpolation or checked-in links.
       - name: Download and verify temporarily public image
