@@ -118,6 +118,18 @@ class HardwareProbeTests(unittest.TestCase):
                 candidate['ramdisk']['init']['bits'] = 64
             self.assertTrue(guard.preservation_errors(stock, candidate), key)
 
+    def test_stock_usb_prerequisites_and_external_boot_remain_distinct(self):
+        profile = json.loads((ROOT / 'config/stock-boot-profile.json').read_text())
+        for key in ('CONFIG_USB_STORAGE', 'CONFIG_USB_XHCI_HCD', 'CONFIG_USB_DWC3_HOST',
+                    'CONFIG_SCSI', 'CONFIG_BLK_DEV_SD', 'CONFIG_BLK_DEV_LOOP', 'CONFIG_EXT4_FS'):
+            self.assertEqual(profile['kernel']['config'][key], 'y', key)
+        port = json.loads((ROOT / 'config/lineage17-port.json').read_text())
+        self.assertFalse(port['ready_for_usb_boot'])
+        self.assertFalse(port['boot_target']['usb_boot_tested_with_stock_kernel'])
+        self.assertTrue(port['boot_target']['no_internal_flashing'])
+        self.assertTrue(port['boot_target']['separate_usb_userdata_required'])
+        self.assertFalse(port['boot_target']['persistent_uboot_environment_changes_allowed'])
+
     def test_boot_audit_rejects_non_images(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "bad.img"

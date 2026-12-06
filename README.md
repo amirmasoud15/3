@@ -2,6 +2,7 @@
 
 Read-only tooling for investigating the stock Amlogic Android images before deciding on stock-based customization or a LineageOS 16 port.
 
+- [بوت خارجی از USB، پیش‌نیازها و بررسی فقط‌خواندنی](docs/external-usb-boot.fa.md)
 - [پورت اندروید ۱۰ در ۱۰ مرحله: شواهد، پیشرفت واقعی و موانع باقی‌مانده](docs/lineage17-ten-stages.fa.md)
 - [راهنمای فارسی GitHub Actions و دسترسی خصوصی Drive](docs/github-actions-intake.fa.md)
 - Audited stock kernel/boot invariants: `config/stock-boot-profile.json`

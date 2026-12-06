@@ -69,7 +69,8 @@
     "ir_mapping_confirmed_on_device": false,
     "hardware_acceptance_tests_passed": false,
     "current_bootloader_and_usb_package_format_confirmed": false,
-    "recovery_path_tested": false
+    "recovery_path_tested": false,
+    "external_usb_init_mounts_isolated_from_emmc": false
   },
   "ready_for_flash": false,
   "generated_os_image": null,
@@ -83,5 +84,18 @@
     "meets_project_budget": false,
     "build_started": false,
     "note": "Project budget is conservative, not proof that all optimized builds are impossible. Larger build storage or a verified prebuilt LineageOS base remains to be arranged."
-  }
+  },
+  "boot_target": {
+    "method": "External USB boot, not USB Burning Tool flashing",
+    "confirmed_by_user": "Both Armbian and stock Android can be booted; external USB boot is requested",
+    "adb_access_to_stock_confirmed": false,
+    "usb_boot_tested_with_stock_kernel": false,
+    "existing_external_boot_chain_audited": false,
+    "no_internal_flashing": true,
+    "internal_partitions_must_not_be_mounted_writable_by_candidate": true,
+    "separate_usb_userdata_required": true,
+    "persistent_uboot_environment_changes_allowed": false,
+    "note": "Boot-ROM/bootloader may still reside internally; USB boot is not proof of complete independence from eMMC. No USB disk image has been generated."
+  },
+  "ready_for_usb_boot": false
 }

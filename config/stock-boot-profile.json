@@ -39,7 +39,18 @@
       "CONFIG_NAMESPACES": "n",
       "CONFIG_DM_VERITY": "y",
       "CONFIG_DM_VERITY_AVB": "n",
-      "CONFIG_OVERLAY_FS": "n"
+      "CONFIG_OVERLAY_FS": "n",
+      "CONFIG_USB": "y",
+      "CONFIG_USB_STORAGE": "y",
+      "CONFIG_USB_XHCI_HCD": "y",
+      "CONFIG_USB_XHCI_PLATFORM": "y",
+      "CONFIG_USB_DWC3": "y",
+      "CONFIG_USB_DWC3_HOST": "y",
+      "CONFIG_AMLOGIC_USB_DWC_OTG_HCD": "y",
+      "CONFIG_SCSI": "y",
+      "CONFIG_BLK_DEV_SD": "y",
+      "CONFIG_BLK_DEV_LOOP": "y",
+      "CONFIG_EXT4_FS": "y"
     }
   },
   "ramdisk": {
