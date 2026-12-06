@@ -50,6 +50,28 @@ class VendorAdbHardeningTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 hardening.reject_remote_defaults(b'on init\n setprop persist.sys.phh.remote '+value, rc=True)
 
+    def test_system_opt_in_exception_is_exact_hash_and_action_not_a_generic_skip(self):
+        rc = b'on property:persist.sys.phh.remote=true\n setprop persist.adb.tcp.port 5555\n'
+        path = '/etc/init/phh-remotectl.rc'
+        profile = {'audit_run_url': 'known-audit', 'required_rc_sha256': {}, 'required_system_paths': [],
+                   'candidate_rc_paths': [path], 'opt_in_tcp_actions': {path: {
+                       'sha256': hashlib.sha256(rc).hexdigest(), 'action': 'on property:persist.sys.phh.remote=true'}}}
+        def reader(args):
+            return rc if args[2] == 'cat '+path else b''
+        result = hardening.review_system_integration(Path('never-opened'), profile, reader)
+        self.assertEqual(len(result['optional_tcp_adb_features_not_removed']), 1)
+        profile['opt_in_tcp_actions'][path]['sha256'] = '0'*64
+        with self.assertRaises(ValueError):
+            hardening.review_system_integration(Path('never-opened'), profile, reader)
+        profile['opt_in_tcp_actions'][path]['sha256'] = hashlib.sha256(rc).hexdigest()
+        profile['opt_in_tcp_actions'][path]['action'] = 'on boot'
+        with self.assertRaises(ValueError):
+            hardening.review_system_integration(Path('never-opened'), profile, reader)
+        def unsafe_defaults(args):
+            return rc if args[2] == 'cat '+path else b'persist.sys.phh.remote=true\n'
+        with self.assertRaises(ValueError):
+            hardening.review_system_integration(Path('never-opened'), profile, unsafe_defaults)
+
     def test_vendor_avb_metadata_blocks_unsigned_patch_before_running_any_tool(self):
         with tempfile.TemporaryDirectory() as tmp:
             image = Path(tmp)/'vendor.img'
