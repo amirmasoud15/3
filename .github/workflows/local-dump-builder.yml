@@ -8,6 +8,9 @@ on:
       - ".github/workflows/local-dump-builder.yml"
       - "tools/make_lineage_dump.py"
       - "tools/package_local_dump_builder.py"
+      - "tools/vendor_adb_hardening.py"
+      - "tests/test_vendor_adb_hardening.py"
+      - "config/android10-integration-profile.json"
       - "tests/test_local_dump_builder.py"
       - "config/stock-emmc-layout.json"
 

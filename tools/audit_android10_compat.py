@@ -224,6 +224,7 @@ def emit_report(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--boot', type=Path)
+    parser.add_argument('--test-hardening', action='store_true', help='Patch only verified private working vendor; never boot/system')
     args = parser.parse_args()
     work = Path('.cache/android10-integration')
     work.mkdir(parents=True, exist_ok=False)
@@ -276,6 +277,29 @@ def main():
         vendor = work/'vendor.img'
     print('AUDIT STAGE: Analyzing init, classpaths, APEX, VINTF and ELF', flush=True)
     report = analyze(boot, system, vendor)
+    if args.test_hardening:
+        if vendor is None:
+            raise ValueError('Verified vendor is required for the real hardening test')
+        from make_lineage_dump import tool, preserved_ranges, digest_range
+        from vendor_adb_hardening import harden_vendor_adb, review_system_integration
+        profile = json.loads(Path('config/android10-integration-profile.json').read_text())
+        report['integration_preflight'] = review_system_integration(system, profile, tool)
+        original = work/'vendor-original.img'
+        vendor.rename(original)
+        import shutil
+        shutil.copyfile(original, vendor)
+        report['hardening_test'] = harden_vendor_adb(vendor, tool)
+        if not report['hardening_test']['patches']:
+            raise ValueError('Expected audited TCP default was not found in vendor')
+        changed = [(p['offset_bytes'], p['size_bytes']) for p in report['hardening_test']['patches']]
+        with original.open('rb') as before, vendor.open('rb') as after:
+            for offset, size in preserved_ranges(original.stat().st_size, changed):
+                if digest_range(before, offset, size) != digest_range(after, offset, size):
+                    raise ValueError('Vendor changed outside explicitly recorded TCP data bytes')
+        report['hardening_test']['all_other_vendor_bytes_identical'] = True
+        report['hardening_test']['patched_vendor_sha256'] = hashlib.sha256(vendor.read_bytes()).hexdigest()
+        if harden_vendor_adb(vendor, tool)['patches']:
+            raise ValueError('Hardening was not idempotent')
     Path('reports').mkdir(exist_ok=True)
     Path('reports/android10-integration.json').write_text(json.dumps(report, indent=2)+'\n')
     emit_report(report)

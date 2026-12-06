@@ -17,6 +17,7 @@ import zlib
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'tools'))
 SPEC = importlib.util.spec_from_file_location('dump_builder', ROOT / 'tools/make_lineage_dump.py')
 builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
@@ -268,7 +269,7 @@ class LocalDumpTests(unittest.TestCase):
             'system': {'offset_bytes': 67*mib, 'size_bytes': mib},
             'data': {'offset_bytes': 68*mib, 'size_bytes': 64*mib}}
         system_bytes = b'pinned fixture system'
-        config = {'layout': {'backup_bytes': 132*mib}, 'base': {}, 'evidence': {'records': {
+        config = {'layout': {'backup_bytes': 132*mib}, 'base': {}, 'integration': {}, 'evidence': {'records': {
             'Lineage candidate created': {'image_bytes': len(system_bytes),
                                          'image_sha256': hashlib.sha256(system_bytes).hexdigest()}}}}
         with tempfile.TemporaryDirectory() as tmp:
@@ -292,12 +293,14 @@ class LocalDumpTests(unittest.TestCase):
             args = argparse.Namespace(backup=backup, output=output, system=system, build_untested=True)
             with patch.object(builder, 'parse_mpt', return_value=parts), \
                     patch.object(builder, 'verify_stock'), patch.object(builder, 'tool', side_effect=fixture_tool), \
+                    patch.object(builder, 'review_system_integration', return_value={'boot_tested': False}), \
+                    patch.object(builder, 'harden_vendor_adb', return_value={'patches': []}), \
                     patch.object(builder.shutil, 'disk_usage', return_value=shutil._ntuple_diskusage(100*1024**3, 0, 100*1024**3)):
                 builder.run(args, config)
             report = json.loads((output / 'REPORT.json').read_text())
             self.assertFalse(report['ready_for_flash'])
             self.assertFalse(report['original_userdata_read'])
-            self.assertEqual(report['tool_version'], '1.1-reservedsize')
+            self.assertEqual(report['tool_version'], '1.2-integration-adb')
             self.assertEqual(report['fresh_filesystems']['data']['reserved_gid'], 1065)
             self.assertEqual(report['fresh_filesystem_policy']['/data']['reserved_size_bytes'], 128*1024**2)
             self.assertTrue(report['status'].startswith('experimental-dump-created'))

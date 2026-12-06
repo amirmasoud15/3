@@ -20,9 +20,10 @@ import tempfile
 import urllib.request
 from urllib.parse import urlparse
 import zlib
+from vendor_adb_hardening import harden_vendor_adb, review_system_integration
 
 BUNDLE_CONFIG = None
-TOOL_VERSION = '1.1-reservedsize'
+TOOL_VERSION = '1.2-integration-adb'
 CHUNK = 8 * 1024**2
 
 
@@ -32,7 +33,8 @@ def load_config():
     root = Path(__file__).resolve().parents[1] / 'config'
     return {name: json.loads((root / filename).read_text()) for name, filename in (
         ('layout', 'stock-emmc-layout.json'), ('firmware', 'stock-firmware.json'),
-        ('base', 'lineage17-base.json'), ('evidence', 'lineage17-candidate-evidence.json'))}
+        ('base', 'lineage17-base.json'), ('evidence', 'lineage17-candidate-evidence.json'),
+        ('integration', 'android10-integration-profile.json'))}
 
 
 def open_regular(path):
@@ -404,6 +406,8 @@ def run(args, config):
                 tool(['e2fsck', '-fn', str(system)])
                 if system.stat().st_size > parts['system']['size_bytes']:
                     raise ValueError('Candidate exceeds system partition')
+                report['integration_preflight'] = review_system_integration(system, config['integration'], tool)
+                report['security_hardening'] = harden_vendor_adb(vendor, tool)
                 fresh = {}
                 report['fresh_filesystems'] = {}
                 for name in ('data', 'cache'):
@@ -423,9 +427,11 @@ def run(args, config):
                     changed = [(parts[n]['offset_bytes'], parts[n]['size_bytes']) for n in ('cache', 'system', 'metadata')]
                     # Clear only the 2-KiB bootloader-message area, not unknown misc payloads.
                     changed.append((parts['misc']['offset_bytes'], 2048))
+                    changed += [(parts['vendor']['offset_bytes']+p['offset_bytes'], p['size_bytes'])
+                                for p in report['security_hardening']['patches']]
                     for offset, size in changed:
                         zero_range(target, offset, size)
-                    for name, path in [('system', system), *fresh.items()]:
+                    for name, path in [('system', system), ('vendor', vendor), *fresh.items()]:
                         with path.open('rb') as input_image:
                             copy_range(input_image, target, 0, path.stat().st_size, parts[name]['offset_bytes'])
                     target.flush()
@@ -467,8 +473,9 @@ def run(args, config):
                     report['gzip_sha256'] = digest_range(stream, 0, archive.stat().st_size)
                 report['changed'] = ['system replaced with pinned Lineage base; system partition tail zeroed',
                                      'data and cache replaced with new empty ext4 filesystems',
-                                     'metadata zeroed for new userdata; misc bootloader-message first 2048 bytes cleared']
-                report['remaining_gates'] = ['Android9 stock boot/init vs Android10 APEX/mount/SELinux not validated',
+                                     'metadata zeroed for new userdata; misc bootloader-message first 2048 bytes cleared',
+                                     'vendor TCP ADB defaults disabled by exact data-only edits; other prefix bytes verified unchanged']
+                report['remaining_gates'] = ['Legacy-init/APEX shim hashes and SELinux28 resources statically checked; runtime behavior remains untested',
                                              'AVB acceptance, formal VINTF/linker checks, device boot and hardware tests not completed',
                                              'Old unofficial S-root base; not a security upgrade',
                                              'Full restore would replace current Armbian and potentially its bootloader; external recovery OS required']

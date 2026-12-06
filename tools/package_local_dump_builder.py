@@ -10,8 +10,13 @@ def package(output):
     root = Path(__file__).resolve().parents[1]
     config = {name: json.loads((root / 'config' / filename).read_text()) for name, filename in (
         ('layout', 'stock-emmc-layout.json'), ('firmware', 'stock-firmware.json'),
-        ('base', 'lineage17-base.json'), ('evidence', 'lineage17-candidate-evidence.json'))}
+        ('base', 'lineage17-base.json'), ('evidence', 'lineage17-candidate-evidence.json'),
+        ('integration', 'android10-integration-profile.json'))}
     source = (root / 'tools/make_lineage_dump.py').read_text()
+    helper_import = 'from vendor_adb_hardening import harden_vendor_adb, review_system_integration'
+    if source.count(helper_import) != 1:
+        raise ValueError('Expected one hardening helper import')
+    source = source.replace(helper_import, (root / 'tools/vendor_adb_hardening.py').read_text())
     marker = 'BUNDLE_CONFIG = None'
     if source.count(marker) != 1:
         raise ValueError('Expected one standalone configuration marker')
