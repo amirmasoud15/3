@@ -10,12 +10,32 @@
   "layout_required": "non-SAR A-only",
   "system_partition_budget_bytes": 1610612736,
   "publisher_signature_verified": false,
-  "expected_download_sha256": null,
+  "expected_download_sha256": "ec1fcce0efa94838311aca188b7dd8b200c3d0edaee9376951c064d7bff561ed",
   "notes": [
     "The exact entry was observed in both the publisher HTML catalog and RSS, not inferred from a filename guess.",
     "This is a 2021 UNOFFICIAL third-party prebuilt base, not a fresh source build or official device release.",
     "The upstream S variant includes superuser. No security or root-access-policy guarantee is made.",
     "First acquisition must record actual hashes and compare publisher catalog hashes when present; a locally computed hash is not a publisher signature.",
     "No kernel, bootloader, logo, vendor, ODM or product image is included in the proposed system-only artifact."
-  ]
+  ],
+  "first_acquisition": {
+    "run_url": "https://github.com/amirmasoud15/3/actions/runs/47637606420",
+    "bytes": 447756048,
+    "publisher_hashes_compared": [
+      "md5",
+      "sha1",
+      "sha256"
+    ],
+    "publisher_signature_verified": false,
+    "android_api": 29,
+    "android_release": "10",
+    "lineage_version": "17.1-20210808-UNOFFICIAL-",
+    "elf_bits": 32,
+    "binder_struct_bits_static": [
+      64
+    ],
+    "security_patch": "2021-08-05",
+    "candidate_created": false,
+    "blocked_at": "Vendor text fstab has no unambiguous system entry; DTB mount-policy inspection added next"
+  }
 }

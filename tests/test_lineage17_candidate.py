@@ -17,6 +17,7 @@ discovery = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(discovery)
 sys.path.insert(0, str(ROOT / 'tools'))
 import prepare_lineage17 as preparation
+import stock_mount_policy as mount_policy
 
 
 class Lineage17SourceTests(unittest.TestCase):
@@ -68,6 +69,27 @@ class Lineage17PreparationTests(unittest.TestCase):
             preparation.fstab_system(b'/dev/a /vendor ext4 ro wait\n')
         with self.assertRaises(ValueError):
             preparation.fstab_system(b'/dev/a /system ext4 ro wait\n/dev/b /system ext4 ro wait\n')
+
+    def test_absent_vendor_system_entry_requires_explicit_dtb_policy_path(self):
+        data = b'/dev/block/vendor /vendor ext4 ro wait\n'
+        self.assertIsNone(preparation.fstab_system(data, allow_absent=True))
+        with self.assertRaises(ValueError):
+            preparation.fstab_system(data)
+
+    def test_fdt_parser_rejects_invalid_ranges_and_tokens(self):
+        for data in (b'', b'x' * 40,
+                     struct.pack('>10I', 0xd00dfeed, 44, 40, 44, 0, 17, 16, 0, 0, 4) + struct.pack('>I', 99)):
+            with self.assertRaises(ValueError):
+                mount_policy.dt_properties(data)
+        header = struct.pack('>10I', 0xd00dfeed, 60, 40, 56, 0, 17, 16, 0, 4, 16)
+        body = struct.pack('>I', 1) + b'\0' * 4 + struct.pack('>II', 2, 9) + b'abc\0'
+        self.assertEqual(mount_policy.dt_properties(header + body), {})
+
+    @unittest.skipUnless((ROOT / '.cache/stock-firmware/boot.img').exists(), 'local stock boot fixture absent')
+    def test_recorded_dt_mount_policy_is_reproducible_from_stock(self):
+        actual = mount_policy.inspect_boot(ROOT / '.cache/stock-firmware/boot.img')
+        self.assertEqual(actual, json.loads((ROOT / 'config/stock-system-mount-policy.json').read_text()))
+        self.assertTrue(all(e['fs_mgr_flags'] == ['wait'] for e in actual['system_entries']))
 
     def test_ext_superblock_budget_detection(self):
         with tempfile.TemporaryDirectory() as tmp:

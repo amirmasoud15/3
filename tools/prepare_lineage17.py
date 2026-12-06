@@ -147,7 +147,7 @@ def avb_footer(path):
             'vbmeta_offset': offset, 'vbmeta_size': size}
 
 
-def fstab_system(data):
+def fstab_system(data, allow_absent=False):
     entries = []
     for line in data.decode('utf-8', errors='strict').splitlines():
         line = line.split('#', 1)[0].strip()
@@ -157,6 +157,8 @@ def fstab_system(data):
         if len(fields) >= 5 and fields[1] == '/system':
             entries.append({'mountpoint': fields[1], 'fstype': fields[2],
                             'mount_flags': fields[3].split(','), 'fs_mgr_flags': fields[4].split(',')})
+    if not entries and allow_absent:
+        return None
     if len(entries) != 1 or entries[0]['fstype'] != 'ext4':
         raise ValueError('One unambiguous ext4 system fstab entry is required')
     entries[0]['verification_requested'] = any(
@@ -176,7 +178,22 @@ def vendor_inspection(work, expected):
     fstab = read_metadata(image, '/etc/fstab.amlogic')
     if not fstab:
         raise ValueError('Expected stock fstab is missing')
-    entry = fstab_system(fstab)
+    entry = fstab_system(fstab, allow_absent=True)
+    policy_source = 'hash-verified stock vendor fstab'
+    if entry is None:
+        policy = json.loads(Path('config/stock-system-mount-policy.json').read_text())
+        boot = json.loads(Path('config/stock-boot-profile.json').read_text())
+        if (policy['source_boot_sha256'] != boot['boot_sha256'] or
+                policy['source_second_sha256'] != boot['second_sha256']):
+            raise ValueError('DTB mount-policy provenance does not match stock boot')
+        entries = policy['system_entries']
+        comparable = [{k: v for k, v in item.items() if k in
+                       ('mountpoint', 'fstype', 'mount_flags', 'fs_mgr_flags', 'verification_requested')}
+                      for item in entries]
+        if len(comparable) != 3 or any(item != comparable[0] for item in comparable):
+            raise ValueError('All three stock DTBs must agree on system mount policy')
+        entry = comparable[0]
+        policy_source = 'vendor has no system entry; all three hash-linked stock boot DTBs agree'
     manifest = read_metadata(image, '/etc/vintf/manifest.xml')
     if b'<!DOCTYPE' in manifest.upper() or b'<!ENTITY' in manifest.upper():
         raise ValueError('Unsafe manifest')
@@ -184,7 +201,7 @@ def vendor_inspection(work, expected):
     level = root.get('target-level')
     if level is not None and not re.fullmatch(r'[0-9]{1,2}', level):
         raise ValueError('Unexpected VINTF target level')
-    return {'system_fstab': entry, 'fstab_sha256': hashlib.sha256(fstab).hexdigest(),
+    return {'system_fstab': entry, 'mount_policy_source': policy_source, 'fstab_sha256': hashlib.sha256(fstab).hexdigest(),
             'manifest_target_level': level, 'stock_vendor_modified': False,
             'raw_stock_vendor_in_artifact': False}
 
@@ -249,7 +266,7 @@ def make_candidate(raw, target, budget, source_avb, stock):
                 'read-only final filesystem check passed']
     return {'filesystem_modified': True, 'actions': actions, 'filesystem': ext_info(target),
             'upstream_avb_footer_removed': source_avb is not None,
-            'avb_policy': 'No verification flag in inspected stock system fstab; bootloader/runtime verification still unproven',
+            'avb_policy': 'No verification flag in inspected stock mount entries; bootloader/runtime verification still unproven',
             'verification_unresolved': True}
 
 
@@ -290,6 +307,9 @@ def prepare(work, output, spec_path):
         report['source_raw_size'] = raw.stat().st_size
         report['source_filesystem'] = ext_info(raw)
         report['source_avb_footer'] = avb_footer(raw)
+        notice('Lineage source filesystem', {'raw_bytes': report['source_raw_size'],
+                                            'filesystem': report['source_filesystem'],
+                                            'avb_footer': report['source_avb_footer']})
         report['android'] = inspect_android(raw)
         notice('Lineage Android ABI', report['android'])
         expected = load_expected(Path('config/stock-firmware.json'))

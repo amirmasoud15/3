@@ -1,0 +1,56 @@
+{
+  "source_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "source_second_sha256": "3064a4783e0c50162260f0ebc3c0b080374acb0d9f2c90b3d260307434c986c4",
+  "method": "Parsed FDT structure/properties from all three stock boot second-area DTBs",
+  "runtime_or_bootloader_policy_proven": false,
+  "system_entries": [
+    {
+      "dtb_sha256": "5959183ca0703679c7188955071466d14565ef9f590132e1f68b327b6c1550dc",
+      "dtb_offset_in_second": 2048,
+      "node": "/firmware/android/fstab/system",
+      "fstype": "ext4",
+      "mountpoint": "/system",
+      "mount_flags": [
+        "ro",
+        "barrier=1",
+        "inode_readahead_blks=8"
+      ],
+      "fs_mgr_flags": [
+        "wait"
+      ],
+      "verification_requested": false
+    },
+    {
+      "dtb_sha256": "61143d35c4c1b527e27d12d518a53b6b0673ca59d16305d6c69abcf1357f30b0",
+      "dtb_offset_in_second": 61440,
+      "node": "/firmware/android/fstab/system",
+      "fstype": "ext4",
+      "mountpoint": "/system",
+      "mount_flags": [
+        "ro",
+        "barrier=1",
+        "inode_readahead_blks=8"
+      ],
+      "fs_mgr_flags": [
+        "wait"
+      ],
+      "verification_requested": false
+    },
+    {
+      "dtb_sha256": "48efaa246e2b4d38c7954eff5ab34c4328dfd01ebb07a4cf82ec1f0ffce79c0a",
+      "dtb_offset_in_second": 120832,
+      "node": "/firmware/android/fstab/system",
+      "fstype": "ext4",
+      "mountpoint": "/system",
+      "mount_flags": [
+        "ro",
+        "barrier=1",
+        "inode_readahead_blks=8"
+      ],
+      "fs_mgr_flags": [
+        "wait"
+      ],
+      "verification_requested": false
+    }
+  ]
+}

@@ -105,5 +105,14 @@
     "supplied_boot_script_text_reviewed": true,
     "active_bootloader_aarch32_handoff_confirmed": false
   },
-  "ready_for_usb_boot": false
+  "ready_for_usb_boot": false,
+  "system_only_preparation": {
+    "scope": "Experimental filesystem-only prebuilt preparation; not USB boot or permission to flash eMMC",
+    "source_spec": "config/lineage17-base.json",
+    "workflow_run": "https://github.com/amirmasoud15/3/actions/runs/47637606420",
+    "status": "acquisition-and-static-validation-requested",
+    "stock_boot_kernel_vendor_logo_bootloader_modified": false,
+    "internal_installation_authorized": false,
+    "ready_for_flash": false
+  }
 }
