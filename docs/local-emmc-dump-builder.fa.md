@@ -16,15 +16,15 @@ python3 tools/package_local_dump_builder.py --output deliverables/make-lineage-d
 
 ## نسخهٔ تحویلی و آزمون‌ها
 
-[دانلود ابزار مستقل و SHA256SUMS از Actions](https://github.com/amirmasoud15/3/actions/runs/47644409329/artifacts/15985835771). بستهٔ ZIP فقط ابزار است؛ آن را روی دیسک فلش نکنید. فایل `make-lineage-dump.py` را از بسته بیرون بیاورید و با Python اجرا کنید. artifact تا ۲۰ دسامبر ۲۰۲۶ نگهداری می‌شود.
+[دانلود ابزار مستقل و SHA256SUMS از Actions](https://github.com/amirmasoud15/3/actions/runs/47645127609/artifacts/15985911654). بستهٔ ZIP فقط ابزار است؛ آن را روی دیسک فلش نکنید. فایل `make-lineage-dump.py` را از بسته بیرون بیاورید و با Python اجرا کنید. artifact تا ۲۰ دسامبر ۲۰۲۶ نگهداری می‌شود.
 
 SHA-256 فایل Python مستقل:
 
 ```text
-fc8c1f2c1d0ae43e2219f7652528a42534b0b03f44fddf5d040c489118412176
+2b446c38811908480390cb4bf86ec2375872db401b0873471bc939130370cada
 ```
 
-۵۷ تست در محیط محلی با ابزارهای ext4 و وابستگی‌های disassembly موفق شدند؛ [workflow جداگانه](https://github.com/amirmasoud15/3/actions/runs/47644409329) هم تست و بسته‌بندی را موفق انجام داد. تست انتهابه‌انتها از یک بکاپ مصنوعی کوچک استفاده می‌کند، نه بکاپ واقعی کاربر؛ هیچ دامپ واقعی دستگاه روی Actions ساخته یا منتشر نشده است.
+۵۷ تست در محیط محلی با ابزارهای ext4 و وابستگی‌های disassembly موفق شدند؛ [workflow جداگانه](https://github.com/amirmasoud15/3/actions/runs/47645127609) هم تست و بسته‌بندی را موفق انجام داد. تست انتهابه‌انتها از یک بکاپ مصنوعی کوچک استفاده می‌کند، نه بکاپ واقعی کاربر؛ هیچ دامپ واقعی دستگاه روی Actions ساخته یا منتشر نشده است.
 
 ## اجرا
 

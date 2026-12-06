@@ -141,14 +141,22 @@
     "flash_execution_authorized_by_tool_delivery": false,
     "ready_for_flash": false,
     "builder_validation": {
-      "run_url": "https://github.com/amirmasoud15/3/actions/runs/47644409329",
+      "run_url": "https://github.com/amirmasoud15/3/actions/runs/47645127609",
       "conclusion": "success",
-      "tool_commit": "8c9f1e3874e96b3030a8bd3381a394fdf4d0c8ad",
-      "standalone_artifact_id": 15985835771,
-      "standalone_sha256": "fc8c1f2c1d0ae43e2219f7652528a42534b0b03f44fddf5d040c489118412176",
-      "local_tests_passed": 54,
+      "tool_commit": "46e77b4202f97964e0e27e9b8045bf80bed024bf",
+      "standalone_artifact_id": 15985911654,
+      "standalone_sha256": "2b446c38811908480390cb4bf86ec2375872db401b0873471bc939130370cada",
+      "local_tests_passed": 57,
       "real_user_backup_tested": false,
-      "device_boot_tested": false
+      "device_boot_tested": false,
+      "tool_version": "1.1-reservedsize"
+    },
+    "last_user_builder_observation": {
+      "stock_partition_hashes_verified": 10,
+      "dump_created": false,
+      "stopped_at": "Version 1 did not support reservedsize in stock fstab",
+      "response": "Version 1.1 supports validated reserved filesystem blocks with Android9 2-percent cap and reserved-disk GID 1065; other gates unchanged",
+      "user_backup_completed_with_version_1_1": false
     }
   }
 }
