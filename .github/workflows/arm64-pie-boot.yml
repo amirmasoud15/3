@@ -1,5 +1,9 @@
 name: ARM64 Pie experimental boot build and publication
 on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/arm64-pie-boot.yml"
   workflow_dispatch:
     inputs:
       publish_experimental:
@@ -150,7 +154,7 @@ jobs:
           root=Path('.cache/gxlx');out=Path('experimental/arm64-pie');modules=out/'modules';modules.mkdir()
           exports=parse_symvers(root/'kout/Module.symvers')
           checks={}
-          for name in ('mt7668','bluetooth','mali'):
+          for name in ('mt7668','bluetooth','gpu'):
               profile=Path('ports/android10-arm64')/name/'port.json'
               if profile.is_file():shutil.copyfile(profile,out/(name+'-source.json'))
           for source,aliases in ((root/'wifi/wlan_mt76x8_sdio.ko',['sdio:c*v037Ad7608*']),
@@ -175,7 +179,7 @@ jobs:
           PY
           (cd experimental/arm64-pie && sha256sum -c SHA256SUMS)
       - name: Publish requested experimental files to the SAME branch only
-        if: ${{ inputs.publish_experimental }}
+        if: ${{ inputs.publish_experimental || github.event_name == 'push' }}
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = 'refs/heads/arena/f2a80eb2-3'
