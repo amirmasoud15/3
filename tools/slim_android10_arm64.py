@@ -10,6 +10,10 @@ import json
 from pathlib import Path
 import re
 import shutil
+import hashlib
+import lzma
+import tempfile
+import zipfile
 import stat
 import subprocess
 
@@ -76,9 +80,149 @@ def copy_filesystem(source,target):
             'candidate_is_unsigned':True,'bootloader_or_runtime_verification_policy_modified':False}
 
 
+def dump_file(image,internal,target,size):
+    safe(internal)
+    if target.exists() or any(c in str(target) for c in ('"','\n','\r')):raise ValueError('Dump destination must be new and quotable')
+    subprocess.run(['debugfs','-R','dump '+internal+' "'+str(target)+'"',str(image)],check=True,capture_output=True,timeout=60)
+    if not target.is_file() or target.is_symlink() or target.stat().st_size!=size:raise ValueError('Filesystem file dump failed: '+internal)
+
+
+def framework_cache_proof(source,records,work):
+    lookup={e['path']:e for e in records};jars={}
+    caches=[e for e in records if e['path'].startswith('/framework/oat/') and stat.S_ISREG(e['mode'])]
+    if not caches:return []
+    for e in caches:
+        base=e['path'].rsplit('/',1)[-1];module,ext=base.rsplit('.',1)
+        if ext not in ('odex','vdex','art') or module.startswith('boot'):raise ValueError('Unreviewed framework cache layout')
+        jar='/framework/'+module+'.jar'
+        if jar not in lookup or not stat.S_ISREG(lookup[jar]['mode']):raise ValueError('No source JAR for framework cache')
+        jars[jar]=lookup[jar]
+    proof=[]
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        for i,(jar,e) in enumerate(sorted(jars.items())):
+            target=Path(tmp)/(str(i)+'.jar');dump_file(source,jar,target,e['size'])
+            with zipfile.ZipFile(target) as z:
+                dex=[info for info in z.infolist() if re.fullmatch(r'classes[0-9]*\.dex',info.filename)]
+                if not dex or sum(info.file_size for info in dex)>256*1024**2:raise ValueError('No bounded embedded DEX in '+jar)
+                for info in dex:
+                    code=z.read(info)
+                    if not code.startswith(b'dex\n'):raise ValueError('Embedded code is not DEX in '+jar)
+            proof.append({'jar':jar,'sha256':file_hashes(target)['sha256'],'embedded_dex_entries':[v.filename for v in dex]})
+    return proof
+
+
+def removal_plan(policy,records):
+    lookup={e['path']:e for e in records};roots=[];missing=[]
+    for item in policy['remove_directories']:
+        path=safe(item['path'])
+        if not (re.fullmatch(r'/(?:app|priv-app|product/app|product/priv-app)/[A-Za-z0-9_.-]+',path) or path=='/framework/oat'):
+            raise ValueError('Removal outside reviewed optional app/cache roots')
+        if path.rsplit('/',1)[-1] in {'webview','WebView','Settings','SystemUI','LatinIME','Launcher3','TrebleApp','TeleService','Telecom','PermissionController','PackageInstaller','ContactsProvider','MediaProvider','DownloadProvider'}:raise ValueError('Core app is protected from this slimming policy')
+        if any(path==r['path'] or path.startswith(r['path']+'/') or r['path'].startswith(path+'/') for r in roots):raise ValueError('Overlapping removal roots')
+        if path not in lookup:missing.append(path);continue
+        if not stat.S_ISDIR(lookup[path]['mode']):raise ValueError('Removal root is not a real directory')
+        roots.append(item)
+    removed=[e for e in records if any(e['path']==r['path'] or e['path'].startswith(r['path']+'/') for r in roots)]
+    for e in removed:
+        if not (stat.S_ISREG(e['mode']) or stat.S_ISDIR(e['mode']) or stat.S_ISLNK(e['mode'])):raise ValueError('Special filesystem node in removal plan')
+    return roots,missing,removed
+
+
+def retained_hashes(image,records,work):
+    hashes={}
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        for i,e in enumerate(records):
+            if stat.S_ISREG(e['mode']):
+                target=Path(tmp)/str(i);dump_file(image,e['path'],target,e['size'])
+                hashes[e['path']]=file_hashes(target)['sha256'];target.unlink()
+            elif stat.S_ISLNK(e['mode']):
+                result=subprocess.run(['debugfs','-R','stat '+safe(e['path']),str(image)],check=True,capture_output=True,timeout=30)
+                fast=re.search(rb'^Fast link dest: "(.*)"$',result.stdout,re.M)
+                if fast:
+                    data=fast[1]
+                    if len(data)!=e['size']:raise ValueError('Escaped or invalid fast symlink target')
+                    hashes[e['path']]=hashlib.sha256(data).hexdigest()
+                elif e['size']:
+                    target=Path(tmp)/str(i);dump_file(image,e['path'],target,e['size'])
+                    hashes[e['path']]=file_hashes(target)['sha256'];target.unlink()
+                else:raise ValueError('Symlink listing lacks target size')
+    return hashes
+
+
+def xattr_digest(image,records,work):
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        script=Path(tmp)/'ea-commands';script.write_text('ea_list /\n'+''.join('ea_list '+safe(e['path'])+'\n' for e in records))
+        result=subprocess.run(['debugfs','-f',str(script),str(image)],capture_output=True,check=True,timeout=300)
+        errors=[line for line in result.stderr.decode(errors='replace').splitlines() if line and not line.startswith('debugfs ')]
+        if errors:raise ValueError('Extended attribute read failed: '+str(errors[:2]))
+        if len(result.stdout)>32*1024**2:raise ValueError('Extended attribute output exceeds limit')
+        return hashlib.sha256(result.stdout).hexdigest()
+
+
+def slim_copy(source,target,source_records,policy,work,reports,android_spec):
+    roots,missing,removed=removal_plan(policy,source_records)
+    removed_paths={e['path'] for e in removed};kept=[e for e in source_records if e['path'] not in removed_paths]
+    proof=framework_cache_proof(source,source_records,work) if any(r['path']=='/framework/oat' for r in roots) else []
+    before_hashes=retained_hashes(source,kept,work);before_ea=xattr_digest(source,kept,work)
+    script=work/'remove-optional-commands'
+    commands=['rm '+e['path'] for e in removed if not stat.S_ISDIR(e['mode'])]
+    commands+=['rmdir '+e['path'] for e in sorted(removed,key=lambda e:e['path'].count('/'),reverse=True) if stat.S_ISDIR(e['mode'])]
+    script.write_text('\n'.join(commands)+'\n')
+    log=reports/'slim-tools.log'
+    command(['debugfs','-w','-f',str(script),str(target)],log)
+    command(['e2fsck','-fy',str(target)],log,(0,1))
+    command(['resize2fs','-M',str(target)],log)
+    minimum=ext_info(target)
+    with target.open('r+b') as stream:stream.truncate(minimum['filesystem_bytes'])
+    command(['e2fsck','-fn',str(target)],log)
+    after_records=inventory(target)
+    if {e['path'] for e in after_records}!={e['path'] for e in kept}:raise ValueError('Unexpected added/missing path after optional removals')
+    by_path={e['path']:e for e in after_records}
+    for e in kept:
+        keys=('mode','uid','gid') if stat.S_ISDIR(e['mode']) else ('mode','uid','gid','size')
+        if any(e[k]!=by_path[e['path']][k] for k in keys):raise ValueError('Retained inode attributes differ: '+e['path'])
+    after_hashes=retained_hashes(target,after_records,work);after_ea=xattr_digest(target,after_records,work)
+    if before_hashes!=after_hashes or before_ea!=after_ea:raise ValueError('Retained file/link bytes or xattrs changed')
+    (reports/'retained-file-hashes.json').write_text(json.dumps(after_hashes,indent=2)+'\n')
+    report={'selected_removal_roots':roots,'absent_optional_roots_not_removed':missing,'removed_entries':len(removed),
+            'removed_logical_regular_file_bytes':sum(e['size'] for e in removed if stat.S_ISREG(e['mode'])),
+            'embedded_dex_proof_for_non_boot_framework_cache':proof,'retained_file_and_symlink_hash_count':len(after_hashes),
+            'retained_content_modes_uid_gid_and_all_xattrs_match':True,'retained_xattr_digest':after_ea,
+            'minimum_filesystem':minimum,'fits_partition':minimum['filesystem_bytes']<=policy['partition_budget_bytes'],
+            'candidate_is_unsigned':True,'avb_footer':avb_footer(target),'system_only_not_boot_or_dump':True,
+            'dex_cache_regeneration_and_runtime_not_tested':True,'hardware_tested':False,'ready_for_flash':False}
+    (reports/'slim-result.json').write_text(json.dumps(report,indent=2)+'\n')
+    print('::notice title=Android10 slim deletion and preservation::'+json.dumps({k:v for k,v in report.items() if k not in ('selected_removal_roots','embedded_dex_proof_for_non_boot_framework_cache')},separators=(',',':')),flush=True)
+    if not report['fits_partition']:raise ValueError('Actual reduced filesystem still exceeds partition; report kept, no candidate published')
+    budget=policy['partition_budget_bytes']
+    if budget%minimum['block_size']:raise ValueError('Partition size not block aligned')
+    command(['resize2fs',str(target),str(budget//minimum['block_size'])],log)
+    command(['e2fsck','-fn',str(target)],log)
+    command(['zerofree',str(target)],log)
+    command(['e2fsck','-fn',str(target)],log)
+    if target.stat().st_size!=budget or ext_info(target)['filesystem_bytes']!=budget:raise ValueError('Final partition sizing mismatch')
+    if identity(target,android_spec)!=identity(source,android_spec):raise ValueError('Core Android identity differs')
+    # Recheck after final grow/zero-free as well, not only after minimization.
+    if retained_hashes(target,inventory(target),work)!=before_hashes or xattr_digest(target,inventory(target),work)!=before_ea:
+        raise ValueError('Final repacking changed preserved contents/xattrs')
+    final_hash=file_hashes(target);archive=reports/'system-aosp10-arm64-slim-UNSIGNED-UNTESTED.img.xz'
+    with target.open('rb') as inp,lzma.open(archive,'xb',preset=3) as out:shutil.copyfileobj(inp,out,8*1024**2)
+    digest=hashlib.sha256();size=0
+    with lzma.open(archive,'rb') as inp:
+        for data in iter(lambda:inp.read(8*1024**2),b''):digest.update(data);size+=len(data)
+    if size!=budget or digest.hexdigest()!=final_hash['sha256']:raise ValueError('Repacked XZ round-trip differs')
+    report.update(final_image=final_hash,archive=file_hashes(archive),xz_round_trip_verified=True,
+                  final_read_only_e2fsck_passed=True,final_ext4=ext_info(target),boot_image_created=False,dump_created=False)
+    (reports/'slim-result.json').write_text(json.dumps(report,indent=2)+'\n')
+    (reports/'SHA256SUMS').write_text(report['archive']['sha256']+'  '+archive.name+'\n')
+    print('::notice title=Android10 slim candidate packed::'+json.dumps({k:report[k] for k in ('minimum_filesystem','final_image','archive','xz_round_trip_verified','candidate_is_unsigned','hardware_tested','ready_for_flash')},separators=(',',':')),flush=True)
+    return report
+
+
 def measure(work,reports):
     policy=json.loads(POLICY.read_text())
-    if policy['phase']!='inventory':raise ValueError('Unsupported phase until a removal plan is reviewed')
+    if policy['candidate']!='aosp10-v222' or policy['partition_budget_bytes']!=1610612736:raise ValueError('Wrong pinned candidate or stock partition budget')
+    if policy['phase'] not in ('inventory','slim'):raise ValueError('Unknown slimming phase')
     if work.exists() or reports.exists():raise FileExistsError('Work/report directories must be new')
     work.mkdir(parents=True);reports.mkdir(parents=True)
     acquisition=acquire(policy['candidate'],work/'upstream',reports/'upstream')
@@ -112,6 +256,11 @@ def measure(work,reports):
             'hardware_tested':False,'boot_image_created':False,'dump_created':False,'ready_for_flash':False}
     (reports/'baseline-result.json').write_text(json.dumps(result,indent=2)+'\n')
     print('::notice title=Android10 slim actual baseline::'+json.dumps(result,separators=(',',':')),flush=True)
+    if policy['phase']=='slim':
+        result['slimming']=slim_copy(source,target,records,policy,work,reports,acquisition['source'])
+        if file_hashes(source)!=before:raise ValueError('Original source changed during slimming')
+        (reports/'source-preservation.json').write_text(json.dumps({'source_before':before,'source_after':file_hashes(source),'source_image_unchanged':True,'device_written':False},indent=2)+'\n')
+        print('::notice title=Android10 slim source preserved::'+json.dumps({'source_sha256':before['sha256'],'source_image_unchanged':True,'device_written':False},separators=(',',':')),flush=True)
     return result
 
 

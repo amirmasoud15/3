@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import zipfile
 import unittest
 from unittest.mock import patch
 
@@ -32,6 +33,26 @@ class SlimTests(unittest.TestCase):
                 self.assertEqual(target.read_bytes(),b'filesys!');self.assertEqual(source.read_bytes(),b'filesys!AVB-tail')
                 self.assertTrue(report['candidate_is_unsigned']);self.assertFalse(report['bootloader_or_runtime_verification_policy_modified'])
                 with self.assertRaises(FileExistsError):slim.copy_filesystem(source,target)
+
+    def test_removals_must_be_explicit_real_optional_directories(self):
+        records=[{'path':'/app/Traceur','mode':0o40755,'size':0},{'path':'/app/Traceur/Traceur.apk','mode':0o100644,'size':10}]
+        roots,missing,removed=slim.removal_plan({'remove_directories':[{'path':'/app/Traceur','reason':'trace UI'},{'path':'/app/Missing','reason':'optional'}]},records)
+        self.assertEqual(len(removed),2);self.assertEqual(missing,['/app/Missing'])
+        for path in ('/bin','/lib64/vndk-28','/product/app/webview','/product/priv-app/Settings','/framework/arm64'):
+            with self.assertRaises(ValueError):slim.removal_plan({'remove_directories':[{'path':path}]},records)
+
+    def test_framework_cache_only_removable_with_embedded_dex(self):
+        records=[{'path':'/framework/oat/arm64/services.odex','mode':0o100644,'size':10},
+                 {'path':'/framework/services.jar','mode':0o100644,'size':100}]
+        for dex in (True,False):
+            with tempfile.TemporaryDirectory() as tmp:
+                work=Path(tmp)
+                def dump(source,internal,target,size):
+                    with zipfile.ZipFile(target,'w') as z:z.writestr('classes.dex' if dex else 'no-code',b'dex\n035\0code')
+                with patch.object(slim,'dump_file',side_effect=dump):
+                    if dex:self.assertEqual(slim.framework_cache_proof(Path('source'),records,work)[0]['jar'],'/framework/services.jar')
+                    else:
+                        with self.assertRaises(ValueError):slim.framework_cache_proof(Path('source'),records,work)
 
     def test_unreviewed_avb_layout_rejected_before_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
