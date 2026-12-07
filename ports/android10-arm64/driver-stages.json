@@ -120,6 +120,76 @@
         "CONFIG_AMLOGIC_MESON_REMOTE=y"
       ],
       "external": false
+    },
+    {
+      "id": "P06-display",
+      "name": "Amlogic framebuffer / OSD / boot-logo code (not EGL or GPU acceleration)",
+      "target": "drivers/amlogic/media/osd/",
+      "expected_objects": [
+        "drivers/amlogic/media/osd/fb.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_MEDIA_FB=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P06-hdmi",
+      "name": "Amlogic HDMI transmitter (not HDCP/DRM approval)",
+      "target": "drivers/amlogic/media/vout/hdmitx/",
+      "expected_objects": [
+        "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmitx20.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_HDMITX=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P07",
+      "name": "Meson ASoC audio family (not Android audio HAL)",
+      "target": "sound/soc/amlogic/meson/",
+      "expected_objects": [
+        "sound/soc/amlogic/meson/snd-soc-pcm.o",
+        "sound/soc/amlogic/meson/snd-soc-i2s.o",
+        "sound/soc/amlogic/meson/snd-soc-spdif-dai.o",
+        "sound/soc/amlogic/meson/snd-soc-meson.o"
+      ],
+      "required_config": [
+        "CONFIG_SND_SOC=y",
+        "CONFIG_AMLOGIC_SND_SOC_MESON=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P08-thermal",
+      "name": "GX thermal sensor and cooling driver family",
+      "target": "drivers/amlogic/thermal/",
+      "expected_objects": [
+        "drivers/amlogic/thermal/aml_thermal_hw.o",
+        "drivers/amlogic/thermal/meson_tsensor.o",
+        "drivers/amlogic/thermal/meson_cooldev.o",
+        "drivers/amlogic/thermal/cpucore_cooling.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_GX_TEMP_SENSOR=y",
+        "CONFIG_AMLOGIC_CPUCORE_THERMAL=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P08-vpu",
+      "name": "Amlogic VPU register/power support (not codec modules)",
+      "target": "drivers/amlogic/media/common/vpu/",
+      "expected_objects": [
+        "drivers/amlogic/media/common/vpu/vpu.o",
+        "drivers/amlogic/media/common/vpu/vpu_reg.o",
+        "drivers/amlogic/media/common/vpu/vpu_power_init.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_VPU=y"
+      ],
+      "external": false
     }
   ]
 }

@@ -1,0 +1,311 @@
+{
+  "scope": "Initial P02-P05 compile evidence, not installable or hardware tested",
+  "run_id": 47790463110,
+  "job_id": 146531152470,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47790463110",
+  "commit": "867fe22e2dc6d110d2e5b70e4300e71c5c881197",
+  "results": [
+    {
+      "stage": "P02",
+      "name": "MT7668 vendor SDIO Bluetooth",
+      "state": "arm64-object-compile-passed-NOT-INSTALLABLE",
+      "architecture": "arm64",
+      "objects": {
+        "btmtksdio.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 62,
+          "sha256": "f1e667d39209e9379898bf1730b861496e32b8559429475985171e1d192b376f",
+          "size_bytes": 888624
+        }
+      },
+      "loadable_module_ready": false,
+      "hardware_tested": false,
+      "android10_hal_verified": false,
+      "full_kernel_linked": false,
+      "module_symvers_validated": false,
+      "verified_config": [
+        "CONFIG_64BIT=y",
+        "CONFIG_COMPAT=y",
+        "CONFIG_BT=y",
+        "CONFIG_MMC=y",
+        "CONFIG_PM=y"
+      ],
+      "make_exit_code": 0,
+      "warning_lines": 4,
+      "log_sha256": "273efe8b84c69e3f95e62ad972fb9f375c8a28b8767a3ff5c433e5613c6e9c76"
+    },
+    {
+      "stage": "P02-power",
+      "name": "Amlogic Bluetooth board power controller",
+      "state": "arm64-object-compile-passed-NOT-INSTALLABLE",
+      "architecture": "arm64",
+      "objects": {
+        "drivers/amlogic/bluetooth/bt_device.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 16,
+          "sha256": "0cc6375590a5d83ceb052a09f62d926a471342d2d2d204eab93ab78324ac9114",
+          "size_bytes": 206240
+        }
+      },
+      "loadable_module_ready": false,
+      "hardware_tested": false,
+      "android10_hal_verified": false,
+      "full_kernel_linked": false,
+      "module_symvers_validated": false,
+      "verified_config": [
+        "CONFIG_64BIT=y",
+        "CONFIG_COMPAT=y",
+        "CONFIG_AMLOGIC_BT_DEVICE=y"
+      ],
+      "make_exit_code": 0,
+      "warning_lines": 0,
+      "log_sha256": "6227d87d0c2bf54399ad59a2239b5ba9d596b0f46907a7d23452334043928102"
+    },
+    {
+      "stage": "P03-mac",
+      "name": "Ethernet STMMAC + Meson glue",
+      "state": "arm64-object-compile-passed-NOT-INSTALLABLE",
+      "architecture": "arm64",
+      "objects": {
+        "drivers/net/ethernet/stmicro/stmmac/stmmac.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 239,
+          "sha256": "1974bae5b18a9912bec5101055dc02e1c98e0b95c14a7d744017a2a1fc418dcc",
+          "size_bytes": 3256480
+        },
+        "drivers/net/ethernet/stmicro/stmmac/dwmac-meson.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 11,
+          "sha256": "a9ee495a2559fe6a616f41b84a42993b62d7f7619ba9d81ff82197c25c635b23",
+          "size_bytes": 319232
+        }
+      },
+      "loadable_module_ready": false,
+      "hardware_tested": false,
+      "android10_hal_verified": false,
+      "full_kernel_linked": false,
+      "module_symvers_validated": false,
+      "verified_config": [
+        "CONFIG_64BIT=y",
+        "CONFIG_COMPAT=y",
+        "CONFIG_STMMAC_ETH=y",
+        "CONFIG_DWMAC_MESON=y"
+      ],
+      "make_exit_code": 0,
+      "warning_lines": 0,
+      "log_sha256": "fa79c7837d7cf603ad1964bd8d070420721b723f6ea595fe2c314d9697093cb5"
+    },
+    {
+      "stage": "P03-phy",
+      "name": "Amlogic internal Ethernet PHY",
+      "state": "arm64-object-compile-passed-NOT-INSTALLABLE",
+      "architecture": "arm64",
+      "objects": {
+        "drivers/amlogic/ethernet/phy/amlogic.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 14,
+          "sha256": "09b8d0c5b041a68bd8e1331f043ea5a5bea850829143a79344b0c7b8f567878f",
+          "size_bytes": 318888
+        },
+        "drivers/amlogic/ethernet/phy/phy_debug.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 23,
+          "sha256": "4a98a86f9de8f032e31db9782c4a450618836ebb178b567053ba529138b87580",
+          "size_bytes": 352496
+        }
+      },
+      "loadable_module_ready": false,
+      "hardware_tested": false,
+      "android10_hal_verified": false,
+      "full_kernel_linked": false,
+      "module_symvers_validated": false,
+      "verified_config": [
+        "CONFIG_64BIT=y",
+        "CONFIG_COMPAT=y",
+        "CONFIG_AMLOGIC_INTERNAL_PHY=y"
+      ],
+      "make_exit_code": 0,
+      "warning_lines": 0,
+      "log_sha256": "90f8d9b73c5aac245cf8f27251304d4d9a2550a456deb096894197dea4ec8b7b"
+    },
+    {
+      "stage": "P04-mmc",
+      "name": "Amlogic eMMC/SD/SDIO host",
+      "state": "arm64-object-compile-passed-NOT-INSTALLABLE",
+      "architecture": "arm64",
+      "objects": {
+        "drivers/amlogic/mmc/amlsd.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 28,
+          "sha256": "3d645e2ee4084db40483781e1a04b5efdef86e9f659b889763382ffc4a2f7126",
+          "size_bytes": 274248
+        },
+        "drivers/amlogic/mmc/amlsd_of.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 1,
+          "sha256": "1e8823c4b737b0ae2bce137eec3d4b56305fd9be1a0d243bb06d6b516f437cb7",
+          "size_bytes": 219144
+        },
+        "drivers/amlogic/mmc/emmc_partitions.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 29,
+          "sha256": "03ae51e42a6499c141084b6140ad14de178d2c3ffe4618a8039166e70311b971",
+          "size_bytes": 301056
+        },
+        "drivers/amlogic/mmc/aml_sd_emmc.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 40,
+          "sha256": "2c62cf9c150f400c98b0c86510f03bf044fdb1e9045dd603bc0405f13f2a7200",
+          "size_bytes": 469848
+        },
+        "drivers/amlogic/mmc/emmc_key.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 3,
+          "sha256": "1c476c5f5f9d9569cf4103802aaa419310c51df94b9e3e07be53b4a6c026ad92",
+          "size_bytes": 187336
+        },
+        "drivers/amlogic/mmc/aml_sd_emmc_v3.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 37,
+          "sha256": "c40bdab9b9f3fff7b9900f808299ee2ce83777ac518a7bba5e57e292c4e0aac6",
+          "size_bytes": 457656
+        }
+      },
+      "loadable_module_ready": false,
+      "hardware_tested": false,
+      "android10_hal_verified": false,
+      "full_kernel_linked": false,
+      "module_symvers_validated": false,
+      "verified_config": [
+        "CONFIG_64BIT=y",
+        "CONFIG_COMPAT=y",
+        "CONFIG_AMLOGIC_MMC=y"
+      ],
+      "make_exit_code": 0,
+      "warning_lines": 0,
+      "log_sha256": "e3af216d11ddf5262b37c2b4431562ca2274f11586c04d170f45e7ae1ee2cae9"
+    },
+    {
+      "stage": "P04-usb-host",
+      "name": "Amlogic USB DWC OTG controller",
+      "state": "arm64-object-compile-passed-NOT-INSTALLABLE",
+      "architecture": "arm64",
+      "objects": {
+        "drivers/amlogic/usb/dwc_otg/310/dwc_otg.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 629,
+          "sha256": "52ebec6258c5b3629569eb8712cacb580d798f3424fb95d0bffefa998cefe4ca",
+          "size_bytes": 3988456
+        }
+      },
+      "loadable_module_ready": false,
+      "hardware_tested": false,
+      "android10_hal_verified": false,
+      "full_kernel_linked": false,
+      "module_symvers_validated": false,
+      "verified_config": [
+        "CONFIG_64BIT=y",
+        "CONFIG_COMPAT=y",
+        "CONFIG_AMLOGIC_USB_DWC_OTG_HCD=y"
+      ],
+      "make_exit_code": 0,
+      "warning_lines": 1,
+      "log_sha256": "cb6449fdd38390e73976c42b6e9c9a536462e0db7aca0e6d4763a0211dd04fcd"
+    },
+    {
+      "stage": "P04-usb-phy",
+      "name": "Amlogic USB PHY family",
+      "state": "arm64-object-compile-passed-NOT-INSTALLABLE",
+      "architecture": "arm64",
+      "objects": {
+        "drivers/amlogic/usb/phy/usbphy.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 21,
+          "sha256": "37ad91b000683e76b74992297187079568a130dde091155f38308e5e54064fb8",
+          "size_bytes": 214624
+        },
+        "drivers/amlogic/usb/phy/phy-aml-usb.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 1,
+          "sha256": "722b8131c4d0fc54897b78e275de4b7cdc8021aae886b349a5eaeac78bc07a6c",
+          "size_bytes": 10168
+        },
+        "drivers/amlogic/usb/phy/phy-aml-usb2.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 6,
+          "sha256": "ed258782249a1ba39618a73fe0ce804338f5dd913a2b08d927f41fead5eed700",
+          "size_bytes": 173152
+        },
+        "drivers/amlogic/usb/phy/phy-aml-usb3.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 9,
+          "sha256": "1f2bd9606300c5d67ce4117a7dfd6fb2b90f2dd8d97df2cdb801564d740dccd4",
+          "size_bytes": 169792
+        }
+      },
+      "loadable_module_ready": false,
+      "hardware_tested": false,
+      "android10_hal_verified": false,
+      "full_kernel_linked": false,
+      "module_symvers_validated": false,
+      "verified_config": [
+        "CONFIG_64BIT=y",
+        "CONFIG_COMPAT=y",
+        "CONFIG_AMLOGIC_USBPHY=y",
+        "CONFIG_AMLOGIC_USB2PHY=y",
+        "CONFIG_AMLOGIC_USB3PHY=y"
+      ],
+      "make_exit_code": 0,
+      "warning_lines": 0,
+      "log_sha256": "88d8675849355d252c94b75f8599fc2c07843650af7d9e19dbcf7a386921cc8c"
+    },
+    {
+      "stage": "P05",
+      "name": "Amlogic IR receiver + legacy remote ABI",
+      "state": "arm64-object-compile-passed-NOT-INSTALLABLE",
+      "architecture": "arm64",
+      "objects": {
+        "drivers/amlogic/input/remote/remote.o": {
+          "elf_bits": 64,
+          "machine": "EM_AARCH64",
+          "defined_function_count": 115,
+          "sha256": "0be5441d11173956ed1597546247f5e4a30c03fbd975438bd9a326adfffcbfce",
+          "size_bytes": 1247696
+        }
+      },
+      "loadable_module_ready": false,
+      "hardware_tested": false,
+      "android10_hal_verified": false,
+      "full_kernel_linked": false,
+      "module_symvers_validated": false,
+      "verified_config": [
+        "CONFIG_64BIT=y",
+        "CONFIG_COMPAT=y",
+        "CONFIG_AMLOGIC_REMOTE=y",
+        "CONFIG_AMLOGIC_MESON_REMOTE=y"
+      ],
+      "make_exit_code": 0,
+      "warning_lines": 0,
+      "log_sha256": "3229137fa0020a5624caa303615cfd6b24d3093db3406d96d5985feb520b6907"
+    }
+  ],
+  "source_match_to_stock_proven": false,
+  "stock_dump_modified": false
+}
