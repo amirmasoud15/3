@@ -26,7 +26,7 @@
 
 1. هیچ تست روی دستگاه، انتخاب DT فعال، بوت Android، تست همهٔ قابلیت‌ها یا مجوز فلش ثبت نشده است.
 2. شکاف‌های GXLX2 media/HDMI/clocks و EGL/HAL/firmware/TEE حل‌شده اعلام نمی‌شوند؛
-   [گزارش دقیق](../android10-arm64/board/source-gaps.json) در repository موجود است.
+   [گزارش دقیق](https://github.com/amirmasoud15/3/blob/arena/f2a80eb2-3/ports/android10-arm64/board/source-gaps.json) در repository موجود است.
 3. این بسته `system.img` یا dump کامل ندارد. سازگاری یک system Android 9 ARM64
    انتخابی با این boot، vendor استوک، زایگوت و سیاست SELinux هنوز باید آزموده شود.
 4. cmdline استوک userdebug/permissive حفظ شده است؛ این انتشار امنیتی/production نیست.

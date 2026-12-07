@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import json
+import os
+import struct
 from pathlib import Path
 import urllib.request
 
@@ -10,6 +12,7 @@ from prepare_lineage17 import decompress_xz, ext_info, avb_footer, file_hashes
 from firmware_intake import read_metadata
 from audit_android10_compat import elf, fs, rc_facts
 from intake_lineage17_arm64 import minimum_size_estimate
+from make_lineage_dump import expand_sparse
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/'ports/android9-arm64/system-source.json'
@@ -46,12 +49,16 @@ def acquire(work,reports):
     if work.exists():raise FileExistsError('Intake workspace must be new')
     work.mkdir(parents=True);reports.mkdir(parents=True,exist_ok=True)
     spec=json.loads(SOURCE.read_text())
-    request=urllib.request.Request('https://api.github.com/repos/'+spec['repository']+'/releases/tags/'+spec['release_tag'],headers={'User-Agent':'BoardFirmwareAudit/1.0'})
+    headers={'User-Agent':'BoardFirmwareAudit/1.0'}
+    if os.environ.get('GH_TOKEN'):headers['Authorization']='Bearer '+os.environ['GH_TOKEN']
+    (reports/'progress.json').write_text(json.dumps({'stage':'observe-pinned-release-asset'})+'\n')
+    request=urllib.request.Request('https://api.github.com/repos/'+spec['repository']+'/releases/tags/'+spec['release_tag'],headers=headers)
     with urllib.request.urlopen(request,timeout=60) as response:
         release=json.loads(response.read(2*1024**2))
     asset=next((a for a in release['assets'] if a['id']==spec['asset_id'] and a['name']==spec['filename']),None)
     if not asset or asset['browser_download_url']!=spec['download_url'] or asset['size']!=spec['archive_bytes']:
         raise ValueError('Observed upstream release asset changed')
+    (reports/'progress.json').write_text(json.dumps({'stage':'download-observed-archive'})+'\n')
     archive=work/'system.img.xz'
     with urllib.request.urlopen(spec['download_url'],timeout=120) as response,archive.open('xb') as output:
         size=0
@@ -65,7 +72,18 @@ def acquire(work,reports):
     hashes=file_hashes(archive)
     if spec['expected_archive_sha256'] and hashes['sha256']!=spec['expected_archive_sha256']:
         raise ValueError('Pinned Pie archive hash changed')
-    image=work/'system.img';decompress_xz(archive,image)
+    (reports/'acquisition.json').write_text(json.dumps(hashes,indent=2)+'\n')
+    print('::notice title=Pie archive acquisition::'+json.dumps(hashes,separators=(',',':')))
+    (reports/'progress.json').write_text(json.dumps({'stage':'decompress-and-inspect'})+'\n')
+    image=work/'decoded.img';decompress_xz(archive,image)
+    with image.open('rb') as source:head=source.read(28)
+    if head[:4]==b'\x3a\xff\x26\xed':
+        _,_,_,_,_,block_size,blocks,_,_=struct.unpack('<I4H4I',head)
+        size=block_size*blocks
+        if not 0<size<=8*1024**3:raise ValueError('Sparse image exceeds raw size budget')
+        with image.open('rb') as source,(work/'system.img').open('xb') as target:
+            expand_sparse(source,target,size)
+        image=work/'system.img'
     system=file_hashes(image)
     if spec['expected_system_sha256'] and system['sha256']!=spec['expected_system_sha256']:
         raise ValueError('Pinned Pie system hash changed')
@@ -90,4 +108,13 @@ if __name__=='__main__':
     parser.add_argument('--work',type=Path,required=True)
     parser.add_argument('--reports',type=Path,required=True)
     args=parser.parse_args()
-    acquire(args.work,args.reports)
+    try:
+        acquire(args.work,args.reports)
+    except Exception as exc:
+        args.reports.mkdir(parents=True,exist_ok=True)
+        facts={'state':'pie-system-intake-failed','exception_type':type(exc).__name__,
+               'reason':str(exc)[:1024] if isinstance(exc,ValueError) else 'Host/network acquisition failed',
+               'http_status':getattr(exc,'code',None),'system_candidate_created':False,'ready_for_flash':False}
+        (args.reports/'failure.json').write_text(json.dumps(facts,indent=2)+'\n')
+        print('::error title=Pie intake blocked::'+json.dumps(facts,separators=(',',':')).replace('%','%25'))
+        raise
