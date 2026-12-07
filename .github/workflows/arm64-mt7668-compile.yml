@@ -1,0 +1,85 @@
+name: ARM64 P01 MT7668 source compile gate (NOT INSTALLABLE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile-object:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install host cross-build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu make bc bison flex libssl-dev libelf-dev
+          python3 -m pip install pyelftools==0.32
+      - name: Fetch pinned driver source and prepare source-only Kbuild
+        run: |
+          mkdir -p .cache/arm64-p01 reports
+          curl --fail --location --retry 2 'https://codeload.github.com/veltlion/MT7668/tar.gz/f43a2914328c9504a9913bc549e073a14aa8d5c7' -o .cache/arm64-p01/source.tar.gz
+          python3 tools/prepare_mt7668_arm64.py --archive .cache/arm64-p01/source.tar.gz --output .cache/arm64-p01/driver | tee reports/source-preparation.json
+      - name: Fetch pinned reference kernel (not a target boot image)
+        run: |
+          curl --fail --location --retry 2 'https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9/tar.gz/f90a00481e81b9ac4ebeabb8e706a87e25249890' -o .cache/arm64-p01/kernel.tar.gz
+          mkdir .cache/arm64-p01/kernel
+          tar -xzf .cache/arm64-p01/kernel.tar.gz --strip-components=1 -C .cache/arm64-p01/kernel
+          sha256sum .cache/arm64-p01/kernel.tar.gz > reports/kernel-archive.sha256
+      - name: Configure and prepare ARM64 headers with AArch32 compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          K="$PWD/.cache/arm64-p01/kernel"
+          O="$PWD/.cache/arm64-p01/kout"
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- g12a_defconfig 2>&1 | tee reports/kernel-prepare.log
+          "$K/scripts/config" --file "$O/.config" -e COMPAT -e MODULES -e MMC -e CFG80211 -e CFG80211_WEXT -e WEXT_PRIV
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a reports/kernel-prepare.log
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j2 modules_prepare 2>&1 | tee -a reports/kernel-prepare.log
+      - name: Compile driver object with ABI diagnostics enforced (no module install)
+        shell: bash
+        run: |
+          set -euo pipefail
+          K="$PWD/.cache/arm64-p01/kernel"
+          O="$PWD/.cache/arm64-p01/kout"
+          D="$PWD/.cache/arm64-p01/driver"
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$D" -j2 wlan_mt76x8_sdio.o 2>&1 | tee reports/driver-compile.log
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          from elftools.elf.elffile import ELFFile
+          p=Path('.cache/arm64-p01/driver/wlan_mt76x8_sdio.o')
+          with p.open('rb') as stream:
+              e=ELFFile(stream)
+              assert e.elfclass==64 and e['e_machine']=='EM_AARCH64' and e['e_type']=='ET_REL'
+          report={'stage':'P01','state':'arm64-object-compiled-NOT-A-LOADABLE-MODULE',
+                  'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'elf_bits':64,'machine':'EM_AARCH64',
+                  'module_symvers_validated':False,'loadable_module_ready':False,'device_tested':False,
+                  'reference_kernel_commit':'f90a00481e81b9ac4ebeabb8e706a87e25249890',
+                  'android10_device_compatibility_verified':False}
+          Path('reports/compile-result.json').write_text(json.dumps(report,indent=2)+'\n')
+          PY
+      - name: Expose bounded compiler failures, never mark failed work complete
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for name in ('kernel-prepare.log','driver-compile.log'):
+              p=Path('reports')/name
+              if not p.exists(): continue
+              failures=[s for s in p.read_text(errors='replace').splitlines() if 'error:' in s or 'No rule to make target' in s or 'Error ' in s]
+              for line in failures[:15]:
+                  print('::error::'+line.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          Path('reports').mkdir(exist_ok=True)
+          Path('reports/compile-result.json').write_text(json.dumps({'stage':'P01','state':'compile-blocked','loadable_module_ready':False,'device_tested':False},indent=2)+'\n')
+          PY
+      - name: Upload source build evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: P01-ARM64-MT7668-evidence-NOT-INSTALLABLE
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error
