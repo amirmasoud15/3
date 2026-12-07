@@ -20,6 +20,7 @@ jobs:
       KBUILD_BUILD_HOST: reference
       KBUILD_BUILD_TIMESTAMP: Sun Dec 6 00:00:00 UTC 2026
       KBUILD_BUILD_VERSION: '1'
+      LOCALVERSION: ''
       KCFLAGS: -Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -55,6 +56,7 @@ jobs:
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- g12a_defconfig 2>&1 | tee reports/configure.log
           "$K/scripts/config" --file "$O/.config" -e COMPAT -e MODULES -e MODVERSIONS -e BT -e BT_LE -e RFKILL -e AMLOGIC_BT_DEVICE -e CFG80211 -e CFG80211_WEXT -e WEXT_PRIV -e ANDROID_BINDER_IPC -d ANDROID_BINDER_IPC_32BIT -d LOCALVERSION_AUTO --set-str LOCALVERSION '-arena-arm64-ref' --set-str ANDROID_BINDER_DEVICES 'binder,hwbinder,vndbinder'
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a reports/configure.log
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 modules_prepare 2>&1 | tee -a reports/configure.log
           cp "$O/.config" reports/kernel-config
           python3 - <<'PY'
           import json
@@ -63,6 +65,9 @@ jobs:
           c=set(Path('reports/kernel-config').read_text().splitlines())
           assert set(p['required_config']).issubset(c)
           assert not set(p['forbidden_config']) & c
+          release=Path('.cache/arm64-link/kout/include/config/kernel.release').read_text().strip()
+          assert release.endswith(p['localversion']), repr(release)
+          print('::notice title=Reference kernel release::'+release)
           PY
       - id: kernel
         name: Build full vmlinux Image and configured in-tree modules with symbol CRCs

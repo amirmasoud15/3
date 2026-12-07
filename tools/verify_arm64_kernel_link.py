@@ -107,7 +107,7 @@ def verify(output, wifi, bluetooth, profile):
         raise ValueError('Forbidden kernel configuration enabled')
     release = (output/'include/config/kernel.release').read_text().strip()
     if not release.endswith(profile['localversion']):
-        raise ValueError('Reference-only release suffix missing')
+        raise ValueError('Reference-only release suffix missing: '+repr(release))
     image = output/'arch/arm64/boot/Image'
     with image.open('rb') as stream:
         header = stream.read(64)
