@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import subprocess
 
@@ -62,7 +61,9 @@ def run_stage(stage, kernel, output, bluetooth, reports):
                                     timeout=600, check=False)
         text = log.read_text(errors='replace')
         report['make_exit_code'] = result.returncode
-        report['warning_lines'] = sum('warning:' in s for s in text.splitlines())
+        warnings = [s for s in text.splitlines() if 'warning:' in s]
+        report['warning_lines'] = len(warnings)
+        report['compiler_warning_examples'] = list(dict.fromkeys(warnings))[:8]
         report['log_sha256'] = hashlib.sha256(log.read_bytes()).hexdigest()
         if result.returncode:
             failures = list(dict.fromkeys(s for s in text.splitlines()
@@ -85,14 +86,18 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('kernel', 'output', 'bluetooth', 'reports'):
         parser.add_argument('--'+name, type=Path, required=True)
+    parser.add_argument('--group', choices=('all', 'board', 'media'), default='all')
     args = parser.parse_args()
     manifest = json.loads((ROOT/'ports/android10-arm64/driver-stages.json').read_text())
     reports = args.reports.resolve()
     reports.mkdir(parents=True, exist_ok=True)
+    stages = [s for s in manifest['stages'] if args.group == 'all' or s['group'] == args.group]
+    if not stages:
+        parser.error('No driver stages selected')
     results = [run_stage(stage, args.kernel.resolve(), args.output.resolve(),
-                         args.bluetooth.resolve(), reports) for stage in manifest['stages']]
+                         args.bluetooth.resolve(), reports) for stage in stages]
     summary = {'reference_kernel_commit': manifest['kernel']['commit'],
                'kernel_configuration_is_compile_reference_not_board_approval': True,
                'results': results, 'boot_image_created': False, 'device_modified': False}
-    (reports/'stage-results.json').write_text(json.dumps(summary, indent=2)+'\n')
+    (reports/('stage-results-'+args.group+'.json')).write_text(json.dumps(summary, indent=2)+'\n')
     raise SystemExit(0 if all(r['state'].startswith('arm64-object-compile-passed') for r in results) else 1)

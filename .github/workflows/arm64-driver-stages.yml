@@ -38,7 +38,8 @@ jobs:
           tar -xzf .cache/arm64-stages/kernel.tar.gz --strip-components=1 -C .cache/arm64-stages/kernel
           curl --fail --location --retry 2 'https://codeload.github.com/feryw/mt7668-bluetooth-mod/tar.gz/0b3cfd4b7d7a39ee33b590a5d380f63924a93940' -o .cache/arm64-stages/bt.tar.gz
           python3 tools/prepare_btmtk_arm64.py --archive .cache/arm64-stages/bt.tar.gz --output .cache/arm64-stages/bluetooth > reports/P02-preparation.json
-      - name: Prepare reference ARM64 kernel configuration (not a board boot config)
+      - id: prepare
+        name: Prepare reference ARM64 kernel configuration (not a board boot config)
         shell: bash
         run: |
           set -euo pipefail
@@ -49,9 +50,13 @@ jobs:
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a reports/kernel-prepare.log
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j2 modules_prepare 2>&1 | tee -a reports/kernel-prepare.log
           cp "$O/.config" reports/kernel-config
-      - name: Compile and verify each driver separately; keep other stages running on failure
+      - name: Compile board drivers P02-P05 separately
         run: |
-          python3 tools/build_arm64_driver_stages.py --kernel .cache/arm64-stages/kernel --output .cache/arm64-stages/kout --bluetooth .cache/arm64-stages/bluetooth --reports reports
+          python3 tools/build_arm64_driver_stages.py --kernel .cache/arm64-stages/kernel --output .cache/arm64-stages/kout --bluetooth .cache/arm64-stages/bluetooth --reports reports --group board
+      - name: Compile display audio thermal and VPU P06-P08 separately
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          python3 tools/build_arm64_driver_stages.py --kernel .cache/arm64-stages/kernel --output .cache/arm64-stages/kout --bluetooth .cache/arm64-stages/bluetooth --reports reports --group media
       - name: Publish bounded header/toolchain failure evidence
         if: failure()
         run: |

@@ -21,7 +21,8 @@
         "CONFIG_MMC=y",
         "CONFIG_PM=y"
       ],
-      "external": true
+      "external": true,
+      "group": "board"
     },
     {
       "id": "P02-power",
@@ -33,7 +34,8 @@
       "required_config": [
         "CONFIG_AMLOGIC_BT_DEVICE=y"
       ],
-      "external": false
+      "external": false,
+      "group": "board"
     },
     {
       "id": "P03-mac",
@@ -47,7 +49,8 @@
         "CONFIG_STMMAC_ETH=y",
         "CONFIG_DWMAC_MESON=y"
       ],
-      "external": false
+      "external": false,
+      "group": "board"
     },
     {
       "id": "P03-phy",
@@ -60,7 +63,8 @@
       "required_config": [
         "CONFIG_AMLOGIC_INTERNAL_PHY=y"
       ],
-      "external": false
+      "external": false,
+      "group": "board"
     },
     {
       "id": "P04-mmc",
@@ -77,7 +81,8 @@
       "required_config": [
         "CONFIG_AMLOGIC_MMC=y"
       ],
-      "external": false
+      "external": false,
+      "group": "board"
     },
     {
       "id": "P04-usb-phy",
@@ -94,7 +99,8 @@
         "CONFIG_AMLOGIC_USB2PHY=y",
         "CONFIG_AMLOGIC_USB3PHY=y"
       ],
-      "external": false
+      "external": false,
+      "group": "board"
     },
     {
       "id": "P04-usb-host",
@@ -106,7 +112,8 @@
       "required_config": [
         "CONFIG_AMLOGIC_USB_DWC_OTG_HCD=y"
       ],
-      "external": false
+      "external": false,
+      "group": "board"
     },
     {
       "id": "P05",
@@ -119,7 +126,8 @@
         "CONFIG_AMLOGIC_REMOTE=y",
         "CONFIG_AMLOGIC_MESON_REMOTE=y"
       ],
-      "external": false
+      "external": false,
+      "group": "board"
     },
     {
       "id": "P06-display",
@@ -131,7 +139,8 @@
       "required_config": [
         "CONFIG_AMLOGIC_MEDIA_FB=y"
       ],
-      "external": false
+      "external": false,
+      "group": "media"
     },
     {
       "id": "P06-hdmi",
@@ -143,7 +152,8 @@
       "required_config": [
         "CONFIG_AMLOGIC_HDMITX=y"
       ],
-      "external": false
+      "external": false,
+      "group": "media"
     },
     {
       "id": "P07",
@@ -159,7 +169,8 @@
         "CONFIG_SND_SOC=y",
         "CONFIG_AMLOGIC_SND_SOC_MESON=y"
       ],
-      "external": false
+      "external": false,
+      "group": "media"
     },
     {
       "id": "P08-thermal",
@@ -175,7 +186,8 @@
         "CONFIG_AMLOGIC_GX_TEMP_SENSOR=y",
         "CONFIG_AMLOGIC_CPUCORE_THERMAL=y"
       ],
-      "external": false
+      "external": false,
+      "group": "media"
     },
     {
       "id": "P08-vpu",
@@ -189,7 +201,8 @@
       "required_config": [
         "CONFIG_AMLOGIC_VPU=y"
       ],
-      "external": false
+      "external": false,
+      "group": "media"
     }
   ]
 }
