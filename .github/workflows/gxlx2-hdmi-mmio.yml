@@ -1,4 +1,4 @@
-name: GXLX2 HDMI MMIO and pin-IO full link (NOT A BOOT)
+name: GXLX2 HDMI clock PHY full reference link (NOT A BOOT)
 on:
   workflow_dispatch:
   push:
@@ -14,6 +14,11 @@ on:
       - "tools/audit_stock_first_arm64.py"
       - "tests/test_gxlx2_hdmi_pinio.py"
       - "ports/android10-arm64/stock-first/pinio-port.json"
+      - "ports/android10-arm64/stock-first/clock-port.json"
+      - "tools/port_gxlx2_hdmi_clock.py"
+      - "tools/verify_gxlx2_hdmi_clock.py"
+      - "tools/stock_hdmi_clock_trace.py"
+      - "tests/test_gxlx2_hdmi_clock.py"
 permissions:
   contents: read
 jobs:
@@ -36,7 +41,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu gcc-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
-          python3 -m pip install pyelftools==0.32
+          python3 -m pip install pyelftools==0.32 unicorn==2.1.4
           mkdir -p .cache/gxlx reports
           python3 -m unittest discover -s tests -p 'test_gxlx2_hdmi_*.py' -v
       - name: Fetch pinned stock boot and reference source (never flash or execute stock)
@@ -67,6 +72,12 @@ jobs:
           python3 tools/port_gxlx2_hdmi_pinio.py --stock-boot .cache/gxlx/stock-boot.img --kernel .cache/gxlx/kernel --output reports/pinio-preparation.json
           python3 tools/verify_gxlx2_hdmi_pinio.py --kernel .cache/gxlx/kernel --output reports/pinio-host-c-verification.json
           cp .cache/gxlx/kernel/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c reports/
+      - name: Compare transformed C clocks with bounded stock ARM traces then apply pinned source stage
+        run: |
+          python3 tools/verify_gxlx2_hdmi_clock.py --stock-boot .cache/gxlx/stock-boot.img --kernel .cache/gxlx/kernel --output reports/clock-stock-trace-verification.json
+          python3 tools/port_gxlx2_hdmi_clock.py --stock-boot .cache/gxlx/stock-boot.img --kernel .cache/gxlx/kernel --output reports/clock-preparation.json
+          cp .cache/gxlx/kernel/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c reports/
+          cp .cache/gxlx/kernel/drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c reports/
       - name: Configure distinct reference-only kernel with GXLX enabled
         shell: bash
         run: |
@@ -74,12 +85,12 @@ jobs:
           K="$PWD/.cache/gxlx/kernel"; O="$PWD/.cache/gxlx/kout"
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- g12a_defconfig 2>&1 | tee reports/configure.log
           grep -Fx '# CONFIG_AMLOGIC_GXLX2_HDMI_MMIO_PORT is not set' "$O/.config"
-          "$K/scripts/config" --file "$O/.config" -e AMLOGIC_GXLX2_HDMI_MMIO_PORT -e AMLOGIC_PINCTRL_MESON_GXLX -e COMPAT -e MODULES -e MODVERSIONS -e BT -e BT_LE -e RFKILL -e AMLOGIC_BT_DEVICE -e CFG80211 -e CFG80211_WEXT -e WEXT_PRIV -e ANDROID_BINDER_IPC -d ANDROID_BINDER_IPC_32BIT -d LOCALVERSION_AUTO --set-str LOCALVERSION '-arena-gxlx-pinio' --set-str ANDROID_BINDER_DEVICES 'binder,hwbinder,vndbinder'
+          "$K/scripts/config" --file "$O/.config" -e AMLOGIC_GXLX2_HDMI_MMIO_PORT -e AMLOGIC_PINCTRL_MESON_GXLX -e COMPAT -e MODULES -e MODVERSIONS -e BT -e BT_LE -e RFKILL -e AMLOGIC_BT_DEVICE -e CFG80211 -e CFG80211_WEXT -e WEXT_PRIV -e ANDROID_BINDER_IPC -d ANDROID_BINDER_IPC_32BIT -d LOCALVERSION_AUTO --set-str LOCALVERSION '-arena-gxlx-clk' --set-str ANDROID_BINDER_DEVICES 'binder,hwbinder,vndbinder'
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a reports/configure.log
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 modules_prepare 2>&1 | tee -a reports/configure.log
           grep -Fx 'CONFIG_AMLOGIC_GXLX2_HDMI_MMIO_PORT=y' "$O/.config"
           grep -Fx 'CONFIG_AMLOGIC_PINCTRL_MESON_GXLX=y' "$O/.config"
-          grep -Fx '4.9.337-arena-gxlx-pinio' "$O/include/config/kernel.release"
+          grep -Fx '4.9.337-arena-gxlx-clk' "$O/include/config/kernel.release"
           cp "$O/.config" reports/kernel-config
       - name: Compile real GXLX object
         shell: bash
@@ -102,7 +113,7 @@ jobs:
           config=set((k/'.config').read_text().splitlines())
           assert {'CONFIG_64BIT=y','CONFIG_AMLOGIC_PINCTRL_MESON_GXLX=y','CONFIG_COMPAT=y','CONFIG_MODVERSIONS=y','CONFIG_ANDROID_BINDER_IPC=y'}.issubset(config)
           assert 'CONFIG_ANDROID_BINDER_IPC_32BIT=y' not in config
-          assert (k/'include/config/kernel.release').read_text().strip()=='4.9.337-arena-gxlx-pinio'
+          assert (k/'include/config/kernel.release').read_text().strip()=='4.9.337-arena-gxlx-clk'
           with (k/'vmlinux').open('rb') as f:
               elf=ELFFile(f)
               details=check_vmlinux(elf,'CONFIG_RELOCATABLE=y' in config)
@@ -113,7 +124,7 @@ jobs:
           image=k/'arch/arm64/boot/Image'
           assert image.read_bytes()[56:60]==b'ARMd'
           exports=parse_symvers(k/'Module.symvers');assert len(exports)>1000
-          result={'state':'gxlx-stock-data-port-linked-in-reference-kernel-NOT-FOR-FLASH','release':'4.9.337-arena-gxlx-pinio','kernel':details,'Image':fingerprint(image),'kernel_config':fingerprint(k/'.config'),'Module.symvers':fingerprint(k/'Module.symvers'),'kernel_export_count':len(exports),'gxlx_init_and_tables_present_in_vmlinux':True,'exact_board_config_verified':False,'hardware_tested':False,'boot_image_created':False,'flash_approved':False,'full_stock_parity_verified':False,'external_modules_checked_in_this_step':False}
+          result={'state':'gxlx-stock-data-port-linked-in-reference-kernel-NOT-FOR-FLASH','release':'4.9.337-arena-gxlx-clk','kernel':details,'Image':fingerprint(image),'kernel_config':fingerprint(k/'.config'),'Module.symvers':fingerprint(k/'Module.symvers'),'kernel_export_count':len(exports),'gxlx_init_and_tables_present_in_vmlinux':True,'exact_board_config_verified':False,'hardware_tested':False,'boot_image_created':False,'flash_approved':False,'full_stock_parity_verified':False,'external_modules_checked_in_this_step':False}
           Path('reports/gxlx-kernel-verification.json').write_text(json.dumps(result,indent=2)+'\n')
           print('::notice title=GXLX full reference link::'+json.dumps(result,separators=(',',':')))
           PY
@@ -142,7 +153,7 @@ jobs:
           sys.path.insert(0,'tools')
           from verify_arm64_kernel_link import verify,parse_symvers,inspect_module
           profile=json.loads(Path('ports/android10-arm64/kernel/reference.json').read_text())
-          profile['localversion']='-arena-gxlx-pinio'
+          profile['localversion']='-arena-gxlx-clk'
           root=Path('.cache/gxlx')
           report=verify(root/'kout',root/'wifi',root/'bluetooth',profile)
           report['modules']['P06-gpu']=inspect_module(root/'mali/mali.ko',report['kernel_release'],parse_symvers(root/'kout/Module.symvers'),['of:N*T*Carm,mali-450'])
@@ -172,11 +183,11 @@ jobs:
         if: always()
         run: |
           rm -f .cache/gxlx/stock-boot.img .cache/gxlx/kernel.tar.gz
-          printf '%s\n' 'GXLX2 MMIO and HPD/DDC source-stage and full reference link reports only. No boot.img or installable modules. Full HDMI/board parity is NOT verified.' > reports/NOT-FOR-FLASH.txt
+          printf '%s\n' 'GXLX2 HDMI MMIO HPD/DDC clock/PHY source-stage and reference link reports only. No boot.img or installable modules. Full HDMI/board parity is NOT verified.' > reports/NOT-FOR-FLASH.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: GXLX2-HDMI-MMIO-pinio-link-reports-NOT-A-BOOT
+          name: GXLX2-HDMI-clock-PHY-link-reports-NOT-A-BOOT
           path: reports/
           retention-days: 14
           if-no-files-found: error

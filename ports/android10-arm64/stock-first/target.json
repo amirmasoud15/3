@@ -54,5 +54,9 @@
   "hdmi_hpd_ddc_source_profile": "ports/android10-arm64/stock-first/pinio-port.json",
   "hdmi_hpd_ddc_integrated_kernel_link_verified": true,
   "hdmi_hpd_ddc_integrated_kernel_evidence": "ports/android10-arm64/stock-first/pinio-build-evidence.json",
-  "hdmi_hpd_ddc_physical_io_verified": false
+  "hdmi_hpd_ddc_physical_io_verified": false,
+  "hdmi_clock_phy_source_transform_implemented": true,
+  "hdmi_clock_phy_source_profile": "ports/android10-arm64/stock-first/clock-port.json",
+  "hdmi_clock_phy_integrated_kernel_link_verified": false,
+  "hdmi_clock_phy_hardware_parity_verified": false
 }
