@@ -48,3 +48,11 @@ python3 -m unittest discover -s tests -v
 کرنل، موفق شد. **این خروجی برای فلش روی باکس نیست**؛ DT/boot نهایی، اندازهٔ بسته،
 HALها و تست دستگاه باقی‌اند. کرنل ARM32 جدید ساخته نشده؛ برای داشتن ARM32 و ARM64
 دو build مستقل لازم است. [شواهد](ports/android10-arm64/kernel-link-evidence.json).
+
+### بررسی تکمیلی GPU، DT و ظرفیت boot
+
+[گزارش و مانع‌های باقی‌ماندهٔ همهٔ خانواده‌ها](ports/android10-arm64/parity-audit.fa.md):
+Mali-450/Utgard اکنون `.ko` ARM64 با ۱۸۷ import تطبیق‌داده‌شده با CRC کرنل مرجع دارد؛
+property کلاک قدیمی DT و خطاهای init نیز اصلاح شدند. gzip در مدل حجمی زیر ظرفیت boot
+است، ولی loader و DT دقیق GXLX، EGL/gralloc/HAL و آزمون دستگاه هنوز بازند.
+**هنوز بستهٔ قابل‌فلش یا تأیید کامل سخت‌افزار نداریم.** نسخهٔ سالم v1.3 دست‌نخورده است.

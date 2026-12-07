@@ -3,6 +3,8 @@
 این مسیر از نسخهٔ سالم ۳۲‌بیتی v1.3 جدا است. هیچ فرمان فلش، نصب ماژول، تغییر dump،
 تعویض کالیبراسیون یا دست‌کاری بوت‌لودر در ابزار این مسیر وجود ندارد.
 
+[آخرین بررسی جامع: GPU واقعی، DT استوک، حجم boot و مانع‌های باقی‌مانده](parity-audit.fa.md).
+
 ## تعریف پایان هر مرحله
 
 برای هر درایور این وضعیت‌ها جدا گزارش می‌شوند:
@@ -20,12 +22,12 @@
 
 | شناسه | بخش | وضعیت |
 |---|---|---|
-| P01 | MT7668RSN SDIO Wi-Fi | کامپایل اولیهٔ ELF64/AArch64 موفق؛ لینک نهایی و تست دستگاه باقی است |
-| P02 | Bluetooth SDIO و کنترل برق برد | دو دروازهٔ کامپایل ARM64 موفق؛ firmware/HAL/WoBLE و تست برد باقی است |
+| P01 | MT7668RSN SDIO Wi-Fi | ماژول ARM64 مرجع لینک/CRC شده؛ firmware/HAL و تست دستگاه باقی است |
+| P02 | Bluetooth SDIO و کنترل برق برد | ماژول ARM64 مرجع لینک/CRC شده؛ firmware/HAL/WoBLE و تست برد باقی است |
 | P03 | Ethernet MAC و PHY داخلی | دو دروازهٔ کامپایل ARM64 موفق؛ DT، clocks/reset و شبکهٔ واقعی تأیید نشده |
 | P04 | eMMC/SD/SDIO و USB PHY/OTG | سه دروازهٔ کامپایل ARM64 موفق؛ DT و بوت P00 باقی است |
 | P05 | IR و remote | کامپایل گیرندهٔ IR موفق؛ keymap، wake، LED و کلیدها روی برد تأیید نشده |
-| P06 | GPU/display/HDMI | کامپایل framebuffer و HDMI موفق؛ GPU و EGL/gralloc 64 همچنان گیت باز است |
+| P06 | GPU/display/HDMI | ماژول Mali-450 ARM64 لینک/CRC شده؛ نمایش/HDMI object ساخته؛ EGL/gralloc 64 و تست برد باز است |
 | P07 | صدا و codec/HDMI audio | کامپایل خانوادهٔ Meson ASoC موفق؛ codec، routing و Audio HAL تأیید نشده |
 | P08 | ویدئو/codec/thermal/power | کامپایل VPU پایه و thermal موفق؛ decoderها و power/suspend کامل باقی است |
 | P00 | کرنل ARM64، DT، boot packaging، COMPAT و Binder | کرنل مرجع و دو `.ko` لینک/CRC شدند؛ DT/boot و تست برد هنوز تأیید نشده |
@@ -215,4 +217,12 @@ Workflow: `.github/workflows/arm64-driver-stages.yml`. شواهد source-only و
 `4.9.337-arena-arm64-ref` اکنون Image، Module.symvers و دو ماژول لینک‌شدهٔ ARM64
 برای Wi-Fi/BT دارد. موفقیت این مرحله محدود به همان مرجع است؛ هیچ تأیید نصب یا
 boot.img نهایی برای دستگاه صادر نشده است. Image خام بزرگ‌تر از boot فعلی است و
-قالب/فشرده‌سازی و DT همچنان باید حل شوند. ساخت ARM32 مستقل هنوز انجام نشده است.
+probe فشرده‌سازی در [دور جدید](parity-audit.fa.md) در مدل حجمی جا شد، اما قالب loader و DT همچنان باید حل شوند. ساخت ARM32 مستقل هنوز انجام نشده است.
+
+## به‌روزرسانی GPU و بررسی تمام خانواده‌ها
+
+[گزارش جدید](parity-audit.fa.md) و [شواهد GPU](gpu/evidence.json): ماژول Mali-450
+با اصلاح نام property کلاک استوک و کنترل خطاهای init ساخته و با کرنل مرجع CRC شد.
+۱۸۷ import بررسی شد؛ این موفقیت هنوز شتاب گرافیکی Android 10 روی باکس نیست.
+سه DT استوک بررسی شدند؛ registration صریح pinctrl نوع GXLX در مرجع فعلی پیدا نشد
+و نام آن با حدس تغییر نکرد. probe حجمی gzip موفق است، نه بستهٔ قابل‌فلش.

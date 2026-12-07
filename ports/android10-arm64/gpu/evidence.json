@@ -1,0 +1,81 @@
+{
+  "scope": "ARM64 Mali450 source/link/CRC and compression size probes ONLY. No board or Android10 runtime approval.",
+  "run_id": 47801703035,
+  "job_id": 146569130713,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47801703035",
+  "commit": "63f4366fd5d475f5584ec92822d87b5410152063",
+  "conclusion": "success",
+  "reference_kernel_run": 47795644077,
+  "verification": {
+    "sha256": "df648f79cf515e5cb4fe9c8fa9aa4de8d9b03b5dad09a9860876ba21de490288",
+    "size_bytes": 649344,
+    "elf_bits": 64,
+    "machine": "EM_AARCH64",
+    "vermagic": "4.9.337-arena-arm64-ref SMP preempt mod_unload modversions aarch64",
+    "aliases": [
+      "of:N*T*Carm,mali-470C*",
+      "of:N*T*Carm,mali-470",
+      "of:N*T*Carm,mali-450C*",
+      "of:N*T*Carm,mali-450",
+      "of:N*T*Carm,mali-400C*",
+      "of:N*T*Carm,mali-400",
+      "of:N*T*Carm,mali-300C*",
+      "of:N*T*Carm,mali-300"
+    ],
+    "versioned_symbol_count": 188,
+    "checked_kernel_import_count": 187,
+    "kernel_symbol_crcs_match": true,
+    "board_install_approved": false,
+    "hardware_tested": false,
+    "stage": "P06-gpu",
+    "state": "mali450-reference-module-linked-NOT-FOR-FLASH",
+    "android10_graphics_verified": false,
+    "egl64_runtime_verified": false,
+    "source_commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3"
+  },
+  "warnings": {
+    "warning_line_count": 0,
+    "sample": [],
+    "complete_security_review": false
+  },
+  "compression_probe": {
+    "state": "compression-size-probe-NOT-A-BOOT-IMAGE",
+    "raw_image_bytes": 25212936,
+    "gzip_bytes": 9405400,
+    "gzip_sha256": "fa244639f7b83a91607bf6d124c8ba5ed8ae9bb5b0e5380f3a2f2bed5214a7bc",
+    "roundtrip_verified": true,
+    "modeled_android_v1_component_bytes": 11075584,
+    "stock_boot_partition_bytes": 16777216,
+    "size_model_fits": true,
+    "loader_protocol_verified": false,
+    "boot_image_created": false,
+    "flash_approved": false
+  },
+  "source_edits_sha256": "cf6709a2279a6760073464de943f473ce047df7dd14738af103133b9b9638e52",
+  "artifact": {
+    "id": 16052340851,
+    "name": "Mali450-ARM64-and-size-probe-NOT-FOR-FLASH",
+    "url": "https://github.com/amirmasoud15/3/actions/runs/47801703035/artifacts/16052340851",
+    "size_bytes": 9494970,
+    "digest": "sha256:a274b510267af0d5c019df3b9760b0c48bf00205c6ac27c2e65042e6e0fdb66d",
+    "retention_days": 14
+  },
+  "active_stock_dtb_verified": false,
+  "final_board_kernel_config_verified": false,
+  "boot_image_created": false,
+  "flash_approved": false,
+  "working_v1_3_modified": false,
+  "source_binaries_published_in_git": false,
+  "host_tests": {
+    "tests_discovered": 141,
+    "passed": 139,
+    "skipped": 2,
+    "failures": 0,
+    "command": "PATH=/usr/sbin:/sbin:$PATH PYTHONPATH=.cache/probe-python python3 -m unittest discover -s tests -q",
+    "skip_reasons": [
+      "optional ARM emulator not installed",
+      "optional private exact-vendor fixture not available"
+    ],
+    "device_tests_performed": false
+  }
+}

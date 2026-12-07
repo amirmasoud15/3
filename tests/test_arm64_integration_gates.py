@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import struct
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -115,6 +116,44 @@ class IntegrationGateTests(unittest.TestCase):
             evidence['verification']['Image']['sha256']='0'*64
             with self.assertRaisesRegex(ValueError,'hash mismatch'):context.extract(p,root/'bad',evidence)
             self.assertFalse((root/'bad').exists())
+
+    def test_gpu_final_evidence_is_crc_verified_but_never_runtime_approval(self):
+        evidence=json.loads((ROOT/'ports/android10-arm64/gpu/evidence.json').read_text())
+        self.assertEqual(evidence['conclusion'],'success')
+        self.assertEqual(evidence['run_id'],47801703035)
+        self.assertEqual(evidence['source_edits_sha256'],hashlib.sha256((ROOT/'ports/android10-arm64/gpu/source-edits.json').read_bytes()).hexdigest())
+        result=evidence['verification']
+        self.assertEqual((result['elf_bits'],result['machine']),(64,'EM_AARCH64'))
+        self.assertTrue(result['kernel_symbol_crcs_match'])
+        self.assertIn('of:N*T*Carm,mali-450',result['aliases'])
+        self.assertEqual(result['versioned_symbol_count'],result['checked_kernel_import_count']+1)
+        for flag in ('hardware_tested','board_install_approved','android10_graphics_verified','egl64_runtime_verified'):
+            self.assertIs(result[flag],False)
+        for flag in ('active_stock_dtb_verified','final_board_kernel_config_verified','boot_image_created','flash_approved','working_v1_3_modified'):
+            self.assertIs(evidence[flag],False)
+        self.assertFalse(evidence['warnings']['complete_security_review'])
+        self.assertFalse(evidence['compression_probe']['loader_protocol_verified'])
+        self.assertTrue(evidence['compression_probe']['roundtrip_verified'])
+
+    def test_egl_candidate_is_not_misreported_as_android10_graphics(self):
+        candidate=json.loads((ROOT/'ports/android10-arm64/gpu/userspace-candidate.json').read_text())
+        self.assertEqual(candidate['elf_bits'],64)
+        self.assertEqual(candidate['machine'],'EM_AARCH64')
+        self.assertGreater(candidate['exported_gl_egl_symbol_count'],300)
+        for flag in ('android10_vndk_symbol_resolution_checked','gralloc_hwc_ion_abi_verified','egl64_runtime_verified','hardware_tested','binary_published_in_git_or_artifact','redistribution_or_licence_clearance_claimed'):
+            self.assertIs(candidate[flag],False)
+
+    def test_read_only_collector_shell_parses_and_requests_no_privilege(self):
+        p=ROOT/'tools/collect_board_parity.sh'
+        subprocess.run(['sh','-n',str(p)],check=True)
+        script=p.read_text()
+        self.assertNotIn('adb root',script)
+        self.assertNotIn('insmod ',script)
+        self.assertNotIn('setprop ',script)
+        self.assertNotIn('reboot',script)
+        self.assertNotIn('/dev/block/',script)
+        self.assertIn('Android property service unavailable',script)
+        self.assertIn('amlogic-dt-id',script)
 
     def test_compression_fit_is_explicitly_not_boot_compatibility(self):
         with tempfile.TemporaryDirectory() as tmp:
