@@ -107,6 +107,42 @@
     {
       "path": "/product/priv-app/PrintSpooler",
       "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
+    },
+    {
+      "path": "/app/HTMLViewer",
+      "reason": "Remove standalone local HTML-viewer app; retain WebView engine"
+    },
+    {
+      "path": "/product/app/HTMLViewer",
+      "reason": "Remove standalone local HTML-viewer app; retain WebView engine"
+    },
+    {
+      "path": "/app/BasicDreams",
+      "reason": "Remove sample screensavers"
+    },
+    {
+      "path": "/app/LiveWallpapersPicker",
+      "reason": "Remove live wallpaper picker"
+    },
+    {
+      "path": "/app/PhotoTable",
+      "reason": "Remove photo screensaver app"
+    },
+    {
+      "path": "/app/ExactCalculator",
+      "reason": "Remove bundled calculator UI"
+    },
+    {
+      "path": "/app/Email",
+      "reason": "Remove bundled email client"
+    },
+    {
+      "path": "/app/Browser2",
+      "reason": "Remove bundled browser UI; retain WebView engine"
+    },
+    {
+      "path": "/product/app/Browser2",
+      "reason": "Remove bundled browser UI; retain WebView engine"
     }
   ],
   "preserve": [
