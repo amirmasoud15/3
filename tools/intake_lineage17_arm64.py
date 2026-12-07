@@ -72,13 +72,38 @@ def inspect(image):
     if 'arm64-v8a' not in (props.get('ro.product.cpu.abilist','')+','+props.get('ro.product.cpu.abilist64','')).split(','):
         raise ValueError('Actual ARM64 ABI declaration absent')
     binaries = {}
-    for path in ('/bin/init','/bin/app_process64','/bin/linker64','/lib64/libbinder.so'):
+    for path in ('/bin/init','/bin/app_process64','/lib64/libbinder.so'):
         data = read_metadata(image,path)
         info = elf(data)
         if not info or info['bits'] != 64 or info['machine'] != 'EM_AARCH64':
             raise ValueError('Actual ARM64 binary missing: '+path)
         binaries[path] = {'sha256':hashlib.sha256(data).hexdigest(),'size_bytes':len(data),**info}
+    interpreter = binaries['/bin/init'].get('interpreter')
+    if interpreter:
+        if interpreter not in ('/system/bin/bootstrap/linker64','/system/bin/linker64'):
+            raise ValueError('Unexpected second-stage init interpreter')
+        path = interpreter.removeprefix('/system')
+        data = read_metadata(image,path)
+        info = elf(data)
+        if not info or info['bits'] != 64 or info['machine'] != 'EM_AARCH64':
+            raise ValueError('Actual ARM64 init interpreter missing: '+path)
+        binaries[path] = {'sha256':hashlib.sha256(data).hexdigest(),'size_bytes':len(data),**info}
+    # Android10 /bin/linker64 can be a symlink into the runtime APEX. A
+    # symlink is not an ELF and must NOT be called missing or accepted as an
+    # executable. Inspect the actual flattened payload, without executing it.
+    runtime_linker = None
+    for path in ('/bin/linker64','/apex/com.android.runtime.release/bin/linker64',
+                 '/apex/com.android.runtime/bin/linker64'):
+        data = read_metadata(image,path)
+        info = elf(data)
+        if info and info['bits'] == 64 and info['machine'] == 'EM_AARCH64':
+            runtime_linker = path
+            binaries[path] = {'sha256':hashlib.sha256(data).hexdigest(),'size_bytes':len(data),**info}
+            break
+    if runtime_linker is None:
+        raise ValueError('Actual ARM64 runtime linker payload not established')
     return {'properties':props,'layout':'non-SAR A-only system filesystem (static inspection)',
+            'init_interpreter_verified':bool(interpreter),'runtime_linker_payload':runtime_linker,
             'binaries':binaries,'second_stage_init_is_dynamic':bool(binaries['/bin/init'].get('interpreter')),
             'first_stage_init_provided_by_this_audit':False,'ramdisk_init_replacement_approved':False,
             'android_runtime_tested':False,'full_linker_namespace_resolution_verified':False}
@@ -96,6 +121,7 @@ def acquire(work, reports):
     acquisition = download_base(spec,selected,work/'source.img.xz')
     # Persist acquisition hashes even when later layout/size gates fail.
     (reports/'acquisition.json').write_text(json.dumps(acquisition,indent=2)+'\n')
+    print('::notice title=ARM64 base acquisition::'+json.dumps({'filename':selected['filename'],**acquisition},separators=(',',':')))
     decompress_xz(work/'source.img.xz',work/'decoded.img')
     image = work/'decoded.img'
     with image.open('rb') as f:
