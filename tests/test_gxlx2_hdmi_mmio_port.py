@@ -46,6 +46,49 @@ int main(void) {
         self.assertIn('!IS_ENABLED(CONFIG_AMLOGIC_GXLX2_HDMI_MMIO_PORT)',port.GATE)
         self.assertIn('return -ENODEV',port.GATE)
 
+    @unittest.skipUnless(shutil.which('gcc'),'host compiler needed for executable gate regression')
+    def test_actual_probe_gate_rejects_only_opted_out_type16_before_side_effects(self):
+        # Compile and execute the generated C gate with explicit OF/config stubs.
+        source=r'''
+#include <stdbool.h>
+#include <errno.h>
+typedef unsigned int u32;
+struct device { void *of_node; };
+struct platform_device { struct device dev; };
+static int enabled, dt_result, initialized;
+static u32 dt_type;
+#define CONFIG_AMLOGIC_GXLX2_HDMI_MMIO_PORT 0
+#define IS_ENABLED(x) enabled
+#define MESON_CPU_ID_GXLX2 16
+#define dev_err(dev, message) ((void)(dev))
+static int of_property_read_u32(void *node, const char *key, u32 *value)
+{ (void)node; (void)key; *value=dt_type; return dt_result; }
+static int probe(struct platform_device *pdev) {
+'''+port.GATE+r'''
+    initialized++;
+    return 0;
+}
+int main(void) {
+    struct platform_device device = {0};
+    for (enabled=0; enabled<=1; enabled++) {
+        for (dt_type=0; dt_type<32; dt_type++) {
+            for (dt_result=-1; dt_result<=0; dt_result++) {
+                initialized=0;
+                bool blocked=!enabled && dt_type==16 && dt_result==0;
+                int result=probe(&device);
+                if (result != (blocked ? -ENODEV : 0)) return 1;
+                if (initialized != (blocked ? 0 : 1)) return 2;
+            }
+        }
+    }
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            exe=Path(tmp)/'gate-test'
+            subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-x','c','-','-o',str(exe)],input=source,text=True,check=True,capture_output=True)
+            subprocess.run([str(exe)],check=True,capture_output=True)
+
     @unittest.skipUnless(HAVE_FIXTURE,'private stock/source fixtures absent')
     def test_real_source_gets_map_selector_both_probe_gates_and_27_class_fixes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -64,7 +107,11 @@ int main(void) {
                 self.assertNotIn('hdev->chip_type >= MESON_CPU_ID_SC2',text)
                 self.assertNotIn('hdev->chip_type < MESON_CPU_ID_SC2',text)
             for main in ('hdmi_tx_main.c','hdmi_tx_main_drm.c'):
-                self.assertIn(port.GATE,(tree/(port.PREFIX+main)).read_text())
+                text=(tree/(port.PREFIX+main)).read_text()
+                self.assertIn(port.GATE,text)
+                probe=text[text.index('static int amhdmitx_probe('):]
+                self.assertLess(probe.index(port.GATE),probe.index('amhdmitx_device_init(&hdmitx_device)'))
+                self.assertLess(probe.index(port.GATE),probe.index('amhdmitx_get_dt_info(pdev)'))
             self.assertTrue((tree/port.TABLE).is_file())
             self.assertFalse(report['full_hdmi_port_complete'])
             self.assertFalse(report['kernel_linked'])

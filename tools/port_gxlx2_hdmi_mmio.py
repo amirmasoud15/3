@@ -8,7 +8,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import re
 
 from audit_stock_first_arm64 import PORT, stock_authority, recover_media, render_map
 
@@ -25,12 +24,16 @@ static inline bool hdmitx_is_sc2_class(unsigned int type)
 }
 '''
 GATE='''
-\t\t/* Register-path stage only; default off until full board qualification. */
-\t\tif (!ret && hdmitx_device.chip_type == MESON_CPU_ID_GXLX2 &&
-\t\t    !IS_ENABLED(CONFIG_AMLOGIC_GXLX2_HDMI_MMIO_PORT)) {
-\t\t\tdev_err(&pdev->dev, "GXLX2 HDMI board port is not enabled\\n");
-\t\t\treturn -ENODEV;
-\t\t}
+	/* Reject before device allocation, pinctrl selection or register access. */
+	if (!IS_ENABLED(CONFIG_AMLOGIC_GXLX2_HDMI_MMIO_PORT)) {
+		u32 stock_type;
+
+		if (!of_property_read_u32(pdev->dev.of_node, "ic_type", &stock_type) &&
+		    stock_type == MESON_CPU_ID_GXLX2) {
+			dev_err(&pdev->dev, "GXLX2 HDMI board port is not enabled\\n");
+			return -ENODEV;
+		}
+	}
 '''
 OPTION='''config AMLOGIC_GXLX2_HDMI_MMIO_PORT
 \tbool "Experimental stock-derived GXLX2 HDMI register path"
@@ -80,11 +83,10 @@ def transform(texts,profile,media):
     # The stock reviewed register functions already have the same native
     # readl/writel/readb/writeb/SMC behavior. Do not rewrite or alias them.
     for name in (PREFIX+'hdmi_tx_main.c',PREFIX+'hdmi_tx_main_drm.c'):
-        pattern=r'(\t\tret = of_property_read_u32\(pdev->dev.of_node, "ic_type",\s*&\(?hdmitx_device.chip_type\)?\);\n)'
-        matches=list(re.finditer(pattern,result[name]))
-        if len(matches)!=1:raise ValueError('HDMI probe ic_type reader changed')
-        match=matches[0]
-        result[name]=result[name][:match.end()]+GATE+result[name][match.end():]
+        # The reference ignores get_dt_info() errors. Gate in the actual
+        # probe BEFORE device_init instead, not in that ignored helper.
+        needle='\tamhdmitx_device_init(&hdmitx_device);\n'
+        result[name]=replace_count(result[name],needle,GATE+needle,1)
     generated=render_map(media).replace('/* Do not enable until ic_type=16 branch semantics are ported and verified. */',
         '/* MMIO-stage integration only. Probe is default-disabled; full HDMI/board qualification remains. */')
     result[TABLE]=generated
