@@ -1,0 +1,125 @@
+{
+  "kernel": {
+    "repository": "LineageOS/android_kernel_amlogic_linux-4.9",
+    "commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "archive_sha256": "eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0",
+    "configuration": "g12a_defconfig",
+    "configuration_is_compile_reference_not_board_approval": true
+  },
+  "architecture": "arm64",
+  "elf_machine": "EM_AARCH64",
+  "stages": [
+    {
+      "id": "P02",
+      "name": "MT7668 vendor SDIO Bluetooth",
+      "target": "_external",
+      "expected_objects": [
+        "btmtksdio.o"
+      ],
+      "required_config": [
+        "CONFIG_BT=y",
+        "CONFIG_MMC=y",
+        "CONFIG_PM=y"
+      ],
+      "external": true
+    },
+    {
+      "id": "P02-power",
+      "name": "Amlogic Bluetooth board power controller",
+      "target": "drivers/amlogic/bluetooth/",
+      "expected_objects": [
+        "drivers/amlogic/bluetooth/bt_device.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_BT_DEVICE=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P03-mac",
+      "name": "Ethernet STMMAC + Meson glue",
+      "target": "drivers/net/ethernet/stmicro/stmmac/",
+      "expected_objects": [
+        "drivers/net/ethernet/stmicro/stmmac/stmmac.o",
+        "drivers/net/ethernet/stmicro/stmmac/dwmac-meson.o"
+      ],
+      "required_config": [
+        "CONFIG_STMMAC_ETH=y",
+        "CONFIG_DWMAC_MESON=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P03-phy",
+      "name": "Amlogic internal Ethernet PHY",
+      "target": "drivers/amlogic/ethernet/phy/",
+      "expected_objects": [
+        "drivers/amlogic/ethernet/phy/amlogic.o",
+        "drivers/amlogic/ethernet/phy/phy_debug.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_INTERNAL_PHY=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P04-mmc",
+      "name": "Amlogic eMMC/SD/SDIO host",
+      "target": "drivers/amlogic/mmc/",
+      "expected_objects": [
+        "drivers/amlogic/mmc/amlsd.o",
+        "drivers/amlogic/mmc/amlsd_of.o",
+        "drivers/amlogic/mmc/emmc_partitions.o",
+        "drivers/amlogic/mmc/aml_sd_emmc.o",
+        "drivers/amlogic/mmc/emmc_key.o",
+        "drivers/amlogic/mmc/aml_sd_emmc_v3.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_MMC=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P04-usb-phy",
+      "name": "Amlogic USB PHY family",
+      "target": "drivers/amlogic/usb/phy/",
+      "expected_objects": [
+        "drivers/amlogic/usb/phy/usbphy.o",
+        "drivers/amlogic/usb/phy/phy-aml-usb.o",
+        "drivers/amlogic/usb/phy/phy-aml-usb2.o",
+        "drivers/amlogic/usb/phy/phy-aml-usb3.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_USBPHY=y",
+        "CONFIG_AMLOGIC_USB2PHY=y",
+        "CONFIG_AMLOGIC_USB3PHY=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P04-usb-host",
+      "name": "Amlogic USB DWC OTG controller",
+      "target": "drivers/amlogic/usb/dwc_otg/310/",
+      "expected_objects": [
+        "drivers/amlogic/usb/dwc_otg/310/dwc_otg.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_USB_DWC_OTG_HCD=y"
+      ],
+      "external": false
+    },
+    {
+      "id": "P05",
+      "name": "Amlogic IR receiver + legacy remote ABI",
+      "target": "drivers/amlogic/input/remote/",
+      "expected_objects": [
+        "drivers/amlogic/input/remote/remote.o"
+      ],
+      "required_config": [
+        "CONFIG_AMLOGIC_REMOTE=y",
+        "CONFIG_AMLOGIC_MESON_REMOTE=y"
+      ],
+      "external": false
+    }
+  ]
+}

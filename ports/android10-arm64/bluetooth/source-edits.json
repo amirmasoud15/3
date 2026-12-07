@@ -1,0 +1,30 @@
+[
+  {
+    "file": "btmtk_sdio.c",
+    "old": "#include <linux/version.h>",
+    "new": "#include <linux/version.h>\n#ifdef CONFIG_COMPAT\n#include <linux/compat.h>\n#endif",
+    "count": 1,
+    "reason": "Declare compat pointer handling only for kernels with CONFIG_COMPAT"
+  },
+  {
+    "file": "btmtk_sdio.c",
+    "old": "static int BTMTK_major;",
+    "new": "#ifdef CONFIG_COMPAT\n/* Legacy ioctl encodes pointer size, not the copied payload size. */\nstatic long btmtk_fops_compat_ioctl(struct file *filp,\n                                  unsigned int cmd, unsigned long arg)\n{\n#ifdef SUPPORT_BT_STEREO\n\tBUILD_BUG_ON(sizeof(struct bt_stereo_clk) != 16);\n\tBUILD_BUG_ON(sizeof(struct bt_stereo_para) != 12);\n\tBUILD_BUG_ON(offsetof(struct bt_stereo_para, period) != 4);\n\tBUILD_BUG_ON(offsetof(struct bt_stereo_para, active_slots) != 8);\n\tswitch (cmd) {\n\tcase _IOR(BTMTK_IOCTL_MAGIC, 1, compat_uptr_t):\n\t\tcmd = BTMTK_IOCTL_STEREO_GET_CLK;\n\t\tbreak;\n\tcase _IOW(BTMTK_IOCTL_MAGIC, 2, compat_uptr_t):\n\t\tcmd = BTMTK_IOCTL_STEREO_SET_PARA;\n\t\tbreak;\n\t}\n#endif\n\treturn btmtk_fops_unlocked_ioctl(filp, cmd,\n\t\t\t\t(unsigned long)compat_ptr(arg));\n}\n\nstatic long btmtk_fops_compat_ioctlfwlog(struct file *filp,\n                                      unsigned int cmd, unsigned long arg)\n{\n\treturn btmtk_fops_unlocked_ioctlfwlog(filp, cmd,\n\t\t\t\t(unsigned long)compat_ptr(arg));\n}\n#endif\n\nstatic int BTMTK_major;",
+    "count": 1,
+    "reason": "Route AArch32 ioctl through compat_ptr; translate optional legacy pointer-size command numbers; assert fixed payload layout. Optional stereo still needs a separate enabled-feature build/device test."
+  },
+  {
+    "file": "btmtk_sdio.c",
+    "old": ".unlocked_ioctl = btmtk_fops_unlocked_ioctl,",
+    "new": "#ifdef CONFIG_COMPAT\n\t.compat_ioctl = btmtk_fops_compat_ioctl,\n#endif\n\t.unlocked_ioctl = btmtk_fops_unlocked_ioctl,",
+    "count": 1,
+    "reason": "Expose explicit compat32 callback; do not reinterpret native64 calls as compat"
+  },
+  {
+    "file": "btmtk_sdio.c",
+    "old": ".unlocked_ioctl = btmtk_fops_unlocked_ioctlfwlog\n",
+    "new": "#ifdef CONFIG_COMPAT\n\t.compat_ioctl = btmtk_fops_compat_ioctlfwlog,\n#endif\n\t.unlocked_ioctl = btmtk_fops_unlocked_ioctlfwlog\n",
+    "count": 1,
+    "reason": "Expose explicit compat32 callback; do not reinterpret native64 calls as compat"
+  }
+]

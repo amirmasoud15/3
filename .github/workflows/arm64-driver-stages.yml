@@ -1,0 +1,72 @@
+name: ARM64 P02-P05 driver object gates (NOT INSTALLABLE)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/arm64-driver-stages.yml"
+      - "tools/prepare_btmtk_arm64.py"
+      - "tools/build_arm64_driver_stages.py"
+      - "ports/android10-arm64/driver-stages.json"
+      - "ports/android10-arm64/kernel-source-edits.json"
+      - "ports/android10-arm64/bluetooth/port.json"
+      - "ports/android10-arm64/bluetooth/source-edits.json"
+permissions:
+  contents: read
+jobs:
+  compile-stages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CROSS_COMPILE_ARM32: arm-linux-gnueabi-
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install host cross-build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
+          python3 -m pip install pyelftools==0.32
+          mkdir -p reports .cache/arm64-stages
+          { aarch64-linux-gnu-gcc --version; arm-linux-gnueabi-gcc --version; make --version; } > reports/toolchain.txt
+      - name: Fetch hash-pinned kernel and Bluetooth source
+        run: |
+          curl --fail --location --retry 2 'https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9/tar.gz/f90a00481e81b9ac4ebeabb8e706a87e25249890' -o .cache/arm64-stages/kernel.tar.gz
+          echo 'eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0  .cache/arm64-stages/kernel.tar.gz' | sha256sum -c -
+          mkdir .cache/arm64-stages/kernel
+          tar -xzf .cache/arm64-stages/kernel.tar.gz --strip-components=1 -C .cache/arm64-stages/kernel
+          curl --fail --location --retry 2 'https://codeload.github.com/feryw/mt7668-bluetooth-mod/tar.gz/0b3cfd4b7d7a39ee33b590a5d380f63924a93940' -o .cache/arm64-stages/bt.tar.gz
+          python3 tools/prepare_btmtk_arm64.py --archive .cache/arm64-stages/bt.tar.gz --output .cache/arm64-stages/bluetooth > reports/P02-preparation.json
+      - name: Prepare reference ARM64 kernel configuration (not a board boot config)
+        shell: bash
+        run: |
+          set -euo pipefail
+          K="$PWD/.cache/arm64-stages/kernel"
+          O="$PWD/.cache/arm64-stages/kout"
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- g12a_defconfig 2>&1 | tee reports/kernel-prepare.log
+          "$K/scripts/config" --file "$O/.config" -e COMPAT -e MODULES -e BT -e BT_LE -e RFKILL -e AMLOGIC_BT_DEVICE
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a reports/kernel-prepare.log
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j2 modules_prepare 2>&1 | tee -a reports/kernel-prepare.log
+          cp "$O/.config" reports/kernel-config
+      - name: Compile and verify each driver separately; keep other stages running on failure
+        run: |
+          python3 tools/build_arm64_driver_stages.py --kernel .cache/arm64-stages/kernel --output .cache/arm64-stages/kout --bluetooth .cache/arm64-stages/bluetooth --reports reports
+      - name: Publish bounded header/toolchain failure evidence
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('reports/kernel-prepare.log')
+          if p.exists():
+              tail='\n'.join(p.read_text(errors='replace').splitlines()[-25:])
+              print('::notice title=Kernel prepare tail::'+tail.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          PY
+      - name: Upload evidence only; no installable binary or device dump
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: P02-P05-ARM64-driver-evidence-NOT-INSTALLABLE
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error
