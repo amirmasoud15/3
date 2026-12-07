@@ -85,7 +85,21 @@ def acquire(work,reports):
     spec=json.loads(SPEC.read_text());attempts=[];selected=None
     for url in (spec['catalog_url'],'https://sourceforge.net/projects/andyyan-gsi/rss?path=/lineage-16.x'):
         try:
-            status,text=fetch_catalog(url);selected=observe(text,spec)
+            status,text=fetch_catalog(url)
+            metadata=catalog_metadata(text,spec['filename'])
+            # Bounded publisher data diagnostics; nothing here is executed.
+            if not metadata.get('size') or not any(k in metadata for k in ('md5','sha1','sha256')):
+                offset=text.find('net.sf.files')
+                if offset<0:offset=max(0,text.find(spec['filename'])-200)
+                excerpt=text[offset:offset+2400]
+                try:
+                    rss=ET.fromstring(text)
+                    for item in rss.iter('item'):
+                        if spec['filename'] in ET.tostring(item,encoding='unicode'):
+                            excerpt=ET.tostring(item,encoding='unicode')[:2400];break
+                except ET.ParseError:pass
+                print('::notice title=Lineage16 catalog metadata diagnostics::'+json.dumps({'url':url,'metadata':metadata,'excerpt':excerpt},separators=(',',':')).replace('%','%25'),flush=True)
+            selected=observe(text,spec)
             attempts.append({'url':url,'http_status':status,'observed':True})
             break
         except Exception as exc:
