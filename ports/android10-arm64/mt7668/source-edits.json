@@ -1,0 +1,9 @@
+[
+  {
+    "file": "mgmt/swcr.c",
+    "old": "(P_PARAM_NETWORK_ADDRESS) ((UINT_32) prParamNetAddr +",
+    "new": "(P_PARAM_NETWORK_ADDRESS) ((PUINT_8) prParamNetAddr +",
+    "count": 2,
+    "reason": "Byte-wise host pointer arithmetic must not truncate native ARM64 addresses to UINT_32. Includes the legacy disabled IPv6 branch; wire-format integer fields stay unchanged."
+  }
+]

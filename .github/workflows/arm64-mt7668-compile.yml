@@ -13,6 +13,8 @@ jobs:
   compile-object:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      CROSS_COMPILE_ARM32: arm-linux-gnueabi-
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -20,7 +22,7 @@ jobs:
       - name: Install host cross-build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu make bc bison flex libssl-dev libelf-dev
+          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
           python3 -m pip install pyelftools==0.32
       - name: Fetch pinned driver source and prepare source-only Kbuild
         run: |

@@ -14,7 +14,7 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def prepare(archive, output, profile):
+def prepare(archive, output, profile, edits=None):
     if output.exists():
         raise FileExistsError('Use a NEW source output directory')
     if archive.is_symlink() or not archive.is_file() or archive.stat().st_size > 16*1024**2:
@@ -51,6 +51,16 @@ def prepare(archive, output, profile):
                 contents[name] = bundle.extractfile(member).read()
     if len(contents) < 100 or 'os/linux/gl_init.c' not in contents:
         raise ValueError('Incomplete expected driver source')
+    if edits is None:
+        edits = json.loads((ROOT/'ports/android10-arm64/mt7668/source-edits.json').read_text())
+    applied = []
+    for edit in edits:
+        old, new = edit['old'].encode(), edit['new'].encode()
+        source = contents[edit['file']]
+        if source.count(old) != edit['count']:
+            raise ValueError('Source edit precondition mismatch: '+edit['file'])
+        contents[edit['file']] = source.replace(old, new)
+        applied.append({'file': edit['file'], 'replacements': edit['count'], 'reason': edit['reason']})
     original = contents['Makefile'].decode()
     begin = original.index('#/***** Common part ******/')
     end = original.index('# Compile settings')
@@ -97,7 +107,7 @@ ccflags-y += -Werror=pointer-to-int-cast
     report = {'stage': 'P01', 'state': 'source-prepared-not-compiled',
               'source_commit': profile['source_commit'],
               'source_archive_sha256': profile['source_archive_sha256'],
-              'source_file_count': len(contents),
+              'source_file_count': len(contents), 'source_edits': applied,
               'original_makefile_sha256': hashlib.sha256(original.encode()).hexdigest(),
               'prepared_kbuild_sha256': hashlib.sha256(prepared).hexdigest(),
               'hif': 'sdio', 'architecture_requested': 'arm64',

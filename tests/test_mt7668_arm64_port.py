@@ -32,6 +32,7 @@ install:
 '''
         files = {'Makefile': makefile.encode(), 'os/linux/gl_init.c': b'/* fixture */',
                  'firmware.bin': b'not staged', 'README': b'fixture'}
+        files['mgmt/swcr.c'] = b'(P_PARAM_NETWORK_ADDRESS) ((UINT_32) prParamNetAddr + 1);\n'*2
         files.update({f'include/fixture{i}.h': b'/* fixture */' for i in range(100)})
         if extra:
             files.update(extra)
@@ -58,6 +59,7 @@ install:
             self.assertNotIn('install:', kbuild)
             self.assertNotIn('$(shell date', kbuild)
             self.assertFalse((root/'a/firmware.bin').exists())
+            self.assertEqual((root/'a/mgmt/swcr.c').read_text().count('((PUINT_8) prParamNetAddr +'), 2)
             self.assertFalse(a['loadable_module_ready'])
             self.assertFalse(a['device_tested'])
             with self.assertRaises(FileExistsError):
