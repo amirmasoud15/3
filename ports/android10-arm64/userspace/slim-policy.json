@@ -1,0 +1,10 @@
+{
+  "scope": "Experimental Android10 ARM64 size reduction on a NEW working copy only; not stock feature parity or install approval",
+  "candidate": "aosp10-v222",
+  "phase": "inventory",
+  "partition_budget_bytes": 1610612736,
+  "remove_directories": [],
+  "preserve": ["framework", "apex", "lib", "lib64", "bin", "etc", "vendor", "build.prop"],
+  "avb_policy": "Original image retained and hash checked; working copy becomes an unsigned ext4 research image without upstream AVB metadata. No bootloader, vbmeta policy or signature-check bypass is modified.",
+  "flash_approved": false
+}

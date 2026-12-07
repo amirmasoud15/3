@@ -1,0 +1,41 @@
+name: Android10 ARM64 working-copy slimming experiment (UNSIGNED NOT FOR FLASH)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/android10-slim-experiment.yml"
+      - "tools/slim_android10_arm64.py"
+      - "tests/test_android10_slim.py"
+      - "ports/android10-arm64/userspace/slim-policy.json"
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install tools and run safety tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs
+          python3 -m pip install pyelftools==0.32
+          python3 -m unittest discover -s tests -p test_android10_slim.py -v
+          mkdir -p .cache/android10-slim
+      - name: Download pinned Android10 and measure inventory and real working-copy compaction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/slim_android10_arm64.py --work .cache/android10-slim/work --reports reports/android10-slim
+      - name: Remove raw sources and temporary working images before publication
+        if: always()
+        run: rm -rf .cache/android10-slim
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Android10-slim-experiment-UNSIGNED-NOT-FOR-FLASH
+          path: reports/android10-slim/
+          retention-days: 14
+          if-no-files-found: error
