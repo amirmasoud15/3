@@ -6,7 +6,6 @@ partition change or execution of firmware binaries. First acquisition is NOT a
 publisher signature; catalog checksum/size and resulting SHA256 are recorded.
 """
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import struct
@@ -71,6 +70,7 @@ def acquire(work,reports):
             attempts.append({'url':url,'error_type':type(exc).__name__,'http_status':getattr(exc,'code',None),
                              'reason':str(exc)[:512] if isinstance(exc,ValueError) else 'Network/catalog request failed'})
     (reports/'lineage16-discovery.json').write_text(json.dumps({'attempts':attempts,'selected':selected},indent=2)+'\n')
+    print('::notice title=Lineage16 discovery::'+json.dumps({'attempts':attempts,'selected':selected},separators=(',',':')).replace('%','%25'),flush=True)
     if selected is None:raise ValueError('Publisher identity/size/checksum not established; no download fallback allowed')
     (reports/'progress.json').write_text('{"stage":"download-observed-lineage16"}\n')
     archive=work/'source.img.xz';hashes=download_base(spec,selected,archive)
