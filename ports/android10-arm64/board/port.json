@@ -1,0 +1,24 @@
+{
+  "stage": "P00-GXLX-pinctrl",
+  "reference_kernel_repository": "LineageOS/android_kernel_amlogic_linux-4.9",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "reference_gxl_source_sha256": "194562c7325f4a57500de5f3e4e14dfa166acfaca48cd69f710d830e64212cea",
+  "stock_tables_sha256": "b7b74a54f51ec27145369681ed44314aa308c2547523311de57cdfc6d845a8fc",
+  "source_edits": [
+    {
+      "file": "drivers/amlogic/pinctrl/Kconfig",
+      "old": "config AMLOGIC_PINCTRL_MESON_AXG\n",
+      "new": "config AMLOGIC_PINCTRL_MESON_GXLX\n\tbool \"Meson GXLX stock-data pinctrl driver (reference port)\"\n\tdepends on ARM64 || ARM64_A32\n\tselect AMLOGIC_PINCTRL_MESON8_PMX\n\tdefault n\n\nconfig AMLOGIC_PINCTRL_MESON_AXG\n",
+      "count": 1
+    },
+    {
+      "file": "drivers/amlogic/pinctrl/Makefile",
+      "old": "obj-$(CONFIG_AMLOGIC_PINCTRL_MESON_GXL) += pinctrl-meson-gxl.o\n",
+      "new": "obj-$(CONFIG_AMLOGIC_PINCTRL_MESON_GXL) += pinctrl-meson-gxl.o\nobj-$(CONFIG_AMLOGIC_PINCTRL_MESON_GXLX) += pinctrl-meson-gxlx.o\n",
+      "count": 1
+    }
+  ],
+  "hardware_tested": false,
+  "board_install_approved": false,
+  "full_stock_parity_verified": false
+}

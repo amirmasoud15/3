@@ -1,0 +1,38 @@
+{
+  "scope": "Pinned stock GXLX pinctrl data recovery for source reconstruction, not executable conversion",
+  "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "raw_kernel_sha256": "b9a1944594ff5734152b63e1b74dabd97d3ac249b75587edb7c5638cc5f5016f",
+  "raw_kernel_bytes": 24403968,
+  "raw_virtual_base": 3222306816,
+  "pointer_bits": 32,
+  "endianness": "little",
+  "symbol_recovery": {
+    "tool": "vmlinux-to-elf kallsyms-finder",
+    "version": "1.4.0",
+    "mode": "raw kernel, bit-size 32; static only"
+  },
+  "controllers": {
+    "aobus": {
+      "data_symbol": "meson_gxlx_aobus_pinctrl_data",
+      "data_address": 3245901360,
+      "counts": [
+        11,
+        39,
+        13,
+        2
+      ]
+    },
+    "periphs": {
+      "data_symbol": "meson_gxlx_periphs_pinctrl_data",
+      "data_address": 3245901420,
+      "counts": [
+        103,
+        267,
+        39,
+        9
+      ]
+    }
+  },
+  "runtime_verified": false,
+  "board_install_approved": false
+}
