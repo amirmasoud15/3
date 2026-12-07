@@ -1,0 +1,110 @@
+name: ARM64 Mali450 and compressed boot-size gate (NOT FOR FLASH)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/arm64-gpu-integration.yml"
+      - "tools/prepare_mali_arm64.py"
+      - "tools/prepare_arm64_reference_context.py"
+      - "ports/android10-arm64/gpu/source.json"
+      - "ports/android10-arm64/gpu/source-edits.json"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gpu-link:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CROSS_COMPILE_ARM32: arm-linux-gnueabi-
+      LOCALVERSION: ''
+      KCFLAGS: -Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install cross-build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu gcc-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
+          python3 -m pip install pyelftools==0.32
+          mkdir -p .cache/arm64-gpu reports
+      - name: Download prior verified reference build (no rebuild or device access)
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: amirmasoud15/3
+          run-id: 47795644077
+          name: ARM64-reference-kernel-modules-NOT-FOR-FLASH
+          path: .cache/arm64-gpu/prior
+      - name: Verify reference files and measure lossless compression size only
+        run: |
+          python3 tools/prepare_arm64_reference_context.py --package .cache/arm64-gpu/prior/arm64-reference-NOT-FOR-FLASH.tar.gz --output .cache/arm64-gpu/reference --reports reports
+      - name: Prepare pinned kernel headers with unchanged verified config
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 'https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9/tar.gz/f90a00481e81b9ac4ebeabb8e706a87e25249890' -o .cache/arm64-gpu/kernel.tar.gz
+          echo 'eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0  .cache/arm64-gpu/kernel.tar.gz' | sha256sum -c -
+          mkdir .cache/arm64-gpu/kernel .cache/arm64-gpu/kout
+          tar -xzf .cache/arm64-gpu/kernel.tar.gz --strip-components=1 -C .cache/arm64-gpu/kernel
+          python3 tools/apply_arm64_kernel_edits.py --source .cache/arm64-gpu/kernel > reports/kernel-edits.json
+          cp .cache/arm64-gpu/reference/kernel-config .cache/arm64-gpu/kout/.config
+          make -C "$PWD/.cache/arm64-gpu/kernel" O="$PWD/.cache/arm64-gpu/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j2 modules_prepare 2>&1 | tee reports/headers.log
+          cmp .cache/arm64-gpu/reference/kernel-config .cache/arm64-gpu/kout/.config
+          cp .cache/arm64-gpu/reference/Module.symvers .cache/arm64-gpu/kout/Module.symvers
+      - name: Fetch source-only Mali450 r8p0 and verify every source blob
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --depth=1 --no-checkout --branch khadas-vim3-pie https://github.com/khadas/android_hardware_arm_gpu.git .cache/arm64-gpu/source
+          git -C .cache/arm64-gpu/source fetch --filter=blob:none --depth=1 origin be29f1f274e3798d3ab2d7c489e47f8de20e8cf3
+          git -C .cache/arm64-gpu/source sparse-checkout set mali utgard/platform
+          git -C .cache/arm64-gpu/source read-tree -mu be29f1f274e3798d3ab2d7c489e47f8de20e8cf3
+          python3 tools/prepare_mali_arm64.py --source .cache/arm64-gpu/source --output .cache/arm64-gpu/driver > reports/gpu-preparation.json
+      - name: Compile and link Mali module; no symbol-check bypass
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C "$PWD/.cache/arm64-gpu/kernel" O="$PWD/.cache/arm64-gpu/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/.cache/arm64-gpu/driver" CONFIG_MALI400=m -j2 modules 2>&1 | tee reports/gpu-build.log
+      - name: Verify GPU module CRCs against the prior full kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' 2>&1 | tee reports/gpu-verification.log
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from verify_arm64_kernel_link import parse_symvers,inspect_module
+          result=inspect_module(Path('.cache/arm64-gpu/driver/mali.ko'),'4.9.337-arena-arm64-ref',parse_symvers(Path('.cache/arm64-gpu/reference/Module.symvers')),[])
+          result.update({'stage':'P06-gpu','state':'mali450-reference-module-linked-NOT-FOR-FLASH','android10_graphics_verified':False,'egl64_runtime_verified':False,'source_commit':'be29f1f274e3798d3ab2d7c489e47f8de20e8cf3'})
+          Path('reports/gpu-verification.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('::notice title=Mali450 reference verification::'+json.dumps(result,separators=(',',':')))
+          PY
+          cp .cache/arm64-gpu/driver/mali.ko reports/mali.ko-NOT-FOR-INSTALL
+          cp .cache/arm64-gpu/kernel/COPYING reports/COPYING-linux
+          cp ports/android10-arm64/gpu/{source.json,source-edits.json} reports/
+          printf '%s\n' 'Reference GPU link only. NOT INSTALLABLE ON THE BOX.' 'No DTB, HAL, EGL64 runtime, calibration or hardware validation.' > reports/DO-NOT-INSTALL.txt
+      - name: Expose bounded build failures
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ('headers.log','gpu-build.log','gpu-verification.log'):
+              p=Path('reports')/name
+              if not p.exists(): continue
+              lines=p.read_text(errors='replace').splitlines()
+              errors=list(dict.fromkeys(s for s in lines if any(w in s.lower() for w in ('error:', 'error ', 'undefined', 'no rule to make', 'valueerror'))))
+              for s in errors[:20]:print('::error::'+s.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+              tail='\n'.join(lines[-20:])
+              print('::notice title='+name+' tail::'+tail.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          PY
+      - name: Upload bounded evidence and reference-only outputs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Mali450-ARM64-and-size-probe-NOT-FOR-FLASH
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error
