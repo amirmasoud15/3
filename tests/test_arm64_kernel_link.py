@@ -107,6 +107,31 @@ class KernelLinkTests(unittest.TestCase):
                     edits.apply(root, [{'file': name, 'old': 'original', 'new': 'fixed', 'count': 1, 'reason': 'fixture'}])
             self.assertEqual((root/'driver.c').read_text(), 'original')
 
+    def test_reference_link_evidence_is_crc_verified_but_not_board_approval(self):
+        evidence = json.loads((ROOT/'ports/android10-arm64/kernel-link-evidence.json').read_text())
+        self.assertEqual(evidence['conclusion'], 'success')
+        result = evidence['verification']
+        self.assertEqual(result['state'], 'reference-kernel-and-modules-linked-NOT-FOR-FLASH')
+        self.assertTrue(result['kernel_release'].endswith('-arena-arm64-ref'))
+        self.assertGreater(result['kernel_export_count'], 1000)
+        self.assertEqual(set(result['modules']), {'P01', 'P02'})
+        for module in result['modules'].values():
+            self.assertEqual(module['elf_bits'], 64)
+            self.assertEqual(module['machine'], 'EM_AARCH64')
+            self.assertTrue(module['vermagic'].startswith(result['kernel_release']+' '))
+            self.assertTrue(module['kernel_symbol_crcs_match'])
+            self.assertGreater(module['checked_kernel_import_count'], 0)
+            self.assertGreaterEqual(module['versioned_symbol_count'], module['checked_kernel_import_count'])
+            self.assertFalse(module['board_install_approved'])
+            self.assertFalse(module['hardware_tested'])
+        for key in ('board_dt_verified', 'android10_runtime_verified', 'hardware_tested',
+                    'boot_image_created', 'flash_approved', 'new_arm32_build_performed'):
+            self.assertFalse(result[key])
+        self.assertEqual(evidence['raw_image_exceeds_stock_boot_partition'],
+                         result['Image']['size_bytes'] > evidence['stock_boot_partition_size_bytes'])
+        self.assertFalse(evidence['compression_and_boot_packaging_verified'])
+        self.assertFalse(evidence['working_dump_modified'])
+
     def test_reference_profile_never_claims_board_or_arm32_approval(self):
         p = json.loads((ROOT/'ports/android10-arm64/kernel/reference.json').read_text())
         self.assertEqual(p['architecture'], 'arm64')
