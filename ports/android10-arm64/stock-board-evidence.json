@@ -27,7 +27,7 @@
             "arm,mali-450"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "arm,mali-450": []
           },
           "source_match_is_not_runtime_validation": true,
@@ -68,7 +68,44 @@
             0,
             167,
             4
-          ]
+          ],
+          "utgard_platform_shape": {
+            "num_of_pp": 2,
+            "clock_names": [
+              "gpu_mux",
+              "gp0_pll"
+            ],
+            "stock_def_clock": 3,
+            "newer_def_clk": null,
+            "def_clock_alias_patch_required": true,
+            "dvfs_entries": [
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              }
+            ],
+            "runtime_clock_register_irq_validation": false
+          }
         },
         {
           "path": "/xtal-clk",
@@ -79,7 +116,7 @@
             "fixed-clock"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "fixed-clock": [
               "drivers/clk/clk-fixed-rate.c",
               "drivers/clk/clk-u300.c"
@@ -96,7 +133,7 @@
             "arm, scpi-clks"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "arm, scpi-clks": [
               "drivers/amlogic/clk/clk-scpi.c"
             ]
@@ -112,7 +149,7 @@
             "arm, scpi-clk-indexed"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "arm, scpi-clk-indexed": [
               "drivers/amlogic/clk/clk-scpi.c"
             ]
@@ -128,7 +165,7 @@
             "amlogic,meson-gxlx-aobus-pinctrl"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic,meson-gxlx-aobus-pinctrl": []
           },
           "source_match_is_not_runtime_validation": true
@@ -142,7 +179,7 @@
             "amlogic,meson-gxlx-periphs-pinctrl"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic,meson-gxlx-periphs-pinctrl": []
           },
           "source_match_is_not_runtime_validation": true
@@ -156,7 +193,7 @@
             "amlogic,gxlx-measure"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic,gxlx-measure": []
           },
           "source_match_is_not_runtime_validation": true,
@@ -176,8 +213,10 @@
             "amlogic,gxl-clkc"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
-            "amlogic,gxl-clkc": []
+          "reference_compatible_registration_candidates": {
+            "amlogic,gxl-clkc": [
+              "drivers/amlogic/clk/gxl/gxl.c"
+            ]
           },
           "source_match_is_not_runtime_validation": true,
           "reg_cells_not_decoded_addresses": [
@@ -194,7 +233,7 @@
             "amlogic, audio_data"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, audio_data": [
               "drivers/amlogic/audioinfo/audio_data.c"
             ]
@@ -210,7 +249,7 @@
             "amlogic, aml_remote"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml_remote": [
               "drivers/amlogic/input/remote/remote_meson.c"
             ]
@@ -237,7 +276,7 @@
             "amlogic, am_irblaster"
           ],
           "enabled_in_this_dtb": false,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, am_irblaster": [
               "drivers/amlogic/irblaster/irblaster.c"
             ]
@@ -253,7 +292,7 @@
             "amlogic, vpu-gxl"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, vpu-gxl": [
               "drivers/amlogic/media/common/vpu/vpu.c"
             ]
@@ -269,7 +308,7 @@
             "amlogic, meson-mmc-gxlx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, meson-mmc-gxlx": [
               "drivers/amlogic/mmc/aml_sd_emmc.c"
             ]
@@ -294,7 +333,7 @@
             "amlogic, meson-mmc-gxlx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, meson-mmc-gxlx": [
               "drivers/amlogic/mmc/aml_sd_emmc.c"
             ]
@@ -319,7 +358,7 @@
             "amlogic, meson-mmc-gxlx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, meson-mmc-gxlx": [
               "drivers/amlogic/mmc/aml_sd_emmc.c"
             ]
@@ -344,7 +383,7 @@
             "amlogic, gxbb-eth-dwmac"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, gxbb-eth-dwmac": [
               "drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c"
             ]
@@ -375,7 +414,7 @@
             "synopsys, dwc3"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "synopsys, dwc3": [
               "drivers/usb/dwc3/core.c"
             ]
@@ -400,7 +439,7 @@
             "amlogic, amlogic-new-usb2"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, amlogic-new-usb2": [
               "drivers/amlogic/usb/phy/phy-aml-new-usb2.c"
             ]
@@ -422,7 +461,7 @@
             "amlogic, amlogic-new-usb3"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, amlogic-new-usb3": [
               "drivers/amlogic/usb/phy/phy-aml-new-usb3.c"
             ]
@@ -442,7 +481,7 @@
             "amlogic, dwc2"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, dwc2": [
               "drivers/amlogic/usb/dwc_otg/310/dwc_otg_driver.c"
             ]
@@ -467,7 +506,7 @@
             "amlogic, amhdmitx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, amhdmitx": [
               "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
               "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main_drm.c"
@@ -489,7 +528,7 @@
             "amlogic, aml-i2s-dai"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-i2s-dai": [
               "sound/soc/amlogic/meson/i2s_dai.c"
             ]
@@ -505,7 +544,7 @@
             "amlogic, aml-spdif-dai"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-spdif-dai": [
               "sound/soc/amlogic/meson/spdif_dai.c"
             ]
@@ -521,7 +560,7 @@
             "amlogic, aml-i2s"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-i2s": [
               "sound/soc/amlogic/meson/i2s.c"
             ]
@@ -542,7 +581,7 @@
             "amlogic, aml-spdif-codec"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-spdif-codec": [
               "sound/soc/amlogic/meson/spdif_codec.c"
             ]
@@ -558,7 +597,7 @@
             "aml, meson-snd-card"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "aml, meson-snd-card": [
               "sound/soc/amlogic/meson/meson.c"
             ]
@@ -574,7 +613,7 @@
             "amlogic, aml-thermal"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-thermal": [
               "drivers/amlogic/thermal/aml_thermal_hw.c",
               "drivers/amlogic/thermal/aml_thermal_hw_m8b.c"
@@ -601,7 +640,7 @@
             "arm,mali-450"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "arm,mali-450": []
           },
           "source_match_is_not_runtime_validation": true,
@@ -642,7 +681,44 @@
             0,
             167,
             4
-          ]
+          ],
+          "utgard_platform_shape": {
+            "num_of_pp": 2,
+            "clock_names": [
+              "gpu_mux",
+              "gp0_pll"
+            ],
+            "stock_def_clock": 3,
+            "newer_def_clk": null,
+            "def_clock_alias_patch_required": true,
+            "dvfs_entries": [
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              }
+            ],
+            "runtime_clock_register_irq_validation": false
+          }
         },
         {
           "path": "/xtal-clk",
@@ -653,7 +729,7 @@
             "fixed-clock"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "fixed-clock": [
               "drivers/clk/clk-fixed-rate.c",
               "drivers/clk/clk-u300.c"
@@ -670,7 +746,7 @@
             "arm, scpi-clks"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "arm, scpi-clks": [
               "drivers/amlogic/clk/clk-scpi.c"
             ]
@@ -686,7 +762,7 @@
             "arm, scpi-clk-indexed"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "arm, scpi-clk-indexed": [
               "drivers/amlogic/clk/clk-scpi.c"
             ]
@@ -702,7 +778,7 @@
             "amlogic,meson-gxlx-aobus-pinctrl"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic,meson-gxlx-aobus-pinctrl": []
           },
           "source_match_is_not_runtime_validation": true
@@ -716,7 +792,7 @@
             "amlogic,meson-gxlx-periphs-pinctrl"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic,meson-gxlx-periphs-pinctrl": []
           },
           "source_match_is_not_runtime_validation": true
@@ -730,7 +806,7 @@
             "amlogic,gxlx-measure"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic,gxlx-measure": []
           },
           "source_match_is_not_runtime_validation": true,
@@ -750,8 +826,10 @@
             "amlogic,gxl-clkc"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
-            "amlogic,gxl-clkc": []
+          "reference_compatible_registration_candidates": {
+            "amlogic,gxl-clkc": [
+              "drivers/amlogic/clk/gxl/gxl.c"
+            ]
           },
           "source_match_is_not_runtime_validation": true,
           "reg_cells_not_decoded_addresses": [
@@ -768,7 +846,7 @@
             "amlogic, audio_data"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, audio_data": [
               "drivers/amlogic/audioinfo/audio_data.c"
             ]
@@ -784,7 +862,7 @@
             "amlogic, aml_remote"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml_remote": [
               "drivers/amlogic/input/remote/remote_meson.c"
             ]
@@ -811,7 +889,7 @@
             "amlogic, am_irblaster"
           ],
           "enabled_in_this_dtb": false,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, am_irblaster": [
               "drivers/amlogic/irblaster/irblaster.c"
             ]
@@ -827,7 +905,7 @@
             "amlogic, vpu-gxl"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, vpu-gxl": [
               "drivers/amlogic/media/common/vpu/vpu.c"
             ]
@@ -843,7 +921,7 @@
             "amlogic, meson-mmc-gxlx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, meson-mmc-gxlx": [
               "drivers/amlogic/mmc/aml_sd_emmc.c"
             ]
@@ -868,7 +946,7 @@
             "amlogic, meson-mmc-gxlx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, meson-mmc-gxlx": [
               "drivers/amlogic/mmc/aml_sd_emmc.c"
             ]
@@ -893,7 +971,7 @@
             "amlogic, meson-mmc-gxlx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, meson-mmc-gxlx": [
               "drivers/amlogic/mmc/aml_sd_emmc.c"
             ]
@@ -918,7 +996,7 @@
             "amlogic, gxbb-eth-dwmac"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, gxbb-eth-dwmac": [
               "drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c"
             ]
@@ -949,7 +1027,7 @@
             "synopsys, dwc3"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "synopsys, dwc3": [
               "drivers/usb/dwc3/core.c"
             ]
@@ -974,7 +1052,7 @@
             "amlogic, amlogic-new-usb2"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, amlogic-new-usb2": [
               "drivers/amlogic/usb/phy/phy-aml-new-usb2.c"
             ]
@@ -996,7 +1074,7 @@
             "amlogic, amlogic-new-usb3"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, amlogic-new-usb3": [
               "drivers/amlogic/usb/phy/phy-aml-new-usb3.c"
             ]
@@ -1016,7 +1094,7 @@
             "amlogic, dwc2"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, dwc2": [
               "drivers/amlogic/usb/dwc_otg/310/dwc_otg_driver.c"
             ]
@@ -1041,7 +1119,7 @@
             "amlogic, amhdmitx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, amhdmitx": [
               "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
               "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main_drm.c"
@@ -1063,7 +1141,7 @@
             "amlogic, aml-i2s-dai"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-i2s-dai": [
               "sound/soc/amlogic/meson/i2s_dai.c"
             ]
@@ -1079,7 +1157,7 @@
             "amlogic, aml-spdif-dai"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-spdif-dai": [
               "sound/soc/amlogic/meson/spdif_dai.c"
             ]
@@ -1095,7 +1173,7 @@
             "amlogic, aml-i2s"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-i2s": [
               "sound/soc/amlogic/meson/i2s.c"
             ]
@@ -1116,7 +1194,7 @@
             "amlogic, aml-spdif-codec"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-spdif-codec": [
               "sound/soc/amlogic/meson/spdif_codec.c"
             ]
@@ -1132,7 +1210,7 @@
             "aml, meson-snd-card"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "aml, meson-snd-card": [
               "sound/soc/amlogic/meson/meson.c"
             ]
@@ -1148,7 +1226,7 @@
             "amlogic, aml-thermal"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-thermal": [
               "drivers/amlogic/thermal/aml_thermal_hw.c",
               "drivers/amlogic/thermal/aml_thermal_hw_m8b.c"
@@ -1175,7 +1253,7 @@
             "arm,mali-450"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "arm,mali-450": []
           },
           "source_match_is_not_runtime_validation": true,
@@ -1216,7 +1294,44 @@
             0,
             167,
             4
-          ]
+          ],
+          "utgard_platform_shape": {
+            "num_of_pp": 2,
+            "clock_names": [
+              "gpu_mux",
+              "gp0_pll"
+            ],
+            "stock_def_clock": 3,
+            "newer_def_clk": null,
+            "def_clock_alias_patch_required": true,
+            "dvfs_entries": [
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              },
+              {
+                "phandle_resolved": true,
+                "required_dvfs_properties_present": true
+              }
+            ],
+            "runtime_clock_register_irq_validation": false
+          }
         },
         {
           "path": "/xtal-clk",
@@ -1227,7 +1342,7 @@
             "fixed-clock"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "fixed-clock": [
               "drivers/clk/clk-fixed-rate.c",
               "drivers/clk/clk-u300.c"
@@ -1244,7 +1359,7 @@
             "arm, scpi-clks"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "arm, scpi-clks": [
               "drivers/amlogic/clk/clk-scpi.c"
             ]
@@ -1260,7 +1375,7 @@
             "arm, scpi-clk-indexed"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "arm, scpi-clk-indexed": [
               "drivers/amlogic/clk/clk-scpi.c"
             ]
@@ -1276,7 +1391,7 @@
             "amlogic,meson-gxlx-aobus-pinctrl"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic,meson-gxlx-aobus-pinctrl": []
           },
           "source_match_is_not_runtime_validation": true
@@ -1290,7 +1405,7 @@
             "amlogic,meson-gxlx-periphs-pinctrl"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic,meson-gxlx-periphs-pinctrl": []
           },
           "source_match_is_not_runtime_validation": true
@@ -1304,7 +1419,7 @@
             "amlogic,gxlx-measure"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic,gxlx-measure": []
           },
           "source_match_is_not_runtime_validation": true,
@@ -1324,8 +1439,10 @@
             "amlogic,gxl-clkc"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
-            "amlogic,gxl-clkc": []
+          "reference_compatible_registration_candidates": {
+            "amlogic,gxl-clkc": [
+              "drivers/amlogic/clk/gxl/gxl.c"
+            ]
           },
           "source_match_is_not_runtime_validation": true,
           "reg_cells_not_decoded_addresses": [
@@ -1342,7 +1459,7 @@
             "amlogic, audio_data"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, audio_data": [
               "drivers/amlogic/audioinfo/audio_data.c"
             ]
@@ -1358,7 +1475,7 @@
             "amlogic, aml_remote"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml_remote": [
               "drivers/amlogic/input/remote/remote_meson.c"
             ]
@@ -1385,7 +1502,7 @@
             "amlogic, am_irblaster"
           ],
           "enabled_in_this_dtb": false,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, am_irblaster": [
               "drivers/amlogic/irblaster/irblaster.c"
             ]
@@ -1401,7 +1518,7 @@
             "amlogic, vpu-gxl"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, vpu-gxl": [
               "drivers/amlogic/media/common/vpu/vpu.c"
             ]
@@ -1417,7 +1534,7 @@
             "amlogic, meson-mmc-gxlx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, meson-mmc-gxlx": [
               "drivers/amlogic/mmc/aml_sd_emmc.c"
             ]
@@ -1442,7 +1559,7 @@
             "amlogic, meson-mmc-gxlx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, meson-mmc-gxlx": [
               "drivers/amlogic/mmc/aml_sd_emmc.c"
             ]
@@ -1467,7 +1584,7 @@
             "amlogic, meson-mmc-gxlx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, meson-mmc-gxlx": [
               "drivers/amlogic/mmc/aml_sd_emmc.c"
             ]
@@ -1492,7 +1609,7 @@
             "amlogic, gxbb-eth-dwmac"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, gxbb-eth-dwmac": [
               "drivers/net/ethernet/stmicro/stmmac/dwmac-meson.c"
             ]
@@ -1523,7 +1640,7 @@
             "synopsys, dwc3"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "synopsys, dwc3": [
               "drivers/usb/dwc3/core.c"
             ]
@@ -1548,7 +1665,7 @@
             "amlogic, amlogic-new-usb2"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, amlogic-new-usb2": [
               "drivers/amlogic/usb/phy/phy-aml-new-usb2.c"
             ]
@@ -1570,7 +1687,7 @@
             "amlogic, amlogic-new-usb3"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, amlogic-new-usb3": [
               "drivers/amlogic/usb/phy/phy-aml-new-usb3.c"
             ]
@@ -1590,7 +1707,7 @@
             "amlogic, dwc2"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, dwc2": [
               "drivers/amlogic/usb/dwc_otg/310/dwc_otg_driver.c"
             ]
@@ -1615,7 +1732,7 @@
             "amlogic, amhdmitx"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, amhdmitx": [
               "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
               "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main_drm.c"
@@ -1637,7 +1754,7 @@
             "amlogic, aml-i2s-dai"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-i2s-dai": [
               "sound/soc/amlogic/meson/i2s_dai.c"
             ]
@@ -1653,7 +1770,7 @@
             "amlogic, aml-spdif-dai"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-spdif-dai": [
               "sound/soc/amlogic/meson/spdif_dai.c"
             ]
@@ -1669,7 +1786,7 @@
             "amlogic, aml-i2s"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-i2s": [
               "sound/soc/amlogic/meson/i2s.c"
             ]
@@ -1690,7 +1807,7 @@
             "amlogic, aml-spdif-codec"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-spdif-codec": [
               "sound/soc/amlogic/meson/spdif_codec.c"
             ]
@@ -1706,7 +1823,7 @@
             "aml, meson-snd-card"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "aml, meson-snd-card": [
               "sound/soc/amlogic/meson/meson.c"
             ]
@@ -1722,7 +1839,7 @@
             "amlogic, aml-thermal"
           ],
           "enabled_in_this_dtb": true,
-          "reference_literal_compatible_matches": {
+          "reference_compatible_registration_candidates": {
             "amlogic, aml-thermal": [
               "drivers/amlogic/thermal/aml_thermal_hw.c",
               "drivers/amlogic/thermal/aml_thermal_hw_m8b.c"

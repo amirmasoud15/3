@@ -116,8 +116,11 @@ def audit(boot, kernel):
         if source.is_symlink():
             continue
         text = source.read_text(errors='replace')
-        for match in re.finditer(r'\.compatible\s*=\s*"([^"\n]+)"', text):
-            mentions.setdefault(match.group(1), set()).add(str(source.relative_to(kernel)))
+        patterns = (r'\.compatible\s*=\s*"([^"\n]+)"',
+                    r'(?:CLK_OF_DECLARE|CLK_OF_DECLARE_DRIVER|TIMER_OF_DECLARE|OF_DECLARE_2)\s*\(\s*[^,]+,\s*"([^"\n]+)"')
+        for pattern in patterns:
+            for match in re.finditer(pattern, text):
+                mentions.setdefault(match.group(1), set()).add(str(source.relative_to(kernel)))
     groups = {'gpu': ('mali', 'gpu'), 'pinctrl': ('pinctrl',), 'mmc': ('mmc', 'sd_emmc'),
               'ethernet': ('ethernet', 'dwmac', 'internal-phy'), 'usb': ('usb', 'dwc'),
               'audio': ('audio', 'sound', 'i2s', 'spdif'), 'ir': ('remote', 'meson-ir'),
@@ -139,12 +142,29 @@ def audit(boot, kernel):
             ancestors = ['/']+['/'+('/'.join(path.strip('/').split('/')[:i])) for i in range(1, len(path.strip('/').split('/'))+1)]
             enabled = all(strings(nodes[a].get('status', b'okay\0'))[0] in ('okay', 'ok') for a in ancestors if a in nodes)
             item = {'path': path, 'roles': roles, 'compatible': compat, 'enabled_in_this_dtb': enabled,
-                    'reference_literal_compatible_matches': {s: sorted(mentions.get(s, [])) for s in compat},
+                    'reference_compatible_registration_candidates': {s: sorted(mentions.get(s, [])) for s in compat},
                     'source_match_is_not_runtime_validation': True}
             for name in ('reg', 'interrupts'):
                 value = props.get(name, b'')
                 if value and len(value) % 4 == 0:
                     item[name+'_cells_not_decoded_addresses'] = list(struct.unpack('>'+str(len(value)//4)+'I', value))
+            if 'gpu' in roles:
+                # Schema shape only; never claim a successful clock lookup or
+                # register/interrupt mapping merely because these fields exist.
+                cell = lambda key: struct.unpack('>I', props[key])[0] if len(props.get(key, b'')) == 4 else None
+                handles = {int.from_bytes(v.get('phandle', b''), 'big'): v for v in nodes.values() if len(v.get('phandle', b'')) == 4}
+                table = props.get('tbl', b'')
+                resolved = []
+                if table and len(table) % 4 == 0:
+                    for (handle,) in struct.iter_unpack('>I', table):
+                        target = handles.get(handle, {})
+                        resolved.append({'phandle_resolved': bool(target),
+                            'required_dvfs_properties_present': all(k in target for k in ('clk_freq', 'clk_parent', 'voltage', 'keep_count', 'threshold'))})
+                item['utgard_platform_shape'] = {'num_of_pp': cell('num_of_pp'),
+                    'clock_names': strings(props.get('clock-names', b'')),
+                    'stock_def_clock': cell('def_clock'), 'newer_def_clk': cell('def_clk'),
+                    'def_clock_alias_patch_required': 'def_clock' in props and 'def_clk' not in props,
+                    'dvfs_entries': resolved, 'runtime_clock_register_irq_validation': False}
             selected.append(item)
         report['dtbs'].append({'identifiers': ref['identifiers'], 'sha256': ref['sha256'], 'hardware_nodes': selected})
     prefixes = ('CONFIG_AMLOGIC_PINCTRL_', 'CONFIG_AMLOGIC_PINCONF_', 'CONFIG_ARM64_A32', 'CONFIG_MALI')

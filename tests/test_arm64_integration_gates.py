@@ -55,6 +55,34 @@ class IntegrationGateTests(unittest.TestCase):
                 self.assertNotIn('mac-address',node)
                 self.assertTrue(node['source_match_is_not_runtime_validation'])
 
+    def test_stock_gpu_shape_and_clock_registration_are_not_lost(self):
+        e=json.loads((ROOT/'ports/android10-arm64/stock-board-evidence.json').read_text())
+        for variant in e['dtbs']:
+            nodes=variant['hardware_nodes']
+            gpu_node=next(n for n in nodes if 'gpu' in n['roles'])
+            shape=gpu_node['utgard_platform_shape']
+            self.assertEqual(shape['num_of_pp'],2)
+            self.assertEqual(shape['stock_def_clock'],3)
+            self.assertTrue(shape['def_clock_alias_patch_required'])
+            self.assertEqual(len(shape['dvfs_entries']),6)
+            self.assertTrue(all(n['phandle_resolved'] and n['required_dvfs_properties_present'] for n in shape['dvfs_entries']))
+            clock=next(n for n in nodes if 'amlogic,gxl-clkc' in n['compatible'])
+            self.assertTrue(clock['reference_compatible_registration_candidates']['amlogic,gxl-clkc'])
+            for n in nodes:
+                for compatible,paths in n['reference_compatible_registration_candidates'].items():
+                    if 'meson-gxlx-' in compatible and 'pinctrl' in compatible:self.assertEqual(paths,[])
+
+    def test_gpu_edits_have_bounded_preconditions_and_real_error_returns(self):
+        edits=json.loads((ROOT/'ports/android10-arm64/gpu/source-edits.json').read_text())
+        self.assertEqual(len(edits),4)
+        self.assertTrue(all(e['count'] in (1,2) and e['old'] != e['new'] for e in edits))
+        alias=next(e for e in edits if 'Older GX' in e['new'])
+        self.assertIn('"def_clock"',alias['new'])
+        self.assertIn('"def_clk"',alias['new'])
+        for name in ('platform_gx.c','meson_main2.c'):
+            patch=next(e for e in edits if e['file'].endswith(name))
+            self.assertTrue('return ret;' in patch['new'] or 'return err;' in patch['new'])
+
     def test_gpu_prepare_checks_all_source_hashes_before_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);source=root/'src';source.mkdir()
