@@ -26,7 +26,7 @@ jobs:
       - name: Inspect Android9 ARM64 vanilla A-only image without changing it
         env:
           GH_TOKEN: ${{ github.token }}
-        run: PATH="/usr/sbin:$PATH" python3 tools/intake_android9_arm64.py --work .cache/pie-intake --reports reports/pie-intake
+        run: PATH="/usr/sbin:$PATH" python3 tools/intake_android9_arm64.py --work .cache/pie-intake --reports reports/pie-intake --try-compact
       - name: Remove firmware before facts publication
         if: always()
         run: rm -rf -- .cache/pie-intake

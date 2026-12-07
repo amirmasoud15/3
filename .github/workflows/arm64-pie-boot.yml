@@ -1,9 +1,5 @@
 name: ARM64 Pie experimental boot build and publication
 on:
-  push:
-    branches: ["arena/f2a80eb2-3"]
-    paths:
-      - ".github/workflows/arm64-pie-boot.yml"
   workflow_dispatch:
     inputs:
       publish_experimental:
@@ -141,21 +137,21 @@ jobs:
           PY
       - name: Build and independently round-trip-check the experimental Android9 boot
         run: |
-          python3 tools/package_arm64_pie_boot.py --stock-boot .cache/gxlx/stock-boot.img --kernel-output .cache/gxlx/kout --module-report reports/all-module-verification.json --output experimental/arm64-pie
-          cp ports/android9-arm64/README.fa.md experimental/arm64-pie/README.fa.md
-          cp .cache/gxlx/kernel/COPYING experimental/arm64-pie/COPYING-linux
-          cp reports/pinctrl-meson-gxlx.c experimental/arm64-pie/
-          cp reports/all-module-verification.json experimental/arm64-pie/unstripped-module-verification.json
+          python3 tools/package_arm64_pie_boot.py --stock-boot .cache/gxlx/stock-boot.img --kernel-output .cache/gxlx/kout --module-report reports/all-module-verification.json --output candidate-output/arm64-pie
+          cp ports/android9-arm64/README.fa.md candidate-output/arm64-pie/README.fa.md
+          cp .cache/gxlx/kernel/COPYING candidate-output/arm64-pie/COPYING-linux
+          cp reports/pinctrl-meson-gxlx.c candidate-output/arm64-pie/
+          cp reports/all-module-verification.json candidate-output/arm64-pie/unstripped-module-verification.json
           python3 - <<'PY'
           import json,os,shutil,subprocess,sys
           from pathlib import Path
           sys.path.insert(0,'tools')
           from verify_arm64_kernel_link import parse_symvers,inspect_module,fingerprint
-          root=Path('.cache/gxlx');out=Path('experimental/arm64-pie');modules=out/'modules';modules.mkdir()
+          root=Path('.cache/gxlx');out=Path('candidate-output/arm64-pie');modules=out/'modules';modules.mkdir()
           exports=parse_symvers(root/'kout/Module.symvers')
           checks={}
           for name in ('mt7668','bluetooth','gpu'):
-              profile=Path('ports/android10-arm64')/name/'port.json'
+              profile=Path('ports/android10-arm64')/name/('source.json' if name=='gpu' else 'port.json')
               if profile.is_file():shutil.copyfile(profile,out/(name+'-source.json'))
           for source,aliases in ((root/'wifi/wlan_mt76x8_sdio.ko',['sdio:c*v037Ad7608*']),
                                  (root/'bluetooth/btmtksdio.ko',['sdio:c*v037Ad7668*']),
@@ -177,21 +173,27 @@ jobs:
                   lines.append(fingerprint(path)['sha256']+'  '+path.relative_to(out).as_posix())
           (out/'SHA256SUMS').write_text('\n'.join(lines)+'\n')
           PY
-          (cd experimental/arm64-pie && sha256sum -c SHA256SUMS)
+          (cd candidate-output/arm64-pie && sha256sum -c SHA256SUMS)
       - name: Publish requested experimental files to the SAME branch only
-        if: ${{ inputs.publish_experimental || github.event_name == 'push' }}
+        if: ${{ inputs.publish_experimental }}
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = 'refs/heads/arena/f2a80eb2-3'
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          mkdir -p experimental/arm64-pie
+          cp -a candidate-output/arm64-pie/. experimental/arm64-pie/
           git add -- experimental/arm64-pie
-          git commit -m 'Publish UNTESTED ARM64 Pie boot candidate and verification reports'
-          git push origin HEAD:arena/f2a80eb2-3
+          if git diff --cached --quiet; then
+            printf '%s\n' 'Rebuilt bundle is identical; no publication commit needed.'
+          else
+            git commit -m 'Publish UNTESTED ARM64 Pie boot candidate and verification reports'
+            git push origin HEAD:arena/f2a80eb2-3
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: EXPERIMENTAL-ARM64-Pie-boot-NOT-DEVICE-TESTED
-          path: experimental/arm64-pie/
+          path: candidate-output/arm64-pie/
           retention-days: 14
           if-no-files-found: error
       - name: Expose bounded errors
@@ -234,6 +236,8 @@ jobs:
           sudo apt-get install --no-install-recommends -y e2fsprogs
           python3 -m pip install pyelftools==0.32
       - name: Acquire observed Android9 ARM64 A-only no-root vanilla source
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: PATH="/usr/sbin:$PATH" python3 tools/intake_android9_arm64.py --work .cache/pie-intake --reports reports/pie-intake
       - name: Remove all downloaded system images before facts publication
         if: always()

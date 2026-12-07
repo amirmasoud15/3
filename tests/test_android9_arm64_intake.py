@@ -30,4 +30,31 @@ class PieIntakeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'dual-ABI binary'):pie.inspect(Path('fixture'))
 
 
+class WorkingCopyCompactionTests(unittest.TestCase):
+    def test_avb_source_is_not_stripped_or_repaired(self):
+        with patch.object(pie,'file_hashes',return_value={'sha256':'same'}),patch.object(pie,'avb_footer',return_value={'version':[1,0]}),patch.object(pie,'run_tool') as fsck,patch.object(pie,'make_candidate') as make:
+            result=pie.compact_working_copy(Path('work'),Path('source'),{'system_partition_budget_bytes':1},{})
+        self.assertFalse(result['system_candidate_created'])
+        self.assertIn('Will not strip',result['failure'])
+        fsck.assert_not_called();make.assert_not_called()
+
+    def test_dirty_source_is_not_automatically_repaired_to_force_a_fit(self):
+        with patch.object(pie,'file_hashes',return_value={'sha256':'same'}),patch.object(pie,'avb_footer',return_value=None),patch.object(pie,'run_tool',side_effect=ValueError('source check failed')),patch.object(pie,'make_candidate') as make:
+            result=pie.compact_working_copy(Path('work'),Path('source'),{'system_partition_budget_bytes':1},{})
+        self.assertFalse(result['system_candidate_created']);make.assert_not_called()
+
+    def test_success_is_only_file_level_and_does_not_approve_flash(self):
+        with patch.object(pie,'file_hashes',side_effect=[{'sha256':'same'},{'sha256':'compact','size':10},{'sha256':'same'}]),patch.object(pie,'avb_footer',return_value=None),patch.object(pie,'run_tool') as fsck,patch.object(pie,'make_candidate',return_value={'filesystem_modified':True}),patch.object(pie,'inspect',return_value={'abi':'same'}):
+            result=pie.compact_working_copy(Path('work'),Path('source'),{'system_partition_budget_bytes':100},{'abi':'same'})
+        self.assertTrue(result['system_candidate_created'])
+        self.assertFalse(result['ready_for_flash'])
+        self.assertFalse(result['runtime_verification_policy_proven'])
+        fsck.assert_called_once_with(['e2fsck','-fn','source'])
+
+    def test_source_modification_fails_closed_even_on_a_refused_attempt(self):
+        with patch.object(pie,'file_hashes',side_effect=[{'sha256':'before'},{'sha256':'after'}]),patch.object(pie,'avb_footer',return_value={'version':[1,0]}):
+            with self.assertRaisesRegex(ValueError,'modified source'):
+                pie.compact_working_copy(Path('work'),Path('source'),{'system_partition_budget_bytes':1},{})
+
+
 if __name__=='__main__':unittest.main()
