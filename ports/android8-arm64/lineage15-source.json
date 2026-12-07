@@ -1,0 +1,18 @@
+{
+  "project": "lineage-15-1-gsi",
+  "filename": "lineage-15.1-arm64-aonly.img",
+  "catalog_url": "https://sourceforge.net/projects/lineage-15-1-gsi/files/",
+  "rss_url": "https://sourceforge.net/projects/lineage-15-1-gsi/rss?path=/",
+  "download_url": "https://sourceforge.net/projects/lineage-15-1-gsi/files/lineage-15.1-arm64-aonly.img/download",
+  "catalog_display_size": "1.4 GB (rounded; not a raw partition size measurement)",
+  "expected_download_sha256": null,
+  "expected_system_sha256": null,
+  "expected_android_release": "8.1.0",
+  "expected_api": "27",
+  "lineage_version_prefix": "15.1-",
+  "stock_system_partition_bytes": 1610612736,
+  "publisher_signature_verified": false,
+  "binary_inspected": false,
+  "changes_current_android10_target": false,
+  "ready_for_flash": false
+}
