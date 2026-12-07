@@ -32,6 +32,7 @@ install:
 '''
         files = {'Makefile': makefile.encode(), 'os/linux/gl_init.c': b'/* fixture */',
                  'firmware.bin': b'not staged', 'README': b'fixture'}
+        files['os/linux/gl_cfg80211.c'] = b'#if KERNEL_VERSION(4, 10, 0) > CFG80211_VERSION_CODE\n'*2
         files['include/config.h'] = b'#define CFG_DC_WOW_CALLBACK 1\n'
         files['mgmt/swcr.c'] = b'(P_PARAM_NETWORK_ADDRESS) ((UINT_32) prParamNetAddr + 1);\n'*2
         files.update({f'include/fixture{i}.h': b'/* fixture */' for i in range(100)})
@@ -83,6 +84,24 @@ install:
                 port.prepare(archive, root/'out', profile)
             self.assertFalse((root/'out').exists())
             self.assertFalse((root/'escape.c').exists())
+
+    def test_source_edit_mismatch_stops_before_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, profile = self.bundle(root, {'mgmt/swcr.c': b'changed upstream'})
+            with self.assertRaisesRegex(ValueError, 'precondition mismatch'):
+                port.prepare(archive, root/'out', profile)
+            self.assertFalse((root/'out').exists())
+
+    def test_unexpected_build_recipe_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, profile = self.bundle(root, {'Makefile':
+                b'#/***** Common part ******/\nsrc = $(KERNEL_SRC)/$(M)\n'
+                b'\tcurl forbidden-install-command\n# Compile settings\n'})
+            with self.assertRaisesRegex(ValueError, 'Unexpected recipe'):
+                port.prepare(archive, root/'out', profile)
+            self.assertFalse((root/'out').exists())
 
     def test_profile_does_not_claim_board_or_android_approval(self):
         profile = json.loads((ROOT/'ports/android10-arm64/mt7668/port.json').read_text())
