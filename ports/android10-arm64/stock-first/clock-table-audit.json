@@ -1,0 +1,128 @@
+{
+  "scope": "Preliminary stock vs reference HDMI mode-table blocker audit; NOT a table source port or ARM64 table-link verification",
+  "stock_raw_kernel_sha256": "b9a1944594ff5734152b63e1b74dabd97d3ac249b75587edb7c5638cc5f5016f",
+  "reference_files_sha256": {
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c": "f0c98d850c402ea2354f514297745aa6d67783cc24e7f0aa56d9ea79f1dc9806",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.h": "8917c87cad0d0c8f5185363c22cbdaa114c6b756b2dddfca90b3b26019bf5eba",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_gxl.c": "73d87bc6b82ec225b003856c8dd88015a040802c6bd2432abfe6d3adffe8b0b7",
+    "include/linux/amlogic/media/vout/hdmi_tx/hdmi_common.h": "5dacf3ee6ed58ecb9326aa2f79ee5370d7999592a69fd51cc42e0fd37bc34082"
+  },
+  "comparison_method": "Compiled original reference table initializers with host GCC, decoded 17 unsigned 32-bit fields per 68-byte row; compared against pinned stock function-adjacent symbol ranges.",
+  "comparison_host_elf_machine": "EM_X86_64",
+  "tables": [
+    {
+      "name": "setting_3dfp_enc_clk_val",
+      "stock_address": "0xc17ba794",
+      "stock_bytes": 204,
+      "reference_bytes": 204,
+      "match": false,
+      "stock_sha256": "acfb73c062eb4fc78184adec38971f82d6c152e7089bbca5bb3181fee377711c",
+      "reference_sha256": "2ca38d328205ea9729ffe8f585378c99fae32d0e93f23d06a687d1cec6f571c2"
+    },
+    {
+      "name": "setting_enc_clk_val_30",
+      "stock_address": "0xc17ba860",
+      "stock_bytes": 748,
+      "reference_bytes": 748,
+      "match": false,
+      "stock_sha256": "226695e8fddd7682888e7abf40c71db1e94de9cf418d77fda455a2260421e68f",
+      "reference_sha256": "ff366ef51e66077b7a6c89e12191b3f6fd348209dc02549ba7e78f51e99acd07"
+    },
+    {
+      "name": "setting_enc_clk_val_24",
+      "stock_address": "0xc17bab4c",
+      "stock_bytes": 2040,
+      "reference_bytes": 2176,
+      "match": false,
+      "stock_sha256": "4df5ac3224e213ec6adf383401e7f5997bd1ba86b0f16893b61c90af8c1e8214",
+      "reference_sha256": "baac9bd58da87d24920ba070675c145549c342750b16fb96a22b2a43e79572c1"
+    },
+    {
+      "name": "setting_enc_clk_val_36",
+      "stock_address": "0xc17bb344",
+      "stock_bytes": 748,
+      "reference_bytes": 748,
+      "match": false,
+      "stock_sha256": "79605ebc0caff913894ee03916ced30f7cbded26898d56dbd6f6592bbf9823cc",
+      "reference_sha256": "3be9a212e4dbc8e0ce08bbecc6874a3124a235e3335e85b938ebc9feea32c52b"
+    }
+  ],
+  "known_non_physical_difference": "Stock HDMI_VIC_END=0x31b; reference HDMI_VIC_END=0x31c. Sentinels need semantic translation, not blind numeric transplant.",
+  "confirmed_parameter_difference": {
+    "table": "setting_enc_clk_val_24",
+    "zero_based_row": 16,
+    "reference_symbol": "HDMIV_1024x600p60hz",
+    "stock_and_reference_vic": 773,
+    "stock_raw_row": [
+      773,
+      795,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4115866,
+      4,
+      2,
+      1,
+      6,
+      2,
+      1,
+      1,
+      4294967295
+    ],
+    "reference_raw_row": [
+      773,
+      796,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4032000,
+      4,
+      2,
+      1,
+      6,
+      1,
+      2,
+      2,
+      4294967295
+    ],
+    "fields": [
+      "VIC0",
+      "VIC1",
+      "VIC2",
+      "VIC3",
+      "VIC4",
+      "VIC5",
+      "VIC6",
+      "VIC7",
+      "hpll_clk_out_khz",
+      "od1",
+      "od2",
+      "od3",
+      "vid_pll_div",
+      "vid_clk_div",
+      "hdmi_tx_pixel_div",
+      "encp_div",
+      "enci_div"
+    ],
+    "stock_hpll_rate_khz": 4115866,
+    "reference_hpll_rate_khz": 4032000,
+    "pinned_gxl_helper_has_4115866_case": true,
+    "pinned_gxl_helper_has_4032000_case": false
+  },
+  "additional_differences": [
+    "Reference 24-bit table has 32 rows versus 30 stock rows.",
+    "Several reference VIC groups contain additional aliases; differences are not automatically hardware failures."
+  ],
+  "requires_next_source_stage": true,
+  "mode_tables_stock_equivalent": false,
+  "tables_changed_in_current_clock_stage": false,
+  "hardware_tested": false,
+  "boot_image_created": false,
+  "flash_approved": false
+}
