@@ -1,0 +1,3738 @@
+{
+  "scope": "All stock pinmux state names checked against exact recovered stock tables; NOT device testing",
+  "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "dtbs": [
+    {
+      "identifiers": [
+        "gxlx",
+        "p271",
+        "2g"
+      ],
+      "sha256": "6aa6a19f023218ce5d63a775ba24cc492903d58abe1cf9bb228fd140599fb171",
+      "state_count": 64,
+      "states_matching_stock_tables": 62,
+      "inherited_stock_issues": [
+        {
+          "path": "/pinctrl@14/irblaster_pin/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao7"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [
+            {
+              "path": "/meson-irblaster",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/irblaster_pin1/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao9"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        }
+      ],
+      "enabled_consumer_issue_count": 0,
+      "states": [
+        {
+          "path": "/pinctrl@14/remote_pin/mux",
+          "controller": "aobus",
+          "groups": [
+            "remote_input"
+          ],
+          "function": [
+            "remote"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/rc@c8100580",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/sd_to_ao_uart_clr_pins/mux",
+          "controller": "aobus",
+          "groups": [
+            "GPIOAO_0",
+            "GPIOAO_1"
+          ],
+          "function": [
+            "gpio_aobus"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/sd_to_ao_uart_pins/mux",
+          "controller": "aobus",
+          "groups": [
+            "uart_tx_ao_a_0",
+            "uart_rx_ao_a_0"
+          ],
+          "function": [
+            "uart_ao"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/ao_uart/mux",
+          "controller": "aobus",
+          "groups": [
+            "uart_tx_ao_a_0",
+            "uart_rx_ao_a_0"
+          ],
+          "function": [
+            "uart_ao"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/ao_b_uart/mux",
+          "controller": "aobus",
+          "groups": [
+            "uart_tx_ao_b_0",
+            "uart_rx_ao_b_0"
+          ],
+          "function": [
+            "uart_ao_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/aobus@c8100000/serial@4e0",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/ao_i2c/mux",
+          "controller": "aobus",
+          "groups": [
+            "i2c_sda_ao",
+            "i2c_sck_ao"
+          ],
+          "function": [
+            "i2c_ao"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/hdmitx_aocec/mux",
+          "controller": "aobus",
+          "groups": [
+            "ao_cec"
+          ],
+          "function": [
+            "ao_cec"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/aocec",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/hdmitx_eecec/mux",
+          "controller": "aobus",
+          "groups": [
+            "ee_cec"
+          ],
+          "function": [
+            "ee_cec"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/irblaster_pin/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao7"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [
+            {
+              "path": "/meson-irblaster",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/irblaster_pin1/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao9"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/external_eth_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "eth_mdio",
+            "eth_mdc",
+            "eth_clk_rx_clk",
+            "eth_rx_dv",
+            "eth_rxd0",
+            "eth_rxd1",
+            "eth_rxd2",
+            "eth_rxd3",
+            "eth_rgmii_tx_clk",
+            "eth_tx_en",
+            "eth_txd0",
+            "eth_txd1",
+            "eth_txd2",
+            "eth_txd3"
+          ],
+          "function": [
+            "eth"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/ethernet@0xc9410000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/jtag_a_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIOH_6",
+            "GPIOH_7",
+            "GPIOH_8",
+            "GPIOH_9"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/jtag",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/jtag_b_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "CARD_0",
+            "CARD_1",
+            "CARD_2",
+            "CARD_3"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/jtag",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/a_uart/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_a",
+            "uart_rx_a",
+            "uart_rts_a"
+          ],
+          "function": [
+            "uart_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@84c0",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/a_uart/mux1",
+          "controller": "periphs",
+          "groups": [
+            "uart_cts_a"
+          ],
+          "function": [
+            "uart_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@84c0",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/b_uart/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_b",
+            "uart_rx_b",
+            "uart_cts_b",
+            "uart_rts_b"
+          ],
+          "function": [
+            "uart_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@84dc",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/c_uart/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_c",
+            "uart_rx_c",
+            "uart_cts_c",
+            "uart_rts_c"
+          ],
+          "function": [
+            "uart_c"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@8700",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/pwm_b_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "pwm_b"
+          ],
+          "function": [
+            "pwm_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/pwm@8550",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/wifi_32k_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "pwm_e"
+          ],
+          "function": [
+            "pwm_e"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/wifi",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/ao_to_sd_uart_clr_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_d2",
+            "sdcard_d3"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/sd_1bit_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_d0",
+            "sdcard_cmd",
+            "sdcard_clk"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/ao_to_sd_uart_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_ao_a_card4",
+            "uart_rx_ao_a_card5"
+          ],
+          "function": [
+            "uart_ao_a_card"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/emmc_clk_cmd_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_cmd",
+            "emmc_clk"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/emmc@d0074000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/emmc_conf_pull_up/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_nand_d07",
+            "emmc_clk",
+            "emmc_cmd"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/emmc@d0074000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/emmc_conf_pull_done/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_ds"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/emmc@d0074000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sd_clk_cmd_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_cmd",
+            "sdcard_clk"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sd_all_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_d0",
+            "sdcard_d1",
+            "sdcard_d2",
+            "sdcard_d3",
+            "sdcard_cmd",
+            "sdcard_clk"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sdio_clk_cmd_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdio_clk",
+            "sdio_cmd"
+          ],
+          "function": [
+            "sdio"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sdio@d0070000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sdio_all_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdio_d0",
+            "sdio_d1",
+            "sdio_d2",
+            "sdio_d3",
+            "sdio_clk",
+            "sdio_cmd"
+          ],
+          "function": [
+            "sdio"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sdio@d0070000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sd_iso7816_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "iso7816_clk_dv",
+            "iso7816_data_dv"
+          ],
+          "function": [
+            "iso7816"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/nand_pulldown/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_nand_d07",
+            "emmc_ds"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/nand_pullup/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_clk",
+            "emmc_cmd"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/all_nand_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_nand_d07",
+            "nand_ce0",
+            "nand_ce1",
+            "nand_rb0",
+            "nand_ale",
+            "nand_cle",
+            "nand_wen_clk",
+            "nand_ren_wr",
+            "nand_dqs"
+          ],
+          "function": [
+            "nand"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/mtd_nand",
+              "enabled_in_this_dtb": false
+            },
+            {
+              "path": "/mtd_nand",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/nand_cs/mux",
+          "controller": "periphs",
+          "groups": [
+            "nand_ce0",
+            "nand_ce1"
+          ],
+          "function": [
+            "nand"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/mtd_nand",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/hdmitx_hpd/mux",
+          "controller": "periphs",
+          "groups": [
+            "hdmi_hpd"
+          ],
+          "function": [
+            "hdmi_hpd"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/amhdmitx",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/hdmitx_ddc/mux",
+          "controller": "periphs",
+          "groups": [
+            "hdmi_sda",
+            "hdmi_scl"
+          ],
+          "function": [
+            "hdmi_ddc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/amhdmitx",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/a_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_a",
+            "i2c_scl_a"
+          ],
+          "function": [
+            "i2c_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/b_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_b",
+            "i2c_scl_b"
+          ],
+          "function": [
+            "i2c_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/c_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_c_dv28",
+            "i2c_scl_c_dv29"
+          ],
+          "function": [
+            "i2c_c"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/c_i2c_pin1/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_c_dv18",
+            "i2c_scl_c_dv19"
+          ],
+          "function": [
+            "i2c_c"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/d_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_d",
+            "i2c_scl_d"
+          ],
+          "function": [
+            "i2c_d"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pulldown_z11z12z13/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_0",
+            "spi_miso_0",
+            "spi_mosi_0"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pullup_z11z12z13/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_0",
+            "spi_miso_0",
+            "spi_mosi_0"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pulldown_x8x9x11/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_1",
+            "spi_miso_1",
+            "spi_mosi_1"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pullup_x8x9x11/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_1",
+            "spi_miso_1",
+            "spi_mosi_1"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_1",
+            "spi_miso_1",
+            "spi_mosi_1",
+            "spi_ss0_1"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spifc_all_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "nor_d",
+            "nor_q",
+            "nor_c"
+          ],
+          "function": [
+            "nor"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/spifc@c1108c80",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_i2s/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2s_am_clk",
+            "i2s_ao_clk_out",
+            "i2s_lr_clk_out",
+            "i2sout_ch01"
+          ],
+          "function": [
+            "i2s"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/aml_sound_meson",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/audio_spdif/mux",
+          "controller": "periphs",
+          "groups": [
+            "spdif_out"
+          ],
+          "function": [
+            "spdif_out"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/spdif_codec",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/audio_spdif_in/mux",
+          "controller": "periphs",
+          "groups": [
+            "spdif_in_z14"
+          ],
+          "function": [
+            "spdif_in"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_spdif_in_1/mux",
+          "controller": "periphs",
+          "groups": [
+            "spdif_in_h4"
+          ],
+          "function": [
+            "spdif_in"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_pcm/mux",
+          "controller": "periphs",
+          "groups": [
+            "pcm_out_a",
+            "pcm_in_a",
+            "pcm_fs_a",
+            "pcm_clk_a"
+          ],
+          "function": [
+            "pcm_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_dmic/mux",
+          "controller": "periphs",
+          "groups": [
+            "dmic_in_dv24",
+            "dmic_clk_dv25"
+          ],
+          "function": [
+            "dmic"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/snd_dmic",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/dvb_p_ts0_pins/tsin_a",
+          "controller": "periphs",
+          "groups": [
+            "tsin_sop_a_dv9",
+            "tsin_d_valid_a_dv10",
+            "tsin_d0_a_dv0",
+            "tsin_d1_7_a_dv1_7",
+            "tsin_clk_a_dv8"
+          ],
+          "function": [
+            "tsin_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/dvb_s_ts0_pins/tsin_a",
+          "controller": "periphs",
+          "groups": [
+            "tsin_sop_a_dv9",
+            "tsin_d_valid_a_dv10",
+            "tsin_clk_a_dv8",
+            "tsin_d0_a_dv0"
+          ],
+          "function": [
+            "tsin_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_6bit_on/mux",
+          "controller": "periphs",
+          "groups": [
+            "lcd_r2_7",
+            "lcd_g2_7",
+            "lcd_b2_7"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_6bit_off/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIODV_2",
+            "GPIODV_3",
+            "GPIODV_4",
+            "GPIODV_5",
+            "GPIODV_6",
+            "GPIODV_7",
+            "GPIODV_10",
+            "GPIODV_11",
+            "GPIODV_12",
+            "GPIODV_13",
+            "GPIODV_14",
+            "GPIODV_15",
+            "GPIODV_18",
+            "GPIODV_19",
+            "GPIODV_20",
+            "GPIODV_21",
+            "GPIODV_22",
+            "GPIODV_23"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_8bit_on/mux",
+          "controller": "periphs",
+          "groups": [
+            "lcd_r0_1",
+            "lcd_r2_7",
+            "lcd_g0_1",
+            "lcd_g2_7",
+            "lcd_b0_1",
+            "lcd_b2_7"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_8bit_off/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIODV_0",
+            "GPIODV_1",
+            "GPIODV_2",
+            "GPIODV_3",
+            "GPIODV_4",
+            "GPIODV_5",
+            "GPIODV_6",
+            "GPIODV_7",
+            "GPIODV_8",
+            "GPIODV_9",
+            "GPIODV_10",
+            "GPIODV_11",
+            "GPIODV_12",
+            "GPIODV_13",
+            "GPIODV_14",
+            "GPIODV_15",
+            "GPIODV_16",
+            "GPIODV_17",
+            "GPIODV_18",
+            "GPIODV_19",
+            "GPIODV_20",
+            "GPIODV_21",
+            "GPIODV_22",
+            "GPIODV_23"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_de_on_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "tcon_cph",
+            "tcon_oeh"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_hvsync_on_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "tcon_cph",
+            "tcon_stv1",
+            "tcon_sth1"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_de_hvsync_on_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "tcon_cph",
+            "tcon_oeh",
+            "tcon_stv1",
+            "tcon_sth1"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_de_hvsync_off_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIODV_26",
+            "GPIODV_27",
+            "GPIODV_24",
+            "GPIODV_25"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spdifout_a_mute/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIOH_4"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        }
+      ]
+    },
+    {
+      "identifiers": [
+        "gxlx2",
+        "p291",
+        "1g"
+      ],
+      "sha256": "b0cbe2e08bfda5c129ac193dc839903d76b836bc23b03c26e8a6fad958ae239c",
+      "state_count": 64,
+      "states_matching_stock_tables": 62,
+      "inherited_stock_issues": [
+        {
+          "path": "/pinctrl@14/irblaster_pin/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao7"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [
+            {
+              "path": "/meson-irblaster",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/irblaster_pin1/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao9"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        }
+      ],
+      "enabled_consumer_issue_count": 0,
+      "states": [
+        {
+          "path": "/pinctrl@14/remote_pin/mux",
+          "controller": "aobus",
+          "groups": [
+            "remote_input"
+          ],
+          "function": [
+            "remote"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/rc@c8100580",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/sd_to_ao_uart_clr_pins/mux",
+          "controller": "aobus",
+          "groups": [
+            "GPIOAO_0",
+            "GPIOAO_1"
+          ],
+          "function": [
+            "gpio_aobus"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/sd_to_ao_uart_pins/mux",
+          "controller": "aobus",
+          "groups": [
+            "uart_tx_ao_a_0",
+            "uart_rx_ao_a_0"
+          ],
+          "function": [
+            "uart_ao"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/ao_uart/mux",
+          "controller": "aobus",
+          "groups": [
+            "uart_tx_ao_a_0",
+            "uart_rx_ao_a_0"
+          ],
+          "function": [
+            "uart_ao"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/ao_b_uart/mux",
+          "controller": "aobus",
+          "groups": [
+            "uart_tx_ao_b_0",
+            "uart_rx_ao_b_0"
+          ],
+          "function": [
+            "uart_ao_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/aobus@c8100000/serial@4e0",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/ao_i2c/mux",
+          "controller": "aobus",
+          "groups": [
+            "i2c_sda_ao",
+            "i2c_sck_ao"
+          ],
+          "function": [
+            "i2c_ao"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/hdmitx_aocec/mux",
+          "controller": "aobus",
+          "groups": [
+            "ao_cec"
+          ],
+          "function": [
+            "ao_cec"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/aocec",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/hdmitx_eecec/mux",
+          "controller": "aobus",
+          "groups": [
+            "ee_cec"
+          ],
+          "function": [
+            "ee_cec"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/irblaster_pin/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao7"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [
+            {
+              "path": "/meson-irblaster",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/irblaster_pin1/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao9"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/external_eth_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "eth_mdio",
+            "eth_mdc",
+            "eth_clk_rx_clk",
+            "eth_rx_dv",
+            "eth_rxd0",
+            "eth_rxd1",
+            "eth_rxd2",
+            "eth_rxd3",
+            "eth_rgmii_tx_clk",
+            "eth_tx_en",
+            "eth_txd0",
+            "eth_txd1",
+            "eth_txd2",
+            "eth_txd3"
+          ],
+          "function": [
+            "eth"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/jtag_a_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIOH_6",
+            "GPIOH_7",
+            "GPIOH_8",
+            "GPIOH_9"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/jtag",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/jtag_b_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "CARD_0",
+            "CARD_1",
+            "CARD_2",
+            "CARD_3"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/jtag",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/a_uart/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_a",
+            "uart_rx_a",
+            "uart_rts_a"
+          ],
+          "function": [
+            "uart_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@84c0",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/a_uart/mux1",
+          "controller": "periphs",
+          "groups": [
+            "uart_cts_a"
+          ],
+          "function": [
+            "uart_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@84c0",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/b_uart/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_b",
+            "uart_rx_b",
+            "uart_cts_b",
+            "uart_rts_b"
+          ],
+          "function": [
+            "uart_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@84dc",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/c_uart/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_c",
+            "uart_rx_c",
+            "uart_cts_c",
+            "uart_rts_c"
+          ],
+          "function": [
+            "uart_c"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@8700",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/pwm_b_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "pwm_b"
+          ],
+          "function": [
+            "pwm_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/pwm@8550",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/wifi_32k_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "pwm_e"
+          ],
+          "function": [
+            "pwm_e"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/wifi",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/ao_to_sd_uart_clr_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_d2",
+            "sdcard_d3"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/sd_1bit_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_d0",
+            "sdcard_cmd",
+            "sdcard_clk"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/ao_to_sd_uart_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_ao_a_card4",
+            "uart_rx_ao_a_card5"
+          ],
+          "function": [
+            "uart_ao_a_card"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/emmc_clk_cmd_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_cmd",
+            "emmc_clk"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/emmc@d0074000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/emmc_conf_pull_up/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_nand_d07",
+            "emmc_clk",
+            "emmc_cmd"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/emmc@d0074000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/emmc_conf_pull_done/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_ds"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/emmc@d0074000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sd_clk_cmd_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_cmd",
+            "sdcard_clk"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sd_all_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_d0",
+            "sdcard_d1",
+            "sdcard_d2",
+            "sdcard_d3",
+            "sdcard_cmd",
+            "sdcard_clk"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sdio_clk_cmd_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdio_clk",
+            "sdio_cmd"
+          ],
+          "function": [
+            "sdio"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sdio@d0070000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sdio_all_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdio_d0",
+            "sdio_d1",
+            "sdio_d2",
+            "sdio_d3",
+            "sdio_clk",
+            "sdio_cmd"
+          ],
+          "function": [
+            "sdio"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sdio@d0070000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sd_iso7816_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "iso7816_clk_dv",
+            "iso7816_data_dv"
+          ],
+          "function": [
+            "iso7816"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/nand_pulldown/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_nand_d07",
+            "emmc_ds"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/nand_pullup/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_clk",
+            "emmc_cmd"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/all_nand_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_nand_d07",
+            "nand_ce0",
+            "nand_ce1",
+            "nand_rb0",
+            "nand_ale",
+            "nand_cle",
+            "nand_wen_clk",
+            "nand_ren_wr",
+            "nand_dqs"
+          ],
+          "function": [
+            "nand"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/mtd_nand",
+              "enabled_in_this_dtb": false
+            },
+            {
+              "path": "/mtd_nand",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/nand_cs/mux",
+          "controller": "periphs",
+          "groups": [
+            "nand_ce0",
+            "nand_ce1"
+          ],
+          "function": [
+            "nand"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/mtd_nand",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/hdmitx_hpd/mux",
+          "controller": "periphs",
+          "groups": [
+            "hdmi_hpd"
+          ],
+          "function": [
+            "hdmi_hpd"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/amhdmitx",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/hdmitx_ddc/mux",
+          "controller": "periphs",
+          "groups": [
+            "hdmi_sda",
+            "hdmi_scl"
+          ],
+          "function": [
+            "hdmi_ddc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/amhdmitx",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/a_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_a",
+            "i2c_scl_a"
+          ],
+          "function": [
+            "i2c_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/b_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_b",
+            "i2c_scl_b"
+          ],
+          "function": [
+            "i2c_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/c_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_c_dv28",
+            "i2c_scl_c_dv29"
+          ],
+          "function": [
+            "i2c_c"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/c_i2c_pin1/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_c_dv18",
+            "i2c_scl_c_dv19"
+          ],
+          "function": [
+            "i2c_c"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/d_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_d",
+            "i2c_scl_d"
+          ],
+          "function": [
+            "i2c_d"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pulldown_z11z12z13/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_0",
+            "spi_miso_0",
+            "spi_mosi_0"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pullup_z11z12z13/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_0",
+            "spi_miso_0",
+            "spi_mosi_0"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pulldown_x8x9x11/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_1",
+            "spi_miso_1",
+            "spi_mosi_1"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pullup_x8x9x11/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_1",
+            "spi_miso_1",
+            "spi_mosi_1"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_1",
+            "spi_miso_1",
+            "spi_mosi_1",
+            "spi_ss0_1"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spifc_all_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "nor_d",
+            "nor_q",
+            "nor_c"
+          ],
+          "function": [
+            "nor"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/spifc@c1108c80",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_i2s/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2s_am_clk",
+            "i2s_ao_clk_out",
+            "i2s_lr_clk_out",
+            "i2sout_ch01"
+          ],
+          "function": [
+            "i2s"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_spdif/mux",
+          "controller": "periphs",
+          "groups": [
+            "spdif_out"
+          ],
+          "function": [
+            "spdif_out"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/spdif_codec",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/audio_spdif_in/mux",
+          "controller": "periphs",
+          "groups": [
+            "spdif_in_z14"
+          ],
+          "function": [
+            "spdif_in"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_spdif_in_1/mux",
+          "controller": "periphs",
+          "groups": [
+            "spdif_in_h4"
+          ],
+          "function": [
+            "spdif_in"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_pcm/mux",
+          "controller": "periphs",
+          "groups": [
+            "pcm_out_a",
+            "pcm_in_a",
+            "pcm_fs_a",
+            "pcm_clk_a"
+          ],
+          "function": [
+            "pcm_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_dmic/mux",
+          "controller": "periphs",
+          "groups": [
+            "dmic_in_dv24",
+            "dmic_clk_dv25"
+          ],
+          "function": [
+            "dmic"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/snd_dmic",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/dvb_p_ts0_pins/tsin_a",
+          "controller": "periphs",
+          "groups": [
+            "tsin_sop_a_dv9",
+            "tsin_d_valid_a_dv10",
+            "tsin_d0_a_dv0",
+            "tsin_d1_7_a_dv1_7",
+            "tsin_clk_a_dv8"
+          ],
+          "function": [
+            "tsin_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/dvb_s_ts0_pins/tsin_a",
+          "controller": "periphs",
+          "groups": [
+            "tsin_sop_a_dv9",
+            "tsin_d_valid_a_dv10",
+            "tsin_clk_a_dv8",
+            "tsin_d0_a_dv0"
+          ],
+          "function": [
+            "tsin_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_6bit_on/mux",
+          "controller": "periphs",
+          "groups": [
+            "lcd_r2_7",
+            "lcd_g2_7",
+            "lcd_b2_7"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_6bit_off/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIODV_2",
+            "GPIODV_3",
+            "GPIODV_4",
+            "GPIODV_5",
+            "GPIODV_6",
+            "GPIODV_7",
+            "GPIODV_10",
+            "GPIODV_11",
+            "GPIODV_12",
+            "GPIODV_13",
+            "GPIODV_14",
+            "GPIODV_15",
+            "GPIODV_18",
+            "GPIODV_19",
+            "GPIODV_20",
+            "GPIODV_21",
+            "GPIODV_22",
+            "GPIODV_23"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_8bit_on/mux",
+          "controller": "periphs",
+          "groups": [
+            "lcd_r0_1",
+            "lcd_r2_7",
+            "lcd_g0_1",
+            "lcd_g2_7",
+            "lcd_b0_1",
+            "lcd_b2_7"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_8bit_off/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIODV_0",
+            "GPIODV_1",
+            "GPIODV_2",
+            "GPIODV_3",
+            "GPIODV_4",
+            "GPIODV_5",
+            "GPIODV_6",
+            "GPIODV_7",
+            "GPIODV_8",
+            "GPIODV_9",
+            "GPIODV_10",
+            "GPIODV_11",
+            "GPIODV_12",
+            "GPIODV_13",
+            "GPIODV_14",
+            "GPIODV_15",
+            "GPIODV_16",
+            "GPIODV_17",
+            "GPIODV_18",
+            "GPIODV_19",
+            "GPIODV_20",
+            "GPIODV_21",
+            "GPIODV_22",
+            "GPIODV_23"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_de_on_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "tcon_cph",
+            "tcon_oeh"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_hvsync_on_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "tcon_cph",
+            "tcon_stv1",
+            "tcon_sth1"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_de_hvsync_on_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "tcon_cph",
+            "tcon_oeh",
+            "tcon_stv1",
+            "tcon_sth1"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_de_hvsync_off_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIODV_26",
+            "GPIODV_27",
+            "GPIODV_24",
+            "GPIODV_25"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spdifout_a_mute/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIOH_4"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        }
+      ]
+    },
+    {
+      "identifiers": [
+        "gxlx2",
+        "p291",
+        "2g"
+      ],
+      "sha256": "44b054a312a84127fd66709fb31dfb50d6111758f6c44f9c6f27d5ffb83a88d9",
+      "state_count": 64,
+      "states_matching_stock_tables": 62,
+      "inherited_stock_issues": [
+        {
+          "path": "/pinctrl@14/irblaster_pin/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao7"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [
+            {
+              "path": "/meson-irblaster",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/irblaster_pin1/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao9"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        }
+      ],
+      "enabled_consumer_issue_count": 0,
+      "states": [
+        {
+          "path": "/pinctrl@14/remote_pin/mux",
+          "controller": "aobus",
+          "groups": [
+            "remote_input"
+          ],
+          "function": [
+            "remote"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/rc@c8100580",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/sd_to_ao_uart_clr_pins/mux",
+          "controller": "aobus",
+          "groups": [
+            "GPIOAO_0",
+            "GPIOAO_1"
+          ],
+          "function": [
+            "gpio_aobus"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/sd_to_ao_uart_pins/mux",
+          "controller": "aobus",
+          "groups": [
+            "uart_tx_ao_a_0",
+            "uart_rx_ao_a_0"
+          ],
+          "function": [
+            "uart_ao"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/ao_uart/mux",
+          "controller": "aobus",
+          "groups": [
+            "uart_tx_ao_a_0",
+            "uart_rx_ao_a_0"
+          ],
+          "function": [
+            "uart_ao"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/ao_b_uart/mux",
+          "controller": "aobus",
+          "groups": [
+            "uart_tx_ao_b_0",
+            "uart_rx_ao_b_0"
+          ],
+          "function": [
+            "uart_ao_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/aobus@c8100000/serial@4e0",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/ao_i2c/mux",
+          "controller": "aobus",
+          "groups": [
+            "i2c_sda_ao",
+            "i2c_sck_ao"
+          ],
+          "function": [
+            "i2c_ao"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/hdmitx_aocec/mux",
+          "controller": "aobus",
+          "groups": [
+            "ao_cec"
+          ],
+          "function": [
+            "ao_cec"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/aocec",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@14/hdmitx_eecec/mux",
+          "controller": "aobus",
+          "groups": [
+            "ee_cec"
+          ],
+          "function": [
+            "ee_cec"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/irblaster_pin/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao7"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [
+            {
+              "path": "/meson-irblaster",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@14/irblaster_pin1/mux",
+          "controller": "aobus",
+          "groups": [
+            "ir_out_ao9"
+          ],
+          "function": [
+            "ir_out"
+          ],
+          "stock_table_issues": [
+            "function-not-in-stock-driver"
+          ],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/external_eth_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "eth_mdio",
+            "eth_mdc",
+            "eth_clk_rx_clk",
+            "eth_rx_dv",
+            "eth_rxd0",
+            "eth_rxd1",
+            "eth_rxd2",
+            "eth_rxd3",
+            "eth_rgmii_tx_clk",
+            "eth_tx_en",
+            "eth_txd0",
+            "eth_txd1",
+            "eth_txd2",
+            "eth_txd3"
+          ],
+          "function": [
+            "eth"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/ethernet@0xc9410000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/jtag_a_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIOH_6",
+            "GPIOH_7",
+            "GPIOH_8",
+            "GPIOH_9"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/jtag",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/jtag_b_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "CARD_0",
+            "CARD_1",
+            "CARD_2",
+            "CARD_3"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/jtag",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/a_uart/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_a",
+            "uart_rx_a",
+            "uart_rts_a"
+          ],
+          "function": [
+            "uart_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@84c0",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/a_uart/mux1",
+          "controller": "periphs",
+          "groups": [
+            "uart_cts_a"
+          ],
+          "function": [
+            "uart_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@84c0",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/b_uart/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_b",
+            "uart_rx_b",
+            "uart_cts_b",
+            "uart_rts_b"
+          ],
+          "function": [
+            "uart_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@84dc",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/c_uart/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_c",
+            "uart_rx_c",
+            "uart_cts_c",
+            "uart_rts_c"
+          ],
+          "function": [
+            "uart_c"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/serial@8700",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/pwm_b_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "pwm_b"
+          ],
+          "function": [
+            "pwm_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/soc/cbus@c1100000/pwm@8550",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/wifi_32k_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "pwm_e"
+          ],
+          "function": [
+            "pwm_e"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/wifi",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/ao_to_sd_uart_clr_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_d2",
+            "sdcard_d3"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/sd_1bit_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_d0",
+            "sdcard_cmd",
+            "sdcard_clk"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/ao_to_sd_uart_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "uart_tx_ao_a_card4",
+            "uart_rx_ao_a_card5"
+          ],
+          "function": [
+            "uart_ao_a_card"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/emmc_clk_cmd_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_cmd",
+            "emmc_clk"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/emmc@d0074000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/emmc_conf_pull_up/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_nand_d07",
+            "emmc_clk",
+            "emmc_cmd"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/emmc@d0074000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/emmc_conf_pull_done/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_ds"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/emmc@d0074000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sd_clk_cmd_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_cmd",
+            "sdcard_clk"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sd_all_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdcard_d0",
+            "sdcard_d1",
+            "sdcard_d2",
+            "sdcard_d3",
+            "sdcard_cmd",
+            "sdcard_clk"
+          ],
+          "function": [
+            "sdcard"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            },
+            {
+              "path": "/sd@d0072000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sdio_clk_cmd_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdio_clk",
+            "sdio_cmd"
+          ],
+          "function": [
+            "sdio"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sdio@d0070000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sdio_all_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "sdio_d0",
+            "sdio_d1",
+            "sdio_d2",
+            "sdio_d3",
+            "sdio_clk",
+            "sdio_cmd"
+          ],
+          "function": [
+            "sdio"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/sdio@d0070000",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/sd_iso7816_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "iso7816_clk_dv",
+            "iso7816_data_dv"
+          ],
+          "function": [
+            "iso7816"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/nand_pulldown/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_nand_d07",
+            "emmc_ds"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/nand_pullup/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_clk",
+            "emmc_cmd"
+          ],
+          "function": [
+            "emmc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/all_nand_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "emmc_nand_d07",
+            "nand_ce0",
+            "nand_ce1",
+            "nand_rb0",
+            "nand_ale",
+            "nand_cle",
+            "nand_wen_clk",
+            "nand_ren_wr",
+            "nand_dqs"
+          ],
+          "function": [
+            "nand"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/mtd_nand",
+              "enabled_in_this_dtb": false
+            },
+            {
+              "path": "/mtd_nand",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/nand_cs/mux",
+          "controller": "periphs",
+          "groups": [
+            "nand_ce0",
+            "nand_ce1"
+          ],
+          "function": [
+            "nand"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/mtd_nand",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/hdmitx_hpd/mux",
+          "controller": "periphs",
+          "groups": [
+            "hdmi_hpd"
+          ],
+          "function": [
+            "hdmi_hpd"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/amhdmitx",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/hdmitx_ddc/mux",
+          "controller": "periphs",
+          "groups": [
+            "hdmi_sda",
+            "hdmi_scl"
+          ],
+          "function": [
+            "hdmi_ddc"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/amhdmitx",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/a_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_a",
+            "i2c_scl_a"
+          ],
+          "function": [
+            "i2c_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/b_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_b",
+            "i2c_scl_b"
+          ],
+          "function": [
+            "i2c_b"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/c_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_c_dv28",
+            "i2c_scl_c_dv29"
+          ],
+          "function": [
+            "i2c_c"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/c_i2c_pin1/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_c_dv18",
+            "i2c_scl_c_dv19"
+          ],
+          "function": [
+            "i2c_c"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/d_i2c/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2c_sda_d",
+            "i2c_scl_d"
+          ],
+          "function": [
+            "i2c_d"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pulldown_z11z12z13/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_0",
+            "spi_miso_0",
+            "spi_mosi_0"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pullup_z11z12z13/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_0",
+            "spi_miso_0",
+            "spi_mosi_0"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pulldown_x8x9x11/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_1",
+            "spi_miso_1",
+            "spi_mosi_1"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc_pullup_x8x9x11/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_1",
+            "spi_miso_1",
+            "spi_mosi_1"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spicc/mux",
+          "controller": "periphs",
+          "groups": [
+            "spi_sclk_1",
+            "spi_miso_1",
+            "spi_mosi_1",
+            "spi_ss0_1"
+          ],
+          "function": [
+            "spi"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spifc_all_pins/mux",
+          "controller": "periphs",
+          "groups": [
+            "nor_d",
+            "nor_q",
+            "nor_c"
+          ],
+          "function": [
+            "nor"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/spifc@c1108c80",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_i2s/mux",
+          "controller": "periphs",
+          "groups": [
+            "i2s_am_clk",
+            "i2s_ao_clk_out",
+            "i2s_lr_clk_out",
+            "i2sout_ch01"
+          ],
+          "function": [
+            "i2s"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/aml_sound_meson",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/audio_spdif/mux",
+          "controller": "periphs",
+          "groups": [
+            "spdif_out"
+          ],
+          "function": [
+            "spdif_out"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/spdif_codec",
+              "enabled_in_this_dtb": true
+            }
+          ],
+          "referenced_by_enabled_consumer": true
+        },
+        {
+          "path": "/pinctrl@4b0/audio_spdif_in/mux",
+          "controller": "periphs",
+          "groups": [
+            "spdif_in_z14"
+          ],
+          "function": [
+            "spdif_in"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_spdif_in_1/mux",
+          "controller": "periphs",
+          "groups": [
+            "spdif_in_h4"
+          ],
+          "function": [
+            "spdif_in"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_pcm/mux",
+          "controller": "periphs",
+          "groups": [
+            "pcm_out_a",
+            "pcm_in_a",
+            "pcm_fs_a",
+            "pcm_clk_a"
+          ],
+          "function": [
+            "pcm_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/audio_dmic/mux",
+          "controller": "periphs",
+          "groups": [
+            "dmic_in_dv24",
+            "dmic_clk_dv25"
+          ],
+          "function": [
+            "dmic"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [
+            {
+              "path": "/snd_dmic",
+              "enabled_in_this_dtb": false
+            }
+          ],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/dvb_p_ts0_pins/tsin_a",
+          "controller": "periphs",
+          "groups": [
+            "tsin_sop_a_dv9",
+            "tsin_d_valid_a_dv10",
+            "tsin_d0_a_dv0",
+            "tsin_d1_7_a_dv1_7",
+            "tsin_clk_a_dv8"
+          ],
+          "function": [
+            "tsin_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/dvb_s_ts0_pins/tsin_a",
+          "controller": "periphs",
+          "groups": [
+            "tsin_sop_a_dv9",
+            "tsin_d_valid_a_dv10",
+            "tsin_clk_a_dv8",
+            "tsin_d0_a_dv0"
+          ],
+          "function": [
+            "tsin_a"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_6bit_on/mux",
+          "controller": "periphs",
+          "groups": [
+            "lcd_r2_7",
+            "lcd_g2_7",
+            "lcd_b2_7"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_6bit_off/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIODV_2",
+            "GPIODV_3",
+            "GPIODV_4",
+            "GPIODV_5",
+            "GPIODV_6",
+            "GPIODV_7",
+            "GPIODV_10",
+            "GPIODV_11",
+            "GPIODV_12",
+            "GPIODV_13",
+            "GPIODV_14",
+            "GPIODV_15",
+            "GPIODV_18",
+            "GPIODV_19",
+            "GPIODV_20",
+            "GPIODV_21",
+            "GPIODV_22",
+            "GPIODV_23"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_8bit_on/mux",
+          "controller": "periphs",
+          "groups": [
+            "lcd_r0_1",
+            "lcd_r2_7",
+            "lcd_g0_1",
+            "lcd_g2_7",
+            "lcd_b0_1",
+            "lcd_b2_7"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_rgb_8bit_off/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIODV_0",
+            "GPIODV_1",
+            "GPIODV_2",
+            "GPIODV_3",
+            "GPIODV_4",
+            "GPIODV_5",
+            "GPIODV_6",
+            "GPIODV_7",
+            "GPIODV_8",
+            "GPIODV_9",
+            "GPIODV_10",
+            "GPIODV_11",
+            "GPIODV_12",
+            "GPIODV_13",
+            "GPIODV_14",
+            "GPIODV_15",
+            "GPIODV_16",
+            "GPIODV_17",
+            "GPIODV_18",
+            "GPIODV_19",
+            "GPIODV_20",
+            "GPIODV_21",
+            "GPIODV_22",
+            "GPIODV_23"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_de_on_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "tcon_cph",
+            "tcon_oeh"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_hvsync_on_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "tcon_cph",
+            "tcon_stv1",
+            "tcon_sth1"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_de_hvsync_on_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "tcon_cph",
+            "tcon_oeh",
+            "tcon_stv1",
+            "tcon_sth1"
+          ],
+          "function": [
+            "lcd_ttl"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/lcd_ttl_de_hvsync_off_pin/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIODV_26",
+            "GPIODV_27",
+            "GPIODV_24",
+            "GPIODV_25"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        },
+        {
+          "path": "/pinctrl@4b0/spdifout_a_mute/mux",
+          "controller": "periphs",
+          "groups": [
+            "GPIOH_4"
+          ],
+          "function": [
+            "gpio_periphs"
+          ],
+          "stock_table_issues": [],
+          "referencing_consumers": [],
+          "referenced_by_enabled_consumer": false
+        }
+      ]
+    }
+  ],
+  "dtb_modified": false,
+  "active_dtb_identified": false,
+  "hardware_tested": false,
+  "flash_approved": false
+}

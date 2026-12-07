@@ -1,0 +1,75 @@
+{
+  "scope": "Targeted static source gaps; NOT an exhaustive list of every remaining port or proof of runtime failure",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "stock_layout_profile": "stock-layout.json",
+  "observations": [
+    {
+      "reference_file": "include/linux/amlogic/cpu_version.h",
+      "source_sha256": "d365f828984846f8f7c78f810218e6462882b3b537b0b052944527c794a0043a",
+      "absent_literal_markers": [
+        "MESON_CPU_MAJOR_ID_GXLX2",
+        "is_meson_gxlx2_cpu"
+      ],
+      "present_literal_markers": [
+        "MESON_CPU_MAJOR_ID_GXLX"
+      ],
+      "exact_stock_kallsyms_symbols": [],
+      "interpretation": "GXLX2 identification helper is absent here; the isolated GE2D enum is not platform-wide support.",
+      "resolved_by_pinctrl_port": false,
+      "runtime_failure_proven": false
+    },
+    {
+      "reference_file": "drivers/amlogic/media/common/vpu/vpu.c",
+      "source_sha256": "28c815aa06568c77eace14fccfa24d996f16d98300f43bd53470f79addffde29",
+      "absent_literal_markers": [
+        "vpu_data_gxlx2"
+      ],
+      "present_literal_markers": [
+        "vpu_data_gxl",
+        "amlogic, vpu-gxl"
+      ],
+      "exact_stock_kallsyms_symbols": [
+        "vpu_data_gxlx2",
+        "vpu_data_gxlx"
+      ],
+      "interpretation": "A stock-compatible string match does not reproduce stock GXLX2 VPU tables/behavior; a separate media port review is required.",
+      "resolved_by_pinctrl_port": false,
+      "runtime_failure_proven": false
+    },
+    {
+      "reference_file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c",
+      "source_sha256": "5c65f286b38926f7b4b594192ee366c92e96c615c195c58667732f45d3160a1e",
+      "absent_literal_markers": [
+        "reg_maps_gxlx2"
+      ],
+      "present_literal_markers": [
+        "reg_maps_g12a"
+      ],
+      "exact_stock_kallsyms_symbols": [
+        "reg_maps_gxlx2"
+      ],
+      "interpretation": "Stock contains a GXLX2-specific HDMI register map; do not alias it to GXL or G12A without checking all accesses and CPU selection.",
+      "resolved_by_pinctrl_port": false,
+      "runtime_failure_proven": false
+    },
+    {
+      "reference_file": "drivers/amlogic/clk/clk_measure.c",
+      "source_sha256": "8dd00c234ef100c7b2b4185a8e6709f7b493d8b07a696ff81420ecccd1ce4f80",
+      "absent_literal_markers": [
+        "amlogic,gxlx-measure"
+      ],
+      "present_literal_markers": [
+        "amlogic, gxl_measure"
+      ],
+      "exact_stock_kallsyms_symbols": [],
+      "interpretation": "Exact stock clock-measure compatible is not registered; do not silently rename it or assume measurements work.",
+      "resolved_by_pinctrl_port": false,
+      "runtime_failure_proven": false
+    }
+  ],
+  "pinctrl_port_is_not_full_stock_parity": true,
+  "active_dtb_identified": false,
+  "hardware_tested": false,
+  "full_stock_parity_verified": false,
+  "flash_approved": false
+}
