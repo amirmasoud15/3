@@ -4,6 +4,8 @@ from pathlib import Path
 import sys
 import unittest
 from unittest.mock import patch
+import subprocess
+from types import SimpleNamespace
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -58,5 +60,27 @@ class Arm64IntakeTests(unittest.TestCase):
     def test_wrong_android_version_is_not_accepted_as_lineage17(self):
         with patch.object(intake,'read_metadata',return_value=PROPS.replace(b'sdk=29',b'sdk=30')):
             with self.assertRaisesRegex(ValueError,'Android10'):intake.inspect(Path('fixture.img'))
+
+class MinimumSizeEstimateTests(unittest.TestCase):
+    def test_estimate_is_not_exact_or_permission_to_truncate(self):
+        with patch.object(intake.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=b'Estimated minimum size of the filesystem: 466891\n')) as run,patch.object(intake,'file_hashes',return_value={'sha256':'same'}):
+            result=intake.minimum_size_estimate(Path('source.img'),4096,'same')
+        self.assertEqual(result['estimated_bytes'],1912385536)
+        self.assertFalse(result['exact_minimum_proven'])
+        self.assertFalse(result['image_modified'])
+        self.assertEqual(run.call_args.args[0],['resize2fs','-P','source.img'])
+        self.assertEqual(run.call_args.kwargs['env']['LC_ALL'],'C')
+
+    def test_missing_tool_timeout_and_nonzero_are_not_fit_proof(self):
+        for side_effect in (FileNotFoundError(),subprocess.TimeoutExpired('resize2fs',120)):
+            with patch.object(intake.subprocess,'run',side_effect=side_effect),patch.object(intake,'file_hashes',return_value={'sha256':'same'}):
+                self.assertFalse(intake.minimum_size_estimate(Path('source'),4096,'same')['available'])
+        with patch.object(intake.subprocess,'run',return_value=SimpleNamespace(returncode=1,stdout=b'Estimated minimum size of the filesystem: 1')),patch.object(intake,'file_hashes',return_value={'sha256':'same'}):
+            self.assertFalse(intake.minimum_size_estimate(Path('source'),4096,'same')['available'])
+
+    def test_unexpected_modification_is_a_hard_failure(self):
+        with patch.object(intake.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=b'')),patch.object(intake,'file_hashes',return_value={'sha256':'changed'}):
+            with self.assertRaisesRegex(ValueError,'unexpectedly changed'):
+                intake.minimum_size_estimate(Path('source'),4096,'original')
 
 if __name__=='__main__':unittest.main()

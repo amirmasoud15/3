@@ -7,6 +7,7 @@ Publisher files and firmware binaries are data only, never executed.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -16,7 +17,7 @@ import urllib.request
 from discover_lineage17 import BASE, FOLDER, CATALOGS, Links, fetch_catalog, publisher_metadata
 from prepare_lineage17 import download_base, decompress_xz, ext_info, avb_footer, file_hashes
 from firmware_intake import read_metadata
-from audit_android10_compat import elf
+from audit_android10_compat import elf, fs, names, rc_facts
 from make_lineage_dump import expand_sparse
 
 PATTERN = re.compile(r'lineage-17\.1-(\d{8})-UNOFFICIAL-treble_arm64_av([NS])\.img\.xz\Z')
@@ -63,7 +64,8 @@ def inspect(image):
         for line in read_metadata(image,path).decode('utf-8',errors='replace').splitlines():
             key,sep,value = line.partition('=')
             if sep and key in ('ro.build.version.sdk','ro.build.version.release','ro.lineage.version',
-                                'ro.product.cpu.abilist','ro.product.cpu.abilist64','ro.build.system_root_image'):
+                                'ro.product.cpu.abilist','ro.product.cpu.abilist64','ro.build.system_root_image',
+                                'ro.zygote','ro.vndk.version','ro.treble.enabled','ro.apex.updatable'):
                 if len(value) <= 256 and all(ord(c)>=32 for c in value):props[key] = value
     if not read_metadata(image,'/build.prop'):
         raise ValueError('Non-SAR system root layout was not established')
@@ -109,6 +111,41 @@ def inspect(image):
             'android_runtime_tested':False,'full_linker_namespace_resolution_verified':False}
 
 
+def bootstrap_files(image):
+    """Inventory actual system-side RC/environment inputs; never synthesize ramdisk."""
+    inventory={directory:names(image,directory) for directory in ('/','/etc/init','/etc/init/hw','/etc/init/zygote','/phh')}
+    selected={'/init.rc','/init.environ.rc','/etc/init/hw/init.rc','/etc/init/hw/init.environ.rc'}
+    for directory in ('/','/etc/init/hw','/etc/init/zygote','/phh'):
+        selected.update(directory.rstrip('/')+'/'+name for name in inventory[directory] if name.endswith('.rc'))
+    facts={}
+    for path in sorted(selected):
+        data=fs(image,path)
+        if data:facts[path]=rc_facts(data)
+    dual_abi={}
+    for path in ('/bin/app_process32','/bin/apexd'):
+        data=read_metadata(image,path)
+        info=elf(data)
+        dual_abi[path]={'elf':info,'sha256':hashlib.sha256(data).hexdigest() if data else None}
+    return {'inventory':inventory,'rc_files':facts,'support_binaries':dual_abi,
+            'ramdisk_created':False,'rc_import_resolution_complete':False,
+            'zygote_property_selection_verified':False,'apex_runtime_verified':False}
+
+
+def minimum_size_estimate(image,block_size,expected_sha256):
+    """Read-only ext estimate, never permission to truncate or strip AVB."""
+    estimate={'available':False,'exact_minimum_proven':False,'image_modified':False}
+    try:
+        result=subprocess.run(['resize2fs','-P',str(image)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False,timeout=120,env={**os.environ,'LC_ALL':'C'})
+        match=re.search(rb'Estimated minimum size of the filesystem:\s*([0-9]+)',result.stdout[:65536])
+        if result.returncode==0 and match:
+            estimate.update({'available':True,'estimated_blocks':int(match[1]),'estimated_bytes':int(match[1])*block_size})
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        estimate['error_type']=type(exc).__name__
+    if file_hashes(image)['sha256']!=expected_sha256:
+        raise ValueError('Read-only size probe unexpectedly changed source')
+    return estimate
+
+
 def acquire(work, reports):
     if work.exists():raise FileExistsError('Intake workspace must be new')
     work.mkdir(parents=True)
@@ -139,19 +176,11 @@ def acquire(work, reports):
     system_hashes=file_hashes(image)
     if system_hashes['sha256']!=spec['expected_system_sha256']:
         raise ValueError('Expanded ARM64 system changed from the pinned intake')
-    estimate={'available':False,'exact_minimum_proven':False,'image_modified':False}
-    try:
-        result=subprocess.run(['resize2fs','-P',str(image)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False,timeout=120)
-        match=re.search(rb'Estimated minimum size of the filesystem:\s*([0-9]+)',result.stdout[:65536])
-        if result.returncode==0 and match:
-            estimate.update({'available':True,'estimated_blocks':int(match[1]),'estimated_bytes':int(match[1])*filesystem['block_size']})
-    except (OSError,subprocess.TimeoutExpired) as exc:
-        estimate['error_type']=type(exc).__name__
-    if file_hashes(image)['sha256']!=system_hashes['sha256']:
-        raise ValueError('Read-only size probe unexpectedly changed source')
+    estimate=minimum_size_estimate(image,filesystem['block_size'],system_hashes['sha256'])
     report={'scope':'ARM64 system/init static intake only, NOT an Android boot or dump release',
             'selected':selected,'acquisition':acquisition,'system_image':system_hashes,'read_only_minimum_size_estimate':estimate,
             'filesystem':filesystem,'avb_footer':avb_footer(image),'android':inspect(image),
+            'bootstrap_files':bootstrap_files(image),
             'stock_system_budget_bytes':BUDGET,'raw_image_fits_system_partition':image.stat().st_size<=BUDGET,
             'filesystem_fits_system_partition':filesystem['filesystem_bytes']<=BUDGET,
             'system_candidate_created':False,'boot_image_created':False,'dump_created':False,
@@ -165,6 +194,7 @@ def acquire(work, reports):
     print('::notice title=ARM64 system and init intake::'+json.dumps(summary,separators=(',',':')))
     print('::notice title=ARM64 init and loader facts::'+json.dumps(report['android'],separators=(',',':')))
     print('::notice title=ARM64 filesystem size facts::'+json.dumps({'filesystem':filesystem,'avb_footer':report['avb_footer'],'read_only_minimum_size_estimate':estimate,'raw_image_fits_system_partition':report['raw_image_fits_system_partition'],'candidate_names_observed':[c['filename'] for c in discovery['candidates']]},separators=(',',':')))
+    print('::notice title=ARM64 system bootstrap RC facts::'+json.dumps(report['bootstrap_files'],separators=(',',':')))
     return report
 
 

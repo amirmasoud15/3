@@ -1,0 +1,181 @@
+{
+  "scope": "Pinned ARM64 base/static init intake; not assembled system, boot, ramdisk or dump",
+  "run_id": 47822511891,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47822511891",
+  "commit": "629e9db937a62475512f3dafaec423d37b9bdf8b",
+  "conclusion": "success",
+  "evidence_transport": "GitHub check-run notice JSON (artifact redirect not accessible from local sandbox)",
+  "summary": {
+    "filename": "lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz",
+    "archive_sha256": "636a5d7aed365d909abb00f02aff3fc4c547d98cd338e1781118756b08b550ac",
+    "system_sha256": "6b8988e6207f595bb9d62e327166797cf1687a0a03f6262c297176e7b8fe6439",
+    "system_bytes": 2003943424,
+    "filesystem_bytes": 1972240384,
+    "raw_image_fits_system_partition": false,
+    "actual_arm64_binaries_verified": true,
+    "second_stage_init_is_dynamic": true,
+    "first_stage_init_provided": false,
+    "boot_image_created": false,
+    "dump_created": false,
+    "ready_for_flash": false
+  },
+  "acquisition": {
+    "filename": "lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz",
+    "size": 595093404,
+    "md5": "d4800a1aae8d01b84d89aa78acf8b81f",
+    "sha1": "5c31fe13430ac869d8c68d87f6bb5cc34407390b",
+    "sha256": "636a5d7aed365d909abb00f02aff3fc4c547d98cd338e1781118756b08b550ac",
+    "publisher_metadata_compared": [
+      "md5",
+      "sha1",
+      "sha256"
+    ],
+    "publisher_signature_verified": false,
+    "source_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-17.x/lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz/download"
+  },
+  "android": {
+    "properties": {
+      "ro.build.version.sdk": "29",
+      "ro.build.version.release": "10",
+      "ro.product.cpu.abilist": "arm64-v8a,armeabi-v7a,armeabi",
+      "ro.product.cpu.abilist64": "arm64-v8a",
+      "ro.lineage.version": "17.1-20210808-UNOFFICIAL-"
+    },
+    "layout": "non-SAR A-only system filesystem (static inspection)",
+    "init_interpreter_verified": true,
+    "runtime_linker_payload": "/apex/com.android.runtime.release/bin/linker64",
+    "binaries": {
+      "/bin/init": {
+        "sha256": "89e12592ee954cc0cc5b5c5a0a9065b0af270f0d77fcefc5728244715ef9b259",
+        "size_bytes": 748024,
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libbacktrace.so",
+          "libbase.so",
+          "libbinder.so",
+          "libbootloader_message.so",
+          "libcutils.so",
+          "libcrypto.so",
+          "libext4_utils.so",
+          "libfs_mgr.so",
+          "libfscrypt.so",
+          "libgsi.so",
+          "libhidl-gen-utils.so",
+          "libkeyutils.so",
+          "liblog.so",
+          "liblogwrap.so",
+          "liblp.so",
+          "libprocessgroup.so",
+          "libprocessgroup_setup.so",
+          "libselinux.so",
+          "libutils.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "interpreter": "/system/bin/bootstrap/linker64"
+      },
+      "/bin/app_process64": {
+        "sha256": "82e42d68747ffcae5b556dbce144ab11a9a50ad97a1c278328c4dd26be9a027f",
+        "size_bytes": 33424,
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libandroid_runtime.so",
+          "libbinder.so",
+          "libcutils.so",
+          "libhidlbase.so",
+          "liblog.so",
+          "libnativeloader.so",
+          "libutils.so",
+          "libwilhelm.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "interpreter": "/system/bin/linker64"
+      },
+      "/lib64/libbinder.so": {
+        "sha256": "b2e010309be3334248c452142db874218fd6dc91d164b37935c44828b80f60cc",
+        "size_bytes": 642880,
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libbase.so",
+          "liblog.so",
+          "libcutils.so",
+          "libutils.so",
+          "libbinderthreadstate.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ]
+      },
+      "/bin/bootstrap/linker64": {
+        "sha256": "f2ab5cb8520e4fee7db24a337bcd024b1ed200d811e84e8344ef6a50e1670091",
+        "size_bytes": 1594896,
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": []
+      },
+      "/apex/com.android.runtime.release/bin/linker64": {
+        "sha256": "3a548bb4ef8f7e62bcfc4fbfef479825c94ec1bde4777bb4110b4a2eac57ad5e",
+        "size_bytes": 1594976,
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": []
+      }
+    },
+    "second_stage_init_is_dynamic": true,
+    "first_stage_init_provided_by_this_audit": false,
+    "ramdisk_init_replacement_approved": false,
+    "android_runtime_tested": false,
+    "full_linker_namespace_resolution_verified": false
+  },
+  "filesystem": {
+    "block_size": 4096,
+    "blocks": 481504,
+    "filesystem_bytes": 1972240384,
+    "shared_blocks": false
+  },
+  "avb_footer": {
+    "version": [
+      1,
+      0
+    ],
+    "original_image_size": 1972240384,
+    "vbmeta_offset": 2003496960,
+    "vbmeta_size": 1536
+  },
+  "read_only_minimum_size_estimate": {
+    "available": true,
+    "exact_minimum_proven": false,
+    "image_modified": false,
+    "estimated_blocks": 466891,
+    "estimated_bytes": 1912385536
+  },
+  "raw_image_fits_system_partition": false,
+  "candidate_names_observed": [
+    "lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz"
+  ],
+  "artifacts": [
+    {
+      "id": 16059194875,
+      "name": "ARM64-Android10-init-intake-facts-NOT-A-DUMP",
+      "size_in_bytes": 2982,
+      "digest": "sha256:e92bf64d4db693e2fb08532eb3ff8835ad3da3176017fa14238b31ab9188e4a1",
+      "expired": false
+    }
+  ],
+  "estimated_minimum_exceeds_partition_by_bytes": 301772800,
+  "first_stage_init_built": false,
+  "ramdisk_created": false,
+  "boot_image_created": false,
+  "dump_created": false,
+  "hardware_tested": false,
+  "ready_for_dump_installation": false
+}

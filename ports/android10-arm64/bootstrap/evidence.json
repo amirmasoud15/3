@@ -1,0 +1,252 @@
+{
+  "scope": "Pinned Android10 source contract + exact stock boot audit, NOT an assembled ramdisk",
+  "source_repository": "LineageOS/android_system_core",
+  "source_commit": "6d27634866be5b646a8cea1f9abeae902fd831e5",
+  "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "stock_init": {
+    "sha256": "32e4498b8b8bb7958256b7307272d7ddacae45c4862ba6e4dbf7142e70f7d3e1",
+    "bits": 32,
+    "machine": "EM_ARM",
+    "needed": []
+  },
+  "stock_ramdisk_entry_count": 44,
+  "stock_has_zygote32_rc": true,
+  "stock_has_zygote64_32_rc": false,
+  "stock_init_rc": {
+    "sha256": "fc857be280c2a003fef500c7254bc580dfb3a18abe0ed13c3e969cebaedaf6f2",
+    "exports": {},
+    "imports": [
+      "/init.environ.rc",
+      "/init.usb.rc",
+      "/init.${ro.hardware}.rc",
+      "/vendor/etc/init/hw/init.${ro.hardware}.rc",
+      "/init.usb.configfs.rc",
+      "/init.${ro.zygote}.rc"
+    ],
+    "commands": [
+      "bootchart",
+      "chmod",
+      "chown",
+      "class",
+      "class_reset",
+      "class_start",
+      "class_stop",
+      "console",
+      "copy",
+      "critical",
+      "disabled",
+      "domainname",
+      "exec",
+      "exec_start",
+      "export",
+      "group",
+      "hostname",
+      "ifup",
+      "import",
+      "installkey",
+      "load_persist_props",
+      "load_system_props",
+      "loglevel",
+      "mkdir",
+      "mount",
+      "on",
+      "oneshot",
+      "restorecon",
+      "restorecon_recursive",
+      "rm",
+      "seclabel",
+      "service",
+      "setenv",
+      "setprop",
+      "setrlimit",
+      "shutdown",
+      "start",
+      "stop",
+      "symlink",
+      "sysclktz",
+      "trigger",
+      "user",
+      "write"
+    ],
+    "services": [
+      {
+        "name": "ueventd",
+        "executable": "/sbin/ueventd"
+      },
+      {
+        "name": "console",
+        "executable": "/system/bin/sh"
+      },
+      {
+        "name": "flash_recovery",
+        "executable": "/system/bin/install-recovery.sh"
+      }
+    ],
+    "apex_bootstrap_exec": false,
+    "apex_tmpfs_mount": false
+  },
+  "stock_environment_rc": {
+    "sha256": "1db6eb410e27fe5b5ae118f05a7ca808f58d0e8c19f503fff7ac231a74a531f3",
+    "exports": {
+      "BOOTCLASSPATH": [
+        "/system/framework/exoplayer.jar",
+        "/system/framework/core-oj.jar",
+        "/system/framework/core-libart.jar",
+        "/system/framework/conscrypt.jar",
+        "/system/framework/okhttp.jar",
+        "/system/framework/bouncycastle.jar",
+        "/system/framework/apache-xml.jar",
+        "/system/framework/ext.jar",
+        "/system/framework/framework.jar",
+        "/system/framework/telephony-common.jar",
+        "/system/framework/voip-common.jar",
+        "/system/framework/ims-common.jar",
+        "/system/framework/android.hidl.base-V1.0-java.jar",
+        "/system/framework/android.hidl.manager-V1.0-java.jar",
+        "/system/framework/framework-oahl-backward-compatibility.jar",
+        "/system/framework/android.test.base.jar"
+      ],
+      "SYSTEMSERVERCLASSPATH": [
+        "/system/framework/services.jar",
+        "/system/framework/ethernet-service.jar",
+        "/system/framework/wifi-service.jar",
+        "/system/framework/com.android.location.provider.jar"
+      ]
+    },
+    "imports": [],
+    "commands": [
+      "export",
+      "on"
+    ],
+    "services": [],
+    "apex_bootstrap_exec": false,
+    "apex_tmpfs_mount": false
+  },
+  "dt_first_mount_shape": [
+    {
+      "identifiers": [
+        "gxlx",
+        "p271",
+        "2g"
+      ],
+      "sha256": "6aa6a19f023218ce5d63a775ba24cc492903d58abe1cf9bb228fd140599fb171",
+      "android_firmware_compatible": true,
+      "android_fstab_compatible": true,
+      "mount_entries": [
+        {
+          "partition": "system",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        },
+        {
+          "partition": "vendor",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        },
+        {
+          "partition": "odm",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        },
+        {
+          "partition": "product",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        }
+      ],
+      "device_paths_available_at_runtime_verified": false
+    },
+    {
+      "identifiers": [
+        "gxlx2",
+        "p291",
+        "1g"
+      ],
+      "sha256": "b0cbe2e08bfda5c129ac193dc839903d76b836bc23b03c26e8a6fad958ae239c",
+      "android_firmware_compatible": true,
+      "android_fstab_compatible": true,
+      "mount_entries": [
+        {
+          "partition": "system",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        },
+        {
+          "partition": "vendor",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        },
+        {
+          "partition": "odm",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        },
+        {
+          "partition": "product",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        }
+      ],
+      "device_paths_available_at_runtime_verified": false
+    },
+    {
+      "identifiers": [
+        "gxlx2",
+        "p291",
+        "2g"
+      ],
+      "sha256": "44b054a312a84127fd66709fb31dfb50d6111758f6c44f9c6f27d5ffb83a88d9",
+      "android_firmware_compatible": true,
+      "android_fstab_compatible": true,
+      "mount_entries": [
+        {
+          "partition": "system",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        },
+        {
+          "partition": "vendor",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        },
+        {
+          "partition": "odm",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        },
+        {
+          "partition": "product",
+          "android10_dt_fstab_field_shape_valid": true,
+          "has_explicit_first_stage_mount_flag": false,
+          "wait_flag_present": true
+        }
+      ],
+      "device_paths_available_at_runtime_verified": false
+    }
+  ],
+  "blockers": [
+    "No built, provenance-checked Android10 static ARM64 init_first_stage is available for /init.",
+    "Stock ramdisk contains init.zygote32.rc but no integrated init.zygote64_32.rc and property selection.",
+    "Stock root init.rc and legacy BOOTCLASSPATH must be reconciled with the actual ARM64 system/APEX, not copied blindly.",
+    "DT parser shape is not proof that the selected board DT, block nodes or early mounts work.",
+    "The existing dump builder preserves stock boot; it is not an ARM64 boot replacement composer."
+  ],
+  "q_first_stage_dt_does_not_require_adding_text_fstab_flags": true,
+  "first_stage_init_built": false,
+  "ramdisk_created": false,
+  "boot_image_created": false,
+  "dump_created": false,
+  "hardware_tested": false,
+  "ready_for_dump_installation": false
+}

@@ -6,6 +6,11 @@ on:
     paths:
       - ".github/workflows/arm64-android10-intake.yml"
       - "tools/intake_lineage17_arm64.py"
+      - "tools/audit_android10_bootstrap.py"
+      - "tests/test_arm64_android10_intake.py"
+      - "tests/test_android10_bootstrap.py"
+      - "ports/android10-arm64/userspace/base.json"
+      - "ports/android10-arm64/bootstrap/source-contract.json"
 permissions:
   contents: read
 jobs:
@@ -23,6 +28,7 @@ jobs:
           python3 -m pip install pyelftools==0.32
           mkdir -p reports/arm64-android10
           python3 -m unittest discover -s tests -p test_arm64_android10_intake.py -v
+          python3 -m unittest discover -s tests -p test_android10_bootstrap.py -v
       - name: Discover actual ARM64 publisher entry and inspect system and second-stage init
         run: PATH="/usr/sbin:$PATH" python3 tools/intake_lineage17_arm64.py --work .cache/arm64-android10-intake --reports reports/arm64-android10
       - name: Remove all downloaded images before publishing facts
