@@ -14,6 +14,7 @@ import hashlib
 import lzma
 import tempfile
 import zipfile
+import os
 import stat
 import subprocess
 
@@ -159,6 +160,80 @@ def xattr_digest(image,records,work):
         return hashlib.sha256(result.stdout).hexdigest()
 
 
+def rebuild_ext4(source,kept,work,budget,log):
+    """Re-layout inodes in a NEW ext4; replay source uid/gid/mode and every EA.
+
+    Files are staged before symlinks, so no extraction can write through a link.
+    Original ROM binaries are data only; no mount or root privileges are needed.
+    """
+    stage=work/'rebuild-tree';stage.mkdir(exist_ok=False)
+    inode_files={}
+    for e in sorted(kept,key=lambda e:(e['path'].count('/'),e['path'])):
+        safe(e['path']);dest=stage/e['path'].lstrip('/')
+        if not dest.resolve().is_relative_to(stage.resolve()):raise ValueError('Staging path escapes tree')
+        if stat.S_ISDIR(e['mode']):dest.mkdir(parents=True,exist_ok=True)
+        elif stat.S_ISREG(e['mode']):
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            if e['inode'] in inode_files:os.link(inode_files[e['inode']],dest)
+            else:dump_file(source,e['path'],dest,e['size']);inode_files[e['inode']]=dest
+        elif not stat.S_ISLNK(e['mode']):raise ValueError('Unreviewed node type in rebuild')
+    # Links are created LAST and are never traversed by host extraction.
+    for e in kept:
+        if not stat.S_ISLNK(e['mode']):continue
+        result=subprocess.run(['debugfs','-R','stat '+safe(e['path']),str(source)],check=True,capture_output=True,timeout=30)
+        fast=re.search(rb'^Fast link dest: "(.*)"$',result.stdout,re.M)
+        if fast:data=fast[1]
+        else:
+            target=work/'long-link-target';dump_file(source,e['path'],target,e['size']);data=target.read_bytes();target.unlink()
+        if len(data)!=e['size'] or b'\0' in data:raise ValueError('Invalid link target')
+        dest=stage/e['path'].lstrip('/');dest.parent.mkdir(parents=True,exist_ok=True);dest.symlink_to(data.decode())
+    target=work/'rebuilt-UNSIGNED-ext4.img'
+    with target.open('xb') as out:out.truncate(budget)
+    # Explicit old-kernel-compatible features; never inherit newer host defaults
+    # such as orphan_file or metadata_csum_seed. UUID/label are copied below.
+    superblock=subprocess.run(['dumpe2fs','-h',str(source)],check=True,capture_output=True,timeout=30).stdout
+    uuid=re.search(rb'^Filesystem UUID:\s*([0-9a-f-]{36})$',superblock,re.M)
+    label=re.search(rb'^Filesystem volume name:\s*(.*?)$',superblock,re.M)
+    if not uuid or not label or not re.fullmatch(rb'[A-Za-z0-9_-]{1,16}',label[1]):raise ValueError('Unreviewed source UUID/label')
+    features='none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,sparse_super,large_file,huge_file,uninit_bg,dir_nlink,extra_isize'
+    journal=['-J','size=8'] if budget>=64*1024**2 else []
+    command(['mke2fs','-t','ext4','-F','-b','4096','-I','256','-N','32768','-m','0','-O',features,
+             '-L',label[1].decode(),'-U',uuid[1].decode(),*journal,'-d',str(stage),str(target)],log)
+    # Importing a directory tree preserves link/file data, but host ownership and
+    # EAs are NOT authoritative. Replay exact inode metadata directly into ext4.
+    ea_dir=work/'source-ea-values';ea_dir.mkdir();commands=[];ea_count=0
+    roots=[{'path':'/','mode':0o40755,'uid':0,'gid':0}]+kept
+    for index,e in enumerate(roots):
+        path=safe(e['path'])
+        original_stat=subprocess.run(['debugfs','-R','stat '+path,str(source)],check=True,capture_output=True,timeout=30).stdout
+        mode=re.search(rb'Type:.*?Mode:\s*([0-7]+)',original_stat)
+        owners=re.search(rb'User:\s*(\d+)\s+Group:\s*(\d+)',original_stat)
+        if not mode or not owners:raise ValueError('Source stat not readable during metadata replay')
+        filetype=stat.S_IFMT(e['mode'])
+        commands.extend(['set_inode_field '+path+' mode 0'+format(filetype|int(mode[1],8),'o'),
+                         'set_inode_field '+path+' uid '+owners[1].decode(),
+                         'set_inode_field '+path+' gid '+owners[2].decode()])
+        # Keep source timestamp integer/extra fields as well as byte contents.
+        for key in ('atime','mtime','ctime','crtime'):
+            stamp=re.search(rb'^\s*'+key.encode()+rb': 0x([0-9a-f]+):([0-9a-f]+)',original_stat,re.M)
+            if stamp:
+                commands.append('set_inode_field '+path+' '+key+' 0x'+stamp[1].decode())
+                commands.append('set_inode_field '+path+' '+key+'_extra 0x'+stamp[2].decode())
+        attributes=subprocess.run(['debugfs','-R','ea_list '+path,str(source)],check=True,capture_output=True,timeout=30).stdout
+        for key in re.findall(rb'^\s+([A-Za-z0-9_.-]+) \(\d+\)',attributes,re.M):
+            key=key.decode();value=ea_dir/(str(ea_count)+'.bin');ea_count+=1
+            subprocess.run(['debugfs','-R','ea_get -f '+str(value)+' '+path+' '+key,str(source)],check=True,capture_output=True,timeout=30)
+            if not value.is_file() or value.stat().st_size>65536:raise ValueError('Source extended attribute export failed')
+            commands.append('ea_set -f '+str(value)+' '+path+' '+key)
+    script=work/'restore-metadata-commands';script.write_text('\n'.join(commands)+'\n')
+    command(['debugfs','-w','-f',str(script),str(target)],log)
+    command(['e2fsck','-fy',str(target)],log,(0,1))
+    command(['e2fsck','-fn',str(target)],log)
+    return target,{'filesystem_rebuilt_not_forced_shrink':True,'inode_budget':32768,'journal_mib':8 if journal else 'host default for small test fixture','source_extended_attributes_replayed':ea_count,
+                   'source_uuid_and_volume_label_preserved':True,'explicit_features':features,
+                   'source_metadata_replay_requires_final_content_and_xattr_verification':True}
+
+
 def slim_copy(source,target,source_records,policy,work,reports,android_spec):
     roots,missing,removed=removal_plan(policy,source_records)
     removed_paths={e['path'] for e in removed};kept=[e for e in source_records if e['path'] not in removed_paths]
@@ -200,13 +275,20 @@ def slim_copy(source,target,source_records,policy,work,reports,android_spec):
         # its own checks. Every retained byte/xattr is checked again afterward.
         report['automatic_minimization_above_budget']=minimum
         (reports/'slim-result.json').write_text(json.dumps(report,indent=2)+'\n')
-        command(['resize2fs',str(target),str(budget//minimum['block_size'])],log)
-        command(['e2fsck','-fn',str(target)],log)
-        if ext_info(target)['filesystem_bytes']!=budget:raise ValueError('Normal explicit shrink did not reach stock budget')
-        report['normal_nonforced_exact_budget_resize_succeeded']=True
+        # Normal non-forced resize already refused this source layout at
+        # 393295 blocks. Rebuild into a fresh filesystem rather than bypass it.
+        target,rebuild=rebuild_ext4(source,kept,work,budget,log)
+        rebuilt_records=inventory(target)
+        if {e['path'] for e in rebuilt_records}!={e['path'] for e in kept}:raise ValueError('Rebuild changed retained path set')
+        previous={e['path']:e for e in kept}
+        for e in rebuilt_records:
+            keys=('mode','uid','gid') if stat.S_ISDIR(e['mode']) else ('mode','uid','gid','size')
+            if any(e[k]!=previous[e['path']][k] for k in keys):raise ValueError('Rebuilt metadata mismatch: '+e['path'])
+        if retained_hashes(target,rebuilt_records,work)!=before_hashes or xattr_digest(target,rebuilt_records,work)!=before_ea:
+            raise ValueError('Rebuilt file/link bytes or extended attributes differ')
+        report['rebuild']=rebuild
         report['fits_partition']=True
         report['minimum_filesystem']=ext_info(target)
-
     if budget%minimum['block_size']:raise ValueError('Partition size not block aligned')
     command(['resize2fs',str(target),str(budget//minimum['block_size'])],log)
     command(['e2fsck','-fn',str(target)],log)

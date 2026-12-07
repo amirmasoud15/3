@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+import shutil
 import unittest
 from unittest.mock import patch
 
@@ -53,6 +54,24 @@ class SlimTests(unittest.TestCase):
                     if dex:self.assertEqual(slim.framework_cache_proof(Path('source'),records,work)[0]['jar'],'/framework/services.jar')
                     else:
                         with self.assertRaises(ValueError):slim.framework_cache_proof(Path('source'),records,work)
+
+    @unittest.skipUnless(shutil.which('mke2fs') and shutil.which('debugfs') and shutil.which('e2fsck'),'filesystem tools required')
+    def test_real_new_filesystem_replays_content_symlink_modes_and_selinux(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work=Path(tmp);source=work/'source.img'
+            with source.open('xb') as f:f.truncate(16*1024**2)
+            subprocess.run(['mke2fs','-q','-t','ext4','-F','-L','system',str(source)],check=True,capture_output=True)
+            payload=work/'payload';payload.write_bytes(b'Android fixture bytes')
+            for cmd in ('write '+str(payload)+' /file','symlink /link /file','ea_set /file security.selinux u:object_r:system_file:s0','set_inode_field /file uid 2000','set_inode_field /file mode 0100640'):
+                subprocess.run(['debugfs','-w','-R',cmd,str(source)],check=True,capture_output=True)
+            records=slim.inventory(source)
+            target,report=slim.rebuild_ext4(source,records,work,16*1024**2,work/'log')
+            after=slim.inventory(target)
+            self.assertEqual(slim.retained_hashes(source,records,work),slim.retained_hashes(target,after,work))
+            self.assertEqual(slim.xattr_digest(source,records,work),slim.xattr_digest(target,after,work))
+            file=next(e for e in after if e['path']=='/file')
+            self.assertEqual(file['uid'],2000);self.assertEqual(file['mode'],0o100640)
+            self.assertTrue(report['filesystem_rebuilt_not_forced_shrink']);self.assertEqual(report['source_extended_attributes_replayed'],1)
 
     def test_unreviewed_avb_layout_rejected_before_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
