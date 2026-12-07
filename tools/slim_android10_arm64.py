@@ -257,13 +257,25 @@ def measure(work,reports):
     (reports/'baseline-result.json').write_text(json.dumps(result,indent=2)+'\n')
     print('::notice title=Android10 slim actual baseline::'+json.dumps(result,separators=(',',':')),flush=True)
     if policy['phase']=='slim':
-        result['slimming']=slim_copy(source,target,records,policy,work,reports,acquisition['source'])
-        if file_hashes(source)!=before:raise ValueError('Original source changed during slimming')
-        (reports/'source-preservation.json').write_text(json.dumps({'source_before':before,'source_after':file_hashes(source),'source_image_unchanged':True,'device_written':False},indent=2)+'\n')
-        print('::notice title=Android10 slim source preserved::'+json.dumps({'source_sha256':before['sha256'],'source_image_unchanged':True,'device_written':False},separators=(',',':')),flush=True)
+        try:
+            result['slimming']=slim_copy(source,target,records,policy,work,reports,acquisition['source'])
+        finally:
+            source_after=file_hashes(source)
+            preserved=source_after==before
+            (reports/'source-preservation.json').write_text(json.dumps({'source_before':before,'source_after':source_after,'source_image_unchanged':preserved,'device_written':False},indent=2)+'\n')
+            if not preserved:raise ValueError('Original source changed during slimming')
+            print('::notice title=Android10 slim source preserved::'+json.dumps({'source_sha256':before['sha256'],'source_image_unchanged':True,'device_written':False},separators=(',',':')),flush=True)
     return result
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--work',type=Path,required=True);parser.add_argument('--reports',type=Path,required=True)
-    args=parser.parse_args();measure(args.work,args.reports)
+    args=parser.parse_args()
+    try:measure(args.work,args.reports)
+    except Exception as exc:
+        failure={'state':'slimming-experiment-failed-no-install-approval','exception_type':type(exc).__name__,
+                 'reason':str(exc)[:1024] if isinstance(exc,ValueError) else 'Host stage failed; see tool logs',
+                 'hardware_tested':False,'boot_image_created':False,'dump_created':False,'ready_for_flash':False}
+        if args.reports.is_dir():(args.reports/'failure.json').write_text(json.dumps(failure,indent=2)+'\n')
+        print('::error title=Android10 slimming failure::'+json.dumps(failure,separators=(',',':')),flush=True)
+        raise

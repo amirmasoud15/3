@@ -91,6 +91,22 @@
     {
       "path": "/product/app/EasterEgg",
       "reason": "Remove Android Easter egg if present"
+    },
+    {
+      "path": "/app/PrintSpooler",
+      "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
+    },
+    {
+      "path": "/priv-app/PrintSpooler",
+      "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
+    },
+    {
+      "path": "/product/app/PrintSpooler",
+      "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
+    },
+    {
+      "path": "/product/priv-app/PrintSpooler",
+      "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
     }
   ],
   "preserve": [

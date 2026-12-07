@@ -37,5 +37,6 @@ jobs:
         with:
           name: Android10-slim-experiment-UNSIGNED-NOT-FOR-FLASH
           path: reports/android10-slim/
+          compression-level: 0
           retention-days: 14
           if-no-files-found: error
