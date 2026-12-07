@@ -50,7 +50,11 @@
       ],
       "interpretation": "Stock contains a GXLX2-specific HDMI register map; do not alias it to GXL or G12A without checking all accesses and CPU selection.",
       "resolved_by_pinctrl_port": false,
-      "runtime_failure_proven": false
+      "runtime_failure_proven": false,
+      "stock_numeric_map_and_type16_dispatch_recovered": true,
+      "stock_recovery_evidence": "../stock-first/evidence.json",
+      "driver_selector_and_branch_behavior_ported": false,
+      "resolved_by_stock_first_audit": false
     },
     {
       "reference_file": "drivers/amlogic/clk/clk_measure.c",

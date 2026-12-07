@@ -1,6 +1,9 @@
 """Packaging tests only. Synthetic inputs do NOT establish real board boot."""
 from pathlib import Path
 import struct
+import json
+import hashlib
+import gzip
 import sys
 import unittest
 
@@ -80,6 +83,29 @@ class PieBootTests(unittest.TestCase):
     def test_mismatched_arm64_gzip_arch_tag_is_rejected(self):
         raw=image();candidate=bytearray(boot.assemble(stock(),raw)[0]);candidate[2048+29]=2
         with self.assertRaisesRegex(ValueError,'ARM64 legacy'):boot.verify_packaged(bytes(candidate),stock(),raw)
+
+
+class PublishedBundleTests(unittest.TestCase):
+    @unittest.skipUnless((ROOT/'experimental/arm64-pie/boot.img').is_file(),'published candidate absent')
+    def test_actual_published_boot_is_not_a_placeholder_and_matches_stock_components(self):
+        folder=ROOT/'experimental/arm64-pie'
+        candidate=(folder/'boot.img').read_bytes()
+        report=json.loads((folder/'boot-report.json').read_text())
+        profile=json.loads((ROOT/'config/stock-boot-profile.json').read_text())
+        _,ramdisk,dt=boot.stock_parts(candidate)
+        self.assertEqual(boot.sha(ramdisk),profile['ramdisk']['sha256'])
+        self.assertEqual(boot.sha(dt),profile['second_sha256'])
+        size=struct.unpack_from('<I',candidate,8)[0]
+        raw=gzip.decompress(candidate[2048+64:2048+size])
+        kernel_report=json.loads((folder/'unstripped-module-verification.json').read_text())
+        self.assertEqual(boot.sha(raw),kernel_report['Image']['sha256'])
+        self.assertEqual(boot.sha(candidate),report['boot_sha256'])
+        # Stock component identities were checked independently above; now
+        # verify wrapper, gzip, ID, padding and the canonical ARM64 layout.
+        boot.verify_packaged(candidate,candidate,raw)
+        self.assertFalse(report['ramdisk_init_is_arm64'])
+        self.assertFalse(report['hardware_tested'])
+        self.assertFalse(report['flash_approved'])
 
 
 if __name__=='__main__':unittest.main()

@@ -14,6 +14,19 @@ Read-only tooling for investigating the stock Amlogic Android images and experim
 
 No flashable firmware or working LineageOS build is claimed. Raw firmware, account keys and personal-data partitions must not be committed.
 
+## هدف فعلی: پورت ARM64 مخصوص برد از روی کرنل استوک برای Android 10
+
+[گزارش و قرارداد جدید stock-first](ports/android10-arm64/stock-first/README.fa.md):
+مرجع اصلی، تنظیمات، DT و رفتار درایورهای **همان استوک دستگاه** است؛ خروجی generic
+با `g12a_defconfig` پورت کامل محسوب نمی‌شود. نگاشت اختصاصی HDMI در استوک GXLX2 و
+تفاوت مسیر type 16 با SC2 شناسایی و جدول عددی آن استخراج شد؛ اتصال کامل درایور،
+کرنل مخصوص برد و boot یکپارچهٔ Android 10 هنوز تکمیل نشده‌اند.
+
+نمونهٔ تاریخی `experimental/arm64-pie/boot.img` در ریپو باقی است، اما **خروجی مورد
+درخواست فعلی نیست و boot سالم تأییدشدهٔ دستگاه/Android 10 محسوب نمی‌شود**.
+[شواهد بیلد آزمایشی قبلی](ports/android9-arm64/boot-build-evidence.json) فقط برای
+ردیابی حفظ شده‌اند. هیچ فایل جدیدی به‌عنوان پورت کامل یا مجاز برای فلش ارائه نشده است.
+
 ## Offline tests
 
 ```bash

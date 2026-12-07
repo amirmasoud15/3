@@ -42,5 +42,7 @@
   "android10_boot_image_created": false,
   "device_written": false,
   "working_v1_3_modified": false,
-  "flash_approved": false
+  "flash_approved": false,
+  "hdmi_stock_numeric_data_arm64_object_verified": true,
+  "hdmi_data_object_evidence": "ports/android10-arm64/stock-first/arm64-data-evidence.json"
 }

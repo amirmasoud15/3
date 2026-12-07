@@ -119,3 +119,14 @@ ARM64 یا نصب روی دستگاه نیست. ابزار audit، firmware را
 در حال حاضر `first_stage_init_built`، `ramdisk_created`، `boot_image_created`،
 `dump_created`، `hardware_tested` و `ready_for_dump_installation` همگی `false` هستند.
 بستهٔ سالم ۳۲‌بیتی v1.3 و بکاپ‌های قبلی تغییر نکرده‌اند.
+
+## مسیر جداگانهٔ Android 9
+
+با مجوز جدید کاربر، [boot آزمایشی Android 9](../../android9-arm64/README.fa.md)
+با همین کرنل ARM64 و ramdisk استوک ساخته و منتشر شد. این یک مسیر جداگانه با init
+۳۲‌بیتی COMPAT است؛ فلگ‌های false بالا مربوط به پشتهٔ یکپارچهٔ Android 10 هستند
+و ساخت این نمونه به معنی تکمیل آن پشته یا تأیید بوت روی دستگاه نیست.
+
+**اصلاح هدف با دستور جدید کاربر:** مسیر Android 9 کنار گذاشته شده؛
+[stock-first](../stock-first/README.fa.md) هدف فعلی Android 10 ARM64 است و فایل
+آزمایشی Pie، خروجی مورد درخواست فعلی محسوب نمی‌شود.
