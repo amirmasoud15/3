@@ -1,0 +1,586 @@
+{
+  "scope": "Stock-derived GXLX2 clock-mode tables and type16-only row selection; NOT full HDMI/board port",
+  "kernel_release": "4.9.337-arena-gxlx-modes",
+  "clock_profile_sha256": "575576cfb29d5e56aca47278514a0e7f9a859ef1b9eb19ff56abafd9ed014c23",
+  "input_files_sha256": {
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c": "e80a1a0e3295e2a2eb616e2b3dd0531741769f44de2f04bccbbe6940563ec976",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.h": "8917c87cad0d0c8f5185363c22cbdaa114c6b756b2dddfca90b3b26019bf5eba",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_gxl.c": "73d87bc6b82ec225b003856c8dd88015a040802c6bd2432abfe6d3adffe8b0b7",
+    "include/linux/amlogic/media/vout/hdmi_tx/hdmi_common.h": "5dacf3ee6ed58ecb9326aa2f79ee5370d7999592a69fd51cc42e0fd37bc34082",
+    "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h": "0f799bafd04f4dc5088f5d0276b51ac49a9688d37343e4cfa440edb12715df07",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_common/hdmi_parameters.c": "fdd9947a33013cbd24cc8d5cb88f35f1bf367da656ee9331ebb34395004a78f7"
+  },
+  "stock_tables": {
+    "setting_3dfp_enc_clk_val": {
+      "address": 3246106516,
+      "bytes": 204,
+      "rows": 3,
+      "sha256": "acfb73c062eb4fc78184adec38971f82d6c152e7089bbca5bb3181fee377711c"
+    },
+    "setting_enc_clk_val_30": {
+      "address": 3246106720,
+      "bytes": 748,
+      "rows": 11,
+      "sha256": "226695e8fddd7682888e7abf40c71db1e94de9cf418d77fda455a2260421e68f"
+    },
+    "setting_enc_clk_val_24": {
+      "address": 3246107468,
+      "bytes": 2040,
+      "rows": 30,
+      "sha256": "4df5ac3224e213ec6adf383401e7f5997bd1ba86b0f16893b61c90af8c1e8214"
+    },
+    "setting_enc_clk_val_36": {
+      "address": 3246109508,
+      "bytes": 748,
+      "rows": 11,
+      "sha256": "79605ebc0caff913894ee03916ced30f7cbded26898d56dbd6f6592bbf9823cc"
+    }
+  },
+  "stock_row_bytes": 68,
+  "group_max": 8,
+  "stock_vic_end": 795,
+  "reference_vic_end": 796,
+  "vic_symbols": {
+    "3": "HDMI_720x480p60_16x9",
+    "4": "HDMI_1280x720p60_16x9",
+    "5": "HDMI_1920x1080i60_16x9",
+    "7": "HDMI_720x480i60_16x9",
+    "16": "HDMI_1920x1080p60_16x9",
+    "18": "HDMI_720x576p50_16x9",
+    "19": "HDMI_1280x720p50_16x9",
+    "20": "HDMI_1920x1080i50_16x9",
+    "22": "HDMI_720x576i50_16x9",
+    "31": "HDMI_1920x1080p50_16x9",
+    "32": "HDMI_1920x1080p24_16x9",
+    "33": "HDMI_1920x1080p25_16x9",
+    "34": "HDMI_1920x1080p30_16x9",
+    "89": "HDMI_2560x1080p50_64x27",
+    "90": "HDMI_2560x1080p60_64x27",
+    "93": "HDMI_3840x2160p24_16x9",
+    "94": "HDMI_3840x2160p25_16x9",
+    "95": "HDMI_3840x2160p30_16x9",
+    "96": "HDMI_3840x2160p50_16x9",
+    "97": "HDMI_3840x2160p60_16x9",
+    "98": "HDMI_4096x2160p24_256x135",
+    "99": "HDMI_4096x2160p25_256x135",
+    "100": "HDMI_4096x2160p30_256x135",
+    "101": "HDMI_4096x2160p50_256x135",
+    "102": "HDMI_4096x2160p60_256x135",
+    "352": "HDMI_3840x2160p50_16x9_Y420",
+    "353": "HDMI_3840x2160p60_16x9_Y420",
+    "357": "HDMI_4096x2160p50_256x135_Y420",
+    "358": "HDMI_4096x2160p60_256x135_Y420",
+    "512": "HDMI_VIC_FAKE",
+    "768": "HDMIV_640x480p60hz",
+    "769": "HDMIV_800x480p60hz",
+    "770": "HDMIV_800x600p60hz",
+    "771": "HDMIV_852x480p60hz",
+    "772": "HDMIV_854x480p60hz",
+    "773": "HDMIV_1024x600p60hz",
+    "774": "HDMIV_1024x768p60hz",
+    "775": "HDMIV_1152x864p75hz",
+    "777": "HDMIV_1280x768p60hz",
+    "778": "HDMIV_1280x800p60hz",
+    "779": "HDMIV_1280x960p60hz",
+    "780": "HDMIV_1280x1024p60hz",
+    "781": "HDMIV_1360x768p60hz",
+    "782": "HDMIV_1366x768p60hz",
+    "783": "HDMIV_1400x1050p60hz",
+    "784": "HDMIV_1440x900p60hz",
+    "785": "HDMIV_1440x2560p60hz",
+    "786": "HDMIV_1600x900p60hz",
+    "787": "HDMIV_1600x1200p60hz",
+    "788": "HDMIV_1680x1050p60hz",
+    "789": "HDMIV_1920x1200p60hz",
+    "790": "HDMIV_2160x1200p90hz",
+    "793": "HDMIV_2560x1600p60hz"
+  },
+  "reference_enum_values": {
+    "HDMI_720x480p60_16x9": 3,
+    "HDMI_1280x720p60_16x9": 4,
+    "HDMI_1920x1080i60_16x9": 5,
+    "HDMI_720x480i60_16x9": 7,
+    "HDMI_1920x1080p60_16x9": 16,
+    "HDMI_720x576p50_16x9": 18,
+    "HDMI_1280x720p50_16x9": 19,
+    "HDMI_1920x1080i50_16x9": 20,
+    "HDMI_720x576i50_16x9": 22,
+    "HDMI_1920x1080p50_16x9": 31,
+    "HDMI_1920x1080p24_16x9": 32,
+    "HDMI_1920x1080p25_16x9": 33,
+    "HDMI_1920x1080p30_16x9": 34,
+    "HDMI_2560x1080p50_64x27": 89,
+    "HDMI_2560x1080p60_64x27": 90,
+    "HDMI_3840x2160p24_16x9": 93,
+    "HDMI_3840x2160p25_16x9": 94,
+    "HDMI_3840x2160p30_16x9": 95,
+    "HDMI_3840x2160p50_16x9": 96,
+    "HDMI_3840x2160p60_16x9": 97,
+    "HDMI_4096x2160p24_256x135": 98,
+    "HDMI_4096x2160p25_256x135": 99,
+    "HDMI_4096x2160p30_256x135": 100,
+    "HDMI_4096x2160p50_256x135": 101,
+    "HDMI_4096x2160p60_256x135": 102,
+    "HDMI_3840x2160p50_16x9_Y420": 352,
+    "HDMI_3840x2160p60_16x9_Y420": 353,
+    "HDMI_4096x2160p50_256x135_Y420": 357,
+    "HDMI_4096x2160p60_256x135_Y420": 358,
+    "HDMI_VIC_FAKE": 512,
+    "HDMIV_640x480p60hz": 768,
+    "HDMIV_800x480p60hz": 769,
+    "HDMIV_800x600p60hz": 770,
+    "HDMIV_852x480p60hz": 771,
+    "HDMIV_854x480p60hz": 772,
+    "HDMIV_1024x600p60hz": 773,
+    "HDMIV_1024x768p60hz": 774,
+    "HDMIV_1152x864p75hz": 775,
+    "HDMIV_1280x768p60hz": 777,
+    "HDMIV_1280x800p60hz": 778,
+    "HDMIV_1280x960p60hz": 779,
+    "HDMIV_1280x1024p60hz": 780,
+    "HDMIV_1360x768p60hz": 781,
+    "HDMIV_1366x768p60hz": 782,
+    "HDMIV_1400x1050p60hz": 783,
+    "HDMIV_1440x900p60hz": 784,
+    "HDMIV_1440x2560p60hz": 785,
+    "HDMIV_1600x900p60hz": 786,
+    "HDMIV_1600x1200p60hz": 787,
+    "HDMIV_1680x1050p60hz": 788,
+    "HDMIV_1920x1200p60hz": 789,
+    "HDMIV_2160x1200p90hz": 790,
+    "HDMIV_2560x1600p60hz": 793
+  },
+  "stock_format_pointer_table": {
+    "address": 3238632088,
+    "bytes": 220,
+    "sha256": "50628ab37830b466f6bdb279f3eecbd636fdbc141e40172411bbb72f0c435357"
+  },
+  "stock_format_names": [
+    {
+      "address": 3246111264,
+      "head_sha256": "fab9824dac1a152f8fefd5f3b959a8e764a4910cd2529460aef00b28e61125da",
+      "vic": 97,
+      "name_address": 3242102912,
+      "name": "3840x2160p60hz",
+      "name_sha256": "87b17cc2636a7f2475d5befe93e031163f03b790c535f3deae6ee8f88553235f"
+    },
+    {
+      "address": 3246110256,
+      "head_sha256": "d9340f696b6cae0f2964ca9bb0ff6b713869a4ac2d6d987fd811f67f333206a2",
+      "vic": 96,
+      "name_address": 3242102896,
+      "name": "3840x2160p50hz",
+      "name_sha256": "45fff0da5f025977f6595816c211cf1118993dfae5451c94d591f9b6b1b32baf"
+    },
+    {
+      "address": 3246135684,
+      "head_sha256": "05527cf76616e48de415cffa045352ce9c65ea6e21de6ba11b75516be4ef0cc9",
+      "vic": 95,
+      "name_address": 3242102928,
+      "name": "3840x2160p30hz",
+      "name_sha256": "38a7b88278a7d66d3d992736519888b1707fb0f18d7bf4ab8cf74980e7ad954d"
+    },
+    {
+      "address": 3246135180,
+      "head_sha256": "5ec70fe7779c605b5493ada0aa61d1758784ef12033948af38c61665becb1c62",
+      "vic": 94,
+      "name_address": 3242102880,
+      "name": "3840x2160p25hz",
+      "name_sha256": "9bc53ee55c8f87a850ca57c2e64d378b20f208632e889492bb6641fd623d441a"
+    },
+    {
+      "address": 3246134676,
+      "head_sha256": "fa5ceaa3e646b00c70994f17b2b04e07a88aa11fe7527a1cde56182b7c415607",
+      "vic": 93,
+      "name_address": 3242102864,
+      "name": "3840x2160p24hz",
+      "name_sha256": "18e0cb2b89cb1cbc0da70d997a0780e9138f77ff9aa64392c0f5afad4f00e1f5"
+    },
+    {
+      "address": 3246134172,
+      "head_sha256": "a02994d94a91e000832133b5a036acf1266ce531e8522aae979b289e9d4e9228",
+      "vic": 98,
+      "name_address": 3242102848,
+      "name": "4096x2160p24hz",
+      "name_sha256": "f8dc031dd5fc328e4e9ca2d742ed84666d458c88e1240c9f20ced6fad2933534"
+    },
+    {
+      "address": 3246133668,
+      "head_sha256": "3ba54ec8dfbfa93ff1c4d05b033007df5473cbcc18fa1a63054e2d2ef3b79df3",
+      "vic": 99,
+      "name_address": 3242102832,
+      "name": "4096x2160p25hz",
+      "name_sha256": "b9c51a9fc3c734eac08ee33bf1bee374b542cd89213a392cdf5bda59bb485df3"
+    },
+    {
+      "address": 3246133164,
+      "head_sha256": "2cafda6606fc44367bbb07f367837203325c41a36449c9f0d23e5ea295277a01",
+      "vic": 100,
+      "name_address": 3242102816,
+      "name": "4096x2160p30hz",
+      "name_sha256": "95773d0233106ee6c8ca2892a10148212f06cac39caac819a52fd5eb4174baee"
+    },
+    {
+      "address": 3246132660,
+      "head_sha256": "adf341c4cb50175f58ab3ff927e2bb8c97d22bcb7b9e0d50dfb13c11987f5022",
+      "vic": 101,
+      "name_address": 3242102800,
+      "name": "4096x2160p50hz",
+      "name_sha256": "f25f0baad2efc6664263e9c334a124917b770c62c3ad5148617de6e8f2ce24ef"
+    },
+    {
+      "address": 3246132156,
+      "head_sha256": "907567a54c22eaa258a1b511528faad587e003c88c0be25d45396c0c357c188a",
+      "vic": 102,
+      "name_address": 3242102784,
+      "name": "4096x2160p60hz",
+      "name_sha256": "b3fc4497186276c81211528b6f17b600c8abd2650316e413ed46ea0e5a1d105b"
+    },
+    {
+      "address": 3246136692,
+      "head_sha256": "ba2465e039d877b98b4fb6c66fb474c08c1a6322de111795c4359297309ad468",
+      "vic": 33,
+      "name_address": 3242102960,
+      "name": "1920x1080p25hz",
+      "name_sha256": "3d74ab28c28e1c911779650c150c26d084d3f8692af005626acf5967e0296094"
+    },
+    {
+      "address": 3246137700,
+      "head_sha256": "0d0157e52d0fdb456860cd7f05d78d6eb5b2e1d692c3ebf46a94bb7ef7dec798",
+      "vic": 34,
+      "name_address": 3242102992,
+      "name": "1920x1080p30hz",
+      "name_sha256": "45a9ee281c07b2957907302f0541da94825fce80adc9fa8cbd1120711d10ea7f"
+    },
+    {
+      "address": 3246137196,
+      "head_sha256": "c71108a9ef200f1d00df27029314ccac6b9dd2bf54066d96cdb6413f605f2cb8",
+      "vic": 31,
+      "name_address": 3242102976,
+      "name": "1920x1080p50hz",
+      "name_sha256": "94b3311f02fb74c84cc8cdf67f5accfd597ce07c112681a39388438ebe01306e"
+    },
+    {
+      "address": 3246138204,
+      "head_sha256": "8d36cf84357d5e07ddfdef3bb06a6b92fe3a6ffb70ba3488277ca15a1f0c3c97",
+      "vic": 16,
+      "name_address": 3242103008,
+      "name": "1920x1080p60hz",
+      "name_sha256": "c90c8747c06d7774473609b678ca27c5dc5378cb9e693f1a2615d105241e5ede"
+    },
+    {
+      "address": 3246136188,
+      "head_sha256": "d5fe55a5f1d0b6bb7bdbcbeb44f66bd2effc27412a2b816daf774d6c4219d76d",
+      "vic": 32,
+      "name_address": 3242102944,
+      "name": "1920x1080p24hz",
+      "name_sha256": "d4a7f504163cb9cd5a3beaf5156f8ef615059b4617d7b44f26b1f2f76b80abb9"
+    },
+    {
+      "address": 3246131652,
+      "head_sha256": "44df16bd60d8d679f4fbb0d8a5988110d6b7b8d982780e77bdf00e16ff34b31a",
+      "vic": 5,
+      "name_address": 3242102768,
+      "name": "1920x1080i60hz",
+      "name_sha256": "0ce51b087a78fc2fcca0b543b32da0b17a0d1b5474f4e141ecbbdd3426b32df7"
+    },
+    {
+      "address": 3246131148,
+      "head_sha256": "2a5d3bd21a89ab57b52ac24eda63560d09a5bdcd97a326baeee75f855c4684fa",
+      "vic": 20,
+      "name_address": 3242102752,
+      "name": "1920x1080i50hz",
+      "name_sha256": "e938a5f3339cf441171192b5721f143dd93284ed74c05393b013041d5319b463"
+    },
+    {
+      "address": 3246130644,
+      "head_sha256": "707bb6450bd6b2c11b92d6f459432136e676501fe487137ef7144199888c0e3d",
+      "vic": 4,
+      "name_address": 3242102736,
+      "name": "1280x720p60hz",
+      "name_sha256": "06881a5d027ec576d96b8e979943422c05d1b3cf07ce1641caedb777df8399ee"
+    },
+    {
+      "address": 3246130140,
+      "head_sha256": "b27f9cd01c3cd2bcc291d5da923e26d01d1713022f6cd6a7c12f921729e41c9a",
+      "vic": 19,
+      "name_address": 3242102720,
+      "name": "1280x720p50hz",
+      "name_sha256": "e9833abb1dac2bfaa17de40d83c0b7b1553298a8cf4c80e2e185a824aa6b520c"
+    },
+    {
+      "address": 3246129636,
+      "head_sha256": "4351f97085cf4ad8718f1251b34f6a11ac7abe0ee608970f445bb076b5129fe1",
+      "vic": 3,
+      "name_address": 3242102704,
+      "name": "720x480p60hz",
+      "name_sha256": "de16d0b367e6809a518e8967bb68ba2f596790078ef2f4f768a9abfec2fa17c8"
+    },
+    {
+      "address": 3246129132,
+      "head_sha256": "b4a88161db51ef306ac4487e71b4ab2e779b857f2d495615cc7135f93b99f182",
+      "vic": 7,
+      "name_address": 3242102688,
+      "name": "720x480i60hz",
+      "name_sha256": "686ffb12b39a4e0be4d5a62ba291ea86c58ca8513a00e4422931db4ff7e5d607"
+    },
+    {
+      "address": 3246128628,
+      "head_sha256": "99d9f50bbfeb029dfd374f54f314f04b00515b3a3fc3406a98f53b8f9474c6ea",
+      "vic": 18,
+      "name_address": 3242102672,
+      "name": "720x576p50hz",
+      "name_sha256": "055790f1a84013c72abf696e5680f72aaa7c67b47c10cf45beebd0f29643f161"
+    },
+    {
+      "address": 3246128124,
+      "head_sha256": "417e9ce145b78fe422d7c512630c1eec2c8ff7193dd2aab8f08ea7e17d9b2a52",
+      "vic": 22,
+      "name_address": 3242102656,
+      "name": "720x576i50hz",
+      "name_sha256": "616d595823e72936872fcb3d2894974b348aca8dbe66528f4f9895db8ccef5a3"
+    },
+    {
+      "address": 3246126612,
+      "head_sha256": "df1b16fb636cf985dadc77dfbd4307610a5476772a31225ceb3ef54197399e2f",
+      "vic": 353,
+      "name_address": 3242102596,
+      "name": "3840x2160p60hz420",
+      "name_sha256": "1dbfd18a43c1fff1c580d706f2e353ee99ea991197fc8c4431544e7c6a7cd2e0"
+    },
+    {
+      "address": 3246126108,
+      "head_sha256": "52d7ebb40a5fe53209b69df513772b1616dfa17d32d496b9e0c32cb420a0d4cd",
+      "vic": 358,
+      "name_address": 3242102576,
+      "name": "4096x2160p60hz420",
+      "name_sha256": "3ebe1f1716f9276c31f7683fd2614c998a08a905440b9e19027361321a5a3dc7"
+    },
+    {
+      "address": 3246127620,
+      "head_sha256": "20bbfcbeb0f5004dd516d54168c569832245cb178004aad7ef1bd5d0929ccff3",
+      "vic": 352,
+      "name_address": 3242102636,
+      "name": "3840x2160p50hz420",
+      "name_sha256": "beb9049ef6d2a3950b7d6ba6afc5861660348e044abb3999e2bbf89669f0e5a5"
+    },
+    {
+      "address": 3246127116,
+      "head_sha256": "51f67c8e83c2e67ecca16f9a970bb22df96b5aac9c6c82de4057be782d88c316",
+      "vic": 357,
+      "name_address": 3242102616,
+      "name": "4096x2160p50hz420",
+      "name_sha256": "c7c882c4913740ef0e17450c95792df5b13b6e5fe41d4299132863cc58d7abb9"
+    },
+    {
+      "address": 3246125100,
+      "head_sha256": "ed6112b7c5c23ca963e0daf3e63ba0702385bcd7b45f48d9a938671ff11d4ce3",
+      "vic": 89,
+      "name_address": 3242088676,
+      "name": "2560x1080p50hz",
+      "name_sha256": "65f770f23e5a8721edc6bf4d61c1ae1f0f14e27653bb1365853e5d393e5b25fc"
+    },
+    {
+      "address": 3246124596,
+      "head_sha256": "aaa6a501686763d37d1f543608719f91a98725ecdccbdb597bcb6ae5da9b44a2",
+      "vic": 90,
+      "name_address": 3242088692,
+      "name": "2560x1080p60hz",
+      "name_sha256": "cfa05b0d97988c576ddecff3a989f6f34b3b2b9187666a611156c073eefbf507"
+    },
+    {
+      "address": 3246124092,
+      "head_sha256": "2cb532f3d4beeca72baf31306bd301ce37d5ef82efee3e3cf7eeaeefa78840b5",
+      "vic": 768,
+      "name_address": 3242088732,
+      "name": "640x480p60hz",
+      "name_sha256": "cb485f3941d21326a85bb9e68a682f9040b24fb2e2984207ca48eb1fd11b7114"
+    },
+    {
+      "address": 3246123588,
+      "head_sha256": "31d18454a26a3e1fcb813e2439cab84ff67c9d2f00f38efa80a657cf10e4afca",
+      "vic": 769,
+      "name_address": 3242088748,
+      "name": "800x480p60hz",
+      "name_sha256": "9f7234baf1efbae7ba5c990347d239b4a420702605dd5782084591f5c7657cbf"
+    },
+    {
+      "address": 3246123084,
+      "head_sha256": "7ae8d3148356aeabb1cc1ee578ef9159ef909d936f126e7a1641e53e8828d7a7",
+      "vic": 770,
+      "name_address": 3242088764,
+      "name": "800x600p60hz",
+      "name_sha256": "e74d71c421863933b62b469f776bc02b2974932d4152cc6a1bf62793bec9e6cd"
+    },
+    {
+      "address": 3246122580,
+      "head_sha256": "12f23b9df8e70221d192bba53a26972e8854742af8e67c323502ec8eaa5774a1",
+      "vic": 771,
+      "name_address": 3242088780,
+      "name": "852x480p60hz",
+      "name_sha256": "a7f9d4b3b1fdb46c3ace35daf6669a60b92dd38fbea021b2c7ec0a1ef02709e4"
+    },
+    {
+      "address": 3246122076,
+      "head_sha256": "779865d11e07724ffd604e8cab5e53ae1ee4003d84bbf098602ed254ac6c86e5",
+      "vic": 772,
+      "name_address": 3242088796,
+      "name": "854x480p60hz",
+      "name_sha256": "b0dca6bfd02b380f8a785221ab4e30636b7e799a1daed64f3fa7c4b49596a1fd"
+    },
+    {
+      "address": 3246121572,
+      "head_sha256": "2bdee5b781158bd082e658a3e20a44ab08487dfee7b47bd274a3aa6b0f54caf8",
+      "vic": 773,
+      "name_address": 3242088812,
+      "name": "1024x600p60hz",
+      "name_sha256": "7048cf1fd5cf15d0f1dd7c4ee8944f6be4e6951902895c71d2278d646052c753"
+    },
+    {
+      "address": 3246121068,
+      "head_sha256": "ad595a867cdded40c481d8341dd4d1f6a46ae3bddf98a92872d0e89ec32f2270",
+      "vic": 774,
+      "name_address": 3242088828,
+      "name": "1024x768p60hz",
+      "name_sha256": "7797d12046cb491ffde97b10713290c4ece72eefd7c18e6a391ab0a68f295793"
+    },
+    {
+      "address": 3246120564,
+      "head_sha256": "9e15c5cbdbd8b37c1991ecc6e7fffb7b004995af676e57a820e434caff9768d2",
+      "vic": 775,
+      "name_address": 3242088844,
+      "name": "1152x864p75hz",
+      "name_sha256": "cee0907f1238a073f1f6aad76693202cef5db50df4887bb70d44d04024c75703"
+    },
+    {
+      "address": 3246120060,
+      "head_sha256": "d1f4b0dc7bfa14b89881e5f6c059a478417329d0bc4148e101caa516c5cabc9b",
+      "vic": 777,
+      "name_address": 3242088876,
+      "name": "1280x768p60hz",
+      "name_sha256": "3bea54539548298f71fc5ef882e500b76701509b3931ac65f0a641711ac1894e"
+    },
+    {
+      "address": 3246119556,
+      "head_sha256": "1c9bb3fc7717971c902b7dd7c097e3c7ac2c6c0e2a03edfcf9ef6504efb722d3",
+      "vic": 778,
+      "name_address": 3242088892,
+      "name": "1280x800p60hz",
+      "name_sha256": "fafbdddc8f3561a265a7ea1566a9b1d986929e60546865f4a1f2f824dbe54178"
+    },
+    {
+      "address": 3246119052,
+      "head_sha256": "47a31d5f41e579fb98ff1e63d0849b8fc38605d600e08f75f4b249afabd9c085",
+      "vic": 779,
+      "name_address": 3242088908,
+      "name": "1280x960p60hz",
+      "name_sha256": "2cde534fbb6a5ef3bdb6d23f5cddc6aa248117bd446d93ae3757c8e19889b65a"
+    },
+    {
+      "address": 3246118548,
+      "head_sha256": "b98c2922717f9e496e39beeded41d58acaf7ae8196c1a9bdcd2d67fae39a95e1",
+      "vic": 780,
+      "name_address": 3242088924,
+      "name": "1280x1024p60hz",
+      "name_sha256": "1b0197b48516833a74778d8b047638a644d397a2d486a01a66a9d4f38fdb3766"
+    },
+    {
+      "address": 3246118044,
+      "head_sha256": "d5df3d16a4b9adc797f77ad930e241e37a109e65012562c375f8a952a82a509b",
+      "vic": 781,
+      "name_address": 3242088940,
+      "name": "1360x768p60hz",
+      "name_sha256": "b911c7fc94780cfbc8349651d1e5461239be28ab43570a4171f13f377fc56cd1"
+    },
+    {
+      "address": 3246117540,
+      "head_sha256": "1a2a2ae3e29a774033284cf9d8bf6c25bcb796c66b7af6c54010baf1de7b6751",
+      "vic": 782,
+      "name_address": 3242088956,
+      "name": "1366x768p60hz",
+      "name_sha256": "6c1f31053f8b421a06ea9cc2ad43f475a742d47e3d1321809548b918df447e05"
+    },
+    {
+      "address": 3246117036,
+      "head_sha256": "b1956bd56924f8eafddfcaed38f7003e6ccdb4742883f9cea1278ab5e14497b6",
+      "vic": 783,
+      "name_address": 3242088972,
+      "name": "1400x1050p60hz",
+      "name_sha256": "2934f384f73da54a9dc4b660f7e8bd007c23ec23fb5371087825f0c42a03524d"
+    },
+    {
+      "address": 3246116532,
+      "head_sha256": "2b1ed58df617e072d4b38af998fde4fc5f833adc5af4386791d6078ad1a4d3bf",
+      "vic": 784,
+      "name_address": 3242088988,
+      "name": "1440x900p60hz",
+      "name_sha256": "b85534a3d8fa6b4b3b643aa6befa04a411b59143135cd9fba3395bba1ec45d60"
+    },
+    {
+      "address": 3246116028,
+      "head_sha256": "50294f65c4b951bb64866a50e7308b40f56bad68ec8874fd6bea795008d6741f",
+      "vic": 785,
+      "name_address": 3242089004,
+      "name": "1440x2560p60hz",
+      "name_sha256": "457eb52958239453595a2b09730f044d438738dcc5288a88907144ebf2b930ff"
+    },
+    {
+      "address": 3246115524,
+      "head_sha256": "52400beeedb915d58a67ea2a474f0f2944797718c26ed6c885915757a9eca108",
+      "vic": 786,
+      "name_address": 3242089020,
+      "name": "1600x900p60hz",
+      "name_sha256": "eecda528d874e30bdd63a9049455102864600b83863890173dd6c94d561a57fa"
+    },
+    {
+      "address": 3246115020,
+      "head_sha256": "58a4163c27922315cf40c4738035734d9c722c12520efa6a129e3fd1527b53a1",
+      "vic": 787,
+      "name_address": 3242089036,
+      "name": "1600x1200p60hz",
+      "name_sha256": "5e5d2684d281e1e98afebea3b0d78f1474fcf3e68f7bbc2579978d21fb771c38"
+    },
+    {
+      "address": 3246114516,
+      "head_sha256": "ce65dcf93d7e2d0b43c460541870b676475f25dcb8c2c7087733f3e7424c0009",
+      "vic": 788,
+      "name_address": 3242089052,
+      "name": "1680x1050p60hz",
+      "name_sha256": "bfeaa0fffbc37f7114a8f01b0c66bb00f50334ee5637487bd6e9bb3902272faf"
+    },
+    {
+      "address": 3246114012,
+      "head_sha256": "1ce620698ee06d582a2bfc6b9230f6cc063af68c5a6c7c308dbab6ff16f179e7",
+      "vic": 789,
+      "name_address": 3242089068,
+      "name": "1920x1200p60hz",
+      "name_sha256": "7195593e5f4b7ff485b50e0fef46ef31e54ada064bd644639fa0ceb1927bf784"
+    },
+    {
+      "address": 3246113508,
+      "head_sha256": "bbcf52b6dc5fe0459959dfad09db9b8a978f6c0b0acfb9a8f2f717008738a81e",
+      "vic": 790,
+      "name_address": 3242089084,
+      "name": "2160x1200p90hz",
+      "name_sha256": "60ca2eb487a07687371b3f35652d023f32d54f229c18e727bb38e3bafa39356d"
+    },
+    {
+      "address": 3246113004,
+      "head_sha256": "f2576b31ead620061d482f3c4a162c41989db2af08144bfccaf0069cdd83b00f",
+      "vic": 793,
+      "name_address": 3242089116,
+      "name": "2560x1600p60hz",
+      "name_sha256": "628414f001e3af58342e150a022e6b0363996b6f1f440f3955c08d24ab8d404b"
+    }
+  ],
+  "full_hdmi_port_complete": false,
+  "hardware_tested": false,
+  "flash_approved": false,
+  "stock_noop_pll_rates": [
+    3960000,
+    4640625,
+    4950000,
+    5568750
+  ],
+  "stock_noop_pll_policy": "Preserve and report stock GXL helper no-ops, proven by bounded stock emulation; do not invent PLL programming."
+}

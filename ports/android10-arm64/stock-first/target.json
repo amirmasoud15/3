@@ -61,5 +61,8 @@
   "hdmi_clock_phy_hardware_parity_verified": false,
   "hdmi_clock_phy_integrated_kernel_evidence": "ports/android10-arm64/stock-first/clock-build-evidence.json",
   "hdmi_complete_clock_mode_tables_stock_equivalent": false,
-  "hdmi_clock_mode_table_blocker_audit": "ports/android10-arm64/stock-first/clock-table-audit.json"
+  "hdmi_clock_mode_table_blocker_audit": "ports/android10-arm64/stock-first/clock-table-audit.json",
+  "hdmi_mode_tables_source_transform_implemented": true,
+  "hdmi_mode_tables_source_profile": "ports/android10-arm64/stock-first/mode-table-port.json",
+  "hdmi_mode_tables_integrated_kernel_link_verified": false
 }
