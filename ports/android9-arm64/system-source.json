@@ -1,0 +1,15 @@
+{
+  "repository": "phhusson/treble_experimentations",
+  "release_tag": "v123",
+  "asset_id": 16742608,
+  "filename": "system-arm64-aonly-vanilla-nosu.img.xz",
+  "download_url": "https://github.com/phhusson/treble_experimentations/releases/download/v123/system-arm64-aonly-vanilla-nosu.img.xz",
+  "archive_bytes": 450279704,
+  "expected_archive_sha256": null,
+  "expected_system_sha256": null,
+  "source_signature_verified": false,
+  "expected_api": 28,
+  "expected_release": "9",
+  "system_partition_budget_bytes": 1610612736,
+  "boot_pairing_tested": false
+}

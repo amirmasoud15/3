@@ -1,0 +1,243 @@
+name: ARM64 Pie experimental boot build and publication
+on:
+  workflow_dispatch:
+    inputs:
+      publish_experimental:
+        description: Publish the untested boot candidate to the current Arena branch
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: write
+jobs:
+  gxlx-port:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CROSS_COMPILE_ARM32: arm-linux-gnueabi-
+      LOCALVERSION: ''
+      KBUILD_BUILD_USER: arena
+      KBUILD_BUILD_HOST: reference
+      KBUILD_BUILD_TIMESTAMP: Sun Dec 6 00:00:00 UTC 2026
+      KBUILD_BUILD_VERSION: '1'
+      KCFLAGS: -Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: true
+      - name: Enforce the active Arena branch
+        run: test "$GITHUB_REF" = 'refs/heads/arena/f2a80eb2-3'
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu gcc-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
+          python3 -m pip install pyelftools==0.32
+          mkdir -p .cache/gxlx reports
+          python3 -m unittest discover -s tests -p test_arm64_pie_boot.py -v
+          python3 -m unittest discover -s tests -p test_android9_arm64_intake.py -v
+      - name: Fetch pinned stock boot and reference source (never flash or execute stock)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api 'repos/amirmasoud15/2/contents/boot.img?ref=3b1b60e3a8e3cc755685208c300b38e57d9bd5f2' -H 'Accept: application/vnd.github.raw' > .cache/gxlx/stock-boot.img
+          echo '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47  .cache/gxlx/stock-boot.img' | sha256sum -c -
+          curl --fail --location --retry 2 'https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9/tar.gz/f90a00481e81b9ac4ebeabb8e706a87e25249890' -o .cache/gxlx/kernel.tar.gz
+          echo 'eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0  .cache/gxlx/kernel.tar.gz' | sha256sum -c -
+          mkdir .cache/gxlx/kernel
+          tar -xzf .cache/gxlx/kernel.tar.gz --strip-components=1 -C .cache/gxlx/kernel
+      - name: Reconstruct independent GXLX tables and integrate without renaming GXL
+        run: |
+          python3 tools/gxlx_pinctrl_port.py --stock-boot .cache/gxlx/stock-boot.img --kernel .cache/gxlx/kernel --output reports/gxlx-preparation.json
+          python3 tools/apply_arm64_kernel_edits.py --source .cache/gxlx/kernel > reports/release-edit.json
+          cp .cache/gxlx/kernel/drivers/amlogic/pinctrl/pinctrl-meson-gxlx.c reports/
+          cp .cache/gxlx/kernel/COPYING reports/COPYING-linux
+          python3 -m unittest discover -s tests -p test_gxlx_pinctrl_port.py -v
+      - name: Configure distinct reference-only kernel with GXLX enabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          K="$PWD/.cache/gxlx/kernel"; O="$PWD/.cache/gxlx/kout"
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- g12a_defconfig 2>&1 | tee reports/configure.log
+          "$K/scripts/config" --file "$O/.config" -e AMLOGIC_PINCTRL_MESON_GXLX -e COMPAT -e MODULES -e MODVERSIONS -e BT -e BT_LE -e RFKILL -e AMLOGIC_BT_DEVICE -e CFG80211 -e CFG80211_WEXT -e WEXT_PRIV -e ANDROID_BINDER_IPC -d ANDROID_BINDER_IPC_32BIT -d LOCALVERSION_AUTO --set-str LOCALVERSION '-arena-gxlx-ref' --set-str ANDROID_BINDER_DEVICES 'binder,hwbinder,vndbinder'
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a reports/configure.log
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 modules_prepare 2>&1 | tee -a reports/configure.log
+          grep -Fx 'CONFIG_AMLOGIC_PINCTRL_MESON_GXLX=y' "$O/.config"
+          grep -Fx '4.9.337-arena-gxlx-ref' "$O/include/config/kernel.release"
+          cp "$O/.config" reports/kernel-config
+      - name: Compile real GXLX object
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C "$PWD/.cache/gxlx/kernel" O="$PWD/.cache/gxlx/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 drivers/amlogic/pinctrl/pinctrl-meson-gxlx.o 2>&1 | tee reports/gxlx-build.log
+          python3 tools/verify_gxlx_pinctrl.py --object .cache/gxlx/kout/drivers/amlogic/pinctrl/pinctrl-meson-gxlx.o --report reports/gxlx-object-verification.json 2>&1 | tee reports/gxlx-verification.log
+      - name: Link complete reference kernel with the new built-in GXLX port
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C "$PWD/.cache/gxlx/kernel" O="$PWD/.cache/gxlx/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 Image modules 2>&1 | tee reports/full-link.log
+          python3 - <<'PY' 2>&1 | tee reports/full-link-verification.log
+          import hashlib,json,sys
+          from pathlib import Path
+          from elftools.elf.elffile import ELFFile
+          sys.path.insert(0,'tools')
+          from verify_arm64_kernel_link import check_vmlinux,parse_symvers,fingerprint
+          k=Path('.cache/gxlx/kout')
+          config=set((k/'.config').read_text().splitlines())
+          assert {'CONFIG_64BIT=y','CONFIG_AMLOGIC_PINCTRL_MESON_GXLX=y','CONFIG_COMPAT=y','CONFIG_MODVERSIONS=y','CONFIG_ANDROID_BINDER_IPC=y'}.issubset(config)
+          assert 'CONFIG_ANDROID_BINDER_IPC_32BIT=y' not in config
+          assert (k/'include/config/kernel.release').read_text().strip()=='4.9.337-arena-gxlx-ref'
+          with (k/'vmlinux').open('rb') as f:
+              elf=ELFFile(f)
+              details=check_vmlinux(elf,'CONFIG_RELOCATABLE=y' in config)
+              symbols=elf.get_section_by_name('.symtab')
+              for name in ('meson_gxlx_pinctrl_driver','meson_gxlx_periphs_pinctrl_data','meson_gxlx_aobus_pinctrl_data','gxlx_pmx_init'):
+                  found=symbols.get_symbol_by_name(name)
+                  assert found and any(s['st_shndx']!='SHN_UNDEF' for s in found),name
+          image=k/'arch/arm64/boot/Image'
+          assert image.read_bytes()[56:60]==b'ARMd'
+          exports=parse_symvers(k/'Module.symvers');assert len(exports)>1000
+          result={'state':'gxlx-stock-data-port-linked-in-reference-kernel-NOT-FOR-FLASH','release':'4.9.337-arena-gxlx-ref','kernel':details,'Image':fingerprint(image),'kernel_config':fingerprint(k/'.config'),'Module.symvers':fingerprint(k/'Module.symvers'),'kernel_export_count':len(exports),'gxlx_init_and_tables_present_in_vmlinux':True,'exact_board_config_verified':False,'hardware_tested':False,'boot_image_created':False,'flash_approved':False,'full_stock_parity_verified':False,'external_modules_checked_in_this_step':False}
+          Path('reports/gxlx-kernel-verification.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('::notice title=GXLX full reference link::'+json.dumps(result,separators=(',',':')))
+          PY
+      - name: Prepare pinned Wi-Fi Bluetooth and Mali sources for this new release
+        run: |
+          curl --fail --location --retry 2 'https://codeload.github.com/veltlion/MT7668/tar.gz/f43a2914328c9504a9913bc549e073a14aa8d5c7' -o .cache/gxlx/wifi.tar.gz
+          python3 tools/prepare_mt7668_arm64.py --archive .cache/gxlx/wifi.tar.gz --output .cache/gxlx/wifi > reports/wifi-preparation.json
+          curl --fail --location --retry 2 'https://codeload.github.com/feryw/mt7668-bluetooth-mod/tar.gz/0b3cfd4b7d7a39ee33b590a5d380f63924a93940' -o .cache/gxlx/bt.tar.gz
+          python3 tools/prepare_btmtk_arm64.py --archive .cache/gxlx/bt.tar.gz --output .cache/gxlx/bluetooth > reports/bluetooth-preparation.json
+          git clone --filter=blob:none --depth=1 --no-checkout --branch khadas-vim3-pie https://github.com/khadas/android_hardware_arm_gpu.git .cache/gxlx/gpu-source
+          git -C .cache/gxlx/gpu-source fetch --filter=blob:none --depth=1 origin be29f1f274e3798d3ab2d7c489e47f8de20e8cf3
+          git -C .cache/gxlx/gpu-source sparse-checkout set mali utgard/platform
+          git -C .cache/gxlx/gpu-source read-tree -mu be29f1f274e3798d3ab2d7c489e47f8de20e8cf3
+          python3 tools/prepare_mali_arm64.py --source .cache/gxlx/gpu-source --output .cache/gxlx/mali > reports/gpu-preparation.json
+      - name: Relink all three external modules against this exact GXLX reference build
+        shell: bash
+        run: |
+          set -euo pipefail
+          for DRIVER in wifi bluetooth; do
+            make -C "$PWD/.cache/gxlx/kernel" O="$PWD/.cache/gxlx/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/.cache/gxlx/$DRIVER" -j4 modules 2>&1 | tee "reports/$DRIVER-link.log"
+          done
+          make -C "$PWD/.cache/gxlx/kernel" O="$PWD/.cache/gxlx/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/.cache/gxlx/mali" CONFIG_MALI400=m -j4 modules 2>&1 | tee reports/gpu-link.log
+          python3 - <<'PY' 2>&1 | tee reports/module-verification.log
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from verify_arm64_kernel_link import verify,parse_symvers,inspect_module
+          profile=json.loads(Path('ports/android10-arm64/kernel/reference.json').read_text())
+          profile['localversion']='-arena-gxlx-ref'
+          root=Path('.cache/gxlx')
+          report=verify(root/'kout',root/'wifi',root/'bluetooth',profile)
+          report['modules']['P06-gpu']=inspect_module(root/'mali/mali.ko',report['kernel_release'],parse_symvers(root/'kout/Module.symvers'),['of:N*T*Carm,mali-450'])
+          report['scope']='All three modules relinked for the new GXLX stock-data reference kernel; NOT a board release'
+          report['source_port']='ports/android10-arm64/board/port.json'
+          report['external_modules_relinked_for_this_release']=True
+          Path('reports/all-module-verification.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('::notice title=GXLX all module CRC verification::'+json.dumps(report,separators=(',',':')))
+          PY
+      - name: Build and independently round-trip-check the experimental Android9 boot
+        run: |
+          python3 tools/package_arm64_pie_boot.py --stock-boot .cache/gxlx/stock-boot.img --kernel-output .cache/gxlx/kout --module-report reports/all-module-verification.json --output experimental/arm64-pie
+          cp ports/android9-arm64/README.fa.md experimental/arm64-pie/README.fa.md
+          cp .cache/gxlx/kernel/COPYING experimental/arm64-pie/COPYING-linux
+          cp reports/pinctrl-meson-gxlx.c experimental/arm64-pie/
+          cp reports/all-module-verification.json experimental/arm64-pie/unstripped-module-verification.json
+          python3 - <<'PY'
+          import json,os,shutil,subprocess,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from verify_arm64_kernel_link import parse_symvers,inspect_module,fingerprint
+          root=Path('.cache/gxlx');out=Path('experimental/arm64-pie');modules=out/'modules';modules.mkdir()
+          exports=parse_symvers(root/'kout/Module.symvers')
+          checks={}
+          for name in ('mt7668','bluetooth','mali'):
+              profile=Path('ports/android10-arm64')/name/'port.json'
+              if profile.is_file():shutil.copyfile(profile,out/(name+'-source.json'))
+          for source,aliases in ((root/'wifi/wlan_mt76x8_sdio.ko',['sdio:c*v037Ad7608*']),
+                                 (root/'bluetooth/btmtksdio.ko',['sdio:c*v037Ad7668*']),
+                                 (root/'mali/mali.ko',['of:N*T*Carm,mali-450'])):
+              target=modules/source.name
+              shutil.copyfile(source,target)
+              subprocess.run(['aarch64-linux-gnu-strip','--strip-debug',str(target)],check=True)
+              checks[target.name]=inspect_module(target,'4.9.337-arena-gxlx-ref',exports,aliases)
+          (out/'native-module-verification.json').write_text(json.dumps(checks,indent=2)+'\n')
+          versions={tool:subprocess.check_output([tool,'--version'],text=True).splitlines()[0] for tool in ('aarch64-linux-gnu-gcc','aarch64-linux-gnu-ld','arm-linux-gnueabi-gcc','make','python3')}
+          provenance={'repository':os.environ['GITHUB_REPOSITORY'],'source_revision':os.environ['GITHUB_SHA'],
+                      'workflow_run_id':os.environ['GITHUB_RUN_ID'],'tools':versions,
+                      'kernel_source_commit':'f90a00481e81b9ac4ebeabb8e706a87e25249890',
+                      'ramdisk_init_is_arm64':False,'hardware_tested':False,'flash_approved':False}
+          (out/'build-provenance.json').write_text(json.dumps(provenance,indent=2)+'\n')
+          lines=[]
+          for path in sorted(out.rglob('*')):
+              if path.is_file() and path.name!='SHA256SUMS':
+                  lines.append(fingerprint(path)['sha256']+'  '+path.relative_to(out).as_posix())
+          (out/'SHA256SUMS').write_text('\n'.join(lines)+'\n')
+          PY
+          (cd experimental/arm64-pie && sha256sum -c SHA256SUMS)
+      - name: Publish requested experimental files to the SAME branch only
+        if: ${{ inputs.publish_experimental }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/arena/f2a80eb2-3'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- experimental/arm64-pie
+          git commit -m 'Publish UNTESTED ARM64 Pie boot candidate and verification reports'
+          git push origin HEAD:arena/f2a80eb2-3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: EXPERIMENTAL-ARM64-Pie-boot-NOT-DEVICE-TESTED
+          path: experimental/arm64-pie/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Expose bounded errors
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ('configure.log','gxlx-build.log','gxlx-verification.log','full-link.log','full-link-verification.log','wifi-link.log','bluetooth-link.log','gpu-link.log','module-verification.log'):
+              p=Path('reports')/name
+              if not p.exists():continue
+              lines=p.read_text(errors='replace').splitlines()
+              errors=list(dict.fromkeys(s for s in lines if any(w in s.lower() for w in ('error:','error ','valueerror','undefined reference','assertionerror'))))
+              for s in errors[:10]:print('::error::'+s.replace('%','%25'))
+              print('::notice title='+name+' tail::'+'\n'.join(lines[-12:]).replace('%','%25').replace('\n','%0A'))
+          PY
+      - name: Remove raw stock and kernel binaries before report publication
+        if: always()
+        run: |
+          rm -f .cache/gxlx/stock-boot.img .cache/gxlx/kernel.tar.gz
+          printf '%s\n' 'Source and reports only. No boot.img, DTB, raw Image or installable modules.' > reports/NOT-FOR-FLASH.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: GXLX-stock-data-port-reports-NOT-FOR-FLASH
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error
+  pie-system-intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install read-only host filesystem tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs
+          python3 -m pip install pyelftools==0.32
+      - name: Acquire observed Android9 ARM64 A-only no-root vanilla source
+        run: PATH="/usr/sbin:$PATH" python3 tools/intake_android9_arm64.py --work .cache/pie-intake --reports reports/pie-intake
+      - name: Remove all downloaded system images before facts publication
+        if: always()
+        run: rm -rf -- .cache/pie-intake
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Android9-ARM64-system-intake-facts-NOT-INSTALLABLE
+          path: reports/pie-intake/
+          retention-days: 14
+          if-no-files-found: error

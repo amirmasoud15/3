@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Read-only acquisition of an observed ARM64 A-only Pie image; no AVB surgery."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import urllib.request
+
+from prepare_lineage17 import decompress_xz, ext_info, avb_footer, file_hashes
+from firmware_intake import read_metadata
+from audit_android10_compat import elf, fs, rc_facts
+from intake_lineage17_arm64 import minimum_size_estimate
+
+ROOT=Path(__file__).resolve().parents[1]
+SOURCE=ROOT/'ports/android9-arm64/system-source.json'
+
+
+def inspect(image):
+    raw=read_metadata(image,'/build.prop')
+    props={}
+    allowed={'ro.build.version.sdk','ro.build.version.release','ro.product.cpu.abilist',
+             'ro.product.cpu.abilist64','ro.vndk.version','ro.zygote','ro.build.system_root_image'}
+    for line in raw.decode(errors='replace').splitlines():
+        key,sep,value=line.partition('=')
+        if sep and key in allowed and len(value)<=256 and all(ord(c)>=32 for c in value):props[key]=value
+    if props.get('ro.build.version.sdk')!='28' or props.get('ro.build.version.release')!='9':
+        raise ValueError('Not Android9/API28 non-SAR build.prop')
+    if 'arm64-v8a' not in (props.get('ro.product.cpu.abilist','')+','+props.get('ro.product.cpu.abilist64','')).split(','):
+        raise ValueError('ARM64 ABI declaration absent')
+    binaries={}
+    for path,bits,machine in (('/bin/app_process64',64,'EM_AARCH64'),('/bin/linker64',64,'EM_AARCH64'),('/lib64/libbinder.so',64,'EM_AARCH64'),('/bin/app_process32',32,'EM_ARM')):
+        data=read_metadata(image,path);facts=elf(data)
+        if not facts or facts['bits']!=bits or facts['machine']!=machine:
+            raise ValueError('Wrong or absent dual-ABI binary: '+path)
+        binaries[path]={'sha256':hashlib.sha256(data).hexdigest(),**facts}
+    rcs={}
+    for path in ('/etc/init/zygote/init.zygote64_32.rc','/etc/init/init.treble-environ.rc','/etc/init/init.legacy-gsi.rc'):
+        data=fs(image,path)
+        if data:rcs[path]=rc_facts(data)
+    return {'properties':props,'binaries':binaries,'rc_files':rcs,
+            'actual_arm64_verified':True,'static_ramdisk_init_provided':False,
+            'linker_namespace_resolution_verified':False,'hardware_tested':False}
+
+
+def acquire(work,reports):
+    if work.exists():raise FileExistsError('Intake workspace must be new')
+    work.mkdir(parents=True);reports.mkdir(parents=True,exist_ok=True)
+    spec=json.loads(SOURCE.read_text())
+    request=urllib.request.Request('https://api.github.com/repos/'+spec['repository']+'/releases/tags/'+spec['release_tag'],headers={'User-Agent':'BoardFirmwareAudit/1.0'})
+    with urllib.request.urlopen(request,timeout=60) as response:
+        release=json.loads(response.read(2*1024**2))
+    asset=next((a for a in release['assets'] if a['id']==spec['asset_id'] and a['name']==spec['filename']),None)
+    if not asset or asset['browser_download_url']!=spec['download_url'] or asset['size']!=spec['archive_bytes']:
+        raise ValueError('Observed upstream release asset changed')
+    archive=work/'system.img.xz'
+    with urllib.request.urlopen(spec['download_url'],timeout=120) as response,archive.open('xb') as output:
+        size=0
+        while True:
+            chunk=response.read(8*1024**2)
+            if not chunk:break
+            size+=len(chunk)
+            if size>spec['archive_bytes']:raise ValueError('Archive exceeds pinned asset size')
+            output.write(chunk)
+    if size!=spec['archive_bytes']:raise ValueError('Truncated upstream asset')
+    hashes=file_hashes(archive)
+    if spec['expected_archive_sha256'] and hashes['sha256']!=spec['expected_archive_sha256']:
+        raise ValueError('Pinned Pie archive hash changed')
+    image=work/'system.img';decompress_xz(archive,image)
+    system=file_hashes(image)
+    if spec['expected_system_sha256'] and system['sha256']!=spec['expected_system_sha256']:
+        raise ValueError('Pinned Pie system hash changed')
+    filesystem=ext_info(image)
+    estimate=minimum_size_estimate(image,filesystem['block_size'],system['sha256'])
+    android=inspect(image)
+    report={'scope':'Read-only ARM64 Pie intake, NOT a prepared/boot-tested system',
+            'source':spec,'archive':hashes,'system_image':system,'filesystem':filesystem,
+            'avb_footer':avb_footer(image),'minimum_size_estimate':estimate,'android':android,
+            'raw_image_fits_system_partition':system['size']<=spec['system_partition_budget_bytes'],
+            'source_signature_verified':False,'system_image_modified':False,'system_candidate_created':False,
+            'boot_pairing_tested':False,'hardware_tested':False,'ready_for_flash':False}
+    (reports/'android9-intake.json').write_text(json.dumps(report,indent=2)+'\n')
+    # Keep annotations short enough to survive GitHub's transport limits.
+    for title,value in (('Pie acquisition',{'archive':hashes,'system_image':system}),('Pie filesystem',{'filesystem':filesystem,'avb_footer':report['avb_footer'],'minimum_size_estimate':estimate,'raw_image_fits_system_partition':report['raw_image_fits_system_partition']}),('Pie ARM64 ABI',{'properties':android['properties'],'binaries':android['binaries']})):
+        print('::notice title='+title+'::'+json.dumps(value,separators=(',',':')))
+    return report
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--work',type=Path,required=True)
+    parser.add_argument('--reports',type=Path,required=True)
+    args=parser.parse_args()
+    acquire(args.work,args.reports)
