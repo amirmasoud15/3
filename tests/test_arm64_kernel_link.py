@@ -1,0 +1,96 @@
+"""Host verification tests: not an ARM64 kernel build or hardware test."""
+import importlib.util
+import json
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(name, filename):
+    spec = importlib.util.spec_from_file_location(name, ROOT/'tools'/filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+verify = load('kernel_link_verify', 'verify_arm64_kernel_link.py')
+edits = load('kernel_edits', 'apply_arm64_kernel_edits.py')
+
+
+def record(crc, name):
+    return struct.pack('<Q', crc)+name.encode().ljust(56, b'\0')
+
+
+class KernelLinkTests(unittest.TestCase):
+    def test_version_records_must_match_actual_export_crcs(self):
+        data = record(0x1234, 'module_layout')+record(0x5678, 'cfg80211_scan_done')
+        exported = {'module_layout': 0x1234, 'cfg80211_scan_done': 0x5678}
+        self.assertEqual(verify.check_versions(data, exported), set(exported))
+        exported['cfg80211_scan_done'] = 0x8765
+        with self.assertRaisesRegex(ValueError, 'CRC'):
+            verify.check_versions(data, exported)
+
+    def test_empty_truncated_or_duplicate_versions_rejected(self):
+        exported = {'module_layout': 1}
+        for data in (b'', b'x'*63, record(1, 'module_layout')*2):
+            with self.assertRaises(ValueError):
+                verify.check_versions(data, exported)
+
+    def test_versioned_layout_and_every_symbol_must_be_exported(self):
+        with self.assertRaisesRegex(ValueError, 'layout'):
+            verify.check_versions(record(1, 'symbol'), {'symbol': 1})
+        with self.assertRaisesRegex(ValueError, 'CRC'):
+            verify.check_versions(record(1, 'unknown'), {'module_layout': 1})
+
+    def test_module_symvers_must_include_real_layout_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)/'Module.symvers'
+            p.write_text('0x1234 module_layout vmlinux EXPORT_SYMBOL\n')
+            self.assertEqual(verify.parse_symvers(p), {'module_layout': 0x1234})
+            p.write_text('0x1234 module_layout vmlinux\n0x4567 module_layout vmlinux\n')
+            with self.assertRaisesRegex(ValueError, 'Conflicting'):
+                verify.parse_symvers(p)
+            p.write_text('0x1234 other vmlinux\n')
+            with self.assertRaisesRegex(ValueError, 'layout'):
+                verify.parse_symvers(p)
+
+    def test_kernel_edits_validate_all_preconditions_before_any_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p = root/'driver.c'
+            p.write_text('original')
+            changes = [{'file': 'driver.c', 'old': 'original', 'new': 'fixed', 'count': 1, 'reason': 'fixture'},
+                       {'file': 'driver.c', 'old': 'absent', 'new': 'other', 'count': 1, 'reason': 'fixture'}]
+            with self.assertRaisesRegex(ValueError, 'precondition'):
+                edits.apply(root, changes)
+            self.assertEqual(p.read_text(), 'original')
+            report = edits.apply(root, changes[:1])
+            self.assertEqual(p.read_text(), 'fixed')
+            self.assertEqual(len(report[0]['new_sha256']), 64)
+
+    def test_kernel_edits_reject_escape_and_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'driver.c').write_text('original')
+            (root/'alias.c').symlink_to(root/'driver.c')
+            for name in ('../escape', '/absolute', 'alias.c'):
+                with self.assertRaises(ValueError):
+                    edits.apply(root, [{'file': name, 'old': 'original', 'new': 'fixed', 'count': 1, 'reason': 'fixture'}])
+            self.assertEqual((root/'driver.c').read_text(), 'original')
+
+    def test_reference_profile_never_claims_board_or_arm32_approval(self):
+        p = json.loads((ROOT/'ports/android10-arm64/kernel/reference.json').read_text())
+        self.assertEqual(p['architecture'], 'arm64')
+        self.assertEqual(p['localversion'], '-arena-arm64-ref')
+        self.assertIn('CONFIG_MODVERSIONS=y', p['required_config'])
+        self.assertIn('CONFIG_ANDROID_BINDER_IPC_32BIT=y', p['forbidden_config'])
+        for name in ('exact_board_configuration_verified', 'dtb_built_or_verified',
+                     'boot_image_packaged', 'flash_approved', 'arm32_build_verified'):
+            self.assertFalse(p[name])
+
+
+if __name__ == '__main__':
+    unittest.main()

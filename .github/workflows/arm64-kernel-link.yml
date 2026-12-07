@@ -1,0 +1,139 @@
+name: ARM64 reference kernel and module link (NOT FOR FLASH)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/arm64-kernel-link.yml"
+      - "ports/android10-arm64/kernel/**"
+      - "tools/apply_arm64_kernel_edits.py"
+      - "tools/verify_arm64_kernel_link.py"
+permissions:
+  contents: read
+jobs:
+  reference-link:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      CROSS_COMPILE_ARM32: arm-linux-gnueabi-
+      KBUILD_BUILD_USER: arena
+      KBUILD_BUILD_HOST: reference
+      KBUILD_BUILD_TIMESTAMP: Sun Dec 6 00:00:00 UTC 2026
+      KBUILD_BUILD_VERSION: '1'
+      KCFLAGS: -Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install cross-build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
+          python3 -m pip install pyelftools==0.32
+          mkdir -p reports .cache/arm64-link
+          { aarch64-linux-gnu-gcc --version; arm-linux-gnueabi-gcc --version; make --version; } > reports/toolchain.txt
+      - name: Check verification safeguards on host
+        run: python3 -m unittest discover -s tests -p test_arm64_kernel_link.py -v
+      - name: Fetch pinned sources and apply bounded source edits
+        run: |
+          curl --fail --location --retry 2 'https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9/tar.gz/f90a00481e81b9ac4ebeabb8e706a87e25249890' -o .cache/arm64-link/kernel.tar.gz
+          echo 'eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0  .cache/arm64-link/kernel.tar.gz' | sha256sum -c -
+          mkdir .cache/arm64-link/kernel
+          tar -xzf .cache/arm64-link/kernel.tar.gz --strip-components=1 -C .cache/arm64-link/kernel
+          python3 tools/apply_arm64_kernel_edits.py --source .cache/arm64-link/kernel > reports/kernel-source-edits.json
+          curl --fail --location --retry 2 'https://codeload.github.com/veltlion/MT7668/tar.gz/f43a2914328c9504a9913bc549e073a14aa8d5c7' -o .cache/arm64-link/wifi.tar.gz
+          python3 tools/prepare_mt7668_arm64.py --archive .cache/arm64-link/wifi.tar.gz --output .cache/arm64-link/wifi > reports/P01-preparation.json
+          curl --fail --location --retry 2 'https://codeload.github.com/feryw/mt7668-bluetooth-mod/tar.gz/0b3cfd4b7d7a39ee33b590a5d380f63924a93940' -o .cache/arm64-link/bt.tar.gz
+          python3 tools/prepare_btmtk_arm64.py --archive .cache/arm64-link/bt.tar.gz --output .cache/arm64-link/bluetooth > reports/P02-preparation.json
+      - id: configure
+        name: Configure ARM64 reference with COMPAT and native 64-bit Binder ABI
+        shell: bash
+        run: |
+          set -euo pipefail
+          K="$PWD/.cache/arm64-link/kernel"
+          O="$PWD/.cache/arm64-link/kout"
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- g12a_defconfig 2>&1 | tee reports/configure.log
+          "$K/scripts/config" --file "$O/.config" -e COMPAT -e MODULES -e MODVERSIONS -e BT -e BT_LE -e RFKILL -e AMLOGIC_BT_DEVICE -e CFG80211 -e CFG80211_WEXT -e WEXT_PRIV -e ANDROID_BINDER_IPC -d ANDROID_BINDER_IPC_32BIT -d LOCALVERSION_AUTO --set-str LOCALVERSION '-arena-arm64-ref' --set-str ANDROID_BINDER_DEVICES 'binder,hwbinder,vndbinder'
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a reports/configure.log
+          cp "$O/.config" reports/kernel-config
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path('ports/android10-arm64/kernel/reference.json').read_text())
+          c=set(Path('reports/kernel-config').read_text().splitlines())
+          assert set(p['required_config']).issubset(c)
+          assert not set(p['forbidden_config']) & c
+          PY
+      - id: kernel
+        name: Build full vmlinux Image and configured in-tree modules with symbol CRCs
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C "$PWD/.cache/arm64-link/kernel" O="$PWD/.cache/arm64-link/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 Image modules 2>&1 | tee reports/kernel-build.log
+          test -s .cache/arm64-link/kout/Module.symvers
+      - id: wifi
+        name: Link MT7668 SDIO Wi-Fi module against the full reference kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C "$PWD/.cache/arm64-link/kernel" O="$PWD/.cache/arm64-link/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/.cache/arm64-link/wifi" -j4 modules 2>&1 | tee reports/wifi-link.log
+      - id: bluetooth
+        name: Link MT7668 SDIO Bluetooth module against the same reference kernel
+        if: ${{ !cancelled() && steps.kernel.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C "$PWD/.cache/arm64-link/kernel" O="$PWD/.cache/arm64-link/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/.cache/arm64-link/bluetooth" -j4 modules 2>&1 | tee reports/bluetooth-link.log
+      - name: Verify ELF module CRCs imports release aliases and kernel Image
+        run: |
+          python3 tools/verify_arm64_kernel_link.py --output .cache/arm64-link/kout --wifi .cache/arm64-link/wifi --bluetooth .cache/arm64-link/bluetooth --report reports/link-verification.json
+      - name: Package reference binaries with provenance (NOT a boot.img)
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$PWD/.cache/arm64-link/package"
+          mkdir -p "$P/modules" "$P/provenance"
+          cp .cache/arm64-link/kout/arch/arm64/boot/Image "$P/"
+          cp .cache/arm64-link/kout/{System.map,Module.symvers} "$P/"
+          cp reports/kernel-config "$P/kernel-config"
+          cp reports/link-verification.json "$P/"
+          cp .cache/arm64-link/wifi/wlan_mt76x8_sdio.ko .cache/arm64-link/bluetooth/btmtksdio.ko "$P/modules/"
+          cp .cache/arm64-link/kernel/COPYING "$P/COPYING-linux"
+          cp .cache/arm64-link/bluetooth/{COPYING,LICENSE} "$P/provenance/"
+          cp -r ports/android10-arm64/{kernel,mt7668,bluetooth} "$P/provenance/"
+          cp tools/{apply_arm64_kernel_edits,prepare_mt7668_arm64,prepare_btmtk_arm64,verify_arm64_kernel_link}.py "$P/provenance/"
+          printf '%s\n' 'REFERENCE BUILD ONLY - DO NOT FLASH OR INSTALL.' 'g12a_defconfig is NOT the verified M302A/S905L3b board configuration.' 'No DTB, boot.img, firmware, Android HAL or hardware validation is supplied.' 'Source commits, patches and licenses are in provenance/.' > "$P/DO-NOT-FLASH.txt"
+          tar -czf reports/arm64-reference-NOT-FOR-FLASH.tar.gz -C "$P" .
+          sha256sum reports/arm64-reference-NOT-FOR-FLASH.tar.gz > reports/reference-package.sha256
+      - name: Publish bounded failure evidence, never promote an incomplete link
+        if: failure()
+        env:
+          KERNEL_OUTCOME: ${{ steps.kernel.outcome }}
+          WIFI_OUTCOME: ${{ steps.wifi.outcome }}
+          BLUETOOTH_OUTCOME: ${{ steps.bluetooth.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          Path('reports').mkdir(exist_ok=True)
+          failure={'state':'reference-build-blocked','kernel_outcome':os.environ['KERNEL_OUTCOME'],'wifi_outcome':os.environ['WIFI_OUTCOME'],'bluetooth_outcome':os.environ['BLUETOOTH_OUTCOME'],'flash_approved':False,'hardware_tested':False}
+          for name in ('configure.log','kernel-build.log','wifi-link.log','bluetooth-link.log'):
+              p=Path('reports')/name
+              if not p.exists(): continue
+              lines=p.read_text(errors='replace').splitlines()
+              errors=list(dict.fromkeys(s for s in lines if any(w in s.lower() for w in ('error:', 'error ', 'no rule to make', 'undefined reference', 'multiple definition', 'relocation truncated'))))
+              failure[name]=errors[:30]
+              for line in errors[:20]:
+                  print('::error::'+line.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+              tail='\n'.join(lines[-20:])
+              print('::notice title='+name+' tail::'+tail.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          Path('reports/failure.json').write_text(json.dumps(failure,indent=2)+'\n')
+          PY
+      - name: Upload reference build evidence and any verified package
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ARM64-reference-kernel-modules-NOT-FOR-FLASH
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error

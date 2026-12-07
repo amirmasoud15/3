@@ -1,0 +1,21 @@
+{
+  "stage": "P00-reference-link",
+  "repository": "LineageOS/android_kernel_amlogic_linux-4.9",
+  "commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "archive_sha256": "eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0",
+  "architecture": "arm64",
+  "defconfig": "g12a_defconfig",
+  "localversion": "-arena-arm64-ref",
+  "required_config": ["CONFIG_64BIT=y", "CONFIG_COMPAT=y", "CONFIG_MODULES=y", "CONFIG_MODVERSIONS=y", "CONFIG_CFG80211=y", "CONFIG_ANDROID_BINDER_IPC=y", "CONFIG_ANDROID_BINDER_DEVICES=\"binder,hwbinder,vndbinder\""],
+  "forbidden_config": ["CONFIG_ANDROID_BINDER_IPC_32BIT=y"],
+  "external_modules": [
+    {"stage": "P01", "filename": "wlan_mt76x8_sdio.ko", "aliases": ["sdio:c*v037Ad7608*", "sdio:c*v037Ad6602*"]},
+    {"stage": "P02", "filename": "btmtksdio.ko", "aliases": ["sdio:c*v037Ad7668*"]}
+  ],
+  "exact_board_configuration_verified": false,
+  "dtb_built_or_verified": false,
+  "boot_image_packaged": false,
+  "flash_approved": false,
+  "arm32_build_verified": false,
+  "safety": "Reference link experiment only. No device operations or changes to working images; a raw Image is not a board-compatible boot.img."
+}
