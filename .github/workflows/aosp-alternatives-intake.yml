@@ -1,0 +1,45 @@
+name: AOSP9 and AOSP10 actual expanded-size investigation (NO DUMP)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/aosp-alternatives-intake.yml"
+      - "tools/inspect_aosp_alternatives.py"
+      - "tests/test_aosp_alternatives.py"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: [aosp10-v222, aosp9-v109]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install read-only filesystem inspection tools and run tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs
+          python3 -m pip install pyelftools==0.32
+          python3 -m unittest discover -s tests -p test_aosp_alternatives.py -v
+          mkdir -p .cache/aosp-intake reports
+      - name: Download observed asset, decode XZ and measure raw/ext4 sizes without modifications
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ matrix.candidate }}
+        run: python3 tools/inspect_aosp_alternatives.py --candidate "$CANDIDATE" --work .cache/aosp-intake/work --reports reports
+      - name: Remove images before publishing reports only
+        if: always()
+        run: rm -rf .cache/aosp-intake
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ matrix.candidate }}-size-facts-NOT-A-DUMP
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error
