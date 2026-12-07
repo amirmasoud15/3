@@ -71,5 +71,9 @@
   "android10_slim_system_fits_stock_partition": true,
   "android10_slim_system_evidence": "ports/android10-arm64/userspace/slim-build-evidence.json",
   "android10_slim_system_unsigned_and_not_install_approved": true,
-  "android10_slim_system_is_boot_or_dump": false
+  "android10_slim_system_is_boot_or_dump": false,
+  "android10_legacy_ramdisk_rc_collision_fixes_staged": true,
+  "android10_ramdisk_rc_collision_evidence": "ports/android10-arm64/bootstrap/rc-reconciliation-evidence.json",
+  "android10_static_arm64_first_stage_init_built": false,
+  "android10_complete_root_rc_migration": false
 }

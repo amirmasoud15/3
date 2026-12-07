@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage narrowly scoped Q ramdisk RC fixes; NEVER produce boot.img or a dump.
 
-Requires the exact stock boot and the verified slim AOSP10 system. This fixes
+Requires the exact stock boot and a pinned original or slim AOSP10 system. This fixes
 legacy zygote/classpath collisions, not the missing static ARM64 first-stage
 init, full Q root rc migration, SELinux, loader or board support.
 """
