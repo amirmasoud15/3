@@ -1,0 +1,46 @@
+{
+  "goal": "Stock-function-equivalent ARM64 board kernel and boot.img for Android10 ARM64",
+  "board": "MBH-M302A / S905L3b; active stock DT and RAM variant must be established, not guessed",
+  "stock_is_authoritative": true,
+  "stock_boot_profile": "config/stock-boot-profile.json",
+  "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "stock_embedded_config_sha256": "9cd48d72920143b14b4a1812851d2b31c17252105ad36c59887f355c796d473f",
+  "kernel_version_equality_required": false,
+  "kernel_architecture": "AArch64",
+  "android_userspace_primary_abi": "arm64-v8a",
+  "android_api": 29,
+  "android_release": "10",
+  "android9_is_current_target": false,
+  "retain_compat_for_stock_32bit_vendor_if_required": true,
+  "final_board_config_may_be_generic_g12a_defconfig": false,
+  "board_config_policy": "Derive board requirements from exact stock config and enabled DT consumers; classify every relevant difference and architecture override rather than copying all ARM32 symbols or using generic defconfig as final",
+  "stock_data_already_recovered": [
+    "Exact GXLX pinctrl numeric tables, AO/EE banks and mux semantics",
+    "Exact GXLX2 nine-slot HDMI physical map and stock ic_type=16 selection proof"
+  ],
+  "must_complete_before_claiming_requested_boot": [
+    "Board-specific CPU identification, clocks, resets, pinctrl and all enabled DT consumers",
+    "GXLX2 HDMI/VPU/media behavior, not just compatible strings or numeric tables",
+    "Native ARM64 kernel drivers and all required modules with ABI/CRC and ioctl/COMPAT review",
+    "Android10-required kernel features and real stock-derived board configuration",
+    "Static ARM64 Android10 first-stage init plus matching system second stage, rc, SELinux and mount/zygote/APEX integration",
+    "Proven board loader packaging/addresses/DT policy and boot partition size gates",
+    "Preservation gates for previous dump installation route and protected device-specific data"
+  ],
+  "must_complete_before_stock_equivalent_or_healthy_claim": [
+    "Recoverable device boot of this exact kernel, DT, ramdisk and Android10 ARM64 system",
+    "Functional and regression validation of all stock hardware, Android HAL/features, suspend and thermal stability"
+  ],
+  "existing_experimental_boot": {
+    "path": "experimental/arm64-pie/boot.img",
+    "is_requested_android10_stock_equivalent_boot": false,
+    "ramdisk_init_bits": 32,
+    "hardware_tested": false,
+    "must_not_be_presented_as_final_result": true
+  },
+  "stock_equivalent_arm64_kernel_complete": false,
+  "android10_boot_image_created": false,
+  "device_written": false,
+  "working_v1_3_modified": false,
+  "flash_approved": false
+}

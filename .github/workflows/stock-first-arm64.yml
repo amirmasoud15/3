@@ -1,0 +1,58 @@
+name: Stock-first GXLX2 ARM64 data audit (NO BOOT)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/stock-first-arm64.yml"
+      - "tools/audit_stock_first_arm64.py"
+      - "tools/verify_stock_hdmi_map.py"
+      - "tests/test_stock_first_arm64.py"
+      - "ports/android10-arm64/stock-first/media-layout.json"
+permissions:
+  contents: read
+jobs:
+  stock-authority:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install isolated data-compilation tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu
+          python3 -m pip install pyelftools==0.32
+          python3 -m unittest discover -s tests -p test_stock_first_arm64.py -v
+          mkdir -p .cache/stock-first reports
+      - name: Acquire the exact stock authority and pinned reference source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api 'repos/amirmasoud15/2/contents/boot.img?ref=3b1b60e3a8e3cc755685208c300b38e57d9bd5f2' -H 'Accept: application/vnd.github.raw' > .cache/stock-first/stock-boot.img
+          echo '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47  .cache/stock-first/stock-boot.img' | sha256sum -c -
+          curl --fail --location --retry 2 'https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9/tar.gz/f90a00481e81b9ac4ebeabb8e706a87e25249890' -o .cache/stock-first/kernel.tar.gz
+          echo 'eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0  .cache/stock-first/kernel.tar.gz' | sha256sum -c -
+          mkdir .cache/stock-first/kernel
+          tar -xzf .cache/stock-first/kernel.tar.gz --strip-components=1 -C .cache/stock-first/kernel
+      - name: Compare stock board requirements and recover real stock HDMI data
+        run: |
+          python3 tools/audit_stock_first_arm64.py --stock-boot .cache/stock-first/stock-boot.img --reference-source .cache/stock-first/kernel --reference-config experimental/arm64-pie/kernel.config --output reports/stock-first
+      - name: Compile ONLY recovered numeric data for the ARM64 ABI and verify the object
+        run: |
+          aarch64-linux-gnu-gcc -std=c11 -Wall -Wextra -Werror -c reports/stock-first/stock-map-probe.c -o reports/stock-first/stock-map-probe.o
+          python3 tools/verify_stock_hdmi_map.py --object reports/stock-first/stock-map-probe.o --evidence reports/stock-first/evidence.json --output reports/stock-first/object-verification.json
+      - name: Remove downloaded stock data before facts publication
+        if: always()
+        run: |
+          rm -f .cache/stock-first/stock-boot.img .cache/stock-first/kernel.tar.gz
+          mkdir -p reports/stock-first
+          printf '%s\n' 'Stock-derived numeric data and ABI probe ONLY. No integrated HDMI driver, kernel or boot image. NOT FOR FLASH.' > reports/stock-first/NOT-FOR-BOOT.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Stock-first-GXLX2-data-audit-NOT-A-BOOT
+          path: reports/stock-first/
+          retention-days: 14
+          if-no-files-found: error

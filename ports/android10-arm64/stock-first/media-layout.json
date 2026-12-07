@@ -1,0 +1,41 @@
+{
+  "stock_layout": "../board/stock-layout.json",
+  "stock_map_symbol": "reg_maps_gxlx2",
+  "stock_map_address": 3246106384,
+  "stock_map_entries": 9,
+  "stock_map_entry_bytes": 12,
+  "stock_map_sha256": "60befa3928462a9aab633136191b7f2e854910bface998ff96ef3f99e5f99c52",
+  "stock_dispatch_function": "init_reg_map",
+  "stock_dispatch_address": 3232033076,
+  "stock_dispatch_bytes": 296,
+  "stock_dispatch_sha256": "619e58866811184c123df8b7966edb5d20abe69693b341739568fa4d258a76a0",
+  "stock_dispatch_control_words": {
+    "0xc0a4e948": 3795845126,
+    "0xc0a4e94c": 3813670922,
+    "0xc0a4e950": 2543841536,
+    "0xc0a4e980": 3232033156,
+    "0xc0a4e984": 3852415168,
+    "0xc0a4e9e8": 3813933164,
+    "0xc0a4ea4c": 3246106384
+  },
+  "stock_hdmi_gxlx2_ic_type": 16,
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "reference_files_sha256": {
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c": "5c65f286b38926f7b4b594192ee366c92e96c615c195c58667732f45d3160a1e",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/mach_reg.h": "6a225a883fab63a8ffeb38581c939bc255b9b509e69c58dc3d3d22cd68f1e162",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c": "328fd4a07c924edf42c9a3059201e77746852d02796baecccc85cc54f4933951",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c": "adef6e04e93d5fff6e0096f4e0bb13eb7b493c4c6794798424179caa6d72e81f"
+  },
+  "slot_names": [
+    "CBUS_REG_IDX",
+    "PERIPHS_REG_IDX",
+    "VCBUS_REG_IDX",
+    "AOBUS_REG_IDX",
+    "HHI_REG_IDX",
+    "RESET_CBUS_REG_IDX",
+    "HDMITX_REG_IDX",
+    "HDMITX_SEC_REG_IDX",
+    "ELP_ESM_REG_IDX"
+  ],
+  "data_recovery_does_not_approve_driver_or_boot": true
+}
