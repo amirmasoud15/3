@@ -114,5 +114,13 @@
       "Explicit eth0 Ethernet matching, framework DHCP/default-selection retained"
     ],
     "kernel_logo_ir_preservation": "All bytes outside vendor compared with verified v1.2 input; no boot/kernel/logo/IR edits"
+  },
+  "latest_user_validation": {
+    "release": "1.3-network-experimental",
+    "statement": "مشکلات برطرف شده و عالی کار میکنه",
+    "general_success_reported": true,
+    "independently_tested_by_agent": false,
+    "per_subsystem_measurements_supplied": false,
+    "retain_as_arm64_rollback_baseline": true
   }
 }
