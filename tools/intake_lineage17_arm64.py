@@ -5,6 +5,7 @@ The old a64 base is ARM32/Binder64 and is deliberately NOT reused here.
 Publisher files and firmware binaries are data only, never executed.
 """
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -133,6 +134,24 @@ def bootstrap_files(image):
             'zygote_property_selection_verified':False,'apex_runtime_verified':False}
 
 
+def bootstrap_notices(facts):
+    """Fit both GitHub's 4KiB message and ten-notices-per-step limits.
+
+    Four notices are reserved for acquisition/ABI/filesystem facts; at most
+    six remain. Full facts also live in the workflow report artifact.
+    """
+    raw=json.dumps(facts,separators=(',',':')).encode()
+    chunks=[raw[i:i+2800] for i in range(0,len(raw),2800)]
+    if len(chunks)>6:raise ValueError('Bootstrap notices exceed per-step annotation budget')
+    digest=hashlib.sha256(raw).hexdigest()
+    notices=[]
+    for index,chunk in enumerate(chunks):
+        payload={'index':index,'count':len(chunks),'sha256':digest,
+                 'encoding':'base64-json-utf8','data':base64.b64encode(chunk).decode()}
+        notices.append('::notice title=ARM64 bootstrap chunk::'+json.dumps(payload,separators=(',',':')))
+    return notices
+
+
 def minimum_size_estimate(image,block_size,expected_sha256):
     """Read-only ext estimate, never permission to truncate or strip AVB."""
     estimate={'available':False,'exact_minimum_proven':False,'image_modified':False}
@@ -196,16 +215,8 @@ def acquire(work, reports):
     print('::notice title=ARM64 system and init intake::'+json.dumps(summary,separators=(',',':')))
     print('::notice title=ARM64 init and loader facts::'+json.dumps(report['android'],separators=(',',':')))
     print('::notice title=ARM64 filesystem size facts::'+json.dumps({'filesystem':filesystem,'avb_footer':report['avb_footer'],'read_only_minimum_size_estimate':estimate,'raw_image_fits_system_partition':report['raw_image_fits_system_partition'],'candidate_names_observed':[c['filename'] for c in discovery['candidates']]},separators=(',',':')))
-    # GitHub truncates each annotation message at ~4 KiB. Persist each
-    # observed directory/file separately, never an silently truncated JSON blob.
-    for section,items in report['bootstrap_files'].items():
-        if isinstance(items,dict):
-            for path,facts in items.items():
-                payload=json.dumps({'path':path,'facts':facts},separators=(',',':'))
-                if len(payload.encode())>3900:
-                    raise ValueError('Bootstrap notice exceeds safe annotation budget')
-                print('::notice title=ARM64 bootstrap '+section+'::'+payload)
-    print('::notice title=ARM64 bootstrap limits::'+json.dumps({k:v for k,v in report['bootstrap_files'].items() if not isinstance(v,dict)},separators=(',',':')))
+    for notice in bootstrap_notices(report['bootstrap_files']):
+        print(notice)
     return report
 
 

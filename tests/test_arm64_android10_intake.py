@@ -5,6 +5,9 @@ import sys
 import unittest
 from unittest.mock import patch
 import subprocess
+import base64
+import json
+import hashlib
 from types import SimpleNamespace
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -81,6 +84,28 @@ class BootstrapInventoryTests(unittest.TestCase):
             result=intake.bootstrap_files(Path('source.img'))
         self.assertEqual(result['rc_files'],{})
         self.assertIsNone(result['support_binaries']['/bin/app_process32']['elf'])
+
+
+class BootstrapNoticeTests(unittest.TestCase):
+    def test_complete_reassembly_with_both_github_annotation_limits(self):
+        facts={'files':'x'*13000,'label':'محیط بوت'}
+        notices=intake.bootstrap_notices(facts)
+        self.assertLessEqual(len(notices)+4,10)
+        parts=[]
+        for index,line in enumerate(notices):
+            message=line.split('::',2)[2]
+            self.assertLess(len(message.encode()),4096)
+            payload=json.loads(message)
+            self.assertEqual(payload['index'],index)
+            self.assertEqual(payload['count'],len(notices))
+            parts.append(base64.b64decode(payload['data'],validate=True))
+        raw=b''.join(parts)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),payload['sha256'])
+        self.assertEqual(json.loads(raw),facts)
+
+    def test_over_budget_fails_instead_of_silently_dropping_evidence(self):
+        with self.assertRaisesRegex(ValueError,'per-step annotation budget'):
+            intake.bootstrap_notices({'too_large':'x'*17000})
 
 
 class MinimumSizeEstimateTests(unittest.TestCase):
