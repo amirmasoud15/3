@@ -117,7 +117,9 @@ def acquire(work, reports):
     (reports/'discovery.json').write_text(json.dumps(discovery,indent=2)+'\n')
     selected = discovery['selected']
     if not selected:raise ValueError('No observed publisher ARM64 A-only candidate; refusing ARM32 fallback')
-    spec = {'filename':selected['filename'],'download_url':selected['url']}
+    spec = json.loads((Path(__file__).resolve().parents[1]/'ports/android10-arm64/userspace/base.json').read_text())
+    selected = next((c for c in discovery['candidates'] if c['filename']==spec['filename']),None)
+    if selected is None:raise ValueError('Pinned ARM64 source no longer present in observed catalog')
     acquisition = download_base(spec,selected,work/'source.img.xz')
     # Persist acquisition hashes even when later layout/size gates fail.
     (reports/'acquisition.json').write_text(json.dumps(acquisition,indent=2)+'\n')
@@ -134,8 +136,21 @@ def acquire(work, reports):
             expand_sparse(source,target,size)
         image=work/'system.img'
     filesystem=ext_info(image)
+    system_hashes=file_hashes(image)
+    if system_hashes['sha256']!=spec['expected_system_sha256']:
+        raise ValueError('Expanded ARM64 system changed from the pinned intake')
+    estimate={'available':False,'exact_minimum_proven':False,'image_modified':False}
+    try:
+        result=subprocess.run(['resize2fs','-P',str(image)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False,timeout=120)
+        match=re.search(rb'Estimated minimum size of the filesystem:\s*([0-9]+)',result.stdout[:65536])
+        if result.returncode==0 and match:
+            estimate.update({'available':True,'estimated_blocks':int(match[1]),'estimated_bytes':int(match[1])*filesystem['block_size']})
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        estimate['error_type']=type(exc).__name__
+    if file_hashes(image)['sha256']!=system_hashes['sha256']:
+        raise ValueError('Read-only size probe unexpectedly changed source')
     report={'scope':'ARM64 system/init static intake only, NOT an Android boot or dump release',
-            'selected':selected,'acquisition':acquisition,'system_image':file_hashes(image),
+            'selected':selected,'acquisition':acquisition,'system_image':system_hashes,'read_only_minimum_size_estimate':estimate,
             'filesystem':filesystem,'avb_footer':avb_footer(image),'android':inspect(image),
             'stock_system_budget_bytes':BUDGET,'raw_image_fits_system_partition':image.stat().st_size<=BUDGET,
             'filesystem_fits_system_partition':filesystem['filesystem_bytes']<=BUDGET,
@@ -148,6 +163,8 @@ def acquire(work, reports):
              'actual_arm64_binaries_verified':True,'second_stage_init_is_dynamic':report['android']['second_stage_init_is_dynamic'],
              'first_stage_init_provided':False,'boot_image_created':False,'dump_created':False,'ready_for_flash':False}
     print('::notice title=ARM64 system and init intake::'+json.dumps(summary,separators=(',',':')))
+    print('::notice title=ARM64 init and loader facts::'+json.dumps(report['android'],separators=(',',':')))
+    print('::notice title=ARM64 filesystem size facts::'+json.dumps({'filesystem':filesystem,'avb_footer':report['avb_footer'],'read_only_minimum_size_estimate':estimate,'raw_image_fits_system_partition':report['raw_image_fits_system_partition'],'candidate_names_observed':[c['filename'] for c in discovery['candidates']]},separators=(',',':')))
     return report
 
 
