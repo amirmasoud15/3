@@ -75,9 +75,11 @@ jobs:
           for name in ('kernel-prepare.log','driver-compile.log'):
               p=Path('reports')/name
               if not p.exists(): continue
-              failures=[s for s in p.read_text(errors='replace').splitlines() if 'error:' in s or 'No rule to make target' in s or 'Error ' in s]
+              failures=[s for s in p.read_text(errors='replace').splitlines() if any(word in s.lower() for word in ('error', 'no rule to make target', 'not found', 'multiple definition', 'undefined reference', 'unsupported'))]
               for line in failures[:15]:
                   print('::error::'+line.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+              tail='\n'.join(p.read_text(errors='replace').splitlines()[-30:])
+              print('::notice title='+name+' tail::'+tail.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
           Path('reports').mkdir(exist_ok=True)
           Path('reports/compile-result.json').write_text(json.dumps({'stage':'P01','state':'compile-blocked','loadable_module_ready':False,'device_tested':False},indent=2)+'\n')
           PY
