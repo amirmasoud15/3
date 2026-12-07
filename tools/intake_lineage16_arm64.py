@@ -9,6 +9,8 @@ import argparse
 import json
 from pathlib import Path
 import struct
+import re
+import xml.etree.ElementTree as ET
 
 from discover_lineage17 import fetch_catalog,publisher_metadata
 from prepare_lineage17 import download_base,decompress_xz,file_hashes,ext_info,avb_footer
@@ -21,11 +23,31 @@ ROOT=Path(__file__).resolve().parents[1]
 SPEC=ROOT/'ports/android9-arm64/lineage16-source.json'
 
 
+def catalog_metadata(text,name):
+    metadata=publisher_metadata(text,name)
+    # SourceForge RSS publishes fileSize/media:hash, not net.sf.files JS.
+    try:
+        rss=ET.fromstring(text)
+    except ET.ParseError:
+        return metadata
+    for item in rss.iter('item'):
+        if not any(name in (node.text or '') for node in item if node.tag in ('title','link')):continue
+        for node in item.iter():
+            for key in ('fileSize','length'):
+                size=node.attrib.get(key,'')
+                if size.isdecimal() and 0<int(size)<2*1024**3:metadata['size']=int(size)
+            if node.tag.rsplit('}',1)[-1]=='hash':
+                algo=node.attrib.get('algo','').lower().replace('-','');value=(node.text or '').strip().lower()
+                length={'md5':32,'sha1':40,'sha256':64}.get(algo)
+                if length and re.fullmatch('[0-9a-f]{'+str(length)+'}',value):metadata[algo]=value
+    return metadata
+
+
 def observe(text,spec):
     name=spec['filename']
     if name not in text:raise ValueError('Exact ARM64 A-only Lineage16 candidate not observed in publisher catalog')
     if name!='lineage-16.0-20191017-UNOFFICIAL-treble_arm64_avN.img.xz':raise ValueError('Unexpected Lineage16 variant; no ARM32 or AB fallback')
-    metadata=publisher_metadata(text,name)
+    metadata=catalog_metadata(text,name)
     if 'size' not in metadata or not any(k in metadata for k in ('md5','sha1','sha256')):
         raise ValueError('Catalog lacks exact size/checksum for first acquisition')
     return {'filename':name,'url':spec['download_url'],'publisher_metadata':metadata}
