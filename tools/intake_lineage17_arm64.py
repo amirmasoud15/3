@@ -114,7 +114,9 @@ def inspect(image):
 def bootstrap_files(image):
     """Inventory actual system-side RC/environment inputs; never synthesize ramdisk."""
     inventory={directory:names(image,directory) for directory in ('/','/etc/init','/etc/init/hw','/etc/init/zygote','/phh')}
-    selected={'/init.rc','/init.environ.rc','/etc/init/hw/init.rc','/etc/init/hw/init.environ.rc'}
+    selected={'/init.rc','/init.environ.rc','/etc/init/hw/init.rc','/etc/init/hw/init.environ.rc',
+              '/etc/init/init.treble-environ.rc','/etc/init/init.legacy-gsi.rc',
+              '/etc/init/init.gsi.rc','/etc/init/apex-setup.rc','/etc/init/apexd.rc'}
     for directory in ('/','/etc/init/hw','/etc/init/zygote','/phh'):
         selected.update(directory.rstrip('/')+'/'+name for name in inventory[directory] if name.endswith('.rc'))
     facts={}
@@ -194,7 +196,16 @@ def acquire(work, reports):
     print('::notice title=ARM64 system and init intake::'+json.dumps(summary,separators=(',',':')))
     print('::notice title=ARM64 init and loader facts::'+json.dumps(report['android'],separators=(',',':')))
     print('::notice title=ARM64 filesystem size facts::'+json.dumps({'filesystem':filesystem,'avb_footer':report['avb_footer'],'read_only_minimum_size_estimate':estimate,'raw_image_fits_system_partition':report['raw_image_fits_system_partition'],'candidate_names_observed':[c['filename'] for c in discovery['candidates']]},separators=(',',':')))
-    print('::notice title=ARM64 system bootstrap RC facts::'+json.dumps(report['bootstrap_files'],separators=(',',':')))
+    # GitHub truncates each annotation message at ~4 KiB. Persist each
+    # observed directory/file separately, never an silently truncated JSON blob.
+    for section,items in report['bootstrap_files'].items():
+        if isinstance(items,dict):
+            for path,facts in items.items():
+                payload=json.dumps({'path':path,'facts':facts},separators=(',',':'))
+                if len(payload.encode())>3900:
+                    raise ValueError('Bootstrap notice exceeds safe annotation budget')
+                print('::notice title=ARM64 bootstrap '+section+'::'+payload)
+    print('::notice title=ARM64 bootstrap limits::'+json.dumps({k:v for k,v in report['bootstrap_files'].items() if not isinstance(v,dict)},separators=(',',':')))
     return report
 
 

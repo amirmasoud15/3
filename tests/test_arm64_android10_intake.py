@@ -61,6 +61,28 @@ class Arm64IntakeTests(unittest.TestCase):
         with patch.object(intake,'read_metadata',return_value=PROPS.replace(b'sdk=29',b'sdk=30')):
             with self.assertRaisesRegex(ValueError,'Android10'):intake.inspect(Path('fixture.img'))
 
+class BootstrapInventoryTests(unittest.TestCase):
+    def test_reads_observed_rc_and_environment_without_creating_ramdisk(self):
+        listings={'/':['init.environ.rc'],'/etc/init':['apexd.rc'],
+                  '/etc/init/hw':['init.zygote64_32.rc'],'/etc/init/zygote':[],'/phh':[]}
+        def read(image,path):
+            if path=='/init.environ.rc':return b'export BOOTCLASSPATH /apex/com.android.runtime/javalib/core-oj.jar\n'
+            if path=='/etc/init/hw/init.zygote64_32.rc':return b'service zygote /system/bin/app_process64\n'
+            return b''
+        with patch.object(intake,'names',side_effect=lambda image,directory:listings[directory]),patch.object(intake,'fs',side_effect=read),patch.object(intake,'read_metadata',return_value=b''),patch.object(intake,'elf',return_value=None):
+            result=intake.bootstrap_files(Path('source.img'))
+        self.assertIn('/init.environ.rc',result['rc_files'])
+        self.assertEqual(result['rc_files']['/etc/init/hw/init.zygote64_32.rc']['services'][0]['executable'],'/system/bin/app_process64')
+        for key in ('ramdisk_created','rc_import_resolution_complete','zygote_property_selection_verified','apex_runtime_verified'):
+            self.assertFalse(result[key])
+
+    def test_absent_files_are_not_fabricated_as_present(self):
+        with patch.object(intake,'names',return_value=[]),patch.object(intake,'fs',return_value=b''),patch.object(intake,'read_metadata',return_value=b''):
+            result=intake.bootstrap_files(Path('source.img'))
+        self.assertEqual(result['rc_files'],{})
+        self.assertIsNone(result['support_binaries']['/bin/app_process32']['elf'])
+
+
 class MinimumSizeEstimateTests(unittest.TestCase):
     def test_estimate_is_not_exact_or_permission_to_truncate(self):
         with patch.object(intake.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=b'Estimated minimum size of the filesystem: 466891\n')) as run,patch.object(intake,'file_hashes',return_value={'sha256':'same'}):
