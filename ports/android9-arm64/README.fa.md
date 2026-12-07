@@ -54,3 +54,13 @@ sha256sum -c SHA256SUMS
 
 تا زمان آزمون برگشت‌پذیر روی دستگاه، وضعیت `hardware_tested`، `flash_approved` و
 `full_stock_parity_verified` باید `false` باقی بماند. فایل صرفاً برای بررسی مهندسی است.
+
+
+## بررسی مستقل LineageOS 16
+
+به درخواست کاربر، فایل واقعی LineageOS16 ARM64 A-only نیز دانلود و فقط‌خواندنی
+بررسی شد؛ [گزارش](lineage16-review.fa.md) و [شواهد CI](lineage16-intake-evidence.json).
+دانلود حدود ۵۰۲ MiB، raw system برابر ۱۹۸۴ MiB و فایل‌سیستم/برآورد حداقل حدود
+۱۹۵۳ MiB است. ظرفیت system دستگاه ۱۵۳۶ MiB است؛ این نسخه هم در وضع فعلی جا
+نمی‌شود و AVB دارد. هیچ نصب یا مونتاژ دامپی انجام نشد؛ هدف فعلی Android10
+به‌صورت خودکار عوض نشده است.

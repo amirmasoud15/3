@@ -1,0 +1,249 @@
+{
+  "scope": "Actual download and read-only LineageOS16 ARM64 A-only Android9 size/ABI investigation; NOT installable firmware",
+  "source_revision": "c4da08088bf132190f6c35b9edef1479f72f7458",
+  "run_id": 47850693222,
+  "job_id": 146738272645,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47850693222",
+  "conclusion": "success",
+  "evidence_transport": "GitHub check-run notices; artifact metadata, not downloaded firmware binaries",
+  "source_tool_sha256": "9b8867e4c3b3fd2fc81f581c8d6a33b522c4f112f4991db4c36c45ceca8917f1",
+  "discovery": {
+    "attempts": [
+      {
+        "url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-16.x/",
+        "error_type": "ValueError",
+        "http_status": null,
+        "reason": "Catalog lacks exact size/checksum for first acquisition"
+      },
+      {
+        "url": "https://sourceforge.net/projects/andyyan-gsi/rss?path=/lineage-16.x",
+        "http_status": 200,
+        "observed": true
+      }
+    ],
+    "selected": {
+      "filename": "lineage-16.0-20191017-UNOFFICIAL-treble_arm64_avN.img.xz",
+      "url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-16.x/lineage-16.0-20191017-UNOFFICIAL-treble_arm64_avN.img.xz/download",
+      "publisher_metadata": {
+        "size": 526166272,
+        "md5": "d15214eed01dbf329c3bd940e690bc5e"
+      }
+    }
+  },
+  "size_and_format": {
+    "archive": {
+      "size": 526166272,
+      "md5": "d15214eed01dbf329c3bd940e690bc5e",
+      "sha1": "e3ca9d74559c0a329e2f5f51165dcde61ecf1fe4",
+      "sha256": "02feab0abbd2607376dda9ccf2012a942ec63f0667b86afd1eb6d90385956da7",
+      "publisher_metadata_compared": [
+        "size",
+        "md5"
+      ],
+      "publisher_signature_verified": false,
+      "source_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-16.x/lineage-16.0-20191017-UNOFFICIAL-treble_arm64_avN.img.xz/download"
+    },
+    "system_image": {
+      "size": 2080374784,
+      "md5": "e8af398aeca0dac84663b0a6e5f3d249",
+      "sha1": "b974a97ac07d8e5999e6a7a015349f2911846117",
+      "sha256": "cf7e771149f7dd883908960351a73a5bf052f62d9499e467b04692b6eadd26ec"
+    },
+    "filesystem": {
+      "block_size": 4096,
+      "blocks": 499870,
+      "filesystem_bytes": 2047467520,
+      "shared_blocks": false
+    },
+    "minimum_size_estimate": {
+      "available": true,
+      "exact_minimum_proven": false,
+      "image_modified": false,
+      "estimated_blocks": 499870,
+      "estimated_bytes": 2047467520
+    },
+    "avb_footer": {
+      "version": [
+        1,
+        0
+      ],
+      "original_image_size": 2047467520,
+      "vbmeta_offset": 2079916032,
+      "vbmeta_size": 1472
+    },
+    "stock_system_partition_bytes": 1610612736,
+    "raw_image_fits_system_partition": false,
+    "filesystem_fits_system_partition": false,
+    "estimated_minimum_fits_system_partition": false
+  },
+  "actual_android_abi": {
+    "properties": {
+      "ro.build.version.sdk": "28",
+      "ro.build.version.release": "9",
+      "ro.product.cpu.abilist": "arm64-v8a,armeabi-v7a,armeabi",
+      "ro.product.cpu.abilist64": "arm64-v8a",
+      "ro.build.flavor": "treble_arm64_avN-userdebug",
+      "ro.lineage.version": "16.0-20191017-UNOFFICIAL-",
+      "ro.lineage.build.version": "16.0"
+    },
+    "binaries": {
+      "/bin/app_process64": {
+        "sha256": "986e564dd778fe69f2eb3c5b7f4be64db8b826ed43a863776ebbb9c1abaed2ba",
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libandroid_runtime.so",
+          "libbinder.so",
+          "libcutils.so",
+          "libhwbinder.so",
+          "liblog.so",
+          "libnativeloader.so",
+          "libutils.so",
+          "libwilhelm.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "interpreter": "/system/bin/linker64"
+      },
+      "/bin/linker64": {
+        "sha256": "0d1b23312ef2f87da30483af9a70e67aa5cdec2ba4804a8a47075c73d3bf4241",
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": []
+      },
+      "/lib64/libbinder.so": {
+        "sha256": "3eeb11bd545b8cab4c2580e761ea490c58e3a5571e3b50dfbc1f35c2718dd859",
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libbase.so",
+          "liblog.so",
+          "libcutils.so",
+          "libutils.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ]
+      },
+      "/bin/app_process32": {
+        "sha256": "5d549e430881eb170848a3a4c99928985a53caadffc2c4e9009c531011b4e03c",
+        "bits": 32,
+        "machine": "EM_ARM",
+        "needed": [
+          "libandroid_runtime.so",
+          "libbinder.so",
+          "libcutils.so",
+          "libhwbinder.so",
+          "liblog.so",
+          "libnativeloader.so",
+          "libutils.so",
+          "libwilhelm.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "interpreter": "/system/bin/linker"
+      }
+    },
+    "rc_files": {
+      "/etc/init/init.treble-environ.rc": {
+        "sha256": "4b9307e069fa8725c1eacaf8a7f308c9e19d31351f00af3af8430329681d71ae",
+        "exports": {
+          "BOOTCLASSPATH": [
+            "/system/framework/core-oj.jar",
+            "/system/framework/core-libart.jar",
+            "/system/framework/conscrypt.jar",
+            "/system/framework/okhttp.jar",
+            "/system/framework/bouncycastle.jar",
+            "/system/framework/apache-xml.jar",
+            "/system/framework/ext.jar",
+            "/system/framework/framework.jar",
+            "/system/framework/telephony-common.jar",
+            "/system/framework/voip-common.jar",
+            "/system/framework/ims-common.jar",
+            "/system/framework/android.hidl.base-V1.0-java.jar",
+            "/system/framework/android.hidl.manager-V1.0-java.jar",
+            "/system/framework/framework-oahl-backward-compatibility.jar",
+            "/system/framework/android.test.base.jar"
+          ],
+          "SYSTEMSERVERCLASSPATH": [
+            "/system/framework/org.lineageos.platform.jar",
+            "/system/framework/org.lineageos.hardware.jar",
+            "/system/framework/services.jar",
+            "/system/framework/ethernet-service.jar",
+            "/system/framework/wifi-service.jar",
+            "/system/framework/com.android.location.provider.jar"
+          ]
+        },
+        "imports": [],
+        "commands": [
+          "export",
+          "on"
+        ],
+        "services": [],
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false
+      }
+    },
+    "actual_arm64_verified": true,
+    "static_ramdisk_init_provided": false,
+    "linker_namespace_resolution_verified": false,
+    "hardware_tested": false,
+    "lineage16_identity_verified": true
+  },
+  "safety_scope": {
+    "system_image_modified": false,
+    "boot_image_created": false,
+    "dump_created": false,
+    "boot_pairing_tested": false,
+    "hardware_tested": false,
+    "ready_for_flash": false,
+    "changes_current_android10_target": false
+  },
+  "estimated_excess_over_stock_partition_bytes": 436854784,
+  "comparison": {
+    "phh_aosp9_raw_system_bytes": 2080374784,
+    "lineage17_arm64_estimated_minimum_bytes": 1912385536,
+    "this_lineage16_is_not_a_smaller_fit_than_previously_audited_alternatives": true
+  },
+  "earlier_intake_runs_blocked_by_catalog_size_parser_not_by_image_corruption": [
+    47849847057,
+    47850110669,
+    47850319920,
+    47850505235
+  ],
+  "parser_fix": "SourceForge RSS uses lowercase filesize; hashes in HTML and exact filesize in RSS. Final intake compared RSS size/MD5 and separately enforced pinned catalog SHA256.",
+  "artifacts": [
+    {
+      "id": 16074885283,
+      "node_id": "MDg6QXJ0aWZhY3QxNjA3NDg4NTI4Mw==",
+      "name": "Lineage16-ARM64-read-only-facts-NOT-A-DUMP",
+      "size_in_bytes": 3534,
+      "url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16074885283",
+      "archive_download_url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16074885283/zip",
+      "expired": false,
+      "digest": "sha256:7ae8a300b757d3075af3d3536e7fa4e7ebfee4d7c244da7d4c232c226571a70a",
+      "created_at": "2026-12-07T15:11:34Z",
+      "updated_at": "2026-12-07T15:11:34Z",
+      "expires_at": "2026-12-21T15:11:33Z",
+      "workflow_run": {
+        "id": 47850693222,
+        "repository_id": 1485467496,
+        "head_repository_id": 1485467496,
+        "head_branch": "arena/f2a80eb2-3",
+        "head_sha": "c4da08088bf132190f6c35b9edef1479f72f7458"
+      }
+    }
+  ],
+  "read_only_intake_gates_percent": 100,
+  "device_validation_percent": 0,
+  "system_image_modified": false,
+  "boot_image_created": false,
+  "dump_created": false,
+  "ready_for_flash": false,
+  "changes_current_android10_target": false
+}
