@@ -1,6 +1,12 @@
 name: ARM64 P01 MT7668 source compile gate (NOT INSTALLABLE)
 on:
   workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/arm64-mt7668-compile.yml"
+      - "tools/prepare_mt7668_arm64.py"
+      - "ports/android10-arm64/mt7668/**"
 permissions:
   contents: read
 jobs:
