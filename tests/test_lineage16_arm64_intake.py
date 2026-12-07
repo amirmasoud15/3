@@ -25,7 +25,7 @@ class Lineage16Tests(unittest.TestCase):
             with self.assertRaises(ValueError):intake.observe(altered['filename'],altered)
 
     def test_rss_file_size_and_checksum_bound_to_exact_item(self):
-        text='<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>/lineage-16.x/'+self.spec['filename']+'</title><media:content fileSize="526200000"><media:hash algo="md5">'+'a'*32+'</media:hash></media:content></item></channel></rss>'
+        text='<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>/lineage-16.x/'+self.spec['filename']+'</title><media:content filesize="526200000"><media:hash algo="md5">'+'a'*32+'</media:hash></media:content></item></channel></rss>'
         meta=intake.observe(text,self.spec)['publisher_metadata']
         self.assertEqual(meta,{'size':526200000,'md5':'a'*32})
         wrong=text.replace('<title>/lineage-16.x/','<title>/wrong/').replace(self.spec['filename']+'</title>','other.img.xz</title>')

@@ -33,7 +33,7 @@ def catalog_metadata(text,name):
     for item in rss.iter('item'):
         if not any(name in (node.text or '') for node in item if node.tag in ('title','link')):continue
         for node in item.iter():
-            for key in ('fileSize','length'):
+            for key in ('fileSize','filesize','length'):
                 size=node.attrib.get(key,'')
                 if size.isdecimal() and 0<int(size)<2*1024**3:metadata['size']=int(size)
             if node.tag.rsplit('}',1)[-1]=='hash':

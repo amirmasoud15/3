@@ -5,7 +5,7 @@
   "catalog_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-16.x/",
   "catalog_display_size": "526.2 MB",
   "catalog_size_is_rounded_and_not_raw_system_size": true,
-  "expected_download_sha256": null,
+  "expected_download_sha256": "02feab0abbd2607376dda9ccf2012a942ec63f0667b86afd1eb6d90385956da7",
   "expected_system_sha256": null,
   "android_api_required": 28,
   "android_release_required": "9",
@@ -19,5 +19,9 @@
   "first_acquisition_policy": "Require observed publisher catalog filename and size plus at least one publisher checksum. Record actual SHA256 on first intake, then pin it; catalog data is not a signature.",
   "changes_current_android10_target": false,
   "boot_pairing_tested": false,
-  "ready_for_flash": false
+  "ready_for_flash": false,
+  "publisher_archive_bytes": 526166272,
+  "publisher_archive_md5": "d15214eed01dbf329c3bd940e690bc5e",
+  "publisher_archive_sha1": "e3ca9d74559c0a329e2f5f51165dcde61ecf1fe4",
+  "publisher_metadata_observed_run_id": 47850505235
 }
