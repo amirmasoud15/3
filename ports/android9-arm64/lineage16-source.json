@@ -1,0 +1,23 @@
+{
+  "project": "andyyan-gsi",
+  "filename": "lineage-16.0-20191017-UNOFFICIAL-treble_arm64_avN.img.xz",
+  "download_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-16.x/lineage-16.0-20191017-UNOFFICIAL-treble_arm64_avN.img.xz/download",
+  "catalog_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-16.x/",
+  "catalog_display_size": "526.2 MB",
+  "catalog_size_is_rounded_and_not_raw_system_size": true,
+  "expected_download_sha256": null,
+  "expected_system_sha256": null,
+  "android_api_required": 28,
+  "android_release_required": "9",
+  "lineage_version_prefix": "16.0-",
+  "userspace_abi_required": "arm64-v8a",
+  "layout_required": "non-SAR A-only",
+  "variant": "vanilla without GApps; N without upstream superuser according to publisher naming rules",
+  "stock_system_partition_bytes": 1610612736,
+  "publisher_signature_verified": false,
+  "binary_downloaded_and_inspected": false,
+  "first_acquisition_policy": "Require observed publisher catalog filename and size plus at least one publisher checksum. Record actual SHA256 on first intake, then pin it; catalog data is not a signature.",
+  "changes_current_android10_target": false,
+  "boot_pairing_tested": false,
+  "ready_for_flash": false
+}

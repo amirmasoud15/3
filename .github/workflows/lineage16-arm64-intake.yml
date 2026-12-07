@@ -1,0 +1,38 @@
+name: LineageOS16 ARM64 read-only size and ABI investigation
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/lineage16-arm64-intake.yml"
+      - "tools/intake_lineage16_arm64.py"
+      - "tests/test_lineage16_arm64_intake.py"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install host filesystem inspection tools and run unit tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs
+          python3 -m pip install pyelftools==0.32
+          python3 -m unittest discover -s tests -p test_lineage16_arm64_intake.py -v
+          mkdir -p .cache/lineage16 reports/lineage16
+      - name: Download only observed publisher candidate and inspect offline (never execute firmware)
+        run: python3 tools/intake_lineage16_arm64.py --work .cache/lineage16/intake --reports reports/lineage16
+      - name: Remove all downloaded/expanded images before publication
+        if: always()
+        run: rm -rf .cache/lineage16
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Lineage16-ARM64-read-only-facts-NOT-A-DUMP
+          path: reports/lineage16/
+          retention-days: 14
+          if-no-files-found: error
