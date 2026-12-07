@@ -1,0 +1,179 @@
+{
+  "scope": "Actual LineageOS15.1 ARM64 A-only read-only download, raw-size and Android8.1 identity investigation; NOT boot compatibility or install approval",
+  "source_revision": "f0db22bc84f8362152a10859835c0a13c86ce5a6",
+  "run_id": 47857493302,
+  "job_id": 146762312325,
+  "conclusion": "success",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47857493302",
+  "evidence_transport": "GitHub check-run notice JSON; image binaries were not downloaded into this local sandbox",
+  "source_tool_sha256": "c8e3be2b283530daaf9e1b37a34f762681ba436112ff0bca5c36e983476d96c5",
+  "publisher_discovery": {
+    "attempts": [
+      {
+        "url": "https://sourceforge.net/projects/lineage-15-1-gsi/files/",
+        "status": 200
+      },
+      {
+        "url": "https://sourceforge.net/projects/lineage-15-1-gsi/rss?path=/",
+        "status": 200
+      }
+    ],
+    "selected": {
+      "filename": "lineage-15.1-arm64-aonly.img",
+      "url": "https://sourceforge.net/projects/lineage-15-1-gsi/files/lineage-15.1-arm64-aonly.img/download",
+      "publisher_metadata": {
+        "md5": "8219af6bc184ff0731fd99645c0ef899",
+        "sha1": "b2a25c5c156a34b69686ddc5a6db2ef168c90c07",
+        "sha256": "f4a28e4f2f16a5353d771d2befee28e550512a0dafa5af23727d90ef857cebe7",
+        "size": 1379045644
+      }
+    }
+  },
+  "download": {
+    "size": 1379045644,
+    "md5": "8219af6bc184ff0731fd99645c0ef899",
+    "sha1": "b2a25c5c156a34b69686ddc5a6db2ef168c90c07",
+    "sha256": "f4a28e4f2f16a5353d771d2befee28e550512a0dafa5af23727d90ef857cebe7",
+    "publisher_metadata_compared": [
+      "size",
+      "md5",
+      "sha1",
+      "sha256"
+    ],
+    "publisher_signature_verified": false,
+    "source_url": "https://sourceforge.net/projects/lineage-15-1-gsi/files/lineage-15.1-arm64-aonly.img/download"
+  },
+  "actual_sizes": {
+    "download_is_android_sparse": true,
+    "raw_system_image": {
+      "size": 2147483648,
+      "md5": "b27f308cbc5f68ee198690be2c608c9a",
+      "sha1": "930051e1f80726de5c35be7a0ac313fb0242542f",
+      "sha256": "04b5a6aed71d7f420d809d0a14b80622232700dde1eadaf05d47a4ff517ccc83"
+    },
+    "filesystem": {
+      "block_size": 4096,
+      "blocks": 524288,
+      "filesystem_bytes": 2147483648,
+      "shared_blocks": false
+    },
+    "minimum_size_estimate": {
+      "available": true,
+      "exact_minimum_proven": false,
+      "image_modified": false,
+      "estimated_blocks": 524288,
+      "estimated_bytes": 2147483648
+    },
+    "avb_footer": null,
+    "sizing": {
+      "stock_system_partition_bytes": 1610612736,
+      "raw_image_fits": false,
+      "filesystem_fits": false,
+      "estimated_minimum_fits": false,
+      "minimum_estimate_is_not_safe_resize_proof": true,
+      "system_image_modified": false,
+      "boot_image_created": false,
+      "dump_created": false,
+      "hardware_tested": false,
+      "vendor_compatibility_verified": false,
+      "ready_for_flash": false,
+      "changes_current_android10_target": false
+    }
+  },
+  "actual_android_identity": {
+    "properties": {
+      "ro.build.version.sdk": "27",
+      "ro.build.version.release": "8.1.0",
+      "ro.build.flavor": "treble_arm64_avN-userdebug",
+      "ro.product.cpu.abilist": "arm64-v8a,armeabi-v7a,armeabi",
+      "ro.product.cpu.abilist64": "arm64-v8a",
+      "ro.lineage.version": "15.1-20190728-UNOFFICIAL-",
+      "ro.lineage.build.version": "15.1"
+    },
+    "binaries": {
+      "/bin/app_process64": {
+        "sha256": "4f453e09a02ec0a99902fadb92f37aedf941ac667f91699075a0ff5c648d59fc",
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libandroid_runtime.so",
+          "libbinder.so",
+          "libcutils.so",
+          "libhwbinder.so",
+          "liblog.so",
+          "libnativeloader.so",
+          "libutils.so",
+          "libwilhelm.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ],
+        "interpreter": "/system/bin/linker64"
+      },
+      "/bin/linker64": {
+        "sha256": "4d2f54a08db3839005261294aee3d8bc9c2ec169a916b320fb1a241d748d9717",
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": []
+      },
+      "/lib64/libbinder.so": {
+        "sha256": "912e81455ac1f309149191f3e88a8b721a78164ecb438bb4dc81f39ca9459ea3",
+        "bits": 64,
+        "machine": "EM_AARCH64",
+        "needed": [
+          "libbase.so",
+          "liblog.so",
+          "libcutils.so",
+          "libutils.so",
+          "libc++.so",
+          "libc.so",
+          "libm.so",
+          "libdl.so"
+        ]
+      }
+    },
+    "actual_arm64_verified": true,
+    "rom_binaries_executed": false,
+    "vendor_compatibility_verified": false,
+    "static_ramdisk_init_provided": false,
+    "hardware_tested": false
+  },
+  "report_artifacts": [
+    {
+      "id": 16077975451,
+      "node_id": "MDg6QXJ0aWZhY3QxNjA3Nzk3NTQ1MQ==",
+      "name": "Lineage15-ARM64-size-and-ABI-facts-NOT-A-DUMP",
+      "size_in_bytes": 3543,
+      "url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16077975451",
+      "archive_download_url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16077975451/zip",
+      "expired": false,
+      "digest": "sha256:eeed8ee20041897d7f0ed4f9451b8672c911d0253778080829bdecc5de6c155f",
+      "created_at": "2026-12-07T15:44:54Z",
+      "updated_at": "2026-12-07T15:44:54Z",
+      "expires_at": "2026-12-21T15:44:54Z",
+      "workflow_run": {
+        "id": 47857493302,
+        "repository_id": 1485467496,
+        "head_repository_id": 1485467496,
+        "head_branch": "arena/f2a80eb2-3",
+        "head_sha": "f0db22bc84f8362152a10859835c0a13c86ce5a6"
+      }
+    }
+  ],
+  "local_unit_test_suite": {
+    "tests": 248,
+    "passed": 247,
+    "skipped": 1,
+    "failed": 0
+  },
+  "image_size_and_identity_check_percent": 100,
+  "hardware_validation_percent": 0,
+  "compaction_tested": false,
+  "vendor_compatibility_verified": false,
+  "publisher_signature_verified": false,
+  "boot_image_created": false,
+  "dump_created": false,
+  "ready_for_flash": false,
+  "changes_current_android10_target": false
+}
