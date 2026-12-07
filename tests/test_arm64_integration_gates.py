@@ -74,7 +74,7 @@ class IntegrationGateTests(unittest.TestCase):
 
     def test_gpu_edits_have_bounded_preconditions_and_real_error_returns(self):
         edits=json.loads((ROOT/'ports/android10-arm64/gpu/source-edits.json').read_text())
-        self.assertEqual(len(edits),4)
+        self.assertEqual(len(edits),5)
         self.assertTrue(all(e['count'] in (1,2) and e['old'] != e['new'] for e in edits))
         alias=next(e for e in edits if 'Older GX' in e['new'])
         self.assertIn('"def_clock"',alias['new'])

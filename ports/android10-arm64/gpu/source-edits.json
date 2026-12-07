@@ -26,5 +26,12 @@
     "new": "\terr = mali_meson_init_start(device);\n\tif (err) {\n\t\tdev_err(&device->dev, \"mali init failed: %d\\n\", err);\n\t\treturn err;\n\t}\n\terr = mali_meson_get_gpu_data(&mali_gpu_data);\n\tif (err) {\n\t\tdev_err(&device->dev, \"mali get gpu data failed: %d\\n\", err);\n\t\treturn err;\n\t}",
     "count": 1,
     "reason": "Do not overwrite platform initialization failure with platform_device_add_data success."
+  },
+  {
+    "file": "common/mali_session.c",
+    "old": "\t\tttask = pid_task(find_vpid(session->pid), PIDTYPE_PID);\n\t\tif (ttask)\n\t\t\tstrncpy(task_comm, ttask->comm, sizeof(ttask->comm));\n\t\telse\n\t\t\tstrncpy(task_comm, task_default, sizeof(task_default));",
+    "new": "\t\t/* Protect the PID lookup and task lifetime; copy a terminated name. */\n\t\trcu_read_lock();\n\t\tttask = pid_task(find_vpid(session->pid), PIDTYPE_PID);\n\t\tif (ttask)\n\t\t\tget_task_comm(task_comm, ttask);\n\t\telse\n\t\t\tstrlcpy(task_comm, task_default, sizeof(task_comm));\n\t\trcu_read_unlock();",
+    "count": 1,
+    "reason": "Fix observed sizeof-source strncpy warning, use bounded terminated task name copy and hold RCU over task lookup/use."
   }
 ]
