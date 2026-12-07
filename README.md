@@ -39,4 +39,4 @@ python3 -m unittest discover -s tests -v
 
 ## پیاده‌سازی مرحله‌ای ARM64 برای Android 10
 
-[وضعیت مراحل و دستور آماده‌سازی سورس](ports/android10-arm64/README.fa.md). برای P01 (MT7668 SDIO)، کامپایل شیء ELF64/AArch64 در CI موفق شده است؛ `.ko` قابل‌نصب، کرنل/DT نهایی و تست سخت‌افزار هنوز آماده نیستند. [شواهد ساخت](ports/android10-arm64/mt7668/evidence.json). نسخهٔ سالم v1.3 تغییری نکرده است.
+[وضعیت مراحل و دستور آماده‌سازی سورس](ports/android10-arm64/README.fa.md). کامپایل شیء ELF64/AArch64 برای P01 (Wi-Fi) و ۱۳ زیرمرحلهٔ P02 تا P08 شامل بلوتوث، LAN، storage/USB، IR، نمایش/HDMI، صدا و thermal/VPU در CI موفق شده است؛ این‌ها `.ko` قابل‌نصب یا رام کامل نیستند. کرنل/DT نهایی، GPU/EGL 64، decoderها و تست دستگاه باقی‌اند. [شواهد Wi-Fi](ports/android10-arm64/mt7668/evidence.json) و [شواهد بخش‌های بعدی](ports/android10-arm64/p02-p08-evidence.json). نسخهٔ سالم v1.3 تغییری نکرده است.

@@ -111,6 +111,36 @@ class StageGateTests(unittest.TestCase):
                 self.assertNotIn('..', name)
         self.assertTrue(manifest['kernel']['configuration_is_compile_reference_not_board_approval'])
 
+    def test_published_evidence_matches_every_manifest_object(self):
+        manifest = json.loads((ROOT/'ports/android10-arm64/driver-stages.json').read_text())
+        evidence = json.loads((ROOT/'ports/android10-arm64/p02-p08-evidence.json').read_text())
+        expected = {s['id']: s for s in manifest['stages']}
+        self.assertEqual({r['stage'] for r in evidence['results']}, set(expected))
+        self.assertEqual(evidence['driver_stage_count'], len(expected))
+        objects = 0
+        for report in evidence['results']:
+            stage = expected[report['stage']]
+            self.assertEqual(report['make_exit_code'], 0)
+            self.assertEqual(report['state'], 'arm64-object-compile-passed-NOT-INSTALLABLE')
+            self.assertEqual(set(report['objects']), set(stage['expected_objects']))
+            self.assertFalse(report['loadable_module_ready'])
+            self.assertFalse(report['hardware_tested'])
+            for obj in report['objects'].values():
+                self.assertEqual(obj['elf_bits'], 64)
+                self.assertEqual(obj['machine'], 'EM_AARCH64')
+                self.assertGreater(obj['defined_function_count'], 0)
+                self.assertRegex(obj['sha256'], r'^[0-9a-f]{64}$')
+                objects += 1
+        self.assertEqual(objects, evidence['verified_object_count'])
+
+    def test_object_build_evidence_does_not_claim_complete_release_or_dual_arch_binary(self):
+        evidence = json.loads((ROOT/'ports/android10-arm64/p02-p08-evidence.json').read_text())
+        for key in ('new_arm32_build_performed', 'full_kernel_link_performed',
+                    'module_symvers_validated', 'boot_image_created', 'board_dt_verified',
+                    'android10_hal_verified', 'device_tested', 'device_or_working_dump_modified',
+                    'gpu_acceleration_or_64bit_egl_gralloc_completed', 'video_decoder_modules_completed'):
+            self.assertFalse(evidence[key])
+
     def test_compat_stereo_ioctl_translation_is_explicit_and_scoped(self):
         edits = json.loads((ROOT/'ports/android10-arm64/bluetooth/source-edits.json').read_text())
         patch_text = '\n'.join(e['new'] for e in edits)
