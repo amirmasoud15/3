@@ -24,6 +24,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
           python3 -m pip install pyelftools==0.32
+          mkdir -p reports
+          { aarch64-linux-gnu-gcc --version; arm-linux-gnueabi-gcc --version; ld --version; make --version; } > reports/toolchain.txt
       - name: Fetch pinned driver source and prepare source-only Kbuild
         run: |
           mkdir -p .cache/arm64-p01 reports
@@ -45,6 +47,9 @@ jobs:
           "$K/scripts/config" --file "$O/.config" -e COMPAT -e MODULES -e MMC -e CFG80211 -e CFG80211_WEXT -e WEXT_PRIV
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a reports/kernel-prepare.log
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j2 modules_prepare 2>&1 | tee -a reports/kernel-prepare.log
+          cp "$O/.config" reports/kernel-config
+          test "$(grep -c '^CONFIG_COMPAT=y' "$O/.config")" = 1
+          test "$(grep -c '^CONFIG_64BIT=y' "$O/.config")" = 1
       - name: Compile driver object with ABI diagnostics enforced (no module install)
         shell: bash
         run: |
@@ -52,7 +57,7 @@ jobs:
           K="$PWD/.cache/arm64-p01/kernel"
           O="$PWD/.cache/arm64-p01/kout"
           D="$PWD/.cache/arm64-p01/driver"
-          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$D" -j2 wlan_mt76x8_sdio.o 2>&1 | tee reports/driver-compile.log
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$D" -j2 "_module_$D" 2>&1 | tee reports/driver-compile.log
           python3 - <<'PY'
           import hashlib,json
           from pathlib import Path
