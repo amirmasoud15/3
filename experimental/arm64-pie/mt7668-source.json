@@ -1,0 +1,19 @@
+{
+  "stage": "P01",
+  "driver": "MT7668 SDIO Wi-Fi",
+  "source_repository": "veltlion/MT7668",
+  "source_commit": "f43a2914328c9504a9913bc549e073a14aa8d5c7",
+  "source_archive_sha256": "91396a2c57ed38c9a9d0976598865361cc80cb461d9ab42109e999d5ef00c893",
+  "source_archive_url": "https://codeload.github.com/veltlion/MT7668/tar.gz/f43a2914328c9504a9913bc549e073a14aa8d5c7",
+  "reference_kernel_repository": "LineageOS/android_kernel_amlogic_linux-4.9",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "reference_kernel_version": "4.9.337",
+  "stock_module_sha256": "3141c9680ce23c0ef178aa76b031e03057bf9a8df761068c695b8d6cff7c9b0d",
+  "object_target": "wlan_mt76x8_sdio.o",
+  "hif": "sdio",
+  "compile_gate_only": true,
+  "loadable_module_ready": false,
+  "android10_device_compatibility_verified": false,
+  "kernel_bootable_on_m302a_verified": false,
+  "safety": "No module install, device commands, firmware/calibration replacement or dump writes"
+}

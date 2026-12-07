@@ -1,0 +1,53 @@
+{
+  "state": "EXPERIMENTAL-ARM64-PIE-BOOT-NOT-DEVICE-TESTED",
+  "boot_bytes": 16777216,
+  "boot_sha256": "8050ca3b682b353203e7868c968123a6b097665f38f6641bb4a73683f39774a7",
+  "compressed_kernel_bytes": 9416190,
+  "raw_kernel_bytes": 25290760,
+  "stock_ramdisk_preserved": true,
+  "stock_multidtb_preserved": true,
+  "android_v1_sha1_id_verified": true,
+  "uimage_header_and_payload_crc_verified": true,
+  "kernel_gzip_roundtrip_verified": true,
+  "fits_boot_partition": true,
+  "layout": {
+    "text_offset": 17301504,
+    "physical_load_base": 0,
+    "image_memory_size": 26714112,
+    "flags": 10,
+    "load_address": 17301504,
+    "entry_address": 17301504,
+    "ramdisk_address": 134217728,
+    "kernel_ramdisk_regions_overlap": false,
+    "loader_honors_addresses_verified": false
+  },
+  "kernel_release": "4.9.337-arena-gxlx-ref",
+  "kernel_elf": {
+    "elf_bits": 64,
+    "machine": "EM_AARCH64",
+    "elf_type": "ET_DYN",
+    "relocatable_config": true,
+    "executable_entry_checked": true
+  },
+  "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "ramdisk_init": {
+    "bits": 32,
+    "machine": "EM_ARM",
+    "needed": []
+  },
+  "ramdisk_mode": "Unmodified Android9 stock ARM32 static init via ARM64 CONFIG_COMPAT",
+  "ramdisk_init_is_arm64": false,
+  "android10_first_stage_init_provided": false,
+  "android9_system_bundled": false,
+  "system_image_modified": false,
+  "dump_created": false,
+  "native_module_link_checks_passed": true,
+  "stock_arm32_modules_compatible": false,
+  "active_dtb_identified": false,
+  "hardware_tested": false,
+  "loader_format_verified_on_device": false,
+  "flash_approved": false,
+  "full_stock_parity_verified": false,
+  "security": "Preserves stock userdebug/permissive boot arguments; NOT a security-approved release",
+  "warning": "Do NOT flash as a verified working image. Loader ARM64/gzip support, board media/clocks/HAL, native module installation and Android boot remain untested."
+}
