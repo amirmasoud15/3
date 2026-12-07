@@ -47,6 +47,7 @@
   "hdmi_data_object_evidence": "ports/android10-arm64/stock-first/arm64-data-evidence.json",
   "hdmi_mmio_source_transform_implemented": true,
   "hdmi_mmio_source_profile": "ports/android10-arm64/stock-first/mmio-port.json",
-  "hdmi_mmio_integrated_kernel_link_verified": false,
-  "hdmi_mmio_feature_default": "n"
+  "hdmi_mmio_integrated_kernel_link_verified": true,
+  "hdmi_mmio_feature_default": "n",
+  "hdmi_mmio_integrated_kernel_evidence": "ports/android10-arm64/stock-first/mmio-build-evidence.json"
 }
