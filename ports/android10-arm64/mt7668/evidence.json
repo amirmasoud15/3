@@ -1,0 +1,77 @@
+{
+  "stage": "P01",
+  "component": "MT7668 SDIO Wi-Fi",
+  "status": "initial-arm64-object-compile-passed-NOT-loadable-module",
+  "successful_compile": {
+    "github_run_id": 47788604286,
+    "github_job_id": 146524945173,
+    "commit": "83e5776437b745beadd6123c69e2399cfd870fbc",
+    "url": "https://github.com/amirmasoud15/3/actions/runs/47788604286",
+    "conclusion": "success",
+    "elf_validation": "workflow asserted ELFCLASS64, EM_AARCH64, ET_REL",
+    "kernel_config_assertions": [
+      "CONFIG_COMPAT=y",
+      "CONFIG_64BIT=y"
+    ],
+    "artifact_name": "P01-ARM64-MT7668-evidence-NOT-INSTALLABLE",
+    "object_sha256_location": "compile-result.json inside workflow evidence artifact; not retrieved locally",
+    "full_kernel_built": false,
+    "module_modpost_link_validated": false,
+    "module_symvers_validated": false,
+    "android10_hal_validated": false,
+    "hardware_tested": false,
+    "boot_image_created": false
+  },
+  "source_preparation_verified_locally": {
+    "stage": "P01",
+    "state": "source-prepared-not-compiled",
+    "source_commit": "f43a2914328c9504a9913bc549e073a14aa8d5c7",
+    "source_archive_sha256": "91396a2c57ed38c9a9d0976598865361cc80cb461d9ab42109e999d5ef00c893",
+    "source_file_count": 198,
+    "source_edits": [
+      {
+        "file": "mgmt/swcr.c",
+        "replacements": 2,
+        "reason": "Byte-wise host pointer arithmetic must not truncate native ARM64 addresses to UINT_32. Includes the legacy disabled IPv6 branch; wire-format integer fields stay unchanged."
+      },
+      {
+        "file": "include/config.h",
+        "replacements": 1,
+        "reason": "Do not compile/register USB-only DC-WoW callback for SDIO. Preserve the existing SDIO PM suspend/resume implementation; wake behavior still requires hardware validation."
+      },
+      {
+        "file": "os/linux/gl_cfg80211.c",
+        "replacements": 2,
+        "reason": "Pinned vendor 4.9 cfg80211_auth_request backports auth_data/auth_data_len under CONFIG_AMLOGIC_MODIFY. Select the actual header ABI, not an invented newer cfg80211 version; retain sae_data for unmodified pre-4.10 kernels."
+      }
+    ],
+    "original_makefile_sha256": "84b52d238368f9dc37d0e816b8abe2c3ecd140b1323571c78ba8c11a7e178f4e",
+    "prepared_kbuild_sha256": "c46ff85531e123b579b3a6d92cf6df38e16c059550374f9f422bcb8e5e135337",
+    "hif": "sdio",
+    "architecture_requested": "arm64",
+    "firmware_or_calibration_staged": false,
+    "install_performed": false,
+    "loadable_module_ready": false,
+    "device_tested": false
+  },
+  "resolved_build_findings": [
+    "Provide ARM32 cross compiler for ARM64 vendor kernel compat-vDSO preparation",
+    "Use Linux 4.9 stage-one external-module target; combined object has no backing .c target",
+    "Replace two pointer-to-UINT_32 arithmetic casts with byte pointer arithmetic",
+    "Scope USB-only DC-WoW callback to USB; retain SDIO bus PM callbacks",
+    "Honor CONFIG_AMLOGIC_MODIFY authentication data header backport rather than spoofing cfg80211 version"
+  ],
+  "remaining_gates": [
+    "Audit compiler warnings, source security and stock-versus-source behavior differences",
+    "Pin exact board kernel configuration and DT; build full kernel and valid Module.symvers",
+    "Link and inspect final .ko and its symbol dependencies/vermagic against that exact kernel",
+    "Validate firmware request paths and board calibration without replacing known-good calibration",
+    "Test native64 and compat32 private ioctls and Android 10 HAL integration",
+    "Reversible hardware test: wlan0 STA, ap0 secured AP, LAN-to-AP, reconnect and suspend/resume"
+  ],
+  "stock_dump_modified": false,
+  "stock_binary_published": false,
+  "host_test_count": 111,
+  "host_test_skips": 5,
+  "host_tests_are_not_hardware_tests": true
+}

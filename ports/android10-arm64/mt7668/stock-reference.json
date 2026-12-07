@@ -1,0 +1,40 @@
+{
+  "purpose": "Controlled stock module reference, not source equivalence or ARM64 compatibility proof",
+  "sha256": "3141c9680ce23c0ef178aa76b031e03057bf9a8df761068c695b8d6cff7c9b0d",
+  "size_bytes": 2257324,
+  "elf_bits": 32,
+  "machine": "EM_ARM",
+  "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+  "sdio_aliases": [
+    "sdio:c*v037Ad7608*",
+    "sdio:c*v037Ad6602*"
+  ],
+  "selected_defined_symbols": {
+    "android_private_support_driver_cmd": {
+      "size_bytes": 780,
+      "type": "STT_FUNC"
+    },
+    "priv_support_driver_cmd": {
+      "size_bytes": 1012,
+      "type": "STT_FUNC"
+    },
+    "kalFirmwareOpen": {
+      "size_bytes": 400,
+      "type": "STT_FUNC"
+    },
+    "kalPacketAlloc": {
+      "size_bytes": 156,
+      "type": "STT_FUNC"
+    },
+    "wlanProbe": {
+      "size_bytes": 4720,
+      "type": "STT_FUNC"
+    },
+    "glRegisterBus": {
+      "size_bytes": 276,
+      "type": "STT_FUNC"
+    }
+  },
+  "reconstructed_source": false,
+  "stock_binary_redistributed": false
+}
