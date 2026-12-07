@@ -46,13 +46,55 @@ def verify(path,evidence):
             'boot_image_created':False,'hardware_tested':False,'flash_approved':False}
 
 
+def verify_kernel(path,evidence):
+    """Read actual vmlinux data/symbols, independently of the ET_REL probe."""
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>1024**3:
+        raise ValueError('Expected bounded regular linked kernel ELF')
+    from elftools.elf.elffile import ELFFile
+    from verify_arm64_kernel_link import check_vmlinux
+    with path.open('rb') as source:
+        binary=ELFFile(source)
+        # This stage uses the pinned reference CONFIG_RELOCATABLE=y build.
+        details=check_vmlinux(binary,True)
+        symbols=binary.get_section_by_name('.symtab')
+        if symbols is None:raise ValueError('Linked kernel symbol table absent')
+        entries=symbols.get_symbol_by_name('reg_maps_gxlx2')
+        if not entries or len(entries)!=1:raise ValueError('Linked GXLX2 register table missing/ambiguous')
+        symbol=entries[0]
+        if symbol['st_size']!=15*16 or not isinstance(symbol['st_shndx'],int):
+            raise ValueError('Linked GXLX2 table layout differs')
+        section=binary.get_section(symbol['st_shndx'])
+        offset=symbol['st_value']-section['sh_addr']
+        data=section.data()
+        if offset<0 or offset+15*16>len(data):raise ValueError('Linked map outside section')
+        verify_rows(data[offset:offset+15*16],evidence['media']['map'])
+        functions=('init_reg_map','hd_read_reg','hd_write_reg','hdmitx_rd_reg','hdmitx_wr_reg')
+        for name in functions:
+            found=symbols.get_symbol_by_name(name)
+            if not found or not any(isinstance(v['st_shndx'],int) and v['st_size']>0 for v in found):
+                raise ValueError('Linked HDMI register function absent: '+name)
+    return {'scope':'Actual full kernel link with GXLX2 MMIO-stage source; NOT full board/HDMI parity',
+            'kernel_elf':details,'vmlinux_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+            'stock_values_match_linked_kernel':True,'register_functions_linked':list(functions),
+            'kernel_linked_with_this_data':True,'hdmi_driver_behavior_fully_ported':False,
+            'phy_pll_vpu_parity_verified':False,'boot_image_created':False,
+            'hardware_tested':False,'flash_approved':False}
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--object',type=Path,required=True)
     parser.add_argument('--evidence',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--kernel-elf',type=Path)
     args=parser.parse_args()
     if args.output.exists():raise FileExistsError('Verification output must be new')
-    result=verify(args.object,json.loads(args.evidence.read_text()))
+    evidence=json.loads(args.evidence.read_text())
+    result=verify(args.object,evidence)
+    if args.kernel_elf is not None:
+        result={k:result[k] for k in ('machine','elf_bits','struct_entry_bytes','stock_slots_checked','stock_values_match_arm64_object','object_sha256','stock_boot_sha256','new_reference_sentinel_verified')}
+        result['scope']='Actual kernel HDMI reg_ops.o numeric-map verification, not full driver behavior'
+        result={'object':result,'linked_kernel':verify_kernel(args.kernel_elf,evidence)}
     args.output.write_text(json.dumps(result,indent=2)+'\n')
-    print('::notice title=Stock-first ARM64 HDMI data probe::'+json.dumps(result,separators=(',',':')))
+    title='GXLX2 actual MMIO object and kernel link' if args.kernel_elf else 'Stock-first ARM64 HDMI data probe'
+    print('::notice title='+title+'::'+json.dumps(result,separators=(',',':')))

@@ -124,8 +124,7 @@ def scan_thresholds(source):
     return findings
 
 
-def audit(boot,source,reference_config):
-    layout=json.loads((PORT/'media-layout.json').read_text())
+def stock_authority(boot):
     board=json.loads((ROOT/'ports/android10-arm64/board/stock-layout.json').read_text())
     expected=json.loads((ROOT/'config/stock-boot-profile.json').read_text())
     stock_config,dtbs,_=stock_components(boot,expected)
@@ -138,6 +137,13 @@ def audit(boot,source,reference_config):
     if not decoder.eof or len(raw)!=board['raw_kernel_bytes'] or sha(raw)!=board['raw_kernel_sha256']:
         raise ValueError('Exact stock kernel not established')
     mem=StockMemory(raw,board['raw_virtual_base'])
+    return stock_config,dtbs,mem
+
+
+def audit(boot,source,reference_config):
+    layout=json.loads((PORT/'media-layout.json').read_text())
+    expected=json.loads((ROOT/'config/stock-boot-profile.json').read_text())
+    stock_config,dtbs,mem=stock_authority(boot)
     media=recover_media(mem,layout)
     for name,digest in layout['reference_files_sha256'].items():
         path=source/name
