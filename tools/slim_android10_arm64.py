@@ -61,7 +61,7 @@ def inventory(image):
 def command(args,log,allowed=(0,)):
     result=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=False,timeout=300,env={**__import__('os').environ,'LC_ALL':'C'})
     with log.open('ab') as stream:stream.write(('COMMAND '+repr(args)+'\n').encode()+result.stdout+b'\n')
-    if result.returncode not in allowed:raise ValueError('Filesystem tool failed: '+args[0]+' status '+str(result.returncode))
+    if result.returncode not in allowed:raise ValueError('Filesystem tool failed: '+args[0]+' status '+str(result.returncode)+' '+result.stdout[-700:].decode(errors='replace'))
 
 
 def copy_filesystem(source,target):
@@ -193,8 +193,20 @@ def slim_copy(source,target,source_records,policy,work,reports,android_spec):
             'dex_cache_regeneration_and_runtime_not_tested':True,'hardware_tested':False,'ready_for_flash':False}
     (reports/'slim-result.json').write_text(json.dumps(report,indent=2)+'\n')
     print('::notice title=Android10 slim deletion and preservation::'+json.dumps({k:v for k,v in report.items() if k not in ('selected_removal_roots','embedded_dex_proof_for_non_boot_framework_cache')},separators=(',',':')),flush=True)
-    if not report['fits_partition']:raise ValueError('Actual reduced filesystem still exceeds partition; report kept, no candidate published')
     budget=policy['partition_budget_bytes']
+    if not report['fits_partition']:
+        # -M is a heuristic, not a proof of the smallest possible target.
+        # Ask NORMAL resize2fs for the exact stock size; never use -f or bypass
+        # its own checks. Every retained byte/xattr is checked again afterward.
+        report['automatic_minimization_above_budget']=minimum
+        (reports/'slim-result.json').write_text(json.dumps(report,indent=2)+'\n')
+        command(['resize2fs',str(target),str(budget//minimum['block_size'])],log)
+        command(['e2fsck','-fn',str(target)],log)
+        if ext_info(target)['filesystem_bytes']!=budget:raise ValueError('Normal explicit shrink did not reach stock budget')
+        report['normal_nonforced_exact_budget_resize_succeeded']=True
+        report['fits_partition']=True
+        report['minimum_filesystem']=ext_info(target)
+
     if budget%minimum['block_size']:raise ValueError('Partition size not block aligned')
     command(['resize2fs',str(target),str(budget//minimum['block_size'])],log)
     command(['e2fsck','-fn',str(target)],log)
