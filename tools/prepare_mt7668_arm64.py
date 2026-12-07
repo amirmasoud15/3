@@ -85,10 +85,14 @@ PLATFORM := AML905X2
 TARGET_BUILD_VARIANT := user
 '''
     tail = '''
-# ABI-relevant compiler diagnostics are errors, not hidden warnings.
+# Legacy vendor kernel globally enables -Werror. Keep ordinary warnings
+# visible, while explicitly enforcing ABI-relevant errors below.
+ccflags-y += -Wno-error
 ccflags-y += -Werror=implicit-function-declaration
 ccflags-y += -Werror=incompatible-pointer-types
 ccflags-y += -Werror=pointer-to-int-cast
+ccflags-y += -Werror=int-to-pointer-cast
+ccflags-y += -Werror=int-conversion
 '''
     prepared = (header+kbuild+tail).encode()
     if re.search(rb'^\t', prepared, re.M):

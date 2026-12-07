@@ -83,7 +83,7 @@ jobs:
               p=Path('reports')/name
               if not p.exists(): continue
               failures=[s for s in p.read_text(errors='replace').splitlines() if any(word in s.lower() for word in ('error', 'no rule to make target', 'not found', 'multiple definition', 'undefined reference', 'unsupported'))]
-              for line in failures[:15]:
+              for line in list(dict.fromkeys(failures))[:20]:
                   print('::error::'+line.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
               tail='\n'.join(p.read_text(errors='replace').splitlines()[-30:])
               print('::notice title='+name+' tail::'+tail.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
