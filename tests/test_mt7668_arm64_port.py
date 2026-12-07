@@ -32,6 +32,7 @@ install:
 '''
         files = {'Makefile': makefile.encode(), 'os/linux/gl_init.c': b'/* fixture */',
                  'firmware.bin': b'not staged', 'README': b'fixture'}
+        files['include/config.h'] = b'#define CFG_DC_WOW_CALLBACK 1\n'
         files['mgmt/swcr.c'] = b'(P_PARAM_NETWORK_ADDRESS) ((UINT_32) prParamNetAddr + 1);\n'*2
         files.update({f'include/fixture{i}.h': b'/* fixture */' for i in range(100)})
         if extra:
