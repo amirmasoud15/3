@@ -57,7 +57,7 @@ jobs:
           set -euo pipefail
           K="$PWD/.cache/gxlx/kernel"; O="$PWD/.cache/gxlx/kout"
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- g12a_defconfig 2>&1 | tee reports/configure.log
-          "$K/scripts/config" --file "$O/.config" -e AMLOGIC_PINCTRL_MESON_GXLX -e COMPAT -e MODULES -e MODVERSIONS -e ANDROID_BINDER_IPC -d ANDROID_BINDER_IPC_32BIT -d LOCALVERSION_AUTO --set-str LOCALVERSION '-arena-gxlx-ref' --set-str ANDROID_BINDER_DEVICES 'binder,hwbinder,vndbinder'
+          "$K/scripts/config" --file "$O/.config" -e AMLOGIC_PINCTRL_MESON_GXLX -e COMPAT -e MODULES -e MODVERSIONS -e BT -e BT_LE -e RFKILL -e AMLOGIC_BT_DEVICE -e CFG80211 -e CFG80211_WEXT -e WEXT_PRIV -e ANDROID_BINDER_IPC -d ANDROID_BINDER_IPC_32BIT -d LOCALVERSION_AUTO --set-str LOCALVERSION '-arena-gxlx-ref' --set-str ANDROID_BINDER_DEVICES 'binder,hwbinder,vndbinder'
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a reports/configure.log
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 modules_prepare 2>&1 | tee -a reports/configure.log
           grep -Fx 'CONFIG_AMLOGIC_PINCTRL_MESON_GXLX=y' "$O/.config"
@@ -95,16 +95,51 @@ jobs:
           image=k/'arch/arm64/boot/Image'
           assert image.read_bytes()[56:60]==b'ARMd'
           exports=parse_symvers(k/'Module.symvers');assert len(exports)>1000
-          result={'state':'gxlx-stock-data-port-linked-in-reference-kernel-NOT-FOR-FLASH','release':'4.9.337-arena-gxlx-ref','kernel':details,'Image':fingerprint(image),'kernel_config':fingerprint(k/'.config'),'Module.symvers':fingerprint(k/'Module.symvers'),'kernel_export_count':len(exports),'gxlx_init_and_tables_present_in_vmlinux':True,'exact_board_config_verified':False,'hardware_tested':False,'boot_image_created':False,'flash_approved':False,'full_stock_parity_verified':False,'previous_modules_relinked_for_this_release':False}
+          result={'state':'gxlx-stock-data-port-linked-in-reference-kernel-NOT-FOR-FLASH','release':'4.9.337-arena-gxlx-ref','kernel':details,'Image':fingerprint(image),'kernel_config':fingerprint(k/'.config'),'Module.symvers':fingerprint(k/'Module.symvers'),'kernel_export_count':len(exports),'gxlx_init_and_tables_present_in_vmlinux':True,'exact_board_config_verified':False,'hardware_tested':False,'boot_image_created':False,'flash_approved':False,'full_stock_parity_verified':False,'external_modules_checked_in_this_step':False}
           Path('reports/gxlx-kernel-verification.json').write_text(json.dumps(result,indent=2)+'\n')
           print('::notice title=GXLX full reference link::'+json.dumps(result,separators=(',',':')))
+          PY
+      - name: Prepare pinned Wi-Fi Bluetooth and Mali sources for this new release
+        run: |
+          curl --fail --location --retry 2 'https://codeload.github.com/veltlion/MT7668/tar.gz/f43a2914328c9504a9913bc549e073a14aa8d5c7' -o .cache/gxlx/wifi.tar.gz
+          python3 tools/prepare_mt7668_arm64.py --archive .cache/gxlx/wifi.tar.gz --output .cache/gxlx/wifi > reports/wifi-preparation.json
+          curl --fail --location --retry 2 'https://codeload.github.com/feryw/mt7668-bluetooth-mod/tar.gz/0b3cfd4b7d7a39ee33b590a5d380f63924a93940' -o .cache/gxlx/bt.tar.gz
+          python3 tools/prepare_btmtk_arm64.py --archive .cache/gxlx/bt.tar.gz --output .cache/gxlx/bluetooth > reports/bluetooth-preparation.json
+          git clone --filter=blob:none --depth=1 --no-checkout --branch khadas-vim3-pie https://github.com/khadas/android_hardware_arm_gpu.git .cache/gxlx/gpu-source
+          git -C .cache/gxlx/gpu-source fetch --filter=blob:none --depth=1 origin be29f1f274e3798d3ab2d7c489e47f8de20e8cf3
+          git -C .cache/gxlx/gpu-source sparse-checkout set mali utgard/platform
+          git -C .cache/gxlx/gpu-source read-tree -mu be29f1f274e3798d3ab2d7c489e47f8de20e8cf3
+          python3 tools/prepare_mali_arm64.py --source .cache/gxlx/gpu-source --output .cache/gxlx/mali > reports/gpu-preparation.json
+      - name: Relink all three external modules against this exact GXLX reference build
+        shell: bash
+        run: |
+          set -euo pipefail
+          for DRIVER in wifi bluetooth; do
+            make -C "$PWD/.cache/gxlx/kernel" O="$PWD/.cache/gxlx/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/.cache/gxlx/$DRIVER" -j4 modules 2>&1 | tee "reports/$DRIVER-link.log"
+          done
+          make -C "$PWD/.cache/gxlx/kernel" O="$PWD/.cache/gxlx/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/.cache/gxlx/mali" CONFIG_MALI400=m -j4 modules 2>&1 | tee reports/gpu-link.log
+          python3 - <<'PY' 2>&1 | tee reports/module-verification.log
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from verify_arm64_kernel_link import verify,parse_symvers,inspect_module
+          profile=json.loads(Path('ports/android10-arm64/kernel/reference.json').read_text())
+          profile['localversion']='-arena-gxlx-ref'
+          root=Path('.cache/gxlx')
+          report=verify(root/'kout',root/'wifi',root/'bluetooth',profile)
+          report['modules']['P06-gpu']=inspect_module(root/'mali/mali.ko',report['kernel_release'],parse_symvers(root/'kout/Module.symvers'),['of:N*T*Carm,mali-450'])
+          report['scope']='All three modules relinked for the new GXLX stock-data reference kernel; NOT a board release'
+          report['source_port']='ports/android10-arm64/board/port.json'
+          report['external_modules_relinked_for_this_release']=True
+          Path('reports/all-module-verification.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('::notice title=GXLX all module CRC verification::'+json.dumps(report,separators=(',',':')))
           PY
       - name: Expose bounded errors
         if: failure()
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          for name in ('configure.log','gxlx-build.log','gxlx-verification.log','full-link.log','full-link-verification.log'):
+          for name in ('configure.log','gxlx-build.log','gxlx-verification.log','full-link.log','full-link-verification.log','wifi-link.log','bluetooth-link.log','gpu-link.log','module-verification.log'):
               p=Path('reports')/name
               if not p.exists():continue
               lines=p.read_text(errors='replace').splitlines()
