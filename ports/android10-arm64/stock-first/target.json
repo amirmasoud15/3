@@ -66,5 +66,10 @@
   "hdmi_mode_tables_source_profile": "ports/android10-arm64/stock-first/mode-table-port.json",
   "hdmi_mode_tables_integrated_kernel_link_verified": true,
   "hdmi_mode_tables_integrated_kernel_evidence": "ports/android10-arm64/stock-first/mode-table-build-evidence.json",
-  "hdmi_complete_clock_mode_tables_stock_equivalent_note": "Typed row contents and lookup consumer checked; complete stock hdmitx_set_clk/PHY clock pipeline and physical timing remain unverified."
+  "hdmi_complete_clock_mode_tables_stock_equivalent_note": "Typed row contents and lookup consumer checked; complete stock hdmitx_set_clk/PHY clock pipeline and physical timing remain unverified.",
+  "android10_slim_system_experimental_created": true,
+  "android10_slim_system_fits_stock_partition": true,
+  "android10_slim_system_evidence": "ports/android10-arm64/userspace/slim-build-evidence.json",
+  "android10_slim_system_unsigned_and_not_install_approved": true,
+  "android10_slim_system_is_boot_or_dump": false
 }

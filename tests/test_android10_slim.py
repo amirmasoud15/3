@@ -73,6 +73,23 @@ class SlimTests(unittest.TestCase):
             self.assertEqual(file['uid'],2000);self.assertEqual(file['mode'],0o100640)
             self.assertTrue(report['filesystem_rebuilt_not_forced_shrink']);self.assertEqual(report['source_extended_attributes_replayed'],1)
 
+    def test_verified_xz_publication_is_exclusive_and_cleans_pending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);source=root/'system.img';source.write_bytes(b'Android image fixture'*1000);archive=root/'system.img.xz'
+            original,packed=slim.pack_xz(source,archive)
+            self.assertEqual(original,slim.file_hashes(source));self.assertEqual(packed,slim.file_hashes(archive))
+            self.assertFalse((root/'.pending-system.img.xz').exists())
+            with self.assertRaises(FileExistsError):slim.pack_xz(source,archive)
+            other=root/'other.xz';pending=root/'.pending-other.xz';pending.write_bytes(b'preserve existing')
+            with self.assertRaises(FileExistsError):slim.pack_xz(source,other)
+            self.assertEqual(pending.read_bytes(),b'preserve existing');self.assertFalse(other.exists())
+
+    def test_existing_report_directory_is_never_overwritten_on_refusal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);work=root/'work';reports=root/'reports';work.mkdir();reports.mkdir();failure=reports/'failure.json';failure.write_text('preserve')
+            result=subprocess.run([sys.executable,str(ROOT/'tools/slim_android10_arm64.py'),'--work',str(work),'--reports',str(reports)],capture_output=True)
+            self.assertNotEqual(result.returncode,0);self.assertEqual(failure.read_text(),'preserve')
+
     def test_unreviewed_avb_layout_rejected_before_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
             target=Path(tmp)/'new'

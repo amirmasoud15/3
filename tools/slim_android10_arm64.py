@@ -234,6 +234,24 @@ def rebuild_ext4(source,kept,work,budget,log):
                    'source_metadata_replay_requires_final_content_and_xattr_verification':True}
 
 
+def pack_xz(target,archive):
+    """Publish only a verified XZ; hidden temporary files are not deliverables."""
+    if archive.exists() or archive.is_symlink():raise FileExistsError('Final XZ must be new')
+    pending=archive.with_name('.pending-'+archive.name)
+    original=file_hashes(target);created=False
+    try:
+        with target.open('rb') as inp,lzma.open(pending,'xb',preset=3) as out:
+            created=True;shutil.copyfileobj(inp,out,8*1024**2)
+        digest=hashlib.sha256();size=0
+        with lzma.open(pending,'rb') as inp:
+            for data in iter(lambda:inp.read(8*1024**2),b''):digest.update(data);size+=len(data)
+        if size!=original['size'] or digest.hexdigest()!=original['sha256']:raise ValueError('Repacked XZ round-trip differs')
+        os.link(pending,archive)  # same directory/filesystem; atomic no-overwrite
+        return original,file_hashes(archive)
+    finally:
+        if created:pending.unlink(missing_ok=True)
+
+
 def slim_copy(source,target,source_records,policy,work,reports,android_spec):
     roots,missing,removed=removal_plan(policy,source_records)
     removed_paths={e['path'] for e in removed};kept=[e for e in source_records if e['path'] not in removed_paths]
@@ -299,13 +317,9 @@ def slim_copy(source,target,source_records,policy,work,reports,android_spec):
     # Recheck after final grow/zero-free as well, not only after minimization.
     if retained_hashes(target,inventory(target),work)!=before_hashes or xattr_digest(target,inventory(target),work)!=before_ea:
         raise ValueError('Final repacking changed preserved contents/xattrs')
-    final_hash=file_hashes(target);archive=reports/'system-aosp10-arm64-slim-UNSIGNED-UNTESTED.img.xz'
-    with target.open('rb') as inp,lzma.open(archive,'xb',preset=3) as out:shutil.copyfileobj(inp,out,8*1024**2)
-    digest=hashlib.sha256();size=0
-    with lzma.open(archive,'rb') as inp:
-        for data in iter(lambda:inp.read(8*1024**2),b''):digest.update(data);size+=len(data)
-    if size!=budget or digest.hexdigest()!=final_hash['sha256']:raise ValueError('Repacked XZ round-trip differs')
-    report.update(final_image=final_hash,archive=file_hashes(archive),xz_round_trip_verified=True,
+    archive=reports/'system-aosp10-arm64-slim-UNSIGNED-UNTESTED.img.xz'
+    final_hash,archive_hash=pack_xz(target,archive)
+    report.update(final_image=final_hash,archive=archive_hash,xz_round_trip_verified=True,
                   final_read_only_e2fsck_passed=True,final_ext4=ext_info(target),boot_image_created=False,dump_created=False)
     (reports/'slim-result.json').write_text(json.dumps(report,indent=2)+'\n')
     (reports/'SHA256SUMS').write_text(report['archive']['sha256']+'  '+archive.name+'\n')
@@ -365,11 +379,13 @@ def measure(work,reports):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--work',type=Path,required=True);parser.add_argument('--reports',type=Path,required=True)
     args=parser.parse_args()
+    reports_was_new=not (args.reports.exists() or args.reports.is_symlink())
     try:measure(args.work,args.reports)
     except Exception as exc:
         failure={'state':'slimming-experiment-failed-no-install-approval','exception_type':type(exc).__name__,
                  'reason':str(exc)[:1024] if isinstance(exc,ValueError) else 'Host stage failed; see tool logs',
                  'hardware_tested':False,'boot_image_created':False,'dump_created':False,'ready_for_flash':False}
-        if args.reports.is_dir():(args.reports/'failure.json').write_text(json.dumps(failure,indent=2)+'\n')
+        if reports_was_new and args.reports.is_dir():
+            with (args.reports/'failure.json').open('x') as stream:stream.write(json.dumps(failure,indent=2)+'\n')
         print('::error title=Android10 slimming failure::'+json.dumps(failure,separators=(',',':')),flush=True)
         raise

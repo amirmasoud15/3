@@ -1,0 +1,301 @@
+{
+  "scope": "Actual Android10 ARM64 OPTIONAL-APP-REDUCED system rebuilt to fit stock system partition and repacked as XZ; UNSIGNED UNTESTED system only, NOT boot.img/full dump/stock equivalence",
+  "run_id": 47863909449,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47863909449",
+  "job_id": 146784991575,
+  "conclusion": "success",
+  "source_revision": "3a0e327f81508259036e21a99844a2cf1c703dc4",
+  "source_tool_sha256": "ebb08509d118ac2c8e9eec0597e9aaa09802b3500af3a9dc68ad834977471309",
+  "policy_sha256": "8903891445edf6ef666a47bf105f017cb31a6ad21e970046b487a363a931fdcf",
+  "evidence_transport": "GitHub check-run notices and artifact metadata; full slim-result.json and logs are in artifact. Generated images not pulled into local sandbox or Git.",
+  "upstream_candidate": "aosp10-v222",
+  "upstream_raw_sha256": "a7776c50daaee4d2a900637d1abe712e3b4e9014aa2b7ee11a70c883575e1142",
+  "baseline_compaction_without_content_removal": {
+    "scope": "NEW unsigned ext4 working-copy baseline, no content removal or device changes",
+    "source": {
+      "size": 1808105472,
+      "md5": "6db8f005911b66eb22b514e58ea8bf34",
+      "sha1": "6bb5d068c7365bbfa32d4f4e228ce161cfeeb5c1",
+      "sha256": "a7776c50daaee4d2a900637d1abe712e3b4e9014aa2b7ee11a70c883575e1142"
+    },
+    "baseline_minimized": {
+      "size": 1745219584,
+      "md5": "d345550cf5bd5e318c49c385531c30f5",
+      "sha1": "1ed6b82a519b4b37e7f4591e78d15e586ab39777",
+      "sha256": "0e7d9071f4f72b0c654f76bbdc0f830a2e094c62dc112e9c62726ec977f47170"
+    },
+    "filesystem": {
+      "block_size": 4096,
+      "blocks": 426079,
+      "filesystem_bytes": 1745219584,
+      "shared_blocks": false
+    },
+    "envelope": {
+      "original_avb_footer": {
+        "version": [
+          1,
+          0
+        ],
+        "original_image_size": 1779494912,
+        "vbmeta_offset": 1807695872,
+        "vbmeta_size": 1536
+      },
+      "bytes_not_copied_after_filesystem": 28610560,
+      "upstream_avb_metadata_not_preserved_on_working_copy": true,
+      "candidate_is_unsigned": true,
+      "bootloader_or_runtime_verification_policy_modified": false
+    },
+    "fits_partition": false,
+    "content_removals": [],
+    "source_image_unchanged": true,
+    "read_only_final_e2fsck_passed": true,
+    "hardware_tested": false,
+    "boot_image_created": false,
+    "dump_created": false,
+    "ready_for_flash": false
+  },
+  "pre_rebuild_removal_and_preservation_result": {
+    "absent_optional_roots_not_removed": [
+      "/product/app/Email",
+      "/product/app/ExactCalculator",
+      "/product/app/Calculator",
+      "/product/app/BasicDreams",
+      "/product/app/LiveWallpapersPicker",
+      "/product/priv-app/WallpaperPicker",
+      "/product/app/EasterEgg",
+      "/priv-app/PrintSpooler",
+      "/product/app/PrintSpooler",
+      "/product/priv-app/PrintSpooler",
+      "/product/app/HTMLViewer",
+      "/app/PhotoTable",
+      "/app/ExactCalculator",
+      "/app/Email",
+      "/app/Browser2"
+    ],
+    "removed_entries": 268,
+    "removed_logical_regular_file_bytes": 124980249,
+    "retained_file_and_symlink_hash_count": 5136,
+    "retained_content_modes_uid_gid_and_all_xattrs_match": true,
+    "retained_xattr_digest": "12f183773334ce2786d54a8c282105007b91236423554c503345fd447b7cb8a2",
+    "minimum_filesystem": {
+      "block_size": 4096,
+      "blocks": 393360,
+      "filesystem_bytes": 1611202560,
+      "shared_blocks": false
+    },
+    "fits_partition": false,
+    "candidate_is_unsigned": true,
+    "avb_footer": null,
+    "system_only_not_boot_or_dump": true,
+    "dex_cache_regeneration_and_runtime_not_tested": true,
+    "hardware_tested": false,
+    "ready_for_flash": false
+  },
+  "note_about_pre_rebuild_fits_flag": "False applies ONLY to old inode-layout image before NEW filesystem rebuild. Final successful rebuilt image is exactly 1610612736 bytes.",
+  "actual_removed_roots": [
+    {
+      "path": "/framework/oat",
+      "reason": "Only non-boot framework precompiled cache; all matching JARs must contain valid embedded DEX before removal. Requires runtime dex regeneration; untested."
+    },
+    {
+      "path": "/product/priv-app/Dialer",
+      "reason": "Remove bundled dialer UI; not telephony framework or providers"
+    },
+    {
+      "path": "/product/priv-app/Contacts",
+      "reason": "Remove contacts UI; retain contacts provider"
+    },
+    {
+      "path": "/app/messaging",
+      "reason": "Remove bundled SMS UI"
+    },
+    {
+      "path": "/priv-app/CellBroadcastReceiver",
+      "reason": "Remove cellular broadcast receiver app; cellular alert feature omitted"
+    },
+    {
+      "path": "/product/app/Camera2",
+      "reason": "Remove bundled camera UI; retain media/camera libraries"
+    },
+    {
+      "path": "/app/Traceur",
+      "reason": "Remove system tracing UI"
+    },
+    {
+      "path": "/product/app/Calendar",
+      "reason": "Remove calendar UI; retain providers"
+    },
+    {
+      "path": "/product/app/DeskClock",
+      "reason": "Remove clock/alarm UI"
+    },
+    {
+      "path": "/product/app/Gallery2",
+      "reason": "Remove bundled gallery UI"
+    },
+    {
+      "path": "/product/app/Music",
+      "reason": "Remove bundled music-player UI"
+    },
+    {
+      "path": "/product/app/QuickSearchBox",
+      "reason": "Remove bundled search UI"
+    },
+    {
+      "path": "/product/app/WallpaperPicker",
+      "reason": "Remove wallpaper selection UI if present"
+    },
+    {
+      "path": "/product/app/PhotoTable",
+      "reason": "Remove photo screensaver app"
+    },
+    {
+      "path": "/app/EasterEgg",
+      "reason": "Remove Android Easter egg"
+    },
+    {
+      "path": "/app/PrintSpooler",
+      "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
+    },
+    {
+      "path": "/app/HTMLViewer",
+      "reason": "Remove standalone local HTML-viewer app; retain WebView engine"
+    },
+    {
+      "path": "/app/BasicDreams",
+      "reason": "Remove sample screensavers"
+    },
+    {
+      "path": "/app/LiveWallpapersPicker",
+      "reason": "Remove live wallpaper picker"
+    },
+    {
+      "path": "/product/app/Browser2",
+      "reason": "Remove bundled browser UI; retain WebView engine"
+    }
+  ],
+  "actual_removed_root_count": 20,
+  "final_packed_candidate": {
+    "minimum_filesystem": {
+      "block_size": 4096,
+      "blocks": 393216,
+      "filesystem_bytes": 1610612736,
+      "shared_blocks": false
+    },
+    "final_image": {
+      "size": 1610612736,
+      "md5": "86062a65dd2746f6d5ed90f3812e4780",
+      "sha1": "928fa181cd1f91c34f6100ede367f760b16fd1df",
+      "sha256": "50235314a67f6aa2a77500a61b59c73f31f18edc9af7656503912147013ba046"
+    },
+    "archive": {
+      "size": 483525220,
+      "md5": "d6bca320d0cf32bc75705833ba3774e2",
+      "sha1": "5dbd2d1b2d52a5256df79dec633be8519e4aa658",
+      "sha256": "71f233ce715711419369ef00d29728c94a5de15cff0742ff519097a243fbe2dc"
+    },
+    "xz_round_trip_verified": true,
+    "candidate_is_unsigned": true,
+    "hardware_tested": false,
+    "ready_for_flash": false
+  },
+  "final_fits_stock_system_partition": true,
+  "rebuild_recipe": {
+    "fresh_ext4": true,
+    "inode_budget": 32768,
+    "journal_mib": 8,
+    "source_uuid_and_label_reused": true,
+    "source_uid_gid_modes_and_extended_attributes_replayed": true,
+    "host_newer_ext4_features_not_inherited": true
+  },
+  "final_validation_gates": {
+    "basis": "Successful execution of the exact source-revision-controlled gates before XZ publication; full final details in artifact slim-result.json",
+    "retained_file_and_symlink_hashes_compared_to_original": true,
+    "retained_paths_modes_uid_gid_sizes_checked": true,
+    "all_retained_xattrs_including_root_compared_to_original": true,
+    "final_read_only_e2fsck_passed": true,
+    "actual_android10_arm64_identity_preserved": true,
+    "final_size_exactly_stock_partition": true,
+    "xz_round_trip_sha256_matches_raw_image": true,
+    "original_image_sha256_unchanged": true
+  },
+  "source_preservation": {
+    "source_sha256": "a7776c50daaee4d2a900637d1abe712e3b4e9014aa2b7ee11a70c883575e1142",
+    "source_image_unchanged": true,
+    "device_written": false
+  },
+  "report_and_candidate_artifacts": [
+    {
+      "id": 16081430913,
+      "node_id": "MDg6QXJ0aWZhY3QxNjA4MTQzMDkxMw==",
+      "name": "Android10-slim-experiment-UNSIGNED-NOT-FOR-FLASH",
+      "size_in_bytes": 490427608,
+      "url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16081430913",
+      "archive_download_url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16081430913/zip",
+      "expired": false,
+      "digest": "sha256:f97ec8a6bcb46f24e3c0bbea25d5eda240dccedf3c03b1d2c5547e79c75a3bbf",
+      "created_at": "2026-12-07T16:23:39Z",
+      "updated_at": "2026-12-07T16:23:39Z",
+      "expires_at": "2026-12-21T16:23:35Z",
+      "workflow_run": {
+        "id": 47863909449,
+        "repository_id": 1485467496,
+        "head_repository_id": 1485467496,
+        "head_branch": "arena/f2a80eb2-3",
+        "head_sha": "3a0e327f81508259036e21a99844a2cf1c703dc4"
+      }
+    }
+  ],
+  "artifact_download_url": "https://github.com/amirmasoud15/3/actions/runs/47863909449/artifacts/16081430913",
+  "raw_image_size_reduction_bytes": 197492736,
+  "local_unit_tests": {
+    "tests": 255,
+    "passed": 254,
+    "skipped": 1,
+    "failed": 0
+  },
+  "scoped_build_and_file_integrity_gates_percent": 100,
+  "hardware_validation_percent": 0,
+  "upstream_avb_authentication_preserved": false,
+  "candidate_is_unsigned": true,
+  "bootloader_or_runtime_verification_policy_modified": false,
+  "dex_regeneration_on_device_tested": false,
+  "formal_android_package_dependency_closure_proven": false,
+  "full_stock_features_preserved": false,
+  "kernel_ramdisk_pairing_tested": false,
+  "boot_image_created": false,
+  "dump_created": false,
+  "hardware_tested": false,
+  "flash_approved": false,
+  "ready_for_flash": false,
+  "earlier_experiment_runs": [
+    {
+      "run_id": 47859038754,
+      "result": "baseline inventory and real compaction; does not fit"
+    },
+    {
+      "run_id": 47860211465,
+      "result": "optional removals preserved remaining contents but size gate refused output"
+    },
+    {
+      "run_id": 47860820939,
+      "result": "print spooler removed; automatic minimizer still above budget"
+    },
+    {
+      "run_id": 47861599349,
+      "result": "normal non-forced exact resize correctly refused target below its computed minimum"
+    },
+    {
+      "run_id": 47862380744,
+      "result": "additional optional UI removal still hit original ext4 layout limit; rebuild required"
+    }
+  ],
+  "post_build_hardening_local_unit_tests": {
+    "tests": 257,
+    "passed": 256,
+    "skipped": 1,
+    "failed": 0
+  },
+  "post_build_hardening": "Verified XZ is now atomically published; refusal of an existing workspace cannot overwrite existing reports. Artifact was built by the earlier pinned source revision.",
+  "final_budgeted_filesystem_not_proven_minimum": true
+}
