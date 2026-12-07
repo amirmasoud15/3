@@ -44,6 +44,12 @@ class PieBootTests(unittest.TestCase):
         self.assertEqual(packaged[64:576],original[64:576])
         self.assertEqual(boot.assemble(original,raw)[0],packaged)
 
+    def test_pinned_amlogic_vendor_text_offset_is_not_shifted_twice(self):
+        raw=bytearray(image());struct.pack_into('<Q',raw,8,0x1080000)
+        _,layout=boot.assemble(stock(),bytes(raw))
+        self.assertEqual(layout['physical_load_base'],0)
+        self.assertEqual(layout['load_address'],0x1080000)
+
     def test_wrong_kernel_architecture_is_rejected(self):
         raw=bytearray(image());raw[56:60]=b'nope'
         with self.assertRaisesRegex(ValueError,'ARM64 Image'):boot.assemble(stock(),bytes(raw))

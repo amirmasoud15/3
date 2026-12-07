@@ -51,12 +51,15 @@ def image_layout(image):
     if not 64<=len(image)<=128*1024**2 or image[56:60]!=b'ARMd':
         raise ValueError('Not a bounded raw ARM64 Image')
     text_offset,memory_size,flags=struct.unpack_from('<QQQ',image,8)
-    if text_offset!=0x80000 or flags&1 or memory_size<len(image):
+    if text_offset not in (0x80000,0x1080000) or flags&1 or memory_size<len(image):
         raise ValueError('Unsupported ARM64 load layout or endianness')
-    load=LOAD_BASE+text_offset
+    # This pinned Amlogic tree uses TEXT_OFFSET=0x01080000, unlike
+    # upstream's 0x80000. Both supported layouts place Image at 0x1080000.
+    physical_base=LOAD_BASE if text_offset==0x80000 else 0
+    load=physical_base+text_offset
     if load+memory_size+2*1024**2>RAMDISK_ADDRESS:
         raise ValueError('Kernel memory overlaps proposed ramdisk load region')
-    return {'text_offset':text_offset,'image_memory_size':memory_size,'flags':flags,
+    return {'text_offset':text_offset,'physical_load_base':physical_base,'image_memory_size':memory_size,'flags':flags,
             'load_address':load,'entry_address':load,'ramdisk_address':RAMDISK_ADDRESS,
             'kernel_ramdisk_regions_overlap':False,'loader_honors_addresses_verified':False}
 
