@@ -1,0 +1,248 @@
+{
+  "scope": "Actual downloaded/decompressed AOSP9 v109 and AOSP10 v222 read-only size/ARM64 investigation; NOT boot/dump readiness",
+  "source_revision": "23c7101cd6c66d7a9e4136dd5ca8d959ceae24a5",
+  "run_id": 47852371773,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47852371773",
+  "conclusion": "success",
+  "evidence_transport": "GitHub check-run notice JSON; artifact metadata only. No image binaries downloaded to this local sandbox.",
+  "source_tool_sha256": "5e234a3aae4e276d253658e41627b321ce67951c7a73a8f107d5ea190e5e73cf",
+  "candidates": {
+    "aosp9-v109": {
+      "job_id": 146744139533,
+      "conclusion": "success",
+      "archive": {
+        "size": 442751872,
+        "md5": "9b47023c039db97d46c32735cb7733f1",
+        "sha1": "7c461a4410f93349fb10edc3ba799ec2a35708f4",
+        "sha256": "7c7d5b795f911e06ec09fe4290c700e3f84793a67007faf897270e0dbe198c25"
+      },
+      "sizes": {
+        "candidate": "aosp9-v109",
+        "xz_decoded_image": {
+          "size": 1477062900,
+          "md5": "d406adde7abdc4ea86fbdef2e2bf80d1",
+          "sha1": "c8cd308e4b2737fc5b3a47dc19db66c9d0dedb1e",
+          "sha256": "a70ad6fb192836d9809898c12829dd143483a49d2212d822bc72625d84871a42"
+        },
+        "xz_decoded_is_sparse": true,
+        "raw_system_image": {
+          "size": 2147483648,
+          "md5": "08b55f63a804715d56beb38d84ea4860",
+          "sha1": "d2f0378d6eb41e11259a475426e5fdc32beddd4e",
+          "sha256": "cdcd4fe6c2b0cee2402bcdb2c0973e59590d702c36f3c9a5e1dcf495df8ec719"
+        },
+        "filesystem": {
+          "block_size": 4096,
+          "blocks": 524288,
+          "filesystem_bytes": 2147483648,
+          "shared_blocks": false
+        },
+        "minimum_size_estimate": {
+          "available": true,
+          "exact_minimum_proven": false,
+          "image_modified": false,
+          "estimated_blocks": 524288,
+          "estimated_bytes": 2147483648
+        },
+        "avb_footer": null,
+        "sizing": {
+          "stock_system_partition_bytes": 1610612736,
+          "raw_image_fits": false,
+          "filesystem_fits": false,
+          "estimated_minimum_fits": false,
+          "minimum_estimate_is_not_proof_of_safe_compaction": true,
+          "system_image_modified": false,
+          "system_candidate_created": false,
+          "boot_image_created": false,
+          "dump_created": false,
+          "hardware_tested": false,
+          "ready_for_flash": false
+        }
+      },
+      "android_identity": {
+        "candidate": "aosp9-v109",
+        "properties": {
+          "ro.build.version.sdk": "28",
+          "ro.build.version.release": "9",
+          "ro.build.flavor": "treble_arm64_avN-userdebug",
+          "ro.product.cpu.abilist": "arm64-v8a,armeabi-v7a,armeabi",
+          "ro.product.cpu.abilist64": "arm64-v8a"
+        },
+        "app_process64": {
+          "sha256": "181da642f1250f3475b1fbc11302a58d1e43148a306c16475922f6ccec69da18",
+          "bits": 64,
+          "machine": "EM_AARCH64",
+          "needed": [
+            "libandroid_runtime.so",
+            "libbinder.so",
+            "libcutils.so",
+            "libhwbinder.so",
+            "liblog.so",
+            "libnativeloader.so",
+            "libutils.so",
+            "libwilhelm.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ],
+          "interpreter": "/system/bin/linker64"
+        },
+        "rom_binaries_executed": false
+      },
+      "size_inspection_percent": 100,
+      "hardware_validation_percent": 0,
+      "publisher_signature_verified": false
+    },
+    "aosp10-v222": {
+      "job_id": 146744140019,
+      "conclusion": "success",
+      "archive": {
+        "size": 517220100,
+        "md5": "6ed08b1b5cb6f3731f6c0dcf1d485213",
+        "sha1": "5f97f108d0bba2e00dbc992390418ddd510719ac",
+        "sha256": "0dc5fbf2312b4b0964e3078fe82fd4a9303cd216943503e50cbc9320feada6b8"
+      },
+      "sizes": {
+        "candidate": "aosp10-v222",
+        "xz_decoded_image": {
+          "size": 1738367256,
+          "md5": "bc299a7973e25250647017b700971329",
+          "sha1": "a489c951615dcef0f0cfe7feff76bdfaafd935cb",
+          "sha256": "23d575cccd2c1a35d8cee8894bf704412d35d11953e3f47807fd07f64b9c271b"
+        },
+        "xz_decoded_is_sparse": true,
+        "raw_system_image": {
+          "size": 1808105472,
+          "md5": "6db8f005911b66eb22b514e58ea8bf34",
+          "sha1": "6bb5d068c7365bbfa32d4f4e228ce161cfeeb5c1",
+          "sha256": "a7776c50daaee4d2a900637d1abe712e3b4e9014aa2b7ee11a70c883575e1142"
+        },
+        "filesystem": {
+          "block_size": 4096,
+          "blocks": 434447,
+          "filesystem_bytes": 1779494912,
+          "shared_blocks": false
+        },
+        "minimum_size_estimate": {
+          "available": true,
+          "exact_minimum_proven": false,
+          "image_modified": false,
+          "estimated_blocks": 426079,
+          "estimated_bytes": 1745219584
+        },
+        "avb_footer": {
+          "version": [
+            1,
+            0
+          ],
+          "original_image_size": 1779494912,
+          "vbmeta_offset": 1807695872,
+          "vbmeta_size": 1536
+        },
+        "sizing": {
+          "stock_system_partition_bytes": 1610612736,
+          "raw_image_fits": false,
+          "filesystem_fits": false,
+          "estimated_minimum_fits": false,
+          "minimum_estimate_is_not_proof_of_safe_compaction": true,
+          "system_image_modified": false,
+          "system_candidate_created": false,
+          "boot_image_created": false,
+          "dump_created": false,
+          "hardware_tested": false,
+          "ready_for_flash": false
+        }
+      },
+      "android_identity": {
+        "candidate": "aosp10-v222",
+        "properties": {
+          "ro.build.version.sdk": "29",
+          "ro.build.version.release": "10",
+          "ro.build.flavor": "treble_arm64_avS-userdebug",
+          "ro.product.cpu.abilist": "arm64-v8a,armeabi-v7a,armeabi",
+          "ro.product.cpu.abilist64": "arm64-v8a"
+        },
+        "app_process64": {
+          "sha256": "82e42d68747ffcae5b556dbce144ab11a9a50ad97a1c278328c4dd26be9a027f",
+          "bits": 64,
+          "machine": "EM_AARCH64",
+          "needed": [
+            "libandroid_runtime.so",
+            "libbinder.so",
+            "libcutils.so",
+            "libhidlbase.so",
+            "liblog.so",
+            "libnativeloader.so",
+            "libutils.so",
+            "libwilhelm.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ],
+          "interpreter": "/system/bin/linker64"
+        },
+        "rom_binaries_executed": false
+      },
+      "size_inspection_percent": 100,
+      "hardware_validation_percent": 0,
+      "publisher_signature_verified": false
+    }
+  },
+  "report_artifacts": [
+    {
+      "id": 16074411474,
+      "node_id": "MDg6QXJ0aWZhY3QxNjA3NDQxMTQ3NA==",
+      "name": "aosp10-v222-size-facts-NOT-A-DUMP",
+      "size_in_bytes": 3103,
+      "url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16074411474",
+      "archive_download_url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16074411474/zip",
+      "expired": false,
+      "digest": "sha256:06c7a43d805f5b240b1a23a21778fcd0bb278e56482d80b4633cf1ec8ba6f2f7",
+      "created_at": "2026-12-07T15:19:33Z",
+      "updated_at": "2026-12-07T15:19:33Z",
+      "expires_at": "2026-12-21T15:19:32Z",
+      "workflow_run": {
+        "id": 47852371773,
+        "repository_id": 1485467496,
+        "head_repository_id": 1485467496,
+        "head_branch": "arena/f2a80eb2-3",
+        "head_sha": "23c7101cd6c66d7a9e4136dd5ca8d959ceae24a5"
+      }
+    },
+    {
+      "id": 16074336857,
+      "node_id": "MDg6QXJ0aWZhY3QxNjA3NDMzNjg1Nw==",
+      "name": "aosp9-v109-size-facts-NOT-A-DUMP",
+      "size_in_bytes": 2957,
+      "url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16074336857",
+      "archive_download_url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16074336857/zip",
+      "expired": false,
+      "digest": "sha256:94786b686a2f63b4383d3e0d7cd9992f03c8fb0a4f905f0353a0f5bfdd3e54a6",
+      "created_at": "2026-12-07T15:19:47Z",
+      "updated_at": "2026-12-07T15:19:47Z",
+      "expires_at": "2026-12-21T15:19:46Z",
+      "workflow_run": {
+        "id": 47852371773,
+        "repository_id": 1485467496,
+        "head_repository_id": 1485467496,
+        "head_branch": "arena/f2a80eb2-3",
+        "head_sha": "23c7101cd6c66d7a9e4136dd5ca8d959ceae24a5"
+      }
+    }
+  ],
+  "local_unit_test_suite": {
+    "tests": 244,
+    "passed": 243,
+    "skipped": 1,
+    "failed": 0
+  },
+  "xz_container_size_is_not_raw_partition_requirement": true,
+  "system_image_modified": false,
+  "boot_image_created": false,
+  "dump_created": false,
+  "hardware_tested": false,
+  "ready_for_flash": false,
+  "changes_current_android10_target": false
+}
