@@ -25,6 +25,32 @@ def record(crc, name):
 
 
 class KernelLinkTests(unittest.TestCase):
+    def test_relocatable_kernel_accepts_et_dyn_only_when_configured(self):
+        class KernelElf(dict):
+            elfclass = 64
+            little_endian = True
+            def iter_segments(self):
+                return iter([{'p_type': 'PT_LOAD', 'p_flags': 5, 'p_vaddr': 0x1000, 'p_memsz': 0x1000}])
+        elf = KernelElf(e_machine='EM_AARCH64', e_type='ET_DYN', e_entry=0x1000)
+        self.assertTrue(verify.check_vmlinux(elf, True)['executable_entry_checked'])
+        with self.assertRaisesRegex(ValueError, 'ELF type'):
+            verify.check_vmlinux(elf, False)
+        elf['e_type'] = 'ET_EXEC'
+        self.assertTrue(verify.check_vmlinux(elf, False)['executable_entry_checked'])
+
+    def test_non_executable_or_wrong_arch_kernel_elf_is_rejected(self):
+        class KernelElf(dict):
+            elfclass = 64
+            little_endian = True
+            def iter_segments(self):
+                return iter([{'p_type': 'PT_LOAD', 'p_flags': 4, 'p_vaddr': 0x1000, 'p_memsz': 0x1000}])
+        elf = KernelElf(e_machine='EM_AARCH64', e_type='ET_EXEC', e_entry=0x1000)
+        with self.assertRaisesRegex(ValueError, 'entry'):
+            verify.check_vmlinux(elf, True)
+        elf['e_machine'] = 'EM_ARM'
+        with self.assertRaisesRegex(ValueError, 'AArch64'):
+            verify.check_vmlinux(elf, True)
+
     def test_version_records_must_match_actual_export_crcs(self):
         data = record(0x1234, 'module_layout')+record(0x5678, 'cfg80211_scan_done')
         exported = {'module_layout': 0x1234, 'cfg80211_scan_done': 0x5678}

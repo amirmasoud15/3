@@ -85,8 +85,10 @@ jobs:
           set -euo pipefail
           make -C "$PWD/.cache/arm64-link/kernel" O="$PWD/.cache/arm64-link/kout" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/.cache/arm64-link/bluetooth" -j4 modules 2>&1 | tee reports/bluetooth-link.log
       - name: Verify ELF module CRCs imports release aliases and kernel Image
+        shell: bash
         run: |
-          python3 tools/verify_arm64_kernel_link.py --output .cache/arm64-link/kout --wifi .cache/arm64-link/wifi --bluetooth .cache/arm64-link/bluetooth --report reports/link-verification.json
+          set -euo pipefail
+          python3 tools/verify_arm64_kernel_link.py --output .cache/arm64-link/kout --wifi .cache/arm64-link/wifi --bluetooth .cache/arm64-link/bluetooth --report reports/link-verification.json 2>&1 | tee reports/link-verification.log
       - name: Package reference binaries with provenance (NOT a boot.img)
         shell: bash
         run: |
@@ -117,7 +119,7 @@ jobs:
           from pathlib import Path
           Path('reports').mkdir(exist_ok=True)
           failure={'state':'reference-build-blocked','kernel_outcome':os.environ['KERNEL_OUTCOME'],'wifi_outcome':os.environ['WIFI_OUTCOME'],'bluetooth_outcome':os.environ['BLUETOOTH_OUTCOME'],'flash_approved':False,'hardware_tested':False}
-          for name in ('configure.log','kernel-build.log','wifi-link.log','bluetooth-link.log'):
+          for name in ('configure.log','kernel-build.log','wifi-link.log','bluetooth-link.log','link-verification.log'):
               p=Path('reports')/name
               if not p.exists(): continue
               lines=p.read_text(errors='replace').splitlines()

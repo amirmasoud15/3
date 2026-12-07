@@ -45,6 +45,24 @@ def check_versions(data, exports):
     return seen
 
 
+def check_vmlinux(elf, relocatable):
+    if elf.elfclass != 64 or not elf.little_endian or elf['e_machine'] != 'EM_AARCH64':
+        raise ValueError('vmlinux is not little-endian AArch64')
+    # ARM64 RANDOMIZE_BASE selects RELOCATABLE; its real kernel ELF is ET_DYN.
+    allowed = ('ET_EXEC', 'ET_DYN') if relocatable else ('ET_EXEC',)
+    if elf['e_type'] not in allowed:
+        raise ValueError('vmlinux ELF type does not match kernel relocation config: '+str(elf['e_type']))
+    segments = list(elf.iter_segments())
+    if any(s['p_type'] == 'PT_INTERP' for s in segments):
+        raise ValueError('Userspace interpreter in kernel ELF')
+    entry = elf['e_entry']
+    if not any(s['p_type'] == 'PT_LOAD' and s['p_flags'] & 1 and
+               s['p_vaddr'] <= entry < s['p_vaddr']+s['p_memsz'] for s in segments):
+        raise ValueError('Kernel entry is outside executable load segments')
+    return {'elf_bits': 64, 'machine': 'EM_AARCH64', 'elf_type': elf['e_type'],
+            'relocatable_config': relocatable, 'executable_entry_checked': True}
+
+
 def inspect_module(path, release, exports, expected_aliases):
     from elftools.elf.elffile import ELFFile
     with path.open('rb') as stream:
@@ -98,8 +116,7 @@ def verify(output, wifi, bluetooth, profile):
     vmlinux = output/'vmlinux'
     with vmlinux.open('rb') as stream:
         elf = ELFFile(stream)
-        if elf.elfclass != 64 or elf['e_machine'] != 'EM_AARCH64' or elf['e_type'] != 'ET_EXEC':
-            raise ValueError('vmlinux is not linked AArch64 executable')
+        kernel_elf = check_vmlinux(elf, 'CONFIG_RELOCATABLE=y' in config)
     symvers = output/'Module.symvers'
     exports = parse_symvers(symvers)
     if len(exports) < 1000:
@@ -107,7 +124,7 @@ def verify(output, wifi, bluetooth, profile):
     report = {'stage': 'P00-reference-link', 'state': 'reference-kernel-and-modules-linked-NOT-FOR-FLASH',
               'kernel_release': release, 'kernel_source_commit': profile['commit'],
               'kernel_config': fingerprint(config_file), 'Image': fingerprint(image),
-              'vmlinux': fingerprint(vmlinux), 'Module.symvers': fingerprint(symvers),
+              'vmlinux': {**fingerprint(vmlinux), **kernel_elf}, 'Module.symvers': fingerprint(symvers),
               'kernel_export_count': len(exports), 'modules': {},
               'board_dt_verified': False, 'android10_runtime_verified': False,
               'hardware_tested': False, 'boot_image_created': False,
@@ -123,7 +140,16 @@ if __name__ == '__main__':
         parser.add_argument('--'+name, type=Path, required=True)
     args = parser.parse_args()
     profile = json.loads((ROOT/'ports/android10-arm64/kernel/reference.json').read_text())
-    report = verify(args.output, args.wifi, args.bluetooth, profile)
+    try:
+        report = verify(args.output, args.wifi, args.bluetooth, profile)
+    except Exception as exc:
+        failure = {'state': 'reference-link-verification-blocked', 'reason': str(exc),
+                   'flash_approved': False, 'hardware_tested': False}
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.with_name('verification-failure.json').write_text(json.dumps(failure, indent=2)+'\n')
+        message = str(exc).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+        print('::error title=Reference verification failed::'+message, flush=True)
+        raise
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2)+'\n')
     print('::notice title=Reference link verification::'+json.dumps(report, separators=(',', ':')))
