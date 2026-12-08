@@ -25,7 +25,7 @@ from network_dump_patch import patch_network_vendor, validate_overlay
 BUNDLE_CONFIG = None
 BUNDLE_OVERLAY = None
 CHUNK = 8 * 1024**2
-TOOL_VERSION = 'stock-network-reset-2-upstream'
+TOOL_VERSION = 'stock-network-reset-2.1-resource-diagnostics'
 OVERLAY_WIFI = ['wlan0', 'softap.*', 'wifi_br0', 'wigig0', 'ap0']
 # Android API28 ConnectivityManager types; not interface numbers or capabilities.
 # Deliberately do not invent TYPE_USB=18 or force DUN/VPN/P2P as upstream.
@@ -63,11 +63,41 @@ def property_sdk(data):
     return sdk
 
 
+class FrameworkResourceError(ValueError):
+    def __init__(self, message, diagnostic):
+        super().__init__(message)
+        self.diagnostic = diagnostic
+
+
+def framework_resource_diagnostic(dump):
+    # Bounded, resource-only evidence, not the complete framework dump or any
+    # userdata. Preserve qualifier/spec/value context without accepting it.
+    lines = dump.splitlines()
+    header_pattern = r'^[ \t]*resource[ \t]+0x[0-9a-fA-F]+[ \t]+([^\n]*)'
+    parsed = re.findall(header_pattern, dump, re.M)
+    exact = [h for h in parsed if re.match(
+        r'(?:android:)?array/config_tether_upstream_types\s*:', h)]
+    related = [i for i, line in enumerate(lines) if re.search(r'tether[^\n]*upstream', line, re.I)]
+    excerpts = []
+    for i in related[:12]:
+        excerpts.append({'line_1_based': i + 1,
+                         'context': '\n'.join(line[:300] for line in lines[max(0, i-2):i+22])[:1800]})
+    return {'aapt_resource_dump_sha256': hashlib.sha256(dump.encode('utf-8')).hexdigest(),
+            'parsed_resource_header_count': len(parsed),
+            'exact_upstream_value_header_count': len(exact),
+            'related_upstream_line_count': len(related),
+            'related_upstream_excerpts': excerpts,
+            'excerpts_truncated': len(related) > 12,
+            'interpretation': 'Evidence only. Missing or ambiguous resources still block the build; no fallback is inferred.'}
+
+
 def resource_block(dump, kind, name):
     # aapt v1 --values format; unknown/configured/styled/reference forms fail closed.
     headers = list(re.finditer(r'(?m)^[ \t]*resource[ \t]+0x[0-9a-fA-F]+[ \t]+([^\n]*)', dump))
     matches = [i for i, h in enumerate(headers) if re.match(r'(?:android:)?' + re.escape(kind + '/' + name) + r'\s*:', h[1])]
-    if len(matches) != 1: raise ValueError('Missing/ambiguous framework resource: ' + name)
+    if not matches: raise ValueError('Missing framework resource: ' + name + ' (0 value entries)')
+    if len(matches) > 1:
+        raise ValueError('Ambiguous framework resource: ' + name + ' (' + str(len(matches)) + ' value entries; configuration-specific review needed)')
     index = matches[0]; start = headers[index].start()
     end = headers[index + 1].start() if index + 1 < len(headers) else len(dump)
     block = dump[start:end]
@@ -147,13 +177,16 @@ def review_stock_framework(system, vendor, work, config):
     apk = work / 'framework-res.apk'
     apk.write_bytes(tool(['debugfs', '-R', 'cat ' + framework[0], str(system)]))
     dumped = tool(['aapt', 'dump', '--values', 'resources', str(apk)]).decode('utf-8', errors='strict')
-    wifi = resource_values(dumped, 'array', 'config_tether_wifi_regexs')
-    ethernet = resource_values(dumped, 'string', 'config_ethernet_iface_regex')
-    if sdk != 28:
-        raise ValueError('Upstream selection audit is API28-specific; Android10 automatic upstream policy needs separate review')
-    if config.get('overlay_upstream_types') != OVERLAY_UPSTREAM_TYPES:
-        raise ValueError('Need the new upstream-aware overlay, not the previous interface-only package')
-    upstream = upstream_policy(upstream_values(dumped))
+    try:
+        wifi = resource_values(dumped, 'array', 'config_tether_wifi_regexs')
+        ethernet = resource_values(dumped, 'string', 'config_ethernet_iface_regex')
+        if sdk != 28:
+            raise ValueError('Upstream selection audit is API28-specific; Android10 automatic upstream policy needs separate review')
+        if config.get('overlay_upstream_types') != OVERLAY_UPSTREAM_TYPES:
+            raise ValueError('Need the new upstream-aware overlay, not the previous interface-only package')
+        upstream = upstream_policy(upstream_values(dumped))
+    except ValueError as exc:
+        raise FrameworkResourceError(str(exc), framework_resource_diagnostic(dumped)) from exc
     fstab = tool(['debugfs', '-R', 'cat /etc/fstab.amlogic', str(vendor)])
     for line in fstab.decode('utf-8').splitlines():
         fields = line.split('#', 1)[0].split()
@@ -276,6 +309,11 @@ def build(source_path, output, config, overlay, create=False):
         except BaseException as exc:
             report['status'] = 'blocked-no-dump-released'
             report['failure'] = str(exc)[:1500]
+            if isinstance(exc, FrameworkResourceError):
+                diagnostic_name = 'FRAMEWORK-RESOURCE-DIAGNOSTIC.json'
+                (output / diagnostic_name).write_text(json.dumps(exc.diagnostic, indent=2) + '\n')
+                report['framework_resource_diagnostic_file'] = diagnostic_name
+                print('Framework resource diagnostic saved: ' + str(output / diagnostic_name), flush=True)
             partial.unlink(missing_ok=True)
             raise
         finally:

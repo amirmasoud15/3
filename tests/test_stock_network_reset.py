@@ -95,6 +95,51 @@ class StockNetworkResetTests(unittest.TestCase):
                         with self.assertRaises(ValueError): stock.review_stock_framework(root/'system', root/'vendor', root, config)
                         policy.assert_not_called()
 
+    def test_diagnostic_distinguishes_missing_spec_only_and_ambiguous_entries(self):
+        spec_only = ('spec resource 0x01070009 android:array/config_tether_upstream_types: flags=0x00000000\n')
+        missing = stock.framework_resource_diagnostic(resource_fixture())
+        self.assertEqual(missing['exact_upstream_value_header_count'], 0)
+        self.assertEqual(missing['related_upstream_line_count'], 0)
+        diag = stock.framework_resource_diagnostic(spec_only)
+        self.assertEqual(diag['exact_upstream_value_header_count'], 0)
+        self.assertEqual(diag['related_upstream_line_count'], 1)
+        self.assertIn('spec resource', diag['related_upstream_excerpts'][0]['context'])
+        with self.assertRaisesRegex(ValueError, 'Missing framework resource.*0 value entries'):
+            stock.upstream_values(spec_only)
+        ambiguous = upstream_fixture() + upstream_fixture().replace('(default)', '(en)')
+        diag = stock.framework_resource_diagnostic(ambiguous)
+        self.assertEqual(diag['exact_upstream_value_header_count'], 2)
+        self.assertIn('(en)', diag['related_upstream_excerpts'][-1]['context'])
+        with self.assertRaisesRegex(ValueError, 'Ambiguous framework resource.*2 value entries'):
+            stock.upstream_values(ambiguous)
+        huge = spec_only * 10000
+        bounded = stock.framework_resource_diagnostic(huge)
+        self.assertTrue(bounded['excerpts_truncated'])
+        self.assertLess(len(json.dumps(bounded)), 30000)
+
+    def test_resource_error_retains_diagnostic_but_releases_no_dump_or_patch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); source, config, overlay, policy = self.fixture(root)
+            before = hashlib.sha256(source.read_bytes()).hexdigest()
+            diagnostic = stock.framework_resource_diagnostic(resource_fixture())
+            error = stock.FrameworkResourceError('Missing framework resource: config_tether_upstream_types', diagnostic)
+            with patch.object(stock, 'verify_stock'), \
+                 patch.object(stock, 'review_stock_framework', side_effect=error), \
+                 patch.object(stock, 'patch_network_vendor') as network, \
+                 patch.object(stock, 'fresh_ext4') as fresh, \
+                 patch.object(stock.shutil, 'which', return_value='/tool'), \
+                 patch.object(stock.shutil, 'disk_usage', return_value=types.SimpleNamespace(free=64*1024**3)):
+                with self.assertRaises(stock.FrameworkResourceError): stock.build(source, root / 'out', config, overlay, True)
+                network.assert_not_called(); fresh.assert_not_called()
+            report = json.loads((root / 'out/REPORT.json').read_text())
+            self.assertEqual(report['status'], 'blocked-no-dump-released')
+            saved = json.loads((root / 'out' / report['framework_resource_diagnostic_file']).read_text())
+            self.assertEqual(saved, diagnostic)
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), before)
+            self.assertFalse(list((root / 'out').glob('*.img.gz')))
+            self.assertFalse(list((root / 'out').glob('*.partial')))
+            self.assertFalse(list((root / 'out').glob('work-*')))
+
     def test_policy_explicitly_does_not_fake_hardware_or_vpn_capability(self):
         policy = stock.upstream_policy([1, 7, 0])
         self.assertEqual(policy['new_upstream_types'][:2], [9, 1])
