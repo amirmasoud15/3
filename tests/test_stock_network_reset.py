@@ -1,0 +1,183 @@
+import copy
+import gzip
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+from unittest.mock import patch
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import patch_stock_network_reset as stock
+import package_stock_network_reset as package
+
+
+def apk_fixture():
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, 'w') as z:
+        z.writestr('AndroidManifest.xml', b'test compiled manifest')
+        z.writestr('resources.arsc', b'test resource table')
+    return out.getvalue()
+
+
+def resource_fixture(wifi=('wlan0',), configs='(default)', ethernet='eth\\\\d'):
+    rows = '\n'.join('    #%d (Key=0x01000000): (string8) %s' % (i, json.dumps(s)) for i, s in enumerate(wifi))
+    return ('resource 0x01070001 android:array/config_tether_wifi_regexs: <bag>\n'
+            '  config ' + configs + ':\n' + rows + '\n'
+            'resource 0x01040001 android:string/config_ethernet_iface_regex: t=0x03\n'
+            '  config (default):\n    (string8) ' + json.dumps(ethernet) + '\n')
+
+
+class StockNetworkResetTests(unittest.TestCase):
+    def test_resource_parser_accepts_only_preserved_stock_regexes(self):
+        data = resource_fixture(('wlan0', 'softap.*'))
+        self.assertEqual(stock.resource_values(data, 'array', 'config_tether_wifi_regexs'), ['wlan0', 'softap.*'])
+        self.assertEqual(len(stock.resource_values(data, 'string', 'config_ethernet_iface_regex')), 1)
+        for data in (resource_fixture(('wlan\\d',)), resource_fixture(configs='(en)'),
+                     resource_fixture(('wlan0', 'wlan0')), resource_fixture() + resource_fixture()):
+            with self.assertRaises(ValueError): stock.resource_values(data, 'array', 'config_tether_wifi_regexs')
+
+    def test_sdk_requires_unique_reviewed_android_version(self):
+        self.assertEqual(stock.property_sdk(b'ro.build.version.sdk=28\n'), 28)
+        self.assertEqual(stock.property_sdk(b'ro.build.version.sdk=29\n'), 29)
+        for data in (b'', b'ro.build.version.sdk=30\n', b'ro.build.version.sdk=28\nro.build.version.sdk=28\n'):
+            with self.assertRaises(ValueError): stock.property_sdk(data)
+
+    def test_output_paths_existing_device_and_symlinks_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaises(FileExistsError): stock.safe_output(root)
+            (root / 'link').symlink_to(root, target_is_directory=True)
+            for path in (root / 'link/new', Path('/dev/new-dump'), Path('/tmp/../proc/new'), root / 'with space'):
+                with self.assertRaises(ValueError): stock.safe_output(path)
+
+    def test_block_device_and_symlink_inputs_refused(self):
+        with self.assertRaises(ValueError): stock.open_regular('/dev/null')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'link'; path.symlink_to('/dev/null')
+            with self.assertRaises(OSError): stock.open_regular(path)
+
+    def test_bad_raw_input_refused_before_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); source = root / 'input'; source.write_bytes(b'not stock')
+            overlay = apk_fixture(); config = stock.configuration()
+            config.update(overlay_sha256=hashlib.sha256(overlay).hexdigest(), overlay_min_sdk=28)
+            with patch.object(stock.shutil, 'which', return_value='/tool'):
+                with self.assertRaises(ValueError): stock.build(source, root / 'out', config, overlay, True)
+            self.assertEqual(source.read_bytes(), b'not stock')
+            self.assertFalse((root / 'out').exists())
+
+    def test_android10_only_overlay_refused_by_packager(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); apk = root / 'overlay.apk'; apk.write_bytes(apk_fixture())
+            result = types.SimpleNamespace(stdout=b"package: name='org.arena.boxnetwork.overlay'\nsdkVersion:'29'\n")
+            with patch.object(package.subprocess, 'run', return_value=result):
+                with self.assertRaises(ValueError): package.package(root / 'tool.py', apk, Path('/aapt2'))
+            self.assertFalse((root / 'tool.py').exists())
+
+    def test_standalone_bundle_has_no_repo_imports_and_runs_help(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); apk = root / 'overlay.apk'; apk.write_bytes(apk_fixture())
+            result = types.SimpleNamespace(stdout=b"package: name='org.arena.boxnetwork.overlay'\nsdkVersion:'28'\n")
+            with patch.object(package.subprocess, 'run', return_value=result):
+                metadata = package.package(root / 'tool.py', apk, Path('/aapt2'))
+            source = (root / 'tool.py').read_text()
+            self.assertNotIn('from make_lineage_dump import', source)
+            self.assertNotIn('from network_dump_patch import', source)
+            self.assertNotIn('from prepare_mt7668_ap0_candidate import', source)
+            self.assertFalse(metadata['contains_stock_firmware'])
+            run = subprocess.run([sys.executable, str(root / 'tool.py'), '--help'], cwd=root, capture_output=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+
+    def test_source_mutation_is_detected(self):
+        with tempfile.TemporaryFile() as stream:
+            initial = os.fstat(stream.fileno()); stream.write(b'changed'); stream.flush()
+            with self.assertRaises(ValueError): stock.unchanged_source(stream, initial)
+
+    def fixture(self, root):
+        mib = 1024**2
+        sizes = [('boot', mib), ('cache', 32*mib), ('vendor', 2*mib), ('system', 4*mib), ('data', 64*mib)]
+        offset = mib; entries = []
+        for name, size in sizes:
+            entries.append(dict(name=name, offset_bytes=offset, size_bytes=size, flags=0)); offset += size
+        layout = dict(backup_bytes=offset, mpt_offset=4096, mpt_version='01.00.00', partitions=entries)
+        records = b''.join(struct.pack('<16sQQI4x', r['name'].encode(), r['size_bytes'], r['offset_bytes'], 0) for r in entries)
+        checksum = sum(struct.unpack('<10I', records[:40])) * len(entries) & 0xffffffff
+        header = b'MPT\0' + b'01.00.00'.ljust(12, b'\0') + struct.pack('<II', len(entries), checksum)
+        source = root / 'stock.img'
+        with source.open('wb') as out:
+            out.truncate(offset); out.seek(4096); out.write(header + records)
+            for row in entries:
+                out.seek(row['offset_bytes']); out.write(('ORIGINAL_' + row['name']).encode())
+        overlay = apk_fixture()
+        config = dict(layout=layout, firmware={}, overlay_min_sdk=28, overlay_sha256=hashlib.sha256(overlay).hexdigest())
+        policy = {n: dict(optional_crypto_footer_bytes=0, reserved_size_bytes=None) for n in ('/data', '/cache')}
+        return source, config, overlay, policy
+
+    @unittest.skipUnless(all(shutil.which(t) for t in ('mke2fs', 'debugfs', 'e2fsck', 'tune2fs')), 'e2fsprogs absent')
+    def test_combined_synthetic_build_preserves_stock_and_never_reads_original_data_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); source, config, overlay, policy = self.fixture(root)
+            before = hashlib.sha256(source.read_bytes()).hexdigest()
+            forbidden = [(r['offset_bytes'], r['offset_bytes'] + r['size_bytes']) for r in config['layout']['partitions'] if r['name'] in ('data', 'cache')]
+            real_open = stock.open_regular
+            class Guard:
+                def __init__(self, path): self.stream = real_open(path)
+                def __enter__(self): return self
+                def __exit__(self, *args): self.stream.close()
+                def fileno(self): return self.stream.fileno()
+                def seek(self, *args): return self.stream.seek(*args)
+                def read(self, size=-1):
+                    start = self.stream.tell(); end = start + size if size >= 0 else source.stat().st_size
+                    if any(start < hi and end > lo for lo, hi in forbidden): raise AssertionError('Original private data/cache read')
+                    return self.stream.read(size)
+            def network(image, data, tool):
+                with image.open('r+b') as out: out.write(b'PATCHED_VENDOR!')
+                return {'fixture_only': True, 'device_tested': False}
+            with patch.object(stock, 'open_regular', Guard), patch.object(stock, 'verify_stock'), \
+                 patch.object(stock, 'review_stock_framework', return_value=({'fixture_only': True}, policy)), \
+                 patch.object(stock, 'patch_network_vendor', side_effect=network), \
+                 patch.object(stock.shutil, 'which', return_value='/tool'), \
+                 patch.object(stock.shutil, 'disk_usage', return_value=types.SimpleNamespace(free=64*1024**3)):
+                report = stock.build(source, root / 'new', config, overlay, True)
+            self.assertFalse(report['ready_for_flash'])
+            self.assertFalse(report['original_userdata_read']); self.assertFalse(report['original_cache_read'])
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), before)
+            raw = root / 'result.img'
+            with gzip.open(root / 'new/stock-network-reset-UNTESTED.img.gz', 'rb') as src, raw.open('wb') as out: shutil.copyfileobj(src, out)
+            with raw.open('rb') as result, source.open('rb') as original:
+                self.assertEqual(stock.digest_range(result, 0, raw.stat().st_size), report['raw_sha256'])
+                for r in report['preserved_ranges']:
+                    self.assertEqual(stock.digest_range(original, r['offset_bytes'], r['size_bytes']), stock.digest_range(result, r['offset_bytes'], r['size_bytes']))
+                for r in config['layout']['partitions']:
+                    if r['name'] in ('cache', 'data'):
+                        result.seek(r['offset_bytes'] + 1024 + 56); self.assertEqual(result.read(2), b'\x53\xef')
+            self.assertFalse(list((root / 'new').glob('work-*')))
+            self.assertFalse(list((root / 'new').glob('*.partial')))
+
+    def test_failed_network_preflight_releases_no_dump(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); source, config, overlay, policy = self.fixture(root)
+            before = hashlib.sha256(source.read_bytes()).hexdigest()
+            with patch.object(stock, 'verify_stock'), \
+                 patch.object(stock, 'review_stock_framework', return_value=({}, policy)), \
+                 patch.object(stock, 'patch_network_vendor', side_effect=ValueError('HAL fingerprint mismatch')), \
+                 patch.object(stock.shutil, 'which', return_value='/tool'), \
+                 patch.object(stock.shutil, 'disk_usage', return_value=types.SimpleNamespace(free=64*1024**3)):
+                with self.assertRaisesRegex(ValueError, 'HAL fingerprint'): stock.build(source, root / 'out', config, overlay, True)
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), before)
+            self.assertFalse(list((root / 'out').glob('*.img.gz')))
+            self.assertFalse(list((root / 'out').glob('work-*')))
+            self.assertEqual(json.loads((root / 'out/REPORT.json').read_text())['status'], 'blocked-no-dump-released')
+
+
+if __name__ == '__main__': unittest.main()

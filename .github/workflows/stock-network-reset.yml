@@ -1,0 +1,84 @@
+name: Stock network and data-cache reset tool (NOT A ROM)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/stock-network-reset.yml"
+      - "tools/patch_stock_network_reset.py"
+      - "tools/package_stock_network_reset.py"
+      - "tests/test_stock_network_reset.py"
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: arena/f2a80eb2-3
+      - name: Install filesystem tests and resource inspection tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs aapt
+          python3 -m unittest discover -s tests -p test_stock_network_reset.py -v
+      - name: Compile and sign a separate API28 stock-compatible resource overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-28' 'build-tools;35.0.0'
+          T="$ANDROID_HOME/build-tools/35.0.0"
+          W=$(mktemp -d)
+          trap 'rm -rf -- "$W"' EXIT
+          mkdir -p deliverables
+          sed 's/minSdkVersion="29"/minSdkVersion="28"/;s/targetSdkVersion="29"/targetSdkVersion="28"/' overlays/mt7668-network/AndroidManifest.xml > "$W/AndroidManifest.xml"
+          "$T/aapt2" compile --dir overlays/mt7668-network/res -o "$W/res.zip"
+          "$T/aapt2" link -o "$W/base.apk" -I "$ANDROID_HOME/platforms/android-28/android.jar" --manifest "$W/AndroidManifest.xml" "$W/res.zip"
+          "$T/zipalign" -p -f 4 "$W/base.apk" "$W/aligned.apk"
+          keytool -genkeypair -keystore "$W/test.jks" -storepass android -keypass android -alias network-test -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=Stock Network Overlay Development Test' >/dev/null 2>&1
+          "$T/apksigner" sign --ks "$W/test.jks" --ks-key-alias network-test --ks-pass pass:android --key-pass pass:android --out deliverables/stock-network-overlay.apk "$W/aligned.apk"
+          "$T/apksigner" verify --verbose deliverables/stock-network-overlay.apk
+          "$T/aapt2" dump badging deliverables/stock-network-overlay.apk | tee deliverables/stock-overlay-badging.txt
+          aapt dump --values resources deliverables/stock-network-overlay.apk > deliverables/stock-overlay-resources.txt
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          from patch_stock_network_reset import resource_values, OVERLAY_WIFI
+          data = Path('deliverables/stock-overlay-resources.txt').read_text().replace('org.arena.boxnetwork.overlay:', 'android:')
+          assert resource_values(data, 'array', 'config_tether_wifi_regexs') == OVERLAY_WIFI
+          assert resource_values(data, 'string', 'config_ethernet_iface_regex') == ['eth0']
+          PY
+      - name: Package and check the standalone without repository imports
+        run: |
+          rm -f -- deliverables/patch-stock-network-reset.py
+          python3 tools/package_stock_network_reset.py --overlay deliverables/stock-network-overlay.apk --aapt2 "$ANDROID_HOME/build-tools/35.0.0/aapt2" --output deliverables/patch-stock-network-reset.py | tee deliverables/stock-reset-package.json
+          python3 deliverables/patch-stock-network-reset.py --help
+          sha256sum deliverables/patch-stock-network-reset.py > deliverables/stock-reset-SHA256SUMS
+          echo "::notice title=Stock reset package::$(cat deliverables/stock-reset-package.json)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stock-network-reset-TOOL-ONLY-NOT-A-ROM
+          path: |
+            deliverables/stock-network-overlay.apk
+            deliverables/stock-overlay-*.txt
+            deliverables/stock-reset-*.json
+            deliverables/stock-reset-SHA256SUMS
+            deliverables/patch-stock-network-reset.py
+          retention-days: 14
+      - name: Publish only the standalone script to the same working branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test "$(git branch --show-current)" = 'arena/f2a80eb2-3'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- deliverables/patch-stock-network-reset.py
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish stock-only network/reset standalone tool'
+            gh auth setup-git
+            git push origin arena/f2a80eb2-3
+          fi
