@@ -37,7 +37,40 @@ def resource_fixture(wifi=('wlan0',), configs='(default)', ethernet='eth\\\\d'):
             '  config (default):\n    (string8) ' + json.dumps(ethernet) + '\n')
 
 
+def upstream_fixture(values=(1, 7, 0)):
+    return ('resource 0x01070009 android:array/config_tether_upstream_types: <bag>\n'
+            '  config (default):\n' + '\n'.join(
+                '    #%d (Key=0x01000000): (integer) 0x%08x' % (i, t) for i, t in enumerate(values)) + '\n')
+
+
 class StockNetworkResetTests(unittest.TestCase):
+    def test_upstream_array_preserves_stock_types_and_rejects_dun_or_vpn_guess(self):
+        self.assertEqual(stock.upstream_values(upstream_fixture()), [1, 7, 0])
+        self.assertEqual(stock.upstream_values(upstream_fixture(stock.OVERLAY_UPSTREAM_TYPES)), stock.OVERLAY_UPSTREAM_TYPES)
+        for values in ((4, 1), (17, 1), (18,), (1, 1)):
+            with self.assertRaises(ValueError): stock.upstream_values(upstream_fixture(values))
+        for data in ('', upstream_fixture().replace('(default)', '(en)'),
+                     upstream_fixture().replace('(integer)', '(reference)')):
+            with self.assertRaises(ValueError): stock.upstream_values(data)
+
+    def test_policy_explicitly_does_not_fake_hardware_or_vpn_capability(self):
+        policy = stock.upstream_policy([1, 7, 0])
+        self.assertEqual(policy['new_upstream_types'][:2], [9, 1])
+        self.assertFalse(policy['STA_AP_simultaneous_operation_proven'])
+        self.assertFalse(policy['VPN_sharing_implemented'])
+        self.assertFalse(policy['static_IP_DNS_routes_or_iptables_injected'])
+        self.assertFalse(policy['radio_HAL_combo_or_firmware_capability_modified'])
+        self.assertFalse(policy['runtime_upstream_switch_and_internet_delivery_verified'])
+        with self.assertRaises(ValueError): stock.upstream_policy([4])
+
+    def test_stock_overlay_has_only_three_reviewed_resources(self):
+        import xml.etree.ElementTree as ET
+        res = ET.parse(ROOT / 'overlays/stock-network/res/values/config.xml').getroot()
+        self.assertEqual({r.get('name') for r in res}, {'config_tether_wifi_regexs', 'config_ethernet_iface_regex', 'config_tether_upstream_types'})
+        values = [int(x.text) for x in res.find('integer-array')]
+        self.assertEqual(values, stock.OVERLAY_UPSTREAM_TYPES)
+        self.assertFalse(res.findall('bool'))
+
     def test_resource_parser_accepts_only_preserved_stock_regexes(self):
         data = resource_fixture(('wlan0', 'softap.*'))
         self.assertEqual(stock.resource_values(data, 'array', 'config_tether_wifi_regexs'), ['wlan0', 'softap.*'])
@@ -88,7 +121,8 @@ class StockNetworkResetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); apk = root / 'overlay.apk'; apk.write_bytes(apk_fixture())
             result = types.SimpleNamespace(stdout=b"  package: name='org.arena.boxnetwork.overlay'\r\n minSdkVersion:'28'  \r\n targetSdkVersion:'28'\r\n")
-            with patch.object(package.subprocess, 'run', return_value=result):
+            resources = types.SimpleNamespace(stdout=(resource_fixture(tuple(stock.OVERLAY_WIFI), ethernet='eth0') + upstream_fixture(stock.OVERLAY_UPSTREAM_TYPES)).encode())
+            with patch.object(package.subprocess, 'run', side_effect=[result, resources]):
                 metadata = package.package(root / 'tool.py', apk, Path('/aapt2'))
             source = (root / 'tool.py').read_text()
             self.assertNotIn('from make_lineage_dump import', source)

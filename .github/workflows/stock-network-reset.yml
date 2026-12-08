@@ -8,6 +8,7 @@ on:
       - "tools/patch_stock_network_reset.py"
       - "tools/package_stock_network_reset.py"
       - "tests/test_stock_network_reset.py"
+      - "overlays/stock-network/**"
 permissions:
   contents: write
 jobs:
@@ -33,8 +34,8 @@ jobs:
           W=$(mktemp -d)
           trap 'rm -rf -- "$W"' EXIT
           mkdir -p deliverables
-          sed 's/minSdkVersion="29"/minSdkVersion="28"/;s/targetSdkVersion="29"/targetSdkVersion="28"/' overlays/mt7668-network/AndroidManifest.xml > "$W/AndroidManifest.xml"
-          "$T/aapt2" compile --dir overlays/mt7668-network/res -o "$W/res.zip"
+          cp overlays/stock-network/AndroidManifest.xml "$W/AndroidManifest.xml"
+          "$T/aapt2" compile --dir overlays/stock-network/res -o "$W/res.zip"
           "$T/aapt2" link -o "$W/base.apk" -I "$ANDROID_HOME/platforms/android-28/android.jar" --manifest "$W/AndroidManifest.xml" "$W/res.zip"
           "$T/zipalign" -p -f 4 "$W/base.apk" "$W/aligned.apk"
           keytool -genkeypair -keystore "$W/test.jks" -storepass android -keypass android -alias network-test -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=Stock Network Overlay Development Test' >/dev/null 2>&1
@@ -46,10 +47,11 @@ jobs:
           import sys
           from pathlib import Path
           sys.path.insert(0, 'tools')
-          from patch_stock_network_reset import resource_values, OVERLAY_WIFI
+          from patch_stock_network_reset import resource_values, upstream_values, OVERLAY_WIFI, OVERLAY_UPSTREAM_TYPES
           data = Path('deliverables/stock-overlay-resources.txt').read_text().replace('org.arena.boxnetwork.overlay:', 'android:')
           assert resource_values(data, 'array', 'config_tether_wifi_regexs') == OVERLAY_WIFI
           assert resource_values(data, 'string', 'config_ethernet_iface_regex') == ['eth0']
+          assert upstream_values(data) == OVERLAY_UPSTREAM_TYPES
           PY
       - name: Package and check the standalone without repository imports
         shell: bash

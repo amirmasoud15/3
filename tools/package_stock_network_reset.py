@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 from network_dump_patch import validate_overlay
+from patch_stock_network_reset import resource_values, upstream_values, OVERLAY_WIFI, OVERLAY_UPSTREAM_TYPES
 
 ROOT = Path(__file__).resolve().parents[1]
 HELPERS = ('open_regular', 'parse_mpt', 'digest_range', 'copy_range', 'tool',
@@ -24,6 +25,13 @@ def package(output, overlay, aapt2):
     packages = re.findall(r"(?m)^\s*package:\s+name='([^']+)'", badging)
     if sdk != ['28'] or packages != ['org.arena.boxnetwork.overlay']:
         raise ValueError('Need stock-compatible API28 network overlay, NOT old API29 v1.3 APK; observed badging: ' + repr(badging[:2500]))
+    resources = subprocess.run(['aapt', 'dump', '--values', 'resources', str(overlay)],
+                               check=True, capture_output=True, timeout=60).stdout.decode()
+    resources = resources.replace('org.arena.boxnetwork.overlay:', 'android:')
+    if (resource_values(resources, 'array', 'config_tether_wifi_regexs') != OVERLAY_WIFI or
+            resource_values(resources, 'string', 'config_ethernet_iface_regex') != ['eth0'] or
+            upstream_values(resources) != OVERLAY_UPSTREAM_TYPES):
+        raise ValueError('Compiled APK does not contain the exact upstream-aware policy')
     source = (ROOT / 'tools/patch_stock_network_reset.py').read_text()
     original = (ROOT / 'tools/make_lineage_dump.py').read_text()
     definitions = {n.name: ast.get_source_segment(original, n) for n in ast.parse(original).body
@@ -43,7 +51,8 @@ def package(output, overlay, aapt2):
     source = source.replace(marker, network)
     config = {k: json.loads((ROOT / 'config' / p).read_text()) for k, p in
               [('layout', 'stock-emmc-layout.json'), ('firmware', 'stock-firmware.json')]}
-    config.update(overlay_min_sdk=28, overlay_sha256=hashlib.sha256(data).hexdigest())
+    config.update(overlay_min_sdk=28, overlay_sha256=hashlib.sha256(data).hexdigest(),
+                  overlay_upstream_types=OVERLAY_UPSTREAM_TYPES)
     for marker, value in [('BUNDLE_CONFIG = None', 'BUNDLE_CONFIG = ' + repr(config)),
                           ('BUNDLE_OVERLAY = None', 'BUNDLE_OVERLAY = ' + repr(base64.b64encode(data).decode()))]:
         if source.count(marker) != 1: raise ValueError('Unexpected bundle marker')
@@ -53,6 +62,8 @@ def package(output, overlay, aapt2):
     with output.open('x', encoding='utf-8', newline='\n') as stream: stream.write(source)
     return {'standalone_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
             'overlay_sha256': config['overlay_sha256'], 'overlay_min_sdk': 28,
+            'overlay_upstream_types': OVERLAY_UPSTREAM_TYPES,
+            'STA_AP_concurrency_proven': False, 'runtime_internet_delivery_verified': False,
             'contains_stock_firmware': False, 'contains_device_backup': False,
             'device_tested': False, 'ready_for_flash': False}
 

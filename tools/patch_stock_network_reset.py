@@ -24,7 +24,13 @@ from network_dump_patch import patch_network_vendor, validate_overlay
 BUNDLE_CONFIG = None
 BUNDLE_OVERLAY = None
 CHUNK = 8 * 1024**2
+TOOL_VERSION = 'stock-network-reset-2-upstream'
 OVERLAY_WIFI = ['wlan0', 'softap.*', 'wifi_br0', 'wigig0', 'ap0']
+# Android API28 ConnectivityManager types; not interface numbers or capabilities.
+# Deliberately do not invent TYPE_USB=18 or force DUN/VPN/P2P as upstream.
+OVERLAY_UPSTREAM_TYPES = [9, 1, 7, 0, 5, 6]
+UPSTREAM_NAMES = {9: 'Ethernet', 1: 'Wi-Fi STA', 7: 'Bluetooth PAN',
+                  0: 'Mobile', 5: 'Mobile HIPRI', 6: 'WiMAX'}
 
 
 def configuration():
@@ -56,7 +62,7 @@ def property_sdk(data):
     return sdk
 
 
-def resource_values(dump, kind, name):
+def resource_block(dump, kind, name):
     # aapt v1 --values format; unknown/configured/styled/reference forms fail closed.
     blocks = re.split(r'(?m)^\s*resource\s+0x[0-9a-fA-F]+\s+', dump)
     matches = [b for b in blocks[1:] if re.match(r'(?:android:)?' + re.escape(kind + '/' + name) + r'\s*:', b)]
@@ -65,6 +71,43 @@ def resource_values(dump, kind, name):
     configs = re.findall(r'(?m)^\s*(?:config\s+)?\(([^)]*)\)\s*:', block)
     if configs and (len(configs) != 1 or configs[0] not in ('', 'default')):
         raise ValueError('Qualified framework resource needs manual review: ' + name)
+    return block
+
+
+def upstream_values(dump):
+    block = resource_block(dump, 'array', 'config_tether_upstream_types')
+    tokens = re.findall(r'\(integer\)\s*(0x[0-9a-fA-F]+|[0-9]+)\s*$', block, re.M)
+    entries = re.findall(r'(?m)^\s*#[0-9]+\s*\(', block)
+    if not tokens or len(tokens) != len(entries):
+        raise ValueError('Unsupported upstream array format or reference; manual review needed')
+    values = [int(t, 16) if t.startswith('0x') else int(t) for t in tokens]
+    if len(set(values)) != len(values): raise ValueError('Duplicate stock upstream types need review')
+    if any(v not in OVERLAY_UPSTREAM_TYPES for v in values):
+        raise ValueError('Stock upstream types would be removed (possibly DUN/vendor policy); refusing generic override')
+    return values
+
+
+def upstream_policy(stock_types):
+    if any(t not in OVERLAY_UPSTREAM_TYPES for t in stock_types):
+        raise ValueError('Cannot remove an existing stock upstream type')
+    return {'mode': 'API28 framework-managed ordered upstream selection',
+            'stock_upstream_types': stock_types, 'new_upstream_types': OVERLAY_UPSTREAM_TYPES,
+            'preference': [UPSTREAM_NAMES[t] for t in OVERLAY_UPSTREAM_TYPES],
+            'stock_upstream_types_preserved': True,
+            'newly_listed_upstream_types': [t for t in OVERLAY_UPSTREAM_TYPES if t not in stock_types],
+            'uses_android_tethering_for_DHCP_DNS_forwarding_and_NAT': True,
+            'static_IP_DNS_routes_or_iptables_injected': False,
+            'framework_carrier_DUN_normalization_not_bypassed': True,
+            'radio_HAL_combo_or_firmware_capability_modified': False,
+            'STA_AP_simultaneous_operation_proven': False,
+            'WiFi_to_hotspot_requires_simultaneous_STA_AP_in_HAL_driver_firmware': True,
+            'USB_networking_only_if_Android_exposes_a_supported_upstream_network': True,
+            'VPN_sharing_implemented': False, 'internet_quality_based_failover_implemented': False,
+            'runtime_upstream_switch_and_internet_delivery_verified': False}
+
+
+def resource_values(dump, kind, name):
+    block = resource_block(dump, kind, name)
     strings = re.findall(r'\(string(?:8|16)?\)\s*("(?:[^"\\]|\\.)*")', block)
     if not strings: raise ValueError('Unsupported resource value representation: ' + name)
     try: values = [json.loads(s) for s in strings]
@@ -96,6 +139,11 @@ def review_stock_framework(system, vendor, work, config):
     dumped = tool(['aapt', 'dump', '--values', 'resources', str(apk)]).decode('utf-8', errors='strict')
     wifi = resource_values(dumped, 'array', 'config_tether_wifi_regexs')
     ethernet = resource_values(dumped, 'string', 'config_ethernet_iface_regex')
+    if sdk != 28:
+        raise ValueError('Upstream selection audit is API28-specific; Android10 automatic upstream policy needs separate review')
+    if config.get('overlay_upstream_types') != OVERLAY_UPSTREAM_TYPES:
+        raise ValueError('Need the new upstream-aware overlay, not the previous interface-only package')
+    upstream = upstream_policy(upstream_values(dumped))
     fstab = tool(['debugfs', '-R', 'cat /etc/fstab.amlogic', str(vendor)])
     for line in fstab.decode('utf-8').splitlines():
         fields = line.split('#', 1)[0].split()
@@ -105,7 +153,8 @@ def review_stock_framework(system, vendor, work, config):
     return {'stock_sdk': sdk, 'overlay_min_sdk': overlay_sdk,
             'stock_wifi_regexes_preserved_by_candidate': wifi,
             'old_ethernet_regex': ethernet[0], 'new_ethernet_regex': 'eth0',
-            'resource_activation_verified_on_device': False}, data_policy(fstab)
+            'resource_activation_verified_on_device': False,
+            'upstream_policy': upstream}, data_policy(fstab)
 
 
 def unchanged_source(source, initial):
@@ -133,7 +182,8 @@ def build(source_path, output, config, overlay, create=False):
         if shutil.disk_usage(output.parent).free < required:
             raise ValueError('Need at least %d GiB free on output filesystem' % (required // 1024**3))
         output.mkdir(exist_ok=False)
-        report = {'status': 'checking', 'input_is_raw_stock_file': True,
+        report = {'tool_version': TOOL_VERSION, 'status': 'checking', 'input_is_raw_stock_file': True,
+                  'upstream_and_concurrency_runtime_verified': False,
                   'input_modified': False, 'original_userdata_read': False, 'original_cache_read': False,
                   'modified_partitions': ['vendor', 'data', 'cache'],
                   'system_boot_kernel_DTB_partition_layout_preserved': True,
