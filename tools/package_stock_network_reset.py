@@ -22,7 +22,7 @@ def package(output, overlay, aapt2):
                              capture_output=True, timeout=60).stdout.decode()
     sdk = re.findall(r"(?m)^sdkVersion:'([0-9]+)'$", badging)
     if sdk != ['28'] or "package: name='org.arena.boxnetwork.overlay'" not in badging:
-        raise ValueError('Need stock-compatible API28 network overlay, NOT old API29 v1.3 APK')
+        raise ValueError('Need stock-compatible API28 network overlay, NOT old API29 v1.3 APK; observed badging: ' + repr(badging[:2500]))
     source = (ROOT / 'tools/patch_stock_network_reset.py').read_text()
     original = (ROOT / 'tools/make_lineage_dump.py').read_text()
     definitions = {n.name: ast.get_source_segment(original, n) for n in ast.parse(original).body
