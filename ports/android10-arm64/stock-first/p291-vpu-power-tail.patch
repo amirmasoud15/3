@@ -1,0 +1,59 @@
+--- a/drivers/amlogic/media/common/vpu/vpu_power_init.c
++++ b/drivers/amlogic/media/common/vpu/vpu_power_init.c
+@@ -16,6 +16,8 @@
+  */
+ 
+ #include <linux/init.h>
++#include <linux/of.h>
++#include <linux/string.h>
+ #include <linux/module.h>
+ #include <linux/platform_device.h>
+ #include <linux/slab.h>
+@@ -164,6 +166,18 @@
+ 		VPUPR("%s finish\n", __func__);
+ }
+ 
++/* Exact board match: do not infer this path from RAM size or GXL enum. */
++static bool p291_stock_vpu_power_path(void)
++{
++	const char *dt_id;
++
++	if (!IS_ENABLED(CONFIG_AMLOGIC_P291_VPU_POWER_PORT))
++		return false;
++	if (of_property_read_string(of_root, "amlogic-dt-id", &dt_id))
++		return false;
++	return !strcmp(dt_id, "gxlx2_p291_2g");
++}
++
+ void vpu_power_off(void)
+ {
+ 	struct vpu_ctrl_s *ctrl_table;
+@@ -232,6 +246,12 @@
+ 		}
+ 	}
+ 
++	/* Stock tail: disable VAPB then VPU clock after domain power-down. */
++	if (p291_stock_vpu_power_path()) {
++		vpu_hiu_setb(HHI_VAPBCLK_CNTL, 0, 8, 1);
++		vpu_hiu_setb(HHI_VPU_CLK_CNTL, 0, 8, 1);
++	}
++
+ 	if (vpu_debug_print_flag)
+ 		VPUPR("%s finish\n", __func__);
+ }
+--- a/drivers/amlogic/media/common/vpu/Kconfig
++++ b/drivers/amlogic/media/common/vpu/Kconfig
+@@ -22,4 +22,13 @@
+ 		Amlogic vpu frequency dynamic adjust,
+ 		manage the max frequency what video modules required.
+ 
++config AMLOGIC_P291_VPU_POWER_PORT
++	bool "Experimental P291/2GB stock VPU clock-off tail"
++	depends on AMLOGIC_VPU && ARM64 && OF
++	default n
++	help
++	  Restore two stock clock-disable writes only for the exact
++	  gxlx2_p291_2g root DT ID. This is NOT full VPU power/ISO parity.
++	  Keep disabled until full-kernel integration and board testing.
++
+ endmenu

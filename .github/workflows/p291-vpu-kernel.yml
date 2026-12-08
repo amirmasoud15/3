@@ -1,0 +1,100 @@
+name: P291 VPU real ARM64 kernel gates (NOT A BOOT)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/p291-vpu-kernel.yml"
+      - "tools/integrate_p291_vpu.py"
+      - "tests/test_p291_vpu_integration.py"
+      - "ports/android10-arm64/stock-first/p291-vpu-integration.json"
+      - "ports/android10-arm64/stock-first/p291-vpu-*.patch"
+permissions:
+  contents: read
+jobs:
+  real-kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CROSS_COMPILE_ARM32: arm-linux-gnueabi-
+      LOCALVERSION: ''
+      KBUILD_BUILD_USER: arena
+      KBUILD_BUILD_HOST: reference
+      KBUILD_BUILD_TIMESTAMP: Sun Dec 6 00:00:00 UTC 2026
+      KBUILD_BUILD_VERSION: '1'
+      KCFLAGS: -Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install real kernel cross-build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu gcc-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
+          python3 -m pip install pyelftools==0.32
+          mkdir -p reports .cache/p291-kbuild
+          { aarch64-linux-gnu-gcc --version; make --version; } > reports/toolchain.txt
+          python3 -m unittest discover -s tests -p test_p291_vpu_integration.py -v
+      - name: Acquire pinned stock authority and complete reference kernel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api 'repos/amirmasoud15/2/contents/boot.img?ref=3b1b60e3a8e3cc755685208c300b38e57d9bd5f2' -H 'Accept: application/vnd.github.raw' > .cache/p291-kbuild/stock-boot.img
+          echo '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47  .cache/p291-kbuild/stock-boot.img' | sha256sum -c -
+          curl --fail --location --retry 2 'https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9/tar.gz/f90a00481e81b9ac4ebeabb8e706a87e25249890' -o .cache/p291-kbuild/kernel.tar.gz
+          echo 'eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0  .cache/p291-kbuild/kernel.tar.gz' | sha256sum -c -
+          mkdir .cache/p291-kbuild/kernel
+          tar -xzf .cache/p291-kbuild/kernel.tar.gz --strip-components=1 -C .cache/p291-kbuild/kernel
+      - name: Combine three exact VPU source stages and isolate reference release
+        run: |
+          python3 tools/integrate_p291_vpu.py --kernel .cache/p291-kbuild/kernel --stock-boot .cache/p291-kbuild/stock-boot.img --report reports/preparation.json
+          python3 tools/apply_arm64_kernel_edits.py --source .cache/p291-kbuild/kernel > reports/release-edit.json
+      - name: Compile actual driver objects with the experimental tail disabled and enabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          K="$PWD/.cache/p291-kbuild/kernel"
+          for mode in 0 1; do
+            O="$PWD/.cache/p291-kbuild/out-$mode"
+            make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- g12a_defconfig 2>&1 | tee "reports/config-$mode.log"
+            "$K/scripts/config" --file "$O/.config" -e COMPAT -e AMLOGIC_VPU -d LOCALVERSION_AUTO --set-str LOCALVERSION '-arena-p291-vpu-ref'
+            if [ "$mode" = 1 ]; then
+              "$K/scripts/config" --file "$O/.config" -e AMLOGIC_P291_VPU_POWER_PORT
+            else
+              grep -Fx '# CONFIG_AMLOGIC_P291_VPU_POWER_PORT is not set' "$O/.config"
+            fi
+            make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tee -a "reports/config-$mode.log"
+            make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 modules_prepare 2>&1 | tee -a "reports/config-$mode.log"
+            make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 drivers/amlogic/media/common/vpu/ 2>&1 | tee "reports/objects-$mode.log"
+            python3 tools/integrate_p291_vpu.py --kernel "$K" --output "$O" --feature "$mode" --report "reports/objects-$mode.json"
+            cp "$O/.config" "reports/kernel-config-$mode"
+          done
+      - name: Link a complete reference Image with the experimental VPU path compiled in
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C "$PWD/.cache/p291-kbuild/kernel" O="$PWD/.cache/p291-kbuild/out-1" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j4 Image 2>&1 | tee reports/full-link.log
+          python3 tools/integrate_p291_vpu.py --kernel .cache/p291-kbuild/kernel --output .cache/p291-kbuild/out-1 --feature 1 --linked --report reports/linked.json
+      - name: Preserve bounded source and failure evidence, never package firmware
+        if: always()
+        run: |
+          mkdir -p reports/source
+          for name in vpu.c vpu_reg.c vpu_power_init.c Kconfig; do
+            test ! -f ".cache/p291-kbuild/kernel/drivers/amlogic/media/common/vpu/$name" || cp ".cache/p291-kbuild/kernel/drivers/amlogic/media/common/vpu/$name" reports/source/
+          done
+          test ! -f .cache/p291-kbuild/kernel/COPYING || cp .cache/p291-kbuild/kernel/COPYING reports/
+          printf '%s\n' 'VPU reference kernel compile/link evidence only. NOT a P291 board kernel or boot.img. DO NOT FLASH.' > reports/NOT-FOR-FLASH.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          for path in sorted(Path('reports').glob('*.log')):
+              errors = [s for s in path.read_text(errors='replace').splitlines() if any(w in s.lower() for w in ('error:', 'undefined reference', 'no rule to make'))]
+              for line in errors[:15]:
+                  print('::warning::' + line.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: P291-VPU-reference-kernel-evidence-NOT-FOR-FLASH
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error

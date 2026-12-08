@@ -1,0 +1,28 @@
+--- a/drivers/amlogic/media/common/vpu/vpu_reg.c
++++ b/drivers/amlogic/media/common/vpu/vpu_reg.c
+@@ -327,10 +327,21 @@
+ void vpu_ao_setb(unsigned int _reg, unsigned int _value,
+ 		unsigned int _start, unsigned int _len)
+ {
+-	vpu_ao_write(_reg, ((vpu_ao_read(_reg) &
+-			~(((1L << (_len))-1) << (_start))) |
+-			(((_value)&((1L<<(_len))-1)) << (_start))));
+-}
++	unsigned int mask;
++
++	/* AO register arguments are byte offsets of 32-bit registers.
++	 * Reject malformed fields before either bus access or a C shift.
++	 * Subtraction is safe only after checking _start.
++	 */
++	if ((_reg & 3U) || !_len || _start >= 32 || _len > 32 - _start)
++		return;
++
++	/* Also handles a full-width field without shifting by 32. */
++	mask = (~0U >> (32 - _len)) << _start;
++	vpu_ao_write(_reg, (vpu_ao_read(_reg) & ~mask) |
++		     ((_value << _start) & mask));
++}
++
+ 
+ unsigned int vpu_cbus_read(unsigned int _reg)
+ {

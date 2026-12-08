@@ -1,0 +1,80 @@
+{
+  "scope": "Combined three VPU source stages, real kernel object/link gate, NOT a complete P291 kernel",
+  "kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "kernel_archive_sha256": "eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0",
+  "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "target_dt_id": "gxlx2_p291_2g",
+  "target_user_confirmed_not_live_readback": true,
+  "unchanged_headers_sha256": {
+    "drivers/amlogic/media/common/vpu/vpu.h": "303c8ac6d95429e879d02e04e38abcdb1a942a4537824d3592905e82af61812c",
+    "drivers/amlogic/media/common/vpu/vpu_reg.h": "4184b05a1895d591ed0c1ecd56283e03c5eb4e7a58b1dfdbb91a4b87a34d1bb8",
+    "drivers/amlogic/media/common/vpu/vpu_ctrl.h": "e6a18cf203155e43ff58a08a5eaceb43a905a09a33a214a9f7a5fd2ec0d0625d",
+    "drivers/amlogic/media/common/vpu/vpu_module.h": "aa4002f0ca1ce22c7dda0d1cfc4bb6f1f42484ee79d5845783446ce527eb10ae",
+    "include/linux/amlogic/media/vpu/vpu.h": "5e930008bb9e55aabd179304f975976352fd2a927f99b27f08c1748a3a8295de"
+  },
+  "patches": [
+    {
+      "patch": "p291-vpu-clock-config.patch",
+      "sha256": "fb82163acd8f432805b9a315ae015eab0fd7b84e569faf70281fdd06d072c879",
+      "files": [
+        {
+          "file": "drivers/amlogic/media/common/vpu/vpu.c",
+          "before_sha256": "28c815aa06568c77eace14fccfa24d996f16d98300f43bd53470f79addffde29",
+          "after_sha256": "63f87b5dd523bfd11a0f33e40e34eac79662c9228da0841a365e35b956ebe398"
+        }
+      ]
+    },
+    {
+      "patch": "p291-vpu-power-tail.patch",
+      "sha256": "3aaf4feef9a19da20e1287e026ce21fd44b3440545aafb40fb48aa75d373d61d",
+      "files": [
+        {
+          "file": "drivers/amlogic/media/common/vpu/vpu_power_init.c",
+          "before_sha256": "75b4538d1d3a209329f11726a03118b9d9c0dbc750444f63fc75e560f8d9c5b0",
+          "after_sha256": "d29803e957c8edb106ecbbe1147fcc6f4ffa8ee08713dce6a56b6eef1cb3167d"
+        },
+        {
+          "file": "drivers/amlogic/media/common/vpu/Kconfig",
+          "before_sha256": "5a2b5c60f441c6d713a556eba488e63cda924bcebf6fa0227bb3e4c96f416cf4",
+          "after_sha256": "63e6563c0da9ef5b22dbb0b4c36f295f77867dba7f20654f89916d962fd227ec"
+        }
+      ]
+    },
+    {
+      "patch": "p291-vpu-ao-hardening.patch",
+      "sha256": "db20e48c1f940935c8247f59efc1eef5a39b8684dc616320571241bd21c56839",
+      "files": [
+        {
+          "file": "drivers/amlogic/media/common/vpu/vpu_reg.c",
+          "before_sha256": "a6808fcf94cdd9bd39e700a84bc8672de77dbd032c7596802d5641c5edf84897",
+          "after_sha256": "04245f0d54d4cd22452c04789e6e8a47e342b9fbe9feb26d5d05b42be7729e66"
+        }
+      ]
+    }
+  ],
+  "required_config": [
+    "CONFIG_64BIT=y",
+    "CONFIG_ARM64=y",
+    "CONFIG_OF=y",
+    "CONFIG_COMPAT=y",
+    "CONFIG_AMLOGIC_VPU=y"
+  ],
+  "objects": {
+    "drivers/amlogic/media/common/vpu/vpu.o": [
+      "vpu_probe"
+    ],
+    "drivers/amlogic/media/common/vpu/vpu_reg.o": [
+      "vpu_ao_setb"
+    ],
+    "drivers/amlogic/media/common/vpu/vpu_power_init.o": [
+      "vpu_power_on",
+      "vpu_power_off"
+    ]
+  },
+  "feature_config": "CONFIG_AMLOGIC_P291_VPU_POWER_PORT",
+  "feature_default": "n",
+  "other_board_ports_included": false,
+  "board_final_config": false,
+  "hardware_tested": false,
+  "flash_approved": false
+}
