@@ -52,9 +52,19 @@ jobs:
           assert resource_values(data, 'string', 'config_ethernet_iface_regex') == ['eth0']
           PY
       - name: Package and check the standalone without repository imports
+        shell: bash
         run: |
+          set -euo pipefail
           rm -f -- deliverables/patch-stock-network-reset.py
-          python3 tools/package_stock_network_reset.py --overlay deliverables/stock-network-overlay.apk --aapt2 "$ANDROID_HOME/build-tools/35.0.0/aapt2" --output deliverables/patch-stock-network-reset.py | tee deliverables/stock-reset-package.json
+          if ! python3 tools/package_stock_network_reset.py --overlay deliverables/stock-network-overlay.apk --aapt2 "$ANDROID_HOME/build-tools/35.0.0/aapt2" --output deliverables/patch-stock-network-reset.py > deliverables/stock-reset-package.json 2> deliverables/stock-reset-errors.txt; then
+            python3 - <<'PY'
+          from pathlib import Path
+          message = Path('deliverables/stock-reset-errors.txt').read_text()[-6000:]
+          print('::error title=Stock reset packaging failure::' + message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PY
+            exit 1
+          fi
+          cat deliverables/stock-reset-package.json
           python3 deliverables/patch-stock-network-reset.py --help
           sha256sum deliverables/patch-stock-network-reset.py > deliverables/stock-reset-SHA256SUMS
           echo "::notice title=Stock reset package::$(cat deliverables/stock-reset-package.json)"
