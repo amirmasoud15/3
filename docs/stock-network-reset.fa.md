@@ -131,6 +131,39 @@ python3 patch-stock-network-reset.py \
 بررسی‌های آفلاین، تمام رفتار بوت‌لودر/بوت امن یا پیکربندی‌های خارج از فایل‌های بررسی‌شده را
 ثابت نمی‌کنند. `ready_for_flash` و `device_tested` همیشه false می‌مانند.
 
+## توقف روی منبع upstream در استوک واقعی
+
+پیام `Missing/ambiguous framework resource: config_tether_upstream_types` در نسخهٔ قبلی
+تنها نشان می‌داد parser نتوانسته یک مقدار یکتا پیدا کند؛ ثابت نمی‌کرد منبع واقعاً حذف شده
+یا شبکهٔ استوک خراب است. هیچ چک نباید برای عبور از این خطا حذف شود.
+
+از نسخهٔ `stock-network-reset-2.1-resource-diagnostics`، تعداد صفر و چند ورودی از هم
+تفکیک می‌شوند. در شکست بررسی منابع، فایل محدود
+`FRAMEWORK-RESOURCE-DIAGNOSTIC.json` کنار `REPORT.json` باقی می‌ماند؛ شامل تعداد
+headerهای upstream، context همان منابع/qualifierها و هش خروجی aapt است، نه data/cache.
+فایل‌های کاری همچنان حذف می‌شوند و هیچ دامپ نهایی آزاد نمی‌شود. این بهبود **تشخیصی است،
+نه رفع تأییدشدهٔ ناسازگاری استوک کاربر**.
+
+پس از دانلود نسخهٔ جدید، فقط پیش‌بررسی را با پوشهٔ جدید اجرا کنید؛ فایل خامی که کاربر قبلاً
+استخراج و بررسی کرده همان ورودی می‌ماند. پشتیبانی مستقیم gzip اضافه نشده است:
+
+```sh
+python3 patch-stock-network-reset.py --version
+python3 patch-stock-network-reset.py \
+  --input /ddbr/BACKUP-arm-64-emmc.img \
+  --output /ddbr/stock-network-check2
+```
+
+در صورت همان توقف، برای بررسی بفرستید:
+
+```sh
+cat /ddbr/stock-network-check2/FRAMEWORK-RESOURCE-DIAGNOSTIC.json
+aapt version
+```
+
+اگر پیش‌بررسی موفق شد، به‌جای آن `REPORT.json` را بفرستید. پوشهٔ تلاش قبلی را حذف یا
+بازنویسی نکنید؛ اگر `stock-network-check2` هم موجود بود، نام تازه‌ای انتخاب کنید.
+
 ## حجم و اطلاعات شخصی
 
 ظرفیت raw همچنان **۱۵٬۶۳۴٬۲۶۸٬۱۶۰ بایت** است. خالی‌کردن data/cache معمولاً حجم gzip
@@ -148,28 +181,28 @@ python3 patch-stock-network-reset.py \
 
 ## آزمون‌ها
 
-۱۵ تست اختصاصی محلی شامل ساخت واقعی ext4 خالی، ساخت دامپ مصنوعی و round-trip واقعی gzip،
+۱۷ تست اختصاصی محلی شامل ساخت واقعی ext4 خالی، ساخت دامپ مصنوعی و round-trip واقعی gzip،
 حفظ محدوده‌های استوک، کنترل عدم خواندن data/cache ورودی، توقف پیش‌بررسی ناموفق، parser
 منابع، رد overlay API29 و اجرای standalone بدون مخزن موفق شدند. در تست ساخت ترکیبی،
 هویت برد، بررسی framework و patch HAL با fixture جایگزین شدند؛ آن تست تأیید دامپ واقعی
 کاربر یا فعال‌شدن شبکه نیست.
 
-کل محیط محلی در این مرحله: ۳۴۸ تست، ۳۰۶ موفق، ۴۲ skip و صفر شکست. فایل دامپ کامل
+کل محیط محلی در این مرحله: ۳۵۰ تست، ۳۰۸ موفق، ۴۲ skip و صفر شکست. فایل دامپ کامل
 استوک کاربر در این محیط موجود نیست و خروجی واقعی او هنوز ساخته یا بوت نشده است.
 
 ## انتشار تأییدشدهٔ ابزار
 
 ساخت و انتشار موفق CI:
-https://github.com/amirmasoud15/3/actions/runs/48113493008
+https://github.com/amirmasoud15/3/actions/runs/48119378652
 
 دانلود مستقیم نسخهٔ ثابت:
-https://raw.githubusercontent.com/amirmasoud15/3/15704f8/deliverables/patch-stock-network-reset.py
+https://raw.githubusercontent.com/amirmasoud15/3/69b52fb/deliverables/patch-stock-network-reset.py
 
 SHA-256 فایل تک‌فایلی:
-`3ecebaaf2559d5605c5a1e3b9249d06ec8e14b0ac16163f216f615707e0785cd`
+`5aa21049315a9a106994f288eefd1e7d70ddbce453a6b6ad2c5ae74ffaaeb547`
 
 ```sh
-echo '3ecebaaf2559d5605c5a1e3b9249d06ec8e14b0ac16163f216f615707e0785cd  patch-stock-network-reset.py' | sha256sum -c -
+echo '5aa21049315a9a106994f288eefd1e7d70ddbce453a6b6ad2c5ae74ffaaeb547  patch-stock-network-reset.py' | sha256sum -c -
 ```
 
 پیش از اجرا باید OK بدهد. جزئیات شواهد در `config/stock-network-reset-evidence.json` است.
