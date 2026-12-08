@@ -1,0 +1,85 @@
+{
+  "scope": "Published standalone TOOL and compiled signed API28 overlay; NOT a user dump, stock boot test or verified network fix",
+  "run_id": 48110490487,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48110490487",
+  "source_revision": "7f533f679a44d4b409cdb3a828bca2ae71a43827",
+  "publication_revision": "58e763c24791c46068b1b0d670a2791f3cdc77b4",
+  "conclusion": "success",
+  "package": {
+    "contains_device_backup": false,
+    "contains_stock_firmware": false,
+    "device_tested": false,
+    "overlay_min_sdk": 28,
+    "overlay_sha256": "c3169265ddd47160a114be218c1031d40f5287f394f70ac98c8ba393a69004b7",
+    "ready_for_flash": false,
+    "standalone_sha256": "8ea857831afda6f99410c1153b6195d317ab7e71d9c9168f6a158efb2e7c64e2"
+  },
+  "evidence_transport": "GitHub check annotations + local git checkout/hash of published standalone; private stock dump not available",
+  "source_files_sha256": {
+    "tools/patch_stock_network_reset.py": "4ea4ab33c35640552b3d7a3c80a0cae6ed0ee8d944f576031bed7602b0a0173c",
+    "tools/package_stock_network_reset.py": "f5ad12d5e445f0b76c2a79fe02694b5f039f67b4c7671a19afb871efcf4ada67",
+    "tests/test_stock_network_reset.py": "8638bd4181d84bafa40f540d41aca61a4673b477c2a4482d3c5efdc93a19f301",
+    ".github/workflows/stock-network-reset.yml": "372b6cbfda20ba03c2897727e00a9246810a0b6123401fff75caf9150f85a198"
+  },
+  "ci_steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install filesystem tests and resource inspection tools",
+      "conclusion": "success"
+    },
+    {
+      "name": "Compile and sign a separate API28 stock-compatible resource overlay",
+      "conclusion": "success"
+    },
+    {
+      "name": "Package and check the standalone without repository imports",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "conclusion": "success"
+    },
+    {
+      "name": "Publish only the standalone script to the same working branch",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "local_tests": {
+    "new_tests_run": 10,
+    "new_tests_passed": 10,
+    "full_suite_run": 343,
+    "full_suite_passed": 301,
+    "full_suite_skipped": 42,
+    "failures": 0
+  },
+  "standalone_import_and_embedded_overlay_hash_verified": true,
+  "scope_limitations": [
+    "Combined dump test used real fresh ext4, gzip and preservation comparisons but mocked board identity/framework/HAL modifications",
+    "Network helper has separate historical hash-gated HAL tests; no full stock dump or stock activation was tested here",
+    "AAPT framework parser is deliberately strict; unrecognized or additional regex/configuration forms block the build",
+    "Only a NEW FILE is modified; no live disk is accepted; no restore command exists",
+    "Original data/cache are not read; full output still contains private device-specific non-userdata state",
+    "Final raw capacity does not shrink; gzip reduction and install speed are not guaranteed",
+    "Secure-boot/loader policy and real network stability are not fully proven by these offline checks"
+  ],
+  "stock_dump_created_here": false,
+  "device_written": false,
+  "hardware_tested": false,
+  "network_fix_verified_on_stock": false,
+  "ready_for_flash": false
+}
