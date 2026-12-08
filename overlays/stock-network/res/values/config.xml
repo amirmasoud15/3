@@ -11,16 +11,6 @@
          EthernetTracker retains its normal DHCP/validation/default-selection policy.
          This does not repair a physical link or prove a LAN driver defect. -->
     <string name="config_ethernet_iface_regex" translatable="false">eth0</string>
-    <!-- API28 ConnectivityManager network TYPES, NOT Linux interface indexes.
-         Ethernet, Wi-Fi, Bluetooth PAN, mobile, mobile HIPRI, WiMAX.
-         Does not advertise hardware STA+AP support or bypass carrier DUN policy.
-         Python preflight refuses to remove any existing stock upstream type. -->
-    <integer-array name="config_tether_upstream_types" translatable="false">
-        <item>9</item>
-        <item>1</item>
-        <item>7</item>
-        <item>0</item>
-        <item>5</item>
-        <item>6</item>
-    </integer-array>
+    <!-- Preserve config_tether_upstream_types in framework-res, including ALL
+         carrier qualifiers and OEM type IDs. Do not add an upstream override. -->
 </resources>

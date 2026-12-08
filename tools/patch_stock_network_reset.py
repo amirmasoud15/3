@@ -3,7 +3,7 @@
 
 Raw regular-file input only. No flash/mount/ADB/download commands. Checks first,
 then builds only with --build-untested. Original data/cache sectors are not read.
-Includes API28 framework upstream preference, NOT a hardware STA+AP enabler.
+Preserves stock upstream/carrier policy. NOT a hardware STA+AP enabler.
 Network activation, original-stock boot and restore compatibility need device tests.
 """
 import argparse
@@ -25,13 +25,13 @@ from network_dump_patch import patch_network_vendor, validate_overlay
 BUNDLE_CONFIG = None
 BUNDLE_OVERLAY = None
 CHUNK = 8 * 1024**2
-TOOL_VERSION = 'stock-network-reset-2.1-resource-diagnostics'
+TOOL_VERSION = 'stock-network-reset-3-preserve-stock-upstream'
 OVERLAY_WIFI = ['wlan0', 'softap.*', 'wifi_br0', 'wigig0', 'ap0']
-# Android API28 ConnectivityManager types; not interface numbers or capabilities.
-# Deliberately do not invent TYPE_USB=18 or force DUN/VPN/P2P as upstream.
-OVERLAY_UPSTREAM_TYPES = [9, 1, 7, 0, 5, 6]
+# Names known from API28 references only. Unknown OEM types are preserved,
+# never relabelled as USB/VPN or removed from the unmodified stock resources.
 UPSTREAM_NAMES = {9: 'Ethernet', 1: 'Wi-Fi STA', 7: 'Bluetooth PAN',
-                  0: 'Mobile', 5: 'Mobile HIPRI', 6: 'WiMAX'}
+                  0: 'Mobile', 4: 'Mobile DUN', 5: 'Mobile HIPRI', 6: 'WiMAX'}
+UPSTREAM_MODE = 'preserve-stock-resources'
 
 
 def configuration():
@@ -91,50 +91,81 @@ def framework_resource_diagnostic(dump):
             'interpretation': 'Evidence only. Missing or ambiguous resources still block the build; no fallback is inferred.'}
 
 
+def resource_variants(dump, kind, name):
+    # Actual aapt v1 grammar: config is BEFORE its resource entries and applies
+    # until the next config/type/package. Never pick the first matching entry.
+    events = list(re.finditer(
+        r'(?m)^[ \t]*(?:resource[ \t]+(?P<id>0x[0-9a-fA-F]+)[ \t]+(?P<resource>[^\r\n]+)'
+        r'|config[ \t]+(?P<config>[^:\r\n]+):[ \t]*$'
+        r'|(?P<reset>(?:type[ \t]+[0-9]+|Package[ \t]+[0-9]+)[^\r\n]*))', dump))
+    variants = []; config = None
+    for i, event in enumerate(events):
+        if event['reset'] is not None: config = None
+        if event['config'] is not None:
+            raw = event['config'].strip()
+            config = 'default' if raw in ('(default)', '()') else raw.strip('()')
+        if event['resource'] is None: continue
+        if not re.match(r'(?:android:)?' + re.escape(kind + '/' + name) + r'\s*:', event['resource']): continue
+        if config is None: raise ValueError('Missing configuration header for resource: ' + name)
+        end = events[i+1].start() if i+1 < len(events) else len(dump)
+        variants.append({'config': config, 'resource_id': event['id'].lower(),
+                         'block': dump[event.start():end]})
+    if not variants: raise ValueError('Missing framework resource: ' + name + ' (0 value entries)')
+    if len({v['resource_id'] for v in variants}) != 1:
+        raise ValueError('Ambiguous resource IDs: ' + name)
+    if len({v['config'] for v in variants}) != len(variants):
+        raise ValueError('Duplicate framework resource configuration: ' + name)
+    return variants
+
+
 def resource_block(dump, kind, name):
-    # aapt v1 --values format; unknown/configured/styled/reference forms fail closed.
-    headers = list(re.finditer(r'(?m)^[ \t]*resource[ \t]+0x[0-9a-fA-F]+[ \t]+([^\n]*)', dump))
-    matches = [i for i, h in enumerate(headers) if re.match(r'(?:android:)?' + re.escape(kind + '/' + name) + r'\s*:', h[1])]
-    if not matches: raise ValueError('Missing framework resource: ' + name + ' (0 value entries)')
-    if len(matches) > 1:
-        raise ValueError('Ambiguous framework resource: ' + name + ' (' + str(len(matches)) + ' value entries; configuration-specific review needed)')
-    index = matches[0]; start = headers[index].start()
-    end = headers[index + 1].start() if index + 1 < len(headers) else len(dump)
-    block = dump[start:end]
-    # aapt v1 puts the active config BEFORE a resource header, while some
-    # fixtures/tools put it inside the entry. Check both, not just the latter.
-    previous = re.findall(r'(?m)^\s*(?:config\s+)?\(([^)]*)\)\s*:', dump[:start])
-    if previous and previous[-1] not in ('', 'default'):
+    variants = resource_variants(dump, kind, name)
+    if len(variants) != 1 or variants[0]['config'] != 'default':
         raise ValueError('Qualified framework resource needs manual review: ' + name)
-    configs = re.findall(r'(?m)^\s*(?:config\s+)?\(([^)]*)\)\s*:', block)
-    if configs and (len(configs) != 1 or configs[0] not in ('', 'default')):
-        raise ValueError('Qualified framework resource needs manual review: ' + name)
-    return block
+    return variants[0]['block']
 
 
-def upstream_values(dump):
-    block = resource_block(dump, 'array', 'config_tether_upstream_types')
+def integer_array_values(block):
     tokens = re.findall(r'\((?:integer|int)\)\s*(0x[0-9a-fA-F]+|[0-9]+)(?:[ \t]+or[ \t]+([0-9]+))?[ \t]*$', block, re.M)
-    entries = re.findall(r'(?m)^\s*#[0-9]+\s*\(', block)
-    if not tokens or len(tokens) != len(entries):
-        raise ValueError('Unsupported upstream array format or reference; manual review needed')
+    entries = re.findall(r'(?m)^\s*#([0-9]+)\s*\(', block)
+    counts = re.findall(r'\bCount=([0-9]+)\b', block)
+    parents = re.findall(r'\bParent=(0x[0-9a-fA-F]+)', block)
+    if (not tokens or len(tokens) != len(entries) or
+            [int(i) for i in entries] != list(range(len(entries))) or
+            counts != [str(len(tokens))] or len(parents) != 1 or int(parents[0], 16) != 0):
+        raise ValueError('Unsupported upstream array format, count, parent or reference; manual review needed')
     values = [int(t, 16) if t.startswith('0x') else int(t) for t, display in tokens]
     if any(display and int(display) != value for (token, display), value in zip(tokens, values)):
         raise ValueError('Inconsistent hex/decimal upstream display')
     if len(set(values)) != len(values): raise ValueError('Duplicate stock upstream types need review')
-    if any(v not in OVERLAY_UPSTREAM_TYPES for v in values):
-        raise ValueError('Stock upstream types would be removed (possibly DUN/vendor policy); refusing generic override')
     return values
 
 
-def upstream_policy(stock_types):
-    if any(t not in OVERLAY_UPSTREAM_TYPES for t in stock_types):
-        raise ValueError('Cannot remove an existing stock upstream type')
-    return {'mode': 'API28 framework-managed ordered upstream selection',
-            'stock_upstream_types': stock_types, 'new_upstream_types': OVERLAY_UPSTREAM_TYPES,
-            'preference': [UPSTREAM_NAMES[t] for t in OVERLAY_UPSTREAM_TYPES],
-            'stock_upstream_types_preserved': True,
-            'newly_listed_upstream_types': [t for t in OVERLAY_UPSTREAM_TYPES if t not in stock_types],
+def upstream_values(dump):
+    # Retained for callers that explicitly require one unqualified array.
+    return integer_array_values(resource_block(dump, 'array', 'config_tether_upstream_types'))
+
+
+def upstream_policy(dump):
+    variants = resource_variants(dump, 'array', 'config_tether_upstream_types')
+    rows = [{'config': v['config'], 'types': integer_array_values(v['block'])} for v in variants]
+    defaults = [v for v in rows if v['config'] == 'default']
+    if len(defaults) != 1: raise ValueError('Need exactly one default stock upstream array')
+    default = defaults[0]['types']
+    # This tool no longer rewrites upstream selection. Without these entries,
+    # it cannot claim even resource-level native Wi-Fi/Ethernet upstream support.
+    if not {1, 9}.issubset(default):
+        raise ValueError('Stock default lacks Wi-Fi/Ethernet upstream entries; separate stock-specific implementation needed')
+    return {'mode': UPSTREAM_MODE,
+            'stock_default_upstream_types': default,
+            'stock_upstream_variants': rows,
+            'variant_count': len(rows),
+            'uninterpreted_stock_type_ids': sorted({t for v in rows for t in v['types'] if t not in UPSTREAM_NAMES}),
+            'stock_order_and_all_qualified_arrays_preserved': True,
+            'overlay_overrides_upstream_resource': False,
+            'stock_framework_resources_modified': False,
+            'new_upstream_types_added': [],
+            'stock_default_already_lists_WiFi_and_Ethernet': True,
             'uses_android_tethering_for_DHCP_DNS_forwarding_and_NAT': True,
             'static_IP_DNS_routes_or_iptables_injected': False,
             'framework_carrier_DUN_normalization_not_bypassed': True,
@@ -144,6 +175,17 @@ def upstream_policy(stock_types):
             'USB_networking_only_if_Android_exposes_a_supported_upstream_network': True,
             'VPN_sharing_implemented': False, 'internet_quality_based_failover_implemented': False,
             'runtime_upstream_switch_and_internet_delivery_verified': False}
+
+
+def validate_interface_only_overlay_resources(dump):
+    # Exact allowlist: no upstream, carrier policy or capability overrides,
+    # including spec-only entries, qualified entries, booleans and extra types.
+    names = set(re.findall(r'(?m)^[ \t]*(?:spec[ \t]+)?resource[ \t]+0x[0-9a-fA-F]+[ \t]+(?:[^:\s]+:)?([^:\s]+)\s*:', dump))
+    if names != {'array/config_tether_wifi_regexs', 'string/config_ethernet_iface_regex'}:
+        raise ValueError('Overlay must contain ONLY interface resources; stock upstream/carrier resources must not be overridden')
+    if (resource_values(dump, 'array', 'config_tether_wifi_regexs') != OVERLAY_WIFI or
+            resource_values(dump, 'string', 'config_ethernet_iface_regex') != ['eth0']):
+        raise ValueError('Compiled overlay interface resources do not match reviewed policy')
 
 
 def resource_values(dump, kind, name):
@@ -182,9 +224,9 @@ def review_stock_framework(system, vendor, work, config):
         ethernet = resource_values(dumped, 'string', 'config_ethernet_iface_regex')
         if sdk != 28:
             raise ValueError('Upstream selection audit is API28-specific; Android10 automatic upstream policy needs separate review')
-        if config.get('overlay_upstream_types') != OVERLAY_UPSTREAM_TYPES:
-            raise ValueError('Need the new upstream-aware overlay, not the previous interface-only package')
-        upstream = upstream_policy(upstream_values(dumped))
+        if config.get('upstream_mode') != UPSTREAM_MODE or config.get('overlay_upstream_types') is not None:
+            raise ValueError('Need stock-policy-preserving overlay; refusing older upstream-overriding package')
+        upstream = upstream_policy(dumped)
     except ValueError as exc:
         raise FrameworkResourceError(str(exc), framework_resource_diagnostic(dumped)) from exc
     fstab = tool(['debugfs', '-R', 'cat /etc/fstab.amlogic', str(vendor)])

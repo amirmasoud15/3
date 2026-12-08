@@ -1,5 +1,5 @@
 {
-  "scope": "Pinned reference review and candidate API28 framework upstream configuration. NOT stock Java equivalence or actual concurrency proof",
+  "scope": "Preserve all stock API28 upstream resources/order/qualifiers; reference sources are NOT proof of stock Java equivalence or STA+AP support",
   "sources": {
     "framework_config_28": {
       "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/00d9027e38e8337b2358a06aa7e14840d6a1dfe9/core/res/res/values/config.xml",
@@ -32,14 +32,6 @@
       "commit": "934ca88f867996977ed25366f8abdc25584e46bb"
     }
   },
-  "candidate_upstream_types": [
-    9,
-    1,
-    7,
-    0,
-    5,
-    6
-  ],
   "type_names": {
     "9": "Ethernet",
     "1": "Wi-Fi",
@@ -62,5 +54,35 @@
   "STA_AP_capability_faked": false,
   "runtime_internet_forwarding_verified": false,
   "stock_framework_implementation_equivalence_proven": false,
-  "ready_for_flash": false
+  "ready_for_flash": false,
+  "superseded_candidate_upstream_types": [
+    9,
+    1,
+    7,
+    0,
+    5,
+    6
+  ],
+  "upstream_override_removed": true,
+  "upstream_mode": "preserve-stock-resources",
+  "stock_DUN_and_unknown_types_preserved_without_reinterpretation": true,
+  "user_reported_stock_resource_evidence": {
+    "aapt_dump_sha256": "144c03b76ffab248499153fed11a168895804b3c9aa1a2cd8d00922d7d894cb8",
+    "aapt_version": "Android Asset Packaging Tool, v0.2-debian",
+    "upstream_value_entry_count": 10,
+    "observed_array_containing_OEM_type18": [
+      1,
+      18,
+      9
+    ],
+    "observed_carrier_arrays": [
+      1,
+      4,
+      7,
+      9
+    ],
+    "type18_semantics_verified": false,
+    "full_stock_framework_dump_available_here": false,
+    "config_labels_in_diagnostic_incomplete": true
+  }
 }

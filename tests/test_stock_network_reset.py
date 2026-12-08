@@ -31,51 +31,77 @@ def apk_fixture():
 
 def resource_fixture(wifi=('wlan0',), configs='(default)', ethernet='eth\\\\d'):
     rows = '\n'.join('    #%d (Key=0x01000000): (string8) %s' % (i, json.dumps(s)) for i, s in enumerate(wifi))
-    return ('resource 0x01070001 android:array/config_tether_wifi_regexs: <bag>\n'
-            '  config ' + configs + ':\n' + rows + '\n'
+    return ('  config ' + configs + ':\n'
+            'resource 0x01070001 android:array/config_tether_wifi_regexs: <bag>\n' + rows + '\n'
+            '  config (default):\n'
             'resource 0x01040001 android:string/config_ethernet_iface_regex: t=0x03\n'
-            '  config (default):\n    (string8) ' + json.dumps(ethernet) + '\n')
+            '    (string8) ' + json.dumps(ethernet) + '\n')
 
 
-def upstream_fixture(values=(1, 7, 0)):
-    return ('resource 0x01070009 android:array/config_tether_upstream_types: <bag>\n'
-            '  config (default):\n' + '\n'.join(
-                '    #%d (Key=0x01000000): (integer) 0x%08x' % (i, t) for i, t in enumerate(values)) + '\n')
+def upstream_fixture(values=(1, 18, 9), config='(default)'):
+    return ('  config ' + config + ':\n'
+            'resource 0x0107004d android:array/config_tether_upstream_types: <bag>\n'
+            '  Parent=0x00000000(Resolved=0x00000000), Count=' + str(len(values)) + '\n' + '\n'.join(
+                '    #%d (Key=0x00000000): (int) 0x%08x or %d' % (i, t, t) for i, t in enumerate(values)) + '\n')
+
+
+def stock_carrier_fixture():
+    # Minimal grammar/value reproduction of the user's Debian aapt diagnostic:
+    # one OEM default + nine MCC/MNC arrays. Not a full real framework APK.
+    data = 'spec resource 0x0107004d android:array/config_tether_upstream_types: flags=0x00000003\n'
+    data += upstream_fixture()
+    for i in range(9):
+        data += upstream_fixture((1, 4, 7, 9), 'mcc%03d-mnc1' % (200+i))
+    return data
 
 
 class StockNetworkResetTests(unittest.TestCase):
-    def test_upstream_array_preserves_stock_types_and_rejects_dun_or_vpn_guess(self):
-        self.assertEqual(stock.upstream_values(upstream_fixture()), [1, 7, 0])
-        self.assertEqual(stock.upstream_values(upstream_fixture(stock.OVERLAY_UPSTREAM_TYPES)), stock.OVERLAY_UPSTREAM_TYPES)
-        for values in ((4, 1), (17, 1), (18,), (1, 1)):
-            with self.assertRaises(ValueError): stock.upstream_values(upstream_fixture(values))
-        for data in ('', upstream_fixture().replace('(default)', '(en)'),
-                     upstream_fixture().replace('(integer)', '(reference)')):
-            with self.assertRaises(ValueError): stock.upstream_values(data)
+    def test_upstream_variants_preserve_oem18_order_and_all_carrier_dun_arrays(self):
+        policy = stock.upstream_policy(stock_carrier_fixture())
+        self.assertEqual(policy['stock_default_upstream_types'], [1, 18, 9])
+        self.assertEqual(policy['variant_count'], 10)
+        self.assertEqual(policy['uninterpreted_stock_type_ids'], [18])
+        self.assertFalse(policy['overlay_overrides_upstream_resource'])
+        self.assertEqual(policy['new_upstream_types_added'], [])
+        self.assertTrue(all(v['types'] == [1, 4, 7, 9] for v in policy['stock_upstream_variants'][1:]))
+        # No speculative type filtering: even unrecognised qualified values stay.
+        custom = upstream_fixture() + upstream_fixture((1, 17, 99), 'mcc310-mnc1')
+        self.assertEqual(stock.upstream_policy(custom)['uninterpreted_stock_type_ids'], [17, 18, 99])
 
-    def test_real_aapt_v1_integer_format_and_config_before_header(self):
-        # Shape observed from the real API28 compiled APK in CI.
-        data = ('  config (default):\n'
-                '    resource 0x7f010000 android:array/config_tether_upstream_types: <bag>\n'
-                '      Parent=0x00000000(Resolved=0x00000000), Count=6\n')
-        for i, t in enumerate(stock.OVERLAY_UPSTREAM_TYPES):
-            data += '      #%d (Key=0x%08x): (int) 0x%08x or %d\n' % (i, 0x1000001+i, t, t)
-        data += ('    resource 0x7f010001 android:array/config_tether_wifi_regexs: <bag>\n'
-                 '      #0 (Key=0x01000001): (string8) "wlan0"\n')
-        self.assertEqual(stock.upstream_values(data), stock.OVERLAY_UPSTREAM_TYPES)
-        for invalid in (data.replace('(default)', '(en)'),
-                        data.replace('0x00000009 or 9', '0x00000009 or 1'),
-                        data.replace('(int)', '(reference)'), data + data):
-            with self.assertRaises(ValueError): stock.upstream_values(invalid)
+    def test_upstream_parser_rejects_malformed_not_merely_custom_values(self):
+        self.assertEqual(stock.upstream_values(upstream_fixture()), [1, 18, 9])
+        for data in ('', upstream_fixture((1, 1, 9)),
+                     upstream_fixture().replace('(int)', '(reference)'),
+                     upstream_fixture().replace('Count=3', 'Count=4'),
+                     upstream_fixture().replace('Parent=0x00000000', 'Parent=0x00000001'),
+                     upstream_fixture().replace('#1 ', '#5 '),
+                     upstream_fixture().replace('0x00000012 or 18', '0x00000012 or 9'),
+                     upstream_fixture() + upstream_fixture(),
+                     upstream_fixture().replace('  config (default):\n', '')):
+            with self.assertRaises(ValueError): stock.upstream_policy(data)
+        with self.assertRaisesRegex(ValueError, 'default stock upstream'):
+            stock.upstream_policy(upstream_fixture(config='mcc310-mnc1'))
+        for values in ((1, 7, 0), (9, 18)):
+            with self.assertRaisesRegex(ValueError, 'lacks Wi-Fi/Ethernet'):
+                stock.upstream_policy(upstream_fixture(values))
+        with self.assertRaisesRegex(ValueError, 'Ambiguous resource IDs'):
+            stock.upstream_policy(upstream_fixture() + upstream_fixture(config='mcc310-mnc1').replace('0x0107004d', '0x01070001'))
+
+    def test_aapt_config_boundary_is_not_part_of_preceding_array(self):
+        data = upstream_fixture() + 'config en:\nresource 0x01070009 android:array/another: <bag>\n'
+        data += ' Parent=0x00000000(Resolved=0x00000000), Count=1\n #0 (Key=0x00000000): (int) 0x00000063 or 99\n'
+        self.assertEqual(stock.upstream_policy(data)['stock_default_upstream_types'], [1, 18, 9])
+        with self.assertRaisesRegex(ValueError, 'Qualified framework'):
+            stock.resource_values(resource_fixture(configs='mcc310-mnc1'), 'array', 'config_tether_wifi_regexs')
 
     def test_framework_review_requires_api28_upstream_resource_and_matching_bundle(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for sdk, upstream, bundled, valid in (
-                    (28, upstream_fixture(), stock.OVERLAY_UPSTREAM_TYPES, True),
-                    (29, upstream_fixture(), stock.OVERLAY_UPSTREAM_TYPES, False),
-                    (28, '', stock.OVERLAY_UPSTREAM_TYPES, False),
-                    (28, upstream_fixture((4, 1)), stock.OVERLAY_UPSTREAM_TYPES, False),
+                    (28, stock_carrier_fixture(), stock.UPSTREAM_MODE, True),
+                    (29, upstream_fixture(), stock.UPSTREAM_MODE, False),
+                    (28, '', stock.UPSTREAM_MODE, False),
+                    (28, upstream_fixture((4, 1)), stock.UPSTREAM_MODE, False),
                     (28, upstream_fixture(), None, False)):
                 def tool(args):
                     if args[0] == 'aapt': return (resource_fixture() + upstream).encode()
@@ -85,11 +111,11 @@ class StockNetworkResetTests(unittest.TestCase):
                     if command == 'cat /framework/framework-res.apk': return b'fixture APK'
                     if command == 'cat /etc/fstab.amlogic': return b'fixture fstab'
                     return b''
-                config = dict(overlay_min_sdk=28, overlay_upstream_types=bundled)
+                config = dict(overlay_min_sdk=28, upstream_mode=bundled)
                 with patch.object(stock, 'tool', side_effect=tool), patch.object(stock, 'data_policy', return_value={}) as policy:
                     if valid:
                         report, _ = stock.review_stock_framework(root/'system', root/'vendor', root, config)
-                        self.assertEqual(report['upstream_policy']['stock_upstream_types'], [1, 7, 0])
+                        self.assertEqual(report['upstream_policy']['stock_default_upstream_types'], [1, 18, 9])
                         policy.assert_called_once()
                     else:
                         with self.assertRaises(ValueError): stock.review_stock_framework(root/'system', root/'vendor', root, config)
@@ -110,7 +136,7 @@ class StockNetworkResetTests(unittest.TestCase):
         diag = stock.framework_resource_diagnostic(ambiguous)
         self.assertEqual(diag['exact_upstream_value_header_count'], 2)
         self.assertIn('(en)', diag['related_upstream_excerpts'][-1]['context'])
-        with self.assertRaisesRegex(ValueError, 'Ambiguous framework resource.*2 value entries'):
+        with self.assertRaisesRegex(ValueError, 'Qualified framework resource'):
             stock.upstream_values(ambiguous)
         huge = spec_only * 10000
         bounded = stock.framework_resource_diagnostic(huge)
@@ -141,22 +167,30 @@ class StockNetworkResetTests(unittest.TestCase):
             self.assertFalse(list((root / 'out').glob('work-*')))
 
     def test_policy_explicitly_does_not_fake_hardware_or_vpn_capability(self):
-        policy = stock.upstream_policy([1, 7, 0])
-        self.assertEqual(policy['new_upstream_types'][:2], [9, 1])
+        policy = stock.upstream_policy(upstream_fixture())
+        self.assertEqual(policy['stock_default_upstream_types'], [1, 18, 9])
         self.assertFalse(policy['STA_AP_simultaneous_operation_proven'])
         self.assertFalse(policy['VPN_sharing_implemented'])
         self.assertFalse(policy['static_IP_DNS_routes_or_iptables_injected'])
         self.assertFalse(policy['radio_HAL_combo_or_firmware_capability_modified'])
         self.assertFalse(policy['runtime_upstream_switch_and_internet_delivery_verified'])
-        with self.assertRaises(ValueError): stock.upstream_policy([4])
+        with self.assertRaises(ValueError): stock.upstream_policy(upstream_fixture((4,)))
 
-    def test_stock_overlay_has_only_three_reviewed_resources(self):
+    def test_stock_overlay_has_only_two_interface_resources(self):
         import xml.etree.ElementTree as ET
         res = ET.parse(ROOT / 'overlays/stock-network/res/values/config.xml').getroot()
-        self.assertEqual({r.get('name') for r in res}, {'config_tether_wifi_regexs', 'config_ethernet_iface_regex', 'config_tether_upstream_types'})
-        values = [int(x.text) for x in res.find('integer-array')]
-        self.assertEqual(values, stock.OVERLAY_UPSTREAM_TYPES)
+        self.assertEqual({r.get('name') for r in res}, {'config_tether_wifi_regexs', 'config_ethernet_iface_regex'})
+        self.assertFalse(res.findall('integer-array'))
         self.assertFalse(res.findall('bool'))
+
+    def test_overlay_validator_rejects_upstream_override_even_when_values_match_stock(self):
+        data = resource_fixture(tuple(stock.OVERLAY_WIFI), ethernet='eth0')
+        stock.validate_interface_only_overlay_resources(data)
+        for extra in (upstream_fixture(),
+                      'spec resource 0x0107004d android:array/config_tether_upstream_types: flags=0x0\n',
+                      'config (default):\nresource 0x01050001 android:bool/fake_sta_ap: t=0x12\n'):
+            with self.assertRaisesRegex(ValueError, 'ONLY interface resources'):
+                stock.validate_interface_only_overlay_resources(data + extra)
 
     def test_resource_parser_accepts_only_preserved_stock_regexes(self):
         data = resource_fixture(('wlan0', 'softap.*'))
@@ -208,7 +242,7 @@ class StockNetworkResetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); apk = root / 'overlay.apk'; apk.write_bytes(apk_fixture())
             result = types.SimpleNamespace(stdout=b"  package: name='org.arena.boxnetwork.overlay'\r\n minSdkVersion:'28'  \r\n targetSdkVersion:'28'\r\n")
-            resources = types.SimpleNamespace(stdout=(resource_fixture(tuple(stock.OVERLAY_WIFI), ethernet='eth0') + upstream_fixture(stock.OVERLAY_UPSTREAM_TYPES)).encode())
+            resources = types.SimpleNamespace(stdout=resource_fixture(tuple(stock.OVERLAY_WIFI), ethernet='eth0').encode())
             with patch.object(package.subprocess, 'run', side_effect=[result, resources]):
                 metadata = package.package(root / 'tool.py', apk, Path('/aapt2'))
             source = (root / 'tool.py').read_text()
