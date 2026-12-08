@@ -53,6 +53,21 @@ class StockNetworkResetTests(unittest.TestCase):
                      upstream_fixture().replace('(integer)', '(reference)')):
             with self.assertRaises(ValueError): stock.upstream_values(data)
 
+    def test_real_aapt_v1_integer_format_and_config_before_header(self):
+        # Shape observed from the real API28 compiled APK in CI.
+        data = ('  config (default):\n'
+                '    resource 0x7f010000 android:array/config_tether_upstream_types: <bag>\n'
+                '      Parent=0x00000000(Resolved=0x00000000), Count=6\n')
+        for i, t in enumerate(stock.OVERLAY_UPSTREAM_TYPES):
+            data += '      #%d (Key=0x%08x): (int) 0x%08x or %d\n' % (i, 0x1000001+i, t, t)
+        data += ('    resource 0x7f010001 android:array/config_tether_wifi_regexs: <bag>\n'
+                 '      #0 (Key=0x01000001): (string8) "wlan0"\n')
+        self.assertEqual(stock.upstream_values(data), stock.OVERLAY_UPSTREAM_TYPES)
+        for invalid in (data.replace('(default)', '(en)'),
+                        data.replace('0x00000009 or 9', '0x00000009 or 1'),
+                        data.replace('(int)', '(reference)'), data + data):
+            with self.assertRaises(ValueError): stock.upstream_values(invalid)
+
     def test_policy_explicitly_does_not_fake_hardware_or_vpn_capability(self):
         policy = stock.upstream_policy([1, 7, 0])
         self.assertEqual(policy['new_upstream_types'][:2], [9, 1])

@@ -3,6 +3,7 @@
 
 Raw regular-file input only. No flash/mount/ADB/download commands. Checks first,
 then builds only with --build-untested. Original data/cache sectors are not read.
+Includes API28 framework upstream preference, NOT a hardware STA+AP enabler.
 Network activation, original-stock boot and restore compatibility need device tests.
 """
 import argparse
@@ -64,10 +65,17 @@ def property_sdk(data):
 
 def resource_block(dump, kind, name):
     # aapt v1 --values format; unknown/configured/styled/reference forms fail closed.
-    blocks = re.split(r'(?m)^\s*resource\s+0x[0-9a-fA-F]+\s+', dump)
-    matches = [b for b in blocks[1:] if re.match(r'(?:android:)?' + re.escape(kind + '/' + name) + r'\s*:', b)]
+    headers = list(re.finditer(r'(?m)^[ \t]*resource[ \t]+0x[0-9a-fA-F]+[ \t]+([^\n]*)', dump))
+    matches = [i for i, h in enumerate(headers) if re.match(r'(?:android:)?' + re.escape(kind + '/' + name) + r'\s*:', h[1])]
     if len(matches) != 1: raise ValueError('Missing/ambiguous framework resource: ' + name)
-    block = matches[0]
+    index = matches[0]; start = headers[index].start()
+    end = headers[index + 1].start() if index + 1 < len(headers) else len(dump)
+    block = dump[start:end]
+    # aapt v1 puts the active config BEFORE a resource header, while some
+    # fixtures/tools put it inside the entry. Check both, not just the latter.
+    previous = re.findall(r'(?m)^\s*(?:config\s+)?\(([^)]*)\)\s*:', dump[:start])
+    if previous and previous[-1] not in ('', 'default'):
+        raise ValueError('Qualified framework resource needs manual review: ' + name)
     configs = re.findall(r'(?m)^\s*(?:config\s+)?\(([^)]*)\)\s*:', block)
     if configs and (len(configs) != 1 or configs[0] not in ('', 'default')):
         raise ValueError('Qualified framework resource needs manual review: ' + name)
@@ -76,11 +84,13 @@ def resource_block(dump, kind, name):
 
 def upstream_values(dump):
     block = resource_block(dump, 'array', 'config_tether_upstream_types')
-    tokens = re.findall(r'\(integer\)\s*(0x[0-9a-fA-F]+|[0-9]+)\s*$', block, re.M)
+    tokens = re.findall(r'\((?:integer|int)\)\s*(0x[0-9a-fA-F]+|[0-9]+)(?:[ \t]+or[ \t]+([0-9]+))?[ \t]*$', block, re.M)
     entries = re.findall(r'(?m)^\s*#[0-9]+\s*\(', block)
     if not tokens or len(tokens) != len(entries):
         raise ValueError('Unsupported upstream array format or reference; manual review needed')
-    values = [int(t, 16) if t.startswith('0x') else int(t) for t in tokens]
+    values = [int(t, 16) if t.startswith('0x') else int(t) for t, display in tokens]
+    if any(display and int(display) != value for (token, display), value in zip(tokens, values)):
+        raise ValueError('Inconsistent hex/decimal upstream display')
     if len(set(values)) != len(values): raise ValueError('Duplicate stock upstream types need review')
     if any(v not in OVERLAY_UPSTREAM_TYPES for v in values):
         raise ValueError('Stock upstream types would be removed (possibly DUN/vendor policy); refusing generic override')
@@ -275,6 +285,7 @@ def build(source_path, output, config, overlay, create=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--version', action='version', version=TOOL_VERSION)
     parser.add_argument('--input', required=True, type=Path, help='Original RAW stock backup FILE, never /dev/mmcblk*')
     parser.add_argument('--output', required=True, type=Path, help='NEW directory on external ext4 storage')
     parser.add_argument('--overlay', type=Path, help='Repository mode only; standalone has built-in APK')
