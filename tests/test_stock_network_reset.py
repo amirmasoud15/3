@@ -68,6 +68,33 @@ class StockNetworkResetTests(unittest.TestCase):
                         data.replace('(int)', '(reference)'), data + data):
             with self.assertRaises(ValueError): stock.upstream_values(invalid)
 
+    def test_framework_review_requires_api28_upstream_resource_and_matching_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for sdk, upstream, bundled, valid in (
+                    (28, upstream_fixture(), stock.OVERLAY_UPSTREAM_TYPES, True),
+                    (29, upstream_fixture(), stock.OVERLAY_UPSTREAM_TYPES, False),
+                    (28, '', stock.OVERLAY_UPSTREAM_TYPES, False),
+                    (28, upstream_fixture((4, 1)), stock.OVERLAY_UPSTREAM_TYPES, False),
+                    (28, upstream_fixture(), None, False)):
+                def tool(args):
+                    if args[0] == 'aapt': return (resource_fixture() + upstream).encode()
+                    command = args[2]
+                    if command == 'cat /build.prop': return ('ro.build.version.sdk=%d\n' % sdk).encode()
+                    if command == 'stat /framework/framework-res.apk': return b'Type: regular'
+                    if command == 'cat /framework/framework-res.apk': return b'fixture APK'
+                    if command == 'cat /etc/fstab.amlogic': return b'fixture fstab'
+                    return b''
+                config = dict(overlay_min_sdk=28, overlay_upstream_types=bundled)
+                with patch.object(stock, 'tool', side_effect=tool), patch.object(stock, 'data_policy', return_value={}) as policy:
+                    if valid:
+                        report, _ = stock.review_stock_framework(root/'system', root/'vendor', root, config)
+                        self.assertEqual(report['upstream_policy']['stock_upstream_types'], [1, 7, 0])
+                        policy.assert_called_once()
+                    else:
+                        with self.assertRaises(ValueError): stock.review_stock_framework(root/'system', root/'vendor', root, config)
+                        policy.assert_not_called()
+
     def test_policy_explicitly_does_not_fake_hardware_or_vpn_capability(self):
         policy = stock.upstream_policy([1, 7, 0])
         self.assertEqual(policy['new_upstream_types'][:2], [9, 1])
