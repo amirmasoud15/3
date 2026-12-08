@@ -42,11 +42,11 @@ Python 3.9 یا جدیدتر و e2fsprogs لازم‌اند؛ روت یا Androi
 ۴ GiB فضای آزاد کنار خروجی لازم است. فقط system موقت 1.5 GiB استخراج می‌شود، نه دامپ
 خام کامل. gzip ورودی چند بار خوانده می‌شود و روی باکس زمان می‌برد. دامپ همچنان خصوصی است.
 
-دانلود نسخهٔ شاخه:
+دانلود نسخهٔ ثابت:
 
 ```sh
 wget -O patch-built-wificond.py \
-  https://raw.githubusercontent.com/amirmasoud15/3/arena/f2a80eb2-3/tools/patch_built_dump_wificond.py
+  https://raw.githubusercontent.com/amirmasoud15/3/8c0ce91/tools/patch_built_dump_wificond.py
 ```
 
 بررسی و سپس ساخت در یک اجرا (همهٔ بررسی‌ها قبل از ساخت خروجی انجام می‌شوند):
@@ -79,3 +79,7 @@ raw تولیدشده مقایسه می‌شود؛ هیچ فایل خام کام�
 
 **ابتدا REPORT.json خروجی را برای بررسی بفرستید. دستور بازیابی در این ابزار وجود ندارد؛
 ready_for_flash و device_tested همچنان false هستند.**
+
+ساخت و اجرای تست‌های CI موفق: https://github.com/amirmasoud15/3/actions/runs/48144768653
+
+SHA256 اسکریپت تک‌فایلی: `1fdfee9259c52efd79942f82ab2609e7c0b294a06db6d8a8106ffc4557a1dd8d`

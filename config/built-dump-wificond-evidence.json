@@ -44,5 +44,45 @@
   "device_written": false,
   "STA_AP_concurrency_verified": false,
   "hotspot_or_client_internet_verified": false,
-  "ready_for_flash": false
+  "ready_for_flash": false,
+  "ci": {
+    "run_id": 48144768653,
+    "url": "https://github.com/amirmasoud15/3/actions/runs/48144768653",
+    "conclusion": "success",
+    "source_revision": "8c0ce9107bdc47c44e883990cb539f327db9d4dd",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install host-only tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fetch exact user-uploaded reference executable, never a dump",
+        "conclusion": "success"
+      },
+      {
+        "name": "Reassemble helper and verify embedded bytes",
+        "conclusion": "success"
+      },
+      {
+        "name": "Exact binary, ARM emulation, real ext4 and streaming gzip tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  }
 }
