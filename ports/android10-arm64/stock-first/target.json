@@ -1,6 +1,6 @@
 {
   "goal": "Stock-function-equivalent ARM64 board kernel and boot.img for Android10 ARM64",
-  "board": "MBH-M302A / S905L3b; active stock DT and RAM variant must be established, not guessed",
+  "board": "MBH-M302A / S905L3b; user-selected GXLX2 / P291 / 2GB; live DT readback not collected",
   "stock_is_authoritative": true,
   "stock_boot_profile": "config/stock-boot-profile.json",
   "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
@@ -75,5 +75,33 @@
   "android10_legacy_ramdisk_rc_collision_fixes_staged": true,
   "android10_ramdisk_rc_collision_evidence": "ports/android10-arm64/bootstrap/rc-reconciliation-evidence.json",
   "android10_static_arm64_first_stage_init_built": false,
-  "android10_complete_root_rc_migration": false
+  "android10_complete_root_rc_migration": false,
+  "board_variant_selection": {
+    "dt_id": "gxlx2_p291_2g",
+    "authority": "User confirmed P291 and 2GB",
+    "live_dt_readback_collected": false,
+    "stock_dt_sha256": "44b054a312a84127fd66709fb31dfb50d6111758f6c44f9c6f27d5ffb83a88d9"
+  },
+  "gxlx_clock_measure_source_stage_implemented": true,
+  "gxlx_clock_measure_stage_evidence": "ports/android10-arm64/stock-first/clk-measure-evidence.json",
+  "gxlx_clock_measure_full_kernel_link_verified": false,
+  "p291_vpu_clock_config_source_fix_implemented": true,
+  "p291_vpu_stage_evidence": "ports/android10-arm64/stock-first/p291-vpu-evidence.json",
+  "p291_vpu_native_config_probe_cases_passed": 1260,
+  "p291_vpu_full_port_complete": false,
+  "p291_vpu_power_tail_source_stage_implemented": true,
+  "p291_vpu_power_tail_default": "n",
+  "p291_vpu_power_tail_evidence": "ports/android10-arm64/stock-first/p291-vpu-power-evidence.json",
+  "p291_vpu_power_iso_full_parity_verified": false,
+  "p291_vpu_power_tail_full_kernel_link_verified": true,
+  "p291_vpu_ao_helper_source_hardened": true,
+  "p291_vpu_ao_helper_valid_native_cases": 2112,
+  "p291_vpu_ao_helper_invalid_native_cases": 33,
+  "p291_vpu_ao_helper_evidence": "ports/android10-arm64/stock-first/p291-vpu-ao-evidence.json",
+  "p291_vpu_ao_helper_full_kernel_link_verified": true,
+  "p291_vpu_three_stage_reference_kernel_link_verified": true,
+  "p291_vpu_reference_link_evidence": "ports/android10-arm64/stock-first/p291-vpu-integration-evidence.json",
+  "p291_vpu_clock_config_full_reference_kernel_link_verified": true,
+  "p291_vpu_link_is_final_board_config": false,
+  "p291_vpu_link_includes_other_board_ports": false
 }

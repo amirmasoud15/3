@@ -1,0 +1,3043 @@
+{
+  "scope": "Isolated VPU power consumer traces and default-disabled P291 clock-off tail, NOT full VPU power parity",
+  "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "target_selection": {
+    "dt_id": "gxlx2_p291_2g",
+    "source": "User confirmed P291 and 2GB",
+    "live_dt_readback_collected": false
+  },
+  "preparation": {
+    "scope": "Isolated VPU power consumer traces and default-disabled P291 clock-off tail, NOT full VPU power parity",
+    "target_dt_id": "gxlx2_p291_2g",
+    "live_dt_readback_collected": false,
+    "changes": [
+      {
+        "file": "drivers/amlogic/media/common/vpu/vpu_power_init.c",
+        "before_sha256": "75b4538d1d3a209329f11726a03118b9d9c0dbc750444f63fc75e560f8d9c5b0",
+        "after_sha256": "d29803e957c8edb106ecbbe1147fcc6f4ffa8ee08713dce6a56b6eef1cb3167d"
+      },
+      {
+        "file": "drivers/amlogic/media/common/vpu/Kconfig",
+        "before_sha256": "5a2b5c60f441c6d713a556eba488e63cda924bcebf6fa0227bb3e4c96f416cf4",
+        "after_sha256": "63e6563c0da9ef5b22dbb0b4c36f295f77867dba7f20654f89916d962fd227ec"
+      }
+    ],
+    "feature_config": "AMLOGIC_P291_VPU_POWER_PORT",
+    "feature_default": "n",
+    "clock_disable_order": [
+      "HHI_VAPBCLK_CNTL bit 8 = 0",
+      "HHI_VPU_CLK_CNTL bit 8 = 0"
+    ],
+    "stock_iso_rows_copied": false,
+    "power_iso_parity_proven": false,
+    "full_kernel_link_verified": false,
+    "boot_image_created": false,
+    "hardware_tested": false,
+    "flash_approved": false
+  },
+  "verification": {
+    "scope": "Isolated power consumers with intercepted helpers/delays, NOT physical power behavior",
+    "native_enabled_elf_sha256": "f567d42c81bb570635dbf1e8066cb04c58eddce70765d860b69e81d772f9c84b",
+    "native_disabled_elf_sha256": "61f7ebdc7a8aa1e1d158dcef75f452ecf473331e2eea6eaf9fbc0f1e611fe78f",
+    "exact_target_dt_id": "gxlx2_p291_2g",
+    "native_gate_cases_passed": 16,
+    "feature_default": "n",
+    "two_tail_writes_verified": [
+      [
+        "vpu_hiu_setb",
+        125,
+        0,
+        8,
+        1
+      ],
+      [
+        "vpu_hiu_setb",
+        111,
+        0,
+        8,
+        1
+      ]
+    ],
+    "traces": {
+      "vpu_power_on": {
+        "stock": {
+          "events": [
+            [
+              "vpu_ao_setb",
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              10019,
+              0,
+              1,
+              1
+            ],
+            [
+              "vpu_ao_setb",
+              10019,
+              0,
+              18,
+              1
+            ],
+            [
+              "vpu_ao_setb",
+              10019,
+              0,
+              17,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              10737400
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              0,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              2,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              4,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              6,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              8,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              10,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              12,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              14,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              16,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              18,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              26,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              28,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              0,
+              30,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              0,
+              14,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              0,
+              16,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              0,
+              20,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              0,
+              22,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              0,
+              24,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              77,
+              0,
+              0,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              0,
+              8,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              0,
+              9,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              0,
+              10,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              0,
+              11,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              0,
+              12,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              0,
+              13,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              0,
+              14,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              0,
+              15,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "busy_delay_raw",
+              10737400
+            ],
+            [
+              "vpu_cbus_clr_mask",
+              4384,
+              533536
+            ],
+            [
+              "vpu_cbus_clr_mask",
+              4385,
+              32
+            ],
+            [
+              "vpu_cbus_clr_mask",
+              4386,
+              32768
+            ],
+            [
+              "vpu_cbus_clr_mask",
+              4388,
+              13040
+            ],
+            [
+              "vpu_cbus_clr_mask",
+              4391,
+              128
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_cbus_set_mask",
+              4384,
+              533536
+            ],
+            [
+              "vpu_cbus_set_mask",
+              4385,
+              32
+            ],
+            [
+              "vpu_cbus_set_mask",
+              4386,
+              32768
+            ],
+            [
+              "vpu_cbus_set_mask",
+              4388,
+              13040
+            ],
+            [
+              "vpu_cbus_set_mask",
+              4391,
+              128
+            ],
+            [
+              "vpu_ao_setb",
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              10019,
+              0,
+              1,
+              1
+            ]
+          ],
+          "iso_table_reads": [
+            {
+              "phase": "power",
+              "offset": 4,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 16,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 12,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 24,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 36,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 32,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 44,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 56,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 52,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 64,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 76,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 72,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 84,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 96,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 92,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 4,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 16,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 12,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 24,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 36,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 32,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 44,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 56,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 52,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 64,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 76,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 72,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 84,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 96,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 92,
+              "bytes": 4,
+              "outside_declared_table": true
+            }
+          ],
+          "outside_table_reads": [
+            {
+              "phase": "power",
+              "offset": 44,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 56,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 52,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 64,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 76,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 72,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 84,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 96,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 92,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 44,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 56,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 52,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 64,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 76,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 72,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 84,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 96,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 92,
+              "bytes": 4,
+              "outside_declared_table": true
+            }
+          ]
+        },
+        "native_enabled_target": [
+          [
+            "vpu_ao_setb",
+            232,
+            0,
+            8,
+            1
+          ],
+          [
+            "udelay",
+            20
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            0,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            2,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            4,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            6,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            8,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            10,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            12,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            14,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            16,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            18,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            26,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            28,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            30,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            14,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            16,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            20,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            22,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            24,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            77,
+            0,
+            0,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            8,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            9,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            10,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            11,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            12,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            13,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            14,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            15,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "usleep_range",
+            20,
+            21
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4384,
+            533536
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4385,
+            32
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4386,
+            32768
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4388,
+            13040
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4391,
+            128
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4384,
+            533536
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4385,
+            32
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4386,
+            32768
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4388,
+            13040
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4391,
+            128
+          ],
+          [
+            "vpu_ao_setb",
+            232,
+            0,
+            9,
+            1
+          ]
+        ],
+        "native_disabled": [
+          [
+            "vpu_ao_setb",
+            232,
+            0,
+            8,
+            1
+          ],
+          [
+            "udelay",
+            20
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            0,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            2,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            4,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            6,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            8,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            10,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            12,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            14,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            16,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            18,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            26,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            28,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            0,
+            30,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            14,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            16,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            20,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            22,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            0,
+            24,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            77,
+            0,
+            0,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            8,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            9,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            10,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            11,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            12,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            13,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            14,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            0,
+            15,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "usleep_range",
+            20,
+            21
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4384,
+            533536
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4385,
+            32
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4386,
+            32768
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4388,
+            13040
+          ],
+          [
+            "vpu_cbus_clr_mask",
+            4391,
+            128
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4384,
+            533536
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4385,
+            32
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4386,
+            32768
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4388,
+            13040
+          ],
+          [
+            "vpu_cbus_set_mask",
+            4391,
+            128
+          ],
+          [
+            "vpu_ao_setb",
+            232,
+            0,
+            9,
+            1
+          ]
+        ],
+        "non_ao_register_calls_equal_with_stage_enabled": true,
+        "full_register_and_delay_trace_equal": false
+      },
+      "vpu_power_off": {
+        "stock": {
+          "events": [
+            [
+              "vpu_ao_setb",
+              1,
+              9,
+              1,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              1,
+              8,
+              1,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              10019,
+              1,
+              1,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              10737400
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              0,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              2,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              4,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              6,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              8,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              10,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              12,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              14,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              16,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              18,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              26,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              28,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              65,
+              3,
+              30,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              3,
+              14,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              3,
+              16,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              3,
+              20,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              3,
+              22,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              66,
+              3,
+              24,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              77,
+              3,
+              0,
+              2
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              1,
+              8,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              1,
+              9,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              1,
+              10,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              1,
+              11,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              1,
+              12,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              1,
+              13,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              1,
+              14,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "vpu_hiu_setb",
+              64,
+              1,
+              15,
+              1
+            ],
+            [
+              "busy_delay_raw",
+              2684350
+            ],
+            [
+              "busy_delay_raw",
+              10737400
+            ],
+            [
+              "vpu_ao_setb",
+              1,
+              8,
+              1,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "vpu_ao_setb",
+              10019,
+              1,
+              1,
+              1
+            ],
+            [
+              "vpu_ao_setb",
+              10019,
+              1,
+              18,
+              1
+            ],
+            [
+              "vpu_ao_setb",
+              10019,
+              1,
+              17,
+              1
+            ],
+            [
+              "vpu_hiu_setb",
+              125,
+              0,
+              8,
+              1
+            ],
+            [
+              "vpu_hiu_setb",
+              111,
+              0,
+              8,
+              1
+            ]
+          ],
+          "iso_table_reads": [
+            {
+              "phase": "iso",
+              "offset": 4,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 8,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 12,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 16,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 24,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 28,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 32,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 36,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "iso",
+              "offset": 44,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 48,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 52,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 56,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 64,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 68,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 72,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 76,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 84,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 88,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 92,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 96,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 4,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 8,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 12,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 16,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 24,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 28,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 32,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 36,
+              "bytes": 4,
+              "outside_declared_table": false
+            },
+            {
+              "phase": "power",
+              "offset": 44,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 48,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 52,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 56,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 64,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 68,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 72,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 76,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 84,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 88,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 92,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 96,
+              "bytes": 4,
+              "outside_declared_table": true
+            }
+          ],
+          "outside_table_reads": [
+            {
+              "phase": "iso",
+              "offset": 44,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 48,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 52,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 56,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 64,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 68,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 72,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 76,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 84,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 88,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 92,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "iso",
+              "offset": 96,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 44,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 48,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 52,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 56,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 64,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 68,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 72,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 76,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 84,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 88,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 92,
+              "bytes": 4,
+              "outside_declared_table": true
+            },
+            {
+              "phase": "power",
+              "offset": 96,
+              "bytes": 4,
+              "outside_declared_table": true
+            }
+          ]
+        },
+        "native_enabled_target": [
+          [
+            "vpu_ao_setb",
+            232,
+            1,
+            9,
+            1
+          ],
+          [
+            "usleep_range",
+            20,
+            21
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            0,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            2,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            4,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            6,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            8,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            10,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            12,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            14,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            16,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            18,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            26,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            28,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            30,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            14,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            16,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            20,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            22,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            24,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            77,
+            3,
+            0,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            8,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            9,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            10,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            11,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            12,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            13,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            14,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            15,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "usleep_range",
+            20,
+            21
+          ],
+          [
+            "vpu_ao_setb",
+            232,
+            1,
+            8,
+            1
+          ],
+          [
+            "vpu_hiu_setb",
+            125,
+            0,
+            8,
+            1
+          ],
+          [
+            "vpu_hiu_setb",
+            111,
+            0,
+            8,
+            1
+          ]
+        ],
+        "native_disabled": [
+          [
+            "vpu_ao_setb",
+            232,
+            1,
+            9,
+            1
+          ],
+          [
+            "usleep_range",
+            20,
+            21
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            0,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            2,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            4,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            6,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            8,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            10,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            12,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            14,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            16,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            18,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            26,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            28,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            65,
+            3,
+            30,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            14,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            16,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            20,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            22,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            66,
+            3,
+            24,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            77,
+            3,
+            0,
+            2
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            8,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            9,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            10,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            11,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            12,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            13,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            14,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "vpu_hiu_setb",
+            64,
+            1,
+            15,
+            1
+          ],
+          [
+            "udelay",
+            5
+          ],
+          [
+            "usleep_range",
+            20,
+            21
+          ],
+          [
+            "vpu_ao_setb",
+            232,
+            1,
+            8,
+            1
+          ]
+        ],
+        "non_ao_register_calls_equal_with_stage_enabled": true,
+        "full_register_and_delay_trace_equal": false
+      }
+    },
+    "stock_iso_consumer_reads_beyond_pinned_two_row_tables": true,
+    "delays_not_equated_busy_vs_sleep": true,
+    "power_iso_parity_proven": false,
+    "full_kernel_link_verified": false,
+    "hardware_tested": false,
+    "flash_approved": false
+  },
+  "compiler": {
+    "distribution": "ziglang 0.13.0 / Clang 18.1.6",
+    "target": "aarch64-linux-musl",
+    "flags": [
+      "-O2",
+      "-fno-lto",
+      "-fno-builtin",
+      "-Wall",
+      "-Werror",
+      "-Wno-unused-variable",
+      "-Wno-unused-function",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-nostdlib",
+      "-static",
+      "-Wl,-e,vpu_power_off",
+      "-Wl,--no-gc-sections"
+    ],
+    "unused_warnings_disabled_reason": "The pinned headers contain arrays/functions for unused SoCs; implicit-function and pointer/type diagnostics are not disabled",
+    "enabled_probe_source_sha256": "c7535a138898d55de46d3f20437529397f54ae379e964243b8dac00ae725a87c",
+    "disabled_probe_source_sha256": "d822772139146808d689d08feb13685ba079701942b61eb7d78fc8d7d6475c75"
+  },
+  "source_patch_sha256": "3aaf4feef9a19da20e1287e026ce21fd44b3440545aafb40fb48aa75d373d61d",
+  "tests": {
+    "new_tests_run": 11,
+    "new_tests_passed": 11,
+    "full_suite_run": 301,
+    "full_suite_passed": 283,
+    "full_suite_skipped": 18,
+    "full_suite_failures": 0
+  },
+  "limits": [
+    "Only helper CALL ARGUMENTS are compared; real register helpers are intercepted and do not execute",
+    "Stock ISO observations are from isolated functions with the descriptor selected by the pinned stock DT; live loader fixups/state are not proven",
+    "Adjacent bytes are exact stock bytes mapped to observe bounded loop reads, not reclassified as valid table rows",
+    "Only the selected stock function and required data/hook pages are mapped; no kernel guest or host I/O is exposed",
+    "The two native gate builds prove the intended isolated source tail, not full-kernel linking",
+    "No complete ISO/power/delay equivalence or physical VPU/suspend/resume stability is claimed"
+  ],
+  "full_kernel_link_verified": false,
+  "full_vpu_port_complete": false,
+  "hardware_tested": false,
+  "boot_image_created": false,
+  "dump_created": false,
+  "device_written": false,
+  "working_v1_3_modified": false,
+  "flash_approved": false
+}

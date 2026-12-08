@@ -1,0 +1,36 @@
+{
+  "scope": "AO helper bounded simulated register accesses and ARM64 source hardening, not live MMIO",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "reference_source_sha256": "a6808fcf94cdd9bd39e700a84bc8672de77dbd032c7596802d5641c5edf84897",
+  "stock_functions": {
+    "vpu_ao_setb": {
+      "address": 3231553552,
+      "bytes": 72,
+      "sha256": "21fc0e47f3734fa04ae11d90d832dc408552b8f80dbba892ff3d8bcb684cd8ca"
+    },
+    "aml_read_aobus": {
+      "address": 3231020252,
+      "bytes": 168,
+      "sha256": "5b41ccb7a8a210de9a6861b29525c5e56e75c9f46e8327d827de23fb0c8e7c45"
+    },
+    "aml_write_aobus": {
+      "address": 3231020420,
+      "bytes": 168,
+      "sha256": "91f13d12e71fa6769be60362e75b2d447b50f6c7c3f6bcda29a60796284bef70"
+    }
+  },
+  "stock_hooks": {
+    "mcount": 3223399240,
+    "printk": 3224637364,
+    "debug_io": 3234078240
+  },
+  "stock_aobus_base_pointer_address": 3247595892,
+  "stock_aobus_limit_address": 3247595912,
+  "target_dt_id": "gxlx2_p291_2g",
+  "stock_aobus_dt_path": "/cpu_iomap/io_aobus_base",
+  "stock_aobus_dt_physical_base": 3356491776,
+  "stock_aobus_dt_bytes": 1048576,
+  "runtime_mapping_is_synthetic": true,
+  "hardware_tested": false,
+  "flash_approved": false
+}

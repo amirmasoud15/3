@@ -1,4 +1,3 @@
-import copy
 import hashlib
 import importlib.util
 import json
@@ -95,6 +94,42 @@ class VPUIntegrationTests(unittest.TestCase):
         self.assertEqual(len(seen), 4)
         self.assertFalse(spec['board_final_config'])
         self.assertFalse(spec['hardware_tested'])
+
+    def compile_fixture(self, root, native=True):
+        if importlib.util.find_spec('elftools') is None: self.skipTest('pyelftools absent')
+        if native:
+            cross = shutil.which('aarch64-linux-gnu-gcc')
+            zig = ROOT / '.cache/zig/ziglang/zig'
+            if cross: compiler = [cross]
+            elif zig.is_file(): compiler = [str(zig), 'cc', '-target', 'aarch64-linux-musl']
+            else: self.skipTest('AArch64 C compiler absent')
+        else:
+            host = shutil.which('gcc')
+            if host is None: self.skipTest('host gcc absent')
+            compiler = [host]
+        source = root / 'fixture.c'; source.write_text('int fixture(void) { return 7; }\n')
+        target = root / 'fixture.o'
+        gate.subprocess.run(compiler + ['-O2', '-c', str(source), '-o', str(target)], check=True, capture_output=True)
+        return target
+
+    def test_real_aarch64_object_inspected_with_symbols(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self.compile_fixture(Path(tmp))
+            result = gate.inspect_elf(target, ['fixture'])
+            self.assertEqual(result['elf_type'], 'ET_REL')
+            self.assertEqual(result['machine'], 'EM_AARCH64')
+            self.assertGreater(result['required_functions']['fixture'], 0)
+
+    def test_missing_function_and_object_as_linked_kernel_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self.compile_fixture(Path(tmp))
+            with self.assertRaisesRegex(ValueError, 'missing'): gate.inspect_elf(target, ['absent'])
+            with self.assertRaisesRegex(ValueError, 'architecture/type'): gate.inspect_elf(target, ['fixture'], linked=True)
+
+    def test_wrong_architecture_object_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self.compile_fixture(Path(tmp), native=False)
+            with self.assertRaisesRegex(ValueError, 'architecture/type'): gate.inspect_elf(target, ['fixture'])
 
     @unittest.skipUnless((ROOT / '.cache/board-next/vpu-original.c').is_file(), 'reference fixtures absent')
     def test_real_four_file_patch_stack_applies_together(self):

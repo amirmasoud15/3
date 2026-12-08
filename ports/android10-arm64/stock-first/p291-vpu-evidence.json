@@ -1,0 +1,932 @@
+{
+  "scope": "P291/2GB pinned stock VPU selection/data review and clock-config source fix, NOT full VPU or board completion",
+  "target_selection": {
+    "dt_id": "gxlx2_p291_2g",
+    "authority": "User confirmed P291 and 2GB",
+    "live_dt_readback_collected": false,
+    "stock_dt_sha256": "44b054a312a84127fd66709fb31dfb50d6111758f6c44f9c6f27d5ffb83a88d9"
+  },
+  "preparation": {
+    "selected_dt_identifiers": [
+      "gxlx2",
+      "p291",
+      "2g"
+    ],
+    "selected_dt_id": "gxlx2_p291_2g",
+    "selection_provenance": "User confirmed P291 and 2GB; live DT readback not collected",
+    "live_dt_readback_collected": false,
+    "stock_vpu_compatible": "amlogic, vpu-gxl",
+    "stock_image_match_selects": "vpu_data_gxl",
+    "must_not_force_vpu_data_gxlx2_based_on_board_name": true,
+    "gxl_and_gxlx2_descriptor_bytes_after_identity_equal": true,
+    "clock_level": 7,
+    "clock_level_default": 7,
+    "clock_level_max_exclusive": 8,
+    "tables": {
+      "vpu_clk_table": [
+        [
+          100000000,
+          2,
+          3
+        ],
+        [
+          166666667,
+          1,
+          3
+        ],
+        [
+          200000000,
+          2,
+          1
+        ],
+        [
+          250000000,
+          0,
+          1
+        ],
+        [
+          333333333,
+          1,
+          1
+        ],
+        [
+          400000000,
+          2,
+          0
+        ],
+        [
+          500000000,
+          0,
+          0
+        ],
+        [
+          666666667,
+          1,
+          0
+        ],
+        [
+          696000000,
+          7,
+          0
+        ],
+        [
+          850000000,
+          7,
+          0
+        ]
+      ],
+      "vpu_mem_pd_gxl": [
+        [
+          0,
+          65,
+          3,
+          0,
+          2
+        ],
+        [
+          1,
+          65,
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          65,
+          3,
+          4,
+          2
+        ],
+        [
+          3,
+          65,
+          3,
+          6,
+          2
+        ],
+        [
+          4,
+          65,
+          3,
+          8,
+          2
+        ],
+        [
+          5,
+          65,
+          3,
+          10,
+          2
+        ],
+        [
+          6,
+          65,
+          3,
+          12,
+          2
+        ],
+        [
+          7,
+          65,
+          3,
+          14,
+          2
+        ],
+        [
+          8,
+          65,
+          3,
+          16,
+          2
+        ],
+        [
+          9,
+          65,
+          3,
+          18,
+          2
+        ],
+        [
+          14,
+          65,
+          3,
+          26,
+          2
+        ],
+        [
+          15,
+          65,
+          3,
+          28,
+          2
+        ],
+        [
+          16,
+          65,
+          3,
+          30,
+          2
+        ],
+        [
+          31,
+          66,
+          3,
+          14,
+          2
+        ],
+        [
+          32,
+          66,
+          3,
+          16,
+          2
+        ],
+        [
+          35,
+          66,
+          3,
+          20,
+          2
+        ],
+        [
+          36,
+          66,
+          3,
+          22,
+          2
+        ],
+        [
+          37,
+          66,
+          3,
+          24,
+          2
+        ],
+        [
+          43,
+          77,
+          3,
+          0,
+          2
+        ],
+        [
+          70,
+          65535,
+          0,
+          0,
+          0
+        ]
+      ],
+      "vpu_clk_gate_gxl": [
+        [
+          71,
+          10019,
+          1,
+          1,
+          1
+        ],
+        [
+          72,
+          10019,
+          1,
+          16,
+          2
+        ],
+        [
+          57,
+          10019,
+          1,
+          15,
+          1
+        ],
+        [
+          77,
+          10019,
+          1,
+          14,
+          1
+        ],
+        [
+          75,
+          10019,
+          1,
+          6,
+          1
+        ],
+        [
+          35,
+          10019,
+          1,
+          3,
+          1
+        ],
+        [
+          35,
+          10019,
+          1,
+          0,
+          1
+        ],
+        [
+          36,
+          10019,
+          1,
+          4,
+          2
+        ],
+        [
+          37,
+          10019,
+          1,
+          10,
+          2
+        ],
+        [
+          8,
+          4635,
+          1,
+          24,
+          6
+        ],
+        [
+          8,
+          4635,
+          1,
+          4,
+          18
+        ],
+        [
+          8,
+          4635,
+          1,
+          1,
+          1
+        ],
+        [
+          8,
+          4720,
+          1,
+          0,
+          4
+        ],
+        [
+          9,
+          4763,
+          1,
+          24,
+          6
+        ],
+        [
+          9,
+          4763,
+          1,
+          4,
+          18
+        ],
+        [
+          9,
+          4763,
+          1,
+          1,
+          1
+        ],
+        [
+          9,
+          4848,
+          1,
+          0,
+          4
+        ],
+        [
+          78,
+          5912,
+          1,
+          26,
+          5
+        ],
+        [
+          78,
+          5912,
+          1,
+          24,
+          1
+        ],
+        [
+          78,
+          5912,
+          1,
+          17,
+          5
+        ],
+        [
+          78,
+          5912,
+          1,
+          0,
+          2
+        ],
+        [
+          79,
+          7538,
+          1,
+          2,
+          30
+        ],
+        [
+          79,
+          7539,
+          1,
+          0,
+          12
+        ],
+        [
+          79,
+          7540,
+          1,
+          18,
+          8
+        ],
+        [
+          79,
+          7540,
+          1,
+          2,
+          10
+        ],
+        [
+          79,
+          7545,
+          1,
+          0,
+          18
+        ],
+        [
+          80,
+          65535,
+          0,
+          0,
+          0
+        ]
+      ],
+      "vpu_reset_gx": [
+        [
+          4384,
+          533536
+        ],
+        [
+          4385,
+          32
+        ],
+        [
+          4386,
+          32768
+        ],
+        [
+          4388,
+          13040
+        ],
+        [
+          4391,
+          128
+        ],
+        [
+          65535,
+          0
+        ]
+      ],
+      "vpu_hdmi_iso_pre_gxb": [
+        [
+          232,
+          1,
+          8,
+          1,
+          0
+        ],
+        [
+          65535,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "vpu_hdmi_iso_gxb": [
+        [
+          232,
+          1,
+          9,
+          1,
+          0
+        ],
+        [
+          65535,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "stock_power_iso_rows_are_opaque_until_consumer_review": true,
+    "full_vpu_port_complete": false,
+    "hardware_tested": false,
+    "flash_approved": false,
+    "source_fix": {
+      "file": "drivers/amlogic/media/common/vpu/vpu.c",
+      "before_sha256": "28c815aa06568c77eace14fccfa24d996f16d98300f43bd53470f79addffde29",
+      "after_sha256": "63f87b5dd523bfd11a0f33e40e34eac79662c9228da0841a365e35b956ebe398",
+      "fix": "Initialize and bound default/DT clock level; fallback succeeds and probe propagates fatal errors; preserve valid P291 level 7 behavior",
+      "fix_addresses_proven_live_p291_failure": false
+    },
+    "probe_source_sha256": "a563254b047ffab41e703e7f4ec2e57f2709e86c62b7d770f06d9bb1cd71e8c4",
+    "full_kernel_link_verified": false
+  },
+  "native_verification": {
+    "scope": "Pinned stock-image VPU data comparison and isolated fixed config probe; NOT full VPU/board port",
+    "native_elf_sha256": "05c7a05bfb27f29e408ea0375d88bd9aa532df42113093fa50789ecbedb7f10e",
+    "native_machine": "EM_AARCH64",
+    "target_dt_id": "gxlx2_p291_2g",
+    "live_dt_readback_collected": false,
+    "stock_match_selects": "vpu_data_gxl",
+    "native_layout": {
+      "module_max": 69,
+      "vpu_max": 79,
+      "ctrl_struct_bytes": 20,
+      "pointer_bytes": 8
+    },
+    "table_comparison": [
+      {
+        "stock_table": "vpu_clk_table",
+        "reference_table": "vpu_clk_table",
+        "rows": 10,
+        "raw_rows_equal": true,
+        "differences": []
+      },
+      {
+        "stock_table": "vpu_mem_pd_gxl",
+        "reference_table": "vpu_mem_pd_gxl",
+        "rows": 20,
+        "raw_rows_equal": false,
+        "differences": [
+          {
+            "row": 19,
+            "stock": [
+              70,
+              65535,
+              0,
+              0,
+              0
+            ],
+            "reference": [
+              69,
+              65535,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "register_value_bit_length_columns_equal": true,
+        "module_id_differences_not_silently_rewritten": true
+      },
+      {
+        "stock_table": "vpu_clk_gate_gxl",
+        "reference_table": "vpu_clk_gate_gxl",
+        "rows": 27,
+        "raw_rows_equal": false,
+        "differences": [
+          {
+            "row": 0,
+            "stock": [
+              71,
+              10019,
+              1,
+              1,
+              1
+            ],
+            "reference": [
+              70,
+              10019,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "row": 1,
+            "stock": [
+              72,
+              10019,
+              1,
+              16,
+              2
+            ],
+            "reference": [
+              71,
+              10019,
+              1,
+              16,
+              2
+            ]
+          },
+          {
+            "row": 3,
+            "stock": [
+              77,
+              10019,
+              1,
+              14,
+              1
+            ],
+            "reference": [
+              76,
+              10019,
+              1,
+              14,
+              1
+            ]
+          },
+          {
+            "row": 4,
+            "stock": [
+              75,
+              10019,
+              1,
+              6,
+              1
+            ],
+            "reference": [
+              74,
+              10019,
+              1,
+              6,
+              1
+            ]
+          },
+          {
+            "row": 17,
+            "stock": [
+              78,
+              5912,
+              1,
+              26,
+              5
+            ],
+            "reference": [
+              77,
+              5912,
+              1,
+              26,
+              5
+            ]
+          },
+          {
+            "row": 18,
+            "stock": [
+              78,
+              5912,
+              1,
+              24,
+              1
+            ],
+            "reference": [
+              77,
+              5912,
+              1,
+              24,
+              1
+            ]
+          },
+          {
+            "row": 19,
+            "stock": [
+              78,
+              5912,
+              1,
+              17,
+              5
+            ],
+            "reference": [
+              77,
+              5912,
+              1,
+              17,
+              5
+            ]
+          },
+          {
+            "row": 20,
+            "stock": [
+              78,
+              5912,
+              1,
+              0,
+              2
+            ],
+            "reference": [
+              77,
+              5912,
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "row": 21,
+            "stock": [
+              79,
+              7538,
+              1,
+              2,
+              30
+            ],
+            "reference": [
+              78,
+              7538,
+              1,
+              2,
+              30
+            ]
+          },
+          {
+            "row": 22,
+            "stock": [
+              79,
+              7539,
+              1,
+              0,
+              12
+            ],
+            "reference": [
+              78,
+              7539,
+              1,
+              0,
+              12
+            ]
+          },
+          {
+            "row": 23,
+            "stock": [
+              79,
+              7540,
+              1,
+              18,
+              8
+            ],
+            "reference": [
+              78,
+              7540,
+              1,
+              18,
+              8
+            ]
+          },
+          {
+            "row": 24,
+            "stock": [
+              79,
+              7540,
+              1,
+              2,
+              10
+            ],
+            "reference": [
+              78,
+              7540,
+              1,
+              2,
+              10
+            ]
+          },
+          {
+            "row": 25,
+            "stock": [
+              79,
+              7545,
+              1,
+              0,
+              18
+            ],
+            "reference": [
+              78,
+              7545,
+              1,
+              0,
+              18
+            ]
+          },
+          {
+            "row": 26,
+            "stock": [
+              80,
+              65535,
+              0,
+              0,
+              0
+            ],
+            "reference": [
+              79,
+              65535,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "register_value_bit_length_columns_equal": true,
+        "module_id_differences_not_silently_rewritten": true
+      },
+      {
+        "stock_table": "vpu_reset_gx",
+        "reference_table": "vpu_reset_gx",
+        "rows": 6,
+        "raw_rows_equal": true,
+        "differences": []
+      },
+      {
+        "stock_table": "vpu_hdmi_iso_pre_gxb",
+        "reference_table": "vpu_power_gxb",
+        "rows": 2,
+        "raw_rows_equal": false,
+        "differences": [
+          {
+            "row": 0,
+            "stock": [
+              232,
+              1,
+              8,
+              1,
+              0
+            ],
+            "reference": [
+              0,
+              232,
+              1,
+              8,
+              1
+            ]
+          },
+          {
+            "row": 1,
+            "stock": [
+              65535,
+              0,
+              0,
+              0,
+              0
+            ],
+            "reference": [
+              0,
+              65535,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "consumer_layout_review_required": true
+      },
+      {
+        "stock_table": "vpu_hdmi_iso_gxb",
+        "reference_table": "vpu_iso_gxb",
+        "rows": 2,
+        "raw_rows_equal": false,
+        "differences": [
+          {
+            "row": 0,
+            "stock": [
+              232,
+              1,
+              9,
+              1,
+              0
+            ],
+            "reference": [
+              0,
+              232,
+              1,
+              9,
+              1
+            ]
+          },
+          {
+            "row": 1,
+            "stock": [
+              65535,
+              0,
+              0,
+              0,
+              0
+            ],
+            "reference": [
+              0,
+              65535,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "consumer_layout_review_required": true
+      }
+    ],
+    "fixed_clock_config_cases_passed": 1260,
+    "valid_p291_level_7_case": [
+      0,
+      7
+    ],
+    "missing_property_fallback_case": [
+      0,
+      7
+    ],
+    "logging_stubbed_in_probe": true,
+    "full_kernel_link_verified": false,
+    "full_vpu_port_complete": false,
+    "hardware_tested": false,
+    "flash_approved": false
+  },
+  "compiler": {
+    "distribution": "ziglang 0.13.0",
+    "clang_version": "18.1.6",
+    "target": "aarch64-linux-musl",
+    "flags": [
+      "-O2",
+      "-fno-lto",
+      "-Wall",
+      "-Werror",
+      "-Wno-unused-variable",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-nostdlib",
+      "-static",
+      "-Wl,-e,p291_config_probe",
+      "-Wl,--no-gc-sections"
+    ],
+    "unused_variable_warning_disabled_reason": "Real vpu_ctrl.h includes unused arrays for other SoCs; no missing type/function or pointer diagnostics disabled"
+  },
+  "source_patch_sha256": "fb82163acd8f432805b9a315ae015eab0fd7b84e569faf70281fdd06d072c879",
+  "tests": {
+    "new_run": 13,
+    "new_passed": 13,
+    "full_suite_run": 290,
+    "full_suite_passed": 272,
+    "full_suite_skipped": 18,
+    "full_suite_failures": 0
+  },
+  "remaining_blockers": [
+    "Stock power/ISO rows differ from native rows: resolve layout and consumer behavior before copying or aliasing",
+    "Module ordinals and sentinels differ; raw stock numeric IDs must not replace native enums",
+    "Complete kernel build/link with board stages and external modules not performed for this revision",
+    "Board CPU/clock/reset/media/HDMI support, static ARM64 Android10 init/ramdisk and loader integration remain incomplete",
+    "No recoverable physical boot or hardware acceptance tests for this new ARM64 stack"
+  ],
+  "boot_image_created": false,
+  "dump_created": false,
+  "device_written": false,
+  "working_v1_3_modified": false,
+  "hardware_tested": false,
+  "full_vpu_port_complete": false,
+  "full_board_port_complete": false,
+  "flash_approved": false
+}

@@ -1,0 +1,79 @@
+{
+  "scope": "Pinned P291/2GB VPU table comparison and bounded clock-level initialization fix, NOT full VPU/board parity",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "target_identifiers": [
+    "gxlx2",
+    "p291",
+    "2g"
+  ],
+  "target_dt_id": "gxlx2_p291_2g",
+  "target_selection_provenance": "User confirmed P291 and 2GB; live DT readback not collected",
+  "stock_regions": {
+    "vpu_data_gxl": {
+      "address": 3246055884,
+      "bytes": 60,
+      "sha256": "aa8d6fc8efd82a5fbcabc247d6431016be8cc254e7640b0825eccec7c4e96db6"
+    },
+    "vpu_data_gxlx2": {
+      "address": 3246055524,
+      "bytes": 60,
+      "sha256": "a8057c474958de518319cbe0e421b41ed72250afb20e8d6369bbef3c164232b0"
+    },
+    "vpu_clk_table": {
+      "address": 3238586972,
+      "bytes": 120,
+      "sha256": "bf0c64b151ade8ebb0b61fd61dd0db903b5c9a2febfab921d9c2c2cb445a33e1"
+    },
+    "vpu_mem_pd_gxl": {
+      "address": 3246065288,
+      "bytes": 400,
+      "sha256": "7291e00ce6e1b189e25782baa89e0bea4bd734ef8e08fd31cbff08ce299d758d"
+    },
+    "vpu_clk_gate_gxl": {
+      "address": 3246058408,
+      "bytes": 540,
+      "sha256": "0433d0b7b30e2a3f147745cce6879fdac8344203cc352e67d8af5164fd137fa7"
+    },
+    "vpu_reset_gx": {
+      "address": 3246056160,
+      "bytes": 48,
+      "sha256": "ee08300284676993f38626fa484b6fe357822826067b7213e31795d4f83713d6"
+    },
+    "vpu_hdmi_iso_pre_gxb": {
+      "address": 3246056548,
+      "bytes": 40,
+      "sha256": "cc60614ddf345945dc0538f85225b4d0766604a1c0c40c47a79aed6f67a679bd"
+    },
+    "vpu_hdmi_iso_gxb": {
+      "address": 3246056508,
+      "bytes": 40,
+      "sha256": "81d3346d6de7c612132a86bdb8ac59a72d0bcbc1fae1c12ac30c8c873f9e703b"
+    },
+    "vpu_mod_table": {
+      "address": 3238590096,
+      "bytes": 300,
+      "sha256": "efeda374159371c7381cc2fccbe0b557980a21c6b0c263e8e79a54778700759a"
+    },
+    "vpu_probe": {
+      "address": 3231548240,
+      "bytes": 1144,
+      "sha256": "062324ebb00e7f15b0c1726051185965fda155386658c32e1e9b49b34dcf3af6"
+    },
+    "gxl_of_match": {
+      "address": 3238587516,
+      "bytes": 196,
+      "sha256": "8e56da1bbf970975c444180c113526819d9c36c4da2a6e5be33b2a6215191331"
+    }
+  },
+  "reference_files_sha256": {
+    "drivers/amlogic/media/common/vpu/vpu.c": "28c815aa06568c77eace14fccfa24d996f16d98300f43bd53470f79addffde29",
+    "drivers/amlogic/media/common/vpu/vpu.h": "303c8ac6d95429e879d02e04e38abcdb1a942a4537824d3592905e82af61812c",
+    "drivers/amlogic/media/common/vpu/vpu_reg.h": "4184b05a1895d591ed0c1ecd56283e03c5eb4e7a58b1dfdbb91a4b87a34d1bb8",
+    "drivers/amlogic/media/common/vpu/vpu_ctrl.h": "e6a18cf203155e43ff58a08a5eaceb43a905a09a33a214a9f7a5fd2ec0d0625d",
+    "drivers/amlogic/media/common/vpu/vpu_module.h": "aa4002f0ca1ce22c7dda0d1cfc4bb6f1f42484ee79d5845783446ce527eb10ae",
+    "include/linux/amlogic/media/vpu/vpu.h": "5e930008bb9e55aabd179304f975976352fd2a927f99b27f08c1748a3a8295de"
+  },
+  "original_get_vpu_config_sha256": "2781d6027df8b054cb0537dda551c616be5342175a21aeba778eb500c9a61cd6",
+  "full_board_port_complete": false,
+  "hardware_tested": false
+}

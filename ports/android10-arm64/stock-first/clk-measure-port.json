@@ -1,0 +1,58 @@
+{
+  "scope": "Exact stock GXLX/GXLX2 clock-measure binding and table; NOT clock controller/PLL or full board qualification",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "feature_config": "AMLOGIC_GXLX_CLK_MEASURE_PORT",
+  "feature_default": "n",
+  "compatible": "amlogic,gxlx-measure",
+  "stock_match": {
+    "address": 3238530568,
+    "bytes": 196,
+    "sha256": "c04d9b746ebae0371f494dcf6908114035f8ff937a9153c66a099a9987a22618"
+  },
+  "stock_data": {
+    "address": 3238530960,
+    "bytes": 12,
+    "sha256": "c3e4345c5b902752cd8d9cc7e1592729d71a72e85d953e47662d017cbbba6b48"
+  },
+  "stock_table": {
+    "address": 3238530996,
+    "count": 92,
+    "bytes": 368,
+    "sha256": "e26df880620bbaeca89d94bf53899021e0c71c0fab8c57b81917efb904cf7ca8"
+  },
+  "stock_functions": {
+    "gxbb_clk_util_clk_msr": {
+      "address": 3231276772,
+      "bytes": 676,
+      "sha256": "95bef6fadf4713e7c761d58e9697829e271a6a5a736c77bc970d45b0e3b71a27"
+    },
+    "meson_clk_measure": {
+      "address": 3231277448,
+      "bytes": 228,
+      "sha256": "6c17f8b03552b2e7c93917d911b66601a2dc0626051b4fac055a3f69beadb500"
+    },
+    "dump_clk": {
+      "address": 3231281300,
+      "bytes": 504,
+      "sha256": "be2876522294f2aade43fe394c6c12676913048d10901cd97a3d1c15601f9e18"
+    },
+    "aml_clkmsr_probe": {
+      "address": 3231278024,
+      "bytes": 380,
+      "sha256": "4e8af1b363bda42423b23be9546c8f9130223b2f66e12b00dd88ecb9afb15eb3"
+    }
+  },
+  "reference_files_sha256": {
+    "drivers/amlogic/clk/clk_measure.c": "8dd00c234ef100c7b2b4185a8e6709f7b493d8b07a696ff81420ecccd1ce4f80",
+    "drivers/amlogic/clk/Kconfig": "79bd527b1eb522e4c14733b0769a72050a5d013767aedf5109c5351dbaa2b67f"
+  },
+  "hardware_tested": false,
+  "full_board_port_complete": false,
+  "flash_approved": false,
+  "reference_measure_function_sha256": "63ab0ab194cbec7c4752f17c73d5a6d92dee351bb1e7b6f8feefc465664dd8c0",
+  "emulation_hooks": {
+    "mcount": 3223399240,
+    "trace_io": 3234078240
+  },
+  "stock_measure_global_address": 3247596744
+}
