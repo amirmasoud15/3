@@ -1,25 +1,38 @@
 {
-  "scope": "Published standalone TOOL and compiled signed API28 overlay; NOT a user dump, stock boot test or verified network fix",
-  "run_id": 48110490487,
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48110490487",
-  "source_revision": "7f533f679a44d4b409cdb3a828bca2ae71a43827",
-  "publication_revision": "58e763c24791c46068b1b0d670a2791f3cdc77b4",
+  "scope": "Published upstream-aware API28 standalone TOOL, compiled signed overlay; NOT stock dump, STA+AP enabler or verified router",
+  "run_id": 48113493008,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48113493008",
+  "source_revision": "098ddf0df8f92bb4062f49a9f844ec748d220fb8",
+  "publication_revision": "15704f8fba04ddd0a600072bf20e6e9a571fbdb2",
   "conclusion": "success",
   "package": {
+    "STA_AP_concurrency_proven": false,
     "contains_device_backup": false,
     "contains_stock_firmware": false,
     "device_tested": false,
     "overlay_min_sdk": 28,
-    "overlay_sha256": "c3169265ddd47160a114be218c1031d40f5287f394f70ac98c8ba393a69004b7",
+    "overlay_sha256": "fbe34c62f96efad81f0e739db60d96f75761bdce888246b6b6fa264cf0c98110",
+    "overlay_upstream_types": [
+      9,
+      1,
+      7,
+      0,
+      5,
+      6
+    ],
     "ready_for_flash": false,
-    "standalone_sha256": "8ea857831afda6f99410c1153b6195d317ab7e71d9c9168f6a158efb2e7c64e2"
+    "runtime_internet_delivery_verified": false,
+    "standalone_sha256": "3ecebaaf2559d5605c5a1e3b9249d06ec8e14b0ac16163f216f615707e0785cd"
   },
   "evidence_transport": "GitHub check annotations + local git checkout/hash of published standalone; private stock dump not available",
   "source_files_sha256": {
-    "tools/patch_stock_network_reset.py": "4ea4ab33c35640552b3d7a3c80a0cae6ed0ee8d944f576031bed7602b0a0173c",
-    "tools/package_stock_network_reset.py": "f5ad12d5e445f0b76c2a79fe02694b5f039f67b4c7671a19afb871efcf4ada67",
-    "tests/test_stock_network_reset.py": "8638bd4181d84bafa40f540d41aca61a4673b477c2a4482d3c5efdc93a19f301",
-    ".github/workflows/stock-network-reset.yml": "372b6cbfda20ba03c2897727e00a9246810a0b6123401fff75caf9150f85a198"
+    "tools/patch_stock_network_reset.py": "204bbf5db254f24d2a140bfc68a1076dc880a3339058549719780bf99ef38a3d",
+    "tools/package_stock_network_reset.py": "91b3661a3b55d7f93ed331b97931d8c83cd2930110abdb9e1209f38d74f553b3",
+    "tests/test_stock_network_reset.py": "1ccddbe7d1251cdc5e9384fbd856de3252d92f9bedde4edb3eee6994ae3a1047",
+    ".github/workflows/stock-network-reset.yml": "c12905e73b47bb3dbcd6c4c275a41aa12f8b76b4046f6254b753364f61f86bb8",
+    "overlays/stock-network/AndroidManifest.xml": "2eb0815299c25cac44413462aaf956473df896d2907e764414b3cf9654142c97",
+    "overlays/stock-network/res/values/config.xml": "ad51991a8067c5e34717b4002e10ac03acd91f1333938e978bf11913a0e046e3",
+    "config/stock-tether-upstream-profile.json": "8744991a4110fc96623a816d2a9dac52cfbd54771d7a4d6c66daae6538272fc6"
   },
   "ci_steps": [
     {
@@ -43,6 +56,10 @@
       "conclusion": "success"
     },
     {
+      "name": "Surface bounded public resource diagnostics on failure",
+      "conclusion": "skipped"
+    },
+    {
       "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
       "conclusion": "success"
     },
@@ -60,10 +77,10 @@
     }
   ],
   "local_tests": {
-    "new_tests_run": 10,
-    "new_tests_passed": 10,
-    "full_suite_run": 343,
-    "full_suite_passed": 301,
+    "new_tests_run": 15,
+    "new_tests_passed": 15,
+    "full_suite_run": 348,
+    "full_suite_passed": 306,
     "full_suite_skipped": 42,
     "failures": 0
   },
@@ -75,11 +92,17 @@
     "Only a NEW FILE is modified; no live disk is accepted; no restore command exists",
     "Original data/cache are not read; full output still contains private device-specific non-userdata state",
     "Final raw capacity does not shrink; gzip reduction and install speed are not guaranteed",
-    "Secure-boot/loader policy and real network stability are not fully proven by these offline checks"
+    "Secure-boot/loader policy and real network stability are not fully proven by these offline checks",
+    "Wi-Fi was already in reference AOSP Pie upstream defaults; ordered types do not prove or manufacture HAL/driver/firmware STA+AP concurrency",
+    "No VPN sharing or internet-quality failover implemented; USB must be exposed as a supported Android network",
+    "SDK29, unknown stock upstream types and explicit stock DUN entries require separate review and block this generic API28 override"
   ],
   "stock_dump_created_here": false,
   "device_written": false,
   "hardware_tested": false,
   "network_fix_verified_on_stock": false,
-  "ready_for_flash": false
+  "ready_for_flash": false,
+  "tool_version": "stock-network-reset-2-upstream",
+  "STA_AP_concurrency_proven": false,
+  "runtime_upstream_switch_verified": false
 }

@@ -11,7 +11,7 @@ Lineage 1.2/1.3، فایل gzip، پارتیشن تکی یا `/dev/mmcblk*` نی
 - `system` استوک، boot/kernel، DTB، بوت‌لودر، recovery، جدول پارتیشن و همهٔ محدوده‌های
   خارج از vendor/data/cache حفظ و با SHA-256 مقایسه می‌شوند؛
 - vendor با همان الگوریتم محدود و hash-locked قبلی HAL مربوط به AP اصلاح می‌شود؛
-- overlay منابعِ بدون کد، با حداقل API 28، برای ap0 و eth0 اضافه می‌شود؛
+- overlay مستقل و بدون کد برای API 28، شامل ap0، eth0 و ترتیب upstream اضافه می‌شود؛
 - data و cache با فایل‌سیستم ext4 خالی و سیاست fstab استوک ساخته می‌شوند؛
 - سکتورهای data/cache اصلی اصلاً خوانده یا کپی نمی‌شوند؛
 - یک فایل جدید `stock-network-reset-UNTESTED.img.gz` ساخته و کامل decompress/hash می‌شود؛
@@ -21,6 +21,34 @@ Lineage 1.2/1.3، فایل gzip، پارتیشن تکی یا `/dev/mmcblk*` نی
 عبارت «همان مشکل» به‌تنهایی ثابت نمی‌کند مسیر اجرای framework استوک با Lineage یکسان
 است. فعال‌شدن overlay، SELinux، اتصال کلاینت، DHCP، اشتراک اینترنت و LAN همچنان تست
 دستگاه می‌خواهند. درایور LAN، IP، DNS، route و iptables به‌صورت حدسی تغییر نمی‌کنند.
+
+## اشتراک اینترنت ورودی از طریق هات‌اسپات
+
+نسخهٔ `stock-network-reset-2-upstream` علاوه بر تطبیق نام اینترفیس‌ها، منبع واقعی
+`config_tether_upstream_types` استوک را بررسی می‌کند و در overlay این ترتیب را می‌گذارد:
+
+۱. Ethernet، ۲. Wi-Fi متصل به مودم (STA)، ۳. Bluetooth PAN، ۴. Mobile،
+۵. Mobile HIPRI، ۶. WiMAX؛ شناسه‌های API28 برابر `[9,1,7,0,5,6]` هستند.
+
+انتخاب upstream و DHCP/DNS/NAT به tethering خود اندروید واگذار می‌شود؛ daemon جدید،
+route ثابت یا iptables حدسی اضافه نشده است. قواعد DUN اپراتور در framework دور زده
+نمی‌شوند. اگر آرایهٔ استوک DUN، VPN یا نوع ناشناخته داشته باشد، ابزار **متوقف می‌شود**
+تا قابلیت فعلی بی‌سروصدا حذف نشود. USB تنها وقتی upstream می‌شود که اندروید آن را به
+عنوان یکی از شبکه‌های پشتیبانی‌شده، مثلاً Ethernet، شناسایی کند؛ شناسهٔ USB ساختگی
+برای اندروید۹ اضافه نشده است. Android10 به بررسی جداگانه نیاز دارد و پذیرفته نمی‌شود.
+
+**این تغییر، فعال‌ساز قطعی Wi-Fi repeater یا هم‌زمانی STA+AP نیست.** منبع مرجع AOSP Pie
+از قبل Wi-Fi را در upstream پیش‌فرض داشت؛ افزودن ترتیب به‌تنهایی ثابت نمی‌کند مشکل باکس
+رفع می‌شود. اتصال هم‌زمان به مودم و سرویس‌دادن هات‌اسپات نیازمند پشتیبانی واقعی
+HAL/درایور/firmware و مسیر اجرای framework استوک است. شواهد تاریخی همین پروژه تنها
+«STA+P2P یا AP» را نشان داده‌اند، نه STA+AP؛ این نه اثبات هم‌زمانی است و نه اثبات
+ناممکن‌بودن سخت‌افزاری آن. هیچ قابلیت رادیویی در گزارش جعل نشده است.
+
+این نسخه اشتراک VPN، همهٔ مودم‌های USB، انتخاب بر اساس کیفیت اینترنت یا failover تضمینی
+را پیاده‌سازی نمی‌کند. تست لازم روی دستگاه: اتصال STA به مودم، روشن‌ماندن هم‌زمان STA/AP،
+اتصال کلاینت، DHCP/DNS/اینترنت کلاینت و تعویض Ethernet/Wi-Fi. هنوز هیچ‌کدام در این
+محیط انجام نشده‌اند. منبع و هش مراجع در `config/stock-tether-upstream-profile.json` است؛
+کد مرجع به معنی یکسان‌بودن پیاده‌سازی Java استوک نیست.
 
 ## چرا ابزار قبلی مستقیماً استفاده نشد؟
 
@@ -120,28 +148,28 @@ python3 patch-stock-network-reset.py \
 
 ## آزمون‌ها
 
-۱۰ تست جدید محلی شامل ساخت واقعی ext4 خالی، ساخت دامپ مصنوعی و round-trip واقعی gzip،
+۱۵ تست اختصاصی محلی شامل ساخت واقعی ext4 خالی، ساخت دامپ مصنوعی و round-trip واقعی gzip،
 حفظ محدوده‌های استوک، کنترل عدم خواندن data/cache ورودی، توقف پیش‌بررسی ناموفق، parser
 منابع، رد overlay API29 و اجرای standalone بدون مخزن موفق شدند. در تست ساخت ترکیبی،
 هویت برد، بررسی framework و patch HAL با fixture جایگزین شدند؛ آن تست تأیید دامپ واقعی
 کاربر یا فعال‌شدن شبکه نیست.
 
-کل محیط محلی در این مرحله: ۳۴۳ تست، ۳۰۱ موفق، ۴۲ skip و صفر شکست. فایل دامپ کامل
+کل محیط محلی در این مرحله: ۳۴۸ تست، ۳۰۶ موفق، ۴۲ skip و صفر شکست. فایل دامپ کامل
 استوک کاربر در این محیط موجود نیست و خروجی واقعی او هنوز ساخته یا بوت نشده است.
 
 ## انتشار تأییدشدهٔ ابزار
 
 ساخت و انتشار موفق CI:
-https://github.com/amirmasoud15/3/actions/runs/48110490487
+https://github.com/amirmasoud15/3/actions/runs/48113493008
 
 دانلود مستقیم نسخهٔ ثابت:
-https://raw.githubusercontent.com/amirmasoud15/3/58e763c/deliverables/patch-stock-network-reset.py
+https://raw.githubusercontent.com/amirmasoud15/3/15704f8/deliverables/patch-stock-network-reset.py
 
 SHA-256 فایل تک‌فایلی:
-`8ea857831afda6f99410c1153b6195d317ab7e71d9c9168f6a158efb2e7c64e2`
+`3ecebaaf2559d5605c5a1e3b9249d06ec8e14b0ac16163f216f615707e0785cd`
 
 ```sh
-echo '8ea857831afda6f99410c1153b6195d317ab7e71d9c9168f6a158efb2e7c64e2  patch-stock-network-reset.py' | sha256sum -c -
+echo '3ecebaaf2559d5605c5a1e3b9249d06ec8e14b0ac16163f216f615707e0785cd  patch-stock-network-reset.py' | sha256sum -c -
 ```
 
 پیش از اجرا باید OK بدهد. جزئیات شواهد در `config/stock-network-reset-evidence.json` است.
