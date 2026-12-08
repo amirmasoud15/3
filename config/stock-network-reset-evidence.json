@@ -1,9 +1,9 @@
 {
-  "scope": "Published upstream-aware API28 standalone TOOL, compiled signed overlay; NOT stock dump, STA+AP enabler or verified router",
-  "run_id": 48119378652,
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48119378652",
-  "source_revision": "1566ab0296f73134560737e2ff12cd2119082c5a",
-  "publication_revision": "69b52fb5aecc26d8109bd90434a14ca25044ac50",
+  "scope": "Published stock-policy-preserving API28 tool and interface-only signed overlay; NOT actual stock dump, verified router or STA+AP enabler",
+  "run_id": 48121617766,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48121617766",
+  "source_revision": "747353ef0b1dcfcd08bc2c4543c8e14a4e65115a",
+  "publication_revision": "9df38e948897ac27391bae3de5867a514c511648",
   "conclusion": "success",
   "package": {
     "STA_AP_concurrency_proven": false,
@@ -11,28 +11,22 @@
     "contains_stock_firmware": false,
     "device_tested": false,
     "overlay_min_sdk": 28,
-    "overlay_sha256": "972c337bf5c7d78dd0668a45fa60364faa115b391263f04f0f63de139088eff5",
-    "overlay_upstream_types": [
-      9,
-      1,
-      7,
-      0,
-      5,
-      6
-    ],
+    "overlay_overrides_upstream_resource": false,
+    "overlay_sha256": "fbcbde3e9d1be697182aa2ba3a5d2f94a5cbde66fbcc3bb195af9eb3f47d86a0",
     "ready_for_flash": false,
     "runtime_internet_delivery_verified": false,
-    "standalone_sha256": "5aa21049315a9a106994f288eefd1e7d70ddbce453a6b6ad2c5ae74ffaaeb547"
+    "standalone_sha256": "35f6f16da1e6d7d59c874c10b1388aa089c10d189cbb796957cc3016cb5f0c46",
+    "upstream_mode": "preserve-stock-resources"
   },
   "evidence_transport": "GitHub check annotations + local git checkout/hash of published standalone; private stock dump not available",
   "source_files_sha256": {
-    "tools/patch_stock_network_reset.py": "aea5c06afda3665751be5b8192cfc3f7771fe4cce20dcd910d672fe53d7a836e",
-    "tools/package_stock_network_reset.py": "91b3661a3b55d7f93ed331b97931d8c83cd2930110abdb9e1209f38d74f553b3",
-    "tests/test_stock_network_reset.py": "e65a6d52ee6cc816a33f0ec5855d7b88926da052061427347a8a1ee5cf257688",
-    ".github/workflows/stock-network-reset.yml": "c12905e73b47bb3dbcd6c4c275a41aa12f8b76b4046f6254b753364f61f86bb8",
-    "overlays/stock-network/AndroidManifest.xml": "2eb0815299c25cac44413462aaf956473df896d2907e764414b3cf9654142c97",
-    "overlays/stock-network/res/values/config.xml": "ad51991a8067c5e34717b4002e10ac03acd91f1333938e978bf11913a0e046e3",
-    "config/stock-tether-upstream-profile.json": "8744991a4110fc96623a816d2a9dac52cfbd54771d7a4d6c66daae6538272fc6"
+    "tools/patch_stock_network_reset.py": "2526bf8bc94212097dd5b643085a0efda57e91fcb01bc7a4917465508b68497a",
+    "tools/package_stock_network_reset.py": "e5a617240f4f18beaf38091200925b00f04670c7e022408021a4390568b5c625",
+    "tests/test_stock_network_reset.py": "37e854c7b8fce57d1a45d7c4b1f41a7d73c5988974425e73c60d7938b8f3641e",
+    ".github/workflows/stock-network-reset.yml": "bc8d94fb752c55c0645610a10d46ae085e171ce4c9fab46e343ae3a0821fcb0f",
+    "overlays/stock-network/AndroidManifest.xml": "b4f541d0b731482dab8a4b88ae4f626e6c5a7bfd751a7610e7b7b6cbdb71220c",
+    "overlays/stock-network/res/values/config.xml": "979434fb2070dc9f15b450ab4350a7cc86408e8e5a921e2e46a8255b5489cbfe",
+    "config/stock-tether-upstream-profile.json": "1521acb3864be0547756565d03469b6384a6420bf1c87895374998f42cc94a7b"
   },
   "ci_steps": [
     {
@@ -77,10 +71,10 @@
     }
   ],
   "local_tests": {
-    "new_tests_run": 17,
-    "new_tests_passed": 17,
-    "full_suite_run": 350,
-    "full_suite_passed": 308,
+    "new_tests_run": 19,
+    "new_tests_passed": 19,
+    "full_suite_run": 352,
+    "full_suite_passed": 310,
     "full_suite_skipped": 42,
     "failures": 0
   },
@@ -95,14 +89,16 @@
     "Secure-boot/loader policy and real network stability are not fully proven by these offline checks",
     "Wi-Fi was already in reference AOSP Pie upstream defaults; ordered types do not prove or manufacture HAL/driver/firmware STA+AP concurrency",
     "No VPN sharing or internet-quality failover implemented; USB must be exposed as a supported Android network",
-    "SDK29, unknown stock upstream types and explicit stock DUN entries require separate review and block this generic API28 override"
+    "No upstream policy is added or reordered: all OEM/carrier arrays remain in unchanged system, and compiled overlay is restricted to two interface resources",
+    "Upstream parser requires one default with Wi-Fi=1/Ethernet=9; supports unique configuration variants, validates counts/parents/indexes, preserves unknown type IDs without guessing meaning",
+    "User framework excerpts supplied ten upstream variants including OEM type 18 and carrier DUN; synthetic reproduction tested, not the full private stock framework APK"
   ],
   "stock_dump_created_here": false,
   "device_written": false,
   "hardware_tested": false,
   "network_fix_verified_on_stock": false,
   "ready_for_flash": false,
-  "tool_version": "stock-network-reset-2.1-resource-diagnostics",
+  "tool_version": "stock-network-reset-3-preserve-stock-upstream",
   "STA_AP_concurrency_proven": false,
   "runtime_upstream_switch_verified": false,
   "user_stock_preflight_observation": {
@@ -118,9 +114,24 @@
       "recovery",
       "vbmeta"
     ],
-    "reported_error": "Missing/ambiguous framework resource: config_tether_upstream_types",
-    "missing_vs_ambiguous_not_yet_determined": true,
-    "new_diagnostic_not_yet_run_on_user_stock": true,
-    "check_bypassed": false
+    "reported_error": "Ambiguous framework resource: config_tether_upstream_types (10 value entries)",
+    "missing_vs_ambiguous_not_yet_determined": false,
+    "new_diagnostic_not_yet_run_on_user_stock": false,
+    "check_bypassed": false,
+    "framework_dump_sha256": "144c03b76ffab248499153fed11a168895804b3c9aa1a2cd8d00922d7d894cb8",
+    "upstream_value_entries": 10,
+    "observed_OEM_array": [
+      1,
+      18,
+      9
+    ],
+    "observed_carrier_arrays": [
+      1,
+      4,
+      7,
+      9
+    ],
+    "aapt_version": "Android Asset Packaging Tool, v0.2-debian",
+    "new_preserving_version_run_on_user_stock": false
   }
 }
