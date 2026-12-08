@@ -1,0 +1,61 @@
+name: Experimental built-dump wificond patch tests (NO FLASH)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - tools/patch_built_dump_wificond.py
+      - tests/test_built_dump_wificond.py
+      - experimental/wificond/**
+      - .github/workflows/wificond-built-dump.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install host-only tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs
+          python3 -m pip install unicorn==2.1.4 keystone-engine==0.9.2
+      - name: Fetch exact user-uploaded reference executable, never a dump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/wificond-review
+          gh api repos/amirmasoud15/3/git/blobs/9fb8f5434d60b14e5ace9283d9c90ec4b718fd66 --jq .content | base64 -d > .cache/wificond-review/wificond-stock.zip
+          python3 - <<'PY'
+          import hashlib, zipfile
+          from pathlib import Path
+          p = Path('.cache/wificond-review')
+          archive = p/'wificond-stock.zip'
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == 'd841d500766be719f22db691b970a5cc71cbc61eda76632a0d62beb89edbead5'
+          with zipfile.ZipFile(archive) as z:
+              assert z.namelist() == ['wificond-stock.bin']
+              assert z.getinfo('wificond-stock.bin').file_size == 319884
+              data = z.read('wificond-stock.bin')
+          assert hashlib.sha256(data).hexdigest() == 'ebd62722f86d8098a95c275b547e5a014d0eca385c5c9851ac4d0b05e53e76c8'
+          (p/'wificond-stock.bin').write_bytes(data)
+          PY
+      - name: Reassemble helper and verify embedded bytes
+        run: |
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          from keystone import Ks, KS_ARCH_ARM, KS_MODE_THUMB
+          sys.path.insert(0, 'tools')
+          import patch_built_dump_wificond as m
+          code, _ = Ks(KS_ARCH_ARM, KS_MODE_THUMB).asm(Path('experimental/wificond/iface-phy-thumb.s').read_text(), addr=m.HELPER, as_bytes=True)
+          assert code == m.HELPER_CODE
+          PY
+      - name: Exact binary, ARM emulation, real ext4 and streaming gzip tests
+        env:
+          WIFICOND_STOCK_BINARY: .cache/wificond-review/wificond-stock.bin
+        run: |
+          python3 -m unittest discover -s tests -p test_built_dump_wificond.py -v
+          python3 tools/patch_built_dump_wificond.py --help
+          sha256sum tools/patch_built_dump_wificond.py
