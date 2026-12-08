@@ -87,7 +87,7 @@ class StockNetworkResetTests(unittest.TestCase):
     def test_standalone_bundle_has_no_repo_imports_and_runs_help(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); apk = root / 'overlay.apk'; apk.write_bytes(apk_fixture())
-            result = types.SimpleNamespace(stdout=b"package: name='org.arena.boxnetwork.overlay'\nsdkVersion:'28'\n")
+            result = types.SimpleNamespace(stdout=b"  package: name='org.arena.boxnetwork.overlay'\r\n sdkVersion:'28'  \r\n")
             with patch.object(package.subprocess, 'run', return_value=result):
                 metadata = package.package(root / 'tool.py', apk, Path('/aapt2'))
             source = (root / 'tool.py').read_text()
