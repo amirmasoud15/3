@@ -51,7 +51,12 @@ jobs:
           data = Path('deliverables/stock-overlay-resources.txt').read_text().replace('org.arena.boxnetwork.overlay:', 'android:')
           assert resource_values(data, 'array', 'config_tether_wifi_regexs') == OVERLAY_WIFI
           assert resource_values(data, 'string', 'config_ethernet_iface_regex') == ['eth0']
-          assert upstream_values(data) == OVERLAY_UPSTREAM_TYPES
+          try:
+              assert upstream_values(data) == OVERLAY_UPSTREAM_TYPES
+          except Exception:
+              message = data[-10000:]
+              print('::error title=Compiled upstream resource diagnostic::' + message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+              raise
           PY
       - name: Package and check the standalone without repository imports
         shell: bash
@@ -70,6 +75,17 @@ jobs:
           python3 deliverables/patch-stock-network-reset.py --help
           sha256sum deliverables/patch-stock-network-reset.py > deliverables/stock-reset-SHA256SUMS
           echo "::notice title=Stock reset package::$(cat deliverables/stock-reset-package.json)"
+      - name: Surface bounded public resource diagnostics on failure
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ('stock-overlay-badging.txt', 'stock-overlay-resources.txt', 'stock-reset-errors.txt'):
+              path = Path('deliverables') / name
+              if path.exists():
+                  message = path.read_text(errors='replace')[-12000:]
+                  print('::notice title=' + name + '::' + message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
