@@ -1,6 +1,6 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48391365563",
-  "source_recipe_commit": "3d429aaa84f941327c3bb2381a4bf60977084ff7",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48394795220",
+  "source_recipe_commit": "ab9a3056306e5fda7daafff1a16000fd0045f68a",
   "qtaguid_probe_outcome": "success",
   "config_outcome": "success",
   "build_outcome": "success",
@@ -5394,7 +5394,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "06f668df97880fa91169b545dfb6cd99f4fe4bed04876c362d88e1e96707e653"
+    "archive_sha256": "4f0e356d8aa1a38038e6dd1172403f0e9d3bba4266d0db358c1b6073bd789b07"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -6192,13 +6192,13 @@
           {
             "path": "mali.ko",
             "bytes": 6485472,
-            "sha256": "de8495eb9e6b431617c4f59f2d3b6e7c831426212aa77443b347c43901ef4fb9",
+            "sha256": "39ae2c753e08f43c80958fd1a725c63c9687b992fa17faf49bcbd1054fd07065",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "5196C621CCF803C17A9C186"
+                "07515C3C05823D87A6D0A77"
               ],
               "depends": [
                 ""
@@ -6404,6 +6404,8 @@
     "enabled_in_candidate_kernel": false,
     "linked_into_candidate_kernel": false,
     "lifecycle_fix_applied": false,
+    "candidate_detach_patch_applied_to_isolated_sources": true,
+    "lifecycle_fix_validated": false,
     "runtime_tested": false,
     "ready_for_flash": false,
     "baseline_before_sha256": {
@@ -6444,6 +6446,14 @@
         "sha256": "50225159317facb5b0a8b5a4cf09f6ed0921ea41f20a61638d62d8836464775e"
       }
     ],
+    "candidate_lifetime_source_edits": [
+      {
+        "file": "net/netfilter/xt_qtaguid.c",
+        "reason": "Candidate narrow detach repair only: match every active cached net_device pointer rather than its mutable/non-unique name; preserve stash/final four-counter semantics; lazily read real stats under the existing seq-reader lock, never for already detached bindings on repeated UNREGISTER. Does not fix name-based create/tag accounting, netns isolation, rename attribution or prove runtime safety.",
+        "old_sha256": "471c104f319e5d8ac9746aea71df01127261682420b2bca5673ba279a7ad5cb0",
+        "new_sha256": "7d2e03efe7e6c2fb42e41c861bf86c5b90d1ab5130325c4f1063c5bed238ab95"
+      }
+    ],
     "compile_exit_code": 0,
     "diagnostics": [],
     "distinct_compiler_error_count": 0,
@@ -6453,8 +6463,8 @@
       {
         "path": "net/netfilter/xt_qtaguid.o",
         "architecture": "ELF32 EM_ARM",
-        "bytes": 384892,
-        "sha256": "b753834a8a8cf54c3d6ef131ccbba63293a2b564d18b5fd94412a33f46fa0a92"
+        "bytes": 383548,
+        "sha256": "dc059039cc4d6890db86400be7235145d0846511e9d7e3fbad37cc6af8c1e613"
       },
       {
         "path": "net/netfilter/xt_qtaguid_print.o",
@@ -6464,7 +6474,7 @@
       }
     ],
     "relocatable_link_exit_code": 0,
-    "combined_object_sha256": "b3ee040a45ab2e49b9a4ab1b7cd42238bcc32f600b6850de48aa455e4b808220",
+    "combined_object_sha256": "63befbc43136ffebf5185018fca871e2e4ce3a8ca2031c501b53ebad5eac30f4",
     "compiled_ARM32_builtin_objects": true,
     "undefined_combined_object_import_count": 72,
     "imports_missing_from_actual_vmlinux": [],
