@@ -118,7 +118,7 @@ public final class HomeActivity extends Activity {
         LinearLayout navigation=new LinearLayout(this);navigation.setGravity(Gravity.CENTER);
         String[] names={text("Home","خانه"),text("All apps","برنامه‌ها"),text("Favorites","علاقه‌مندی‌ها"),text("Settings","تنظیمات")};
         for(int i=0;i<4;i++){
-            final int index=i;TextView tab=label(names[i],15,MUTED);tab.setTag("tab-"+i);tab.setGravity(Gravity.CENTER);tab.setPadding(dp(14),dp(10),dp(14),dp(10));tab.setFocusable(true);tab.setClickable(true);tab.setSingleLine(true);
+            final int index=i;TextView tab=label(names[i],15,MUTED);tab.setTag("tab-"+i);tab.setGravity(Gravity.CENTER);tab.setPadding(dp(14),dp(10),dp(14),dp(10));tab.setFocusable(true);tab.setFocusableInTouchMode(true);tab.setClickable(true);tab.setSingleLine(true);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(44));lp.setMargins(dp(3),0,dp(3),0);navigation.addView(tab,lp);tabs[i]=tab;
             tab.setOnFocusChangeListener((view,has)->{if(has){nav=index;restoreGrid=false;}paintTabs();});
             tab.setOnClickListener(view->{if(index==3)options();else{page=index;showApps();paintTabs();}});
@@ -143,7 +143,7 @@ public final class HomeActivity extends Activity {
         TextView help=label(text("HOLD OK  /  OPTIONS", "نگه‌داشتن OK: گزینه‌های برنامه"),11,MUTED);sectionRow.addView(help);root.addView(sectionRow,new LinearLayout.LayoutParams(-1,dp(30)));
         FrameLayout body=new FrameLayout(this);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
         grid=new GridView(this);grid.setTag("apps-grid");grid.setId(View.generateViewId());grid.setVerticalSpacing(dp(10));grid.setHorizontalSpacing(dp(10));grid.setPadding(dp(3),dp(3),dp(3),dp(8));grid.setClipToPadding(false);
-        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);grid.setGravity(Gravity.CENTER);grid.setSelector(surface(Color.TRANSPARENT,accent));grid.setDrawSelectorOnTop(true);grid.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);grid.setFastScrollEnabled(false);
+        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);grid.setGravity(Gravity.CENTER);grid.setSelector(surface(Color.TRANSPARENT,accent));grid.setDrawSelectorOnTop(true);grid.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);grid.setFastScrollEnabled(false);grid.setFocusable(true);grid.setFocusableInTouchMode(true);
         grid.setOnItemClickListener((parent,view,position,id)->{if(position<visible.size())launch(visible.get(position));});
         grid.setOnItemLongClickListener((parent,view,position,id)->{if(position<visible.size())appMenu(visible.get(position));return true;});
         grid.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onNothingSelected(AdapterView<?> p){}public void onItemSelected(AdapterView<?> p,View v,int position,long id){if(position>=0&&position<visible.size())focusKey=visible.get(position).key;}});

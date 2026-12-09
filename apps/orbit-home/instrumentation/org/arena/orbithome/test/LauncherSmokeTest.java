@@ -13,7 +13,11 @@ public final class LauncherSmokeTest extends Instrumentation {
     private int checks=0;
     private void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
     private View tagged(String name){return activity.getWindow().getDecorView().findViewWithTag(name);}
-    private void ui(Runnable action){runOnMainSync(action);waitForIdleSync();}
+    private void ui(Runnable action){
+        final Throwable[] error={null};
+        runOnMainSync(()->{try{action.run();}catch(Throwable caught){error[0]=caught;}});
+        waitForIdleSync();if(error[0]!=null)throw new AssertionError(error[0]);
+    }
     private void key(int code){
         long now=SystemClock.uptimeMillis();
         check(getUiAutomation().injectInputEvent(new KeyEvent(now,now,KeyEvent.ACTION_DOWN,code,0),true),"key down injected");
@@ -29,13 +33,14 @@ public final class LauncherSmokeTest extends Instrumentation {
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
+            setInTouchMode(false);
             getTargetContext().getSharedPreferences("orbit",0).edit().clear().commit();
             Intent intent=new Intent(Intent.ACTION_MAIN).setClassName("org.arena.orbithome","org.arena.orbithome.HomeActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             activity=startActivitySync(intent);waitForIdleSync();
             // Poll bounded UI state, not a guessed fixed startup sleep.
             long deadline=SystemClock.uptimeMillis()+20000;
             while(SystemClock.uptimeMillis()<deadline){final boolean[] ready={false};ui(()->ready[0]=((GridView)tagged("apps-grid")).getCount()>0);if(ready[0])break;SystemClock.sleep(100);}
-            ui(()->{check(tagged("orbit-root")!=null,"root");check(((GridView)tagged("apps-grid")).getCount()>0,"async app inventory");check(((TextView)tagged("clock")).length()>0,"clock");tagged("tab-0").requestFocus();});
+            ui(()->{check(tagged("orbit-root")!=null,"root");check(((GridView)tagged("apps-grid")).getCount()>0,"async app inventory");check(((TextView)tagged("clock")).length()>0,"clock");tagged("tab-0").requestFocus();check(tagged("tab-0").hasFocus(),"initial tab focus");});
             key(KeyEvent.KEYCODE_DPAD_DOWN);
             ui(()->check(tagged("apps-grid").hasFocus(),"D-pad enters grid"));
             key(KeyEvent.KEYCODE_DPAD_UP);
