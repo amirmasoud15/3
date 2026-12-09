@@ -1,0 +1,8 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48357927694",
+  "source_recipe_commit": "e92657a983cc901d07fb5629f19474cf3151433e",
+  "kernel_sha256": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196",
+  "symvers_sha256": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+  "ready_for_flash": false,
+  "metadata_only": true
+}
