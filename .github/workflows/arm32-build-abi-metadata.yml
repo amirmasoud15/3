@@ -1,0 +1,44 @@
+name: Record exact latest ARM32 build ABI metadata
+on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths: [".github/workflows/arm32-build-abi-metadata.yml"]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Copy only ABI metadata from the successful known build
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess
+          from pathlib import Path
+          run_id='48357927694'
+          run=json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+run_id]))
+          if run['conclusion']!='success' or run['head_branch']!='arena/f2a80eb2-3' or run['path']!='.github/workflows/stock-arm32-droidspaces-kernel.yml':
+              raise ValueError('Unexpected build provenance')
+          src=Path('.cache/arm32-abi-download')
+          subprocess.run(['gh','run','download',run_id,'--name','Stock-derived-ARM32-kernel-comparison-NOT-FOR-FLASH','--dir',str(src)],check=True)
+          fit=json.loads((src/'boot-fit.json').read_text())
+          if not fit['fits_whole_boot_partition'] or fit['vmlinux_architecture']!='ELF32 EM_ARM':raise ValueError('Architecture/fit failure')
+          out=Path('config/arm32-builds')/run_id;out.mkdir(parents=True,exist_ok=True)
+          symbols=(src/'Module.symvers').read_bytes()
+          (out/'Module.symvers').write_bytes(symbols)
+          manifest={'run_url':run['html_url'],'source_recipe_commit':run['head_sha'],'kernel_sha256':hashlib.sha256((src/'kernel-ARM32-EXPERIMENTAL.zImage').read_bytes()).hexdigest(),'symvers_sha256':hashlib.sha256(symbols).hexdigest(),'ready_for_flash':False,'metadata_only':True}
+          (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/arm32-builds/48357927694/
+          git commit -m 'Record exact Module.symvers and kernel identity from successful ARM32 build 48357927694'
+          gh auth setup-git
+          git pull --rebase origin arena/f2a80eb2-3
+          git push origin arena/f2a80eb2-3
