@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from probe_arm32_external_drivers import diagnostics, git_blob_sha, safe_path, prepare, unresolved_links, build_environment
+from probe_arm32_external_drivers import diagnostics, git_blob_sha, safe_path, prepare, unresolved_links, build_environment, distinct_compiler_errors, run_probe
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -176,6 +176,40 @@ int main(void) {
             else:self.assertRegex(source['tar_sha256'], r'^[0-9a-f]{64}$')
         gpu = next(x for x in profile['sources'] if x['id'] == 'mali')
         self.assertIn('platform/Kbuild.amlogic', [x['target'] for x in gpu['files']])
+
+    def test_wmm_indentation_fixes_preserve_existing_c_control_flow(self):
+        profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
+        wifi = next(source for source in profile['sources'] if source['id'] == 'wifi')
+        edits = [e for e in wifi['source_edits'] if e['file'].endswith('/que_mgt.c')]
+        self.assertEqual(len(edits), 2)
+        for edit in edits:
+            self.assertEqual(''.join(edit['old'].split()), ''.join(edit['new'].split()))
+            self.assertEqual(edit['count'], 1)
+
+    def test_distinct_compiler_errors_keep_other_causes_and_bound_output(self):
+        log = '\n'.join(f'x.c:{n}: error: obsolete API' for n in range(70))
+        result = distinct_compiler_errors(log + '\ny.c:8: error: unrelated type mismatch')
+        self.assertEqual(result['distinct_compiler_error_count'], 2)
+        self.assertTrue(result['distinct_compiler_errors'][1].endswith('unrelated type mismatch'))
+        result = distinct_compiler_errors('\n'.join(f'x.c: error: cause {n}' for n in range(80)))
+        self.assertEqual(len(result['distinct_compiler_errors']), 64)
+        self.assertEqual(result['distinct_compiler_errors_omitted'], 16)
+
+    def test_keep_going_does_not_turn_failed_compile_into_module_success(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = {'id': 'wifi', 'repository': 'test/repo', 'commit': 'a' * 40}
+            failure = subprocess.CompletedProcess([], 2, b'x.c: error: real type mismatch')
+            with patch('probe_arm32_external_drivers.prepare'), \
+                 patch('probe_arm32_external_drivers.subprocess.run', return_value=failure) as make, \
+                 patch('probe_arm32_external_drivers.collect') as collect:
+                row = run_probe(source, root / 'driver', root / 'kernel', root / 'out')
+            self.assertIn('--keep-going', make.call_args.args[0])
+            self.assertEqual(row['build_exit_code'], 2)
+            self.assertNotIn('compiled_ARM32_modules', row)
+            self.assertNotIn('link_checks_pass', row)
+            self.assertFalse(row['ready_for_flash'])
+            collect.assert_not_called()
 
     def test_diagnostics_do_not_publish_normal_output(self):
         self.assertEqual(diagnostics('private normal output\nfoo.c:4: error: bad type\n'), ['foo.c:4: error: bad type'])

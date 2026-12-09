@@ -1059,6 +1059,20 @@
           "new": "\t/* rKfifo is embedded storage, never a nullable allocation pointer.\n\t * The kfifo_alloc return-value check above handles allocation failure.\n\t */",
           "count": 1,
           "reason": "Real GCC -Werror=address in run 48381117231. Remove impossible address-of-embedded-object NULL check after the actual checked kfifo_alloc call, preserving failure cleanup and allocation behavior."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+          "old": "\t\t\t\t\t\tprStaRec->fgIsWmmSupported = TRUE;\n\t\t\t\t\t\tprStaRec->fgIsUapsdSupported =\n\t\t\t\t\t\t    (((((P_IE_WMM_PARAM_T) pucIE)->ucQosInfo) & WMM_QOS_INFO_UAPSD) ?\n\t\t\t\t\t\t     TRUE : FALSE);",
+          "new": "\t\t\t\t\tprStaRec->fgIsWmmSupported = TRUE;\n\t\t\t\t\tprStaRec->fgIsUapsdSupported =\n\t\t\t\t\t    (((((P_IE_WMM_PARAM_T) pucIE)->ucQosInfo) & WMM_QOS_INFO_UAPSD) ?\n\t\t\t\t\t     TRUE : FALSE);",
+          "count": 1,
+          "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM PARAM path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+          "old": "\t\t\t\t\t\tprStaRec->fgIsWmmSupported = TRUE;\n\t\t\t\t\t\tprStaRec->fgIsUapsdSupported =\n\t\t\t\t\t\t    (((((P_IE_WMM_INFO_T) pucIE)->ucQosInfo) & WMM_QOS_INFO_UAPSD) ?\n\t\t\t\t\t\t     TRUE : FALSE);",
+          "new": "\t\t\t\t\tprStaRec->fgIsWmmSupported = TRUE;\n\t\t\t\t\tprStaRec->fgIsUapsdSupported =\n\t\t\t\t\t    (((((P_IE_WMM_INFO_T) pucIE)->ucQosInfo) & WMM_QOS_INFO_UAPSD) ?\n\t\t\t\t\t     TRUE : FALSE);",
+          "count": 1,
+          "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM INFO path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics."
         }
       ],
       "previous_probe": {

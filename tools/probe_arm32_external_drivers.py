@@ -105,6 +105,23 @@ def diagnostics(text):
     return rows if len(rows) <= 24 else rows[:12] + rows[-12:]
 
 
+def distinct_compiler_errors(text):
+    # Many uses of one obsolete API can otherwise hide a second root cause.
+    # Keep the first location for each distinct compiler message, bounded in JSON.
+    seen = set()
+    rows = []
+    for line in text.splitlines():
+        if 'error:' not in line:
+            continue
+        message = line.split('error:', 1)[1].strip()
+        if message not in seen:
+            seen.add(message)
+            rows.append(line)
+    return {'distinct_compiler_error_count': len(rows),
+            'distinct_compiler_errors': rows[:64],
+            'distinct_compiler_errors_omitted': max(0, len(rows) - 64)}
+
+
 def unresolved_links(text):
     # Decide against the COMPLETE log, never the truncated diagnostic display.
     return [line for line in text.splitlines()
@@ -124,7 +141,7 @@ def build_environment(environment):
 def run_probe(source, directory, kernel, out):
     prepare(source, directory)
     source_edits = apply(directory, source.get('source_edits', []))
-    make = ['make', 'ARCH=arm', 'CROSS_COMPILE=arm-linux-gnueabi-', '-j4']
+    make = ['make', '--keep-going', 'ARCH=arm', 'CROSS_COMPILE=arm-linux-gnueabi-', '-j4']
     if source['id'] == 'mali':
         command = make + ['-C', str(directory), 'KDIR=' + str(out)] + source.get('make_vars', [])
     else:
@@ -139,6 +156,7 @@ def run_probe(source, directory, kernel, out):
     text = result.stdout.decode('utf-8', errors='backslashreplace')
     row = {'id': source['id'], 'repository': source['repository'], 'commit': source['commit'],
            'build_exit_code': result.returncode, 'source_edits': source_edits, 'diagnostics': diagnostics(text), 'runtime_tested': False, 'ready_for_flash': False}
+    row.update(distinct_compiler_errors(text))
     if result.returncode == 0:
         row['modules'] = collect(directory)
         if not row['modules']:
