@@ -25,7 +25,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p .cache
-          if ! "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-29' 'build-tools;35.0.0' 'emulator' 'system-images;android-28;google_apis;x86_64' 'system-images;android-29;default;x86_64' > .cache/sdk-install.log 2>&1; then
+          PACKAGES=('platforms;android-29' 'build-tools;35.0.0' 'system-images;android-28;google_apis;x86_64' 'system-images;android-29;default;x86_64')
+          if [ ! -x "$ANDROID_HOME/emulator/emulator" ]; then PACKAGES+=('emulator'); fi
+          SDK_OK=0
+          for TRY in 1 2 3; do
+            if "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "${PACKAGES[@]}" > .cache/sdk-install.log 2>&1; then SDK_OK=1; break; fi
+            echo "Retry SDK acquisition: $TRY"
+          done
+          if [ "$SDK_OK" != 1 ]; then
             python3 - <<'PY'
           from pathlib import Path
           text=Path('.cache/sdk-install.log').read_text(errors='replace')[-4500:]
