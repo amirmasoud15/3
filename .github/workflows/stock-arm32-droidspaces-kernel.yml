@@ -148,6 +148,7 @@ jobs:
           git add config/stock-arm32-kernel-build.json
           git commit -m 'Record actual stock-config comparison and ARM32 build/16MiB fit outcomes'
           gh auth setup-git
+          git pull --rebase origin arena/f2a80eb2-3
           git push origin arena/f2a80eb2-3
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
