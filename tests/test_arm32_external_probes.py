@@ -2,6 +2,8 @@ import json
 import hashlib
 import io
 import tarfile
+import shutil
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -56,9 +58,55 @@ class ExternalProbeTests(unittest.TestCase):
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
         wifi = next(source for source in profile['sources'] if source['id'] == 'wifi')
         self.assertEqual(len(wifi['source_edits']), 2)
-        for edit in wifi['source_edits']:
+        for edit in wifi['previous_probe']['source_edits']:
             self.assertEqual(''.join(edit['old'].split()), ''.join(edit['new'].split()))
             self.assertEqual(edit['count'], 1)
+
+    def test_android_wifi_selection_preserves_upstream_chip_and_sdio_settings(self):
+        profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
+        wifi = next(source for source in profile['sources'] if source['id'] == 'wifi')
+        self.assertEqual(wifi['repository'], 'khadas/android_hardware_wifi_mtk_drivers_mt7668')
+        self.assertEqual(wifi['module_subdir'], 'drv_wlan/MT6632/wlan')
+        self.assertEqual(wifi['make_vars'], [])
+        self.assertEqual(wifi['previous_probe']['repository'], 'chewitt/MT7668')
+
+    def test_wifi_pointer_copy_fixes_compile_and_copy_caller_bytes(self):
+        compiler = shutil.which('cc')
+        if not compiler:
+            self.skipTest('Host C compiler unavailable')
+        profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
+        edits = next(source for source in profile['sources'] if source['id'] == 'wifi')['source_edits']
+        code = r'''#include <stdint.h>
+#include <string.h>
+#include <assert.h>
+typedef uint16_t UINT_16;
+#define MAC_ADDR_LEN 6
+static void copy_pn(UINT_16 au2XSTS[12], unsigned char out[24]) {
+    struct { struct { unsigned char ucBuf[24]; } rProfilePnWrite; } rTxBfActionInfo;
+    PN_COPY
+    memcpy(out, rTxBfActionInfo.rProfilePnWrite.ucBuf, 24);
+}
+static void copy_mac(unsigned char ucBssId[6], unsigned char out[6]) {
+    struct { unsigned char aucBSSID[6]; } bss, *prBssInfo = &bss;
+    MAC_COPY
+    memcpy(out, prBssInfo->aucBSSID, 6);
+}
+int main(void) {
+    UINT_16 pn[12]; unsigned char out[24];
+    unsigned char mac[6] = {0x02,0x17,0x2a,0x81,0xd0,0xff}, copied[6];
+    for (unsigned i=0; i<12; i++) pn[i] = (UINT_16)(0x1200 + i*17);
+    copy_pn(pn, out); copy_mac(mac, copied);
+    assert(memcmp(pn, out, 24) == 0);
+    assert(memcmp(mac, copied, 6) == 0);
+    return 0;
+}
+'''
+        code = code.replace('PN_COPY', edits[0]['new']).replace('MAC_COPY', edits[1]['new'])
+        with tempfile.TemporaryDirectory() as directory:
+            source, binary = Path(directory) / 'copies.c', Path(directory) / 'copies'
+            source.write_text(code)
+            subprocess.run([compiler, '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', str(source), '-o', str(binary)], check=True, capture_output=True)
+            subprocess.run([str(binary)], check=True, capture_output=True)
 
     def test_source_pins_and_destinations_are_explicit(self):
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())

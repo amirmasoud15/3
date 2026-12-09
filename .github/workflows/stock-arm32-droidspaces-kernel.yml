@@ -34,6 +34,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
           python3 -m unittest discover -s tests -p test_stock_arm32_kernel.py -v
+          python3 -m unittest discover -s tests -p test_arm32_external_probes.py -v
           mkdir -p .cache/a32 reports/stock-arm32
       - name: Exact stock boot authority and pinned previously examined Amlogic source
         env:
@@ -143,6 +144,8 @@ jobs:
           FIT_OUTCOME: ${{ steps.fit.outcome }}
           EXTERNAL_OUTCOME: ${{ steps.external.outcome }}
         run: |
+          gh auth setup-git
+          git pull --ff-only origin arena/f2a80eb2-3
           python3 - <<'PY'
           import json,os
           from pathlib import Path
@@ -157,8 +160,6 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add config/stock-arm32-kernel-build.json
           git commit -m 'Record actual stock-config comparison and ARM32 build/16MiB fit outcomes'
-          gh auth setup-git
-          git pull --rebase origin arena/f2a80eb2-3
           git push origin arena/f2a80eb2-3
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

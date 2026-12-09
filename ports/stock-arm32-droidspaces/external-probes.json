@@ -976,30 +976,50 @@
     },
     {
       "id": "wifi",
-      "repository": "chewitt/MT7668",
-      "commit": "45794d38d1eb69fb5c120287c8fcf41c91731dbd",
-      "tar_sha256": "215f819a896b76abf05b92ac3dff0fca7ebb89081ce2c8cc9a15bd47cf5232c7",
-      "module_subdir": ".",
-      "make_vars": [
-        "WLAN_CHIP_ID=MT7668"
-      ],
-      "evidence": "037a:7608 matches; LibreELEC-port candidate is compile-probe only, NOT an accepted Android stock replacement.",
+      "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
+      "commit": "43357a9d8d9bc2f44b89a0ef5775f5e6f122d766",
+      "tar_sha256": "ffbfa0726fa6f0f5fdf861d7abcacf405764e55c941f4b61ff52c7174f60238b",
+      "module_subdir": "drv_wlan/MT6632/wlan",
+      "make_vars": [],
+      "evidence": "Android MT7668 candidate with SDIO 037a:7608 and native module name wlan_mt76x8_sdio. Its original MT6632 family macro and SDIO build settings are preserved. Not proven exact stock source or firmware/vendor-command compatible.",
       "source_edits": [
         {
-          "file": "nic/nic.c",
-          "old": "\t\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\t\tprCmdInfo = NULL;",
-          "new": "\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\tprCmdInfo = NULL;",
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+          "old": "memcpy(&rTxBfActionInfo.rProfilePnWrite.ucBuf[0], &au2XSTS, sizeof(UINT_16)*12);",
+          "new": "memcpy(&rTxBfActionInfo.rProfilePnWrite.ucBuf[0], au2XSTS, sizeof(UINT_16)*12);",
           "count": 1,
-          "reason": "Fix actual GCC misleading-indentation error from run 48367160823. These queue insertion and clearing statements are outside the preceding single-statement if (whose body is break); whitespace-only correction preserves existing control flow and all warnings."
+          "reason": "Copy the 24 bytes of caller-supplied PFMU array, not bytes starting at the local pointer variable. Array parameter decays to UINT_16*. Same bug produced actual ARM32 stringop-overread failure in preceding candidate; verified present in this pinned source."
         },
         {
-          "file": "nic/nic.c",
-          "old": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\t\tprMsduInfo = NULL;",
-          "new": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\tprMsduInfo = NULL;",
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+          "old": "memcpy(&prBssInfo->aucBSSID, &ucBssId, MAC_ADDR_LEN);",
+          "new": "memcpy(&prBssInfo->aucBSSID, ucBssId, MAC_ADDR_LEN);",
           "count": 1,
-          "reason": "Fix actual GCC misleading-indentation error from run 48367160823. These queue insertion and clearing statements are outside the preceding single-statement if (whose body is break); whitespace-only correction preserves existing control flow and all warnings."
+          "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement."
         }
-      ]
+      ],
+      "previous_probe": {
+        "repository": "chewitt/MT7668",
+        "commit": "45794d38d1eb69fb5c120287c8fcf41c91731dbd",
+        "source_edits": [
+          {
+            "file": "nic/nic.c",
+            "old": "\t\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\t\tprCmdInfo = NULL;",
+            "new": "\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\tprCmdInfo = NULL;",
+            "count": 1,
+            "reason": "Fix actual GCC misleading-indentation error from run 48367160823. These queue insertion and clearing statements are outside the preceding single-statement if (whose body is break); whitespace-only correction preserves existing control flow and all warnings."
+          },
+          {
+            "file": "nic/nic.c",
+            "old": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\t\tprMsduInfo = NULL;",
+            "new": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\tprMsduInfo = NULL;",
+            "count": 1,
+            "reason": "Fix actual GCC misleading-indentation error from run 48367160823. These queue insertion and clearing statements are outside the preceding single-statement if (whose body is break); whitespace-only correction preserves existing control flow and all warnings."
+          }
+        ],
+        "run": "48369117088",
+        "rejected_for": "Real compile failures: undefined abd123 DFS identifiers in gl_wext_priv.c and address-of-pointer memcpy overreads in gl_hook_api.c. Do not silently disable DFS/compiler diagnostics."
+      }
     }
   ]
 }
