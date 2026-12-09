@@ -40,6 +40,7 @@
     "ro.product.cpu.abilist64": ""
   },
   "donor_system_prefix": "",
+  "donor_linker_path": null,
   "donor_linker_elf": null,
   "donor_binder_abi": {
     "status": "static-evidence",
@@ -93,6 +94,16 @@
     "vendor_external_class_references": [],
     "native_libraries": [],
     "reflection_and_runtime_dependencies_fully_resolved": false,
+    "resource_manifest_component_identifiers": [
+      "com.android.tv.settings.FRAGMENT_CLASS",
+      "com.android.tv.settings.action.MIGRATE_STORAGE",
+      "com.android.tv.settings.action.MOVE_APP",
+      "com.android.tv.settings.action.NEW_STORAGE",
+      "com.android.tv.settings.action.UNMOUNT_STORAGE",
+      "com.android.tv.settings.inputmethod.KeyboardLayoutPickerFragment",
+      "com.android.tv.settings.name",
+      "com.android.tv.settings.vpn.VpnCreateActivity"
+    ],
     "apk_sha256": "a7f45098886eefd2fadd7d233b8a7a2064872be3619a0ee40962116c370e818c",
     "signer_sha256": [
       "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8"
