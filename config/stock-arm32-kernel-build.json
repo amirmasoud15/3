@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48344646074",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48349364813",
   "config_outcome": "success",
-  "build_outcome": "failure",
-  "fit_outcome": "skipped",
+  "build_outcome": "success",
+  "fit_outcome": "success",
   "ready_for_flash": false,
   "device_tested": false,
   "extraction": {
@@ -4593,14 +4593,19 @@
   },
   "stock-vs-container-target": {
     "stock_symbols": 4516,
-    "source_symbols": 4594,
-    "shared_symbols": 4498,
-    "equal_shared_symbols": 4481,
-    "changed_shared_symbols": 17,
-    "stock_symbols_absent_from_source": 18,
-    "source_symbols_absent_from_stock": 96,
-    "equal_shared_percent": 99.622,
+    "source_symbols": 4597,
+    "shared_symbols": 4500,
+    "equal_shared_symbols": 4482,
+    "changed_shared_symbols": 18,
+    "stock_symbols_absent_from_source": 16,
+    "source_symbols_absent_from_stock": 97,
+    "equal_shared_percent": 99.6,
     "changes": [
+      {
+        "symbol": "CONFIG_AMLOGIC_USER_FAULT",
+        "stock": "y",
+        "source": "n"
+      },
       {
         "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
         "stock": "y",
@@ -4729,10 +4734,6 @@
         "value": "n"
       },
       {
-        "symbol": "CONFIG_FRAME_POINTER",
-        "value": "y"
-      },
-      {
         "symbol": "CONFIG_INPUT_KEYCHORD",
         "value": "n"
       },
@@ -4747,10 +4748,6 @@
       {
         "symbol": "CONFIG_NVM",
         "value": "n"
-      },
-      {
-        "symbol": "CONFIG_OLD_MCOUNT",
-        "value": "y"
       },
       {
         "symbol": "CONFIG_R3964",
@@ -4836,7 +4833,11 @@
       },
       {
         "symbol": "CONFIG_AMLOGIC_VOUT_CLK_SERVE",
-        "value": "n"
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_ARCH_WANT_FRAME_POINTERS",
+        "value": "y"
       },
       {
         "symbol": "CONFIG_AUGMENT_ARG_LIMIT",
@@ -5112,7 +5113,7 @@
       },
       {
         "symbol": "CONFIG_UNWINDER_FRAME_POINTER",
-        "value": "n"
+        "value": "y"
       },
       {
         "symbol": "CONFIG_USB_ROLE_SWITCH",
@@ -5159,7 +5160,9 @@
     "native_ARM32_requested": true,
     "droidspaces_runtime_tested": false,
     "full_hardware_parity_verified": false,
-    "upstream_non_GKI_patches_review_pending": true,
+    "upstream_non_GKI_patches_review_pending": false,
+    "cgroup_prefix_patch_adapted": true,
+    "qtaguid_patch_not_applicable_driver_absent": true,
     "ready_for_flash": false
   },
   "stock-gxlx-pinctrl-recovery": {
@@ -5170,5 +5173,25 @@
     "hardware_tested": false,
     "board_install_approved": false,
     "dtb_modified": false
+  },
+  "boot-fit": {
+    "kernel_zimage_bytes": 9967232,
+    "kernel_wrapped_bytes": 9967296,
+    "ramdisk_bytes": 1486460,
+    "multidtb_bytes": 180224,
+    "boot_partition_bytes": 16777216,
+    "boot_used_padded_bytes": 11636736,
+    "boot_spare_bytes": 5140480,
+    "fits_whole_boot_partition": true,
+    "stock_ramdisk_preserved": true,
+    "stock_multidtb_preserved": true,
+    "stock_load_addresses_preserved": true,
+    "kernel_payload_readback_verified": true,
+    "boot_sha256": "756f8a368453d22358232c3f568f6f04280614db2a9f264bcce968def66c5bd1",
+    "board_boot_tested": false,
+    "module_compatibility_verified": false,
+    "droidspaces_runtime_tested": false,
+    "ready_for_flash": false,
+    "vmlinux_architecture": "ELF32 EM_ARM"
   }
 }
