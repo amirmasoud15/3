@@ -109,5 +109,7 @@
   "qtaguid_detach_candidate_review": "config/stock-arm32-qtaguid-detach-candidate.json",
   "qtaguid_detach_candidate_compile_evidence": "config/arm32-probes/48394795220.json",
   "qtaguid_passive_candidate_review": "config/stock-arm32-qtaguid-passive-candidate.json",
-  "qtaguid_passive_candidate_compile_evidence": "config/arm32-probes/48397773942.json"
+  "qtaguid_passive_candidate_compile_evidence": "config/arm32-probes/48397773942.json",
+  "qtaguid_source_bound_namespace_audit": "config/stock-arm32-qtaguid-namespace-audit.json",
+  "qtaguid_namespace_design_gates": "docs/stock-arm32-qtaguid-namespace-plan.md"
 }

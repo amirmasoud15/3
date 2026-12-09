@@ -252,3 +252,34 @@ Passive-cleanup checkpoint: **513 tests, 57 skipped, no failures**. Active
 module-filename build coverage remains **26/28 = 92.9%**; neither isolated
 QTAGUID objects nor extra tests increase that count. Project-completion and
 hardware-functionality percentages remain unknown, not inferred from builds.
+
+
+## Source-bound namespace identity audit (no new kernel change)
+
+The namespace follow-up now executes seven actual original-source function
+bodies and their counterparts from the ARM32-compiled passive-cleanup candidate
+with explicit host contracts. It reproduces same-name creation rebinding,
+packet attribution to the other cached binding, device-identity loss at the UID
+call boundary, and packet misses after a retained old name. It also confirms
+that the candidate fixes the separate wrong-device/old-name detach behaviors in
+these host scenarios. This is stronger source-bound evidence than the earlier
+Python counterexample model, but **not a real Linux netns or board test**.
+
+Tool: `tools/audit_qtaguid_namespace.py`. Results/provenance:
+`config/stock-arm32-qtaguid-namespace-audit.json`. Exact original GPL function
+fixtures allow offline regressions; the read-only dedicated host CI job verifies
+the full pinned source and its candidate hash chain before repeating the audit.
+No kernel input was changed, so this does not trigger or claim another ARM32
+kernel build.
+
+Before changing keys, the design must resolve Android proc visibility,
+consistent live-device identity across creation/packet/tag paths, historical
+counter attribution and namespace destruction. A bare namespace pointer, a
+reusable namespace inode number, or a permanent namespace reference is not by
+itself a safe fix. Dropping container traffic or bypassing UID permissions is
+not an accepted shortcut. Detailed gates and reproduction:
+`docs/stock-arm32-qtaguid-namespace-plan.md`.
+
+Filename-build coverage remains **26/28 = 92.9%**; project/hardware percentages
+remain unknown. No namespace fix has been applied and QTAGUID remains disabled
+and absent from the kernel image; `ready_for_flash=false`.
