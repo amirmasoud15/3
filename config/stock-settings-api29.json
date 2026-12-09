@@ -1,0 +1,333 @@
+{
+  "app_class_count": 2467,
+  "framework_class_count": 26682,
+  "missing_classes": [
+    "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;",
+    "Lcom/android/internal/inputmethod/InputMethodUtils$InputMethodSettings;",
+    "Lcom/android/internal/inputmethod/InputMethodUtils;",
+    "Llibcore/util/TimeZoneFinder;"
+  ],
+  "missing_methods": [
+    {
+      "class": "Landroid/app/AppOpsManager$OpEntry;",
+      "name": "getDuration",
+      "descriptor": "()I",
+      "declaring_class_missing": false
+    },
+    {
+      "class": "Landroid/content/pm/IPackageManager;",
+      "name": "installExistingPackageAsUser",
+      "descriptor": "(Ljava/lang/String;III)I",
+      "declaring_class_missing": false
+    },
+    {
+      "class": "Landroid/hardware/usb/IUsbManager;",
+      "name": "clearUsbDebuggingKeys",
+      "descriptor": "()V",
+      "declaring_class_missing": false
+    },
+    {
+      "class": "Landroid/net/ConnectivityManager;",
+      "name": "setAlwaysOnVpnPackageForUser",
+      "descriptor": "(ILjava/lang/String;Z)Z",
+      "declaring_class_missing": false
+    },
+    {
+      "class": "Lcom/android/internal/inputmethod/InputMethodUtils$InputMethodSettings;",
+      "name": "<init>",
+      "descriptor": "(Landroid/content/res/Resources;Landroid/content/ContentResolver;Ljava/util/HashMap;Ljava/util/ArrayList;IZ)V",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "Lcom/android/internal/inputmethod/InputMethodUtils$InputMethodSettings;",
+      "name": "getEnabledInputMethodListLocked",
+      "descriptor": "()Ljava/util/ArrayList;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+      "name": "containsSubtypeOf",
+      "descriptor": "(Landroid/view/inputmethod/InputMethodInfo;Ljava/util/Locale;ZLjava/lang/String;)Z",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+      "name": "getLanguageFromLocaleString",
+      "descriptor": "(Ljava/lang/String;)Ljava/lang/String;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+      "name": "isSystemIme",
+      "descriptor": "(Landroid/view/inputmethod/InputMethodInfo;)Z",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+      "name": "isSystemImeThatHasSubtypeOf",
+      "descriptor": "(Landroid/view/inputmethod/InputMethodInfo;Landroid/content/Context;ZLjava/util/Locale;ZLjava/lang/String;)Z",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "Lcom/android/internal/widget/ILockSettings;",
+      "name": "checkCredential",
+      "descriptor": "(Ljava/lang/String;IILcom/android/internal/widget/ICheckCredentialProgressCallback;)Lcom/android/internal/widget/VerifyCredentialResponse;",
+      "declaring_class_missing": false
+    },
+    {
+      "class": "Lcom/android/internal/widget/LockPatternUtils;",
+      "name": "clearLock",
+      "descriptor": "(Ljava/lang/String;I)V",
+      "declaring_class_missing": false
+    },
+    {
+      "class": "Lcom/android/internal/widget/LockPatternUtils;",
+      "name": "saveLockPassword",
+      "descriptor": "(Ljava/lang/String;Ljava/lang/String;II)V",
+      "declaring_class_missing": false
+    },
+    {
+      "class": "Llibcore/util/TimeZoneFinder;",
+      "name": "getInstance",
+      "descriptor": "()Llibcore/util/TimeZoneFinder;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "Llibcore/util/TimeZoneFinder;",
+      "name": "lookupTimeZoneIdsByCountry",
+      "descriptor": "(Ljava/lang/String;)Ljava/util/List;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "[I",
+      "name": "clone",
+      "descriptor": "()Ljava/lang/Object;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "[J",
+      "name": "clone",
+      "descriptor": "()Ljava/lang/Object;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "[Landroid/arch/lifecycle/Lifecycle$Event;",
+      "name": "clone",
+      "descriptor": "()Ljava/lang/Object;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "[Landroid/arch/lifecycle/Lifecycle$State;",
+      "name": "clone",
+      "descriptor": "()Ljava/lang/Object;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "[Ljava/lang/Object;",
+      "name": "clone",
+      "descriptor": "()Ljava/lang/Object;",
+      "declaring_class_missing": true
+    }
+  ],
+  "missing_fields": [
+    {
+      "class": "Landroid/os/Build;",
+      "name": "USER_MODEL",
+      "descriptor": "Ljava/lang/String;",
+      "declaring_class_missing": false
+    },
+    {
+      "class": "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;",
+      "name": "TABLE_PACKAGES_COLUMNS",
+      "descriptor": "[Ljava/lang/String;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;",
+      "name": "TABLE_PERMISSIONS_COLUMNS",
+      "descriptor": "[Ljava/lang/String;",
+      "declaring_class_missing": true
+    },
+    {
+      "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+      "name": "SUBTYPE_MODE_ANY",
+      "descriptor": "Ljava/lang/String;",
+      "declaring_class_missing": true
+    }
+  ],
+  "scope": "DEX ID references against selected bootclasspath definitions with superclass/interface lookup",
+  "reference_existence_is_not_runtime_reachability": true,
+  "access_flags_and_hidden_api_policy_checked": false,
+  "member_resolution_is_not_runtime_test": true,
+  "stock_apk_sha256": "a7f45098886eefd2fadd7d233b8a7a2064872be3619a0ee40962116c370e818c",
+  "base_sha256": "11382606b543a0b8fb722f436d94a361811abe441f1249189eb0976481228d0e",
+  "bootclasspath": {
+    "export_sources": [
+      "/etc/init/init.treble-environ.rc"
+    ],
+    "jars": [
+      {
+        "declared_path": "/apex/com.android.runtime/javalib/core-oj.jar",
+        "physical_path": "/apex/com.android.runtime.debug/javalib/core-oj.jar"
+      },
+      {
+        "declared_path": "/apex/com.android.runtime/javalib/core-libart.jar",
+        "physical_path": "/apex/com.android.runtime.debug/javalib/core-libart.jar"
+      },
+      {
+        "declared_path": "/apex/com.android.runtime/javalib/okhttp.jar",
+        "physical_path": "/apex/com.android.runtime.debug/javalib/okhttp.jar"
+      },
+      {
+        "declared_path": "/apex/com.android.runtime/javalib/bouncycastle.jar",
+        "physical_path": "/apex/com.android.runtime.debug/javalib/bouncycastle.jar"
+      },
+      {
+        "declared_path": "/apex/com.android.runtime/javalib/apache-xml.jar",
+        "physical_path": "/apex/com.android.runtime.debug/javalib/apache-xml.jar"
+      },
+      {
+        "declared_path": "/system/framework/framework.jar",
+        "physical_path": "/framework/framework.jar"
+      },
+      {
+        "declared_path": "/system/framework/ext.jar",
+        "physical_path": "/framework/ext.jar"
+      },
+      {
+        "declared_path": "/system/framework/telephony-common.jar",
+        "physical_path": "/framework/telephony-common.jar"
+      },
+      {
+        "declared_path": "/system/framework/voip-common.jar",
+        "physical_path": "/framework/voip-common.jar"
+      },
+      {
+        "declared_path": "/system/framework/ims-common.jar",
+        "physical_path": "/framework/ims-common.jar"
+      },
+      {
+        "declared_path": "/system/framework/android.test.base.jar",
+        "physical_path": "/framework/android.test.base.jar"
+      },
+      {
+        "declared_path": "/apex/com.android.conscrypt/javalib/conscrypt.jar",
+        "physical_path": "/apex/com.android.conscrypt/javalib/conscrypt.jar"
+      },
+      {
+        "declared_path": "/apex/com.android.media/javalib/updatable-media.jar",
+        "physical_path": "/apex/com.android.media/javalib/updatable-media.jar"
+      }
+    ]
+  },
+  "inspected_containers": [
+    {
+      "declared_path": "/apex/com.android.runtime/javalib/core-oj.jar",
+      "physical_path": "/apex/com.android.runtime.debug/javalib/core-oj.jar",
+      "classes": 3575
+    },
+    {
+      "declared_path": "/apex/com.android.runtime/javalib/core-libart.jar",
+      "physical_path": "/apex/com.android.runtime.debug/javalib/core-libart.jar",
+      "classes": 1946
+    },
+    {
+      "declared_path": "/apex/com.android.runtime/javalib/okhttp.jar",
+      "physical_path": "/apex/com.android.runtime.debug/javalib/okhttp.jar",
+      "classes": 241
+    },
+    {
+      "declared_path": "/apex/com.android.runtime/javalib/bouncycastle.jar",
+      "physical_path": "/apex/com.android.runtime.debug/javalib/bouncycastle.jar",
+      "classes": 1064
+    },
+    {
+      "declared_path": "/apex/com.android.runtime/javalib/apache-xml.jar",
+      "physical_path": "/apex/com.android.runtime.debug/javalib/apache-xml.jar",
+      "classes": 658
+    },
+    {
+      "declared_path": "/system/framework/framework.jar",
+      "physical_path": "/framework/framework.jar",
+      "classes": 16712
+    },
+    {
+      "declared_path": "/system/framework/ext.jar",
+      "physical_path": "/framework/ext.jar",
+      "classes": 622
+    },
+    {
+      "declared_path": "/system/framework/telephony-common.jar",
+      "physical_path": "/framework/telephony-common.jar",
+      "classes": 1324
+    },
+    {
+      "declared_path": "/system/framework/voip-common.jar",
+      "physical_path": "/framework/voip-common.jar",
+      "classes": 79
+    },
+    {
+      "declared_path": "/system/framework/ims-common.jar",
+      "physical_path": "/framework/ims-common.jar",
+      "classes": 62
+    },
+    {
+      "declared_path": "/system/framework/android.test.base.jar",
+      "physical_path": "/framework/android.test.base.jar",
+      "classes": 29
+    },
+    {
+      "declared_path": "/apex/com.android.conscrypt/javalib/conscrypt.jar",
+      "physical_path": "/apex/com.android.conscrypt/javalib/conscrypt.jar",
+      "classes": 313
+    },
+    {
+      "declared_path": "/apex/com.android.media/javalib/updatable-media.jar",
+      "physical_path": "/apex/com.android.media/javalib/updatable-media.jar",
+      "classes": 57
+    }
+  ],
+  "system_server_only_jars_counted_as_app_accessible": false,
+  "original_apk_modified": false,
+  "compatibility_implemented": false,
+  "ready_for_flash": false,
+  "framework_resource_ids": {
+    "xml_files_scanned": 563,
+    "possible_framework_IDs_observed": 535,
+    "stock_named_IDs_observed": 528,
+    "name_mismatches_at_same_ID": [
+      {
+        "id": "0x01030356",
+        "stock_name": "android:style/PreferenceFragment.Material",
+        "donor_name": "android:style/Preference.Material"
+      },
+      {
+        "id": "0x01040048",
+        "stock_name": "android:string/action_bar_up_description",
+        "donor_name": "android:string/accessibility_button_instructional_text"
+      },
+      {
+        "id": "0x010400e7",
+        "stock_name": "android:string/bugreport_title",
+        "donor_name": "android:string/autofill_update_yes"
+      },
+      {
+        "id": "0x01040142",
+        "stock_name": "android:string/config_headlineFontFamilyMedium",
+        "donor_name": "android:string/config_bodyFontFamilyMedium"
+      },
+      {
+        "id": "0x01060143",
+        "stock_name": "android:color/secondary_text_material_light",
+        "donor_name": "android:color/dim_foreground_disabled_holo_dark"
+      },
+      {
+        "id": "0x0106015b",
+        "stock_name": "android:color/tertiary_device_default_settings",
+        "donor_name": "android:color/group_button_dialog_focused_holo_dark"
+      }
+    ],
+    "scope": "Static named-ID comparison only; no runtime inflation/resource overlay test",
+    "numeric_literals_can_be_conservative_false_positives": true
+  }
+}
