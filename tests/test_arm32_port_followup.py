@@ -4,6 +4,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -49,6 +50,19 @@ class ARM32PortFollowupTests(unittest.TestCase):
             (root / 'module.ko').symlink_to('/etc/passwd')
             with self.assertRaisesRegex(ValueError, 'escapes'):
                 collect(root)
+
+    def test_legacy_non_utf8_author_does_not_break_vermagic_inventory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            header = bytearray(52)
+            header[:6] = b'\x7fELF\x01\x01'
+            struct.pack_into('<HH', header, 16, 1, 40)
+            (root / 'example.ko').write_bytes(header)
+            output = b'  [ 0]  author=legacy \xc3 author\n  [ 10]  vermagic=4.9.test SMP modversions ARMv7\n'
+            with patch('arm32_module_inventory.subprocess.check_output', return_value=output):
+                rows = collect(root)
+            self.assertEqual(rows[0]['modinfo']['vermagic'], ['4.9.test SMP modversions ARMv7'])
+            self.assertNotIn('author', rows[0]['modinfo'])
 
     def test_module_names_normalize_only_name_not_abi(self):
         self.assertEqual(canonical('drivers/foo-bar.ko'), 'foo_bar')

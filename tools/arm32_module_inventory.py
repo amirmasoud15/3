@@ -40,7 +40,9 @@ def collect(root, readelf='arm-linux-gnueabi-readelf'):
         data = path.read_bytes()
         if not arm32_header(data):
             raise ValueError('Module is not relocatable ELF32 EM_ARM: ' + str(path.relative_to(root)))
-        text = subprocess.check_output([readelf, '-p', '.modinfo', str(path)], text=True)
+        # Some vendor author/license strings are legacy non-UTF8. Preserve
+        # their bytes as escapes; do not fail decoding unrelated fields.
+        text = subprocess.check_output([readelf, '-p', '.modinfo', str(path)]).decode('utf-8', errors='backslashreplace')
         info = parse_modinfo(text)
         if not info.get('vermagic'):
             raise ValueError('Module lacks vermagic: ' + str(path.relative_to(root)))
@@ -83,4 +85,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        print('::error title=ARM32 module packaging::' + (type(error).__name__ + ': ' + str(error)).replace('%', '%25').replace('\n', '%0A'))
+        raise
