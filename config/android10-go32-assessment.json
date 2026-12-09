@@ -1642,6 +1642,74 @@
       "Lcom/android/internal/inputmethod/InputMethodUtils;",
       "Llibcore/util/TimeZoneFinder;"
     ],
+    "missing_class_member_references": [
+      {
+        "kind": "field",
+        "class": "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;",
+        "name": "TABLE_PACKAGES_COLUMNS",
+        "type": "[Ljava/lang/String;"
+      },
+      {
+        "kind": "field",
+        "class": "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;",
+        "name": "TABLE_PERMISSIONS_COLUMNS",
+        "type": "[Ljava/lang/String;"
+      },
+      {
+        "kind": "field",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "SUBTYPE_MODE_ANY",
+        "type": "Ljava/lang/String;"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils$InputMethodSettings;",
+        "name": "<init>",
+        "descriptor": "(Landroid/content/res/Resources;Landroid/content/ContentResolver;Ljava/util/HashMap;Ljava/util/ArrayList;IZ)V"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils$InputMethodSettings;",
+        "name": "getEnabledInputMethodListLocked",
+        "descriptor": "()Ljava/util/ArrayList;"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "containsSubtypeOf",
+        "descriptor": "(Landroid/view/inputmethod/InputMethodInfo;Ljava/util/Locale;ZLjava/lang/String;)Z"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "getLanguageFromLocaleString",
+        "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "isSystemIme",
+        "descriptor": "(Landroid/view/inputmethod/InputMethodInfo;)Z"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "isSystemImeThatHasSubtypeOf",
+        "descriptor": "(Landroid/view/inputmethod/InputMethodInfo;Landroid/content/Context;ZLjava/util/Locale;ZLjava/lang/String;)Z"
+      },
+      {
+        "kind": "method",
+        "class": "Llibcore/util/TimeZoneFinder;",
+        "name": "getInstance",
+        "descriptor": "()Llibcore/util/TimeZoneFinder;"
+      },
+      {
+        "kind": "method",
+        "class": "Llibcore/util/TimeZoneFinder;",
+        "name": "lookupTimeZoneIdsByCountry",
+        "descriptor": "(Ljava/lang/String;)Ljava/util/List;"
+      }
+    ],
     "member_signatures_checked": false,
     "reflection_resources_and_vendor_services_checked": false,
     "missing_class_list_is_conservative_including_compile_only_annotations": true

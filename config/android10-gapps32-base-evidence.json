@@ -1,0 +1,122 @@
+{
+  "scope": "Intermediate lean GApps system-only base. NOT the completed TV/Settings/device port.",
+  "source_sha256": "42164423d5b98553f282ed26c816cbf39f01df5545341d5d6144adf0dacb4048",
+  "source_unchanged": true,
+  "removed_optional_app_roots": [
+    {
+      "path": "/product/priv-app/Velvet",
+      "package": "com.google.android.googlequicksearchbox",
+      "reason": "Optional Google search/Assistant or SMS client; not required for Play Store/account sign-in"
+    },
+    {
+      "path": "/product/app/Messages",
+      "package": "com.google.android.apps.messaging",
+      "reason": "Optional Google search/Assistant or SMS client; not required for Play Store/account sign-in"
+    }
+  ],
+  "removed_regular_file_bytes": 197690298,
+  "retained_file_and_symlink_count": 3815,
+  "retained_bytes_modes_uid_gid_all_xattrs_match": true,
+  "source_envelope_transformation": {
+    "original_avb_footer": {
+      "version": [
+        1,
+        0
+      ],
+      "original_image_size": 1646882816,
+      "vbmeta_offset": 1672982528,
+      "vbmeta_size": 1536
+    },
+    "bytes_not_copied_after_filesystem": 26484736,
+    "upstream_avb_metadata_not_preserved_on_working_copy": true,
+    "candidate_is_unsigned": true,
+    "bootloader_or_runtime_verification_policy_modified": false
+  },
+  "automatic_minimized_filesystem": {
+    "block_size": 4096,
+    "blocks": 393306,
+    "filesystem_bytes": 1610981376,
+    "shared_blocks": false
+  },
+  "exact_size_rebuild": {
+    "filesystem_rebuilt_not_forced_shrink": true,
+    "inode_budget": 32768,
+    "journal_mib": 8,
+    "source_extended_attributes_replayed": 4310,
+    "source_uuid_and_volume_label_preserved": true,
+    "explicit_features": "none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,sparse_super,large_file,huge_file,uninit_bg,dir_nlink,extra_isize",
+    "source_metadata_replay_requires_final_content_and_xattr_verification": true
+  },
+  "final_image": {
+    "size": 1610612736,
+    "md5": "77c969dc99d5da68d27cf39fdde3be5b",
+    "sha1": "233b58574bef63fbca9b23ddb8d469fb1c31e5d3",
+    "sha256": "11382606b543a0b8fb722f436d94a361811abe441f1249189eb0976481228d0e"
+  },
+  "archive": {
+    "size": 536006832,
+    "md5": "066d625f944b9bf7e08e7dabfb0f3aaa",
+    "sha1": "3715bde7590288165af5a8206f99907ead886cdd",
+    "sha256": "a6a13787ddef0cd373b81a5b98faa51ef62e0723d746e5e7ef4063bb0e62ec4c"
+  },
+  "final_free_filesystem_bytes": 210026496,
+  "partition_budget_bytes": 1610612736,
+  "final_filesystem": {
+    "block_size": 4096,
+    "blocks": 393216,
+    "filesystem_bytes": 1610612736,
+    "shared_blocks": false
+  },
+  "xz_roundtrip_verified": true,
+  "read_only_e2fsck_passed": true,
+  "google_core_preserved": [
+    {
+      "path": "/product/priv-app/GmsCore/GmsCore.apk",
+      "bytes": 84793082,
+      "sha256": "a0dae9fb3c0044a070d3b71c84f12f338ebefd19e8aab13d019f3a212c49c272",
+      "package": "com.google.android.gms",
+      "version_name": "20.04.14 (120300-294335909)",
+      "min_sdk": "29",
+      "target_sdk": "29",
+      "launchable_activity": "com.google.android.gms.bugreport.BugreportActivity"
+    },
+    {
+      "path": "/product/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk",
+      "bytes": 4296499,
+      "sha256": "b4ac1f66fd3295113e1cc7f2efcb7918aa805b73fcc2830c22989639e6a531d4",
+      "package": "com.google.android.gsf",
+      "version_name": "10-5771379",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/Phonesky/Phonesky.apk",
+      "bytes": 35349829,
+      "sha256": "a3c1b478556f39e833bdfab158afa103f936e188a5e0aa253907d4e7624492a0",
+      "package": "com.android.vending",
+      "version_name": "18.8.16-all [0] [PR] 294806574",
+      "min_sdk": "16",
+      "target_sdk": "28"
+    }
+  ],
+  "webview_and_trichrome_preserved": [
+    "com.google.android.trichromelibrary",
+    "com.google.android.webview"
+  ],
+  "stock_settings_integrated": false,
+  "known_Settings_missing_framework_classes": [
+    "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;",
+    "Lcom/android/internal/inputmethod/InputMethodUtils$InputMethodSettings;",
+    "Lcom/android/internal/inputmethod/InputMethodUtils;",
+    "Llibcore/util/TimeZoneFinder;"
+  ],
+  "kernel_vendor_boot_and_partition_table_modified": false,
+  "candidate_unsigned": true,
+  "boot_image_created": false,
+  "complete_device_dump_created": false,
+  "google_sign_in_play_store_tested": false,
+  "google_certification_verified": false,
+  "TV_UI_integrated": false,
+  "hardware_tested": false,
+  "ready_for_flash": false
+}
