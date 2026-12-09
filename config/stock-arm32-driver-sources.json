@@ -12,7 +12,7 @@
       "commit": "45794d38d1eb69fb5c120287c8fcf41c91731dbd",
       "evidence": "os/linux/hif/sdio/sdio.c explicitly matches SDIO_DEVICE(0x037a, 0x7608) and selects mt7668 driver data.",
       "caveat": "README calls this an attempt to port an Android driver to LibreELEC. Device ID match does NOT prove matching stock Android cfg80211/vendor-command/firmware/suspend/AP interfaces. Do not substitute it blindly.",
-      "probe_status": "48363738860: source preparation failed on internal dangling example-config symlink; preparation fixed and locally verified; compilation retry pending."
+      "probe_status": "48367160823: source extraction succeeded, compilation failed on two GCC misleading-indentation errors in nic/nic.c. Verified whitespace-only, unique-context edits applied for retry."
     },
     {
       "role": "External video/media modules",
@@ -34,15 +34,15 @@
       "repository": "realme-kernel-opensource/realme_C3_C3i_6i_7i__Narzo_10_10A_20_30A__AndroidR-kernel-source",
       "commit": "6a343b86c6dcfb882c4b19d3335f4e39fac09a55",
       "evidence": "Nine SDIO files pinned by Git blob hashes; header v0.0.1.13_2020092401 matches stock release string; SDIO 037a:7668.",
-      "probe_status": "48363738860: Makefile AUTOCONF_H requirement blocked compilation. Retry supplies real target autoconf header and conditions the MediaTek-only wakeup-source backport flag on actual kernel config.",
-      "caveat": "Same release string does not prove identical source, firmware protocol or Android interface. Retry compilation pending."
+      "probe_status": "48367160823: 1 actual ELF32 EM_ARM module(s) compiled; all rebuilt-module version records match kernel plus sibling exports; no undefined link diagnostic. runtime_tested=false.",
+      "caveat": "Same release string and successful compile/link checks do not prove identical source, firmware protocol or Android interface."
     },
     {
       "role": "Mali Utgard API900 / meson_bu",
       "repository": "khadas/android_vendor_amlogic_gpu",
       "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
       "evidence": "171 bounded r7p0 and platform files Git-blob verified; API900 and meson_bu correspond to stock binary clues.",
-      "probe_status": "48363738860: actual mali.ko ELF32 EM_ARM compiled, exit 0, vermagic 4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7. Added static CRC/link checks in retry.",
+      "probe_status": "48367160823: 1 actual ELF32 EM_ARM module(s) compiled; all rebuilt-module version records match kernel plus sibling exports; no undefined link diagnostic. runtime_tested=false.",
       "caveat": "Compile success is not GPU operation, matching userspace ioctls, rendering correctness or stock equivalence."
     },
     {
@@ -50,7 +50,8 @@
       "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media",
       "commit": "1b00543d58963a80b7bd76c5892cbb4c0243a968",
       "evidence": "Companion media tree avoids the media-pie API call sites that failed the actual build; explicitly enumerates GXLX and GXLX2 CPU IDs.",
-      "caveat": "Compile retry pending; not proven the exact stock media source. Firmware, codec functionality and Android userspace remain unverified."
+      "caveat": "Successful compile/link checks do not prove exact stock source, firmware, codec operation or Android userspace equivalence.",
+      "probe_status": "48367160823: 29 actual ELF32 EM_ARM module(s) compiled; all rebuilt-module version records match kernel plus sibling exports; no undefined link diagnostic. runtime_tested=false."
     }
   ],
   "unresolved": [
@@ -65,5 +66,32 @@
     "exact_reference_run": "48357927694",
     "loaded_stock_modules_with_crc_failures": 28,
     "interpretation": "Old stock binaries cannot be assumed loadable; external modules must be rebuilt, not force-loaded."
-  }
+  },
+  "remaining_active_module_build_gaps": {
+    "reference_run": "48367160823",
+    "compiled_active_names": 25,
+    "active_name_count": 28,
+    "not_compiled": [
+      "hdr10_tmo_alg",
+      "tb_detect",
+      "wlan_mt76x8_sdio"
+    ],
+    "interpretation": "Name coverage only, not replacement/API/firmware/functional equivalence."
+  },
+  "algorithm_source_followup": [
+    {
+      "module": "tb_detect",
+      "repository": "khadas/android_hardware_amlogic_tb_modules",
+      "commit": "9ad840af069d3dbce694152a6993add95e37332a",
+      "evidence": "Wrapper source tb_module.c exists, but Makefile links prebuilt 32bit/tbff_fwalg_20190319.o_shipped (20196 bytes). Complete algorithm source not found in this pinned tree.",
+      "decision": "Not integrated; no claim that the complete module can be rebuilt from public source."
+    },
+    {
+      "module": "hdr10_tmo_alg",
+      "repository": "rikudousennin22/linux-amlogic",
+      "commit": "be0f057f897b64b17bfd61ef2d218ce3a2fba976",
+      "evidence": "drivers/amlogic/algorithm/common/hdr10_tmo contains Kconfig and Makefile only, no algorithm implementation. Pinned candidate kernel contains builtin am_hdr10_tm.c, which is not evidence of equivalence to this active stock external module.",
+      "decision": "Implementation source unresolved; no stub or silent feature removal."
+    }
+  ]
 }
