@@ -1,0 +1,76 @@
+name: Stock UI base archive and launcher preview
+on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths: [".github/workflows/stock-ui-base.yml"]
+  workflow_dispatch:
+    inputs:
+      public_file_id:
+        description: "Public Drive ID for original system.img only"
+        required: true
+        type: string
+      public_image:
+        type: choice
+        options: [system.img]
+        default: system.img
+      publish_original_system:
+        description: "Publish original system gzip publicly in this repo Release (never data/full dump)"
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Require explicit public archive authorization
+        env:
+          PUBLISH: ${{ inputs.publish_original_system }}
+        run: test "$PUBLISH" = true
+      - name: Tests and host dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs aapt
+          python3 -m pip install -r tools/requirements-firmware.txt
+          python3 -m unittest discover -s tests -p test_stock_ui_base.py -v
+      - name: Download exact original stock system (read only)
+        run: python3 tools/firmware_intake.py public-download --directory .cache/stock-ui-base
+      - name: Inventory APK metadata and compress original system
+        run: python3 tools/archive_stock_ui_base.py --image .cache/stock-ui-base/system.img --output .cache/stock-ui-assets
+      - name: Build reversible non-privileged launcher preview
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          bash tools/build_stock_home.sh
+          cp deliverables/stock-home-preview-v0.1.apk .cache/stock-ui-assets/
+          (cd .cache/stock-ui-assets && sha256sum stock-home-preview-v0.1.apk >> SHA256SUMS)
+      - name: Publish public original-system archive and separate preview APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="stock-ui-base-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" .cache/stock-ui-assets/* \
+            --target "$GITHUB_SHA" --prerelease \
+            --title 'Stock UI base + reversible Home preview 0.1 (NOT FLASH TESTED)' \
+            --notes 'User-authorized PUBLIC original system.img.gz archive; exact stock size/MD5 verified, SHA256 and gzip round-trip checked. Original image is NOT modified. Separate non-privileged ARM32-compatible home-preview APK is development-signed, optional, and NOT integrated into firmware. No data/vendor/full dump or raw properties are published. No hotspot fix or hardware/boot guarantee. See stock-ui-base-inventory.json and SHA256SUMS. Development signing key is temporary: future builds may require uninstall/reinstall.'
+          echo "Published: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('.cache/stock-ui-assets/stock-ui-base-inventory.json').read_text())
+          facts={k:r[k] for k in ('input_sha256','gzip_sha256','gzip_bytes','apk_count')}
+          print('::notice title=Stock UI base evidence::'+json.dumps(facts))
+          for row in r['apks']:
+              pkg=row.get('package','')
+              if any(s in pkg.lower() for s in ('launcher','home','settings','leanback')):
+                  print('::notice title=Stock UI package::'+json.dumps(row))
+          PY
+      - name: Remove temporary firmware from runner
+        if: always()
+        run: rm -rf -- .cache/stock-ui-base .cache/stock-ui-assets
