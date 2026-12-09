@@ -89,7 +89,7 @@ public final class HomeActivity extends Activity {
     }
     @Override protected void onStart(){
         super.onStart();IntentFilter filter=new IntentFilter();filter.addAction(Intent.ACTION_PACKAGE_ADDED);filter.addAction(Intent.ACTION_PACKAGE_REMOVED);filter.addAction(Intent.ACTION_PACKAGE_CHANGED);filter.addAction(Intent.ACTION_PACKAGE_REPLACED);filter.addDataScheme("package");
-        registerReceiver(packages,filter);registered=true;
+        registerReceiver(packages,filter);registered=true;dirty=true; // Also catch package changes while Home was stopped.
     }
     @Override protected void onResume(){
         super.onResume();resumed=true;main.removeCallbacks(tick);tick.run();if(dirty) scan();

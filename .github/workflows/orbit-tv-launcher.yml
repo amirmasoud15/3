@@ -24,7 +24,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-29' 'build-tools;35.0.0' 'emulator' 'system-images;android-28;default;x86_64' 'system-images;android-29;default;x86_64'
+          mkdir -p .cache
+          if ! "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-29' 'build-tools;35.0.0' 'emulator' 'system-images;android-28;google_apis;x86_64' 'system-images;android-29;default;x86_64' > .cache/sdk-install.log 2>&1; then
+            python3 - <<'PY'
+          from pathlib import Path
+          text=Path('.cache/sdk-install.log').read_text(errors='replace')[-4500:]
+          print('::error title=SDK install::'+text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          PY
+            exit 1
+          fi
           mkdir -p .cache/orbit-signing
           gh api 'repos/aosp-mirror/platform_build/contents/target/product/security/testkey.pk8?ref=android-10.0.0_r41' --jq .content | base64 -d > .cache/orbit-signing/testkey.pk8
           gh api 'repos/aosp-mirror/platform_build/contents/target/product/security/testkey.x509.pem?ref=android-10.0.0_r41' --jq .content | base64 -d > .cache/orbit-signing/testkey.x509.pem
@@ -39,7 +47,8 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           mkdir -p release-orbit
           for API in 28 29; do
-            echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name "orbit$API" --package "system-images;android-$API;default;x86_64" --device pixel_2
+            TARGET=default; if [ "$API" = 28 ]; then TARGET=google_apis; fi
+            echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name "orbit$API" --package "system-images;android-$API;$TARGET;x86_64" --device pixel_2
             cat >> "$HOME/.android/avd/orbit$API.avd/config.ini" <<'EOF'
           hw.lcd.width=1920
           hw.lcd.height=1080
