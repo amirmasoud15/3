@@ -121,7 +121,7 @@ int main(void) {
         harness = r'''#include <stdbool.h>
 #include <stdint.h>
 #include <assert.h>
-#define KERNEL_VERSION(a,b,c) (((a)<<16)|((b)<<8)|(c))
+#define KERNEL_VERSION(a,b,c) (((a)<<16)+((b)<<8)+(c))
 struct cfg80211_scan_request { int completed; };
 struct cfg80211_scan_info { uint64_t scan_start_tsf; uint8_t tsf_bssid[6]; bool aborted; };
 static bool actual_aborted;
@@ -151,7 +151,7 @@ int main(void) {
             source.write_text(harness)
             for version in [(4,4,0), (4,9,337)]:
                 with self.subTest(version=version):
-                    code = (version[0] << 16) | (version[1] << 8) | version[2]
+                    code = (version[0] << 16) + (version[1] << 8) + version[2]
                     subprocess.run([compiler, '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
                                     '-DLINUX_VERSION_CODE=' + str(code), str(source), '-o', str(binary)], check=True, capture_output=True)
                     subprocess.run([str(binary)], check=True, capture_output=True)

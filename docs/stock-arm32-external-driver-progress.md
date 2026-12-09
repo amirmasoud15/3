@@ -41,8 +41,20 @@ The current pinned candidate is `khadas/android_hardware_wifi_mtk_drivers_mt7668
 
 Two shared memory-copy bugs are repaired: C array parameters decay to pointers, so copy from `au2XSTS` / `ucBssId`, not `&au2XSTS` / `&ucBssId`. The transfer lengths and destinations are unchanged. A compiled-and-executed C regression checks the actual replacement statements copy the caller's 24-byte PFMU data and six-byte MAC, with `-O2 -Wall -Wextra -Werror`. This is not a kernel/hardware test.
 
-Run https://github.com/amirmasoud15/3/actions/runs/48378583575 rebuilt and CRC/link-checked the same 31 Bluetooth/Mali/media modules, but the Android Wi-Fi candidate stopped at two queue-lookup indentation warnings promoted to errors. Unique-context whitespace-only corrections are now pinned and verified on the actual source. Retry https://github.com/amirmasoud15/3/actions/runs/48381117231 is pending; do not count Wi-Fi as built until its result is recorded.
+Run https://github.com/amirmasoud15/3/actions/runs/48378583575 rebuilt and CRC/link-checked the same 31 Bluetooth/Mali/media modules, but the Android Wi-Fi candidate stopped at two queue-lookup indentation warnings promoted to errors. Unique-context whitespace-only corrections are now pinned and verified on the actual source. Retry https://github.com/amirmasoud15/3/actions/runs/48381117231 passed these earlier compilation sites and recorded the next API mismatches described below; Wi-Fi is still not counted as built.
 
 Vendor make processes now receive an explicit build-environment allowlist: fetch credentials such as GH_TOKEN and Actions runtime tokens are not passed to make. This is a reduction in inherited secrets, not a filesystem or network sandbox. The metadata publication step refreshes the clean checkout before generating its report; this avoids the previously observed stale-file rebase conflict.
 
 Additional public-object preflight (`config/stock-arm32-algorithm-evidence.json`) verifies the TB candidate's Git blobs and ARM32 object architecture. Its three unresolved object imports are `printk`, `__gnu_mcount_nc` and `__aeabi_unwind_cpp_pr1`; the last is absent from the precisely identified reference kernel export table. This rules out blindly linking that prebuilt object. It is not repaired by supplying a dummy unwind function.
+
+### cfg80211 API adaptation after actual run 48381117231
+
+The three successful driver families again passed compile/CRC/link checks. Wi-Fi reached old `IEEE80211_BAND_*` names, the obsolete boolean `cfg80211_scan_done` argument and an always-false comparison of embedded FIFO storage against NULL. These are now addressed with exact, precondition-checked source edits:
+
+- Map old band names to the real `NL80211_BAND_*` enums for kernels >= 4.7; no invented numeric constants.
+- Introduce a small versioned adapter: kernels >= 4.8 get a real, zero-initialized `struct cfg80211_scan_info` with the caller's actual `aborted` value. Route all five existing STA/P2P call sites through it. Older kernels retain their original boolean call. No pointer cast, dummy callback or omitted notification.
+- Remove only the impossible address-of-embedded-FIFO NULL comparison. Keep the existing checked `kfifo_alloc` return value and its real failure cleanup.
+
+Executable host C tests check both scan completion states on old/new API models, including zero TSF fields; the full kernel compile remains the authority on actual header/API compatibility. Diagnostics now retain initial causes as well as final failures, instead of hiding first errors behind repeated later messages.
+
+The next full native build is https://github.com/amirmasoud15/3/actions/runs/48383170419 . Its result is not known at this checkpoint. Local suite: **460 tests, 57 skipped, no failures**. No board execution or partition write occurred.
