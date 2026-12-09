@@ -97,3 +97,33 @@ Executable C regressions test zero/negative/truncated/complete testmode payloads
 Five real GPL Android-common 4.9 QTAGUID implementation/header files have now been found, pinned and Git-blob verified. They have **not** been installed into the kernel source or compile/runtime validated. `config/stock-arm32-qtaguid-source-review.json` records the pins and the remaining review.
 
 The examined Droidspaces non-GKI patch unconditionally substitutes zero for live device counters in one proc display path. It is not blindly accepted as stock-equivalent accounting. Correct net-device lifetime handling, same interface names across network namespaces, UID/tag permission checks and live/accumulated statistics must be reviewed and tested before restoring this driver. No feature is claimed from merely finding source.
+
+### Isolated QTAGUID compile and lifetime review
+
+Recipe `3d429aa` starts an isolated real-source object probe in run
+https://github.com/amirmasoud15/3/actions/runs/48391365563 . Its result is pending
+at this checkpoint. The original bool-only, non-unloadable driver is **not**
+misrepresented as an external `.ko`: no Kconfig/Makefile edits or feature
+activation are performed. The probe compiles the two explicit built-in object
+targets, combines them with a relocatable link and checks import names against
+the actual ARM32 `vmlinux`. This is not a full kernel link, CRC validation or
+runtime accounting test. It checks that `.config`, `vmlinux`, `Module.symvers`
+and `zImage` retain their SHA256 hashes and removes the temporarily staged five
+source files even on compile failure.
+
+`config/stock-arm32-qtaguid-lifetime-review.json` records a separate pinned-source
+review and a possible stale-reference sequence: addressed interface up → down
+(the stash-only path retains active state) → rename while DOWN → unregister
+under its new name. The reviewed name-only lookup can then miss the old entry;
+the notifier has no rename case. The target kernel rejects renaming an UP
+interface, so that impossible shortcut is explicitly excluded. A separate model
+also demonstrates why identical interface names in different namespaces are not
+safe device identities. These are static counterexamples, **not** a reproduced
+board panic, a complete Linux event simulation or a validated fix.
+
+The host regression model includes a normal down/unregister control case and
+retains `fix_applied=false`, `runtime_reproduced=false` and
+`ready_for_flash=false`. No speculative lifetime patch or unconditional
+zero-live-counter workaround has been applied. UID/tag permissions, namespace
+semantics, rename/unregister concurrency and real live/accumulated counters
+remain integration gates.
