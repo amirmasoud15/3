@@ -1,0 +1,292 @@
+{
+  "release_tag": "android10-tv-rc1-48293850589-1",
+  "layout": {
+    "provenance": "User-supplied read-only MPT report from stock-emmc.raw.img; version-1 checksum reported verified. Rechecked against the actual input by the local builder.",
+    "backup_bytes": 15634268160,
+    "mpt_offset": 37748736,
+    "mpt_version": "01.00.00",
+    "partition_count": 20,
+    "partitions": [
+      {
+        "name": "bootloader",
+        "offset_bytes": 0,
+        "size_bytes": 4194304,
+        "flags": 0
+      },
+      {
+        "name": "reserved",
+        "offset_bytes": 37748736,
+        "size_bytes": 67108864,
+        "flags": 0
+      },
+      {
+        "name": "cache",
+        "offset_bytes": 113246208,
+        "size_bytes": 1174405120,
+        "flags": 2
+      },
+      {
+        "name": "env",
+        "offset_bytes": 1296039936,
+        "size_bytes": 8388608,
+        "flags": 0
+      },
+      {
+        "name": "logo",
+        "offset_bytes": 1312817152,
+        "size_bytes": 8388608,
+        "flags": 1
+      },
+      {
+        "name": "recovery",
+        "offset_bytes": 1329594368,
+        "size_bytes": 25165824,
+        "flags": 1
+      },
+      {
+        "name": "misc",
+        "offset_bytes": 1363148800,
+        "size_bytes": 8388608,
+        "flags": 1
+      },
+      {
+        "name": "dtbo",
+        "offset_bytes": 1379926016,
+        "size_bytes": 8388608,
+        "flags": 1
+      },
+      {
+        "name": "cri_data",
+        "offset_bytes": 1396703232,
+        "size_bytes": 8388608,
+        "flags": 2
+      },
+      {
+        "name": "param",
+        "offset_bytes": 1413480448,
+        "size_bytes": 16777216,
+        "flags": 2
+      },
+      {
+        "name": "boot",
+        "offset_bytes": 1438646272,
+        "size_bytes": 16777216,
+        "flags": 1
+      },
+      {
+        "name": "rsv",
+        "offset_bytes": 1463812096,
+        "size_bytes": 16777216,
+        "flags": 1
+      },
+      {
+        "name": "metadata",
+        "offset_bytes": 1488977920,
+        "size_bytes": 16777216,
+        "flags": 1
+      },
+      {
+        "name": "vbmeta",
+        "offset_bytes": 1514143744,
+        "size_bytes": 2097152,
+        "flags": 1
+      },
+      {
+        "name": "tee",
+        "offset_bytes": 1524629504,
+        "size_bytes": 33554432,
+        "flags": 1
+      },
+      {
+        "name": "vendor",
+        "offset_bytes": 1566572544,
+        "size_bytes": 335544320,
+        "flags": 1
+      },
+      {
+        "name": "odm",
+        "offset_bytes": 1910505472,
+        "size_bytes": 134217728,
+        "flags": 1
+      },
+      {
+        "name": "system",
+        "offset_bytes": 2053111808,
+        "size_bytes": 1610612736,
+        "flags": 1
+      },
+      {
+        "name": "product",
+        "offset_bytes": 3672113152,
+        "size_bytes": 134217728,
+        "flags": 1
+      },
+      {
+        "name": "data",
+        "offset_bytes": 3814719488,
+        "size_bytes": 11819548672,
+        "flags": 4
+      }
+    ]
+  },
+  "stock_partition_fingerprints": {
+    "system": {
+      "size": 1610612736,
+      "md5": "2823e2be84407dd6e48419cea1b2ad5e"
+    },
+    "vendor": {
+      "size": 335544320,
+      "md5": "42a5ef9a81c1882be3e71fa7eff12d72"
+    },
+    "odm": {
+      "size": 134217728,
+      "md5": "93d208d625d645dc5657957fac2bcc9f"
+    },
+    "product": {
+      "size": 134217728,
+      "md5": "1fa4950b999c86b0f344cf031558cdbf"
+    },
+    "bootloader": {
+      "size": 4194304,
+      "md5": "d2eb57658e48cf68ec822723c8f162ec"
+    },
+    "boot": {
+      "size": 16777216,
+      "md5": "4f2fd038869da8005d0869c9388a2aac"
+    },
+    "logo": {
+      "size": 8388608,
+      "md5": "a762f17eee3e55b07919e4e6d5fe2748"
+    },
+    "dtbo": {
+      "size": 8388608,
+      "md5": "40e234792c60859200f85ac1b3e72c6e"
+    },
+    "recovery": {
+      "size": 25165824,
+      "md5": "c7578649bed1ff44f7111e25ff54358d"
+    },
+    "vbmeta": {
+      "size": 2097152,
+      "md5": "b2d1236c286a3c0704224fe4105eca49"
+    }
+  },
+  "system": {
+    "image_bytes": 1610612736,
+    "image_sha256": "4d7022b2099428a4924a8bf568486571c72bc9e3d3dff77ded3943c94970d6f9",
+    "archive_bytes": 542054512,
+    "archive_sha256": "70101ce44db9644253bbf107a7ed94c6218d8d845d422580294fcf72de9d3f35",
+    "download_url": "https://github.com/amirmasoud15/3/releases/download/android10-tv-rc1-48293850589-1/system-android10-tv-rc1-UNTESTED.img.xz"
+  },
+  "integration": {
+    "audit_run_url": "https://github.com/amirmasoud15/3/actions/runs/48293850589",
+    "required_rc_sha256": {
+      "/etc/init/apex-setup.rc": "35d3e12aea27bc610c00182945f68fb89eca70c563e4a011c18d778d770af1a1",
+      "/etc/init/init.treble-environ.rc": "945e906161abdf48398e3df46ee24f19815983827176c661d54c342264c3edf9",
+      "/etc/init/vndk.rc": "dcfe43973a678b22ea1fdc2cfb9ef08c3a0b44ee716f0f59c0f16bd6b813be56"
+    },
+    "required_system_paths": [
+      "/etc/selinux/mapping/28.0.cil",
+      "/etc/vintf/compatibility_matrix.3.xml",
+      "/apex/com.android.runtime.debug/apex_manifest.json",
+      "/apex/com.android.conscrypt/apex_manifest.json",
+      "/apex/com.android.media/apex_manifest.json"
+    ],
+    "candidate_rc_paths": [
+      "/etc/init/adbd.rc",
+      "/etc/init/android.hardware.biometrics.fingerprint@2.1-service.oppo.rc",
+      "/etc/init/android.hidl.allocator@1.0-service.rc",
+      "/etc/init/android.system.suspend@1.0-service.rc",
+      "/etc/init/apex-setup.rc",
+      "/etc/init/apexd.rc",
+      "/etc/init/art_apex_boot_integrity.rc",
+      "/etc/init/ashmemd.rc",
+      "/etc/init/atrace.rc",
+      "/etc/init/atrace_userdebug.rc",
+      "/etc/init/audioserver.rc",
+      "/etc/init/blank_screen.rc",
+      "/etc/init/bootanim.rc",
+      "/etc/init/bootstat-debug.rc",
+      "/etc/init/bootstat.rc",
+      "/etc/init/bpfloader.rc",
+      "/etc/init/cameraserver.rc",
+      "/etc/init/cppreopts.rc",
+      "/etc/init/drmserver.rc",
+      "/etc/init/dumpstate.rc",
+      "/etc/init/flags_health_check.rc",
+      "/etc/init/gatekeeperd.rc",
+      "/etc/init/gpuservice.rc",
+      "/etc/init/gsid.rc",
+      "/etc/init/healthd.rc",
+      "/etc/init/heapprofd.rc",
+      "/etc/init/hwservicemanager.rc",
+      "/etc/init/idmap2d.rc",
+      "/etc/init/incidentd.rc",
+      "/etc/init/init-debug.rc",
+      "/etc/init/init.gsi.rc",
+      "/etc/init/init.legacy-gsi.rc",
+      "/etc/init/init.treble-environ.rc",
+      "/etc/init/installd.rc",
+      "/etc/init/iorapd.rc",
+      "/etc/init/keystore.rc",
+      "/etc/init/llkd-debuggable.rc",
+      "/etc/init/llkd.rc",
+      "/etc/init/lmkd.rc",
+      "/etc/init/logcatd.rc",
+      "/etc/init/logd.rc",
+      "/etc/init/logtagd.rc",
+      "/etc/init/lpdumpd.rc",
+      "/etc/init/mdnsd.rc",
+      "/etc/init/mediadrmserver.rc",
+      "/etc/init/mediaextractor.rc",
+      "/etc/init/mediametrics.rc",
+      "/etc/init/mediaserver.rc",
+      "/etc/init/mediaswcodec-treble.rc",
+      "/etc/init/mtk-sms-fwk-ready.rc",
+      "/etc/init/mtpd.rc",
+      "/etc/init/netd.rc",
+      "/etc/init/otapreopt.rc",
+      "/etc/init/perfetto.rc",
+      "/etc/init/phh-remotectl.rc",
+      "/etc/init/racoon.rc",
+      "/etc/init/recovery-persist.rc",
+      "/etc/init/recovery-refresh.rc",
+      "/etc/init/rss_hwm_reset.rc",
+      "/etc/init/servicemanager.rc",
+      "/etc/init/statsd.rc",
+      "/etc/init/storaged.rc",
+      "/etc/init/su.rc",
+      "/etc/init/surfaceflinger.rc",
+      "/etc/init/tombstoned.rc",
+      "/etc/init/twrp.rc",
+      "/etc/init/uncrypt.rc",
+      "/etc/init/update_engine.rc",
+      "/etc/init/update_verifier.rc",
+      "/etc/init/usbd.rc",
+      "/etc/init/vdc.rc",
+      "/etc/init/vndk.rc",
+      "/etc/init/vold.rc",
+      "/etc/init/vr_hwc.rc",
+      "/etc/init/wait_for_keymaster.rc",
+      "/etc/init/wifi-events.rc",
+      "/etc/init/wificond.rc"
+    ],
+    "opt_in_tcp_actions": {
+      "/etc/init/phh-remotectl.rc": {
+        "sha256": "73b284ca417a64dc48dc48f150940e88beb3fa534b26a418131b10fc92dad03a",
+        "action": "on property:persist.sys.phh.remote=true"
+      }
+    },
+    "formal_checkvintf_passed": false,
+    "full_linker_compatibility_proven": false,
+    "boot_tested": false,
+    "ready_for_flash": false
+  },
+  "remaining_gates": [
+    "Device boot/recovery path and hardware acceptance untested",
+    "Formal VINTF/full linker and AVB acceptance unverified",
+    "Legacy directory access semantics not migrated",
+    "Google certification/sign-in/Store and third-party D-pad usability unverified",
+    "Legacy OS/public development keys are NOT production security"
+  ]
+}
