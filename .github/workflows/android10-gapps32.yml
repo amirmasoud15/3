@@ -61,6 +61,13 @@ jobs:
           from prepare_lineage17 import decompress_xz
           from audit_stock_settings_port import digest
           from inspect_android10_gapps32 import inspect_gapps
+          def report_exception(kind,value,tb):
+              import traceback
+              frames=traceback.extract_tb(tb)
+              error={'exception':kind.__name__,'stage':frames[-1].name if frames else 'unknown','reason':str(value)[:900] if isinstance(value,ValueError) else 'Host/tool error; inspect workflow logs'}
+              print('::error title=GApps build diagnostic::'+json.dumps(error).replace('%','%25').replace('\n','%0A'),flush=True)
+              sys.__excepthook__(kind,value,tb)
+          sys.excepthook=report_exception
           spec=json.loads(Path('config/android10-gapps32-sources.json').read_text())
           p=Path('.cache/q32-gapps')
           catalog=json.loads(subprocess.check_output(['gh','release','view',spec['tag'],'--repo',spec['repository'],'--json','assets']))

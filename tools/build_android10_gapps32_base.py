@@ -48,9 +48,11 @@ def build(source,assessment_path,acquisition_path,work,output):
         raise ValueError('Unexpected Android API/architecture/Binder ABI')
     policy=reviewed_policy(assessment)
     work.mkdir(parents=True);output.mkdir(parents=True)
+    print('::notice title=GApps base stage::Inventory and reviewed removal plan',flush=True)
     records=inventory(source);roots,absent,removed=removal_plan(policy,records)
     if absent:raise ValueError('Reviewed optional root missing')
     removed_paths={e['path'] for e in removed};kept=[e for e in records if e['path'] not in removed_paths]
+    print('::notice title=GApps base stage::Record retained hashes and extended attributes',flush=True)
     before=retained_hashes(source,kept,work);before_ea=xattr_digest(source,kept,work)
     target=work/'system-UNSIGNED.img';envelope=copy_filesystem(source,target)
     script=work/'remove-reviewed-apps'
@@ -60,12 +62,14 @@ def build(source,assessment_path,acquisition_path,work,output):
     log=work/'ext4-tools.log'
     command(['debugfs','-w','-f',str(script),str(target)],log)
     command(['e2fsck','-fy',str(target)],log,(0,1))
+    print('::notice title=GApps base stage::Minimize actual ext4 copy',flush=True)
     command(['resize2fs','-M',str(target)],log)
     minimum=ext_info(target)
     if minimum['filesystem_bytes']>BUDGET:raise ValueError('Real minimized filesystem exceeds stock partition; no forced resizing')
     with target.open('r+b') as f:f.truncate(minimum['filesystem_bytes'])
     command(['resize2fs',str(target),str(BUDGET//minimum['block_size'])],log)
     command(['e2fsck','-fn',str(target)],log)
+    print('::notice title=GApps base stage::Verify complete retained content and metadata',flush=True)
     after=inventory(target)
     previous={e['path']:e for e in kept}
     if set(previous)!={e['path'] for e in after}:raise ValueError('Unexpected added or removed files')
@@ -77,6 +81,7 @@ def build(source,assessment_path,acquisition_path,work,output):
     if target.stat().st_size!=BUDGET or ext_info(target)['filesystem_bytes']!=BUDGET:raise ValueError('Partition size mismatch')
     if digest(source)!=original:raise ValueError('Original source changed')
     archive=output/'system-android10-arm32-gapps-minimal-BASE-UNSIGNED-UNTESTED.img.xz'
+    print('::notice title=GApps base stage::Compress and roundtrip verify intermediate base',flush=True)
     image_hashes,archive_hashes=pack_xz(target,archive)
     from audit_stock_settings_port import run
     info=run(['dumpe2fs','-h',str(target)]).decode(errors='replace')
