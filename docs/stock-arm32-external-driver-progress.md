@@ -200,3 +200,46 @@ compile must not be taken as permission to enable this driver.
 Candidate-checkpoint full regression suite: **503 tests, 57 skipped, no failures**.
 The earlier original-source and historical counterexample snapshots are retained
 unchanged; the candidate compile is not runtime validation of those hazards.
+
+## Passive-mode mandatory-cleanup candidate (not integrated)
+
+Recipe `2d7388d` in
+https://github.com/amirmasoud15/3/actions/runs/48397773942 extends the preceding
+candidate; the result is pending at this checkpoint. It uses the combined,
+exact-context `qtaguid-passive-cleanup-edits.json` recipe. The first edit is the
+unchanged pointer-identity detach candidate, the second changes only the real
+net_device notifier's passive guard, and the third documents the policy in the
+original passive-parameter comment. Historical source/compile snapshots remain
+unchanged.
+
+**Policy:** passive continues to suppress UP/DOWN/other optional interface work,
+proc output and packet/control tracking through their original paths. A real
+net_device UNREGISTER must still take the mandatory final snapshot and retire
+all matching cached pointers under the existing reader lock. No active match
+means no driver stats callback. The final raw device snapshot can include
+traffic while passive; this is explicitly **not a promise to freeze counters**.
+It avoids silently discarding/zeroing the four final counters. Equivalent
+Android accounting behavior is still an integration gate.
+
+The IPv4/IPv6 *address* notifiers are unchanged. Mandatory device retirement
+belongs to the checked net_device notifier registration, not to optional
+address notifications. The UNREGISTER condition cannot be suppressed by either
+observed passive value; this does not establish synchronization of all other
+parameter/event paths.
+
+Executable host C tests run the actual notifier and detach replacement bodies
+together, including DOWN → pause → rename → UNREGISTER → resume, two pointer
+aliases, an unrelated same-name device, passive-at-startup untracked teardown,
+normal active events, all four final counters, and 128 duplicate notifications
+with alternating passive values after simulated teardown. The same harness
+rejects both the original unsafe guard and an overbroad change that resumes UP
+or DOWN handling while passive. These tests use instrumented services, not real
+kernel spinlocks, sysfs parameter writes, netns churn or board drivers.
+
+`config/stock-arm32-qtaguid-passive-candidate.json` records the chained original
+and edited source hashes, policy and remaining gates. The earlier record of the
+passive bypass is historical evidence for the preceding candidate, not a claim
+that this new candidate is runtime validated. Name-only reactivation, namespace
+attribution/visibility, historical-alias counter duplication, UID/tag permissions,
+callback/parameter concurrency and initialization rollback remain unresolved.
+QTAGUID is still not enabled or linked into the kernel; `ready_for_flash=false`.
