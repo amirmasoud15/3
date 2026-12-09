@@ -1,6 +1,6 @@
 {
   "goal": "Use stock appearance/device Settings as reference on a lean Android10 ARM32 base, not another launcher-only stock modification",
-  "status": "dependency-and-base-assessment; NOT integrated",
+  "status": "intermediate-GApps-base-created; original Settings and TV/device integration NOT complete",
   "source_reference": {
     "system_sha256": "b35290109fc577760f1f7f812145b67a2c57d981ffa8c066bdc4a584e06c374d",
     "release": "stock-ui-base-48269439910-1",
@@ -22,7 +22,8 @@
     "compiled_from_source_here": false,
     "legacy_security_base_not_current_security_upgrade": true,
     "expected_download_sha256": "39a9a2b70c93d558f8f8721883e18e3fa1bcd481b9274a15039af998d90d600d",
-    "expected_raw_sha256": "a9570df1ce6ac94806af73f8880fd5c93cc5d5100f5f7b5edea6e093512c631f"
+    "expected_raw_sha256": "a9570df1ce6ac94806af73f8880fd5c93cc5d5100f5f7b5edea6e093512c631f",
+    "role": "Historical Vanilla baseline for initial measurements; not the current GApps target"
   },
   "budgets": {
     "system_partition_bytes": 1610612736,
@@ -72,11 +73,22 @@
       "Maps",
       "Photos"
     ],
-    "integration_status": "not integrated; existing vanilla acquisition and size assessment remain baseline evidence only",
-    "distribution_selection": "pending Android10 ARM32 compatibility, TV usability, licensing and physical size assessment",
+    "integration_status": "Google core preserved and lean intermediate system base built; original Settings/TV/device integration pending; sign-in/Store untested",
+    "distribution_selection": "v222 full ARM32 Binder64 A-only GApps donor, with two package-verified optional app removals; licensing and runtime/certification not independently verified",
     "reuse_stock_google_APKs_blindly": false,
     "google_certification_or_DRM_guaranteed": false,
     "youtube_compatibility_guaranteed": false,
     "final_raw_partition_fit_remeasurement_required": true
+  },
+  "active_gapps_base": {
+    "source_spec": "config/android10-gapps32-sources.json",
+    "flavor": "gapps",
+    "evidence": "config/android10-gapps32-base-evidence.json",
+    "run_evidence": "config/android10-gapps32-build-run.json",
+    "final_raw_bytes": 1610612736,
+    "final_free_filesystem_bytes": 210026496,
+    "stock_settings_integrated": false,
+    "TV_UI_integrated": false,
+    "ready_for_flash": false
   }
 }
