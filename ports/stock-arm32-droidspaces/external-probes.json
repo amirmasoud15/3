@@ -53,13 +53,22 @@
         }
       ],
       "module_subdir": ".",
-      "evidence": "Source release string matches stock v0.0.1.13_2020092401. Still not proof of identical source, firmware or platform behavior."
+      "evidence": "Source release string matches stock v0.0.1.13_2020092401. Still not proof of identical source, firmware or platform behavior.",
+      "source_edits": [
+        {
+          "file": "Makefile",
+          "old": "ccflags-y += -DCONFIG_MP_WAKEUP_SOURCE_SYSFS_STAT",
+          "new": "# Respect the target kernel wakeup-source API; do not force a MediaTek-only backport.\nccflags-$(CONFIG_MP_WAKEUP_SOURCE_SYSFS_STAT) += -DCONFIG_MP_WAKEUP_SOURCE_SYSFS_STAT",
+          "count": 1,
+          "reason": "The real target kernel exports one-argument wakeup_source_register. The forced Realme-only flag selects a two-argument backport; make this flag conditional on the actual target kernel config rather than removing wakeup support."
+        }
+      ]
     },
     {
       "id": "media",
-      "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media-pie",
-      "commit": "87c3bf3e7f9fc152d023c4b555874dd38a816c89",
-      "tar_sha256": "9caf360c7275e3090a90cdd0dd406bdcbd4e46aa1d2be33bca6404b3f9e0e676",
+      "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media",
+      "commit": "1b00543d58963a80b7bd76c5892cbb4c0243a968",
+      "tar_sha256": "b363ad1ee680938b66469f57c18d7397cb10f171db5dfe74069090dfcbb9e50f",
       "module_subdir": "drivers",
       "make_vars": [
         "CONFIG_AMLOGIC_MEDIA_VDEC_MPEG12=m",
@@ -81,7 +90,13 @@
         "CONFIG_AMLOGIC_MEDIA_VENC_H264=m",
         "CONFIG_AMLOGIC_MEDIA_VENC_H265=m"
       ],
-      "evidence": "Names/decoder families match the stock loaded-module chain; exact firmware/ioctl/platform equivalence unverified."
+      "evidence": "Companion media source uses current kernel interfaces and explicitly lists GXLX/GXLX2 CPU IDs. Replaces the proven API-incompatible media-pie compile candidate only; Android userspace/firmware equivalence is not established.",
+      "previous_probe": {
+        "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media-pie",
+        "commit": "87c3bf3e7f9fc152d023c4b555874dd38a816c89",
+        "run": "48363738860",
+        "rejected_for": "Actual codec_mm DMA allocator/free and V4L private-data API mismatches, not a compiler warning to suppress."
+      }
     },
     {
       "id": "mali",

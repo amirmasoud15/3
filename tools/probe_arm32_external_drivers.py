@@ -15,6 +15,8 @@ import tarfile
 import urllib.request
 
 from arm32_module_inventory import collect
+from apply_arm64_kernel_edits import apply
+from audit_stock_module_abi import compare_versions, module_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,42 +87,60 @@ def prepare(source, root):
                     path.write_bytes(stream.read())
 
 
-            # Materialize only internal file links after all regular files exist.
+            # Preserve internal links after extraction, including upstream dangling example-config links.
             for member in links:
                 path = safe_path(root, '/'.join(PurePosixPath(member.name).parts[1:]))
                 target = (path.parent / member.linkname).resolve()
-                if PurePosixPath(member.linkname).is_absolute() or not target.is_relative_to(root.resolve()) or not target.is_file():
+                if PurePosixPath(member.linkname).is_absolute() or not target.is_relative_to(root.resolve()) or target == path.resolve():
                     raise ValueError('Unsafe source symlink')
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(target.read_bytes())
+                path.symlink_to(member.linkname)
 
 
 def diagnostics(text):
     # Do not publish raw logs, source/config text or arbitrary module strings.
-    rows = [line for line in text.splitlines() if any(term in line for term in ('error:', 'Error:', 'undefined!', 'undefined reference', 'No rule to make', 'fatal error:', 'ERROR:'))]
+    rows = [line for line in text.splitlines() if any(term in line for term in ('error:', 'Error:', 'undefined!', 'undefined reference', 'No rule to make', 'fatal error:', 'ERROR:', '***'))]
     return rows[-18:]
 
 
 def run_probe(source, directory, kernel, out):
     prepare(source, directory)
+    source_edits = apply(directory, source.get('source_edits', []))
     make = ['make', 'ARCH=arm', 'CROSS_COMPILE=arm-linux-gnueabi-', '-j4']
     if source['id'] == 'mali':
         command = make + ['-C', str(directory), 'KDIR=' + str(out)] + source.get('make_vars', [])
     else:
         module = directory / source.get('module_subdir', '.')
         command = make + ['-C', str(kernel), 'O=' + str(out), 'M=' + str(module), 'modules'] + source.get('make_vars', [])
+        if source['id'] == 'bluetooth':
+            command.append('AUTOCONF_H=' + str(out / 'include/generated/autoconf.h'))
         if source['id'] == 'media':
             command.append('EXTRA_CFLAGS=-I' + str(directory / 'drivers/include'))
     result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
     text = result.stdout.decode('utf-8', errors='backslashreplace')
     row = {'id': source['id'], 'repository': source['repository'], 'commit': source['commit'],
-           'build_exit_code': result.returncode, 'diagnostics': diagnostics(text), 'runtime_tested': False, 'ready_for_flash': False}
+           'build_exit_code': result.returncode, 'source_edits': source_edits, 'diagnostics': diagnostics(text), 'runtime_tested': False, 'ready_for_flash': False}
     if result.returncode == 0:
         row['modules'] = collect(directory)
         if not row['modules']:
             raise ValueError('Successful make produced no ARM32 module')
         # Local check for undefined exports is not hardware/Android ABI approval.
         row['compiled_ARM32_modules'] = True
+        exports = {}
+        for symbols in [out / 'Module.symvers'] + sorted(directory.rglob('Module.symvers')):
+            for line in symbols.read_text().splitlines():
+                parts = line.split()
+                if len(parts) >= 2:
+                    exports[parts[1]] = '0x%08x' % int(parts[0], 16)
+        checks = []
+        for module in row['modules']:
+            parsed = module_metadata((directory / module['path']).read_bytes())
+            check = compare_versions(parsed['versioned_symbols'], exports)
+            checks.append({'module': module['path'], **check})
+        row['rebuilt_module_version_checks'] = checks
+        row['rebuilt_module_version_checks_pass'] = all(check['static_crc_checks_pass'] for check in checks)
+        row['unresolved_link_diagnostics'] = [line for line in diagnostics(text) if 'undefined' in line]
+        row['link_checks_pass'] = row['rebuilt_module_version_checks_pass'] and not row['unresolved_link_diagnostics']
     return row
 
 
@@ -140,10 +160,10 @@ def main():
             row = {'id': source['id'], 'repository': source['repository'], 'commit': source['commit'], 'build_exit_code': -1,
                    'error': type(error).__name__ + ': ' + str(error), 'runtime_tested': False, 'ready_for_flash': False}
         results.append(row)
-        if row['build_exit_code']:
+        if row['build_exit_code'] or not row.get('link_checks_pass', False):
             message = source['id'] + ': ' + json.dumps(row.get('diagnostics', row.get('error', 'failed')))
             print('::warning title=External ARM32 probe::' + message.replace('%', '%25'))
-    report = {'scope': profile['scope'], 'results': results, 'all_compile_probes_passed': all(row['build_exit_code'] == 0 for row in results),
+    report = {'scope': profile['scope'], 'results': results, 'all_compile_probes_passed': all(row['build_exit_code'] == 0 and row.get('link_checks_pass', False) for row in results),
               'stock_hardware_equivalence_verified': False, 'ready_for_flash': False}
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2) + '\n')
