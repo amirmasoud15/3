@@ -1,9 +1,9 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48385890747",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48388566064",
   "config_outcome": "success",
   "build_outcome": "success",
   "fit_outcome": "success",
-  "external_outcome": "failure",
+  "external_outcome": "success",
   "ready_for_flash": false,
   "device_tested": false,
   "extraction": {
@@ -5392,7 +5392,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "4d789ff93b90ee31ffbf4cb5ad6af7ef8227e1017217bde4988794c7b9462ca2"
+    "archive_sha256": "1367ad6552623c27b479cfa34c7201de5a851c52c9a437a27f4415aed38bbcdc"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -6190,13 +6190,13 @@
           {
             "path": "mali.ko",
             "bytes": 6485472,
-            "sha256": "6db360a5b3dd3a75de284c0c574a05e03d36ecf5dfeda4cd2393295461676388",
+            "sha256": "7a76a6426a66ec3f35bf72715ee2ee29a6d72ba8d104f830d117aac5a9910e16",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "94F720EC599461A5AFE76A9"
+                "8DED252C83C94D50072EB51"
               ],
               "depends": [
                 ""
@@ -6227,7 +6227,7 @@
         "id": "wifi",
         "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
         "commit": "43357a9d8d9bc2f44b89a0ef5775f5e6f122d766",
-        "build_exit_code": 2,
+        "build_exit_code": 0,
         "source_edits": [
           {
             "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
@@ -6306,36 +6306,92 @@
             "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM INFO path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics.",
             "old_sha256": "8e7f7549193058d0535452fcaf21614dcba4901911b4db78d9f59acd6492101b",
             "new_sha256": "b7e17c7e1cde22974cf0e4649758792a4f6676600960b9b15ebbd14f06823fca"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+            "reason": "Actual -Werror=address from run 48385890747 exposed an invalid embedded-array NULL test and missing payload validation. Reject NULL/negative/truncated testmode input before reading the six-byte MAC; accept complete payloads without demanding C tail padding.",
+            "old_sha256": "653366d53aba4c23dd5e3312b19894da2286379b753b016ef568d77bca37bdc9",
+            "new_sha256": "bfcd0a400e3c297a1d3415dca4f78f39357c682e287847e31aa30d35322a1c51"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+            "reason": "Actual -Werror=address: keep the real match_sets pointer check. Within the existing i < n_match_sets loop, the address of an existing array element is not independently nullable; preserve NULL-array handling and SSID copying.",
+            "old_sha256": "bfcd0a400e3c297a1d3415dca4f78f39357c682e287847e31aa30d35322a1c51",
+            "new_sha256": "fbc4c640982b9f9fd01ad9aa43f4d17149ba11acf6a36e35ce71ac6dd4649020"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Audit of the actual array warnings found unvalidated peer-update/rate lengths. Report UPDATE size, reject truncated objects and rate counts above the embedded 50-byte array before any peer mutation. Existing cfg80211 callers pass sizeof(CMD_PEER_UPDATE_T).",
+            "old_sha256": "c45f378c6e7215bddc8424030890812ea8b9e4cc08f31067838410ee28f8f8f1",
+            "new_sha256": "ef804680d5d1c0ae24873a9cc7168c3bb33a4f571d3238ba90a074d2b051e1e5"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Actual -Werror=address: remove only the always-true embedded-array guard, preserving its scope and existing valid-input computations. Real payload/rate-length checks are added before reads.",
+            "old_sha256": "ef804680d5d1c0ae24873a9cc7168c3bb33a4f571d3238ba90a074d2b051e1e5",
+            "new_sha256": "e63cf9413bbbeca34298f187795ea781cba748f3bd29fa9ef88bd2b69b900f7f"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Actual -Werror=address at both band paths. Remove an always-true array test without changing HT flags for valid inputs. This preserves existing behavior; it does not claim to fix or validate peer capability negotiation.",
+            "old_sha256": "e63cf9413bbbeca34298f187795ea781cba748f3bd29fa9ef88bd2b69b900f7f",
+            "new_sha256": "1cac254330bc44450c8be0672da613b64d5af72d6f6ac1c4de7dba6be7a85726"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Actual -Werror=address: preserve the already-unconditional HT capability update scope rather than inventing a new capability predicate without firmware/runtime evidence.",
+            "old_sha256": "1cac254330bc44450c8be0672da613b64d5af72d6f6ac1c4de7dba6be7a85726",
+            "new_sha256": "55aec7f8a36f7275a19c2a1161787824276a1d18765341645156a74f04ee18ac"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+            "reason": "Actual -Werror=address: embedded source MAC is always present. Remove only the impossible NULL test; retain kalP2PCmpBlackList and its rejection/return path, never disable hotspot access checks.",
+            "old_sha256": "ebb24859a2288958a2d6df5217a7084a4e22c4498f41ede11aba12b445d4f27d",
+            "new_sha256": "25a4c3ee66cce06dcf1b64546e6a8a9d2d86d0dd6318cc568f5a2f0418ea7d3b"
           }
         ],
-        "diagnostics": [
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c:2052:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucMacAddr\u2019 will never be NULL [-Werror=address]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c:2399:78: error: the comparison will always evaluate as \u2018false\u2019 for the pointer operand in \u2018request->match_sets + (sizetype)(i * 40)\u2019 must not be NULL [-Werror=address]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.o] Error 1",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1371:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucSupRate\u2019 will never be NULL [-Werror=address]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1394:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018arRxMask\u2019 will never be NULL [-Werror=address]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1414:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018arRxMask\u2019 will never be NULL [-Werror=address]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1466:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018arRxMask\u2019 will never be NULL [-Werror=address]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.o] Error 1",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_func.c:1643:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucSrcAddr\u2019 will never be NULL [-Werror=address]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_func.o] Error 1",
-          "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1677: _module_/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan] Error 2",
-          "make: *** [Makefile:152: sub-make] Error 2"
-        ],
+        "diagnostics": [],
         "runtime_tested": false,
         "ready_for_flash": false,
-        "distinct_compiler_error_count": 5,
-        "distinct_compiler_errors": [
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c:2052:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucMacAddr\u2019 will never be NULL [-Werror=address]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c:2399:78: error: the comparison will always evaluate as \u2018false\u2019 for the pointer operand in \u2018request->match_sets + (sizetype)(i * 40)\u2019 must not be NULL [-Werror=address]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1371:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucSupRate\u2019 will never be NULL [-Werror=address]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1394:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018arRxMask\u2019 will never be NULL [-Werror=address]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_func.c:1643:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucSrcAddr\u2019 will never be NULL [-Werror=address]"
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "bytes": 1941436,
+            "sha256": "0dcd32d36ed9c3603c96110ec0fdb97ca345871a0e9ed1254a5d1414bdefa49c",
+            "modinfo": {
+              "license": [
+                "Dual BSD/GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
         ],
-        "distinct_compiler_errors_omitted": 0
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "versioned_symbol_count": 182,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 182,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
       }
     ],
-    "all_compile_probes_passed": false,
+    "all_compile_probes_passed": true,
     "stock_hardware_equivalence_verified": false,
     "ready_for_flash": false
   }
