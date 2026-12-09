@@ -14,6 +14,7 @@ from pathlib import Path
 import struct
 import subprocess
 
+from apply_arm64_kernel_edits import apply
 from audit_stock_module_abi import module_metadata
 from probe_arm32_external_drivers import (
     build_environment, diagnostics, distinct_compiler_errors, git_blob_sha,
@@ -104,7 +105,7 @@ def compile_command(kernel, out):
             'ARCH=arm', 'CROSS_COMPILE=arm-linux-gnueabi-', '-j4', *OBJECTS]
 
 
-def run_probe(kernel, out, work, review, report):
+def run_probe(kernel, out, work, review, report, lifetime_edits=None):
     check_config((out / '.config').read_text())
     with (out / 'vmlinux').open('rb') as stream:
         header = stream.read(20)
@@ -126,6 +127,11 @@ def run_probe(kernel, out, work, review, report):
     environment = build_environment(os.environ)
     try:
         with staged_sources(kernel, prepared, candidate['files']):
+            if lifetime_edits is not None:
+                if any(row['file'] != 'net/netfilter/xt_qtaguid.c' for row in lifetime_edits):
+                    raise ValueError('Lifetime probe edits must only touch staged xt_qtaguid.c')
+                report['candidate_lifetime_source_edits'] = apply(kernel, lifetime_edits)
+                report['candidate_detach_patch_applied_to_isolated_sources'] = True
             result = subprocess.run(compile_command(kernel, out), stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, timeout=600, env=environment)
             text = result.stdout.decode('utf-8', errors='backslashreplace')
@@ -171,14 +177,18 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--lifetime-edits', type=Path, help='Optional exact candidate detach edits, isolated staged sources only')
     args = parser.parse_args()
     review = json.loads((ROOT / 'config/stock-arm32-qtaguid-source-review.json').read_text())
     report = {'scope': 'Isolated real QTAGUID built-in object compile probe; NOT enabled or linked into the kernel image.',
               'repository': review['candidate']['repository'], 'commit': review['candidate']['commit'],
               'enabled_in_candidate_kernel': False, 'linked_into_candidate_kernel': False,
-              'lifecycle_fix_applied': False, 'runtime_tested': False, 'ready_for_flash': False}
+              'lifecycle_fix_applied': False,
+              'candidate_detach_patch_applied_to_isolated_sources': False,
+              'lifecycle_fix_validated': False, 'runtime_tested': False, 'ready_for_flash': False}
     try:
-        run_probe(args.kernel.resolve(), args.out.resolve(), args.work.resolve(), review, report)
+        edits = json.loads(args.lifetime_edits.read_text()) if args.lifetime_edits else None
+        run_probe(args.kernel.resolve(), args.out.resolve(), args.work.resolve(), review, report, edits)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         report['error'] = type(error).__name__ + ': ' + str(error)
     report['object_probe_passed'] = (report.get('compiled_ARM32_builtin_objects') is True
