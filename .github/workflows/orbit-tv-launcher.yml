@@ -42,6 +42,10 @@ jobs:
         timeout-minutes: 23
         run: |
           set -euo pipefail
+          exec > >(tee -a .cache/orbit-ui.log) 2>&1
+          trap 'python3 tools/orbit_failure_note.py' EXIT
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
