@@ -1,0 +1,20 @@
+{
+  "kernel_zimage_bytes": 9967232,
+  "kernel_wrapped_bytes": 9967296,
+  "ramdisk_bytes": 1486460,
+  "multidtb_bytes": 180224,
+  "boot_partition_bytes": 16777216,
+  "boot_used_padded_bytes": 11636736,
+  "boot_spare_bytes": 5140480,
+  "fits_whole_boot_partition": true,
+  "stock_ramdisk_preserved": true,
+  "stock_multidtb_preserved": true,
+  "stock_load_addresses_preserved": true,
+  "kernel_payload_readback_verified": true,
+  "boot_sha256": "756f8a368453d22358232c3f568f6f04280614db2a9f264bcce968def66c5bd1",
+  "board_boot_tested": false,
+  "module_compatibility_verified": false,
+  "droidspaces_runtime_tested": false,
+  "ready_for_flash": false,
+  "vmlinux_architecture": "ELF32 EM_ARM"
+}
