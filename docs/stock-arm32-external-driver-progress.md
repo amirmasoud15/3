@@ -57,4 +57,27 @@ The three successful driver families again passed compile/CRC/link checks. Wi-Fi
 
 Executable host C tests check both scan completion states on old/new API models, including zero TSF fields; the full kernel compile remains the authority on actual header/API compatibility. Diagnostics now retain initial causes as well as final failures, instead of hiding first errors behind repeated later messages.
 
-The next full native build is https://github.com/amirmasoud15/3/actions/runs/48383170419 . Its result is not known at this checkpoint. Local suite: **460 tests, 57 skipped, no failures**. No board execution or partition write occurred.
+The next full native build is https://github.com/amirmasoud15/3/actions/runs/48383170419 . It completed with the later WMM errors described below. At that checkpoint the local suite had **460 tests, 57 skipped, no failures**. No board execution or partition write occurred.
+
+## WMM, input-validation and progress-report follow-up
+
+Run 48383170419 no longer reported the previous cfg80211/band failures, but stopped on two misleading-indentation errors in WMM information-element processing. Those assignments were reindented without changing any non-whitespace bytes or their original length-check/break semantics.
+
+Run https://github.com/amirmasoud15/3/actions/runs/48385890747 used make `--keep-going` to compile other independent files after a failure, while preserving make's nonzero result and refusing module approval on any failure. The 31 Bluetooth/Mali/media modules again passed their checks. Wi-Fi exposed embedded-array address comparisons in three further files. These are repaired without disabling `-Werror`:
+
+- Validate testmode payload presence and length through the six-byte MAC before accessing it. NULL, negative and truncated inputs are rejected; no demand for optional C tail padding.
+- Validate the complete peer-update structure and its embedded 50-byte supported-rate list before peer state changes. Existing cfg80211 callers pass the complete update structure. Return the update structure size, not the unrelated add structure size.
+- Remove impossible NULL tests on embedded arrays, retaining the valid-input HT capability update scopes and the hotspot blacklist call/rejection path. These edits do not claim a review or correction of the whole capability-negotiation protocol.
+- Keep the real scheduled-scan match-array pointer check; remove only the impossible separate NULL comparison on an indexed array element.
+
+Executable C regressions test zero/negative/truncated/complete testmode payloads, complete MAC bytes without tail padding, and peer-update/rate-list boundaries. Next build: https://github.com/amirmasoud15/3/actions/runs/48388566064 ; result pending at this checkpoint. Local suite: **474 tests, 57 skipped, no failures**.
+
+### What the percentage actually means
+
+`python3 tools/arm32_driver_coverage.py --output /path/to/coverage.json` derives active **filename** coverage from one identified build report. A failed family, a partial `.ko`, or a missing/failed CRC or link check cannot increase the count. The denominator is the recorded 28 active stock names, not the total number of built files. At run 48385890747 the result remains **25/28 = 89.3% filename-build coverage**. `hardware_functionality_percent` and `project_completion_percent` are explicitly unknown (`null`), never inferred from compilation. See `config/stock-arm32-driver-coverage.json`.
+
+### Android accounting discovery, not integration
+
+Five real GPL Android-common 4.9 QTAGUID implementation/header files have now been found, pinned and Git-blob verified. They have **not** been installed into the kernel source or compile/runtime validated. `config/stock-arm32-qtaguid-source-review.json` records the pins and the remaining review.
+
+The examined Droidspaces non-GKI patch unconditionally substitutes zero for live device counters in one proc display path. It is not blindly accepted as stock-equivalent accounting. Correct net-device lifetime handling, same interface names across network namespaces, UID/tag permission checks and live/accumulated statistics must be reviewed and tested before restoring this driver. No feature is claimed from merely finding source.

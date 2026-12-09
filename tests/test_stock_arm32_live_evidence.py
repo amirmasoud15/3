@@ -34,6 +34,20 @@ class LiveARM32EvidenceTests(unittest.TestCase):
             self.assertRegex(row['sha256'], r'^[0-9a-f]{64}$')
         self.assertFalse(report['hdr10_tmo_alg']['implementation_source_resolved'])
 
+    def test_qtaguid_source_review_does_not_claim_integration_or_accept_zero_counters(self):
+        report = json.loads((ROOT / 'config/stock-arm32-qtaguid-source-review.json').read_text())
+        self.assertFalse(report['source_integrated'])
+        self.assertFalse(report['compile_tested'])
+        self.assertFalse(report['runtime_tested'])
+        self.assertFalse(report['ready_for_flash'])
+        self.assertFalse(report['droidspaces_patch_review']['blind_application_accepted'])
+        self.assertEqual(len(report['candidate']['files']), 5)
+        self.assertRegex(report['candidate']['commit'], r'^[0-9a-f]{40}$')
+        for row in report['candidate']['files']:
+            self.assertRegex(row['git_blob'], r'^[0-9a-f]{40}$')
+            self.assertRegex(row['sha256'], r'^[0-9a-f]{64}$')
+        self.assertFalse(report['candidate']['unloading_supported_by_original_source'])
+
     def test_source_candidates_are_pinned_not_claimed_compatible(self):
         report = json.loads((ROOT / 'config/stock-arm32-driver-sources.json').read_text())
         self.assertFalse(report['ready_for_flash'])
