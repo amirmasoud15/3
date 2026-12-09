@@ -35,6 +35,8 @@ jobs:
           sudo apt-get install --no-install-recommends -y gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
           python3 -m unittest discover -s tests -p test_stock_arm32_kernel.py -v
           python3 -m unittest discover -s tests -p test_arm32_external_probes.py -v
+          python3 -m unittest discover -s tests -p test_arm32_wifi_validation.py -v
+          python3 -m unittest discover -s tests -p test_arm32_driver_coverage.py -v
           mkdir -p .cache/a32 reports/stock-arm32
       - name: Exact stock boot authority and pinned previously examined Amlogic source
         env:

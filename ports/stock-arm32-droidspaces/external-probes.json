@@ -1073,6 +1073,55 @@
           "new": "\t\t\t\t\tprStaRec->fgIsWmmSupported = TRUE;\n\t\t\t\t\tprStaRec->fgIsUapsdSupported =\n\t\t\t\t\t    (((((P_IE_WMM_INFO_T) pucIE)->ucQosInfo) & WMM_QOS_INFO_UAPSD) ?\n\t\t\t\t\t     TRUE : FALSE);",
           "count": 1,
           "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM INFO path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+          "old": "\tif (data && len)\n\t\tprParams = (P_NL80211_DRIVER_GET_STA_STATISTICS_PARAMS) data;\n\n\tif (!prParams->aucMacAddr) {\n\t\tDBGLOG(QM, TRACE, \"%s MAC Address is NULL\\n\", __func__);\n\t\treturn -EINVAL;\n\t}",
+          "new": "\t/* Validate the actual payload before accessing its embedded MAC array.\n\t * Require bytes through the MAC, not optional trailing struct padding.\n\t */\n\tif (!data || len < (int)(offsetof(NL80211_DRIVER_GET_STA_STATISTICS_PARAMS,\n\t\t\t\t\taucMacAddr) + MAC_ADDR_LEN))\n\t\treturn -EINVAL;\n\tprParams = (P_NL80211_DRIVER_GET_STA_STATISTICS_PARAMS) data;",
+          "count": 1,
+          "reason": "Actual -Werror=address from run 48385890747 exposed an invalid embedded-array NULL test and missing payload validation. Reject NULL/negative/truncated testmode input before reading the six-byte MAC; accept complete payloads without demanding C tail padding."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+          "old": "if (request->match_sets == NULL || &(request->match_sets[i]) == NULL) {",
+          "new": "if (request->match_sets == NULL) {",
+          "count": 1,
+          "reason": "Actual -Werror=address: keep the real match_sets pointer check. Within the existing i < n_match_sets loop, the address of an existing array element is not independently nullable; preserve NULL-array handling and SSID copying."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+          "old": "\t/* init */\n\t*pu4SetInfoLen = sizeof(CMD_PEER_ADD_T);\n\tprCmd = (CMD_PEER_UPDATE_T *) pvSetBuffer;",
+          "new": "\t/* Validate the update object and bounded embedded rate list before reads. */\n\t*pu4SetInfoLen = sizeof(*prCmd);\n\tif (u4SetBufferLen < sizeof(*prCmd))\n\t\treturn TDLS_STATUS_FAIL;\n\tprCmd = (CMD_PEER_UPDATE_T *) pvSetBuffer;\n\tif (prCmd->u2SupRateLen > sizeof(prCmd->aucSupRate))\n\t\treturn TDLS_STATUS_FAIL;",
+          "count": 1,
+          "reason": "Audit of the actual array warnings found unvalidated peer-update/rate lengths. Report UPDATE size, reject truncated objects and rate counts above the embedded 50-byte array before any peer mutation. Existing cfg80211 callers pass sizeof(CMD_PEER_UPDATE_T)."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+          "old": "if (prCmd->aucSupRate) {",
+          "new": "/* Supported-rate storage is embedded, not a nullable pointer. */\n\t{",
+          "count": 1,
+          "reason": "Actual -Werror=address: remove only the always-true embedded-array guard, preserving its scope and existing valid-input computations. Real payload/rate-length checks are added before reads."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+          "old": "if (prCmd->rHtCap.rMCS.arRxMask)\n\t\t\t\tprStaRec->ucPhyTypeSet |= PHY_TYPE_BIT_HT;",
+          "new": "/* Embedded Rx mask: retain the existing unconditional HT flag update. */\n\t\t\tprStaRec->ucPhyTypeSet |= PHY_TYPE_BIT_HT;",
+          "count": 2,
+          "reason": "Actual -Werror=address at both band paths. Remove an always-true array test without changing HT flags for valid inputs. This preserves existing behavior; it does not claim to fix or validate peer capability negotiation."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+          "old": "if (prCmd->rHtCap.rMCS.arRxMask) {",
+          "new": "/* Embedded Rx mask: retain the existing capability-update scope. */\n\t{",
+          "count": 1,
+          "reason": "Actual -Werror=address: preserve the already-unconditional HT capability update scope rather than inventing a new capability predicate without firmware/runtime evidence."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+          "old": "if (prAuthFrame->aucSrcAddr) {",
+          "new": "/* Source MAC is embedded; always retain the existing blacklist check. */\n\t\t\t{",
+          "count": 1,
+          "reason": "Actual -Werror=address: embedded source MAC is always present. Remove only the impossible NULL test; retain kalP2PCmpBlackList and its rejection/return path, never disable hotspot access checks."
         }
       ],
       "previous_probe": {
