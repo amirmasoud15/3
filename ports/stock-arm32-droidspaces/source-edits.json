@@ -5,5 +5,12 @@
     "new": "WORK_STRUCT_WQ_DATA_MASK = ~((1UL << WORK_STRUCT_FLAG_BITS) - 1),",
     "count": 1,
     "reason": "Keep complement operand unsigned-long-sized before enum conversion on modern GCC. In the old expression, an int-sized enumerator can promote ~mask to negative signed int; combined with large positive enum values this widens the enum on ARM32. The replacement computes the intended pointer-width mask directly, without silencing pointer truncation diagnostics or changing bit positions."
+  },
+  {
+    "file": "arch/arm/mm/proc-v7.S",
+    "old": ".section \".proc.info.init\", #alloc",
+    "new": ".section \".proc.info.init\", \"a\"",
+    "count": 1,
+    "reason": "Use the current GNU assembler spelling for an allocatable ELF section. Section name, allocation flag and processor table contents are unchanged; no boot instruction or CPU feature is removed."
   }
 ]
