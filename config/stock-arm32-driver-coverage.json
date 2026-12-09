@@ -1,0 +1,52 @@
+{
+  "scope": "Active stock module FILENAME coverage from recorded ARM32 compile/CRC/link checks only; not hardware functionality or project completion.",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48383170419",
+  "source_recipe_commit": null,
+  "counted_probe_families": [
+    "bluetooth",
+    "media",
+    "mali"
+  ],
+  "excluded_probe_families": [
+    "wifi"
+  ],
+  "active_stock_module_count": 28,
+  "matched_active_filename_count": 25,
+  "matched_active_filenames": [
+    "aml_hardware_dmx",
+    "amvdec_avs",
+    "amvdec_avs2",
+    "amvdec_h264",
+    "amvdec_h264mvc",
+    "amvdec_h265",
+    "amvdec_mavs",
+    "amvdec_mh264",
+    "amvdec_mjpeg",
+    "amvdec_mmjpeg",
+    "amvdec_mmpeg12",
+    "amvdec_mmpeg4",
+    "amvdec_mpeg12",
+    "amvdec_mpeg4",
+    "amvdec_real",
+    "amvdec_vc1",
+    "amvdec_vp9",
+    "btmtksdio",
+    "decoder_common",
+    "encoder",
+    "firmware",
+    "mali",
+    "media_clock",
+    "stream_input",
+    "vpu"
+  ],
+  "missing_active_filenames": [
+    "hdr10_tmo_alg",
+    "tb_detect",
+    "wlan_mt76x8_sdio"
+  ],
+  "active_filename_build_coverage_percent": 89.3,
+  "hardware_functionality_percent": null,
+  "project_completion_percent": null,
+  "hardware_equivalence_verified": false,
+  "ready_for_flash": false
+}
