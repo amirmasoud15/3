@@ -16,12 +16,12 @@ jobs:
         run: |
           python3 - <<'PY'
           import os,re,subprocess
+          from pathlib import Path
           result=subprocess.run(["gh","run","view","48355184459","--repo",os.environ["GITHUB_REPOSITORY"],"--log-failed"],text=True,capture_output=True)
           if result.returncode:
               print("::error title=CI log retrieval failed::"+result.stderr[-1800:].replace("%","%25").replace("\n","%0A"))
               raise SystemExit(result.returncode)
           Path(os.environ["RUNNER_TEMP"]+"/arm32-failed-stage.log").write_text(result.stdout)
-          from pathlib import Path
           lines=Path(os.environ['RUNNER_TEMP']+'/arm32-failed-stage.log').read_text(errors='replace').splitlines()
           found=[x for x in lines if re.search(r'(ValueError:|KeyError:|FileNotFoundError:|CalledProcessError:|ModuleNotFoundError:|TypeError:|SyntaxError:)',x)]
           for line in found:
