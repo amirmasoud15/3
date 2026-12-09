@@ -126,3 +126,15 @@ SHA256: `config/qtaguid-audits/48410301802.json`. An independent artifact downlo
 failed at the external blob-storage endpoint; no separate byte-for-byte artifact
 verification is claimed. This was not another ARM32 kernel build and did not
 apply a namespace fix.
+
+## QTAGUID binding/history prototype (host-only, not a namespace fix)
+
+A host-only C model separates live binding identity (device cookie + generation)
+from history rows. Experiments: `experimental/qtaguid-ledger/`. Host prototype
+probe: `tools/probe_qtaguid_ledger.py`; report `config/stock-arm32-qtaguid-ledger-prototype.json`.
+Eight offline tests exercise same-name isolation, rename/reset counter
+conservation, drain/close ordering, capacity/overflow rejection, generation reuse
+and 131072 randomized transitions per mode. This proves finite model invariants
+only, **not** Linux namespace lifetime, UID permissions, Android proc/HAL
+compatibility or any kernel integration. `ready_for_flash=false`; coverage stays
+26/28 = 92.9%.
