@@ -122,8 +122,16 @@ def inspect(stock,donor,output,apksigner):
     if len(roots)!=1:raise ValueError('Ambiguous donor system root')
     prefix=roots[0]
     report['donor_properties']=prop;report['donor_system_prefix']=prefix
-    linker=fs(donor,prefix+'/bin/linker');binder=fs(donor,prefix+'/lib/libbinder.so')
-    report['donor_linker_elf']=elf_probe(linker)
+    linker=None;linker_path=None
+    # Android10 /bin/linker may be a symlink into a flattened runtime APEX.
+    # Do not interpret arbitrary symlink contents as host paths or ELF failure.
+    for path in (prefix+'/bin/linker',prefix+'/apex/com.android.runtime/bin/linker',prefix+'/apex/com.android.runtime.release/bin/linker'):
+        data=fs(donor,path)
+        if elf_probe(data):
+            linker=data;linker_path=path;break
+    binder=fs(donor,prefix+'/lib/libbinder.so')
+    report['donor_linker_path']=linker_path
+    report['donor_linker_elf']=elf_probe(linker) if linker else None
     report['donor_binder_abi']=binder_abi_probe(binder)
     if prop.get('ro.build.version.sdk')!='29':report['blockers'].append('Donor API is not 29')
     if not report['donor_linker_elf'] or (report['donor_linker_elf']['bits'],report['donor_linker_elf']['machine'])!=(32,40):report['blockers'].append('Donor is not confirmed ARM32')
@@ -134,7 +142,13 @@ def inspect(stock,donor,output,apksigner):
         apk=Path(tmp)/'TvSettings.apk';apk.write_bytes(fs(stock,'/priv-app/TvSettings/TvSettings.apk'))
         if digest(apk)!=SETTINGS_SHA:raise ValueError('Unexpected stock Settings APK')
         tree=run(['aapt','dump','xmltree',str(apk),'AndroidManifest.xml']).decode(errors='replace')
-        facts=manifest_facts(tree);facts.update(apk_dex_facts(apk));facts['apk_sha256']=SETTINGS_SHA;facts['signer_sha256']=cert(apk,apksigner)
+        facts=manifest_facts(tree);facts.update(apk_dex_facts(apk));
+        # Resource-based intents can open separate vendor settings even when DEX
+        # contains no direct vendor class references. Export identifiers only.
+        resource_text=run(['aapt','dump','--values','resources',str(apk)]).decode(errors='replace')
+        identifiers=set(re.findall(r'(?<![A-Za-z0-9_])(?:com\.droidlogic|com\.amlogic|com\.android\.tv\.settings)(?:[./][A-Za-z_$][A-Za-z0-9_$]*)+',resource_text+tree))
+        facts['resource_manifest_component_identifiers']=sorted(identifiers)
+        facts['apk_sha256']=SETTINGS_SHA;facts['signer_sha256']=cert(apk,apksigner)
         report['stock_settings']=facts
         stock_framework=Path(tmp)/'stock-framework.apk';stock_framework.write_bytes(fs(stock,'/framework/framework-res.apk'))
         donor_framework=Path(tmp)/'donor-framework.apk';donor_framework.write_bytes(fs(donor,prefix+'/framework/framework-res.apk'))

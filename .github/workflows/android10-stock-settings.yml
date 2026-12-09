@@ -48,6 +48,7 @@ jobs:
           with gzip.open(stock,'rb') as source,(p/'stock.img').open('xb') as out:shutil.copyfileobj(source,out)
           donor=p/'system-quack-arm32_binder64-aonly-vanilla.img.xz'
           assert donor.stat().st_size==370085296
+          assert sha(donor)==json.loads(Path('config/android10-stock-settings-target.json').read_text())['donor']['expected_download_sha256']
           report={'source_repo':'phhusson/treble_experimentations','tag':'v222','asset_name':donor.name,'asset_id':23657601,'bytes':donor.stat().st_size,'download_sha256':sha(donor),'publisher_signature_verified':False}
           Path('reports/android10-arm32-acquisition.json').write_text(json.dumps(report,indent=2)+'\n')
           decompress_xz(donor,p/'decoded.img')

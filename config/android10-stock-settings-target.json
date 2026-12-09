@@ -19,9 +19,10 @@
     "binder_struct_bits_required": 64,
     "layout_required": "non-SAR A-only",
     "publisher_signature_verified": false,
-    "first_acquisition_SHA256_not_yet_recorded": true,
     "compiled_from_source_here": false,
-    "legacy_security_base_not_current_security_upgrade": true
+    "legacy_security_base_not_current_security_upgrade": true,
+    "expected_download_sha256": "39a9a2b70c93d558f8f8721883e18e3fa1bcd481b9274a15039af998d90d600d",
+    "expected_raw_sha256": "a9570df1ce6ac94806af73f8880fd5c93cc5d5100f5f7b5edea6e093512c631f"
   },
   "budgets": {
     "system_partition_bytes": 1610612736,
@@ -30,7 +31,13 @@
     "compressed_size_is_not_flash_size": true,
     "minimum_free_headroom_must_be_measured_after_Settings_integration": true
   },
-  "preserve": ["ARM32 kernel", "bootloader", "DTB", "partition layout", "stock vendor hardware services subject to individual compatibility review"],
+  "preserve": [
+    "ARM32 kernel",
+    "bootloader",
+    "DTB",
+    "partition layout",
+    "stock vendor hardware services subject to individual compatibility review"
+  ],
   "minimality_policy": {
     "GApps_not_added_by_default": true,
     "no_bulk_copy_of_stock_apps": true,
@@ -39,6 +46,14 @@
     "global_smallest_possible_image_proven": false,
     "runtime_RAM_boot_time_performance_measured": false
   },
-  "integration_gates": ["platform signature/shared UID compatibility", "Settings resource and hidden API dependencies", "Amlogic Java/JNI/HAL compatibility", "Android10 init/APEX and linker compatibility", "SELinux and privileged permissions", "physical system fit after integration", "device hardware acceptance tests"],
+  "integration_gates": [
+    "platform signature/shared UID compatibility",
+    "Settings resource and hidden API dependencies",
+    "Amlogic Java/JNI/HAL compatibility",
+    "Android10 init/APEX and linker compatibility",
+    "SELinux and privileged permissions",
+    "physical system fit after integration",
+    "device hardware acceptance tests"
+  ],
   "ready_for_flash": false
 }
