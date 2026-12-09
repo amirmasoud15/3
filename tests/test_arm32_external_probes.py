@@ -49,7 +49,8 @@ class ExternalProbeTests(unittest.TestCase):
 
     def test_undefined_export_cannot_be_hidden_by_diagnostic_tail(self):
         missing = 'WARNING: "missing_export" [mali.ko] undefined!'
-        log = missing + '\n' + '\n'.join('x.c: error: trailing error' for _ in range(40))
+        errors = '\n'.join('x.c: error: compiler error' for _ in range(40))
+        log = errors + '\n' + missing + '\n' + errors
         self.assertNotIn(missing, diagnostics(log))
         self.assertEqual(unresolved_links(log), [missing])
         self.assertEqual(unresolved_links('compiled module normally'), [])
@@ -58,7 +59,7 @@ class ExternalProbeTests(unittest.TestCase):
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
         wifi = next(source for source in profile['sources'] if source['id'] == 'wifi')
         self.assertEqual(len(wifi['previous_probe']['source_edits']), 2)
-        self.assertEqual(len(wifi['source_edits']), 4)
+        self.assertGreater(len(wifi['source_edits']), 4)
         for edit in wifi['previous_probe']['source_edits']:
             self.assertEqual(''.join(edit['old'].split()), ''.join(edit['new'].split()))
             self.assertEqual(edit['count'], 1)
@@ -108,6 +109,53 @@ int main(void) {
             source.write_text(code)
             subprocess.run([compiler, '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', str(source), '-o', str(binary)], check=True, capture_output=True)
             subprocess.run([str(binary)], check=True, capture_output=True)
+
+    def test_wifi_scan_adapter_preserves_abort_flag_and_zeroes_unknown_tsf(self):
+        compiler = shutil.which('cc')
+        if not compiler:
+            self.skipTest('Host C compiler unavailable')
+        profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
+        wifi = next(source for source in profile['sources'] if source['id'] == 'wifi')
+        adapter = next(edit['new'] for edit in wifi['source_edits'] if edit['file'].endswith('include/gl_os.h'))
+        adapter = adapter.replace('#include <net/cfg80211.h>', '')
+        harness = r'''#include <stdbool.h>
+#include <stdint.h>
+#include <assert.h>
+#define KERNEL_VERSION(a,b,c) (((a)<<16)|((b)<<8)|(c))
+struct cfg80211_scan_request { int completed; };
+struct cfg80211_scan_info { uint64_t scan_start_tsf; uint8_t tsf_bssid[6]; bool aborted; };
+static bool actual_aborted;
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4,8,0)
+static void cfg80211_scan_done(struct cfg80211_scan_request *request, struct cfg80211_scan_info *info) {
+    assert(info->scan_start_tsf == 0);
+    for (unsigned i=0; i<6; i++) assert(info->tsf_bssid[i] == 0);
+    actual_aborted = info->aborted; request->completed++;
+}
+#else
+static void cfg80211_scan_done(struct cfg80211_scan_request *request, bool aborted) {
+    actual_aborted = aborted; request->completed++;
+}
+#endif
+ADAPTER
+int main(void) {
+    struct cfg80211_scan_request request = {0};
+    mtk_cfg80211_scan_done(&request, false);
+    assert(!actual_aborted && request.completed == 1);
+    mtk_cfg80211_scan_done(&request, true);
+    assert(actual_aborted && request.completed == 2);
+    return 0;
+}
+'''.replace('ADAPTER', adapter)
+        with tempfile.TemporaryDirectory() as directory:
+            source, binary = Path(directory) / 'scan.c', Path(directory) / 'scan'
+            source.write_text(harness)
+            for version in [(4,4,0), (4,9,337)]:
+                with self.subTest(version=version):
+                    code = (version[0] << 16) | (version[1] << 8) | version[2]
+                    subprocess.run([compiler, '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
+                                    '-DLINUX_VERSION_CODE=' + str(code), str(source), '-o', str(binary)], check=True, capture_output=True)
+                    subprocess.run([str(binary)], check=True, capture_output=True)
+        self.assertEqual(sum(edit['count'] for edit in wifi['source_edits'] if edit['old'] == 'cfg80211_scan_done('), 5)
 
     def test_vendor_make_does_not_inherit_fetch_credentials(self):
         env = {'PATH': '/usr/bin', 'KCFLAGS': '-Werror=int-conversion',

@@ -1010,6 +1010,55 @@
           "new": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\tprMsduInfo = NULL;",
           "count": 1,
           "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/include/gl_os.h",
+          "old": "#include <net/cfg80211.h>",
+          "new": "#include <net/cfg80211.h>\n\n/* Real cfg80211 API transitions; keep scan completion and abort reporting. */\n#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 7, 0)\n#define IEEE80211_BAND_2GHZ NL80211_BAND_2GHZ\n#define IEEE80211_BAND_5GHZ NL80211_BAND_5GHZ\n#define IEEE80211_NUM_BANDS NUM_NL80211_BANDS\n#endif\n\nstatic inline void mtk_cfg80211_scan_done(struct cfg80211_scan_request *request,\n                                         bool aborted)\n{\n#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 8, 0)\n    struct cfg80211_scan_info info = { .aborted = aborted };\n\n    cfg80211_scan_done(request, &info);\n#else\n    cfg80211_scan_done(request, aborted);\n#endif\n}",
+          "count": 1,
+          "reason": "Actual run 48381117231 found pre-4.7 band constants and pre-4.8 bool scan_done API in Android driver. Use real renamed band enums and real cfg80211_scan_info, preserving aborted status and zero-initializing unavailable TSF data. No dummy scan completion or pointer casts."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_init.c",
+          "old": "cfg80211_scan_done(",
+          "new": "mtk_cfg80211_scan_done(",
+          "count": 1,
+          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_kal.c",
+          "old": "cfg80211_scan_done(",
+          "new": "mtk_cfg80211_scan_done(",
+          "count": 1,
+          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p.c",
+          "old": "cfg80211_scan_done(",
+          "new": "mtk_cfg80211_scan_done(",
+          "count": 1,
+          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.c",
+          "old": "cfg80211_scan_done(",
+          "new": "mtk_cfg80211_scan_done(",
+          "count": 1,
+          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_kal.c",
+          "old": "cfg80211_scan_done(",
+          "new": "mtk_cfg80211_scan_done(",
+          "count": 1,
+          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_bow.c",
+          "old": "\t/* if(prGlueInfo->rBowInfo.prKfifo == NULL) */\n\tif (&(prGlueInfo->rBowInfo.rKfifo) == NULL)\n\t\tgoto fail_kfifo_alloc;",
+          "new": "\t/* rKfifo is embedded storage, never a nullable allocation pointer.\n\t * The kfifo_alloc return-value check above handles allocation failure.\n\t */",
+          "count": 1,
+          "reason": "Real GCC -Werror=address in run 48381117231. Remove impossible address-of-embedded-object NULL check after the actual checked kfifo_alloc call, preserving failure cleanup and allocation behavior."
         }
       ],
       "previous_probe": {

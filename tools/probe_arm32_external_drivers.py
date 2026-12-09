@@ -100,7 +100,9 @@ def prepare(source, root):
 def diagnostics(text):
     # Do not publish raw logs, source/config text or arbitrary module strings.
     rows = [line for line in text.splitlines() if any(term in line for term in ('error:', 'Error:', 'undefined!', 'undefined reference', 'No rule to make', 'fatal error:', 'ERROR:', '***'))]
-    return rows[-18:]
+    # Keep initial causes as well as final failures; a repeated error cascade
+    # must not hide the first API mismatch behind make summary lines.
+    return rows if len(rows) <= 24 else rows[:12] + rows[-12:]
 
 
 def unresolved_links(text):
