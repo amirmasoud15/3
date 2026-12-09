@@ -19,9 +19,10 @@ public final class LauncherSmokeTest extends Instrumentation {
         waitForIdleSync();if(error[0]!=null)throw new AssertionError(error[0]);
     }
     private void key(int code){
-        long now=SystemClock.uptimeMillis();
-        check(getUiAutomation().injectInputEvent(new KeyEvent(now,now,KeyEvent.ACTION_DOWN,code,0,0,KeyCharacterMap.VIRTUAL_KEYBOARD,0,0,InputDevice.SOURCE_DPAD),true),"key down injected");
-        check(getUiAutomation().injectInputEvent(new KeyEvent(now,SystemClock.uptimeMillis(),KeyEvent.ACTION_UP,code,0,0,KeyCharacterMap.VIRTUAL_KEYBOARD,0,0,InputDevice.SOURCE_DPAD),true),"key up injected");
+        try(ParcelFileDescriptor fd=getUiAutomation().executeShellCommand("input keyevent "+code);
+            FileInputStream input=new FileInputStream(fd.getFileDescriptor())){
+            while(input.read()!=-1){} // Wait for the real Android input command to finish.
+        }catch(IOException error){throw new AssertionError(error);}
         waitForIdleSync();
     }
     private void screenshot(String name) throws Exception {
@@ -33,6 +34,7 @@ public final class LauncherSmokeTest extends Instrumentation {
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
+            getUiAutomation();
             setInTouchMode(false);
             getTargetContext().getSharedPreferences("orbit",0).edit().clear().commit();
             Intent intent=new Intent(Intent.ACTION_MAIN).setClassName("org.arena.orbithome","org.arena.orbithome.HomeActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -42,7 +44,7 @@ public final class LauncherSmokeTest extends Instrumentation {
             while(SystemClock.uptimeMillis()<deadline){final boolean[] ready={false};ui(()->ready[0]=activity.hasWindowFocus()&&((GridView)tagged("apps-grid")).getChildCount()>0);if(ready[0])break;SystemClock.sleep(100);}
             ui(()->{check(tagged("orbit-root")!=null,"root");check(((GridView)tagged("apps-grid")).getCount()>0,"async app inventory");check(((TextView)tagged("clock")).length()>0,"clock");tagged("tab-0").requestFocus();check(tagged("tab-0").hasFocus(),"initial tab focus");check(activity.hasWindowFocus(),"activity window focus");});
             key(KeyEvent.KEYCODE_DPAD_DOWN);
-            ui(()->check(tagged("apps-grid").hasFocus(),"D-pad enters grid"));
+            ui(()->check(tagged("apps-grid").hasFocus(),"D-pad enters grid; focused="+(activity.getCurrentFocus()==null?"null":activity.getCurrentFocus().getClass().getName()+"/"+activity.getCurrentFocus().getTag())+" gridFocusable="+tagged("apps-grid").isFocusable()));
             key(KeyEvent.KEYCODE_DPAD_UP);
             ui(()->check(tagged("tab-0").hasFocus(),"top row returns to header"));
             key(KeyEvent.KEYCODE_DPAD_RIGHT);
@@ -75,6 +77,6 @@ public final class LauncherSmokeTest extends Instrumentation {
                 android.view.accessibility.AccessibilityNodeInfo active=getUiAutomation().getRootInActiveWindow();
                 if(active!=null)result.putString("active",active.toString());
             }catch(Throwable ignored){}
-            result.putString("stream","ORBIT_UI_FAIL checks="+checks+" "+android.util.Log.getStackTraceString(error)+"\n");finish(Activity.RESULT_CANCELED,result);}
+            result.putString("stream","ORBIT_UI_FAIL checks="+checks+" "+android.util.Log.getStackTraceString(error)+"\nACTIVE:"+result.getString("active","")+"\n"+result.getString("screen","")+"\n");finish(Activity.RESULT_CANCELED,result);}
     }
 }
