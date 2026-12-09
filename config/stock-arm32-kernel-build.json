@@ -1,7 +1,7 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48342555001",
-  "config_outcome": "failure",
-  "build_outcome": "skipped",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48343226551",
+  "config_outcome": "success",
+  "build_outcome": "failure",
   "fit_outcome": "skipped",
   "ready_for_flash": false,
   "device_tested": false,
@@ -4251,11 +4251,11 @@
   },
   "stock-vs-source-normalized": {
     "stock_symbols": 4516,
-    "source_symbols": 4559,
-    "shared_symbols": 4497,
-    "equal_shared_symbols": 4496,
+    "source_symbols": 4560,
+    "shared_symbols": 4498,
+    "equal_shared_symbols": 4497,
     "changed_shared_symbols": 1,
-    "stock_symbols_absent_from_source": 19,
+    "stock_symbols_absent_from_source": 18,
     "source_symbols_absent_from_stock": 62,
     "equal_shared_percent": 99.978,
     "changes": [
@@ -4269,10 +4269,6 @@
       {
         "symbol": "CONFIG_AMLOGIC_LCD_SPI",
         "value": "n"
-      },
-      {
-        "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_GXLX",
-        "value": "y"
       },
       {
         "symbol": "CONFIG_AMLOGIC_RESET",
@@ -4597,13 +4593,13 @@
   },
   "stock-vs-container-target": {
     "stock_symbols": 4516,
-    "source_symbols": 4592,
-    "shared_symbols": 4497,
+    "source_symbols": 4594,
+    "shared_symbols": 4498,
     "equal_shared_symbols": 4481,
-    "changed_shared_symbols": 16,
-    "stock_symbols_absent_from_source": 19,
-    "source_symbols_absent_from_stock": 95,
-    "equal_shared_percent": 99.644,
+    "changed_shared_symbols": 17,
+    "stock_symbols_absent_from_source": 18,
+    "source_symbols_absent_from_stock": 96,
+    "equal_shared_percent": 99.622,
     "changes": [
       {
         "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
@@ -4632,6 +4628,11 @@
       },
       {
         "symbol": "CONFIG_CGROUP_PIDS",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_FW_LOADER_USER_HELPER_FALLBACK",
         "stock": "n",
         "source": "y"
       },
@@ -4690,10 +4691,6 @@
       {
         "symbol": "CONFIG_AMLOGIC_LCD_SPI",
         "value": "n"
-      },
-      {
-        "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_GXLX",
-        "value": "y"
       },
       {
         "symbol": "CONFIG_AMLOGIC_RESET",
@@ -4815,7 +4812,7 @@
       },
       {
         "symbol": "CONFIG_AMLOGIC_RESET_MESON",
-        "value": "n"
+        "value": "y"
       },
       {
         "symbol": "CONFIG_AMLOGIC_SND_SOC_ES8316",
@@ -4884,6 +4881,10 @@
       {
         "symbol": "CONFIG_ENA_ETHERNET",
         "value": "n"
+      },
+      {
+        "symbol": "CONFIG_FW_LOADER_USER_HELPER",
+        "value": "y"
       },
       {
         "symbol": "CONFIG_GENERIC_CPU_VULNERABILITIES",
@@ -5149,21 +5150,8 @@
     "config_similarity_is_not_source_or_hardware_equivalence": true
   },
   "config-result": {
-    "all_requested_container_options_resolved": false,
-    "missing_or_dropped_options": {
-      "CONFIG_FW_LOADER_USER_HELPER": {
-        "requested": "y",
-        "resolved": null
-      },
-      "CONFIG_NETFILTER_XT_TARGET_MASQUERADE": {
-        "requested": "y",
-        "resolved": null
-      },
-      "CONFIG_NF_CONNTRACK_NETLINK": {
-        "requested": "y",
-        "resolved": null
-      }
-    },
+    "all_requested_container_options_resolved": true,
+    "missing_or_dropped_options": {},
     "architecture_or_security_errors": {},
     "build_input": "EXTRACTED STOCK CONFIG, not source defconfig",
     "source_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
@@ -5173,5 +5161,14 @@
     "full_hardware_parity_verified": false,
     "upstream_non_GKI_patches_review_pending": true,
     "ready_for_flash": false
+  },
+  "stock-gxlx-pinctrl-recovery": {
+    "state": "gxlx-source-reconstructed-not-yet-compiled",
+    "stock_tables_recovered_and_matched": true,
+    "driver_sha256": "ae86591040d6b67b183a5b8d2b16c4637450cd9aa9ff2ccd4adde23f49222bfd",
+    "gpio_numbering_replaced_with_gxl": false,
+    "hardware_tested": false,
+    "board_install_approved": false,
+    "dtb_modified": false
   }
 }
