@@ -162,8 +162,18 @@ public final class HomeActivity extends Activity {
     private static int direction(int key){
         if(key==KeyEvent.KEYCODE_DPAD_LEFT)return FocusModel.LEFT;if(key==KeyEvent.KEYCODE_DPAD_RIGHT)return FocusModel.RIGHT;if(key==KeyEvent.KEYCODE_DPAD_UP)return FocusModel.UP;if(key==KeyEvent.KEYCODE_DPAD_DOWN)return FocusModel.DOWN;return -1;
     }
+    @Override public boolean dispatchKeyEvent(KeyEvent event){
+        // Route at the Activity boundary as GridView children may own focus on OEM builds.
+        if(grid!=null&&grid.hasFocus()&&gridKey(event.getKeyCode(),event))return true;
+        return super.dispatchKeyEvent(event);
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus){
+        super.onWindowFocusChanged(hasFocus);
+        if(hasFocus)getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
     private boolean gridKey(int key,KeyEvent event){
-        int index=grid.getSelectedItemPosition(),count=visible.size();if(index<0||index>=count)return false;
+        int index=grid.getSelectedItemPosition(),count=visible.size();if(count==0)return false;
+        if(index<0||index>=count){index=0;grid.setSelection(index);}
         int dir=direction(key);
         if(dir>=0){if(event.getAction()==KeyEvent.ACTION_DOWN){cancelPress();int next=FocusModel.next(index,count,columns,dir,rtl);if(next<0)tabs[page].requestFocus();else grid.setSelection(next);}return true;}
         if(key==KeyEvent.KEYCODE_MENU){if(event.getAction()==KeyEvent.ACTION_UP)appMenu(visible.get(index));return true;}

@@ -24,6 +24,7 @@ public final class LauncherSmokeTest extends Instrumentation {
             while(input.read()!=-1){} // Wait for the real Android input command to finish.
         }catch(IOException error){throw new AssertionError(error);}
         waitForIdleSync();
+        try{getUiAutomation().waitForIdle(120,3000);}catch(java.util.concurrent.TimeoutException error){throw new AssertionError(error);}
     }
     private void screenshot(String name) throws Exception {
         Bitmap shot=getUiAutomation().takeScreenshot();check(shot!=null,"screenshot available");
