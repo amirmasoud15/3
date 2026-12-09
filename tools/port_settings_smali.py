@@ -52,13 +52,25 @@ def transform(text,resource_map):
                 if not (re.match(r'\s*const(?:/high16)?\s',line) or re.match(r'\s*\.field\s.*:I\s*=\s*0x',line) or (array4 and re.fullmatch(r'\s*0x[0-9a-fA-F]+\s*',line))):
                     raise ValueError('Changed framework resource ID in unreviewed smali context: '+hex(old))
                 new=resource_map[old]
-                if new is None:raise ValueError('Referenced framework resource name is absent in Android10')
+                if new is None:raise ValueError('Referenced framework resource name is absent in Android10: '+hex(old))
                 line=line[:numeric.start()]+hex(new)+line[numeric.end():]
                 line=re.sub(r'^(\s*)const/high16\b',r'\1const',line)
                 key=hex(old)+'->'+hex(new)
                 stats['resource_constants'][key]=stats['resource_constants'].get(key,0)+1
         out.append(line)
     return '\n'.join(out)+'\n',stats
+
+
+def absent_resource_constants(root,resource_map):
+    result={}
+    for path in sorted(root.glob('smali*/**/*.smali')):
+        for line in path.read_text().splitlines():
+            if re.match(r'\s*(?:#|const-string)',line):continue
+            for text in re.findall(r'(?<![A-Za-z0-9_])0x0?1[0-9a-fA-F]{6}\b',line):
+                value=int(text,16)
+                if value in resource_map and resource_map[value] is None:
+                    result.setdefault(value,set()).add(str(path.relative_to(root)))
+    return result
 
 
 def patch_tree(root,resource_map):

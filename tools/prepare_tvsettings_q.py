@@ -18,7 +18,7 @@ import zipfile
 from audit_stock_settings_port import fs,digest,run,STOCK_SHA,SETTINGS_SHA
 from audit_settings_members import boot_jars,resource_names
 from settings_dex_api import DexIndex,read_dex_zip,compare,resolves
-from port_settings_smali import patch_tree
+from port_settings_smali import patch_tree,absent_resource_constants
 
 ROOT=Path(__file__).resolve().parents[1]
 # Every reflected call is explicitly checked in the donor, not assumed from a
@@ -67,6 +67,11 @@ def prepare(stock,base,apktool,work,output,sdk):
     resource_map={k:donor_by_name.get(v) for k,v in maps[0].items()}
     decoded=work/'decoded'
     host(['java','-jar',apktool,'d','-f','-p',frames[0],'-o',decoded,original],log)
+    absent=absent_resource_constants(decoded,resource_map)
+    diagnostics=[{'id':hex(value),'stock_name':maps[0][value],'classes':sorted(paths)} for value,paths in sorted(absent.items())]
+    (output/'PREPATCH-RESOURCE-REPORT.json').write_text(json.dumps(diagnostics,indent=2)+'\n')
+    for start in range(0,len(diagnostics),3):
+        print('::notice title=Settings absent resource identifiers::'+json.dumps(diagnostics[start:start+3]).replace('%','%25'),flush=True)
     changes=patch_tree(decoded,resource_map)
     rebuilt=work/'rebuilt-unsigned.apk'
     host(['java','-jar',apktool,'b','-p',frames[1],'-o',rebuilt,decoded],log)
