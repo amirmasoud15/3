@@ -1,0 +1,26 @@
+name: Inspect ARM32 module packaging failure
+on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths: [".github/workflows/inspect-arm32-module-failure.yml"]
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Extract only the module inventory exception from the failed packaging step
+        run: |
+          gh run view 48355184459 --log-failed > "$RUNNER_TEMP/arm32-failed-stage.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          lines=Path(os.environ['RUNNER_TEMP']+'/arm32-failed-stage.log').read_text(errors='replace').splitlines()
+          found=[x for x in lines if re.search(r'(ValueError:|KeyError:|FileNotFoundError:|CalledProcessError:|ModuleNotFoundError:|TypeError:|SyntaxError:)',x)]
+          for line in found:
+              print('::error title=ARM32 module inventory exception::'+line.replace('%','%25'))
+          if not found:raise ValueError('Expected exception line missing; no raw build log will be published')
+          PY
