@@ -54,6 +54,9 @@ jobs:
           O="$PWD/.cache/a32/out"
           make -C "$K" O="$REF" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- meson64_a32_defconfig
           python3 tools/stock_arm32_kernel.py compare --stock .cache/a32/stock.config --source "$REF/.config" --report reports/stock-arm32/stock-vs-source-default.json
+          # Reuse architecture-neutral pin tables recovered from the exact stock kernel.
+          # The registered GXLX Kconfig already explicitly supports ARM64_A32 (native ARM32).
+          python3 tools/gxlx_pinctrl_port.py --stock-boot .cache/a32/stock-boot.img --kernel "$K" --output reports/stock-arm32/stock-gxlx-pinctrl-recovery.json
           mkdir -p "$O"
           cp .cache/a32/stock.config "$O/.config"
           make -C "$K" O="$O" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- olddefconfig
@@ -68,7 +71,7 @@ jobs:
           source=Path('.cache/a32/kernel');config=Path('.cache/a32/out/.config')
           for key,value in values(Path('ports/stock-arm32-droidspaces/container.config').read_text()).items():
               subprocess.run([str(source/'scripts/config'),'--file',str(config),'-d' if value=='n' else '-e',key[7:]],check=True)
-          subprocess.run([str(source/'scripts/config'),'--file',str(config),'-d','LOCALVERSION_AUTO','--set-str','LOCALVERSION','-arena-a32-ds-exp'],check=True)
+          subprocess.run([str(source/'scripts/config'),'--file',str(config),'-d','ANDROID_BINDER_IPC_32BIT','-e','AMLOGIC_RESET_MESON','-d','LOCALVERSION_AUTO','--set-str','LOCALVERSION','-arena-a32-ds-exp'],check=True)
           PY
           make -C "$K" O="$O" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- olddefconfig
           python3 tools/stock_arm32_kernel.py compare --stock .cache/a32/stock.config --source "$O/.config" --report reports/stock-arm32/stock-vs-container-target.json
@@ -124,7 +127,7 @@ jobs:
           from pathlib import Path
           root=Path('reports/stock-arm32');root.mkdir(parents=True,exist_ok=True)
           result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'config_outcome':os.environ['CONFIG_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'ready_for_flash':False,'device_tested':False}
-          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','boot-fit'):
+          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-gxlx-pinctrl-recovery','boot-fit'):
               path=root/(name+'.json')
               if path.exists():result[name]=json.loads(path.read_text())
           Path('config/stock-arm32-kernel-build.json').write_text(json.dumps(result,indent=2)+'\n')
