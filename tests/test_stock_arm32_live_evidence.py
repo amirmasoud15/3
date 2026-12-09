@@ -20,6 +20,20 @@ class LiveARM32EvidenceTests(unittest.TestCase):
             self.assertIn(name, names)
             self.assertRegex(identity['sha256'], r'^[0-9a-f]{64}$')
 
+    def test_algorithm_evidence_does_not_disguise_binary_or_missing_unwinder(self):
+        report = json.loads((ROOT / 'config/stock-arm32-algorithm-evidence.json').read_text())
+        self.assertFalse(report['ready_for_flash'])
+        self.assertFalse(report['runtime_tested'])
+        tb = report['tb_detect']
+        self.assertFalse(tb['algorithm_implementation_source_available_in_tree'])
+        self.assertEqual(tb['algorithm_object_architecture'], 'ELF32 EM_ARM')
+        self.assertEqual(tb['imports_missing_from_reference_exports'], ['__aeabi_unwind_cpp_pr1'])
+        self.assertEqual(len(tb['verified_files']), 4)
+        for row in tb['verified_files']:
+            self.assertRegex(row['git_blob'], r'^[0-9a-f]{40}$')
+            self.assertRegex(row['sha256'], r'^[0-9a-f]{64}$')
+        self.assertFalse(report['hdr10_tmo_alg']['implementation_source_resolved'])
+
     def test_source_candidates_are_pinned_not_claimed_compatible(self):
         report = json.loads((ROOT / 'config/stock-arm32-driver-sources.json').read_text())
         self.assertFalse(report['ready_for_flash'])

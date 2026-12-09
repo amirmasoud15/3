@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from probe_arm32_external_drivers import diagnostics, git_blob_sha, safe_path, prepare, unresolved_links
+from probe_arm32_external_drivers import diagnostics, git_blob_sha, safe_path, prepare, unresolved_links, build_environment
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,7 +57,8 @@ class ExternalProbeTests(unittest.TestCase):
     def test_wifi_indentation_fix_preserves_all_nonwhitespace_bytes(self):
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
         wifi = next(source for source in profile['sources'] if source['id'] == 'wifi')
-        self.assertEqual(len(wifi['source_edits']), 2)
+        self.assertEqual(len(wifi['previous_probe']['source_edits']), 2)
+        self.assertEqual(len(wifi['source_edits']), 4)
         for edit in wifi['previous_probe']['source_edits']:
             self.assertEqual(''.join(edit['old'].split()), ''.join(edit['new'].split()))
             self.assertEqual(edit['count'], 1)
@@ -107,6 +108,14 @@ int main(void) {
             source.write_text(code)
             subprocess.run([compiler, '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', str(source), '-o', str(binary)], check=True, capture_output=True)
             subprocess.run([str(binary)], check=True, capture_output=True)
+
+    def test_vendor_make_does_not_inherit_fetch_credentials(self):
+        env = {'PATH': '/usr/bin', 'KCFLAGS': '-Werror=int-conversion',
+               'KBUILD_BUILD_TIMESTAMP': 'fixed', 'GH_TOKEN': 'fetch-secret',
+               'GITHUB_TOKEN': 'other-secret', 'ACTIONS_RUNTIME_TOKEN': 'runtime-secret',
+               'UNRELATED_SECRET': 'private'}
+        self.assertEqual(build_environment(env), {'PATH': '/usr/bin',
+                         'KCFLAGS': '-Werror=int-conversion', 'KBUILD_BUILD_TIMESTAMP': 'fixed'})
 
     def test_source_pins_and_destinations_are_explicit(self):
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())

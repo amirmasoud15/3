@@ -110,6 +110,15 @@ def unresolved_links(text):
             or ('undefined' in line and ('WARNING:' in line or 'ERROR:' in line))]
 
 
+def build_environment(environment):
+    # GitHub credentials are needed to fetch pinned blobs, never by vendor make.
+    # This limits inherited secrets; it is not a filesystem/network sandbox.
+    allowed = {'PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'KCFLAGS',
+               'KBUILD_BUILD_USER', 'KBUILD_BUILD_HOST',
+               'KBUILD_BUILD_TIMESTAMP', 'KBUILD_BUILD_VERSION'}
+    return {key: value for key, value in environment.items() if key in allowed}
+
+
 def run_probe(source, directory, kernel, out):
     prepare(source, directory)
     source_edits = apply(directory, source.get('source_edits', []))
@@ -123,7 +132,8 @@ def run_probe(source, directory, kernel, out):
             command.append('AUTOCONF_H=' + str(out / 'include/generated/autoconf.h'))
         if source['id'] == 'media':
             command.append('EXTRA_CFLAGS=-I' + str(directory / 'drivers/include'))
-    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900,
+                            env=build_environment(os.environ))
     text = result.stdout.decode('utf-8', errors='backslashreplace')
     row = {'id': source['id'], 'repository': source['repository'], 'commit': source['commit'],
            'build_exit_code': result.returncode, 'source_edits': source_edits, 'diagnostics': diagnostics(text), 'runtime_tested': False, 'ready_for_flash': False}

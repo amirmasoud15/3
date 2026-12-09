@@ -996,6 +996,20 @@
           "new": "memcpy(&prBssInfo->aucBSSID, ucBssId, MAC_ADDR_LEN);",
           "count": 1,
           "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+          "old": "\t\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\t\tprCmdInfo = NULL;",
+          "new": "\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\tprCmdInfo = NULL;",
+          "count": 1,
+          "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+          "old": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\t\tprMsduInfo = NULL;",
+          "new": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\tprMsduInfo = NULL;",
+          "count": 1,
+          "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks."
         }
       ],
       "previous_probe": {
