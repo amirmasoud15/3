@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.arena.orbithome.test">
+  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
+  <application android:label="Orbit automated tests" />
+  <instrumentation android:name=".LauncherSmokeTest" android:targetPackage="org.arena.orbithome" />
+</manifest>
