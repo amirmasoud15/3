@@ -1,29 +1,69 @@
 {
-  "scope": "Source discovery against user-reported active modules; none of these external candidates has been integrated, compiled or runtime-approved.",
-  "kernel_tree_inspected": {"repository": "LineageOS/android_kernel_amlogic_linux-4.9", "commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890", "recursive_tree_was_truncated": false},
+  "scope": "Pinned source discovery and isolated ARM32 compile probes, never runtime or stock hardware approval. See each candidate status and the recorded build identity.",
+  "kernel_tree_inspected": {
+    "repository": "LineageOS/android_kernel_amlogic_linux-4.9",
+    "commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "recursive_tree_was_truncated": false
+  },
   "candidates": [
     {
       "role": "Wi-Fi SDIO",
       "repository": "chewitt/MT7668",
       "commit": "45794d38d1eb69fb5c120287c8fcf41c91731dbd",
       "evidence": "os/linux/hif/sdio/sdio.c explicitly matches SDIO_DEVICE(0x037a, 0x7608) and selects mt7668 driver data.",
-      "caveat": "README calls this an attempt to port an Android driver to LibreELEC. Device ID match does NOT prove matching stock Android cfg80211/vendor-command/firmware/suspend/AP interfaces. Do not substitute it blindly."
+      "caveat": "README calls this an attempt to port an Android driver to LibreELEC. Device ID match does NOT prove matching stock Android cfg80211/vendor-command/firmware/suspend/AP interfaces. Do not substitute it blindly.",
+      "probe_status": "48363738860: source preparation failed on internal dangling example-config symlink; preparation fixed and locally verified; compilation retry pending."
     },
     {
       "role": "External video/media modules",
       "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media-pie",
       "commit": "87c3bf3e7f9fc152d023c4b555874dd38a816c89",
       "evidence": "Makefiles provide amvdec_h264.o, amvdec_h264mvc.o and media_clock.o; source tree includes decoder families and stream_input.",
-      "caveat": "Candidate family only. Exact stock revisions, GXLX support, exports/CRCs, firmware and userspace ioctl compatibility not established."
+      "caveat": "Candidate family only. Exact stock revisions, GXLX support, exports/CRCs, firmware and userspace ioctl compatibility not established.",
+      "probe_status": "48363738860: actual codec_mm DMA and V4L private-data API compilation failures. Rejected as the current compile candidate, retained as history."
     },
     {
       "role": "Bluetooth SDIO candidate, discovery only",
       "repository": "feryw/mt7668-bluetooth-mod",
       "commit": "0b3cfd4b7d7a39ee33b590a5d380f63924a93940",
-      "evidence": "Repository contains btmtk_sdio.c and Makefile. Its device table/stock-version correspondence has NOT yet been verified.",
-      "caveat": "Not yet accepted as a match for btmtksdio v0.0.1.13_2020092401."
+      "evidence": "Discovery candidate has version 0.0.0.53YOCTO, not stock v0.0.1.13_2020092401.",
+      "caveat": "Rejected for exact-version matching; superseded by pinned Realme candidate. Not a runtime test."
+    },
+    {
+      "role": "Bluetooth SDIO exact-version candidate",
+      "repository": "realme-kernel-opensource/realme_C3_C3i_6i_7i__Narzo_10_10A_20_30A__AndroidR-kernel-source",
+      "commit": "6a343b86c6dcfb882c4b19d3335f4e39fac09a55",
+      "evidence": "Nine SDIO files pinned by Git blob hashes; header v0.0.1.13_2020092401 matches stock release string; SDIO 037a:7668.",
+      "probe_status": "48363738860: Makefile AUTOCONF_H requirement blocked compilation. Retry supplies real target autoconf header and conditions the MediaTek-only wakeup-source backport flag on actual kernel config.",
+      "caveat": "Same release string does not prove identical source, firmware protocol or Android interface. Retry compilation pending."
+    },
+    {
+      "role": "Mali Utgard API900 / meson_bu",
+      "repository": "khadas/android_vendor_amlogic_gpu",
+      "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
+      "evidence": "171 bounded r7p0 and platform files Git-blob verified; API900 and meson_bu correspond to stock binary clues.",
+      "probe_status": "48363738860: actual mali.ko ELF32 EM_ARM compiled, exit 0, vermagic 4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7. Added static CRC/link checks in retry.",
+      "caveat": "Compile success is not GPU operation, matching userspace ioctls, rendering correctness or stock equivalence."
+    },
+    {
+      "role": "External media companion-source retry",
+      "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media",
+      "commit": "1b00543d58963a80b7bd76c5892cbb4c0243a968",
+      "evidence": "Companion media tree avoids the media-pie API call sites that failed the actual build; explicitly enumerates GXLX and GXLX2 CPU IDs.",
+      "caveat": "Compile retry pending; not proven the exact stock media source. Firmware, codec functionality and Android userspace remain unverified."
     }
   ],
-  "unresolved": ["Exact stock Mali module source/API revision", "Stock .ko ELF/vermagic/imported symbols and MODVERSIONS CRCs", "Exact active video firmware and matching media revision", "Physical recovery/rollback validation and board tests"],
-  "ready_for_flash": false
+  "unresolved": [
+    "Exact stock source identities beyond release/API matches",
+    "Rebuild and link-check full external media, MediaTek and Mali module set",
+    "Exact firmware and Android userspace contracts; simultaneous Wi-Fi/AP",
+    "Physical recovery/rollback validation, boot and hardware tests"
+  ],
+  "ready_for_flash": false,
+  "abi_evidence": {
+    "assessment": "config/stock-arm32-module-abi-latest.json",
+    "exact_reference_run": "48357927694",
+    "loaded_stock_modules_with_crc_failures": 28,
+    "interpretation": "Old stock binaries cannot be assumed loadable; external modules must be rebuilt, not force-loaded."
+  }
 }

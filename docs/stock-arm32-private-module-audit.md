@@ -12,9 +12,9 @@ The user supplied `p291-modules.zip` through their connected Drive. The connecto
 
 ## Precise reference and limits
 
-The comparison reference is publication `0ee0a8b`, source recipe `ec9d87acea0506ce847468aa0942938dafcd5742`, kernel SHA256 `b8c7c9128576cd69b1456e6bfebe3b33f0e019623be6682d87bc6874f2429741`, build https://github.com/amirmasoud15/3/actions/runs/48349364813 . These are not claimed to be a comparison against the latest rebuild's symbol table.
+The comparison reference is publication `0ee0a8b`, source recipe `ec9d87acea0506ce847468aa0942938dafcd5742`, kernel SHA256 `b8c7c9128576cd69b1456e6bfebe3b33f0e019623be6682d87bc6874f2429741`, build https://github.com/amirmasoud15/3/actions/runs/48349364813 . This is the original comparison reference; an exact newer-build comparison has now also been completed (below).
 
-Latest follow-up build https://github.com/amirmasoud15/3/actions/runs/48357927694 succeeded, including its boot fit and inventory of seven newly built in-tree modules. Those modules are DDR window, AUCPU, GSPCA, Atheros and LCD modules, **not the active MediaTek, Mali and external codec chain**. Its complete Module.symvers must be checked separately before any module compatibility conclusion about that exact new binary.
+Latest follow-up build https://github.com/amirmasoud15/3/actions/runs/48357927694 succeeded, including its boot fit and inventory of seven newly built in-tree modules. Those modules are DDR window, AUCPU, GSPCA, Atheros and LCD modules, **not the active MediaTek, Mali and external codec chain**. Its complete `Module.symvers` was retrieved from that exact run with a checked manifest and audited independently. Its SHA256 is `a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30`, byte-identical to the earlier published reference. All **28/28 active stock modules still have CRC mismatches** against this exact newer build. See `config/stock-arm32-module-abi-latest.json` and `config/arm32-builds/48357927694/`.
 
 | Active stock module | Versioned symbols | CRC mismatches in available reference exports | Symbols absent from reference Module.symvers |
 |---|---:|---:|---:|
@@ -36,4 +36,6 @@ CRC mismatch is a module version-check/ABI blocker; editing vermagic, substituti
 - Detailed import/CRC data stays in ignored `.cache/` analysis storage.
 - Source discovery pins are in `config/stock-arm32-driver-sources.json`.
 
-Next: inspect matching MediaTek/Mali/media source revisions and firmware/userspace contracts, rebuild external modules against the exact candidate, and repeat ABI checks with its complete symbol table. Preserve a validated recovery path before board tests. No installation or 100% compatibility claim is made.
+External-source probe run https://github.com/amirmasoud15/3/actions/runs/48363738860 compiled the API900 Mali candidate as actual ARM32 `mali.ko`. Bluetooth preparation/configuration, media API mismatches and Wi-Fi archive preparation prevented overall success; none was installed or loaded. The pinned retry fixes are recorded in `ports/stock-arm32-droidspaces/external-probes.json`.
+
+Next: complete compile/link probes, inspect firmware/userspace contracts and then establish a controlled runtime test plan. A rebuilt module matching the new kernel CRCs does not make old stock binaries compatible. Preserve a validated recovery path before board tests. No installation or 100% compatibility claim is made.
