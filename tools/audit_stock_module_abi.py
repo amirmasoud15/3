@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read private module ZIP in memory; output metadata only, never module binaries.
-CRC comparison is against the specified/published candidate, not all future builds.
+CRC comparison is against the specified reference build, not all future builds.
 """
 import argparse
 import hashlib
@@ -79,14 +79,41 @@ def compare_versions(versions, exports):
             'static_crc_checks_pass': bool(versions) and not missing and not mismatched}
 
 
+def summarize(report):
+    loaded = [m for m in report['modules'] if m['loaded_on_reported_device']]
+    rows = []
+    for module in loaded:
+        check = module['against_published_candidate']
+        rows.append({'name': module['name'], 'architecture': module['architecture'],
+                     'versioned_symbol_count': check['versioned_symbol_count'],
+                     'matching_crc_count': check['matching_crc_count'],
+                     'crc_mismatch_count': len(check['crc_mismatches']),
+                     'absent_from_reference_symvers_count': len(check['missing_exports']),
+                     'module_layout_mismatch': next((v for v in check['crc_mismatches'] if v['symbol'] == 'module_layout'), None)})
+    return {'scope': 'Selected ABI metadata only. ZIP, module bytes and full private analysis are not published.',
+            'reference_candidate_manifest': report['reference_candidate_manifest'],
+            'reference_symvers_sha256': report['reference_symvers_sha256'],
+            'module_count': report['module_count'], 'loaded_modules_found': report['loaded_modules_found'],
+            'loaded_names_missing_from_archive': report['loaded_names_missing_from_archive'],
+            'selected_live_hashes_verified': report['selected_live_hashes_verified'],
+            'loaded_module_crc_failure_count': sum(row['crc_mismatch_count'] > 0 for row in rows),
+            'loaded_modules': rows,
+            'missing_exports_interpretation': 'Absent from this exact build symbol table; external vendor modules can provide some media exports. This is separate from mismatched CRCs in available exports.',
+            'ready_for_flash': False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--zip', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--summary-output', type=Path, help='Optional curated metadata-only report suitable for publication')
     parser.add_argument('--candidate-dir', type=Path, default=ROOT / 'deliverables/stock-arm32', help='Directory containing manifest.json and Module.symvers for one exact build')
     args = parser.parse_args()
     candidate = args.candidate_dir
     manifest = json.loads((candidate / 'manifest.json').read_text())
+    symbol_bytes = (candidate / 'Module.symvers').read_bytes()
+    if manifest.get('symvers_sha256') and manifest['symvers_sha256'] != hashlib.sha256(symbol_bytes).hexdigest():
+        raise ValueError('Symbol table differs from build manifest')
     exports = {p[1]: '0x%08x' % int(p[0], 16) for line in (candidate / 'Module.symvers').read_text().splitlines() if len(p := line.split()) >= 2}
     live = json.loads((ROOT / 'config/stock-arm32-live-device.json').read_text())
     selected = live['selected_module_identity']
@@ -117,13 +144,16 @@ def main():
               'zip_sha256': hashlib.sha256(args.zip.read_bytes()).hexdigest(),
               'reference_candidate_manifest': manifest,
               'reference_symvers_sha256': hashlib.sha256((candidate / 'Module.symvers').read_bytes()).hexdigest(),
-              'warning': 'CRC results refer ONLY to the published candidate identified by manifest. Matching CRC/vermagic does not prove hardware behavior, complete ABI equivalence or security. No force-loading is authorized.',
+              'warning': 'CRC results refer ONLY to the exact reference build identified by manifest. Matching CRC/vermagic does not prove hardware behavior, complete ABI equivalence or security. No force-loading is authorized.',
               'module_count': len(rows), 'loaded_modules_found': sum(x['loaded_on_reported_device'] for x in rows),
               'loaded_names_missing_from_archive': sorted(set(live['loaded_module_names']) - seen),
               'selected_live_hashes_verified': sorted(set(selected) & seen),
               'modules': rows, 'ready_for_flash': False}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + '\n')
+    if args.summary_output:
+        args.summary_output.parent.mkdir(parents=True, exist_ok=True)
+        args.summary_output.write_text(json.dumps(summarize(report), indent=2) + '\n')
     print('Audited', len(rows), 'module binaries; wrote metadata only.')
 
 

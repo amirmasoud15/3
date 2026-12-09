@@ -1,0 +1,389 @@
+{
+  "scope": "Selected ABI metadata only. ZIP, module bytes and full private analysis are not published.",
+  "reference_candidate_manifest": {
+    "run_url": "https://github.com/amirmasoud15/3/actions/runs/48357927694",
+    "source_recipe_commit": "e92657a983cc901d07fb5629f19474cf3151433e",
+    "kernel_sha256": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196",
+    "symvers_sha256": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+    "ready_for_flash": false,
+    "metadata_only": true
+  },
+  "reference_symvers_sha256": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+  "module_count": 62,
+  "loaded_modules_found": 28,
+  "loaded_names_missing_from_archive": [],
+  "selected_live_hashes_verified": [
+    "btmtksdio",
+    "mali",
+    "wlan_mt76x8_sdio"
+  ],
+  "loaded_module_crc_failure_count": 28,
+  "loaded_modules": [
+    {
+      "name": "aml_hardware_dmx",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 102,
+      "matching_crc_count": 55,
+      "crc_mismatch_count": 40,
+      "absent_from_reference_symvers_count": 7,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_avs",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 63,
+      "matching_crc_count": 27,
+      "crc_mismatch_count": 14,
+      "absent_from_reference_symvers_count": 22,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_avs2",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 105,
+      "matching_crc_count": 44,
+      "crc_mismatch_count": 15,
+      "absent_from_reference_symvers_count": 46,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_h264",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 95,
+      "matching_crc_count": 49,
+      "crc_mismatch_count": 19,
+      "absent_from_reference_symvers_count": 27,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_h264mvc",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 64,
+      "matching_crc_count": 30,
+      "crc_mismatch_count": 14,
+      "absent_from_reference_symvers_count": 20,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_h265",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 138,
+      "matching_crc_count": 57,
+      "crc_mismatch_count": 22,
+      "absent_from_reference_symvers_count": 59,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_mavs",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 82,
+      "matching_crc_count": 34,
+      "crc_mismatch_count": 15,
+      "absent_from_reference_symvers_count": 33,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_mh264",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 139,
+      "matching_crc_count": 57,
+      "crc_mismatch_count": 16,
+      "absent_from_reference_symvers_count": 66,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_mjpeg",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 55,
+      "matching_crc_count": 26,
+      "crc_mismatch_count": 11,
+      "absent_from_reference_symvers_count": 18,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_mmjpeg",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 68,
+      "matching_crc_count": 30,
+      "crc_mismatch_count": 7,
+      "absent_from_reference_symvers_count": 31,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_mmpeg12",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 83,
+      "matching_crc_count": 36,
+      "crc_mismatch_count": 12,
+      "absent_from_reference_symvers_count": 35,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_mmpeg4",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 76,
+      "matching_crc_count": 38,
+      "crc_mismatch_count": 7,
+      "absent_from_reference_symvers_count": 31,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_mpeg12",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 66,
+      "matching_crc_count": 34,
+      "crc_mismatch_count": 11,
+      "absent_from_reference_symvers_count": 21,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_mpeg4",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 57,
+      "matching_crc_count": 29,
+      "crc_mismatch_count": 8,
+      "absent_from_reference_symvers_count": 20,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_real",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 56,
+      "matching_crc_count": 28,
+      "crc_mismatch_count": 8,
+      "absent_from_reference_symvers_count": 20,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_vc1",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 52,
+      "matching_crc_count": 24,
+      "crc_mismatch_count": 8,
+      "absent_from_reference_symvers_count": 20,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "amvdec_vp9",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 116,
+      "matching_crc_count": 45,
+      "crc_mismatch_count": 15,
+      "absent_from_reference_symvers_count": 56,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "btmtksdio",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 122,
+      "matching_crc_count": 46,
+      "crc_mismatch_count": 75,
+      "absent_from_reference_symvers_count": 1,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "decoder_common",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 191,
+      "matching_crc_count": 114,
+      "crc_mismatch_count": 60,
+      "absent_from_reference_symvers_count": 17,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "encoder",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 100,
+      "matching_crc_count": 52,
+      "crc_mismatch_count": 38,
+      "absent_from_reference_symvers_count": 10,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "firmware",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 42,
+      "matching_crc_count": 24,
+      "crc_mismatch_count": 16,
+      "absent_from_reference_symvers_count": 2,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "hdr10_tmo_alg",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 10,
+      "matching_crc_count": 6,
+      "crc_mismatch_count": 2,
+      "absent_from_reference_symvers_count": 2,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x4848dacb",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "mali",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 207,
+      "matching_crc_count": 118,
+      "crc_mismatch_count": 88,
+      "absent_from_reference_symvers_count": 1,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "media_clock",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 27,
+      "matching_crc_count": 15,
+      "crc_mismatch_count": 11,
+      "absent_from_reference_symvers_count": 1,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "stream_input",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 189,
+      "matching_crc_count": 104,
+      "crc_mismatch_count": 42,
+      "absent_from_reference_symvers_count": 43,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "tb_detect",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 8,
+      "matching_crc_count": 6,
+      "crc_mismatch_count": 1,
+      "absent_from_reference_symvers_count": 1,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "vpu",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 74,
+      "matching_crc_count": 45,
+      "crc_mismatch_count": 27,
+      "absent_from_reference_symvers_count": 2,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    },
+    {
+      "name": "wlan_mt76x8_sdio",
+      "architecture": "ELF32 EM_ARM",
+      "versioned_symbol_count": 200,
+      "matching_crc_count": 88,
+      "crc_mismatch_count": 110,
+      "absent_from_reference_symvers_count": 2,
+      "module_layout_mismatch": {
+        "symbol": "module_layout",
+        "stock_crc": "0x81942506",
+        "candidate_crc": "0xedae8030"
+      }
+    }
+  ],
+  "missing_exports_interpretation": "Absent from this exact build symbol table; external vendor modules can provide some media exports. This is separate from mismatched CRCs in available exports.",
+  "ready_for_flash": false
+}

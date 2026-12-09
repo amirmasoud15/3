@@ -3,7 +3,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from audit_stock_module_abi import compare_versions, cstring, module_metadata
+from audit_stock_module_abi import compare_versions, cstring, module_metadata, summarize
 
 
 class StockModuleABITests(unittest.TestCase):
@@ -33,6 +33,19 @@ class StockModuleABITests(unittest.TestCase):
             cstring(b'abc', 0)
         with self.assertRaises(ValueError):
             cstring(b'abc\0', 9)
+
+    def test_public_summary_omits_arbitrary_module_strings(self):
+        check = compare_versions({'module_layout': '0x00000001'}, {'module_layout': '0x00000002'})
+        module = {'name': 'mali', 'architecture': 'ELF32 EM_ARM', 'loaded_on_reported_device': True,
+                  'modinfo': {'author': ['private-author-string']}, 'against_published_candidate': check}
+        report = {'modules': [module], 'reference_candidate_manifest': {'metadata_only': True},
+                  'reference_symvers_sha256': 'test', 'module_count': 1, 'loaded_modules_found': 1,
+                  'loaded_names_missing_from_archive': [], 'selected_live_hashes_verified': ['mali']}
+        result = summarize(report)
+        self.assertNotIn('private-author-string', str(result))
+        self.assertEqual(result['loaded_module_crc_failure_count'], 1)
+        self.assertFalse(result['ready_for_flash'])
+        self.assertEqual(result['loaded_modules'][0]['module_layout_mismatch']['stock_crc'], '0x00000001')
 
     def test_parses_arm32_version_record(self):
         names = b'\0.shstrtab\0__versions\0.modinfo\0'
