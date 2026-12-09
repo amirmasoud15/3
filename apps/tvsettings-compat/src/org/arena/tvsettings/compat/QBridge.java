@@ -100,6 +100,25 @@ public final class QBridge {
         if (!result) throw new IllegalStateException("API29 refused password change");
     }
 
+    private static boolean supportsBluetoothProfile(String field) {
+        android.bluetooth.BluetoothAdapter adapter=android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+        if (adapter==null) return false; // actual absence of Bluetooth, not an access-error fallback
+        List<?> profiles=(List<?>)localCall(android.bluetooth.BluetoothAdapter.class,adapter,
+                "getSupportedProfiles",new Class<?>[0]);
+        try {
+            int profile=type("android.bluetooth.BluetoothProfile").getField(field).getInt(null);
+            return profiles!=null && profiles.contains(profile);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("API29 Bluetooth profile constant unavailable",e);
+        }
+    }
+    public static boolean isPbapClientSupported(Object unusedResources,int unusedLegacyId) {
+        return supportsBluetoothProfile("PBAP_CLIENT");
+    }
+    public static boolean isMapClientSupported(Object unusedResources,int unusedLegacyId) {
+        return supportsBluetoothProfile("MAP_CLIENT");
+    }
+
     public static String getUserModel() {
         // Stock-only Build.USER_MODEL is not an Android API. Use the actual base
         // model for the display label, never spoof Google certification/identity.

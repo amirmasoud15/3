@@ -51,4 +51,20 @@ class SettingsSmaliPortTests(unittest.TestCase):
         self.assertTrue(resolves({},'[Ljava/lang/Object;','methods',('clone','()Ljava/lang/Object;')))
         self.assertFalse(resolves({},'[I','methods',('invented','()V')))
 
+class BluetoothProfileMigrationTests(unittest.TestCase):
+    def test_removed_pie_bool_becomes_two_real_q_profile_queries(self):
+        owner='Lcom/android/settingslib/bluetooth/LocalBluetoothProfileManager;'
+        text='.class public '+owner+'\n    const v2, 0x11200e8\n'
+        for field in ('mUsePbapPce','mUseMapClient'):
+            text+='    invoke-virtual {v1, v2}, Landroid/content/res/Resources;->getBoolean(I)Z\n    move-result v1\n    iput-boolean v1, p0, '+owner+'->'+field+':Z\n'
+        patched,stats=transform(text,{0x11200e8:None})
+        self.assertIn('isPbapClientSupported',patched);self.assertIn('isMapClientSupported',patched)
+        self.assertNotIn('->getBoolean(I)Z',patched)
+        self.assertIn('const v2, 0x0',patched)
+        self.assertEqual(stats['bluetooth_profile_reads'],{'mUsePbapPce':1,'mUseMapClient':1})
+
+    def test_unrecognized_assignment_cannot_silently_disable_a_profile(self):
+        owner='Lcom/android/settingslib/bluetooth/LocalBluetoothProfileManager;'
+        with self.assertRaises(ValueError):transform('.class public '+owner+'\n',{})
+
 if __name__=='__main__':unittest.main()

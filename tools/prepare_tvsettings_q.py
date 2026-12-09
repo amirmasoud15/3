@@ -24,6 +24,7 @@ ROOT=Path(__file__).resolve().parents[1]
 # Every reflected call is explicitly checked in the donor, not assumed from a
 # Java compilation against public SDK stubs.
 REFLECTION_TARGETS=[
+ ('Landroid/bluetooth/BluetoothAdapter;','getSupportedProfiles','()Ljava/util/List;'),
  ('Landroid/app/AppOpsManager$OpEntry;','getDuration','()J'),
  ('Landroid/content/pm/IPackageManager;','installExistingPackageAsUser','(Ljava/lang/String;IIILjava/util/List;)I'),
  ('Landroid/os/ServiceManager;','getService','(Ljava/lang/String;)Landroid/os/IBinder;'),
@@ -103,6 +104,7 @@ def prepare(stock,base,apktool,work,output,sdk):
         if any(not name.startswith('Lorg/arena/tvsettings/compat/') for name in DexIndex(path.read_bytes()).classes):
             raise ValueError('Compile-only stub unexpectedly packaged')
     report=compare(indexes,models)
+    reflection_fields=[{'class':'Landroid/bluetooth/BluetoothProfile;','name':name,'descriptor':'I','exists':resolves(models,'Landroid/bluetooth/BluetoothProfile;','fields',(name,'I'))} for name in ('PBAP_CLIENT','MAP_CLIENT')]
     targets=[{'class':c,'name':n,'descriptor':s,'exists':resolves(models,c,'methods',(n,s))} for c,n,s in REFLECTION_TARGETS]
     doc=work/'DocumentsUI.apk';doc.write_bytes(fs(base,'/priv-app/DocumentsUI/DocumentsUI.apk'))
     manifest=run(['aapt','dump','xmltree',str(doc),'AndroidManifest.xml']).decode(errors='replace')
@@ -113,7 +115,7 @@ def prepare(stock,base,apktool,work,output,sdk):
     if not re.search(r'A: android:name(?:\([^)]*\))?="(?:\.MainSettings|com\.android\.tv\.settings\.MainSettings)"',tree):raise ValueError('Required Settings entry activity changed')
     report.update(scope='UNSIGNED adapted Settings APK prototype; NOT integrated into system or device-tested',
         stock_apk_sha256=SETTINGS_SHA,prototype_sha256=digest(prototype),prototype_bytes=prototype.stat().st_size,
-        apktool_sha256=digest(apktool),patch_summary=changes,reflection_targets=targets,
+        apktool_sha256=digest(apktool),patch_summary=changes,reflection_targets=targets,reflection_fields=reflection_fields,
         legacy_scoped_access_provider_declared=provider_present,
         compile_only_stubs_packaged=False,original_system_and_base_modified=False,
         required_package='com.android.tv.settings',required_activity='com.android.tv.settings.MainSettings',
@@ -123,7 +125,7 @@ def prepare(stock,base,apktool,work,output,sdk):
         blockers=['Device boot/vendor/APEX/SELinux integration not tested','Unsigned prototype cannot be installed as shared system UID app','Resources, hardware options and Google sign-in not runtime tested'])
     if not provider_present:report['blockers'].append('Legacy scoped storage permission provider removed in Q; legacy menu path needs semantic migration or proven unreachability')
     if report['missing_classes'] or report['missing_methods'] or report['missing_fields']:report['blockers'].append('Remaining static member references need review')
-    if not all(t['exists'] for t in targets):report['blockers'].append('Reflected API29 target signature missing')
+    if not all(t['exists'] for t in targets+reflection_fields):report['blockers'].append('Reflected API29 target signature missing')
     (output/'SETTINGS-PORT-REPORT.json').write_text(json.dumps(report,indent=2)+'\n')
     (output/'SHA256SUMS').write_text(report['prototype_sha256']+'  '+prototype.name+'\n')
     (output/'README-NOT-FOR-INSTALL.txt').write_text('UNSIGNED prototype only. Cannot be installed with android.uid.system. Not a finished Settings or firmware port. No device operation/flash performed. See SETTINGS-PORT-REPORT.json for known blockers.\n')

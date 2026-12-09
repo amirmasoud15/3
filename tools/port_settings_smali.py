@@ -24,8 +24,35 @@ TYPES={
 MODEL='Landroid/os/Build;->USER_MODEL:Ljava/lang/String;'
 
 
+def bluetooth_profile_reads(text):
+    """Q SettingsLib uses supported profile capabilities instead of Pie bool.
+    Match both exact assignments, preserve registers, and reject other reads.
+    """
+    owner='Lcom/android/settingslib/bluetooth/LocalBluetoothProfileManager;'
+    if not re.search(r'^\.class[^\n]* '+re.escape(owner)+r'$',text,re.M):return text,{}
+    between=r'(?:[ \t]*(?:\.line[^\n]*|#[^\n]*)?\n)*'
+    pattern=(r'(?P<indent>^[ \t]*)invoke-virtual(?P<range>/range)?[ \t]+(?P<regs>\{[^}\n]*\}),[ \t]*'
+             r'Landroid/content/res/Resources;->getBoolean\(I\)Z\n'+between+
+             r'[ \t]*move-result (?P<result>[vp][0-9]+)\n'+between+
+             r'[ \t]*iput-boolean (?P=result),[ \t]*[vp][0-9]+,[ \t]*'+re.escape(owner)+r'->(?P<field>mUsePbapPce|mUseMapClient):Z')
+    counts={}
+    def replacement(m):
+        field=m['field'];method='isPbapClientSupported' if field=='mUsePbapPce' else 'isMapClientSupported'
+        counts[field]=counts.get(field,0)+1
+        tail=m[0][m[0].index('\n'):]
+        return m['indent']+'invoke-static'+(m['range'] or '')+' '+m['regs']+', '+BRIDGE+method+'(Ljava/lang/Object;I)Z'+tail
+    text=re.sub(pattern,replacement,text,flags=re.M)
+    if counts!={'mUsePbapPce':1,'mUseMapClient':1} or 'Landroid/content/res/Resources;->getBoolean(I)Z' in text:
+        raise ValueError('Unexpected Bluetooth legacy profile resource read pattern')
+    return text,counts
+
+
 def transform(text,resource_map):
-    stats={'methods':{},'types':{},'model_field_reads':0,'resource_constants':{}}
+    text,bluetooth=bluetooth_profile_reads(text)
+    resource_map=dict(resource_map)
+    if bluetooth:
+        resource_map[0x011200e8]=0  # unused legacy int argument after both reads become capability queries
+    stats={'methods':{},'types':{},'model_field_reads':0,'resource_constants':{},'bluetooth_profile_reads':bluetooth}
     for old,new in TYPES.items():
         count=text.count(old)
         if count:stats['types'][old]=count;text=text.replace(old,new)
@@ -74,7 +101,7 @@ def absent_resource_constants(root,resource_map):
 
 
 def patch_tree(root,resource_map):
-    combined={'methods':{},'types':{},'model_field_reads':0,'resource_constants':{},'files_changed':0}
+    combined={'methods':{},'types':{},'model_field_reads':0,'resource_constants':{},'files_changed':0,'bluetooth_profile_reads':{}}
     files=sorted(root.glob('smali*/**/*.smali'))
     if not files or len(files)>20000:raise ValueError('Unexpected decoded smali tree')
     for path in files:
@@ -82,7 +109,7 @@ def patch_tree(root,resource_map):
         if original!=new:
             path.write_text(new);combined['files_changed']+=1
         combined['model_field_reads']+=stats['model_field_reads']
-        for kind in ('methods','types','resource_constants'):
+        for kind in ('methods','types','resource_constants','bluetooth_profile_reads'):
             for key,value in stats[kind].items():combined[kind][key]=combined[kind].get(key,0)+value
     if set(combined['methods'])!=set(METHODS) or set(combined['types'])!=set(TYPES) or combined['model_field_reads']==0:
         raise ValueError('Original APK callsite set differs from the audited port plan')
