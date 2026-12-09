@@ -68,7 +68,7 @@ jobs:
           hw.dPad=yes
           showDeviceFrame=no
           EOF
-            emulator -avd "orbit$API" -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on -memory 1536 -cores 2 -camera-back none -camera-front none > ".cache/emulator-$API.log" 2>&1 &
+            emulator -avd "orbit$API" -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -feature -Vulkan -accel on -memory 1536 -cores 2 -camera-back none -camera-front none > ".cache/emulator-$API.log" 2>&1 &
             EMULATOR_PID=$!
             BOOTED=0
             for i in $(seq 1 150); do
@@ -77,6 +77,8 @@ jobs:
               sleep 2
             done
             test "$BOOTED" = 1
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
             adb shell input keyevent 82
             adb shell settings put global window_animation_scale 0
             adb shell settings put global transition_animation_scale 0

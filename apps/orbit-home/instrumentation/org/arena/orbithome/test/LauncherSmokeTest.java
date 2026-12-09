@@ -14,7 +14,12 @@ public final class LauncherSmokeTest extends Instrumentation {
     private void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
     private View tagged(String name){return activity.getWindow().getDecorView().findViewWithTag(name);}
     private void ui(Runnable action){runOnMainSync(action);waitForIdleSync();}
-    private void key(int code){sendKeyDownUpSync(code);waitForIdleSync();}
+    private void key(int code){
+        long now=SystemClock.uptimeMillis();
+        check(getUiAutomation().injectInputEvent(new KeyEvent(now,now,KeyEvent.ACTION_DOWN,code,0),true),"key down injected");
+        check(getUiAutomation().injectInputEvent(new KeyEvent(now,SystemClock.uptimeMillis(),KeyEvent.ACTION_UP,code,0),true),"key up injected");
+        waitForIdleSync();
+    }
     private void screenshot(String name) throws Exception {
         Bitmap shot=getUiAutomation().takeScreenshot();check(shot!=null,"screenshot available");
         File file=new File(getTargetContext().getExternalFilesDir(null),name);
@@ -58,6 +63,6 @@ public final class LauncherSmokeTest extends Instrumentation {
             key(KeyEvent.KEYCODE_DPAD_LEFT);ui(()->check(tagged("tab-1").hasFocus(),"RTL physical left moves logical right"));
             ui(()->tagged("tab-1").performClick());SystemClock.sleep(700);waitForIdleSync();screenshot("orbit-fa.png");
             result.putString("stream","ORBIT_UI_PASS checks="+checks+"\n");finish(Activity.RESULT_OK,result);
-        }catch(Throwable error){result.putString("stream","ORBIT_UI_FAIL "+error.toString()+"\n");finish(Activity.RESULT_CANCELED,result);}
+        }catch(Throwable error){result.putString("stream","ORBIT_UI_FAIL checks="+checks+" "+android.util.Log.getStackTraceString(error)+"\n");finish(Activity.RESULT_CANCELED,result);}
     }
 }
