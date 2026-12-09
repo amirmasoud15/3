@@ -37,7 +37,7 @@ def fs(image,path,command='cat'):
     return run(['debugfs','-R',command+' '+path,str(image)])
 
 
-def dex_types(data):
+def dex_types(data,component_identifiers=None):
     if not data.startswith(b'dex\n') or len(data)<112:raise ValueError('Not a standard DEX')
     if struct.unpack_from('<I',data,32)[0]!=len(data):raise ValueError('DEX length mismatch')
     sn,so=struct.unpack_from('<II',data,56);tn,to=struct.unpack_from('<II',data,64);cn,co=struct.unpack_from('<II',data,96)
@@ -54,6 +54,8 @@ def dex_types(data):
         end=data.find(b'\0',pos)
         if end<0:raise ValueError('Unterminated DEX string')
         strings.append(data[pos:end].decode('utf-8',errors='replace'))
+    if component_identifiers is not None:
+        component_identifiers.update(v for v in strings if re.fullmatch(r'(?:com\.droidlogic|com\.amlogic|android\.intent\.action|com\.android\.tv\.settings)(?:[./][A-Za-z_$][A-Za-z0-9_$]*)+',v))
     indices=[struct.unpack_from('<I',data,to+i*4)[0] for i in range(tn)]
     if any(i>=sn for i in indices):raise ValueError('Invalid DEX type string index')
     types=[strings[i] for i in indices]
@@ -66,12 +68,12 @@ def dex_types(data):
 
 
 def apk_dex_facts(apk):
-    types=set();own=set();native=[]
+    types=set();own=set();native=[];identifiers=set()
     with zipfile.ZipFile(apk) as z:
         for item in z.infolist():
             if item.file_size>64*1024**2:raise ValueError('Oversized APK member')
             if re.fullmatch(r'classes[0-9]*\.dex',item.filename):
-                refs,defs=dex_types(z.read(item));types.update(refs);own.update(defs)
+                refs,defs=dex_types(z.read(item),identifiers);types.update(refs);own.update(defs)
             elif re.fullmatch(r'lib/[A-Za-z0-9_-]+/[A-Za-z0-9_.+-]+\.so',item.filename):
                 native.append({'path':item.filename,'elf':elf_probe(z.read(item))})
     external=sorted(t for t in {v.lstrip('[') for v in types}-own if t.startswith('L'))
@@ -79,6 +81,7 @@ def apk_dex_facts(apk):
     vendor=[t for t in external if any(s in t.lower() for s in ('droidlogic','amlogic','systemcontrol','outputmode','hdmicec','rockchip'))]
     return {'defined_class_count':len(own),'external_type_count':len(external),
             'vendor_external_class_references':vendor,'native_libraries':native,
+            'dex_component_action_identifiers':sorted(identifiers),
             'reflection_and_runtime_dependencies_fully_resolved':False}
 
 
@@ -132,9 +135,12 @@ def inspect(stock,donor,output,apksigner):
     binder=fs(donor,prefix+'/lib/libbinder.so')
     report['donor_linker_path']=linker_path
     report['donor_linker_elf']=elf_probe(linker) if linker else None
+    report['donor_libbinder_elf']=elf_probe(binder)
+    report['donor_app_process32_elf']=elf_probe(fs(donor,prefix+'/bin/app_process32'))
+    report['donor_apex_entries']=parse_listing(fs(donor,prefix+'/apex','ls -p'))
     report['donor_binder_abi']=binder_abi_probe(binder)
     if prop.get('ro.build.version.sdk')!='29':report['blockers'].append('Donor API is not 29')
-    if not report['donor_linker_elf'] or (report['donor_linker_elf']['bits'],report['donor_linker_elf']['machine'])!=(32,40):report['blockers'].append('Donor is not confirmed ARM32')
+    if not report['donor_app_process32_elf'] or (report['donor_app_process32_elf']['bits'],report['donor_app_process32_elf']['machine'])!=(32,40):report['blockers'].append('Donor is not confirmed ARM32')
     if report['donor_binder_abi'].get('binder_struct_bits')!=[64]:report['blockers'].append('Donor Binder64 structures not statically confirmed')
     if not report['donor_fits_partition_as_is']:report['blockers'].append('Donor raw image exceeds system budget; no truncation allowed')
     if prefix:report['blockers'].append('Donor has SAR-style nesting; stock boot contract needs review')
