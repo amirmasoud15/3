@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48349364813",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48355184459",
   "config_outcome": "success",
   "build_outcome": "success",
-  "fit_outcome": "success",
+  "fit_outcome": "failure",
   "ready_for_flash": false,
   "device_tested": false,
   "extraction": {
@@ -16,13 +16,13 @@
   },
   "stock-vs-source-default": {
     "stock_symbols": 4516,
-    "source_symbols": 4336,
-    "shared_symbols": 4054,
-    "equal_shared_symbols": 3806,
+    "source_symbols": 4339,
+    "shared_symbols": 4056,
+    "equal_shared_symbols": 3808,
     "changed_shared_symbols": 248,
-    "stock_symbols_absent_from_source": 462,
-    "source_symbols_absent_from_stock": 282,
-    "equal_shared_percent": 93.883,
+    "stock_symbols_absent_from_source": 460,
+    "source_symbols_absent_from_stock": 283,
+    "equal_shared_percent": 93.886,
     "changes": [
       {
         "symbol": "CONFIG_ALLOW_DEV_COREDUMP",
@@ -1751,10 +1751,6 @@
         "value": "n"
       },
       {
-        "symbol": "CONFIG_FRAME_POINTER",
-        "value": "y"
-      },
-      {
         "symbol": "CONFIG_FTGMAC100",
         "value": "n"
       },
@@ -2342,10 +2338,6 @@
       },
       {
         "symbol": "CONFIG_OID_REGISTRY",
-        "value": "y"
-      },
-      {
-        "symbol": "CONFIG_OLD_MCOUNT",
         "value": "y"
       },
       {
@@ -3199,6 +3191,10 @@
         "value": "y"
       },
       {
+        "symbol": "CONFIG_ARCH_WANT_FRAME_POINTERS",
+        "value": "y"
+      },
+      {
         "symbol": "CONFIG_AUGMENT_ARG_LIMIT",
         "value": "n"
       },
@@ -3872,7 +3868,7 @@
       },
       {
         "symbol": "CONFIG_UNWINDER_FRAME_POINTER",
-        "value": "n"
+        "value": "y"
       },
       {
         "symbol": "CONFIG_USB_ALI_M5632",
@@ -4251,12 +4247,12 @@
   },
   "stock-vs-source-normalized": {
     "stock_symbols": 4516,
-    "source_symbols": 4560,
-    "shared_symbols": 4498,
-    "equal_shared_symbols": 4497,
+    "source_symbols": 4563,
+    "shared_symbols": 4500,
+    "equal_shared_symbols": 4499,
     "changed_shared_symbols": 1,
-    "stock_symbols_absent_from_source": 18,
-    "source_symbols_absent_from_stock": 62,
+    "stock_symbols_absent_from_source": 16,
+    "source_symbols_absent_from_stock": 63,
     "equal_shared_percent": 99.978,
     "changes": [
       {
@@ -4307,10 +4303,6 @@
         "value": "n"
       },
       {
-        "symbol": "CONFIG_FRAME_POINTER",
-        "value": "y"
-      },
-      {
         "symbol": "CONFIG_INPUT_KEYCHORD",
         "value": "n"
       },
@@ -4325,10 +4317,6 @@
       {
         "symbol": "CONFIG_NVM",
         "value": "n"
-      },
-      {
-        "symbol": "CONFIG_OLD_MCOUNT",
-        "value": "y"
       },
       {
         "symbol": "CONFIG_R3964",
@@ -4415,6 +4403,10 @@
       {
         "symbol": "CONFIG_AMLOGIC_VOUT_CLK_SERVE",
         "value": "n"
+      },
+      {
+        "symbol": "CONFIG_ARCH_WANT_FRAME_POINTERS",
+        "value": "y"
       },
       {
         "symbol": "CONFIG_AUGMENT_ARG_LIMIT",
@@ -4562,7 +4554,7 @@
       },
       {
         "symbol": "CONFIG_UNWINDER_FRAME_POINTER",
-        "value": "n"
+        "value": "y"
       },
       {
         "symbol": "CONFIG_USB_ROLE_SWITCH",
@@ -4595,17 +4587,12 @@
     "stock_symbols": 4516,
     "source_symbols": 4597,
     "shared_symbols": 4500,
-    "equal_shared_symbols": 4482,
-    "changed_shared_symbols": 18,
+    "equal_shared_symbols": 4483,
+    "changed_shared_symbols": 17,
     "stock_symbols_absent_from_source": 16,
     "source_symbols_absent_from_stock": 97,
-    "equal_shared_percent": 99.6,
+    "equal_shared_percent": 99.622,
     "changes": [
-      {
-        "symbol": "CONFIG_AMLOGIC_USER_FAULT",
-        "stock": "y",
-        "source": "n"
-      },
       {
         "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
         "stock": "y",
@@ -5175,19 +5162,19 @@
     "dtb_modified": false
   },
   "boot-fit": {
-    "kernel_zimage_bytes": 9967232,
-    "kernel_wrapped_bytes": 9967296,
+    "kernel_zimage_bytes": 9970624,
+    "kernel_wrapped_bytes": 9970688,
     "ramdisk_bytes": 1486460,
     "multidtb_bytes": 180224,
     "boot_partition_bytes": 16777216,
-    "boot_used_padded_bytes": 11636736,
-    "boot_spare_bytes": 5140480,
+    "boot_used_padded_bytes": 11640832,
+    "boot_spare_bytes": 5136384,
     "fits_whole_boot_partition": true,
     "stock_ramdisk_preserved": true,
     "stock_multidtb_preserved": true,
     "stock_load_addresses_preserved": true,
     "kernel_payload_readback_verified": true,
-    "boot_sha256": "756f8a368453d22358232c3f568f6f04280614db2a9f264bcce968def66c5bd1",
+    "boot_sha256": "741e360c4637f834aa94dbd62c3f2cf06b715e03843b3a4162955621c61ed517",
     "board_boot_tested": false,
     "module_compatibility_verified": false,
     "droidspaces_runtime_tested": false,
