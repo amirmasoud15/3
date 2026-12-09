@@ -1,0 +1,90 @@
+name: Original TV Settings Android10 API and resource audit
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - .github/workflows/stock-settings-api.yml
+      - tools/settings_dex_api.py
+      - tools/audit_settings_members.py
+      - tests/test_settings_dex_api.py
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: settings-api-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Tools and parser tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs aapt
+          python3 -m pip install -r tools/requirements-firmware.txt
+          python3 -m unittest discover -s tests -p test_settings_dex_api.py -v
+      - name: Fetch exact original system and built GApps base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/settings-api reports
+          gh release download stock-ui-base-48269439910-1 --pattern stock-system-original.img.gz --dir .cache/settings-api
+          gh run download 48281350343 --name android10-arm32-gapps-minimal-BASE-UNSIGNED-UNTESTED --dir .cache/settings-api/base
+          python3 - <<'PY'
+          import gzip,json,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from audit_stock_settings_port import digest,BUDGET,STOCK_SHA
+          from prepare_lineage17 import decompress_xz
+          p=Path('.cache/settings-api');source=p/'stock-system-original.img.gz'
+          if digest(source)!='d8925d5383d284ed5aade3bea3b8e78050f2032af3fe483d7e8f1388cf5b046d':raise ValueError('Incorrect stock archive')
+          count=0
+          with gzip.open(source,'rb') as inp,(p/'stock.img').open('xb') as out:
+              for b in iter(lambda:inp.read(4*1024**2),b''):
+                  count+=len(b)
+                  if count>BUDGET:raise ValueError('Stock exceeds exact size')
+                  out.write(b)
+          if count!=BUDGET or digest(p/'stock.img')!=STOCK_SHA:raise ValueError('Incorrect stock image')
+          source.unlink()
+          source=p/'base/system-android10-arm32-gapps-minimal-BASE-UNSIGNED-UNTESTED.img.xz'
+          evidence=json.loads(Path('config/android10-gapps32-base-evidence.json').read_text())
+          if digest(source)!=evidence['archive']['sha256']:raise ValueError('Incorrect intermediate base archive')
+          decompress_xz(source,p/'base.img')
+          if digest(p/'base.img')!=evidence['final_image']['sha256']:raise ValueError('Incorrect intermediate base raw image')
+          source.unlink()
+          PY
+      - name: Compare member definitions, bootclasspath accessibility and framework resource IDs
+        run: |
+          python3 - <<'PY'
+          import json,sys,traceback
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from audit_settings_members import audit
+          try:audit(Path('.cache/settings-api/stock.img'),Path('.cache/settings-api/base.img'),Path('reports/stock-settings-api29.json'))
+          except Exception as e:
+              frames=traceback.extract_tb(e.__traceback__)
+              print('::error title=Settings API audit diagnostic::'+json.dumps({'type':type(e).__name__,'stage':frames[-1].name,'reason':str(e)[:1000] if isinstance(e,ValueError) else 'Host tool error; see workflow logs'}).replace('%','%25'),flush=True)
+              raise
+          PY
+      - name: Record filtered evidence on current branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git branch --show-current)" = arena/f2a80eb2-3
+          cp reports/stock-settings-api29.json config/stock-settings-api29.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/stock-settings-api29.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record exact Settings API29 member and resource-ID compatibility audit'
+            gh auth setup-git
+            git push origin arena/f2a80eb2-3
+          fi
+      - name: Remove all firmware working files
+        if: always()
+        run: rm -rf -- .cache/settings-api
