@@ -23,7 +23,9 @@
   "additional_static_facts": {
     "rollback_registered_many_initial_unregister_precedes_ndo_uninit": true,
     "netdev_wait_allrefs_can_rebroadcast_unregister": true,
-    "original_update_reads_stats_even_without_active_binding": true
+    "original_update_reads_stats_even_without_active_binding": true,
+    "passive_parameter_is_root_writable": true,
+    "all_three_original_iface_notifiers_skip_unregister_when_passive": true
   },
   "candidate_behavior": [
     "Under the existing iface_stat_list_lock, find every active entry whose cached net_dev pointer equals the notifier device, regardless of saved name.",
@@ -38,7 +40,8 @@
     "Historical names and multiple bindings can duplicate or misattribute counters; detaching every pointer alias is a safety measure, not an attribution policy.",
     "Packet/tag paths and global proc visibility still need a namespace/Android userspace contract.",
     "Other notifier ordering, callback locking, driver-private resource lifetime and races need actual kernel stress/lockdep testing.",
-    "UID/tag permission checks and live/accumulated accounting need real Android validation."
+    "UID/tag permission checks and live/accumulated accounting need real Android validation.",
+    "The root-writable passive parameter makes all three original iface notifiers skip UNREGISTER; toggling passive around teardown and re-enabling can leave cached entries even with this candidate. Mandatory detach while passive needs a separate locking/accounting design and runtime tests."
   ],
   "ci_run_url": "https://github.com/amirmasoud15/3/actions/runs/48394795220",
   "ci_result_at_recording": "pending",

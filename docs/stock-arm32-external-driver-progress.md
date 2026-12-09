@@ -185,3 +185,11 @@ candidate only narrows cached-pointer detach hazards; it is not a complete
 lifetime or accounting fix. See
 `config/stock-arm32-qtaguid-detach-candidate.json`. No feature activation,
 physical write or flash is authorized/performed; `ready_for_flash=false`.
+
+Further enablement blocker found during review: the original root-writable
+`passive` parameter makes all three interface notifiers return before handling
+UNREGISTER. Pausing, removing a tracked device, then resuming can therefore
+bypass the candidate detach function entirely. This candidate does not change
+those guards. A mandatory-cleanup-versus-passive-accounting policy and real
+parameter/event synchronization tests are still required; a successful isolated
+compile must not be taken as permission to enable this driver.
