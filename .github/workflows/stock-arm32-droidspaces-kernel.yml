@@ -45,6 +45,14 @@ jobs:
           tar -xzf .cache/a32/source.tar.gz --strip-components=1 -C .cache/a32/kernel
           python3 tools/stock_arm32_kernel.py extract --boot .cache/a32/stock-boot.img --private-config .cache/a32/stock.config --public-config reports/stock-arm32/STOCK-REDACTED.config --report reports/stock-arm32/extraction.json
           python3 tools/apply_arm64_kernel_edits.py --source .cache/a32/kernel > reports/stock-arm32/release-suffix-source-edit.json
+          python3 - <<'PY'
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from apply_arm64_kernel_edits import apply
+          result=apply(Path('.cache/a32/kernel'),json.loads(Path('ports/stock-arm32-droidspaces/source-edits.json').read_text()))
+          Path('reports/stock-arm32/ARM32-source-edits.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
       - id: config
         name: Compare expanded source default with stock; build configuration FROM extracted stock
         run: |
@@ -101,7 +109,7 @@ jobs:
             python3 - <<'PY'
           from pathlib import Path
           text=Path('.cache/a32/build.log').read_text(errors='replace')
-          errors=[v for v in text.splitlines() if 'error:' in v or 'Error ' in v or 'undefined reference' in v or 'No rule' in v or 'fatal error' in v]
+          errors=[v for v in text.splitlines() if 'error:' in v or 'Error:' in v or 'Assembler messages' in v or 'Error ' in v or 'undefined reference' in v or 'No rule' in v or 'fatal error' in v]
           print('::error title=ARM32 compile diagnostic::'+'\n'.join(errors[-20:]).replace('%','%25').replace('\n','%0A'))
           PY
             exit 1

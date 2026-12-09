@@ -1,0 +1,9 @@
+[
+  {
+    "file": "include/linux/workqueue.h",
+    "old": "WORK_STRUCT_WQ_DATA_MASK = ~WORK_STRUCT_FLAG_MASK,",
+    "new": "WORK_STRUCT_WQ_DATA_MASK = ~((1UL << WORK_STRUCT_FLAG_BITS) - 1),",
+    "count": 1,
+    "reason": "Keep complement operand unsigned-long-sized before enum conversion on modern GCC. In the old expression, an int-sized enumerator can promote ~mask to negative signed int; combined with large positive enum values this widens the enum on ARM32. The replacement computes the intended pointer-width mask directly, without silencing pointer truncation diagnostics or changing bit positions."
+  }
+]
