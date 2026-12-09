@@ -2,16 +2,16 @@
 
 ## Current verified checkpoint: all four external source probes pass
 
-**Completed successful run:** https://github.com/amirmasoud15/3/actions/runs/48391365563 . The complete ARM32 kernel build, stock-layout whole-boot fit, and all Bluetooth/Mali/media/Android MT7668 source probes passed. There are **32 actual external ARM32 module files**, corresponding by filename to **26/28 active stock module names (92.9%)**. The two uncovered active names are `tb_detect` and `hdr10_tmo_alg`.
+**Completed successful run:** https://github.com/amirmasoud15/3/actions/runs/48394795220 . The complete ARM32 kernel build, stock-layout whole-boot fit, and all Bluetooth/Mali/media/Android MT7668 source probes passed. There are **32 actual external ARM32 module files**, corresponding by filename to **26/28 active stock module names (92.9%)**. The two uncovered active names are `tb_detect` and `hdr10_tmo_alg`.
 
 Android Wi-Fi `wlan_mt76x8_sdio.ko` is 1,941,436 bytes, SHA256 `0dcd32d36ed9c3603c96110ec0fdb97ca345871a0e9ed1254a5d1414bdefa49c`; all **182** versioned imports match the exact build's kernel exports. No missing exports or undefined link diagnostics were recorded. Bluetooth, Mali and all 29 media modules also passed their static CRC/link checks. Whole-boot static fit leaves 5,136,384 bytes spare; this is not a boot test.
 
-**92.9% is a build-filename coverage metric, not project completion or working hardware percentage.** Android vendor/HAL behavior, firmware, STA+hotspot, suspend/resume, GPU/codec output, board boot and recovery remain untested. QTAGUID now passes an isolated real-object compile and symbol-name preflight, but is not enabled, linked into the kernel or runtime validated. `ready_for_flash=false`; no physical partition was written.
+**92.9% is a build-filename coverage metric, not project completion or working hardware percentage.** Android vendor/HAL behavior, firmware, STA+hotspot, suspend/resume, GPU/codec output, board boot and recovery remain untested. QTAGUID original source and a narrow candidate detach repair now pass isolated real-object compile and symbol-name preflights, but is not enabled, linked into the kernel or runtime validated. `ready_for_flash=false`; no physical partition was written.
 
-Immutable probe metadata: `config/arm32-probes/48391365563.json`. Reproduce the percentage without binaries:
+Immutable probe metadata: `config/arm32-probes/48394795220.json`. Reproduce the percentage without binaries:
 
 ```sh
-python3 tools/arm32_driver_coverage.py --build-report config/arm32-probes/48391365563.json --output /path/to/coverage.json
+python3 tools/arm32_driver_coverage.py --build-report config/arm32-probes/48394795220.json --output /path/to/coverage.json
 ```
 
 The following sections retain the prior failed probes and exact corrective work as engineering history; their earlier counts and pending states are superseded by this checkpoint.
@@ -138,7 +138,10 @@ immutable run snapshot above is the authority for the later isolated compile.
 
 The next isolated probe is run
 https://github.com/amirmasoud15/3/actions/runs/48394795220 , recipe `ab9a305`;
-its result is pending at this checkpoint. The original successful unmodified
+it completed successfully. Both real ARM32 objects and the relocatable link
+passed; all 72 imported names are present in `vmlinux`. The source edit hashes
+match the reviewed candidate, all four baseline hashes are unchanged and staged
+sources were removed. Immutable evidence: `config/arm32-probes/48394795220.json`. The original successful unmodified
 source result remains preserved in `config/arm32-probes/48391365563.json`.
 
 `ports/stock-arm32-droidspaces/qtaguid-lifetime-edits.json` contains exactly one
@@ -193,3 +196,7 @@ bypass the candidate detach function entirely. This candidate does not change
 those guards. A mandatory-cleanup-versus-passive-accounting policy and real
 parameter/event synchronization tests are still required; a successful isolated
 compile must not be taken as permission to enable this driver.
+
+Candidate-checkpoint full regression suite: **503 tests, 57 skipped, no failures**.
+The earlier original-source and historical counterexample snapshots are retained
+unchanged; the candidate compile is not runtime validation of those hazards.

@@ -44,10 +44,12 @@
     "The root-writable passive parameter makes all three original iface notifiers skip UNREGISTER; toggling passive around teardown and re-enabling can leave cached entries even with this candidate. Mandatory detach while passive needs a separate locking/accounting design and runtime tests."
   ],
   "ci_run_url": "https://github.com/amirmasoud15/3/actions/runs/48394795220",
-  "ci_result_at_recording": "pending",
+  "ci_result_at_recording": "success",
   "kernel_feature_enabled": false,
   "linked_into_candidate_kernel": false,
   "lifecycle_fix_validated": false,
   "runtime_tested": false,
-  "ready_for_flash": false
+  "ready_for_flash": false,
+  "compile_probe_passed": true,
+  "immutable_ci_evidence": "config/arm32-probes/48394795220.json"
 }

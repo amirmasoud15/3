@@ -105,5 +105,7 @@
   "coverage_report": "config/stock-arm32-driver-coverage.json",
   "qtaguid_source_discovery_review": "config/stock-arm32-qtaguid-source-review.json",
   "qtaguid_isolated_compile_evidence": "config/arm32-probes/48391365563.json",
-  "qtaguid_lifetime_review": "config/stock-arm32-qtaguid-lifetime-review.json"
+  "qtaguid_lifetime_review": "config/stock-arm32-qtaguid-lifetime-review.json",
+  "qtaguid_detach_candidate_review": "config/stock-arm32-qtaguid-detach-candidate.json",
+  "qtaguid_detach_candidate_compile_evidence": "config/arm32-probes/48394795220.json"
 }
