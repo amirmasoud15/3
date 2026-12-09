@@ -7,6 +7,7 @@ on:
       - .github/workflows/stock-arm32-droidspaces-kernel.yml
       - tools/stock_arm32_kernel.py
       - tools/arm32_module_inventory.py
+      - tools/probe_arm32_external_drivers.py
       - ports/stock-arm32-droidspaces/**
       - tests/test_stock_arm32_kernel.py
 permissions:
@@ -127,6 +128,12 @@ jobs:
           cp .cache/a32/out/Module.symvers reports/stock-arm32/Module.symvers
           cp .cache/a32/kernel/COPYING reports/stock-arm32/KERNEL-LICENSE
           printf '%s\n' 'ARM32 BUILD/STATIC FIT ONLY. NOT BOARD-BOOT OR DROIDSPACES RUNTIME VALIDATED. DO NOT FLASH.' 'Source: LineageOS/android_kernel_amlogic_linux-4.9 @ f90a00481e81b9ac4ebeabb8e706a87e25249890; exact changes/config recipe are in this Actions source commit.' > reports/stock-arm32/NOT-FOR-FLASH.txt
+      - id: external
+        name: Compile actual external Bluetooth Mali media and Wi-Fi source probes without installing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/probe_arm32_external_drivers.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/external --report reports/stock-arm32/external-probes.json
       - name: Record actual comparison and build outcomes, even if compilation failed
         if: always()
         env:
@@ -134,13 +141,14 @@ jobs:
           CONFIG_OUTCOME: ${{ steps.config.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           FIT_OUTCOME: ${{ steps.fit.outcome }}
+          EXTERNAL_OUTCOME: ${{ steps.external.outcome }}
         run: |
           python3 - <<'PY'
           import json,os
           from pathlib import Path
           root=Path('reports/stock-arm32');root.mkdir(parents=True,exist_ok=True)
-          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'config_outcome':os.environ['CONFIG_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'ready_for_flash':False,'device_tested':False}
-          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-gxlx-pinctrl-recovery','boot-fit','built-modules'):
+          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'config_outcome':os.environ['CONFIG_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'ready_for_flash':False,'device_tested':False}
+          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-gxlx-pinctrl-recovery','boot-fit','built-modules','external-probes'):
               path=root/(name+'.json')
               if path.exists():result[name]=json.loads(path.read_text())
           Path('config/stock-arm32-kernel-build.json').write_text(json.dumps(result,indent=2)+'\n')

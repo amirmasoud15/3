@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Reproducible, isolated external-module compile probes; never install/load modules.
+Public source only. Private stock module ZIP must never be sent to CI.
+"""
+import argparse
+import base64
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import tarfile
+import urllib.request
+
+from arm32_module_inventory import collect
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def safe_path(root, name):
+    path = PurePosixPath(name)
+    if path.is_absolute() or '..' in path.parts or not path.parts:
+        raise ValueError('Unsafe source path')
+    target = root.joinpath(*path.parts)
+    if not target.resolve().is_relative_to(root.resolve()):
+        raise ValueError('Source path escapes root')
+    return target
+
+
+def git_blob_sha(data):
+    return hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+
+
+def prepare(source, root):
+    if root.exists():
+        raise ValueError('Probe source root already exists; use a fresh directory')
+    root.mkdir(parents=True)
+    if 'files' in source:
+        def fetch_file(row):
+            result = subprocess.check_output(['gh', 'api', 'repos/' + source['repository'] + '/git/blobs/' + row['blob']])
+            blob = json.loads(result)
+            data = base64.b64decode(blob['content'], validate=False)
+            if git_blob_sha(data) != row['blob']:
+                raise ValueError('Git blob checksum mismatch')
+            path = safe_path(root, row['target']);path.parent.mkdir(parents=True, exist_ok=True);path.write_bytes(data)
+        targets = [row['target'] for row in source['files']]
+        if len(targets) != len(set(targets)):
+            raise ValueError('Duplicate source target')
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(fetch_file, source['files']))
+    else:
+        archive = root.parent / (source['id'] + '.tar.gz')
+        url = 'https://codeload.github.com/' + source['repository'] + '/tar.gz/' + source['commit']
+        with urllib.request.urlopen(url, timeout=90) as stream, archive.open('xb') as output:
+            total = 0
+            while chunk := stream.read(1024 * 1024):
+                total += len(chunk)
+                if total > 128 * 1024**2:
+                    raise ValueError('Oversized source archive')
+                output.write(chunk)
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != source['tar_sha256']:
+            raise ValueError('Pinned source archive checksum mismatch')
+        with tarfile.open(archive) as tar:
+            members = tar.getmembers()
+            if sum(m.size for m in members) > 256 * 1024**2:
+                raise ValueError('Oversized uncompressed source')
+            links = []
+            for member in members:
+                parts = PurePosixPath(member.name).parts
+                if member.name.startswith('/') or '..' in parts:
+                    raise ValueError('Unsafe tar member')
+                if member.isdir():
+                    continue
+                if member.issym():
+                    links.append(member)
+                    continue
+                if not member.isfile():
+                    raise ValueError('Non-regular source tar member')
+                if len(parts) < 2:
+                    raise ValueError('Unexpected tar root')
+                path = safe_path(root, '/'.join(parts[1:]));path.parent.mkdir(parents=True, exist_ok=True)
+                with tar.extractfile(member) as stream:
+                    path.write_bytes(stream.read())
+
+
+            # Materialize only internal file links after all regular files exist.
+            for member in links:
+                path = safe_path(root, '/'.join(PurePosixPath(member.name).parts[1:]))
+                target = (path.parent / member.linkname).resolve()
+                if PurePosixPath(member.linkname).is_absolute() or not target.is_relative_to(root.resolve()) or not target.is_file():
+                    raise ValueError('Unsafe source symlink')
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(target.read_bytes())
+
+
+def diagnostics(text):
+    # Do not publish raw logs, source/config text or arbitrary module strings.
+    rows = [line for line in text.splitlines() if any(term in line for term in ('error:', 'Error:', 'undefined!', 'undefined reference', 'No rule to make', 'fatal error:', 'ERROR:'))]
+    return rows[-18:]
+
+
+def run_probe(source, directory, kernel, out):
+    prepare(source, directory)
+    make = ['make', 'ARCH=arm', 'CROSS_COMPILE=arm-linux-gnueabi-', '-j4']
+    if source['id'] == 'mali':
+        command = make + ['-C', str(directory), 'KDIR=' + str(out)] + source.get('make_vars', [])
+    else:
+        module = directory / source.get('module_subdir', '.')
+        command = make + ['-C', str(kernel), 'O=' + str(out), 'M=' + str(module), 'modules'] + source.get('make_vars', [])
+        if source['id'] == 'media':
+            command.append('EXTRA_CFLAGS=-I' + str(directory / 'drivers/include'))
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
+    text = result.stdout.decode('utf-8', errors='backslashreplace')
+    row = {'id': source['id'], 'repository': source['repository'], 'commit': source['commit'],
+           'build_exit_code': result.returncode, 'diagnostics': diagnostics(text), 'runtime_tested': False, 'ready_for_flash': False}
+    if result.returncode == 0:
+        row['modules'] = collect(directory)
+        if not row['modules']:
+            raise ValueError('Successful make produced no ARM32 module')
+        # Local check for undefined exports is not hardware/Android ABI approval.
+        row['compiled_ARM32_modules'] = True
+    return row
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--kernel', required=True, type=Path)
+    parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--work', required=True, type=Path)
+    parser.add_argument('--report', required=True, type=Path)
+    args = parser.parse_args()
+    profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
+    results = []
+    for source in profile['sources']:
+        try:
+            row = run_probe(source, args.work.resolve() / source['id'], args.kernel.resolve(), args.out.resolve())
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            row = {'id': source['id'], 'repository': source['repository'], 'commit': source['commit'], 'build_exit_code': -1,
+                   'error': type(error).__name__ + ': ' + str(error), 'runtime_tested': False, 'ready_for_flash': False}
+        results.append(row)
+        if row['build_exit_code']:
+            message = source['id'] + ': ' + json.dumps(row.get('diagnostics', row.get('error', 'failed')))
+            print('::warning title=External ARM32 probe::' + message.replace('%', '%25'))
+    report = {'scope': profile['scope'], 'results': results, 'all_compile_probes_passed': all(row['build_exit_code'] == 0 for row in results),
+              'stock_hardware_equivalence_verified': False, 'ready_for_flash': False}
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(report, indent=2) + '\n')
+    if not report['all_compile_probes_passed']:
+        raise SystemExit(1)
+
+
+if __name__ == '__main__':
+    main()

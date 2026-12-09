@@ -83,8 +83,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--zip', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--candidate-dir', type=Path, default=ROOT / 'deliverables/stock-arm32', help='Directory containing manifest.json and Module.symvers for one exact build')
     args = parser.parse_args()
-    candidate = ROOT / 'deliverables/stock-arm32'
+    candidate = args.candidate_dir
     manifest = json.loads((candidate / 'manifest.json').read_text())
     exports = {p[1]: '0x%08x' % int(p[0], 16) for line in (candidate / 'Module.symvers').read_text().splitlines() if len(p := line.split()) >= 2}
     live = json.loads((ROOT / 'config/stock-arm32-live-device.json').read_text())
