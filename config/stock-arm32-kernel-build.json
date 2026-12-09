@@ -1,5 +1,7 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48388566064",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48391365563",
+  "source_recipe_commit": "3d429aaa84f941327c3bb2381a4bf60977084ff7",
+  "qtaguid_probe_outcome": "success",
   "config_outcome": "success",
   "build_outcome": "success",
   "fit_outcome": "success",
@@ -5392,7 +5394,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "1367ad6552623c27b479cfa34c7201de5a851c52c9a437a27f4415aed38bbcdc"
+    "archive_sha256": "06f668df97880fa91169b545dfb6cd99f4fe4bed04876c362d88e1e96707e653"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -6190,13 +6192,13 @@
           {
             "path": "mali.ko",
             "bytes": 6485472,
-            "sha256": "7a76a6426a66ec3f35bf72715ee2ee29a6d72ba8d104f830d117aac5a9910e16",
+            "sha256": "de8495eb9e6b431617c4f59f2d3b6e7c831426212aa77443b347c43901ef4fb9",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "8DED252C83C94D50072EB51"
+                "5196C621CCF803C17A9C186"
               ],
               "depends": [
                 ""
@@ -6394,5 +6396,88 @@
     "all_compile_probes_passed": true,
     "stock_hardware_equivalence_verified": false,
     "ready_for_flash": false
+  },
+  "qtaguid-probe": {
+    "scope": "Isolated real QTAGUID built-in object compile probe; NOT enabled or linked into the kernel image.",
+    "repository": "aosp-mirror/kernel_common",
+    "commit": "e02de2714d2e48feaa849547079f4dc9d2d1c264",
+    "enabled_in_candidate_kernel": false,
+    "linked_into_candidate_kernel": false,
+    "lifecycle_fix_applied": false,
+    "runtime_tested": false,
+    "ready_for_flash": false,
+    "baseline_before_sha256": {
+      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
+      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+    },
+    "verified_source_files": [
+      {
+        "path": "net/netfilter/xt_qtaguid.c",
+        "git_blob": "054021a78691c17645e2cdf62ea647403110dcaa",
+        "bytes": 86082,
+        "sha256": "471c104f319e5d8ac9746aea71df01127261682420b2bca5673ba279a7ad5cb0"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_internal.h",
+        "git_blob": "c7052707a6a40d4889cb54f29c952d344c5d118d",
+        "bytes": 9830,
+        "sha256": "74dd8b5ede13d8c366ee5cce3c998584a3c72878a1327c05082eb086cb0259c5"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.c",
+        "git_blob": "2a7190d285e607cd523cbca4bce417fd12933dd5",
+        "bytes": 14089,
+        "sha256": "8cf82aab4516b47ea659929acf93c8da912d3b20dc6ea0ba2907b3d8c36b9c47"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.h",
+        "git_blob": "b63871a0be5a7a0488cd75fc4531839649da803f",
+        "bytes": 3088,
+        "sha256": "9b643ee803c01a14750e8652a997cc03a58595d0046251cca2473e31181b8ea0"
+      },
+      {
+        "path": "include/linux/netfilter/xt_qtaguid.h",
+        "git_blob": "1c671552ec37f962039695e6a1f4cee008a10f26",
+        "bytes": 439,
+        "sha256": "50225159317facb5b0a8b5a4cf09f6ed0921ea41f20a61638d62d8836464775e"
+      }
+    ],
+    "compile_exit_code": 0,
+    "diagnostics": [],
+    "distinct_compiler_error_count": 0,
+    "distinct_compiler_errors": [],
+    "distinct_compiler_errors_omitted": 0,
+    "objects": [
+      {
+        "path": "net/netfilter/xt_qtaguid.o",
+        "architecture": "ELF32 EM_ARM",
+        "bytes": 384892,
+        "sha256": "b753834a8a8cf54c3d6ef131ccbba63293a2b564d18b5fd94412a33f46fa0a92"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.o",
+        "architecture": "ELF32 EM_ARM",
+        "bytes": 234764,
+        "sha256": "a8fd2bdc62530c6f5a1e9d76f2da3fbf671aaed1f996cb809cc819ee3db1b1f0"
+      }
+    ],
+    "relocatable_link_exit_code": 0,
+    "combined_object_sha256": "b3ee040a45ab2e49b9a4ab1b7cd42238bcc32f600b6850de48aa455e4b808220",
+    "compiled_ARM32_builtin_objects": true,
+    "undefined_combined_object_import_count": 72,
+    "imports_missing_from_actual_vmlinux": [],
+    "static_symbol_name_resolution_pass": true,
+    "static_symbol_check_limit": "Name availability for a prospective built-in link, not module CRCs, full vmlinux integration or runtime semantics.",
+    "baseline_after_sha256": {
+      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
+      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+    },
+    "baseline_build_files_unchanged": true,
+    "staged_source_files_removed": true,
+    "object_probe_passed": true
   }
 }
