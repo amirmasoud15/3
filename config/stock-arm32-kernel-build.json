@@ -1,5 +1,5 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48378583575",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48381117231",
   "config_outcome": "success",
   "build_outcome": "success",
   "fit_outcome": "success",
@@ -5392,7 +5392,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "e2f70540ed271b78428f3888fb25a7477dd799e896d0b236dad681ce71b1539c"
+    "archive_sha256": "7683c5715be432bc1055d0108bf39fdef9ae6540e35dfa34eeec8297abbd3f16"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -6181,13 +6181,13 @@
           {
             "path": "mali.ko",
             "bytes": 6485472,
-            "sha256": "89f7fac8ae8506100ee9fbe9eac816cccf1437390a51347deccff37e7ab90778",
+            "sha256": "772554dcdd845324d0122ec91a2739b25ed4f07893f2c98601a5e98b03b991ca",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "FDAFC1ECBB1BE999A561FD3"
+                "C6128D8F9414EAE027309B7"
               ],
               "depends": [
                 ""
@@ -6231,13 +6231,37 @@
             "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement.",
             "old_sha256": "ebdeef55587388405ec29bb5ea49ba8e92ed6dd8c144358dfde8d0dd0fe823dd",
             "new_sha256": "7592ccc1029ba8349414a8db85ee04e0ecd58ee4dd71884917ef0d5b399b4297"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+            "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks.",
+            "old_sha256": "d5da98d5ee03a3dcc208fbfe612cd7cd9beb36eb951be2a142a3819e704f6231",
+            "new_sha256": "fc86b8c3838dc082c793365d12d45498f24d2b547aebf7e6f36d86f28b6d60b6"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+            "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks.",
+            "old_sha256": "fc86b8c3838dc082c793365d12d45498f24d2b547aebf7e6f36d86f28b6d60b6",
+            "new_sha256": "81b262943024d6876a56c7701fe0b8e5f984424d9df323f62923c43c1db36061"
           }
         ],
         "diagnostics": [
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/nic.c:714:17: error: this \u2018if\u2019 clause does not guard... [-Werror=misleading-indentation]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/nic.c:762:17: error: this \u2018if\u2019 clause does not guard... [-Werror=misleading-indentation]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/nic.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_init.c:211:31: error: \u2018IEEE80211_BAND_5GHZ\u2019 undeclared here (not in a function); did you mean \u2018IEEE80211_BANDID_5G\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_typedef.h:90:29: error: passing argument 2 of \u2018cfg80211_scan_done\u2019 makes pointer from integer without a cast [-Werror=int-conversion]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.c:1008:74: error: \u2018IEEE80211_BAND_2GHZ\u2019 undeclared (first use in this function); did you mean \u2018IEEE80211_BANDID_2G\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.c:1013:74: error: \u2018IEEE80211_BAND_5GHZ\u2019 undeclared (first use in this function); did you mean \u2018IEEE80211_BANDID_5G\u2019?",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_init.o] Error 1",
           "make[2]: *** Waiting for unfinished jobs....",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.c:4017:95: error: \u2018IEEE80211_BAND_2GHZ\u2019 undeclared (first use in this function); did you mean \u2018IEEE80211_BANDID_2G\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.c:4020:95: error: \u2018IEEE80211_BAND_5GHZ\u2019 undeclared (first use in this function); did you mean \u2018IEEE80211_BANDID_5G\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.c:4071:96: error: \u2018IEEE80211_BAND_2GHZ\u2019 undeclared (first use in this function); did you mean \u2018IEEE80211_BANDID_2G\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_bow.c:203:44: error: the comparison will always evaluate as \u2018false\u2019 for the address of \u2018rKfifo\u2019 will never be NULL [-Werror=address]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.c:4075:96: error: \u2018IEEE80211_BAND_5GHZ\u2019 undeclared (first use in this function); did you mean \u2018IEEE80211_BANDID_5G\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.c:4128:96: error: \u2018IEEE80211_BAND_2GHZ\u2019 undeclared (first use in this function); did you mean \u2018IEEE80211_BANDID_2G\u2019?",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/que_mgt.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.c:4132:96: error: \u2018IEEE80211_BAND_5GHZ\u2019 undeclared (first use in this function); did you mean \u2018IEEE80211_BANDID_5G\u2019?",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_bow.o] Error 1",
           "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1677: _module_/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan] Error 2",
           "make: *** [Makefile:152: sub-make] Error 2"
         ],
