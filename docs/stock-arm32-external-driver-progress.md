@@ -283,3 +283,16 @@ not an accepted shortcut. Detailed gates and reproduction:
 Filename-build coverage remains **26/28 = 92.9%**; project/hardware percentages
 remain unknown. No namespace fix has been applied and QTAGUID remains disabled
 and absent from the kernel image; `ready_for_flash=false`.
+
+
+The dedicated source-bound host audit completed successfully in
+https://github.com/amirmasoud15/3/actions/runs/48410301802 (recipe `3372d3d`),
+including the in-CI JSON equality assertion against the committed audit report.
+Independent artifact download was unsuccessful; no separate byte-for-byte
+artifact verification is claimed. CI evidence:
+`config/qtaguid-audits/48410301802.json`. This confirms reproduction of the
+recorded counterexamples, not resolution of namespace accounting or hardware
+validation.
+
+Namespace-audit checkpoint full regression suite: **521 tests, 57 skipped, no
+failures**. Successful counterexample tests are not fixed-namespace claims.

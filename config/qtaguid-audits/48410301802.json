@@ -1,0 +1,57 @@
+{
+  "scope": "Completed source-bound HOST audit CI evidence, not a kernel build or Linux netns/board runtime validation. Successful counterexample reproduction does not mean the namespace hazards are fixed.",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48410301802",
+  "source_recipe_commit": "3372d3de65d8aabe1f4871e92aa78624c35c56ea",
+  "workflow_name": "QTAGUID source-bound host identity audit (not kernel runtime)",
+  "overall_run_conclusion": "success",
+  "jobs": [
+    {
+      "name": "source-bound-host-audit",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "conclusion": "success"
+        },
+        {
+          "name": "Offline QTAGUID regressions, real C function harnesses and isolation gates",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fetch only the five reviewed public original blobs and verify identities",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute original and compiled-candidate function counterexamples, not real netns",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "audit_report": "config/stock-arm32-qtaguid-namespace-audit.json",
+  "committed_audit_report_sha256": "8d420d9d49adfab21241437381e6992f174696f73368d4f550fce533d1ec1140",
+  "json_equality_assertion_in_CI_passed": true,
+  "independent_downloaded_artifact_verified": false,
+  "artifact_verification_limit": "Artifact download failed at the external blob storage endpoint; no independent byte-for-byte artifact verification is claimed. CI itself passed its parsed-JSON equality assertion against the committed report.",
+  "kernel_build_performed": false,
+  "namespace_fix_applied": false,
+  "kernel_feature_enabled": false,
+  "runtime_tested": false,
+  "ready_for_flash": false
+}
