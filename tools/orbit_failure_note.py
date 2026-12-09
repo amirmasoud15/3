@@ -6,6 +6,8 @@ logs=[Path('.cache/orbit-ui.log'),*sorted(Path('.cache').glob('emulator-*.log'))
 for path in logs:
     if not path.exists():continue
     full=path.read_text(errors='replace')
+    failure=re.search(r'ORBIT_UI_FAIL[^\r\n]+',full)
+    if failure:print('::error title=UI assertion::'+failure[0].replace('%','%25'))
     screenshot=re.search(r'ORBIT_SCREENSHOT:([A-Za-z0-9+/=]+)',full)
     if screenshot:
         encoded=screenshot[1]

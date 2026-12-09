@@ -56,7 +56,8 @@ public final class LauncherSmokeTest extends Instrumentation {
             key(KeyEvent.KEYCODE_MENU);
             ui(()->check(!activity.getWindow().getDecorView().hasWindowFocus(),"remote app menu opened"));
             // Native dialog: select second row, Add to favorites.
-            key(KeyEvent.KEYCODE_DPAD_DOWN);key(KeyEvent.KEYCODE_DPAD_DOWN);key(KeyEvent.KEYCODE_DPAD_CENTER);
+            key(KeyEvent.KEYCODE_DPAD_UP);key(KeyEvent.KEYCODE_DPAD_UP);key(KeyEvent.KEYCODE_DPAD_UP);
+            key(KeyEvent.KEYCODE_DPAD_DOWN);key(KeyEvent.KEYCODE_DPAD_CENTER);
             ui(()->{check(!getTargetContext().getSharedPreferences("orbit",0).getString("favorites","").isEmpty(),"favorite persisted");tagged("tab-2").performClick();check(((GridView)tagged("apps-grid")).getCount()==1,"favorites filters inventory");});
             key(KeyEvent.KEYCODE_BACK);
             // Capture real UI with all apps shown.
@@ -73,7 +74,7 @@ public final class LauncherSmokeTest extends Instrumentation {
         }catch(Throwable error){
             try{
                 Bitmap image=getUiAutomation().takeScreenshot();
-                if(image!=null){Bitmap small=Bitmap.createScaledBitmap(image,640,360,true);ByteArrayOutputStream bytes=new ByteArrayOutputStream();small.compress(Bitmap.CompressFormat.JPEG,65,bytes);result.putString("screen","ORBIT_SCREENSHOT:"+android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP));}
+                if(image!=null){Bitmap small=Bitmap.createScaledBitmap(image,480,270,true);ByteArrayOutputStream bytes=new ByteArrayOutputStream();small.compress(Bitmap.CompressFormat.JPEG,65,bytes);result.putString("screen","ORBIT_SCREENSHOT:"+android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP));}
                 android.view.accessibility.AccessibilityNodeInfo active=getUiAutomation().getRootInActiveWindow();
                 if(active!=null)result.putString("active",active.toString());
             }catch(Throwable ignored){}
