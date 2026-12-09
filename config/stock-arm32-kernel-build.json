@@ -1,8 +1,9 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48357927694",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48363738860",
   "config_outcome": "success",
   "build_outcome": "success",
   "fit_outcome": "success",
+  "external_outcome": "failure",
   "ready_for_flash": false,
   "device_tested": false,
   "extraction": {
@@ -5391,6 +5392,84 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "8dd166eeeac7b0b2b379d04c1820589d61ffd9136acf4eebfe959ab4aa20ab42"
+    "archive_sha256": "34bdc9fa9d4ed4d74a6c72ded69455c7fc470acf6b4993272757c6203e98a80c"
+  },
+  "external-probes": {
+    "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
+    "results": [
+      {
+        "id": "bluetooth",
+        "repository": "realme-kernel-opensource/realme_C3_C3i_6i_7i__Narzo_10_10A_20_30A__AndroidR-kernel-source",
+        "commit": "6a343b86c6dcfb882c4b19d3335f4e39fac09a55",
+        "build_exit_code": 2,
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false
+      },
+      {
+        "id": "media",
+        "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media-pie",
+        "commit": "87c3bf3e7f9fc152d023c4b555874dd38a816c89",
+        "build_exit_code": 2,
+        "diagnostics": [
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/amvdec_ports/aml_vcodec_dec.c:319:26: error: \u2018struct file_private_data\u2019 has no member named \u2018v4l_dev_handle\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/amvdec_ports/aml_vcodec_dec.c:321:28: error: \u2018struct file_private_data\u2019 has no member named \u2018v4l_inst_handle\u2019; did you mean \u2018v4l_inst_id\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/amvdec_ports/aml_vcodec_dec.c:1374:34: error: \u2018struct file_private_data\u2019 has no member named \u2018v4l_dev_handle\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/amvdec_ports/aml_vcodec_dec.c:1375:35: error: \u2018struct file_private_data\u2019 has no member named \u2018v4l_inst_handle\u2019; did you mean \u2018v4l_inst_id\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec.c:84:18: error: passing argument 1 of \u2018codec_mm_dma_alloc_coherent\u2019 from incompatible pointer type [-Werror=incompatible-pointer-types]",
+          "/home/runner/work/3/3/.cache/a32/kernel/include/linux/sizes.h:28:41: error: passing argument 2 of \u2018codec_mm_dma_alloc_coherent\u2019 makes pointer from integer without a cast [-Werror=int-conversion]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec.c:3375:41: error: passing argument 3 of \u2018codec_mm_dma_alloc_coherent\u2019 makes integer from pointer without a cast [-Werror=int-conversion]",
+          "/home/runner/work/3/3/.cache/a32/kernel/include/linux/gfp.h:257:25: error: passing argument 4 of \u2018codec_mm_dma_alloc_coherent\u2019 makes pointer from integer without a cast [-Werror=int-conversion]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec.c:3374:31: error: too many arguments to function \u2018codec_mm_dma_alloc_coherent\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec.c:84:18: error: passing argument 1 of \u2018codec_mm_dma_free_coherent\u2019 makes integer from pointer without a cast [-Werror=int-conversion]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec.c:3604:17: error: too many arguments to function \u2018codec_mm_dma_free_coherent\u2019"
+        ],
+        "runtime_tested": false,
+        "ready_for_flash": false
+      },
+      {
+        "id": "mali",
+        "repository": "khadas/android_vendor_amlogic_gpu",
+        "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
+        "build_exit_code": 0,
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "modules": [
+          {
+            "path": "mali.ko",
+            "bytes": 6485472,
+            "sha256": "41b7f46da3421d8b2a46ef13d687d2e004b09d5df28ed1a9fb02e0e660a7c95d",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "srcversion": [
+                "82A4088FE35AF6C0E41AB81"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true
+      },
+      {
+        "id": "wifi",
+        "repository": "chewitt/MT7668",
+        "commit": "45794d38d1eb69fb5c120287c8fcf41c91731dbd",
+        "build_exit_code": -1,
+        "error": "ValueError: Unsafe source symlink",
+        "runtime_tested": false,
+        "ready_for_flash": false
+      }
+    ],
+    "all_compile_probes_passed": false,
+    "stock_hardware_equivalence_verified": false,
+    "ready_for_flash": false
   }
 }
