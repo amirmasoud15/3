@@ -20,8 +20,8 @@ public final class LauncherSmokeTest extends Instrumentation {
     }
     private void key(int code){
         long now=SystemClock.uptimeMillis();
-        check(getUiAutomation().injectInputEvent(new KeyEvent(now,now,KeyEvent.ACTION_DOWN,code,0),true),"key down injected");
-        check(getUiAutomation().injectInputEvent(new KeyEvent(now,SystemClock.uptimeMillis(),KeyEvent.ACTION_UP,code,0),true),"key up injected");
+        check(getUiAutomation().injectInputEvent(new KeyEvent(now,now,KeyEvent.ACTION_DOWN,code,0,0,KeyCharacterMap.VIRTUAL_KEYBOARD,0,0,InputDevice.SOURCE_DPAD),true),"key down injected");
+        check(getUiAutomation().injectInputEvent(new KeyEvent(now,SystemClock.uptimeMillis(),KeyEvent.ACTION_UP,code,0,0,KeyCharacterMap.VIRTUAL_KEYBOARD,0,0,InputDevice.SOURCE_DPAD),true),"key up injected");
         waitForIdleSync();
     }
     private void screenshot(String name) throws Exception {
@@ -39,8 +39,8 @@ public final class LauncherSmokeTest extends Instrumentation {
             activity=startActivitySync(intent);waitForIdleSync();
             // Poll bounded UI state, not a guessed fixed startup sleep.
             long deadline=SystemClock.uptimeMillis()+20000;
-            while(SystemClock.uptimeMillis()<deadline){final boolean[] ready={false};ui(()->ready[0]=((GridView)tagged("apps-grid")).getCount()>0);if(ready[0])break;SystemClock.sleep(100);}
-            ui(()->{check(tagged("orbit-root")!=null,"root");check(((GridView)tagged("apps-grid")).getCount()>0,"async app inventory");check(((TextView)tagged("clock")).length()>0,"clock");tagged("tab-0").requestFocus();check(tagged("tab-0").hasFocus(),"initial tab focus");});
+            while(SystemClock.uptimeMillis()<deadline){final boolean[] ready={false};ui(()->ready[0]=activity.hasWindowFocus()&&((GridView)tagged("apps-grid")).getChildCount()>0);if(ready[0])break;SystemClock.sleep(100);}
+            ui(()->{check(tagged("orbit-root")!=null,"root");check(((GridView)tagged("apps-grid")).getCount()>0,"async app inventory");check(((TextView)tagged("clock")).length()>0,"clock");tagged("tab-0").requestFocus();check(tagged("tab-0").hasFocus(),"initial tab focus");check(activity.hasWindowFocus(),"activity window focus");});
             key(KeyEvent.KEYCODE_DPAD_DOWN);
             ui(()->check(tagged("apps-grid").hasFocus(),"D-pad enters grid"));
             key(KeyEvent.KEYCODE_DPAD_UP);
@@ -63,11 +63,18 @@ public final class LauncherSmokeTest extends Instrumentation {
             getTargetContext().getSharedPreferences("orbit",0).edit().putString("language","fa").commit();
             ui(()->activity.finish());activity=startActivitySync(intent);waitForIdleSync();
             deadline=SystemClock.uptimeMillis()+20000;
-            while(SystemClock.uptimeMillis()<deadline){final boolean[] ready={false};ui(()->ready[0]=((GridView)tagged("apps-grid")).getCount()>0);if(ready[0])break;SystemClock.sleep(100);}
+            while(SystemClock.uptimeMillis()<deadline){final boolean[] ready={false};ui(()->ready[0]=activity.hasWindowFocus()&&((GridView)tagged("apps-grid")).getChildCount()>0);if(ready[0])break;SystemClock.sleep(100);}
             ui(()->{check(tagged("orbit-root").getLayoutDirection()==View.LAYOUT_DIRECTION_RTL,"Persian RTL");check(((TextView)tagged("tab-0")).getText().toString().equals("خانه"),"Persian labels");check(((GridView)tagged("apps-grid")).getCount()==1,"favorite survives restart");tagged("tab-0").requestFocus();});
             key(KeyEvent.KEYCODE_DPAD_LEFT);ui(()->check(tagged("tab-1").hasFocus(),"RTL physical left moves logical right"));
             ui(()->tagged("tab-1").performClick());SystemClock.sleep(700);waitForIdleSync();screenshot("orbit-fa.png");
             result.putString("stream","ORBIT_UI_PASS checks="+checks+"\n");finish(Activity.RESULT_OK,result);
-        }catch(Throwable error){result.putString("stream","ORBIT_UI_FAIL checks="+checks+" "+android.util.Log.getStackTraceString(error)+"\n");finish(Activity.RESULT_CANCELED,result);}
+        }catch(Throwable error){
+            try{
+                Bitmap image=getUiAutomation().takeScreenshot();
+                if(image!=null){Bitmap small=Bitmap.createScaledBitmap(image,640,360,true);ByteArrayOutputStream bytes=new ByteArrayOutputStream();small.compress(Bitmap.CompressFormat.JPEG,65,bytes);result.putString("screen","ORBIT_SCREENSHOT:"+android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP));}
+                android.view.accessibility.AccessibilityNodeInfo active=getUiAutomation().getRootInActiveWindow();
+                if(active!=null)result.putString("active",active.toString());
+            }catch(Throwable ignored){}
+            result.putString("stream","ORBIT_UI_FAIL checks="+checks+" "+android.util.Log.getStackTraceString(error)+"\n");finish(Activity.RESULT_CANCELED,result);}
     }
 }
