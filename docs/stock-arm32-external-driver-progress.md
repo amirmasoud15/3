@@ -133,3 +133,55 @@ remain integration gates.
 Completed-checkpoint regression suite: **491 tests, 57 skipped, no failures**.
 The discovery manifest retains its original pre-compile review scope; the
 immutable run snapshot above is the authority for the later isolated compile.
+
+## Candidate pointer-identity detach repair (not integrated)
+
+The next isolated probe is run
+https://github.com/amirmasoud15/3/actions/runs/48394795220 , recipe `ab9a305`;
+its result is pending at this checkpoint. The original successful unmodified
+source result remains preserved in `config/arm32-probes/48391365563.json`.
+
+`ports/stock-arm32-droidspaces/qtaguid-lifetime-edits.json` contains exactly one
+precondition-checked replacement of `iface_stat_update`. The five original
+source files still have to pass their pinned blob/size/SHA256 checks **before**
+this candidate edit is applied to temporarily staged sources. It changes neither
+Kconfig nor Makefiles; QTAGUID remains absent from the built kernel image.
+
+The candidate scans all active bindings for **cached net_device pointer identity**
+under the existing `iface_stat_list_lock`, instead of looking up the notifier's
+current interface name. Thus unregister can clear old-name aliases without
+retiring a different device that happens to have the same name. It samples real
+driver statistics once for all matching entries: DOWN stashes all four counters;
+UNREGISTER accumulates all four and clears the matching active pointers. It
+does not zero live counters or change the proc formatter/UID permission paths.
+
+A second issue motivates deferring that stats callback until an active pointer
+match is found. In the pinned target `net/core/dev.c`,
+`rollback_registered_many` calls the initial `NETDEV_UNREGISTER` before
+`ndo_uninit`, but `netdev_wait_allrefs` can later rebroadcast `NETDEV_UNREGISTER`.
+The original QTAGUID update calls `dev_get_stats` even when no entry exists or
+an entry is already inactive. The candidate avoids that callback after detach;
+merely holding a net_device reference would not establish driver-private stats
+lifetime. This is a source-order observation, not a reproduced device crash or
+a proof covering every notifier/driver implementation.
+
+Host tests compile and execute the **actual replacement C function** with
+instrumented list/lock/stats contracts. They cover normal unregister,
+DOWN/rename/unregister, multiple cached aliases, a distinct same-name device,
+untracked devices, repeated notifications after simulated private teardown,
+four nonzero counters, one sample per event and no repeated accumulation.
+Mutation tests verify that the checks reject stopping after the first alias,
+ignoring device identity, eagerly calling stats again and zeroing counters.
+Separate fault-injection tests cover compile failure, timeout, staged-source
+cleanup, token filtering, disallowed build-graph edits and image-hash changes.
+These harness services are not the Linux scheduler, real spinlocks or a netns
+runtime test.
+
+**Still unresolved:** name-only create/reactivation and packet/tag accounting,
+namespace proc visibility and permission policy, rename counter attribution,
+possible duplicate totals across historical aliases, other callback ordering
+and locking, and actual Android accounting/concurrent teardown stress. The
+candidate only narrows cached-pointer detach hazards; it is not a complete
+lifetime or accounting fix. See
+`config/stock-arm32-qtaguid-detach-candidate.json`. No feature activation,
+physical write or flash is authorized/performed; `ready_for_flash=false`.

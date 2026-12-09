@@ -1,0 +1,50 @@
+{
+  "scope": "Candidate narrow cached-device detach repair; applied only in isolated source probes, NOT enabled or linked into the candidate kernel. Not a complete lifetime/accounting fix.",
+  "source_review": "config/stock-arm32-qtaguid-source-review.json",
+  "original_counterexample_review": "config/stock-arm32-qtaguid-lifetime-review.json",
+  "edits": "ports/stock-arm32-droidspaces/qtaguid-lifetime-edits.json",
+  "edits_sha256": "4bd8e05aff9b6d87518c2498eeb42b29e40b33f7d5793ecab78d34c04ad38ebe",
+  "verified_source_change": [
+    {
+      "file": "net/netfilter/xt_qtaguid.c",
+      "reason": "Candidate narrow detach repair only: match every active cached net_device pointer rather than its mutable/non-unique name; preserve stash/final four-counter semantics; lazily read real stats under the existing seq-reader lock, never for already detached bindings on repeated UNREGISTER. Does not fix name-based create/tag accounting, netns isolation, rename attribution or prove runtime safety.",
+      "old_sha256": "471c104f319e5d8ac9746aea71df01127261682420b2bca5673ba279a7ad5cb0",
+      "new_sha256": "7d2e03efe7e6c2fb42e41c861bf86c5b90d1ab5130325c4f1063c5bed238ab95"
+    }
+  ],
+  "target_core_source": {
+    "repository": "LineageOS/android_kernel_amlogic_linux-4.9",
+    "commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "path": "net/core/dev.c",
+    "git_blob": "47468fc5d0c9d2457bc3d03c0126c098e4554fff",
+    "sha256": "c837efdb79e2e109d2faccfa8306ca2e0145cebf06f2b8cad5dd93a398a6ed06",
+    "rename_requires_interface_down": true
+  },
+  "additional_static_facts": {
+    "rollback_registered_many_initial_unregister_precedes_ndo_uninit": true,
+    "netdev_wait_allrefs_can_rebroadcast_unregister": true,
+    "original_update_reads_stats_even_without_active_binding": true
+  },
+  "candidate_behavior": [
+    "Under the existing iface_stat_list_lock, find every active entry whose cached net_dev pointer equals the notifier device, regardless of saved name.",
+    "Read real driver stats once only after finding an active pointer match.",
+    "On DOWN retain the live binding and stash all four counters without accumulating totals.",
+    "On UNREGISTER accumulate all four real counters and clear every matching active pointer before releasing the reader lock.",
+    "Skip driver callbacks and counter accumulation for already detached or never-tracked devices on duplicate notifications."
+  ],
+  "host_validation": "Actual replacement C function compiled and executed with instrumented list/lock/stats contracts; no kernel scheduler, real driver teardown or netns simulation.",
+  "does_not_solve": [
+    "Name-only create/reactivation can replace a different device binding when names collide across namespaces.",
+    "Historical names and multiple bindings can duplicate or misattribute counters; detaching every pointer alias is a safety measure, not an attribution policy.",
+    "Packet/tag paths and global proc visibility still need a namespace/Android userspace contract.",
+    "Other notifier ordering, callback locking, driver-private resource lifetime and races need actual kernel stress/lockdep testing.",
+    "UID/tag permission checks and live/accumulated accounting need real Android validation."
+  ],
+  "ci_run_url": "https://github.com/amirmasoud15/3/actions/runs/48394795220",
+  "ci_result_at_recording": "pending",
+  "kernel_feature_enabled": false,
+  "linked_into_candidate_kernel": false,
+  "lifecycle_fix_validated": false,
+  "runtime_tested": false,
+  "ready_for_flash": false
+}
