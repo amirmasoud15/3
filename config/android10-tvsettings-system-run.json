@@ -1,0 +1,22 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48289160230",
+  "tool_commit": "5bacf9e",
+  "conclusion": "success",
+  "artifact_id": 16275123386,
+  "artifact_name": "android10-arm32-gapps-TVSETTINGS-TESTKEY-SYSTEM-ONLY-UNTESTED",
+  "artifact_zip_bytes": 556147280,
+  "retention_days": 14,
+  "artifact_expired_when_checked": false,
+  "report": "config/android10-tvsettings-system-evidence.json",
+  "base_sha256": "11382606b543a0b8fb722f436d94a361811abe441f1249189eb0976481228d0e",
+  "signed_apk_sha256": "c1e7ddf69488b4ec28ad51d4382a5adc7121484f0c3998eb3eabb56b29243857",
+  "raw_image_sha256": "4573e57f83c9d5c2a978f2f3dcae072154e55ba30a9702d6edc6e89361742a1b",
+  "archive_sha256": "c0883870c8a8c1f8b2819ec9fd145aed0f786568fb251bc1ea9a1b8c9391a880",
+  "raw_image_bytes": 1610612736,
+  "free_filesystem_bytes": 196059136,
+  "system_integrated": true,
+  "signed_using_public_development_platform_key": true,
+  "boot_image_created": false,
+  "device_tested": false,
+  "ready_for_flash": false
+}
