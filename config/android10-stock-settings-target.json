@@ -1,0 +1,44 @@
+{
+  "goal": "Use stock appearance/device Settings as reference on a lean Android10 ARM32 base, not another launcher-only stock modification",
+  "status": "dependency-and-base-assessment; NOT integrated",
+  "source_reference": {
+    "system_sha256": "b35290109fc577760f1f7f812145b67a2c57d981ffa8c066bdc4a584e06c374d",
+    "release": "stock-ui-base-48269439910-1",
+    "required_settings_package": "com.android.tv.settings",
+    "required_settings_activity": "com.android.tv.settings.MainSettings",
+    "required_settings_apk_sha256": "a7f45098886eefd2fadd7d233b8a7a2064872be3619a0ee40962116c370e818c"
+  },
+  "donor": {
+    "repository": "phhusson/treble_experimentations",
+    "tag": "v222",
+    "asset_name": "system-quack-arm32_binder64-aonly-vanilla.img.xz",
+    "asset_id": 23657601,
+    "compressed_bytes": 370085296,
+    "android_api_required": 29,
+    "ELF_bits_required": 32,
+    "binder_struct_bits_required": 64,
+    "layout_required": "non-SAR A-only",
+    "publisher_signature_verified": false,
+    "first_acquisition_SHA256_not_yet_recorded": true,
+    "compiled_from_source_here": false,
+    "legacy_security_base_not_current_security_upgrade": true
+  },
+  "budgets": {
+    "system_partition_bytes": 1610612736,
+    "system_partition_MiB": 1536,
+    "partition_resizing_authorized": false,
+    "compressed_size_is_not_flash_size": true,
+    "minimum_free_headroom_must_be_measured_after_Settings_integration": true
+  },
+  "preserve": ["ARM32 kernel", "bootloader", "DTB", "partition layout", "stock vendor hardware services subject to individual compatibility review"],
+  "minimality_policy": {
+    "GApps_not_added_by_default": true,
+    "no_bulk_copy_of_stock_apps": true,
+    "no_blind_low_ram_CPU_or_build_prop_tweaks": true,
+    "retain_required_webview_packageinstaller_network_and_media_components": true,
+    "global_smallest_possible_image_proven": false,
+    "runtime_RAM_boot_time_performance_measured": false
+  },
+  "integration_gates": ["platform signature/shared UID compatibility", "Settings resource and hidden API dependencies", "Amlogic Java/JNI/HAL compatibility", "Android10 init/APEX and linker compatibility", "SELinux and privileged permissions", "physical system fit after integration", "device hardware acceptance tests"],
+  "ready_for_flash": false
+}
