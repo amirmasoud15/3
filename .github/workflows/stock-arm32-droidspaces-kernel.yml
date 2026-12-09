@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/stock-arm32-droidspaces-kernel.yml
       - tools/stock_arm32_kernel.py
+      - tools/arm32_module_inventory.py
       - ports/stock-arm32-droidspaces/**
       - tests/test_stock_arm32_kernel.py
 permissions:
@@ -122,6 +123,7 @@ jobs:
         run: |
           python3 tools/stock_arm32_kernel.py pack --boot .cache/a32/stock-boot.img --zimage .cache/a32/out/arch/arm/boot/zImage --vmlinux .cache/a32/out/vmlinux --private-output .cache/a32/PRIVATE-boot-UNTESTED.img --report reports/stock-arm32/boot-fit.json
           cp .cache/a32/out/arch/arm/boot/zImage reports/stock-arm32/kernel-ARM32-EXPERIMENTAL.zImage
+          python3 tools/arm32_module_inventory.py --root .cache/a32/out --report reports/stock-arm32/built-modules.json --archive reports/stock-arm32/in-tree-modules-ARM32-NOT-INSTALLABLE.tar.gz
           cp .cache/a32/out/Module.symvers reports/stock-arm32/Module.symvers
           cp .cache/a32/kernel/COPYING reports/stock-arm32/KERNEL-LICENSE
           printf '%s\n' 'ARM32 BUILD/STATIC FIT ONLY. NOT BOARD-BOOT OR DROIDSPACES RUNTIME VALIDATED. DO NOT FLASH.' 'Source: LineageOS/android_kernel_amlogic_linux-4.9 @ f90a00481e81b9ac4ebeabb8e706a87e25249890; exact changes/config recipe are in this Actions source commit.' > reports/stock-arm32/NOT-FOR-FLASH.txt
@@ -138,7 +140,7 @@ jobs:
           from pathlib import Path
           root=Path('reports/stock-arm32');root.mkdir(parents=True,exist_ok=True)
           result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'config_outcome':os.environ['CONFIG_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'ready_for_flash':False,'device_tested':False}
-          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-gxlx-pinctrl-recovery','boot-fit'):
+          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-gxlx-pinctrl-recovery','boot-fit','built-modules'):
               path=root/(name+'.json')
               if path.exists():result[name]=json.loads(path.read_text())
           Path('config/stock-arm32-kernel-build.json').write_text(json.dumps(result,indent=2)+'\n')

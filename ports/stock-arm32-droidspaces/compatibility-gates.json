@@ -1,0 +1,22 @@
+{
+  "goal": "Preserve stock device functionality while adding applicable Droidspaces container support, verified by evidence rather than config similarity.",
+  "complete": false,
+  "ready_for_flash": false,
+  "fork_creation": "GitHub integration returned HTTP 403; no fork was created. Upstream Git source is pinned as a submodule in this repository.",
+  "source_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "exact_stock_source": "Unknown. Stock banner short SHA 209e59b9 is not found in the selected upstream repository; do not present the related 4.9.337 source as exact stock source.",
+  "gates": [
+    {"id": "native-arm32", "status": "passed-previous-build", "evidence": "https://github.com/amirmasoud15/3/actions/runs/48349364813"},
+    {"id": "whole-boot-fit", "status": "passed-previous-build", "note": "Must rerun for each new kernel; preserve original ramdisk, DTB and addresses."},
+    {"id": "stock-user-fault-diagnostics", "status": "source-fix-pending-build", "note": "Separate AMLOGIC_USER_FAULT from unwinder choice and require it enabled."},
+    {"id": "gxlx-pin-controller", "status": "build-passed-runtime-unverified"},
+    {"id": "reset-controller", "status": "runtime-and-register-equivalence-unverified"},
+    {"id": "android-qtaguid-accounting", "status": "missing-driver-unresolved"},
+    {"id": "external-module-abi", "status": "unverified-blocker", "note": "Inventory active GPU, video, Wi-Fi and Bluetooth modules; obtain their matching source/ABI evidence. In-tree .ko files are not a replacement for missing vendor drivers."},
+    {"id": "unrelated-board-defaults", "status": "probe-review-required", "note": "Do not arbitrarily remove KHADAS drivers or assume enabled defaults are harmless; verify DT matching/init behavior."},
+    {"id": "physical-board-and-dt", "status": "unverified", "note": "User reports S905L3/P291 2GB; active DT and peripheral chips need live evidence."},
+    {"id": "stock-hardware-functionality", "status": "untested", "note": "Boot/recovery, RAM/eMMC, HDMI/audio/GPU/video decode, Ethernet/Wi-Fi/BT/remote, USB, thermal, suspend/resume."},
+    {"id": "droidspaces-runtime", "status": "untested", "note": "Root/SELinux/cgroup mounts, armhf containers, storage and network. nftables core alone is not full nft backend support; new systemd may require backports."},
+    {"id": "rollback-path", "status": "not-validated", "note": "Sideload or SD update entries alone do not establish acceptance of a custom package, SD boot or RAM-only boot."}
+  ]
+}

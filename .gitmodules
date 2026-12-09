@@ -1,0 +1,3 @@
+[submodule "kernel/stock-arm32-source"]
+	path = kernel/stock-arm32-source
+	url = https://github.com/LineageOS/android_kernel_amlogic_linux-4.9.git

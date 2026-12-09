@@ -40,5 +40,19 @@
     "new": ".section .piggydata,\"a\"",
     "count": 1,
     "reason": "GNU assembler-compatible allocatable flag for the unchanged compressed kernel payload section."
+  },
+  {
+    "file": "arch/arm/Kconfig.debug",
+    "old": "config AMLOGIC_USER_FAULT\n\tbool \"Amlogic user fault helper\"\n\thelp\n\t  show more information when catch user fault. Including:\n\t  memory around all registers\n\t  maps with pc/lr\n\t  pfn for all virtual address of regirsters\n\n",
+    "new": "",
+    "count": 1,
+    "reason": "Remove the independent vendor userspace fault diagnostic from the mutually exclusive unwinder choice; it is not an unwinder."
+  },
+  {
+    "file": "arch/arm/Kconfig.debug",
+    "old": "choice\n\tprompt \"Choose kernel unwinder\"",
+    "new": "config AMLOGIC_USER_FAULT\n\tbool \"Amlogic user fault helper\"\n\thelp\n\t  show more information when catch user fault. Including:\n\t  memory around all registers\n\t  maps with pc/lr\n\t  pfn for all virtual address of regirsters\n\nchoice\n\tprompt \"Choose kernel unwinder\"",
+    "count": 1,
+    "reason": "Restore the stock AMLOGIC_USER_FAULT diagnostic as an independent option without disabling the real frame-pointer unwinder or function-graph tracing."
   }
 ]
