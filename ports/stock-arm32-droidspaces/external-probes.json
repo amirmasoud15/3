@@ -983,7 +983,23 @@
       "make_vars": [
         "WLAN_CHIP_ID=MT7668"
       ],
-      "evidence": "037a:7608 matches; LibreELEC-port candidate is compile-probe only, NOT an accepted Android stock replacement."
+      "evidence": "037a:7608 matches; LibreELEC-port candidate is compile-probe only, NOT an accepted Android stock replacement.",
+      "source_edits": [
+        {
+          "file": "nic/nic.c",
+          "old": "\t\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\t\tprCmdInfo = NULL;",
+          "new": "\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\tprCmdInfo = NULL;",
+          "count": 1,
+          "reason": "Fix actual GCC misleading-indentation error from run 48367160823. These queue insertion and clearing statements are outside the preceding single-statement if (whose body is break); whitespace-only correction preserves existing control flow and all warnings."
+        },
+        {
+          "file": "nic/nic.c",
+          "old": "\t\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\t\tprMsduInfo = NULL;",
+          "new": "\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\tprMsduInfo = NULL;",
+          "count": 1,
+          "reason": "Fix actual GCC misleading-indentation error from run 48367160823. These queue insertion and clearing statements are outside the preceding single-statement if (whose body is break); whitespace-only correction preserves existing control flow and all warnings."
+        }
+      ]
     }
   ]
 }

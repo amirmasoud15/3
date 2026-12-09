@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from probe_arm32_external_drivers import diagnostics, git_blob_sha, safe_path, prepare
+from probe_arm32_external_drivers import diagnostics, git_blob_sha, safe_path, prepare, unresolved_links
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,6 +44,21 @@ class ExternalProbeTests(unittest.TestCase):
                     else:
                         with self.assertRaisesRegex(ValueError, 'Unsafe source symlink'):
                             prepare(source, root)
+
+    def test_undefined_export_cannot_be_hidden_by_diagnostic_tail(self):
+        missing = 'WARNING: "missing_export" [mali.ko] undefined!'
+        log = missing + '\n' + '\n'.join('x.c: error: trailing error' for _ in range(40))
+        self.assertNotIn(missing, diagnostics(log))
+        self.assertEqual(unresolved_links(log), [missing])
+        self.assertEqual(unresolved_links('compiled module normally'), [])
+
+    def test_wifi_indentation_fix_preserves_all_nonwhitespace_bytes(self):
+        profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
+        wifi = next(source for source in profile['sources'] if source['id'] == 'wifi')
+        self.assertEqual(len(wifi['source_edits']), 2)
+        for edit in wifi['source_edits']:
+            self.assertEqual(''.join(edit['old'].split()), ''.join(edit['new'].split()))
+            self.assertEqual(edit['count'], 1)
 
     def test_source_pins_and_destinations_are_explicit(self):
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())

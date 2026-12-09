@@ -103,6 +103,13 @@ def diagnostics(text):
     return rows[-18:]
 
 
+def unresolved_links(text):
+    # Decide against the COMPLETE log, never the truncated diagnostic display.
+    return [line for line in text.splitlines()
+            if 'undefined!' in line or 'undefined reference' in line
+            or ('undefined' in line and ('WARNING:' in line or 'ERROR:' in line))]
+
+
 def run_probe(source, directory, kernel, out):
     prepare(source, directory)
     source_edits = apply(directory, source.get('source_edits', []))
@@ -139,8 +146,10 @@ def run_probe(source, directory, kernel, out):
             checks.append({'module': module['path'], **check})
         row['rebuilt_module_version_checks'] = checks
         row['rebuilt_module_version_checks_pass'] = all(check['static_crc_checks_pass'] for check in checks)
-        row['unresolved_link_diagnostics'] = [line for line in diagnostics(text) if 'undefined' in line]
-        row['link_checks_pass'] = row['rebuilt_module_version_checks_pass'] and not row['unresolved_link_diagnostics']
+        unresolved = unresolved_links(text)
+        row['unresolved_link_diagnostic_count'] = len(unresolved)
+        row['unresolved_link_diagnostics'] = unresolved[-18:]
+        row['link_checks_pass'] = row['rebuilt_module_version_checks_pass'] and not unresolved
     return row
 
 
