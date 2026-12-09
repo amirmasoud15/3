@@ -1,10 +1,14 @@
 import json
+import hashlib
+import io
+import tarfile
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from probe_arm32_external_drivers import diagnostics, git_blob_sha, safe_path
+from probe_arm32_external_drivers import diagnostics, git_blob_sha, safe_path, prepare
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,6 +23,27 @@ class ExternalProbeTests(unittest.TestCase):
 
     def test_git_blob_hash_uses_git_object_framing(self):
         self.assertEqual(git_blob_sha(b''), 'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391')
+
+    def test_preserves_safe_dangling_upstream_config_link_and_rejects_escape(self):
+        for target, allowed in [('missing-example.config', True), ('../../escape', False)]:
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as directory:
+                stream = io.BytesIO()
+                with tarfile.open(fileobj=stream, mode='w:gz') as archive:
+                    info = tarfile.TarInfo('upstream/config/example.config')
+                    info.type = tarfile.SYMTYPE;info.linkname = target
+                    archive.addfile(info)
+                data = stream.getvalue()
+                source = {'id': 'wifi', 'repository': 'chewitt/MT7668',
+                          'commit': '45794d38d1eb69fb5c120287c8fcf41c91731dbd',
+                          'tar_sha256': hashlib.sha256(data).hexdigest()}
+                root = Path(directory) / 'source'
+                with patch('probe_arm32_external_drivers.urllib.request.urlopen', return_value=io.BytesIO(data)):
+                    if allowed:
+                        prepare(source, root)
+                        self.assertTrue((root / 'config/example.config').is_symlink())
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'Unsafe source symlink'):
+                            prepare(source, root)
 
     def test_source_pins_and_destinations_are_explicit(self):
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
