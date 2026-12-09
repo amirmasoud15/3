@@ -1,0 +1,136 @@
+{
+  "evidence_source": "User-provided output of collect_stock_kernel_evidence.sh; not independently collected by the agent.",
+  "architecture": "armv7l",
+  "running_kernel_release": "4.9.113",
+  "platform": "p291",
+  "hardware": "amlogic",
+  "active_dt_id": "gxlx2_p291_2g",
+  "loaded_module_count": 28,
+  "loaded_module_names": [
+    "wlan_mt76x8_sdio",
+    "btmtksdio",
+    "aml_hardware_dmx",
+    "hdr10_tmo_alg",
+    "amvdec_mavs",
+    "vpu",
+    "encoder",
+    "amvdec_avs2",
+    "amvdec_vp9",
+    "amvdec_vc1",
+    "amvdec_real",
+    "amvdec_mmpeg4",
+    "amvdec_mpeg4",
+    "amvdec_mmpeg12",
+    "amvdec_mpeg12",
+    "amvdec_mmjpeg",
+    "amvdec_mjpeg",
+    "amvdec_h265",
+    "amvdec_h264mvc",
+    "amvdec_mh264",
+    "amvdec_h264",
+    "amvdec_avs",
+    "stream_input",
+    "decoder_common",
+    "firmware",
+    "media_clock",
+    "tb_detect",
+    "mali"
+  ],
+  "sdio": [
+    {
+      "driver": "wlan",
+      "vendor": "037a",
+      "device": "7608",
+      "loaded_module": "wlan_mt76x8_sdio"
+    },
+    {
+      "driver": "btmtk_sdio",
+      "vendor": "037a",
+      "device": "7668",
+      "loaded_module": "btmtksdio"
+    }
+  ],
+  "selected_module_identity": {
+    "wlan_mt76x8_sdio": {
+      "path": "/vendor/lib/modules/wlan_mt76x8_sdio.ko",
+      "sha256": "3141c9680ce23c0ef178aa76b031e03057bf9a8df761068c695b8d6cff7c9b0d"
+    },
+    "btmtksdio": {
+      "path": "/vendor/lib/modules/btmtksdio.ko",
+      "sha256": "1d07495ec062deb5e1e5b3819bf41d9fd29fde4947e4978a78a5c2d461218992",
+      "version": "v0.0.1.13_2020092401",
+      "srcversion": "C88552082DB51FD32CE2B8F"
+    },
+    "mali": {
+      "path": "/vendor/lib/modules/mali.ko",
+      "sha256": "3e68b4a723030620b6471b4d359bc8d55585eb0ab68587e631fc66d5d0008a47",
+      "srcversion": "C51E6205EAD85BA6B78CE8D"
+    }
+  },
+  "limitations": [
+    "Loaded modules do not prove their functions are working or that a new kernel can load them.",
+    "Running release 4.9.113 is not identical to the previously audited original boot release 4.9.113-g209e59b9-dirty; exact running boot/config identity is not established.",
+    "Hashes identify user-reported files but module ELF, vermagic, imported symbols and __versions CRCs have not been analyzed.",
+    "Mali srcversion is not a Mali driver API version or a kernel ABI proof.",
+    "SDIO ID matching identifies a source candidate, not the exact radio package revision or firmware/Android HAL compatibility.",
+    "The fourth /proc/modules column lists consumers (used-by), not the module's own direct imported dependencies."
+  ],
+  "ready_for_flash": false,
+  "known_dependents": {
+    "stream_input": [
+      "aml_hardware_dmx",
+      "amvdec_mavs",
+      "amvdec_avs2",
+      "amvdec_vp9",
+      "amvdec_real",
+      "amvdec_mmpeg12",
+      "amvdec_mpeg12",
+      "amvdec_h265",
+      "amvdec_h264mvc",
+      "amvdec_mh264",
+      "amvdec_h264",
+      "amvdec_avs"
+    ],
+    "decoder_common": [
+      "amvdec_mavs",
+      "encoder",
+      "amvdec_avs2",
+      "amvdec_vp9",
+      "amvdec_vc1",
+      "amvdec_real",
+      "amvdec_mmpeg4",
+      "amvdec_mpeg4",
+      "amvdec_mmpeg12",
+      "amvdec_mpeg12",
+      "amvdec_mmjpeg",
+      "amvdec_mjpeg",
+      "amvdec_h265",
+      "amvdec_h264mvc",
+      "amvdec_mh264",
+      "amvdec_h264",
+      "amvdec_avs",
+      "stream_input"
+    ],
+    "firmware": [
+      "amvdec_mavs",
+      "encoder",
+      "amvdec_avs2",
+      "amvdec_vp9",
+      "amvdec_vc1",
+      "amvdec_real",
+      "amvdec_mmpeg4",
+      "amvdec_mpeg4",
+      "amvdec_mmpeg12",
+      "amvdec_mpeg12",
+      "amvdec_mmjpeg",
+      "amvdec_mjpeg",
+      "amvdec_h265",
+      "amvdec_h264mvc",
+      "amvdec_mh264",
+      "amvdec_h264",
+      "amvdec_avs",
+      "stream_input",
+      "decoder_common"
+    ]
+  }
+}
