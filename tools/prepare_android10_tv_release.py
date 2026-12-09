@@ -11,12 +11,20 @@ import re
 import shutil
 import stat
 
-from audit_stock_settings_port import fs,digest,run,cert,BUDGET
+from audit_stock_settings_port import digest,run,BUDGET
 from hardware_probe import parse_listing
 from slim_android10_arm64 import inventory,retained_hashes,xattr_digest,command,pack_xz
 from vendor_adb_hardening import tcp_edits,reject_remote_defaults
 
 ROOT=Path(__file__).resolve().parents[1]
+
+
+def fs(image,path,command='cat'):
+    # HAL init names contain @ (e.g. android.hardware.*@1.0-service.rc).
+    # Pass a single validated debugfs command, never a shell expression.
+    if not re.fullmatch(r'/[A-Za-z0-9_./+@-]*',path) or '..' in path.split('/') or command not in ('cat','ls -p'):
+        raise ValueError('Unsafe metadata path or operation')
+    return run(['debugfs','-R',command+' '+path,str(image)])
 
 
 def integration_profile(image,run_url):

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import patch_android10_tv_dump as p
-from prepare_android10_tv_release import package_patcher
+from prepare_android10_tv_release import package_patcher,fs
 ROOT=Path(__file__).resolve().parents[1]
 
 
@@ -84,6 +84,13 @@ class TVReleaseTests(unittest.TestCase):
             result=subprocess.run([sys.executable,str(output),'--help'],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr);self.assertIn('--build-untested',result.stdout)
             self.assertNotIn('from make_lineage_dump import',output.read_text());self.assertNotIn('from vendor_adb_hardening import',output.read_text())
+
+    def test_hal_init_metadata_path_supports_at_but_not_commands_or_traversal(self):
+        with patch('prepare_android10_tv_release.run',return_value=b'init') as call:
+            self.assertEqual(fs(Path('image'),'/etc/init/android.hardware.audio@2.0-service.rc'),b'init')
+            self.assertEqual(call.call_args[0][0][2],'cat /etc/init/android.hardware.audio@2.0-service.rc')
+        for name in ('/etc/../private','/etc/init/x;write','/etc/init/x\nquit','/etc/init/"x"'):
+            with self.assertRaises(ValueError):fs(Path('image'),name)
 
     def test_home_is_permission_free_and_default_preference_uses_no_guessed_match_set(self):
         manifest=ET.parse(ROOT/'apps/tv-home/AndroidManifest.xml').getroot();self.assertEqual(manifest.findall('uses-permission'),[])
