@@ -42,6 +42,28 @@ class GAppsSettingsPortTests(unittest.TestCase):
         with zipfile.ZipFile(f,'w') as z:z.writestr('classes.dex',b'not a dex')
         with self.assertRaises(ValueError):dex_inventory(f.getvalue())
 
+class MissingMembersTests(unittest.TestCase):
+    def test_extracts_exact_missing_method_descriptor(self):
+        from inspect_android10_gapps32 import referenced_missing_members
+        data=bytearray(152)
+        data[:8]=b'dex\n035\x00'
+        struct.pack_into('<II',data,56,3,112)
+        struct.pack_into('<II',data,64,2,124)
+        struct.pack_into('<II',data,72,1,132)
+        struct.pack_into('<II',data,88,1,144)
+        for i,value in enumerate((b'Lmissing/C;',b'V',b'name')):
+            struct.pack_into('<I',data,112+i*4,len(data))
+            data+=bytes([len(value)])+value+b'\x00'
+        struct.pack_into('<II',data,124,0,1)
+        struct.pack_into('<III',data,132,1,1,0)
+        struct.pack_into('<HHI',data,144,0,0,2)
+        struct.pack_into('<I',data,32,len(data))
+        f=io.BytesIO()
+        with zipfile.ZipFile(f,'w') as z:z.writestr('classes.dex',data)
+        self.assertEqual(referenced_missing_members(f.getvalue(),{'Lmissing/C;'}),
+                         [{'kind':'method','class':'Lmissing/C;','name':'name','descriptor':'()V'}])
+        self.assertEqual(referenced_missing_members(f.getvalue(),set()),[])
+
 if __name__=='__main__':unittest.main()
 
 class MinimalGAppsBasePolicyTests(unittest.TestCase):

@@ -14,7 +14,7 @@ import stat
 from audit_stock_settings_port import BUDGET, digest
 from prepare_lineage17 import ext_info
 from slim_android10_arm64 import (inventory, copy_filesystem, command,
-    removal_plan, retained_hashes, xattr_digest, pack_xz)
+    removal_plan, retained_hashes, xattr_digest, pack_xz, rebuild_ext4)
 
 # Exact package-verified optional apps; providers, dialer/telephony, WebView,
 # keyboard, Play/account/setup components and hardware components are retained.
@@ -65,8 +65,15 @@ def build(source,assessment_path,acquisition_path,work,output):
     print('::notice title=GApps base stage::Minimize actual ext4 copy',flush=True)
     command(['resize2fs','-M',str(target)],log)
     minimum=ext_info(target)
-    if minimum['filesystem_bytes']>BUDGET:raise ValueError('Real minimized filesystem exceeds stock partition; no forced resizing')
-    with target.open('r+b') as f:f.truncate(minimum['filesystem_bytes'])
+    rebuild=None
+    if minimum['filesystem_bytes']>BUDGET:
+        # resize2fs -M can retain high block groups because of inode placement.
+        # Never force/truncate it to fit. Relayout a NEW filesystem, then check
+        # every retained byte, mode, owner and xattr against the source below.
+        print('::notice title=GApps base stage::Rebuild into exact partition size with explicit old-kernel-compatible ext4 features',flush=True)
+        target,rebuild=rebuild_ext4(source,kept,work,BUDGET,log)
+    else:
+        with target.open('r+b') as f:f.truncate(minimum['filesystem_bytes'])
     command(['resize2fs',str(target),str(BUDGET//minimum['block_size'])],log)
     command(['e2fsck','-fn',str(target)],log)
     print('::notice title=GApps base stage::Verify complete retained content and metadata',flush=True)
@@ -91,7 +98,7 @@ def build(source,assessment_path,acquisition_path,work,output):
         'source_sha256':original,'source_unchanged':True,'removed_optional_app_roots':roots,
         'removed_regular_file_bytes':sum(e['size'] for e in removed if stat.S_ISREG(e['mode'])),
         'retained_file_and_symlink_count':len(before),'retained_bytes_modes_uid_gid_all_xattrs_match':True,
-        'source_envelope_transformation':envelope,'measured_minimized_filesystem':minimum,
+        'source_envelope_transformation':envelope,'automatic_minimized_filesystem':minimum,'exact_size_rebuild':rebuild,
         'final_image':image_hashes,'archive':archive_hashes,'final_free_filesystem_bytes':free,
         'partition_budget_bytes':BUDGET,'final_filesystem':ext_info(target),
         'xz_roundtrip_verified':True,'read_only_e2fsck_passed':True,

@@ -140,6 +140,11 @@ def inspect_gapps(stock,donor,output,apksigner):
         'unresolved_class_descriptors':unresolved,'missing_class_member_references':referenced_missing_members(fs(stock,'/priv-app/TvSettings/TvSettings.apk'),set(unresolved)),'member_signatures_checked':False,
         'reflection_resources_and_vendor_services_checked':False,
         'missing_class_list_is_conservative_including_compile_only_annotations':True}
+    if __import__('os').environ.get('GITHUB_ACTIONS')=='true':
+        for descriptor in unresolved:
+            members=[m for m in report['settings_framework_class_check']['missing_class_member_references'] if m['class']==descriptor]
+            for start in range(0,len(members),4):
+                print('::notice title=Settings missing members::'+json.dumps(members[start:start+4]).replace('%','%25'),flush=True)
     # Surface the Q runtime layout, without blindly following filesystem symlinks.
     report['runtime_apex_linker_candidates']=[]
     from hardware_probe import elf_probe
