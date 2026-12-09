@@ -1,5 +1,5 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48383170419",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48385890747",
   "config_outcome": "success",
   "build_outcome": "success",
   "fit_outcome": "success",
@@ -5392,7 +5392,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "714f5918d0ca93fb2824ccd5000dc2cead4467add8a064e5dd68ac8fb7917d48"
+    "archive_sha256": "4d789ff93b90ee31ffbf4cb5ad6af7ef8227e1017217bde4988794c7b9462ca2"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -5413,6 +5413,9 @@
         "diagnostics": [],
         "runtime_tested": false,
         "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
         "modules": [
           {
             "path": "btmtksdio.ko",
@@ -5459,6 +5462,9 @@
         "diagnostics": [],
         "runtime_tested": false,
         "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
         "modules": [
           {
             "path": "drivers/amvdec_ports/amvdec_ports.ko",
@@ -6177,17 +6183,20 @@
         "diagnostics": [],
         "runtime_tested": false,
         "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
         "modules": [
           {
             "path": "mali.ko",
             "bytes": 6485472,
-            "sha256": "7767f0068e679d96c9b4eda74497acb7d8526696964029a5d7a4c6b94dd5601b",
+            "sha256": "6db360a5b3dd3a75de284c0c574a05e03d36ecf5dfeda4cd2393295461676388",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "2B76A239FFBF98813F687B3"
+                "94F720EC599461A5AFE76A9"
               ],
               "depends": [
                 ""
@@ -6285,18 +6294,45 @@
             "reason": "Real GCC -Werror=address in run 48381117231. Remove impossible address-of-embedded-object NULL check after the actual checked kfifo_alloc call, preserving failure cleanup and allocation behavior.",
             "old_sha256": "4df9d143103212b0bfb856a2746291847f45ce8fcb2425f64b9d19e5cd7b6a8c",
             "new_sha256": "35780cdd4daf86764ab06646b125ea7b77863d9ff9e1f5139b0596cc4a2672aa"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+            "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM PARAM path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics.",
+            "old_sha256": "4384c5865248237186bc9b912058da118079389f34e39b12f39602f1b9bc83b6",
+            "new_sha256": "8e7f7549193058d0535452fcaf21614dcba4901911b4db78d9f59acd6492101b"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+            "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM INFO path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics.",
+            "old_sha256": "8e7f7549193058d0535452fcaf21614dcba4901911b4db78d9f59acd6492101b",
+            "new_sha256": "b7e17c7e1cde22974cf0e4649758792a4f6676600960b9b15ebbd14f06823fca"
           }
         ],
         "diagnostics": [
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/que_mgt.c:4136:41: error: this \u2018if\u2019 clause does not guard... [-Werror=misleading-indentation]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/que_mgt.c:4146:41: error: this \u2018if\u2019 clause does not guard... [-Werror=misleading-indentation]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/que_mgt.o] Error 1",
-          "make[2]: *** Waiting for unfinished jobs....",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c:2052:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucMacAddr\u2019 will never be NULL [-Werror=address]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c:2399:78: error: the comparison will always evaluate as \u2018false\u2019 for the pointer operand in \u2018request->match_sets + (sizetype)(i * 40)\u2019 must not be NULL [-Werror=address]",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1371:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucSupRate\u2019 will never be NULL [-Werror=address]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1394:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018arRxMask\u2019 will never be NULL [-Werror=address]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1414:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018arRxMask\u2019 will never be NULL [-Werror=address]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1466:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018arRxMask\u2019 will never be NULL [-Werror=address]",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_func.c:1643:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucSrcAddr\u2019 will never be NULL [-Werror=address]",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:337: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_func.o] Error 1",
           "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1677: _module_/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan] Error 2",
           "make: *** [Makefile:152: sub-make] Error 2"
         ],
         "runtime_tested": false,
-        "ready_for_flash": false
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 5,
+        "distinct_compiler_errors": [
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c:2052:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucMacAddr\u2019 will never be NULL [-Werror=address]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c:2399:78: error: the comparison will always evaluate as \u2018false\u2019 for the pointer operand in \u2018request->match_sets + (sizetype)(i * 40)\u2019 must not be NULL [-Werror=address]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1371:13: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucSupRate\u2019 will never be NULL [-Werror=address]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/cnm_mem.c:1394:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018arRxMask\u2019 will never be NULL [-Werror=address]",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_func.c:1643:29: error: the comparison will always evaluate as \u2018true\u2019 for the address of \u2018aucSrcAddr\u2019 will never be NULL [-Werror=address]"
+        ],
+        "distinct_compiler_errors_omitted": 0
       }
     ],
     "all_compile_probes_passed": false,
