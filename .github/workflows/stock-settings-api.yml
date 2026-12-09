@@ -8,6 +8,9 @@ on:
       - tools/settings_dex_api.py
       - tools/audit_settings_members.py
       - tests/test_settings_dex_api.py
+      - tools/prepare_tvsettings_q.py
+      - tools/port_settings_smali.py
+      - apps/tvsettings-compat/**
 permissions:
   actions: read
   contents: write
@@ -28,6 +31,8 @@ jobs:
           sudo apt-get install --no-install-recommends -y e2fsprogs aapt
           python3 -m pip install -r tools/requirements-firmware.txt
           python3 -m unittest discover -s tests -p test_settings_dex_api.py -v
+          python3 -m unittest discover -s tests -p test_settings_smali_port.py -v
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-29' 'build-tools;35.0.0'
       - name: Fetch exact original system and built GApps base
         env:
           GH_TOKEN: ${{ github.token }}
@@ -71,15 +76,60 @@ jobs:
               print('::error title=Settings API audit diagnostic::'+json.dumps({'type':type(e).__name__,'stage':frames[-1].name,'reason':str(e)[:1000] if isinstance(e,ValueError) else 'Host tool error; see workflow logs'}).replace('%','%25'),flush=True)
               raise
           PY
+      - name: Build app-local API29 Settings prototype (unsigned, not system integrated)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/settings-api/apktool
+          gh release view v2.12.1 --repo iBotPeaches/Apktool --json assets > .cache/settings-api/apktool/catalog.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          rows=json.loads(Path('.cache/settings-api/apktool/catalog.json').read_text())['assets']
+          matches=[r for r in rows if r['name']=='apktool_2.12.1.jar']
+          if len(matches)!=1 or matches[0]['size']!=25926183 or not matches[0]['apiUrl'].endswith('/294455079'):raise ValueError('Unexpected Apktool release asset')
+          PY
+          gh release download v2.12.1 --repo iBotPeaches/Apktool --pattern apktool_2.12.1.jar --dir .cache/settings-api/apktool
+          python3 - <<'PY'
+          import json,os,re,sys,traceback
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from prepare_tvsettings_q import prepare
+          from audit_stock_settings_port import digest
+          jar=Path('.cache/settings-api/apktool/apktool_2.12.1.jar')
+          if jar.stat().st_size!=25926183:raise ValueError('Apktool size mismatch')
+          prior=Path('config/stock-settings-q-prototype.json')
+          if prior.exists() and json.loads(prior.read_text())['apktool_sha256']!=digest(jar):raise ValueError('Apktool hash changed since recorded build')
+          try:
+              result=prepare(Path('.cache/settings-api/stock.img'),Path('.cache/settings-api/base.img'),jar.resolve(),Path('.cache/settings-api/port-work'),Path('settings-prototype-output'),Path(os.environ['ANDROID_HOME']))
+              print('::notice title=Settings prototype build::'+json.dumps({k:result[k] for k in ('prototype_sha256','prototype_bytes','missing_classes','missing_methods','missing_fields','legacy_scoped_access_provider_declared','blockers')}).replace('%','%25'),flush=True)
+          except Exception as e:
+              frames=traceback.extract_tb(e.__traceback__)
+              print('::error title=Settings prototype diagnostic::'+json.dumps({'type':type(e).__name__,'stage':frames[-1].name,'reason':str(e)[:900] if isinstance(e,ValueError) else 'Host error; see artifact log'}).replace('%','%25'),flush=True)
+              log=Path('settings-prototype-output/build-tools.log')
+              if log.exists():
+                  errors=re.findall(r'(?:resource|attribute|style) [A-Za-z0-9_:/.*-]+ (?:not found|is private)',log.read_text(errors='replace'))[-15:]
+                  print('::error title=Settings resource build diagnostics::'+json.dumps(errors).replace('%','%25'),flush=True)
+              raise
+          PY
+      - name: Save unsigned APK prototype and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TvSettings-API29-UNSIGNED-PROTOTYPE-NOT-INSTALLABLE
+          path: settings-prototype-output/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Record filtered evidence on current branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(git branch --show-current)" = arena/f2a80eb2-3
           cp reports/stock-settings-api29.json config/stock-settings-api29.json
+          cp settings-prototype-output/SETTINGS-PORT-REPORT.json config/stock-settings-q-prototype.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add config/stock-settings-api29.json
+          git add config/stock-settings-api29.json config/stock-settings-q-prototype.json
           if ! git diff --cached --quiet; then
             git commit -m 'Record exact Settings API29 member and resource-ID compatibility audit'
             gh auth setup-git
@@ -87,4 +137,4 @@ jobs:
           fi
       - name: Remove all firmware working files
         if: always()
-        run: rm -rf -- .cache/settings-api
+        run: rm -rf -- .cache/settings-api settings-prototype-output

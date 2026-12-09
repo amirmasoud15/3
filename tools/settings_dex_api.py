@@ -112,6 +112,11 @@ def read_dex_zip(data):
 
 def resolves(models,owner,kind,signature,seen=None):
     """Conservative hierarchy lookup; private/hidden access is a separate gate."""
+    # ART arrays have implicit public clone plus Object methods; they are not
+    # ordinary class_defs and must not be reported as absent framework classes.
+    if owner.startswith('['):
+        if kind=='methods' and signature==('clone','()Ljava/lang/Object;'):return True
+        return resolves(models,'Ljava/lang/Object;',kind,signature,seen)
     if seen is None:seen=set()
     if owner in seen:return False
     seen.add(owner)
@@ -137,7 +142,6 @@ def compare(app_indexes,framework_models):
             'member_resolution_is_not_runtime_test':True}
     for kind,refs in (('methods',methods),('fields',fields)):
         for owner,name,desc in sorted(refs):
-            if owner in own:continue
             if not resolves(models,owner,kind,(name,desc)):
                 result['missing_'+kind].append({'class':owner,'name':name,'descriptor':desc,'declaring_class_missing':owner not in models})
     return result
