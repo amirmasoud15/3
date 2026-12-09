@@ -1,0 +1,41 @@
+name: Publish verified small Orbit TV APK and screenshots
+on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths: [.github/workflows/publish-orbit-deliverables.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Download only the already-tested small APK and real emulator screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/orbit-delivery deliverables/orbit-tv
+          gh release download orbit-tv-1.0-rc1-48330475527-1 --pattern Orbit-TV-1.0-rc1.apk --pattern Orbit-TV-API-29-English.png --pattern Orbit-TV-API-29-Persian.png --pattern SHA256SUMS --dir .cache/orbit-delivery
+          (cd .cache/orbit-delivery && sha256sum --check --ignore-missing SHA256SUMS)
+          python3 - <<'PY'
+          import hashlib,shutil
+          from pathlib import Path
+          root=Path('.cache/orbit-delivery');out=Path('deliverables/orbit-tv')
+          apk=root/'Orbit-TV-1.0-rc1.apk'
+          assert apk.stat().st_size==29210
+          assert hashlib.sha256(apk.read_bytes()).hexdigest()=='7db92d96df2d0cc29b03a9d1b8afb0809de61311f23c9f88b1c28e3b26326a7c'
+          for p in root.iterdir():
+              if p.suffix in ('.apk','.png'):shutil.copyfile(p,out/p.name)
+          (out/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(out.iterdir()) if p.name!='SHA256SUMS'))
+          PY
+          test "$(git branch --show-current)" = arena/f2a80eb2-3
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f deliverables/orbit-tv
+          git commit -m 'Publish verified 29KB Orbit TV APK and real Android10 English/Persian screenshots for direct download'
+          gh auth setup-git
+          git push origin arena/f2a80eb2-3
