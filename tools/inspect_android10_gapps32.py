@@ -51,6 +51,55 @@ def framework_paths(image):
     return sorted(set(paths))
 
 
+
+def referenced_missing_members(data,missing):
+    """Bounded DEX ID tables: member references, not a claim they are executed."""
+    results=[]
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for item in z.infolist():
+            if not re.fullmatch(r'classes[0-9]*\.dex',item.filename):continue
+            if item.file_size>128*1024**2:raise ValueError('Oversized DEX')
+            dex=z.read(item);dex_types(dex)  # validate tables first
+            def table(offset,unit):
+                n,o=__import__('struct').unpack_from('<II',dex,offset)
+                if n>2000000 or o+n*unit>len(dex):raise ValueError('Invalid member table')
+                return n,o
+            import struct
+            sn,so=table(56,4);strings=[]
+            for i in range(sn):
+                off=struct.unpack_from('<I',dex,so+4*i)[0]
+                for _ in range(5):
+                    if off>=len(dex):raise ValueError('Bad string')
+                    c=dex[off];off+=1
+                    if not c&128:break
+                end=dex.find(b'\0',off)
+                if end<0:raise ValueError('Bad string termination')
+                strings.append(dex[off:end].decode('utf-8',errors='replace'))
+            tn,to=table(64,4);types=[strings[struct.unpack_from('<I',dex,to+i*4)[0]] for i in range(tn)]
+            pn,po=table(72,12);fn,fo=table(80,8);mn,mo=table(88,8)
+            for i in range(fn):
+                ci,ti,ni=struct.unpack_from('<HHI',dex,fo+i*8)
+                if ci>=tn or ti>=tn or ni>=sn:raise ValueError('Bad field index')
+                if types[ci] in missing:results.append({'kind':'field','class':types[ci],'name':strings[ni],'type':types[ti]})
+            for i in range(mn):
+                ci,pi,ni=struct.unpack_from('<HHI',dex,mo+i*8)
+                if ci>=tn or pi>=pn or ni>=sn:raise ValueError('Bad method index')
+                if types[ci] not in missing:continue
+                _,ret,args=struct.unpack_from('<III',dex,po+12*pi)
+                if ret>=tn:raise ValueError('Bad return index')
+                params=[]
+                if args:
+                    if args+4>len(dex):raise ValueError('Bad parameter offset')
+                    n=struct.unpack_from('<I',dex,args)[0]
+                    if n>65535 or args+4+2*n>len(dex):raise ValueError('Bad parameter list')
+                    for k in range(n):
+                        idx=struct.unpack_from('<H',dex,args+4+2*k)[0]
+                        if idx>=tn:raise ValueError('Bad parameter index')
+                        params.append(types[idx])
+                results.append({'kind':'method','class':types[ci],'name':strings[ni],'descriptor':'('+''.join(params)+')'+types[ret]})
+    return results
+
+
 def inspect_gapps(stock,donor,output,apksigner):
     from audit_stock_settings_port import run
     report=inspect(stock,donor,output,apksigner)
@@ -88,7 +137,7 @@ def inspect_gapps(stock,donor,output,apksigner):
     unresolved=sorted(t for t in refs-own-available if t.startswith('L'))
     report['settings_framework_class_check']={'inspected_containers':containers,
         'referenced_external_classes':len(refs-own),'available_donor_classes':len(available),
-        'unresolved_class_descriptors':unresolved,'member_signatures_checked':False,
+        'unresolved_class_descriptors':unresolved,'missing_class_member_references':referenced_missing_members(fs(stock,'/priv-app/TvSettings/TvSettings.apk'),set(unresolved)),'member_signatures_checked':False,
         'reflection_resources_and_vendor_services_checked':False,
         'missing_class_list_is_conservative_including_compile_only_annotations':True}
     # Surface the Q runtime layout, without blindly following filesystem symlinks.
