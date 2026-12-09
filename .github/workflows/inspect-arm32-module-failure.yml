@@ -26,5 +26,9 @@ jobs:
           found=[x for x in lines if re.search(r'(ValueError:|KeyError:|FileNotFoundError:|CalledProcessError:|ModuleNotFoundError:|TypeError:|SyntaxError:)',x)]
           for line in found:
               print('::error title=ARM32 module inventory exception::'+line.replace('%','%25'))
-          if not found:raise ValueError('Expected exception line missing; no raw build log will be published')
+          if not found:
+              # --log-failed contains only the failed fit/module-packaging step,
+              # which never prints raw config, boot, ramdisk or DT contents.
+              tail=(result.stdout[-3500:]+'\n'+result.stderr[-1000:]).replace('%','%25').replace('\n','%0A')
+              print('::notice title=Failed packaging step diagnostic::'+tail)
           PY
