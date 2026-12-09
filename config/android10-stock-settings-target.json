@@ -39,12 +39,12 @@
     "stock vendor hardware services subject to individual compatibility review"
   ],
   "minimality_policy": {
-    "GApps_not_added_by_default": true,
     "no_bulk_copy_of_stock_apps": true,
     "no_blind_low_ram_CPU_or_build_prop_tweaks": true,
     "retain_required_webview_packageinstaller_network_and_media_components": true,
     "global_smallest_possible_image_proven": false,
-    "runtime_RAM_boot_time_performance_measured": false
+    "runtime_RAM_boot_time_performance_measured": false,
+    "GApps_required": true
   },
   "integration_gates": [
     "platform signature/shared UID compatibility",
@@ -53,7 +53,30 @@
     "Android10 init/APEX and linker compatibility",
     "SELinux and privileged permissions",
     "physical system fit after integration",
-    "device hardware acceptance tests"
+    "device hardware acceptance tests",
+    "minimal GApps package provenance/API29 ARM32 compatibility and privileged permissions",
+    "Google account sign-in and Play Store operation on device",
+    "remeasure final system including Settings and GApps against 1536 MiB budget"
   ],
-  "ready_for_flash": false
+  "ready_for_flash": false,
+  "google_apps_target": {
+    "required": true,
+    "scope": "Minimal functional Google services and Play Store; not a full Google app suite",
+    "required_capabilities": [
+      "Google account sign-in",
+      "Google Play services",
+      "Google Play Store"
+    ],
+    "optional_apps_not_added_by_default": [
+      "Gmail",
+      "Maps",
+      "Photos"
+    ],
+    "integration_status": "not integrated; existing vanilla acquisition and size assessment remain baseline evidence only",
+    "distribution_selection": "pending Android10 ARM32 compatibility, TV usability, licensing and physical size assessment",
+    "reuse_stock_google_APKs_blindly": false,
+    "google_certification_or_DRM_guaranteed": false,
+    "youtube_compatibility_guaranteed": false,
+    "final_raw_partition_fit_remeasurement_required": true
+  }
 }

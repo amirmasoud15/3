@@ -1,0 +1,9 @@
+{
+  "repository": "phhusson/treble_experimentations",
+  "tag": "v222",
+  "scope": "Assess GApps donors, not boot-ready releases",
+  "candidates": {
+    "gapps": {"asset_name": "system-quack-arm32_binder64-aonly-gapps.img.xz", "asset_id": 23657728, "compressed_bytes": 595098416},
+    "go": {"asset_name": "system-quack-arm32_binder64-aonly-go.img.xz", "asset_id": 23657746, "compressed_bytes": 533600464}
+  }
+}
