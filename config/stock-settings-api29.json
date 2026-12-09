@@ -97,36 +97,6 @@
       "name": "lookupTimeZoneIdsByCountry",
       "descriptor": "(Ljava/lang/String;)Ljava/util/List;",
       "declaring_class_missing": true
-    },
-    {
-      "class": "[I",
-      "name": "clone",
-      "descriptor": "()Ljava/lang/Object;",
-      "declaring_class_missing": true
-    },
-    {
-      "class": "[J",
-      "name": "clone",
-      "descriptor": "()Ljava/lang/Object;",
-      "declaring_class_missing": true
-    },
-    {
-      "class": "[Landroid/arch/lifecycle/Lifecycle$Event;",
-      "name": "clone",
-      "descriptor": "()Ljava/lang/Object;",
-      "declaring_class_missing": true
-    },
-    {
-      "class": "[Landroid/arch/lifecycle/Lifecycle$State;",
-      "name": "clone",
-      "descriptor": "()Ljava/lang/Object;",
-      "declaring_class_missing": true
-    },
-    {
-      "class": "[Ljava/lang/Object;",
-      "name": "clone",
-      "descriptor": "()Ljava/lang/Object;",
-      "declaring_class_missing": true
     }
   ],
   "missing_fields": [
