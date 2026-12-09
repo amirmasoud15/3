@@ -2,16 +2,16 @@
 
 ## Current verified checkpoint: all four external source probes pass
 
-**Completed successful run:** https://github.com/amirmasoud15/3/actions/runs/48394795220 . The complete ARM32 kernel build, stock-layout whole-boot fit, and all Bluetooth/Mali/media/Android MT7668 source probes passed. There are **32 actual external ARM32 module files**, corresponding by filename to **26/28 active stock module names (92.9%)**. The two uncovered active names are `tb_detect` and `hdr10_tmo_alg`.
+**Completed successful run:** https://github.com/amirmasoud15/3/actions/runs/48397773942 . The complete ARM32 kernel build, stock-layout whole-boot fit, and all Bluetooth/Mali/media/Android MT7668 source probes passed. There are **32 actual external ARM32 module files**, corresponding by filename to **26/28 active stock module names (92.9%)**. The two uncovered active names are `tb_detect` and `hdr10_tmo_alg`.
 
 Android Wi-Fi `wlan_mt76x8_sdio.ko` is 1,941,436 bytes, SHA256 `0dcd32d36ed9c3603c96110ec0fdb97ca345871a0e9ed1254a5d1414bdefa49c`; all **182** versioned imports match the exact build's kernel exports. No missing exports or undefined link diagnostics were recorded. Bluetooth, Mali and all 29 media modules also passed their static CRC/link checks. Whole-boot static fit leaves 5,136,384 bytes spare; this is not a boot test.
 
-**92.9% is a build-filename coverage metric, not project completion or working hardware percentage.** Android vendor/HAL behavior, firmware, STA+hotspot, suspend/resume, GPU/codec output, board boot and recovery remain untested. QTAGUID original source and a narrow candidate detach repair now pass isolated real-object compile and symbol-name preflights, but is not enabled, linked into the kernel or runtime validated. `ready_for_flash=false`; no physical partition was written.
+**92.9% is a build-filename coverage metric, not project completion or working hardware percentage.** Android vendor/HAL behavior, firmware, STA+hotspot, suspend/resume, GPU/codec output, board boot and recovery remain untested. QTAGUID original source, a narrow detach candidate and a passive mandatory-cleanup extension now pass isolated real-object compile and symbol-name preflights, but is not enabled, linked into the kernel or runtime validated. `ready_for_flash=false`; no physical partition was written.
 
-Immutable probe metadata: `config/arm32-probes/48394795220.json`. Reproduce the percentage without binaries:
+Immutable probe metadata: `config/arm32-probes/48397773942.json`. Reproduce the percentage without binaries:
 
 ```sh
-python3 tools/arm32_driver_coverage.py --build-report config/arm32-probes/48394795220.json --output /path/to/coverage.json
+python3 tools/arm32_driver_coverage.py --build-report config/arm32-probes/48397773942.json --output /path/to/coverage.json
 ```
 
 The following sections retain the prior failed probes and exact corrective work as engineering history; their earlier counts and pending states are superseded by this checkpoint.
@@ -205,7 +205,11 @@ unchanged; the candidate compile is not runtime validation of those hazards.
 
 Recipe `2d7388d` in
 https://github.com/amirmasoud15/3/actions/runs/48397773942 extends the preceding
-candidate; the result is pending at this checkpoint. It uses the combined,
+candidate; it completed successfully. Both real ARM32 objects and the
+relocatable link passed, all 72 imported names are present in the actual
+`vmlinux`, the three source-edit hashes match the reviewed chain, and all four
+baseline hashes stayed unchanged. Staged sources were removed. Evidence:
+`config/arm32-probes/48397773942.json`. It uses the combined,
 exact-context `qtaguid-passive-cleanup-edits.json` recipe. The first edit is the
 unchanged pointer-identity detach candidate, the second changes only the real
 net_device notifier's passive guard, and the third documents the policy in the
@@ -243,3 +247,8 @@ that this new candidate is runtime validated. Name-only reactivation, namespace
 attribution/visibility, historical-alias counter duplication, UID/tag permissions,
 callback/parameter concurrency and initialization rollback remain unresolved.
 QTAGUID is still not enabled or linked into the kernel; `ready_for_flash=false`.
+
+Passive-cleanup checkpoint: **513 tests, 57 skipped, no failures**. Active
+module-filename build coverage remains **26/28 = 92.9%**; neither isolated
+QTAGUID objects nor extra tests increase that count. Project-completion and
+hardware-functionality percentages remain unknown, not inferred from builds.

@@ -53,10 +53,12 @@
     "Actual board boot, recovery and Android/Droidspaces functionality."
   ],
   "ci_run_url": "https://github.com/amirmasoud15/3/actions/runs/48397773942",
-  "ci_result_at_recording": "pending",
+  "ci_result_at_recording": "success",
   "kernel_feature_enabled": false,
   "linked_into_candidate_kernel": false,
   "lifecycle_fix_validated": false,
   "runtime_tested": false,
-  "ready_for_flash": false
+  "ready_for_flash": false,
+  "compile_probe_passed": true,
+  "immutable_ci_evidence": "config/arm32-probes/48397773942.json"
 }
