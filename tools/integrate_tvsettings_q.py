@@ -79,9 +79,25 @@ def legacy_usage(decoded):
             # Preserve full instruction structure with string literals redacted,
             # so a reviewer can inspect null-cursor and exception paths.
             safe=re.sub(r'(?m)^(\s*const-string(?:/jumbo)?\s+[^,]+,\s*)"(?:[^"\\]|\\.)*"',r'\1"[literal redacted]"',body)
-            if len(safe)>24000:raise ValueError('Legacy method too large for bounded review')
+            total_lines=len(safe.splitlines());excerpt=False;ranges=[]
+            if len(safe)>24000:
+                lines=safe.splitlines();windows=[]
+                for i,line in enumerate(lines):
+                    if any(marker in line for marker in ('ScopedAccessContract;','scopedAccess','Landroid/content/ContentResolver;->query')):
+                        windows.append((max(0,i-28),min(len(lines),i+50)))
+                for start,end in windows:
+                    if ranges and start<=ranges[-1][1]:ranges[-1][1]=max(ranges[-1][1],end)
+                    else:ranges.append([start,end])
+                chunks=[];used=0
+                for start,end in ranges:
+                    chunk='\n'.join(lines[start:end])
+                    if used+len(chunk)>23500:break
+                    chunks.append('# METHOD LINES '+str(start+1)+'..'+str(end)+'\n'+chunk);used+=len(chunk)
+                safe='\n'.join(chunks);excerpt=True
+                if not chunks:raise ValueError('No bounded legacy query window available')
             result.append({'class_file':str(path.relative_to(decoded)),
-                'method':body.splitlines()[0],'calls':calls,'redacted_smali':safe})
+                'method':body.splitlines()[0],'method_body_sha256':hashlib.sha256(body.encode()).hexdigest(),'method_total_lines':total_lines,
+                'calls':calls[:256],'total_invoke_count':len(calls),'redacted_smali_is_excerpt':excerpt,'redacted_smali':safe})
     if not result:raise ValueError('Legacy provider dependency not found; no silent assumption of removal')
     return {'scope':'Callsite code review only; reflection/dynamic reachability not established',
         'authority':'com.android.documentsui.scopedAccess','methods':result,
