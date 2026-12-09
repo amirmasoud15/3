@@ -1,0 +1,19 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48286777092",
+  "tool_commit": "7b9e48f",
+  "conclusion": "success",
+  "artifact_id": 16274426902,
+  "artifact_name": "TvSettings-API29-UNSIGNED-PROTOTYPE-NOT-INSTALLABLE",
+  "artifact_zip_bytes": 6822094,
+  "retention_days": 14,
+  "prototype_sha256": "f1f09a9679eefcdbd8063873838d807751be5dc68524d6cd5eceb11346ae11f5",
+  "prototype_bytes": 13890347,
+  "stock_system_sha256": "b35290109fc577760f1f7f812145b67a2c57d981ffa8c066bdc4a584e06c374d",
+  "stock_apk_sha256": "a7f45098886eefd2fadd7d233b8a7a2064872be3619a0ee40962116c370e818c",
+  "base_sha256": "11382606b543a0b8fb722f436d94a361811abe441f1249189eb0976481228d0e",
+  "report": "config/stock-settings-q-prototype.json",
+  "signed": false,
+  "system_integrated": false,
+  "device_tested": false,
+  "ready_for_flash": false
+}
