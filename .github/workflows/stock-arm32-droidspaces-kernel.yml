@@ -77,7 +77,7 @@ jobs:
           from stock_arm32_kernel import values
           import subprocess
           source=Path('.cache/a32/kernel');config=Path('.cache/a32/out/.config')
-          for key,value in values(Path('ports/stock-arm32-droidspaces/container.config').read_text()).items():
+          for key,value in values(Path('ports/stock-arm32-droidspaces/container.config').read_text()+Path('ports/stock-arm32-droidspaces/stock-adaptations.config').read_text()).items():
               subprocess.run([str(source/'scripts/config'),'--file',str(config),'-d' if value=='n' else '-e',key[7:]],check=True)
           subprocess.run([str(source/'scripts/config'),'--file',str(config),'-d','ANDROID_BINDER_IPC_32BIT','-e','AMLOGIC_RESET_MESON','-d','LOCALVERSION_AUTO','--set-str','LOCALVERSION','-arena-a32-ds-exp'],check=True)
           PY
@@ -88,7 +88,7 @@ jobs:
           from pathlib import Path
           sys.path.insert(0,'tools')
           from stock_arm32_kernel import values,safe
-          target=values(Path('.cache/a32/out/.config').read_text());requested=values(Path('ports/stock-arm32-droidspaces/container.config').read_text())
+          target=values(Path('.cache/a32/out/.config').read_text());requested=values(Path('ports/stock-arm32-droidspaces/container.config').read_text()+Path('ports/stock-arm32-droidspaces/stock-adaptations.config').read_text())
           missing={k:{'requested':v,'resolved':target.get(k)} for k,v in requested.items() if target.get(k,'n')!=v}
           checks={'CONFIG_ARM':'y','CONFIG_ARM64':'n','CONFIG_ARM64_A32':'y','CONFIG_ANDROID_BINDER_IPC':'y','CONFIG_ANDROID_BINDER_IPC_32BIT':'n','CONFIG_SECURITY_SELINUX':'y'}
           bad={k:target.get(k,'n') for k,v in checks.items() if target.get(k,'n')!=v}
@@ -110,6 +110,9 @@ jobs:
           from pathlib import Path
           text=Path('.cache/a32/build.log').read_text(errors='replace')
           errors=[v for v in text.splitlines() if 'error:' in v or 'Error:' in v or 'Assembler messages' in v or 'Error ' in v or 'undefined reference' in v or 'No rule' in v or 'fatal error' in v]
+          import re
+          symbols=sorted(set(re.findall(r"undefined reference to [`']([^'`]+)",text)))
+          if symbols:print('::error title=ARM32 unresolved symbols::'+', '.join(symbols))
           print('::error title=ARM32 compile diagnostic::'+'\n'.join(errors[-20:]).replace('%','%25').replace('\n','%0A'))
           PY
             exit 1
