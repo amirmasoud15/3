@@ -11,6 +11,7 @@ on:
       - tools/probe_arm32_qtaguid.py
       - tests/test_arm32_qtaguid_probe.py
       - tests/test_qtaguid_detach_candidate.py
+      - tests/test_qtaguid_passive_candidate.py
       - config/stock-arm32-qtaguid-source-review.json
       - ports/stock-arm32-droidspaces/**
       - tests/test_stock_arm32_kernel.py
@@ -43,6 +44,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_arm32_driver_coverage.py -v
           python3 -m unittest discover -s tests -p test_arm32_qtaguid_probe.py -v
           python3 -m unittest discover -s tests -p test_qtaguid_detach_candidate.py -v
+          python3 -m unittest discover -s tests -p test_qtaguid_passive_candidate.py -v
           mkdir -p .cache/a32 reports/stock-arm32
       - name: Exact stock boot authority and pinned previously examined Amlogic source
         env:
@@ -144,12 +146,12 @@ jobs:
         run: |
           python3 tools/probe_arm32_external_drivers.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/external --report reports/stock-arm32/external-probes.json
       - id: qtaguid
-        name: Compile isolated QTAGUID candidate detach repair without enabling or linking into kernel
+        name: Compile isolated QTAGUID passive-cleanup candidate without enabling or linking into kernel
         if: ${{ always() && !cancelled() && steps.build.outcome == 'success' && steps.fit.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 tools/probe_arm32_qtaguid.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/qtaguid --report reports/stock-arm32/qtaguid-probe.json --lifetime-edits ports/stock-arm32-droidspaces/qtaguid-lifetime-edits.json
+          python3 tools/probe_arm32_qtaguid.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/qtaguid --report reports/stock-arm32/qtaguid-probe.json --lifetime-edits ports/stock-arm32-droidspaces/qtaguid-passive-cleanup-edits.json
       - name: Record actual comparison and build outcomes, even if compilation failed
         if: always()
         env:
