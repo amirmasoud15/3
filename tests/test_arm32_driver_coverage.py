@@ -63,6 +63,19 @@ class DriverCoverageTests(unittest.TestCase):
         for path in ('../mali.ko', '/mali.ko', 'mali.o'):
             with self.assertRaises(ValueError): module_name(path)
 
+    def test_successful_android_wifi_snapshot_has_26_of_28_not_full_hardware_parity(self):
+        build = json.loads((ROOT / 'config/arm32-probes/48388566064.json').read_text())
+        live = json.loads((ROOT / 'config/stock-arm32-live-device.json').read_text())
+        self.assertEqual(build['overall_run_conclusion'], 'success')
+        self.assertTrue(build['external-probes']['all_compile_probes_passed'])
+        result = coverage(build, live)
+        self.assertEqual(result['matched_active_filename_count'], 26)
+        self.assertEqual(result['active_filename_build_coverage_percent'], 92.9)
+        self.assertEqual(result['missing_active_filenames'], ['hdr10_tmo_alg', 'tb_detect'])
+        self.assertEqual(result['excluded_probe_families'], [])
+        self.assertIsNone(result['project_completion_percent'])
+        self.assertFalse(result['ready_for_flash'])
+
     def test_preserved_actual_probe_snapshot_has_25_of_28_coverage(self):
         build = json.loads((ROOT / 'config/arm32-probes/48367160823.json').read_text())
         live = json.loads((ROOT / 'config/stock-arm32-live-device.json').read_text())

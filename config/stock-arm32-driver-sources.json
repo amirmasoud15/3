@@ -34,7 +34,7 @@
       "repository": "realme-kernel-opensource/realme_C3_C3i_6i_7i__Narzo_10_10A_20_30A__AndroidR-kernel-source",
       "commit": "6a343b86c6dcfb882c4b19d3335f4e39fac09a55",
       "evidence": "Nine SDIO files pinned by Git blob hashes; header v0.0.1.13_2020092401 matches stock release string; SDIO 037a:7668.",
-      "probe_status": "48385890747: 1 actual ELF32 EM_ARM module(s) built; rebuilt CRC and undefined-link checks passed; runtime untested.",
+      "probe_status": "48388566064: 1 actual ELF32 EM_ARM module(s) built; rebuilt CRC and undefined-link checks passed; runtime untested.",
       "caveat": "Same release string and successful compile/link checks do not prove identical source, firmware protocol or Android interface."
     },
     {
@@ -42,7 +42,7 @@
       "repository": "khadas/android_vendor_amlogic_gpu",
       "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
       "evidence": "171 bounded r7p0 and platform files Git-blob verified; API900 and meson_bu correspond to stock binary clues.",
-      "probe_status": "48385890747: 1 actual ELF32 EM_ARM module(s) built; rebuilt CRC and undefined-link checks passed; runtime untested.",
+      "probe_status": "48388566064: 1 actual ELF32 EM_ARM module(s) built; rebuilt CRC and undefined-link checks passed; runtime untested.",
       "caveat": "Compile success is not GPU operation, matching userspace ioctls, rendering correctness or stock equivalence."
     },
     {
@@ -51,14 +51,14 @@
       "commit": "1b00543d58963a80b7bd76c5892cbb4c0243a968",
       "evidence": "Companion media tree avoids the media-pie API call sites that failed the actual build; explicitly enumerates GXLX and GXLX2 CPU IDs.",
       "caveat": "Successful compile/link checks do not prove exact stock source, firmware, codec operation or Android userspace equivalence.",
-      "probe_status": "48385890747: 29 actual ELF32 EM_ARM module(s) built; rebuilt CRC and undefined-link checks passed; runtime untested."
+      "probe_status": "48388566064: 29 actual ELF32 EM_ARM module(s) built; rebuilt CRC and undefined-link checks passed; runtime untested."
     },
     {
       "role": "Android-native MT7668 SDIO compile candidate",
       "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
       "commit": "43357a9d8d9bc2f44b89a0ef5775f5e6f122d766",
       "evidence": "SDIO 0x037a:0x7608, module wlan_mt76x8_sdio, Android vendor-command registration. Original MT6632 family macro and SDIO settings preserved. Exact patches and archive hash are in external-probes.json.",
-      "probe_status": "48385890747: keep-going compilation passed the prior WMM and cfg80211 adapter sites, then found impossible embedded-array NULL tests in gl_cfg80211.c, cnm_mem.c and p2p_func.c. Corrected with real testmode/peer payload and rate-list bounds; valid-input capability scopes and hotspot blacklist retained. Exact statements pass host C regression tests. Retry 48388566064 pending; not counted as compiled.",
+      "probe_status": "48388566064: actual wlan_mt76x8_sdio.ko ELF32 EM_ARM built, 1941436 bytes, SHA256 0dcd32d36ed9c3603c96110ec0fdb97ca345871a0e9ed1254a5d1414bdefa49c. All 182 version records match kernel exports, no missing exports or undefined link diagnostics. Runtime untested.",
       "caveat": "Not proven exact stock source or compatible with installed Android vendor HAL, firmware, power control or STA+hotspot. No installation or force loading."
     }
   ],
@@ -76,15 +76,14 @@
     "interpretation": "Old stock binaries cannot be assumed loadable; external modules must be rebuilt, not force-loaded."
   },
   "remaining_active_module_build_gaps": {
-    "reference_run": "48385890747",
-    "compiled_active_names": 25,
+    "reference_run": "48388566064",
+    "compiled_active_names": 26,
     "active_name_count": 28,
     "not_compiled": [
       "hdr10_tmo_alg",
-      "tb_detect",
-      "wlan_mt76x8_sdio"
+      "tb_detect"
     ],
-    "interpretation": "Name coverage only, not replacement/API/firmware/functional equivalence."
+    "interpretation": "Filename coverage only, not replacement/API/firmware/functional equivalence."
   },
   "algorithm_source_followup": [
     {

@@ -1,5 +1,21 @@
 # ARM32 external-driver engineering: actual results
 
+## Current verified checkpoint: all four external source probes pass
+
+**Completed successful run:** https://github.com/amirmasoud15/3/actions/runs/48388566064 . The complete ARM32 kernel build, stock-layout whole-boot fit, and all Bluetooth/Mali/media/Android MT7668 source probes passed. There are **32 actual external ARM32 module files**, corresponding by filename to **26/28 active stock module names (92.9%)**. The two uncovered active names are `tb_detect` and `hdr10_tmo_alg`.
+
+Android Wi-Fi `wlan_mt76x8_sdio.ko` is 1,941,436 bytes, SHA256 `0dcd32d36ed9c3603c96110ec0fdb97ca345871a0e9ed1254a5d1414bdefa49c`; all **182** versioned imports match the exact build's kernel exports. No missing exports or undefined link diagnostics were recorded. Bluetooth, Mali and all 29 media modules also passed their static CRC/link checks. Whole-boot static fit leaves 5,136,384 bytes spare; this is not a boot test.
+
+**92.9% is a build-filename coverage metric, not project completion or working hardware percentage.** Android vendor/HAL behavior, firmware, STA+hotspot, suspend/resume, GPU/codec output, board boot and recovery remain untested. QTAGUID is discovery/review only, not restored. `ready_for_flash=false`; no physical partition was written.
+
+Immutable probe metadata: `config/arm32-probes/48388566064.json`. Reproduce the percentage without binaries:
+
+```sh
+python3 tools/arm32_driver_coverage.py --build-report config/arm32-probes/48388566064.json --output /path/to/coverage.json
+```
+
+The following sections retain the prior failed probes and exact corrective work as engineering history; their earlier counts and pending states are superseded by this checkpoint.
+
 ## Completed probe, not a hardware release
 
 Run https://github.com/amirmasoud15/3/actions/runs/48367160823 built the complete native ARM32 kernel and passed the stock-layout boot-size fit check. It then compiled external sources against that exact configured output:
@@ -70,7 +86,7 @@ Run https://github.com/amirmasoud15/3/actions/runs/48385890747 used make `--keep
 - Remove impossible NULL tests on embedded arrays, retaining the valid-input HT capability update scopes and the hotspot blacklist call/rejection path. These edits do not claim a review or correction of the whole capability-negotiation protocol.
 - Keep the real scheduled-scan match-array pointer check; remove only the impossible separate NULL comparison on an indexed array element.
 
-Executable C regressions test zero/negative/truncated/complete testmode payloads, complete MAC bytes without tail padding, and peer-update/rate-list boundaries. Next build: https://github.com/amirmasoud15/3/actions/runs/48388566064 ; result pending at this checkpoint. Local suite: **474 tests, 57 skipped, no failures**.
+Executable C regressions test zero/negative/truncated/complete testmode payloads, complete MAC bytes without tail padding, and peer-update/rate-list boundaries. Next build: https://github.com/amirmasoud15/3/actions/runs/48388566064 ; it subsequently completed successfully as recorded at the top of this document. At the preceding checkpoint the local suite had **474 tests, 57 skipped, no failures**.
 
 ### What the percentage actually means
 
