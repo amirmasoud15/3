@@ -6,14 +6,15 @@
 Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false`, `device_tested=false`).
 
 اجرای مرجع فعلی (بر پایهٔ Android Pie `4.9.113`):
-[48581268399](https://github.com/amirmasoud15/3/actions/runs/48581268399) — کل
+[48596351941](https://github.com/amirmasoud15/3/actions/runs/48596351941) — کل
 گام‌های بیلد، هم‌ترازی، fit، **هر ۵ probe واقعی خارجی (`bluetooth`, `media`, `mali`,
-`wifi` روی `wifi-pie@fd76e10404b2` و `tb_detect@9ad840af069d`)**، و علاوه بر آن
-ماژول سازگاری ساختگی/بدون اثر (`no-op compatibility stub`) برای **`hdr10_tmo_alg.ko`**
-همراه با سخت‌سازی بومی `xt_qtaguid.c` و بسته‌بندی آرشیو ماژول‌های خارجی سبز
-(`external_probes_all_compiled=true`، پوشش واقعی درایورها بدون تغییر در
-**۲۷ از ۲۸ = ۹۶٫۴٪** نگه داشته شده و ماژول بدون اثر عمداً جزو پوشش واقعی شمرده نمی‌شود).
+`wifi` روی `wifi-pie@fd76e10404b2` و `tb_detect@9ad840af069d`)**، ماژول سازگاری بدون اثر
+(`no-op compatibility stub`) برای **`hdr10_tmo_alg.ko`**، سخت‌سازی بومی `xt_qtaguid.c`،
+**و هماهنگ‌سازی کامل ramdisk / `init.rc` / `cmdline` استوک Android 9 + بسته‌بندی ۳۸ ماژول strip‌شده در `boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img`** سبز شدند (`external_probes_all_compiled=true`،
+پوشش واقعی درایورها بدون تغییر در **۲۷ از ۲۸ = ۹۶٫۴٪** و خروجی در آرتیفکت
+`Aligned-ARM32-boot-image-EXPERIMENTAL-NOT-FOR-FLASH` با `readback_verified=true`).
 اجراهای قبلی همین بیس:
+[48581268399](https://github.com/amirmasoud15/3/actions/runs/48581268399) (پیش از هم‌ترازی ramdisk و بسته‌بندی آرتیفکت `boot.img`)،
 [48563580957](https://github.com/amirmasoud15/3/actions/runs/48563580957) (پیش از ماژول سازگاری `hdr10_tmo_alg.ko`)،
 [48535364342](https://github.com/amirmasoud15/3/actions/runs/48535364342) (پیش از افزودن `tb_detect`، سخت‌سازی `xt_qtaguid` و ارتقای `wifi-pie`)؛
 و بیس قدیمی‌تر (`khadas/linux@76de9b2a`): [48505617397](https://github.com/amirmasoud15/3/actions/runs/48505617397)
@@ -106,7 +107,7 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
   ثبت کالبک یا دستکاری رجیستر، فقط پاسخ موفق به `insmod` طبق درخواست صریح کاربر)؛
   به همراه بسته‌بندی خودکار کلیهٔ ۳۲ ماژول `.ko` خارجی کامپایل‌شده در CI (`reports/stock-arm32/external-modules-ARM32-NOT-INSTALLABLE.tar.gz`).
 
-## ۵. نتیجهٔ اندازه‌گیری‌شده (اجرای `48581268399`)
+## ۵. نتیجهٔ اندازه‌گیری‌شده (اجرای `48596351941`)
 
 | مورد | مقدار |
 |---|---|
@@ -116,10 +117,12 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
 | تفاوت بی‌دلیل / `driver_variant` / `off_in_target` | **۰** |
 | ویرایش‌های سورس اعمال‌شده روی ۴.۹.۱۱۳ | **۲۱ اعمال** (`6` مشترک + `2` بیلد + `13` `xt_qtaguid.c`)، `2` منسوخ روی بیس |
 | zImage | ۹٬۱۹۹٬۴۲۴ بایت، ELF32 / EM_ARM |
-| مصرف boot | ۱۰٬۸۶۸٬۷۳۶ از ۱۶٬۷۷۷٬۲۱۶ (۵٬۹۰۸٬۴۸۰ بایت آزاد) |
+| fit پایه (بدون ماژول داخل ramdisk) | ۱۰٬۸۶۸٬۷۳۶ از ۱۶٬۷۷۷٬۲۱۶ (۵٬۹۰۸٬۴۸۰ بایت آزاد) |
 | probeهای واقعی خارجی (BT / Mali / Media-Pie ۲۷ ماژول / Wi‑Fi Pie / tb_detect) | **۵ از ۵ سبز** (`exit=0`, `link=True`, تطابق کامل CRC با `Module.symvers` برای کل **۳۱ ماژول واقعی `.ko`**) |
 | ماژول سازگاری بدون اثر (`hdr10_tmo_alg.ko`) | **ساخته‌شده و بسته‌بندی‌شده (`۴۲٬۰۰۸` بایت، `4/4` CRC، `link=True`)**؛ در پوشش واقعی **محاسبه نمی‌شود** (`excluded_probe_families=["hdr10_tmo_alg"]`) |
 | پوشش واقعی نام ماژول‌های فعال استوک | **۲۷ از ۲۸ (۹۶٫۴٪)** — تنها ماژول واقعیِ بدون سورس عمومی همچنان `hdr10_tmo_alg` است |
+| هم‌ترازی ramdisk + `/init` + overlay ماژول‌ها + `cmdline` (`tools/align_arm32_ramdisk_boot.py`) | **`init` استاتیک ARM32 (`32e4498b...`) و multi-DTB (`180,224` B) حفظ شدند**؛ `mount overlay overlay /vendor/lib/modules ro lowerdir=/lib/modules:/vendor/lib/modules` پس از `restorecon /postinstall` در `on early-init` درج شد؛ **۳۸ ماژول `.ko` (`6` داخلی + `32` خارجی) از `60,897,152` B به `6,178,652` B strip (`--strip-unneeded`, `vermagic=4.9.y ...`)** و داخل `/lib/modules` ramdisk قرار گرفتند؛ `swapaccount=1` به `cmdline` افزوده شد؛ مصرف کل **۱۳٬۰۸۴٬۶۷۲ از ۱۶٬۷۷۷٬۲۱۶ بایت (`3,692,544` B آزاد)**؛ `readback_verified=true` (`aea79bc0...0dec8b9`) |
+| آرتیفکت `boot.img` آزمایشی | `Aligned-ARM32-boot-image-EXPERIMENTAL-NOT-FOR-FLASH` (شامل `boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img`, `aligned-boot-report.json`, `NOT-FOR-FLASH.txt`) |
 
 ## ۶. آنچه هنوز حل نشده است
 
@@ -139,6 +142,7 @@ gh workflow run stock-arm32-droidspaces-kernel.yml \
   --ref <branch> -f source_base=amlogic-4.9.113
 ```
 
-پیش‌فرض ورودی همان `lineage-4.9.337` مانده تا مسیر قبلی هم مستقل و سبز بماند (`48581272496`).
+پیش‌فرض ورودی همان `lineage-4.9.337` مانده تا مسیر قبلی هم مستقل و سبز بماند (`48596353950`).
 شواهد ماشین‌خوان ۴.۹.۱۱۳: `config/stock-arm32-kernel-build-4.9.113.json` و
 `config/stock-arm32-driver-coverage-4.9.113.json`.
+تست‌های آفلاین ابزارها (از جمله ۷ تست `test_align_arm32_ramdisk_boot.py`): `۵۸۱` تست پاس (`۵۷` skip وابسته به ابزار cross/فایل خصوصی).
