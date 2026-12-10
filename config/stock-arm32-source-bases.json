@@ -26,44 +26,38 @@
       "source_edits": [
         "ports/stock-arm32-droidspaces/source-edits.json"
       ],
+      "external_probes": "ports/stock-arm32-droidspaces/external-probes.json",
       "pinctrl_profile": null
     },
     "amlogic-4.9.113": {
-      "role": "Downgraded base: the Amlogic 4.9.113 vendor tree itself, the same release line the stock kernel reports.",
-      "repository": "khadas/linux",
-      "ref": "amlogic",
-      "commit": "76de9b2a7a4124a9fc4ff9f1a23bf0e712c5b3a0",
+      "role": "Downgraded Android Pie 4.9.113 base: LineageOS/android_kernel_amlogic_linux-4.9-pie, the closest verified public 4.9.113 tree to the extracted stock config.",
+      "repository": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
+      "ref": "lineage-22.1",
+      "commit": "01f2925df36b70f0c250f9636ad811ee2d1e8bac",
       "kernel_version": "4.9.113",
-      "archive": "https://codeload.github.com/khadas/linux/tar.gz/76de9b2a7a4124a9fc4ff9f1a23bf0e712c5b3a0",
-      "archive_sha256": "aad19136cc4fdab9d5c406c9f117554741026611f2a7d81600ef6fbfe8589f6b",
+      "archive": "https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9-pie/tar.gz/01f2925df36b70f0c250f9636ad811ee2d1e8bac",
+      "archive_sha256": "54dda035600a207081803ad0f6a20aee61e7999939292e62aa55366d2f03da05",
       "arm32_defconfig": "meson64_a32_defconfig",
       "qtaguid_native": true,
       "port_overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
+      "external_probes": "ports/stock-arm32-droidspaces/external-probes-4.9.113.json",
       "why_this_base": [
-        "Kernel release is exactly 4.9.113, the release the stock config and the stock vermagic come from.",
-        "It is Amlogic's own vendor tree rather than a board vendor's fork, and arch/arm/configs/meson64_a32_defconfig is a supported build path in it.",
-        "It is internally consistent on the ARM32 path: struct lcd_timing_s has bit_rate, no file references the undefined LCD_CHIP_TM2, and no file calls the ODROID-only board helpers.",
-        "Two 4.9.113 vendor trees were compared; this one misses 16 of the 1,616 explicitly set stock symbols, hardkernel/linux misses 7 but does not compile for ARCH=arm (see rejected_candidates)."
+        "Kernel release is 4.9.113, matching the stock config and stock vermagic string (LOCALVERSION=\"\", LOCALVERSION_AUTO=n).",
+        "Closes 15 of the 21 symbol gaps present on khadas/linux@76de9b2a: only 6 of 4,516 stock symbols (4,510 shared) are absent in this tree.",
+        "Recovers AMLOGIC_FIRMWARE, AMLOGIC_HIFI4DSP, AMLOGIC_IRBLASTER_*, AMLOGIC_PIXEL_PROBE, AMLOGIC_SLAB_TRACE, AMLOGIC_WATCHPOINT, AMLKARAOKE, AMLOGIC_DDR_BANDWIDTH_GX, AMLOGIC_DMC_MONITOR_GX, AMLOGIC_IRCUT, AMLOGIC_LCD_EXTERN_I2C_CS602, AMLOGIC_LCD_SPI, and AMLOGIC_PINCTRL_MESON_TM2.",
+        "Retains include/linux/wakelock.h (needed by MT6632 Wi-Fi), Pie codec_mm/v4lvideo_ext headers (matching companion media-pie), dtc-lexer GCC 10+ fix, EXPORT_SYMBOL(get_ukdev), is_meson_gxl_package_905W(), NL80211_WPA_VERSION_3, and native xt_qtaguid.c."
       ],
       "stock_symbol_gaps": [
-        "CONFIG_AMLOGIC_FIRMWARE",
-        "CONFIG_AMLOGIC_HIFI4DSP",
         "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
-        "CONFIG_AMLOGIC_IRBLASTER_CORE",
-        "CONFIG_AMLOGIC_IRBLASTER_MESON",
-        "CONFIG_AMLOGIC_IRBLASTER_PROTOCOL",
-        "CONFIG_AMLOGIC_PIXEL_PROBE",
-        "CONFIG_AMLOGIC_SLAB_TRACE",
         "CONFIG_AMLOGIC_UVM_ALLOCATOR",
         "CONFIG_AMLOGIC_UVM_CORE",
         "CONFIG_AMLOGIC_V4L_VIDEO3",
         "CONFIG_AMLOGIC_VIDEO_COMPOSER",
-        "CONFIG_AMLOGIC_VIDEO_TUNNEL",
-        "CONFIG_AMLOGIC_WATCHPOINT"
+        "CONFIG_AMLOGIC_VIDEO_TUNNEL"
       ],
-      "stock_symbol_gap_note": "14 vendor symbols of the stock config do not exist in this tree: the IR blaster, DSP firmware, UVM, V4L video3 and video composer/tunnel stacks. CONFIG_AMLOGIC_PINCTRL_MESON_GXLX and CONFIG_AMLOGIC_PINCTRL_MESON_TM2 complete the 16: GXLX is a symbol this repository adds by recovering the stock pin tables, TM2 is a SoC this box does not use.",
+      "stock_symbol_gap_note": "Only 6 stock symbols do not exist in this 4.9.113 Android Pie tree (OEM Android Q/10 additions for UVM, ion_delay_alloc, v4l_video3, video_composer, and videotunnel). CONFIG_AMLOGIC_PINCTRL_MESON_GXLX is restored by tools/gxlx_pinctrl_port.py.",
       "caveats": [
-        "Same release number is NOT the same source. CONFIG_MODVERSIONS=y CRCs are computed from the exact vendor source and config, so stock .ko files still need rebuilding against this tree; only vermagic can be made to match.",
+        "Same release number is NOT the exact OEM private -dirty tree (4.9.113-g209e59b9-dirty built Thu Sep 25 10:08:53 CST 2025 on s02@server01-PowerEdge-R730XD). CONFIG_MODVERSIONS=y CRCs still differ from stock .ko binaries, so external modules must be rebuilt against this kernel.",
         "No hardware, boot, Droidspaces runtime or vendor module load has been tested on this base."
       ],
       "request_fragments": [
@@ -73,7 +67,7 @@
       "source_edits": [
         "ports/stock-arm32-droidspaces/source-edits.json"
       ],
-      "source_edits_note": "The shared edit list ports without a base-specific addition here; unlike the hardkernel tree this one has no ODROID-only code on the ARM32 path.",
+      "source_edits_note": "The shared edit list ports cleanly (6 applied, 2 obsolete_on_base via port-overrides-4.9.113.json) because FRAME_POINTER and ARM_UNWIND are already independent bools.",
       "rejected_candidates": [
         {
           "repository": "hardkernel/linux",
@@ -89,10 +83,31 @@
             "drivers/amlogic/media/vout/lcd and sound/soc/amlogic/auge reference LCD_CHIP_TM2 (undefined anywhere in the tree) and board_is_odroidn2(), so the LCD and audio stacks cannot compile without ODROID board support.",
             "Conclusion: hardkernel's additions assume an arm64 ODROID build; keeping meson64_a32_defconfig alive there would need many vendor-only guards."
           ]
+        },
+        {
+          "repository": "khadas/linux",
+          "ref": "amlogic",
+          "commit": "76de9b2a7a4124a9fc4ff9f1a23bf0e712c5b3a0",
+          "kernel_version": "4.9.113",
+          "status": "superseded by LineageOS/android_kernel_amlogic_linux-4.9-pie@01f2925df36b",
+          "evidence": [
+            "CI run 48505617397 built zImage and fit 16 MiB boot.img cleanly, but missed 21 stock symbols (4,495 shared).",
+            "Lacked include/linux/wakelock.h and Pie media headers, leaving both media (1b00543d) and wifi (43357a9d) external probes failing (2/28 coverage)."
+          ]
+        },
+        {
+          "repository": "khadas/linux",
+          "ref": "khadas-vims-pie",
+          "commit": "6f1085f12b43728f9860d045e3dd2fd4fc912f1a",
+          "kernel_version": "4.9.113",
+          "status": "not selected: vendor divergence beyond LineageOS 4.9-pie",
+          "evidence": [
+            "Branches from the Pie tree and adds Khadas-specific tee_protect_tvp_mem and dos_pwrc changes absent from the stock Image strings and media-pie."
+          ]
         }
       ],
-      "pinctrl_profile": "ports/android10-arm64/board/port-4.9.113.json",
-      "pinctrl_profile_note": "Same stock-derived GXLX tables, different reference boilerplate: this tree ships pinctrl-meson-gxl.c with 7 differing lines, all in the AO i2s groups, recorded in the profile."
+      "pinctrl_profile": null,
+      "pinctrl_profile_note": "drivers/amlogic/pinctrl/pinctrl-meson-gxl.c matches ports/android10-arm64/board/port.json byte-for-byte (SHA-256 194562c7325f4a57500de5f3e4e14dfa166acfaca48cd69f710d830e64212cea)."
     }
   }
 }

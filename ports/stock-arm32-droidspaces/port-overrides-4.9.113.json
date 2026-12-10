@@ -1,7 +1,7 @@
 {
   "base": "4.9.113",
-  "source": "khadas/linux@76de9b2a7a4124a9fc4ff9f1a23bf0e712c5b3a0",
-  "why": "On the 4.9.113 vendor base (khadas/linux@amlogic) the ARM unwinder is not a Kconfig choice: FRAME_POINTER and ARM_UNWIND are independent bools, exactly like the stock kernel, and AMLOGIC_USER_FAULT already sits outside any choice. Both 4.9.337 workaround edits therefore describe a defect this base does not have, and blindly applying them would delete AMLOGIC_USER_FAULT from a tree that ships it the stock way.",
+  "source": "LineageOS/android_kernel_amlogic_linux-4.9-pie@01f2925df36b70f0c250f9636ad811ee2d1e8bac (also applies to khadas/linux@76de9b2a)",
+  "why": "On the 4.9.113 vendor bases the ARM unwinder is not a Kconfig choice: FRAME_POINTER and ARM_UNWIND are independent bools, exactly like the stock kernel, and AMLOGIC_USER_FAULT already sits outside any choice. Both 4.9.337 workaround edits therefore describe a defect this base does not have, and blindly applying them would delete AMLOGIC_USER_FAULT from a tree that ships it the stock way.",
   "edits": [
     {
       "file": "arch/arm/Kconfig.debug",

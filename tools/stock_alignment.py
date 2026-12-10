@@ -58,18 +58,25 @@ UNWINDER_CHOICE = {
         'Stock userspace-fault diagnostic restored by a reviewed source edit; '
         'it is no longer a member of the unwinder choice.',
 }
+KCONFIG_DEFAULT = {
+    'CONFIG_INIT_ENV_ARG_LIMIT':
+        'Promptless int in init/Kconfig (default 64 if !UML in this Pie tree '
+        'vs 32 in stock); not overridable via .config fragment, raises only '
+        'the init kernel-cmdline argv/env pair ceiling from 32 to 64.',
+}
 
 CLASS_ORDER = (
     'container_required', 'stock_restoration', 'build_identity',
-    'security_tradeoff', 'driver_variant', 'unwinder_choice', 'off_in_target',
-    'unavailable_in_source', 'available_but_off', 'unexpected',
+    'security_tradeoff', 'driver_variant', 'unwinder_choice',
+    'kconfig_default', 'off_in_target', 'unavailable_in_source',
+    'available_but_off', 'unexpected',
 )
 
 
 def kconfig_symbols(source):
     """Every symbol declared in the tree's Kconfig files, parsed once."""
     found = set()
-    pattern = re.compile(r'^\s*config\s+([A-Za-z0-9_]+)\s*$', re.M)
+    pattern = re.compile(r'^\s*(?:menu)?config\s+([A-Za-z0-9_]+)\b', re.M)
     for path in sorted(Path(source).rglob('Kconfig*')):
         try:
             found.update(pattern.findall(path.read_text(errors='ignore')))
@@ -97,6 +104,8 @@ def classify_changed(symbol, requested):
         return 'driver_variant', DRIVER_VARIANT[symbol]
     if symbol in UNWINDER_CHOICE:
         return 'unwinder_choice', UNWINDER_CHOICE[symbol]
+    if symbol in KCONFIG_DEFAULT:
+        return 'kconfig_default', KCONFIG_DEFAULT[symbol]
     if symbol in requested:
         if requested[symbol] == 'stock-adaptations.config':
             return ('stock_restoration',

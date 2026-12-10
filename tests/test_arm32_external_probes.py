@@ -214,5 +214,21 @@ int main(void) {
     def test_diagnostics_do_not_publish_normal_output(self):
         self.assertEqual(diagnostics('private normal output\nfoo.c:4: error: bad type\n'), ['foo.c:4: error: bad type'])
 
+    def test_49113_probe_profile_pins_and_hashes_are_explicit(self):
+        profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes-4.9.113.json').read_text())
+        self.assertEqual({x['id'] for x in profile['sources']}, {'bluetooth', 'media', 'mali', 'wifi'})
+        media = next(x for x in profile['sources'] if x['id'] == 'media')
+        self.assertEqual(media['repository'], 'LineageOS/android_hardware_amlogic_kernel-modules_media-pie')
+        self.assertEqual(media['commit'], '87c3bf3e7f9fc152d023c4b555874dd38a816c89')
+        self.assertEqual(media['tar_sha256'], '9caf360c7275e3090a90cdd0dd406bdcbd4e46aa1d2be33bca6404b3f9e0e676')
+        for source in profile['sources']:
+            self.assertRegex(source['commit'], r'^[0-9a-f]{40}$')
+            if 'files' in source:
+                self.assertEqual(len(source['files']), len({x['target'] for x in source['files']}))
+                for row in source['files']:
+                    self.assertRegex(row['blob'], r'^[0-9a-f]{40}$')
+            else:
+                self.assertRegex(source['tar_sha256'], r'^[0-9a-f]{64}$')
+
 
 if __name__ == '__main__':unittest.main()

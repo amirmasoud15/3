@@ -124,6 +124,19 @@ class StockAlignmentTests(unittest.TestCase):
             self.assertIsNone(a.source_version(tmp))
         self.assertIsNone(a.source_version(None))
 
+    def test_kconfig_symbols_detects_both_config_and_menuconfig(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, 'Kconfig').write_text(
+                'config FOO_BAR\n\tbool "foo"\nmenuconfig BAZ_QUX\n\tbool "baz"\n')
+            self.assertEqual(a.kconfig_symbols(tmp), {'FOO_BAR', 'BAZ_QUX'})
+
+    def test_promptless_kconfig_default_is_classified_without_unexpected_drift(self):
+        report = classify(
+            stock='CONFIG_ARM=y\nCONFIG_INIT_ENV_ARG_LIMIT=32\n',
+            target='CONFIG_ARM=y\nCONFIG_INIT_ENV_ARG_LIMIT=64\n')
+        self.assertEqual(report['unexpected_count'], 0)
+        self.assertEqual(report['changes'][0]['class'], 'kconfig_default')
+
 
 class CommandLineTests(unittest.TestCase):
     def run_tool(self, *args):

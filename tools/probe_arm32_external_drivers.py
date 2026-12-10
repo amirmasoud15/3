@@ -189,8 +189,13 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--work', required=True, type=Path)
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--profile', type=Path,
+                        default=ROOT / 'ports/stock-arm32-droidspaces/external-probes.json')
     args = parser.parse_args()
-    profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes.json').read_text())
+    profile_path = args.profile if args.profile.is_absolute() else (ROOT / args.profile)
+    if str(profile_path.resolve()).startswith(('/dev', '/sys', '/proc')):
+        raise SystemExit('profile must be a regular file path')
+    profile = json.loads(profile_path.read_text())
     results = []
     for source in profile['sources']:
         try:
