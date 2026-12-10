@@ -25,7 +25,8 @@
       "request_fragments_note": "The 4.9.337 base needs its own adaptation fragment for the unwinder choice, AMLOGIC_RESET_MESON and AMLOGIC_VOUT_CLK_SERVE.",
       "source_edits": [
         "ports/stock-arm32-droidspaces/source-edits.json"
-      ]
+      ],
+      "pinctrl_profile": null
     },
     "amlogic-4.9.113": {
       "role": "Downgraded base: the Amlogic 4.9.113 vendor tree itself, the same release line the stock kernel reports.",
@@ -89,7 +90,9 @@
             "Conclusion: hardkernel's additions assume an arm64 ODROID build; keeping meson64_a32_defconfig alive there would need many vendor-only guards."
           ]
         }
-      ]
+      ],
+      "pinctrl_profile": "ports/android10-arm64/board/port-4.9.113.json",
+      "pinctrl_profile_note": "Same stock-derived GXLX tables, different reference boilerplate: this tree ships pinctrl-meson-gxl.c with 7 differing lines, all in the AO i2s groups, recorded in the profile."
     }
   }
 }

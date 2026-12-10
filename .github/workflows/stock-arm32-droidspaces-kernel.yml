@@ -100,6 +100,7 @@ jobs:
               handle.write('ARM32_DEFCONFIG='+base['arm32_defconfig']+'\n')
               handle.write('REQUESTED_FRAGMENTS='+' '.join(base['request_fragments'])+'\n')
               handle.write('SOURCE_EDITS='+' '.join(base['source_edits'])+'\n')
+              handle.write('PINCTRL_PROFILE='+(base.get('pinctrl_profile') or '')+'\n')
           PY
       - name: Exact stock boot authority and pinned previously examined Amlogic source
         env:
@@ -132,7 +133,9 @@ jobs:
           python3 tools/stock_arm32_kernel.py compare --stock .cache/a32/stock.config --source "$REF/.config" --report reports/stock-arm32/stock-vs-source-default.json
           # Reuse architecture-neutral pin tables recovered from the exact stock kernel.
           # The registered GXLX Kconfig already explicitly supports ARM64_A32 (native ARM32).
-          python3 tools/gxlx_pinctrl_port.py --stock-boot .cache/a32/stock-boot.img --kernel "$K" --output reports/stock-arm32/stock-gxlx-pinctrl-recovery.json
+          GXLX_ARGS=()
+          if [ -n "$PINCTRL_PROFILE" ]; then GXLX_ARGS+=(--profile "$PINCTRL_PROFILE"); fi
+          python3 tools/gxlx_pinctrl_port.py --stock-boot .cache/a32/stock-boot.img --kernel "$K" "${GXLX_ARGS[@]}" --output reports/stock-arm32/stock-gxlx-pinctrl-recovery.json
           mkdir -p "$O"
           cp .cache/a32/stock.config "$O/.config"
           make -C "$K" O="$O" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- olddefconfig

@@ -196,7 +196,7 @@ MODULE_LICENSE("GPL v2");
     return ''.join(out)
 
 
-def prepare(kernel, boot, tables):
+def prepare(kernel, boot, tables, profile_path=None):
     recovered = recover(boot)
     if recovered != tables:
         raise ValueError('Recovered stock tables differ from reviewed manifest')
@@ -206,7 +206,7 @@ def prepare(kernel, boot, tables):
         if p.is_symlink() or not p.resolve().is_relative_to(kernel.resolve()):
             raise ValueError('Source path escapes regular kernel tree')
     reference_file = kernel/'drivers/amlogic/pinctrl/pinctrl-meson-gxl.c'
-    profile = json.loads((BOARD/'port.json').read_text())
+    profile = json.loads(Path(profile_path or BOARD/'port.json').read_text())
     if digest(reference_file.read_bytes()) != profile['reference_gxl_source_sha256']:
         raise ValueError('Reference source changed; review before generating')
     target = kernel/DRIVER
@@ -230,12 +230,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stock-boot',type=Path,required=True)
     parser.add_argument('--kernel',type=Path)
+    parser.add_argument('--profile',type=Path,
+                        help='reference profile; defaults to ports/android10-arm64/board/port.json')
     parser.add_argument('--output',type=Path,required=True)
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError('Report/manifest output must be new')
     if args.kernel:
-        result = prepare(args.kernel,args.stock_boot,json.loads((BOARD/'stock-tables.json').read_text()))
+        result = prepare(args.kernel,args.stock_boot,json.loads((BOARD/'stock-tables.json').read_text()),args.profile)
     else:
         result = recover(args.stock_boot)
     args.output.parent.mkdir(parents=True,exist_ok=True)
