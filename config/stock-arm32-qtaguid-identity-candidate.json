@@ -1,0 +1,39 @@
+{
+  "description": "QTAGUID interface-identity candidate: key interface lookups by device identity (net_dev) while keeping name-based lookup for proc/control paths, so two interfaces that temporarily share a name keep distinct rows and counters.",
+  "repository": "aosp-mirror/kernel_common",
+  "commit": "e02de2714d2e48feaa849547079f4dc9d2d1c264",
+  "ports_file": "ports/stock-arm32-droidspaces/qtaguid-identity-candidate.json",
+  "edit_count": 8,
+  "touched_functions": [
+    "get_iface_entry",
+    "iface_stat_create",
+    "iface_stat_create_ipv6",
+    "iface_stat_update",
+    "iface_stat_update_from_skb",
+    "if_tag_stat_update",
+    "account_for_uid"
+  ],
+  "maps_host_model_invariant": "binding keyed by device identity; old tickets/packets complete into the acquired history row after rename or detach (host model: identity, cross_namespace)",
+  "resolved_hazards_vs_original": [
+    "same_name_devices_share_one_row -> each device keeps its own row via net_dev identity",
+    "second_create_rebinds_active_row -> create now finds the row by net_dev pointer",
+    "packet_for_first_device_updates_other_binding -> update_from_skb keys by el_dev",
+    "uid_call_boundary_discards_device_identity -> if_tag_stat_update threads net_dev to the lookup",
+    "renamed_device_packet_misses_old_row -> device-pointer lookup finds the same row across a rename"
+  ],
+  "remaining_gates_not_closed_by_this_candidate": [
+    "explicit ownership/visibility contract (aggregation vs per-namespace private view) is not decided here",
+    "per-net namespace list / stale-net handling / namespace teardown is not implemented; the global list is still used",
+    "permission semantics (init_user_ns conversion, original checks) are intentionally unchanged, not relaxed",
+    "real concurrency, IPv4/IPv6 address churn, rename/reuse and namespace teardown still need kernel stress/KASAN and real netns/board runtime before any enable"
+  ],
+  "validation": {
+    "offline_tests": "tests/test_qtaguid_identity_candidate.py applies the candidate to the verified source and checks lookup-consistency invariants",
+    "arm32_object_probe": "stock-arm32-droidspaces-kernel.yml runs probe_arm32_qtaguid.py --lifetime-edits ports/stock-arm32-droidspaces/qtaguid-identity-candidate.json and records reports/stock-arm32/qtaguid-identity-probe.json"
+  },
+  "namespace_fix_applied": false,
+  "kernel_feature_enabled": false,
+  "runtime_tested": false,
+  "ready_for_flash": false,
+  "coverage_note": "This candidate does not change the 26/28 = 92.9% active module-filename build coverage; it is a source-design step toward a future namespace fix."
+}

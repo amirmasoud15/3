@@ -176,3 +176,25 @@ permissions, Android proc/HAL compatibility or any kernel integration.
 - Map each model invariant onto the exact `xt_qtaguid.c` paths (create, packet,
   tag/UID, unregister, proc) as one coherent edit set; run ARM32 compile/ld/name
   preflight, then the six gates plus real netns/board runtime before any enable.
+
+## QTAGUID identity candidate: device-keyed interface lookups (real source step)
+
+A real-source candidate now exists in
+`ports/stock-arm32-droidspaces/qtaguid-identity-candidate.json` (8 correct-context
+edits) that keys interface lookups by **device identity** (`net_dev`) while keeping
+name-based lookup for proc/control paths. It maps the host ledger model's binding
+invariant onto the actual `xt_qtaguid.c` paths: `get_iface_entry`, `iface_stat_create`,
+`iface_stat_create_ipv6`, `iface_stat_update`, `iface_stat_update_from_skb`,
+`if_tag_stat_update` and the `account_for_uid` call. Two interfaces that share a name
+now keep distinct rows and counters, and a renamed device is still found by pointer.
+
+This is a *design step*, not a finished fix. It deliberately does **not** decide the
+ownership/visibility contract, add a per-net namespace list, handle stale-net
+teardown, or relax permissions. `config/stock-arm32-qtaguid-identity-candidate.json`
+records the resolved hazards and the gates still open. Offline tests:
+`tests/test_qtaguid_identity_candidate.py`. The actual ARM32 object compile is run by
+the `stock-arm32-droidspaces-kernel.yml` qtaguid-identity probe and recorded in
+`reports/stock-arm32/qtaguid-identity-probe.json` (committed as
+`config/stock-arm32-qtaguid-identity-probe.json`).
+
+`ready_for_flash=false`; coverage stays 26/28 = 92.9%.

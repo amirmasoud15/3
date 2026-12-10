@@ -152,6 +152,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 tools/probe_arm32_qtaguid.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/qtaguid --report reports/stock-arm32/qtaguid-probe.json --lifetime-edits ports/stock-arm32-droidspaces/qtaguid-passive-cleanup-edits.json
+      - id: qtaguid-identity
+        name: Compile isolated QTAGUID identity candidate without enabling or linking into kernel
+        if: ${{ always() && !cancelled() && steps.build.outcome == 'success' && steps.fit.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/probe_arm32_qtaguid.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/qtaguid-identity --report reports/stock-arm32/qtaguid-identity-probe.json --lifetime-edits ports/stock-arm32-droidspaces/qtaguid-identity-candidate.json
       - name: Record actual comparison and build outcomes, even if compilation failed
         if: always()
         env:
@@ -161,6 +168,7 @@ jobs:
           FIT_OUTCOME: ${{ steps.fit.outcome }}
           EXTERNAL_OUTCOME: ${{ steps.external.outcome }}
           QTAGUID_OUTCOME: ${{ steps.qtaguid.outcome }}
+          QTAGUID_IDENTITY_OUTCOME: ${{ steps.qtaguid-identity.outcome }}
         run: |
           gh auth setup-git
           git pull --ff-only origin arena/f2a80eb2-3
@@ -168,8 +176,8 @@ jobs:
           import json,os
           from pathlib import Path
           root=Path('reports/stock-arm32');root.mkdir(parents=True,exist_ok=True)
-          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'source_recipe_commit':os.environ['GITHUB_SHA'],'qtaguid_probe_outcome':os.environ['QTAGUID_OUTCOME'],'config_outcome':os.environ['CONFIG_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'ready_for_flash':False,'device_tested':False}
-          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-gxlx-pinctrl-recovery','boot-fit','built-modules','external-probes','qtaguid-probe'):
+          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'source_recipe_commit':os.environ['GITHUB_SHA'],'qtaguid_probe_outcome':os.environ['QTAGUID_OUTCOME'],'qtaguid_identity_probe_outcome':os.environ['QTAGUID_IDENTITY_OUTCOME'],'config_outcome':os.environ['CONFIG_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'ready_for_flash':False,'device_tested':False}
+          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-gxlx-pinctrl-recovery','boot-fit','built-modules','external-probes','qtaguid-probe','qtaguid-identity-probe'):
               path=root/(name+'.json')
               if path.exists():result[name]=json.loads(path.read_text())
           Path('config/stock-arm32-kernel-build.json').write_text(json.dumps(result,indent=2)+'\n')
@@ -182,7 +190,7 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add config/stock-arm32-kernel-build.json config/stock-arm32-driver-coverage.json
+          git add config/stock-arm32-kernel-build.json config/stock-arm32-driver-coverage.json config/stock-arm32-qtaguid-identity-probe.json
           git commit -m 'Record actual stock-config comparison and ARM32 build/16MiB fit outcomes'
           git push origin arena/f2a80eb2-3
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
