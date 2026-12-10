@@ -1,15 +1,15 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48530529892",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48535364342",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "69758643d8e1c8256a192924b5c00e2a140d639f",
+  "source_recipe_commit": "3a0ffb0f5df8aaa74f6c0a8cca95aeeb33becb35",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
   "alignment_outcome": "success",
   "build_outcome": "success",
   "fit_outcome": "success",
-  "external_outcome": "failure",
+  "external_outcome": "success",
   "ready_for_flash": false,
   "device_tested": false,
   "source-pin": {
@@ -1011,7 +1011,7 @@
     "overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
     "ok": true,
     "counts": {
-      "applied": 7,
+      "applied": 8,
       "obsolete_on_base": 2
     },
     "blocking": [],
@@ -1045,6 +1045,11 @@
         "file": "drivers/net/usb/Makefile",
         "old_sha256": "c02f8d065ad289ae667eacb8a7c7e48c585e221abdaf639c1c5c0d59ace346d0",
         "new_sha256": "2b151246ecf73fd1f4f84f3238eb29ada443568e750717c565549b4f21ce1542"
+      },
+      {
+        "file": "Makefile",
+        "old_sha256": "b03d2479ba11aaebcfa97f74081eee636a1fa81426f2ba4cf7e4d1ebf5b93114",
+        "new_sha256": "35a5a8277d51e47d62f4ce329a541f5092277b0aa6799d9ca8d00b80537470b4"
       }
     ],
     "edits": [
@@ -1128,6 +1133,15 @@
         "spec": "ports/stock-arm32-droidspaces/source-edits-4.9.113.json",
         "status": "applied",
         "reason": "GobiUSBNet calls usbnet_probe, usbnet_disconnect, usbnet_suspend, usbnet_resume, usbnet_start_xmit, usbnet_tx_timeout and usbnet_skb_return from usbnet.c, which only compiles when CONFIG_USB_USBNET is enabled. Guard GobiNet.o with CONFIG_USB_USBNET so configs matching stock (# CONFIG_USB_USBNET is not set) link cleanly while keeping GobiNet enabled whenever USBNET is enabled."
+      },
+      {
+        "index": 9,
+        "file": "Makefile",
+        "old_sha256": "dd469c50d14dd0dce2dac2c32b7febc20195b420af70c08ae8309f0974f0f662",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-4.9.113.json",
+        "status": "applied",
+        "reason": "Upstream Linux 4.9 stable added these cc-disable-warning guards after -Wall so GCC 8-14 toolchains build 4.9-era code (including thread_info.h copy_from_user and modules built with -Werror) equivalently to GCC 6.3 without disabling -Werror or pointer/prototype diagnostics."
       }
     ],
     "tree_modified": true
@@ -1352,7 +1366,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "f61d8b890aa4bed482a82a3bb4307c88c019d8cb37197beaca174a3618e3fc94"
+    "archive_sha256": "985908fc35f4a2d1d10bb27f5fe8b7d2b474cd9759b1673255d94bbfa73bc402"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes for the 4.9.113 Android Pie base. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -2100,13 +2114,13 @@
           {
             "path": "mali.ko",
             "bytes": 6691104,
-            "sha256": "e8bd43bb109bc20107bf4d1000b5a3844c18135226d77e98ae91fde3125b2662",
+            "sha256": "57f1381f93e815ac66bda03bbf69f604815d45679ec1770f227086161fbc8207",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "840E84D8798C0713FC6FCC3"
+                "BB9427DC77DB3B34BA4C32D"
               ],
               "depends": [
                 ""
@@ -2137,7 +2151,7 @@
         "id": "wifi",
         "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
         "commit": "43357a9d8d9bc2f44b89a0ef5775f5e6f122d766",
-        "build_exit_code": 2,
+        "build_exit_code": 0,
         "source_edits": [
           {
             "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
@@ -2258,59 +2272,59 @@
             "reason": "Actual -Werror=address: embedded source MAC is always present. Remove only the impossible NULL test; retain kalP2PCmpBlackList and its rejection/return path, never disable hotspot access checks.",
             "old_sha256": "ebb24859a2288958a2d6df5217a7084a4e22c4498f41ede11aba12b445d4f27d",
             "new_sha256": "25a4c3ee66cce06dcf1b64546e6a8a9d2d86d0dd6318cc568f5a2f0418ea7d3b"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.c",
+            "reason": "Check u4Idx == KAL_P2P_NUM before indexing prGlueInfo->prP2PInfo[u4Idx] (2-element array) so role-full break cannot read one pointer past array bounds.",
+            "old_sha256": "cea7a7729344df0170c6970957ebfb9e34bde582044fb7412440dc33ada08fe8",
+            "new_sha256": "04814eac9cb69533d9ecf473a63f452dea6da426bee855a0087a88b3878ed690"
           }
         ],
-        "diagnostics": [
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_lib.c:5596:32: error: array subscript 5 is above array bounds of \u2018ENUM_BAND_T[4]\u2019 {aka \u2018enum _ENUM_BAND_T[4]\u2019} [-Werror=array-bounds=]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_kal.h:569:53: error: \u2018strncpy\u2019 output may be truncated copying 31 bytes from a string of length 31 [-Werror=stringop-truncation]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_kal.h:569:53: error: \u2018strncpy\u2019 output may be truncated copying 31 bytes from a string of length 31 [-Werror=stringop-truncation]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_lib.o] Error 1",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/nic_cmd_event.c:2643:35: error: array subscript \u2018struct _BOW_LINK_CONNECTED[0]\u2019 is partly outside array bounds of \u2018UINT_8[12]\u2019 {aka \u2018unsigned char[12]\u2019} [-Werror=array-bounds=]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/nic_cmd_event.o] Error 1",
-          "/home/runner/work/3/3/.cache/a32/kernel/include/linux/thread_info.h:96:17: error: \u2018acBuf\u2019 may be used uninitialized [-Werror=maybe-uninitialized]",
-          "/home/runner/work/3/3/.cache/a32/kernel/include/linux/thread_info.h:96:17: error: \u2018acBuf\u2019 may be used uninitialized [-Werror=maybe-uninitialized]",
-          "/home/runner/work/3/3/.cache/a32/kernel/include/linux/thread_info.h:96:17: error: \u2018aucBuffer\u2019 may be used uninitialized [-Werror=maybe-uninitialized]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_bow.o] Error 1",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_kal.o] Error 1",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_kal.h:569:53: error: \u2018strncpy\u2019 specified bound 32 equals destination size [-Werror=stringop-truncation]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_qa_agent.c:5912:9: error: \u2018memcpy\u2019 offset [0, 65531] is out of the bounds [0, 0] [-Werror=array-bounds=]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_wext_priv.o] Error 1",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_qa_agent.o] Error 1",
-          "/home/runner/work/3/3/.cache/a32/kernel/include/linux/thread_info.h:96:17: error: \u2018acBuf\u2019 may be used uninitialized [-Werror=maybe-uninitialized]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_proc.o] Error 1",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.c:214:50: error: array subscript 2 is above array bounds of \u2018struct _GL_P2P_INFO_T *[2]\u2019 [-Werror=array-bounds=]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.o] Error 1",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/rlm.c:1726:16: error: \u2018ucChannelAnnounceVhtBw\u2019 may be used uninitialized [-Werror=maybe-uninitialized]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/rlm.c:2176:45: error: \u2018ucChannelAnnouncePri\u2019 may be used uninitialized [-Werror=maybe-uninitialized]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/rlm.o] Error 1",
-          "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1628: _module_/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan] Error 2",
-          "make: *** [Makefile:152: sub-make] Error 2"
-        ],
+        "diagnostics": [],
         "runtime_tested": false,
         "ready_for_flash": false,
-        "distinct_compiler_error_count": 11,
-        "distinct_compiler_errors": [
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_lib.c:5596:32: error: array subscript 5 is above array bounds of \u2018ENUM_BAND_T[4]\u2019 {aka \u2018enum _ENUM_BAND_T[4]\u2019} [-Werror=array-bounds=]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_kal.h:569:53: error: \u2018strncpy\u2019 output may be truncated copying 31 bytes from a string of length 31 [-Werror=stringop-truncation]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/nic_cmd_event.c:2643:35: error: array subscript \u2018struct _BOW_LINK_CONNECTED[0]\u2019 is partly outside array bounds of \u2018UINT_8[12]\u2019 {aka \u2018unsigned char[12]\u2019} [-Werror=array-bounds=]",
-          "/home/runner/work/3/3/.cache/a32/kernel/include/linux/thread_info.h:96:17: error: \u2018acBuf\u2019 may be used uninitialized [-Werror=maybe-uninitialized]",
-          "/home/runner/work/3/3/.cache/a32/kernel/include/linux/thread_info.h:96:17: error: \u2018aucBuffer\u2019 may be used uninitialized [-Werror=maybe-uninitialized]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_kal.h:569:53: error: \u2018strncpy\u2019 specified bound 32 equals destination size [-Werror=stringop-truncation]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_kal.h:569:53: error: \u2018strncpy\u2019 specified bound 320 equals destination size [-Werror=stringop-truncation]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_qa_agent.c:5912:9: error: \u2018memcpy\u2019 offset [0, 65531] is out of the bounds [0, 0] [-Werror=array-bounds=]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.c:214:50: error: array subscript 2 is above array bounds of \u2018struct _GL_P2P_INFO_T *[2]\u2019 [-Werror=array-bounds=]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/rlm.c:1726:16: error: \u2018ucChannelAnnounceVhtBw\u2019 may be used uninitialized [-Werror=maybe-uninitialized]",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/rlm.c:2176:45: error: \u2018ucChannelAnnouncePri\u2019 may be used uninitialized [-Werror=maybe-uninitialized]"
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "bytes": 2031292,
+            "sha256": "9d634c76a940796195f668453bdd4ae2f680d69816f868107e12c94ea7118ee3",
+            "modinfo": {
+              "license": [
+                "Dual BSD/GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
         ],
-        "distinct_compiler_errors_omitted": 0
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "versioned_symbol_count": 183,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 183,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
       }
     ],
-    "all_compile_probes_passed": false,
+    "all_compile_probes_passed": true,
     "stock_hardware_equivalence_verified": false,
     "ready_for_flash": false
   },
-  "external_probes_all_compiled": false,
-  "external_probe_failures": [
-    "wifi"
-  ]
+  "external_probes_all_compiled": true,
+  "external_probe_failures": []
 }
