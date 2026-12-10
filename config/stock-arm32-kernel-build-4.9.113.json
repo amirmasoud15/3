@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48596351941",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48636464090",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "d1ad7e1eff078d047a503ed88d567fa52846e573",
+  "source_recipe_commit": "eaa2942923d7d8fddaf9fe3c1248b579123d2a32",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
@@ -1007,12 +1007,13 @@
     "expected_version": "4.9.113",
     "edit_files": [
       "ports/stock-arm32-droidspaces/source-edits.json",
-      "ports/stock-arm32-droidspaces/source-edits-4.9.113.json"
+      "ports/stock-arm32-droidspaces/source-edits-4.9.113.json",
+      "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json"
     ],
     "overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
     "ok": true,
     "counts": {
-      "applied": 21,
+      "applied": 93,
       "obsolete_on_base": 2
     },
     "blocking": [],
@@ -1056,6 +1057,136 @@
         "file": "net/netfilter/xt_qtaguid.c",
         "old_sha256": "dcd7328bfa94d4672687904bc1eac9d5240a2a8f919f279183536a3672a9ce2a",
         "new_sha256": "976070cd8f1e64874ba24d2071875462d426ea90b95996d85bd215ea2c1e66c6"
+      },
+      {
+        "file": "include/linux/amlogic/cpu_version.h",
+        "old_sha256": "02e278a913c3c3355e8c656957efc259aeb519df121d70e059092ed07b4c41ac",
+        "new_sha256": "236c1e9a8304ca7668fd18a4cf04f903282b339072a662f2bb71262da51586ef"
+      },
+      {
+        "file": "drivers/amlogic/media/common/arch/registers/register_ops_m8.c",
+        "old_sha256": "f8fd8ba9e1d43cc52bf94641d2a79b4e4e5acb2b04ae896ee48fcd841d2d8a35",
+        "new_sha256": "032343f0bd1a697ee9c45ad63419c79619db1c6ecef584aa0c1a308b0daa53e7"
+      },
+      {
+        "file": "drivers/amlogic/media/common/arch/registers/register_ops.c",
+        "old_sha256": "917752fb0e23e5f8c3dd90a724cba25c5d66bf180d10b616d1a98f28fe23e83d",
+        "new_sha256": "c624e92a73ec2d6dbe2d4180c76657e2b800b55544894f906af11a9d91f233ad"
+      },
+      {
+        "file": "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h",
+        "old_sha256": "38a26427f0037da9b7a219cf0c8860cfeea0bf332b32b1dac7e145af2817d1f4",
+        "new_sha256": "b7359863de24dc1905144bf73e20f0f01970efadec5f1df9345b74756f4d723a"
+      },
+      {
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c",
+        "old_sha256": "b39275ea92f61d005a490c801b6da4b5bbc5fca12e1fd477e8ec49feaf8605fb",
+        "new_sha256": "c9b1d4c73af6b134c37109ba9731ca1109f75a1029415c342e7149b7281c37fa"
+      },
+      {
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+        "old_sha256": "63a05a2ff185cd68a6ccd4ab948242362ff4e2fa928638d5fc949daa7c1f0912",
+        "new_sha256": "0d3e0ac4d3d04ae613e81d5289ed582d14449c45efab0ff9daa0b331f8540303"
+      },
+      {
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+        "old_sha256": "940d8b0b1888b64015f6972b94e06df119745b13fc474951842fdbd6c48d9b67",
+        "new_sha256": "9f37516f4d5cc888c256f82bb522e2f2d207ea776757d39b73f3cebe4ba34cea"
+      },
+      {
+        "file": "drivers/amlogic/clk/clk_measure.c",
+        "old_sha256": "9a604390133d6f5d3ab8cfaa303e86780bc2ea36ccff9841e3311fc3b93c04aa",
+        "new_sha256": "ddd61e010d0b22b801f972d2874422a76aaa7fde4b5f5b43c6aa76d6ac3cf4df"
+      },
+      {
+        "file": "drivers/amlogic/media/vout/vdac/vdac_config.c",
+        "old_sha256": "b89af9b82613de050ca0d19a9cbc1b63d91e073cedb19608ded1e9e7566e2643",
+        "new_sha256": "fdc8be00828526942795886b3dd90c947b463d6912af38550f6cb756bfc817d1"
+      },
+      {
+        "file": "drivers/amlogic/media/vout/cvbs/cvbs_out.c",
+        "old_sha256": "e308b7422f8d71f7836c62ca5a7d9f8fd93961c5ed5fdf20ba1a1cda120ee9db",
+        "new_sha256": "aa4791e88cfa3c6850652f5bc002a6d5f140adb0881512952ed00f1c3c4cac60"
+      },
+      {
+        "file": "drivers/amlogic/smartcard/smartcard.c",
+        "old_sha256": "f8abb42c71148b7b925799328fde433232ed9844891f246c37e19c2f546eb1e2",
+        "new_sha256": "fc51f1888b835f4f0d18cea145ff35ddc8179a810ad75c1993d6529a1c23872b"
+      },
+      {
+        "file": "drivers/amlogic/ddr_tool/ddr_port_desc.c",
+        "old_sha256": "888fce5865969fa38c8a3e31f624b0f489358c8d9eecab561b7114a6825b1bfb",
+        "new_sha256": "e1a908df1904373052565df2e2c3acb33b8bb5492d2fe2a98f1dcf8dab5e4c15"
+      },
+      {
+        "file": "drivers/amlogic/ddr_tool/ddr_bandwidth.c",
+        "old_sha256": "7d7318a632cddf7105d419498d3339ef373cae2c9c55892543369fd80ec1a8ae",
+        "new_sha256": "ffb00db14369a71980bb28f5ed797f9a41fb70b84209939e8fa207aec8b45cd3"
+      },
+      {
+        "file": "drivers/amlogic/ddr_tool/dmc_monitor.c",
+        "old_sha256": "1bea314cab13fc5515abf3f7765d44cb4e2f6710895d7099648b0776c86497e8",
+        "new_sha256": "009bb05a95d54b6b4a908bb28cf82cf5390ee79ef5cdf5f8baa195a6be8e3a56"
+      },
+      {
+        "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+        "old_sha256": "5465dfe2a5bc5cf044c01c2cfb2f158dc2122f0e2c92e5291c9bcbf790c89346",
+        "new_sha256": "1026b63c604be213336c1a5c0f3f4c9cc38d83a7d203601d9b9cc4c7a854ebc5"
+      },
+      {
+        "file": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+        "old_sha256": "a41f71648df95e0bf068cff6535fda8e834d72bea01a6f3f44ff5a7703cb410c",
+        "new_sha256": "137edc2bf17d9a2983e44afdb5ea44cf2bf51dae4f37b16169f170966ca12d8b"
+      },
+      {
+        "file": "drivers/amlogic/media/deinterlace/nr_drv.c",
+        "old_sha256": "e7fe68d5f285137ccfd76a260b4a03c5cb30494b8302e3d89e5fad6d2d69eb53",
+        "new_sha256": "972ad48b0d639efe83beafe8e1d01b9176638441a1ff49382bd373de84e09181"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/vpp.c",
+        "old_sha256": "ba6a27bc137a12d5651603929231ae7f9c4bd6a3c3e92ea743df9f72c454923f",
+        "new_sha256": "edf97396cc6d79b702463900a723324d246bb84ae33af53a6c17019f4c906b3c"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+        "old_sha256": "36091b10579780cd0a3931bc2e9b2786162b614238f566de121ef1702872683d",
+        "new_sha256": "33308cd71356808f3d8eca1b8495cf1eec6312579f2c074a585c7bbf6c4e3f57"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+        "old_sha256": "6a12ea3b0b4412810cba6c9e1616ebf4354e2c63daf67ed1b2973ad3258e1976",
+        "new_sha256": "ecf25c56f7e74c4aed89bd8be65806d3f2e1946714d7f379c5ca5cf7d5638396"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "f015c9bc67a29d744d71009b9f2018f1da36c3a0c132ac67462de9c629f66f4f",
+        "new_sha256": "72afeefad981098aa896e188596b795b8114f3800b24832be296c35b010b6eb0"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+        "old_sha256": "c25a676635ff904a249db4d94a666a2656bc1b2ee1a36ddf75fcbe2343417ab7",
+        "new_sha256": "2e39580cd2579fb5e93b48a6732d4b8e779c0e301e4ae549e56e22e6e882962d"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+        "old_sha256": "274171f95f24f0f45a939adf114b9c5b900b7e3261da30dc614e58512c404b97",
+        "new_sha256": "5a114c10ddc38462a0d3a8d70cab08fb35516bb0ce120eefec54c08532d51b7f"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/local_contrast.c",
+        "old_sha256": "8e17a6d24951d052a1cbbc26b656040a3a6c1d51456bb30e04dacc442daf172c",
+        "new_sha256": "386b2dbe92042983b130868c4ffbd92659f025a87d4e49a5f0eb92701ca13c36"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/vlock.c",
+        "old_sha256": "bd4d33a6a02ecb775005d57fd3dc05f01b530d15ed9603740f6c46e87bb94273",
+        "new_sha256": "467fd3c02bd6c43f0599b3592cbbde744f7f897d580c418f1c6e53e962982044"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+        "old_sha256": "6ed74814a9360435f03ed43f81cd8bdfd18f5e14570c53581b5e6d5f9b264ea5",
+        "new_sha256": "e6c9124ddbbe731166ae2ef14ef371289679e192d9bb8db53c70fa9566b4f5d7"
       }
     ],
     "edits": [
@@ -1265,6 +1396,654 @@
         "spec": "ports/stock-arm32-droidspaces/source-edits-4.9.113.json",
         "status": "applied",
         "reason": "Thread el_dev identity from account_for_uid into if_tag_stat_update."
+      },
+      {
+        "index": 23,
+        "file": "include/linux/amlogic/cpu_version.h",
+        "old_sha256": "94f503c8097bfb951d56274f0fa51a40176354df139b76897d199f7178dadbd5",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Define stock MESON_CPU_MAJOR_ID_GXLX2 (0x2A) so S905L2/P291 CPU ID is not numerically misordered after G12A/G12B."
+      },
+      {
+        "index": 24,
+        "file": "include/linux/amlogic/cpu_version.h",
+        "old_sha256": "6690cdc8fdd573006364a019a36002f8061578cf2172c3cdd5dded0687fc2593",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Provide is_meson_gxlx2_cpu() helper matching stock kernel."
+      },
+      {
+        "index": 25,
+        "file": "include/linux/amlogic/cpu_version.h",
+        "old_sha256": "9c6b69c75415ff645d4dd674a3df5c5503719de93a9058a20fc9e303786e1260",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Stock cpu_after_eq(id) maps GXLX2 (0x2A) to GXLX (0x26) >= id so >= G12A/TXHD checks are false and >= GXL/TXL/TXLX/GXLX checks are true (verified against stock Image pre_de_process, di_suspend, video_early_init)."
+      },
+      {
+        "index": 26,
+        "file": "drivers/amlogic/media/common/arch/registers/register_ops_m8.c",
+        "old_sha256": "1a08058f5f66df0c96e7e34c9745551ba2b3d33b0ecca086686640ea25e94b6a",
+        "expected_count": 2,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Register IO bus ops and extended GX bus ops for GXLX and GXLX2 (0x2A) in REGISTER_FOR_CPU and REGISTER_FOR_GXCPU."
+      },
+      {
+        "index": 27,
+        "file": "drivers/amlogic/media/common/arch/registers/register_ops_m8.c",
+        "old_sha256": "5e2af8ff032bdb7154cd67d2327353c2ef2b5ac3380f6a54516dc1b90ca00656",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "GXLX/GXLX2 retain pre-TXLX PARSER/AIU/DEMUX/RESET register offsets (verified in stock vdec_reg_ops_init)."
+      },
+      {
+        "index": 28,
+        "file": "drivers/amlogic/media/common/arch/registers/register_ops.c",
+        "old_sha256": "6748df9ebce2d1be9016c58f070b4987d40c641e351a3071c6b324cf63705232",
+        "expected_count": 2,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Exclude GXLX2 (0x2A) from G12A AIU FIFO -0x80 offset in codec_reg_read/codec_reg_write."
+      },
+      {
+        "index": 29,
+        "file": "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h",
+        "old_sha256": "37082a52f89b7d82e92a7b80195384e53138fc280a5915ddf9c5b9616ff5c707",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Match DTB 2 /amhdmitx ic_type = 16 (MESON_CPU_ID_GXLX2)."
+      },
+      {
+        "index": 30,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c",
+        "old_sha256": "57df74f5aca8b03f4fc55e8cfbbe4531d492a36976b71bfdf165f06867e28f4b",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Add stock GXLX2 HDMITX MMIO map (TOP 0xda808000/0x4000, DWC 0xda800000/0x8000, PERIPHS size 0x100) verified against stock Image reg_maps_gxlx2."
+      },
+      {
+        "index": 31,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c",
+        "old_sha256": "3d77a6a712bf181480d88ec86189fcb6c1f2f1c7109aca17ba20523f5fa9ced8",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Select and ioremap reg_maps_gxlx2 in init_reg_map(16); without this, GXLX2 falls to reg_maps_def (wrong 0xc883a000/0xda83a000 phys) instead of 0xda808000/0xda800000."
+      },
+      {
+        "index": 32,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+        "old_sha256": "1c6fc4db5dd3f4307d4510639104647d726bd8bd4bb59f700a0dc27f6302bd86",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Route GXLX2 (ic_type=16) HPD operations through hdmitx_hpd_hw_op_gxl (stock switch)."
+      },
+      {
+        "index": 33,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+        "old_sha256": "42289edb0b6d1cb40ca334dca07e3662d441e378c6cef113217d8aeac96b22e6",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Route GXLX2 (ic_type=16) HPD GPIO reads through read_hpd_gpio_gxl (stock switch)."
+      },
+      {
+        "index": 34,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+        "old_sha256": "c010af2ef70d138eb879e5a9acae595a99d42c550e9f2a98127cb111aef926ec",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Route GXLX2 (ic_type=16) DDC operations through hdmitx_ddc_hw_op_gxl (stock switch)."
+      },
+      {
+        "index": 35,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+        "old_sha256": "95253c7183d2c9a916d21d09957fa309ff97901766f6f3f93acdcac55f1b272f",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Avoid spurious bit-17 pulse in hdmitx_set_phy on GXL+ (matching stock hdmitx_set_phy)."
+      },
+      {
+        "index": 36,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+        "old_sha256": "99ea881953f8c0e3d0b6acd7a97d557771a67946d22d181ab0aa35ebd96b5fb6",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Drive GXLX2 HDMI PLL using set_gxl_hpll_clk_out (verified in stock hdmitx_set_clk jump table)."
+      },
+      {
+        "index": 37,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+        "old_sha256": "dde0a0e4bc2ab772fa5e8b92453aae47254b91df043834e36799d0235669a8e4",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Enable GXL SSPLL settings for GXLX2."
+      },
+      {
+        "index": 38,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+        "old_sha256": "7444750595b2d6c59b4d02fcd8b0750fe9ea4199be8159b691e65e99f8a87310",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Restore exact 18 stock GXL/GXLX2 VESA HPLL VCO frequencies matching set_gxl_hpll_clk_out and stock setting_enc_clk_val_24 (replaces G12A pixel-clock entries)."
+      },
+      {
+        "index": 39,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+        "old_sha256": "1aa9b0e403c772e1bb9cd0818f3c3559b0d890690f3f4da7b8738120ede4f3c0",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Program GXLX2 HDMI front-end clock gate (HHI_VID_CLK_CNTL2[9]=1, HHI_HDMI_CLK_CNTL[23:20]=0), verified at stock hdmitx_set_clk+0x31c..0x35c."
+      },
+      {
+        "index": 40,
+        "file": "drivers/amlogic/clk/clk_measure.c",
+        "old_sha256": "79f61501610440d359a1610d2964d3929020abbaee4ab03b61e11669d3c170b7",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Restore stock amlogic,gxlx-measure binding and 92-entry gxlx_table verified against stock Image."
+      },
+      {
+        "index": 41,
+        "file": "drivers/amlogic/clk/clk_measure.c",
+        "old_sha256": "15378954b447eee524cda62fb0c13b09e850b1e9b412c66e8653df60f88f0506",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Skip NULL mux entries cleanly in gxlx_table during debugfs clkmsr dump."
+      },
+      {
+        "index": 42,
+        "file": "drivers/amlogic/clk/clk_measure.c",
+        "old_sha256": "969e13f66cea421195aeaa7767c09abe771e54ee9f31bbb0b894ce2945f61d3f",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Support GXLX2 (0x2A) fallback in meson_clk_measure()."
+      },
+      {
+        "index": 43,
+        "file": "drivers/amlogic/clk/clk_measure.c",
+        "old_sha256": "74581dd2607aeb7510f914a502d7121a5a1b084e180574fac1607e9ccb179302",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Support GXLX2 (0x2A) fallback in dump_clk()."
+      },
+      {
+        "index": 44,
+        "file": "drivers/amlogic/media/vout/vdac/vdac_config.c",
+        "old_sha256": "325b9c4adf304388763d54eb2416bff6af70265ee2ed949c4a737eccf2193dc9",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Match stock meson_gxlx_vdac_data ctrl_table = vdac_ctrl_enable_gxl (HHI_VDAC_CNTL0[9]=0, HHI_VDAC_CNTL1[3]=0)."
+      },
+      {
+        "index": 45,
+        "file": "drivers/amlogic/media/vout/cvbs/cvbs_out.c",
+        "old_sha256": "b5cb0cad14429cbb1928b838d9eb181ae7e08c98c7da984d7c6a2bac01b97ad6",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Bind DTB 2 /cvbsout compatible \"amlogic, cvbsout-gxlx\" to meson_gxl_cvbsout_data (cntl0_val=0xb0001)."
+      },
+      {
+        "index": 46,
+        "file": "drivers/amlogic/smartcard/smartcard.c",
+        "old_sha256": "7e8db56d0f32f6be5bf8a5fbb7ec33cd4d892727a7df3570b8f7a0141b8a2f1c",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Match stock smc_get_reg_base() returning 0x2110 on GXLX2 (0x2A)."
+      },
+      {
+        "index": 47,
+        "file": "drivers/amlogic/ddr_tool/ddr_port_desc.c",
+        "old_sha256": "3a0f2ae231078b30189b4e4785b16042934c23d1645c346ad2536a7802145c32",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Map GXLX2 (0x2A) to ddr_port_desc_gxlx in ddr_find_port_desc()."
+      },
+      {
+        "index": 48,
+        "file": "drivers/amlogic/ddr_tool/ddr_bandwidth.c",
+        "old_sha256": "a70308ed9ae2ebfe92f5c3e9d1c47504b21be00da68984c6e666ebddef2925b6",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A DMC_AXI*/DMC_AM* urgent register layout on GXLX2."
+      },
+      {
+        "index": 49,
+        "file": "drivers/amlogic/ddr_tool/ddr_bandwidth.c",
+        "old_sha256": "5f4aef2fcd6de926667e703b9ccc51bb1f465cee23ea0bbb45463b4cab7a88b0",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use dual Mali DDR ports (port1/port2) rather than G12A single port on GXLX2."
+      },
+      {
+        "index": 50,
+        "file": "drivers/amlogic/ddr_tool/ddr_bandwidth.c",
+        "old_sha256": "1665f8e21b61669d26469b7868b4ac64c1838414e2e92a5023ac45171fb8e5ae",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Select gxl_ddr_bw_ops instead of g12_ddr_bw_ops on GXLX2."
+      },
+      {
+        "index": 51,
+        "file": "drivers/amlogic/ddr_tool/dmc_monitor.c",
+        "old_sha256": "0d512a008a1c09897f7a5f49616832b49b3d8c3459d9b8c0152f9b06a075890c",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Prevent G12A dmc_mon_ops selection on GXLX2 (stock skips g12_dmc_mon_ops for <= TXHD and GXLX2)."
+      },
+      {
+        "index": 52,
+        "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+        "old_sha256": "89773e6331c70507eec9d5fcab0919512eaa65f372dca36b3e02b01c4b2432a6",
+        "expected_count": 8,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Include GXLX2 (0x2A) alongside GXLX across deinterlace.c hardware/buffer/irq paths (stock Image parity)."
+      },
+      {
+        "index": 53,
+        "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+        "old_sha256": "cdca994780e89b348202013d94be75bce45c2bb50f92164f16fad5c3bbb2de94",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Skip missing DT vpu_clkb lookup on GXLX/GXLX2 and initialize HHI_VPU_CLKB_CNTL=0x1000101 directly (verified in stock di_probe)."
+      },
+      {
+        "index": 54,
+        "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+        "old_sha256": "045ad5f9085305b045f0580523600c86eec4b27b780516271c3b961f46092455",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Skip vpu_clkb clk_disable_unprepare on GXLX/GXLX2 in di_remove (verified in stock di_remove)."
+      },
+      {
+        "index": 55,
+        "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+        "old_sha256": "5d6f6e994ecb70cb07d130357c98977220fdb05429544fde9e55d208353acf5c",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Match stock di_suspend vpu_clkb guard explicitly."
+      },
+      {
+        "index": 56,
+        "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+        "old_sha256": "295b22139f869b4b40bb6a7ac8e5ad807cd520dc179c763b2762332984d6d1d4",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Skip vpu_clkb clk_prepare_enable on GXLX/GXLX2 in di_resume (verified in stock di_resume)."
+      },
+      {
+        "index": 57,
+        "file": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+        "old_sha256": "89773e6331c70507eec9d5fcab0919512eaa65f372dca36b3e02b01c4b2432a6",
+        "expected_count": 5,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Include GXLX2 (0x2A) alongside GXLX in deinterlace_hw.c (stock Image parity)."
+      },
+      {
+        "index": 58,
+        "file": "drivers/amlogic/media/deinterlace/nr_drv.c",
+        "old_sha256": "89773e6331c70507eec9d5fcab0919512eaa65f372dca36b3e02b01c4b2432a6",
+        "expected_count": 3,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Include GXLX2 (0x2A) alongside GXLX in nr_drv.c (stock Image parity)."
+      },
+      {
+        "index": 59,
+        "file": "drivers/amlogic/media/video_sink/vpp.c",
+        "old_sha256": "daf257c35ccba687b14ccb4ad7f80790cb56d76c82986a0e6506b99b2bd54e5d",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Keep GXLX2 (0x2A) inside VPP_VE_ENABLE_CTRL datapath selection."
+      },
+      {
+        "index": 60,
+        "file": "drivers/amlogic/media/video_sink/vpp.c",
+        "old_sha256": "89773e6331c70507eec9d5fcab0919512eaa65f372dca36b3e02b01c4b2432a6",
+        "expected_count": 3,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Select GXLX super-scaler CORE1 paths for GXLX2 (0x2A) in vpp.c (stock Image parity)."
+      },
+      {
+        "index": 61,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+        "old_sha256": "89773e6331c70507eec9d5fcab0919512eaa65f372dca36b3e02b01c4b2432a6",
+        "expected_count": 4,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Route GXLX2 DNLP sharpness registers via SRSHARP1 like GXLX (stock ve_dnlp_load_reg)."
+      },
+      {
+        "index": 62,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+        "old_sha256": "c1204582b1f96617cd706d8aee0ad57e8bd311d4f9cda0715b2ac9c1c011fe3c",
+        "expected_count": 3,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Keep GXLX2 on pre-G12A VPP_VADJ1/matrix registers in amve.c."
+      },
+      {
+        "index": 63,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+        "old_sha256": "06ea245d4b3e1983b8c4c95d445fc88f58548e09862dca8f1813bfbbccc8e5ee",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A CM2 reg 0x208 mask when !cm_en on GXLX2."
+      },
+      {
+        "index": 64,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+        "old_sha256": "c2cee7a272cd76916841cf59aebaba156f4114bedc7c2127a2548541fae7da06",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A CM2 reg 0x208 mask when cm_en on GXLX2."
+      },
+      {
+        "index": 65,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+        "old_sha256": "6fb5ac231d642cc479ddeb55628149c03ce05613041564fb8198aefc1b9cfdca",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A CM2 VPP_CHROMA_DATA_PORT bit 1 in amcm_disable on GXLX2 (verified in stock amcm_disable)."
+      },
+      {
+        "index": 66,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+        "old_sha256": "f32159742056ac440b9c996b2dcac364e6502619a7e9b1706b6b8f8d74354a34",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A CM2 VPP_CHROMA_DATA_PORT bit 1 in amcm_enable on GXLX2 (verified in stock amcm_enable)."
+      },
+      {
+        "index": 67,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "c37c3eecc69cb54580c76c07917b924a94ddbd88acc3e346449ae8bf25327d8a",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Keep video_adj1/2 brightness/contrast sysfs paths on pre-G12A VPP_VADJ1/2_Y registers on GXLX2 (10 sites)."
+      },
+      {
+        "index": 68,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "0073ffe5b67912d209609c45bf7c7cb58a5fa76c38861ffc36487186edcae079",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Read VPP_IN_H_V_SIZE rather than VPP_PREBLEND_H_SIZE on GXLX2."
+      },
+      {
+        "index": 69,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "53787bf57b4e3a587b49c54e7cf8a999b88bad2069fa195f97ec070dd7e04b4a",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use VPP_VADJ_CTRL in vpp_game_mode_process on GXLX2."
+      },
+      {
+        "index": 70,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "3cf6a09c23d75f0de9a7082c8018450d5cd0f896f8fd580faa86266dd74fa638",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use VPP_VADJ1_MA_MB/MC_MD and VPP_VADJ_CTRL in amvecm_set_saturation_hue on GXLX2 (2 sites)."
+      },
+      {
+        "index": 71,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "21539089a25fd0da8d2f1b90139d35c34652ac726ba5a7e6d3d4d1488ab53dd7",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use VPP_VADJ2_MA_MB/MC_MD and VPP_VADJ_CTRL in saturation/hue post path on GXLX2 (2 sites)."
+      },
+      {
+        "index": 72,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "706fd606e1ebc5dc34505b7b6e8001f25710c6345f4c2800671bafb2d5652391",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Read VPP_VADJ1_MA_MB in sysfs debug show on GXLX2."
+      },
+      {
+        "index": 73,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "f637166392d3cb15641e10a8eaf1e354644596d9f01e2ca0fafc1e3dcaec36ae",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Write VPP_VADJ1_MA_MB/MC_MD and VPP_VADJ_CTRL in sysfs saturation/hue store on GXLX2 (2 sites)."
+      },
+      {
+        "index": 74,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "53fe2dcac1f274e4f4c43cbe85c5c8ef1713fbccfa9b17061b37f02c7ef04171",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use VPP_VADJ_CTRL in pc_mode enable on GXLX2."
+      },
+      {
+        "index": 75,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "ba745207edfc9cb2ff66acd66ccf0c3bd80e0df6343be2040fd67f95f19fe38a",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use VPP_VADJ_CTRL in pc_mode disable on GXLX2."
+      },
+      {
+        "index": 76,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "e8e27110dfded9e046d12e27ffb2cbab55711eb3be326c23cef9a2c3b8a40932",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use VPP_VADJ_CTRL on gamma table enable on GXLX2."
+      },
+      {
+        "index": 77,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "530556ce4bf4ddd308d230bf53dbb7d3bc68b2ce7a16abc511d7d91fef5753c5",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use VPP_VADJ_CTRL on gamma table disable on GXLX2."
+      },
+      {
+        "index": 78,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "89773e6331c70507eec9d5fcab0919512eaa65f372dca36b3e02b01c4b2432a6",
+        "expected_count": 2,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Run GXLX sharpness init and adaptive setting on GXLX2."
+      },
+      {
+        "index": 79,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+        "old_sha256": "bbfbd6ef7f04559b6ddfed3e234f9c54a40c3322a7b9ed765d6f33ac7eb48e4b",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Call vpp_set_10bit_datapath1() during aml_vecm_probe on GXLX2 (verified in stock aml_vecm_probe)."
+      },
+      {
+        "index": 80,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+        "old_sha256": "b0a70e8fe77cf8d00382e835fe13a93f70687613a61cecb537b5e8d25613b6dc",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A hdr_bypass path in amcsc.c on GXLX2."
+      },
+      {
+        "index": 81,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+        "old_sha256": "795586f3106755f8790ba9f869787a5d2f24af778576d798bf1a2cc5902c1387",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A hdr_sdr_process in amcsc.c on GXLX2."
+      },
+      {
+        "index": 82,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+        "old_sha256": "bc7664a6407e1a12a0ad6a45d743705c7998a59b53f9e660f880dd9c1900cc30",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A hlg_sdr_process in amcsc.c on GXLX2."
+      },
+      {
+        "index": 83,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+        "old_sha256": "aa6f0655800bcab36569fcc93aecf2022317593e7f794c4315af352e7a70d43a",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A hdr_hdr_process in amcsc.c on GXLX2."
+      },
+      {
+        "index": 84,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+        "old_sha256": "fd87a43f1fa4d73428fe672d96e0a776d29e665f31d726a736529b28b6f6bc4a",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A hlg_hdr_process in amcsc.c on GXLX2."
+      },
+      {
+        "index": 85,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+        "old_sha256": "184e216beb8060c38ffb78bf5c75f45ab4ef412542f3acd6c8fa6fceb935d8b7",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Use pre-G12A sdr_hdr_process in amcsc.c on GXLX2."
+      },
+      {
+        "index": 86,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+        "old_sha256": "8c42d03163fe8a3ef226487c426591dd73fa9891a2699d1428ceb2a04a014c1d",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Skip G12A POST2_MTX path in amcsc.c hdr_process on GXLX2."
+      },
+      {
+        "index": 87,
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+        "old_sha256": "c1204582b1f96617cd706d8aee0ad57e8bd311d4f9cda0715b2ac9c1c011fe3c",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Keep GXLX2 off G12A POST2_MTX path in amcsc_pip.c."
+      },
+      {
+        "index": 88,
+        "file": "drivers/amlogic/media/enhancement/amvecm/local_contrast.c",
+        "old_sha256": "d3b1500804185d613e03cfa7c933947a5618a3b0d22f87447855182eada9ad77",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Skip TL1 local contrast on GXLX2."
+      },
+      {
+        "index": 89,
+        "file": "drivers/amlogic/media/enhancement/amvecm/vlock.c",
+        "old_sha256": "e524026442c19f4377d880e8e1ff028766a379e9273c79d960e3305a57690629",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Clear accum1/accum0 for pre-TL1 vlock on GXLX2."
+      },
+      {
+        "index": 90,
+        "file": "drivers/amlogic/media/enhancement/amvecm/vlock.c",
+        "old_sha256": "f5b0541cd66ad151aceb34d94256afcf397fc3d00c31d2964f928e5384985a0a",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Halve interlace input_hz on GXLX2 in vlock."
+      },
+      {
+        "index": 91,
+        "file": "drivers/amlogic/media/enhancement/amvecm/vlock.c",
+        "old_sha256": "9d7e8b78f82297d7e9f75c067d0a8a765ba267ed4bcbf604c7a02146117a4650",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Halve interlace input_hz on GXLX2 in second vlock interlace check."
+      },
+      {
+        "index": 92,
+        "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+        "old_sha256": "60d05db39a0912c1b7c76adee91ace8f72c22f8fda59796ebdcf83d7e31d8cd4",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Skip G12A HDR2 histogram read on GXLX2."
+      },
+      {
+        "index": 93,
+        "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+        "old_sha256": "6087d43be5ff2b44db7319bb2760f04fcf37f03d89718bf24e08ac1522d732ab",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Skip TM2 HDR2 histogram config on GXLX2."
+      },
+      {
+        "index": 94,
+        "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+        "old_sha256": "3580885909912a9edb976c54e3c382790e1241d8ca12a1aad1e00289c1cb6326",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Set HDR2 bit_depth = 10 on GXLX2 in hdr_func() (verified in stock hdr_func)."
       }
     ],
     "tree_modified": true
@@ -1279,19 +2058,19 @@
     "dtb_modified": false
   },
   "boot-fit": {
-    "kernel_zimage_bytes": 9199424,
-    "kernel_wrapped_bytes": 9199488,
+    "kernel_zimage_bytes": 9202664,
+    "kernel_wrapped_bytes": 9202728,
     "ramdisk_bytes": 1486460,
     "multidtb_bytes": 180224,
     "boot_partition_bytes": 16777216,
-    "boot_used_padded_bytes": 10868736,
-    "boot_spare_bytes": 5908480,
+    "boot_used_padded_bytes": 10872832,
+    "boot_spare_bytes": 5904384,
     "fits_whole_boot_partition": true,
     "stock_ramdisk_preserved": true,
     "stock_multidtb_preserved": true,
     "stock_load_addresses_preserved": true,
     "kernel_payload_readback_verified": true,
-    "boot_sha256": "a107f6989a516c1fabe21d68f7f2d27538f0c3be17bfc7ff009ef367c45cc5a4",
+    "boot_sha256": "d7f02aef791c1ce2df6430a190561a208d893cb63faf52ebe26083d7625f31f1",
     "board_boot_tested": false,
     "module_compatibility_verified": false,
     "droidspaces_runtime_tested": false,
@@ -1304,7 +2083,7 @@
       {
         "path": "drivers/amlogic/ddr_tool/ddr_window.ko",
         "bytes": 132548,
-        "sha256": "f9d0895947a65f13b5ef3ecca1e91287442f9f09fb4262298a29ff60509df1d9",
+        "sha256": "646bda76b2971e4630a2dc66ef0d60733957634a3110fa8c51e73735153833f6",
         "modinfo": {
           "license": [
             "GPL v2"
@@ -1489,7 +2268,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "16a4c801ebdf03e82ab6549022ec22ec01cdb6290707d1106b7d10703f9383c0"
+    "archive_sha256": "324f12d3b163afd30b63d16d72fbd00f26fc1772013efc37113d5502d1bb17fb"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes for the 4.9.113 Android Pie base. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -1566,7 +2345,7 @@
           {
             "path": "drivers/amvdec_ports/amvdec_ports.ko",
             "bytes": 3554980,
-            "sha256": "312e048da6add36f7429c61fc49b0350c7fb38c403c2d0a84f7970568028c229",
+            "sha256": "ba73a157de8c69ea2997086083d87f35629ba31c173f0527471d95f4841813ec",
             "modinfo": {
               "license": [
                 "GPL v2"
@@ -1598,7 +2377,7 @@
           {
             "path": "drivers/common/media_clock/media_clock.ko",
             "bytes": 391812,
-            "sha256": "5b90a517f5903a9bfdc732a7563ea422daa6227b378c75ffeee6bd5d4cdd5a5c",
+            "sha256": "98f9842112946ae1052c728f94f93d5efbbd3742b2bccb5e713d7390fd8b820b",
             "modinfo": {
               "license": [
                 "GPL"
@@ -1662,7 +2441,7 @@
           {
             "path": "drivers/frame_provider/decoder/h264/amvdec_h264.ko",
             "bytes": 337940,
-            "sha256": "36a6585239ccee73fc2c8fc1488f6b51d53ab6a04e87cbb5d4d981f167258b85",
+            "sha256": "d594e4cf3962397ebe39046a70e6e2c2a74e29a96e407bc0478cffcfe142530b",
             "modinfo": {
               "license": [
                 "GPL"
@@ -1710,7 +2489,7 @@
           {
             "path": "drivers/frame_provider/decoder/h265/amvdec_h265.ko",
             "bytes": 672700,
-            "sha256": "9d19721506392983ddd1913c3c98438d15412620b79c34c29daeb23eda4c1245",
+            "sha256": "824ec5acbd4bd91d1d1fbfa37cf14b0f9366ba669a4aa3f6b48ad53f00245030",
             "modinfo": {
               "license": [
                 "GPL"
@@ -1838,7 +2617,7 @@
           {
             "path": "drivers/frame_provider/decoder/utils/decoder_common.ko",
             "bytes": 1593348,
-            "sha256": "2a57c43ad5e24ab5e7a3eb96790409d0645b2cd13e37a07aca4e318bd9d5adf5",
+            "sha256": "be2f4295e2226ac70db353be4eca0993901cb086f34ea5eae955528eaa8e7bb1",
             "modinfo": {
               "license": [
                 "GPL",
@@ -1887,7 +2666,7 @@
           {
             "path": "drivers/frame_sink/encoder/h264/encoder.ko",
             "bytes": 335800,
-            "sha256": "356fd4b6520a3a8514346b516bb7a8b74eca05a06ba0f147940c553fdc6d582f",
+            "sha256": "a709e839b810754772bf5a13935c622c2eae1fbe4d6087284cbdd284d990c7c5",
             "modinfo": {
               "license": [
                 "GPL"
@@ -1903,7 +2682,7 @@
           {
             "path": "drivers/frame_sink/encoder/h265/vpu.ko",
             "bytes": 276736,
-            "sha256": "5b21ad36a90741af73f301dd15f871a829a21030e1942fe724848584f969d47f",
+            "sha256": "bea4c27a169c4561dcb9dee89062e8d966697b4223e313f9cbda2168f2ac12ec",
             "modinfo": {
               "license": [
                 "GPL"
@@ -1919,7 +2698,7 @@
           {
             "path": "drivers/stream_input/parser/demux/aml_swdmx.ko",
             "bytes": 1573352,
-            "sha256": "1394a48cd408a1d36deb0418afd39dc039d82aa66ef55646c461d23e1b36686d",
+            "sha256": "6537181023c89341c9a59815fe8f8b60e0d13f5289ecc6985aed0dcf95711609",
             "modinfo": {
               "license": [
                 "GPL"
@@ -1967,7 +2746,7 @@
           {
             "path": "drivers/stream_input/parser/hw_demux/aml_hardware_dmx.ko",
             "bytes": 830460,
-            "sha256": "dee800dd51788f63cc5702026efb64f2f50e05acc54e7bd875875cd71a595592",
+            "sha256": "d0739533d4a007c4f01318c68dbae7e25e72da0d7d3a1f5255e7bcbce89c255c",
             "modinfo": {
               "license": [
                 "GPL"
@@ -1983,7 +2762,7 @@
           {
             "path": "drivers/stream_input/stream_input.ko",
             "bytes": 1709848,
-            "sha256": "4b7885c8d792eec8f0518aff2b73b7e6110bf1da6324f49dc0539ee54304876b",
+            "sha256": "320db1a79ad065ce01f45d690d5062ecfeb04b27a48c9bfbcf03488087cac876",
             "modinfo": {
               "license": [
                 "GPL"
@@ -2237,13 +3016,13 @@
           {
             "path": "mali.ko",
             "bytes": 6691104,
-            "sha256": "aab14242d85851653cb8eb53e88304c171c245fba05fab8f24d32be39d7faac9",
+            "sha256": "86daae46ed76a4c24ee70cd9c12685b24dc1a5a45e5a5e904a4a85bea21fe098",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "6219D67B35B9608559E8D97"
+                "80BEC63144E5E352EE14601"
               ],
               "depends": [
                 ""
@@ -2472,9 +3251,9 @@
   },
   "aligned-boot-report": {
     "scope": "Aligned ARM32 Droidspaces kernel + ramdisk/init/cmdline + stripped module overlay; NOT device tested.",
-    "kernel_zimage_bytes": 9199424,
-    "kernel_wrapped_bytes": 9199488,
-    "kernel_zimage_sha256": "3918520110635b4de2fcbffd7083f19a3ba5281ba979b2f2a1422270ce65aea4",
+    "kernel_zimage_bytes": 9202664,
+    "kernel_wrapped_bytes": 9202728,
+    "kernel_zimage_sha256": "25e06c2abdada20bf5a74627456f43d79ca4ad7a9b7cbc40d10ab89a2999deff",
     "vmlinux_architecture": "ELF32 EM_ARM",
     "expected_kernel_release": "4.9.y",
     "multidtb_bytes": 180224,
@@ -2494,8 +3273,8 @@
         "name": "aml_hardware_dmx.ko",
         "unstripped_bytes": 830460,
         "stripped_bytes": 159032,
-        "unstripped_sha256": "dee800dd51788f63cc5702026efb64f2f50e05acc54e7bd875875cd71a595592",
-        "stripped_sha256": "510454b3ee77a08567c74f18d09e708bf044f2b17b1157bd9a1e9dd8a5a8c4b1",
+        "unstripped_sha256": "d0739533d4a007c4f01318c68dbae7e25e72da0d7d3a1f5255e7bcbce89c255c",
+        "stripped_sha256": "7dba6f4ab287e2c8471a1c93377dd912f4501d2c60441f15042ae4cbb279cb27",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "stream_input,media_clock",
         "license": "GPL"
@@ -2504,8 +3283,8 @@
         "name": "aml_swdmx.ko",
         "unstripped_bytes": 1573352,
         "stripped_bytes": 154712,
-        "unstripped_sha256": "1394a48cd408a1d36deb0418afd39dc039d82aa66ef55646c461d23e1b36686d",
-        "stripped_sha256": "683c8e5afba285f8a210d566dc841f8f76a0591bff12b132227fad13f6908e57",
+        "unstripped_sha256": "6537181023c89341c9a59815fe8f8b60e0d13f5289ecc6985aed0dcf95711609",
+        "stripped_sha256": "febbbfcec6d88c16dc0083fdf0b20bb419ab9ad110bb9f8fc7325d072a0eecb6",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "stream_input,decoder_common",
         "license": "GPL"
@@ -2534,8 +3313,8 @@
         "name": "amvdec_h264.ko",
         "unstripped_bytes": 337940,
         "stripped_bytes": 59340,
-        "unstripped_sha256": "36a6585239ccee73fc2c8fc1488f6b51d53ab6a04e87cbb5d4d981f167258b85",
-        "stripped_sha256": "122600fd10d42aafbcf1cece8511abaec84b1e79bba6393cabbb7fc5993ec310",
+        "unstripped_sha256": "d594e4cf3962397ebe39046a70e6e2c2a74e29a96e407bc0478cffcfe142530b",
+        "stripped_sha256": "c7be066f43fc29e56ca7d3d19be3b2f1ce9303630f583d3405117a5453a82b70",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "decoder_common,firmware,stream_input,media_clock",
         "license": "GPL"
@@ -2554,8 +3333,8 @@
         "name": "amvdec_h265.ko",
         "unstripped_bytes": 672700,
         "stripped_bytes": 166976,
-        "unstripped_sha256": "9d19721506392983ddd1913c3c98438d15412620b79c34c29daeb23eda4c1245",
-        "stripped_sha256": "62e97220bb3ebd214ce4512a2b6a564ca56444a39011e9c3501ebbe982f3b577",
+        "unstripped_sha256": "824ec5acbd4bd91d1d1fbfa37cf14b0f9366ba669a4aa3f6b48ad53f00245030",
+        "stripped_sha256": "953f992b10ea6f9630f3e76922822084ab08ed38e4b27fb0cd2f78178dd01c0c",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "decoder_common,firmware,stream_input,media_clock",
         "license": "GPL"
@@ -2644,8 +3423,8 @@
         "name": "amvdec_ports.ko",
         "unstripped_bytes": 3554980,
         "stripped_bytes": 257452,
-        "unstripped_sha256": "312e048da6add36f7429c61fc49b0350c7fb38c403c2d0a84f7970568028c229",
-        "stripped_sha256": "50d0c277b2a703a51430f67f94bb9ce6b6941ce5044f85bc48313660ec72538e",
+        "unstripped_sha256": "ba73a157de8c69ea2997086083d87f35629ba31c173f0527471d95f4841813ec",
+        "stripped_sha256": "4f870f96bdcc987895bb5e5949d9c842990b65003d69efbee686cf1e02641a41",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "decoder_common,stream_input,media_clock",
         "license": "GPL v2"
@@ -2744,8 +3523,8 @@
         "name": "ddr_window.ko",
         "unstripped_bytes": 132548,
         "stripped_bytes": 10380,
-        "unstripped_sha256": "f9d0895947a65f13b5ef3ecca1e91287442f9f09fb4262298a29ff60509df1d9",
-        "stripped_sha256": "6436c22954c7064ce28f5b1cfe627599d0d7992203ea3843cdb36c463a7853fb",
+        "unstripped_sha256": "646bda76b2971e4630a2dc66ef0d60733957634a3110fa8c51e73735153833f6",
+        "stripped_sha256": "96fb50f8fa8381a41817d57d5d2761e0d181cfb54043c8a7d8e498c4d9fd05b7",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "",
         "license": "GPL v2"
@@ -2754,8 +3533,8 @@
         "name": "decoder_common.ko",
         "unstripped_bytes": 1593348,
         "stripped_bytes": 186872,
-        "unstripped_sha256": "2a57c43ad5e24ab5e7a3eb96790409d0645b2cd13e37a07aca4e318bd9d5adf5",
-        "stripped_sha256": "13ef5a62b63930a1347c42d7e74ec0dc644a2d89499e5c91de1b1f6bb62a1dba",
+        "unstripped_sha256": "be2f4295e2226ac70db353be4eca0993901cb086f34ea5eae955528eaa8e7bb1",
+        "stripped_sha256": "b4582781b55278e29a2defecc4d5ab135247d7d317b7d0972311281a47348bb2",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "media_clock,firmware",
         "license": "GPL,GPL"
@@ -2764,8 +3543,8 @@
         "name": "encoder.ko",
         "unstripped_bytes": 335800,
         "stripped_bytes": 63892,
-        "unstripped_sha256": "356fd4b6520a3a8514346b516bb7a8b74eca05a06ba0f147940c553fdc6d582f",
-        "stripped_sha256": "e30f3c09adacb5d366bf2b39a9a86ea1413faa529a4e61bb63303f74f81edc0f",
+        "unstripped_sha256": "a709e839b810754772bf5a13935c622c2eae1fbe4d6087284cbdd284d990c7c5",
+        "stripped_sha256": "62122cb4cf7ea770894fdc296765f525a39d14ac3463cd2943b1c946880956c0",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "decoder_common,media_clock,firmware",
         "license": "GPL"
@@ -2814,8 +3593,8 @@
         "name": "mali.ko",
         "unstripped_bytes": 6691104,
         "stripped_bytes": 870180,
-        "unstripped_sha256": "aab14242d85851653cb8eb53e88304c171c245fba05fab8f24d32be39d7faac9",
-        "stripped_sha256": "88933e13050a13a2350accfcdd79d8d4642f535d1d17ade67a0c08696cab0a42",
+        "unstripped_sha256": "86daae46ed76a4c24ee70cd9c12685b24dc1a5a45e5a5e904a4a85bea21fe098",
+        "stripped_sha256": "2fb1ad33645a2c7b4e1db59dfbd04fdb67c6ae9bb0bfe219a244977547bb0e03",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "",
         "license": "GPL"
@@ -2824,8 +3603,8 @@
         "name": "media_clock.ko",
         "unstripped_bytes": 391812,
         "stripped_bytes": 36588,
-        "unstripped_sha256": "5b90a517f5903a9bfdc732a7563ea422daa6227b378c75ffeee6bd5d4cdd5a5c",
-        "stripped_sha256": "d49b00a66b21955991e903e5f7f5deffb35e50fd88c36c50987032e063f9652c",
+        "unstripped_sha256": "98f9842112946ae1052c728f94f93d5efbbd3742b2bccb5e713d7390fd8b820b",
+        "stripped_sha256": "1e66d07eb7d8188bd7fa2809bacb882c308c25a68b73de12edc9f70089ead06b",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "",
         "license": "GPL"
@@ -2834,8 +3613,8 @@
         "name": "stream_input.ko",
         "unstripped_bytes": 1709848,
         "stripped_bytes": 181300,
-        "unstripped_sha256": "4b7885c8d792eec8f0518aff2b73b7e6110bf1da6324f49dc0539ee54304876b",
-        "stripped_sha256": "6ceabc0bd35ec775d5c4464bb869a180117ed9a1991596f21c176d4fa35017d4",
+        "unstripped_sha256": "320db1a79ad065ce01f45d690d5062ecfeb04b27a48c9bfbcf03488087cac876",
+        "stripped_sha256": "3277e54df0a95c0f2cc7f8a9289fc176517e81c2ea42a45538e2181aa65755d9",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "decoder_common,firmware,media_clock",
         "license": "GPL"
@@ -2854,8 +3633,8 @@
         "name": "vpu.ko",
         "unstripped_bytes": 276736,
         "stripped_bytes": 52348,
-        "unstripped_sha256": "5b21ad36a90741af73f301dd15f871a829a21030e1942fe724848584f969d47f",
-        "stripped_sha256": "41b81116be5448689d3ca1adf295ffb7a406ff58e0ffae834bb9d14676ca3ac5",
+        "unstripped_sha256": "bea4c27a169c4561dcb9dee89062e8d966697b4223e313f9cbda2168f2ac12ec",
+        "stripped_sha256": "7d4f63e0b012f0954e8d3165d00a0dc219cf12fdfbae68013616220966d6795a",
         "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
         "depends": "media_clock",
         "license": "GPL"
@@ -2875,7 +3654,7 @@
       "stock_ramdisk_gzip_bytes": 1486460,
       "stock_ramdisk_cpio_bytes": 2595072,
       "stock_ramdisk_entry_count": 44,
-      "aligned_ramdisk_gzip_bytes": 3702046,
+      "aligned_ramdisk_gzip_bytes": 3702038,
       "aligned_ramdisk_cpio_bytes": 8779264,
       "aligned_ramdisk_entry_count": 84,
       "stock_init_sha256": "32e4498b8b8bb7958256b7307272d7ddacae45c4862ba6e4dbf7142e70f7d3e1",
@@ -2891,15 +3670,15 @@
         "    mount overlay overlay /vendor/lib/modules ro lowerdir=/lib/modules:/vendor/lib/modules"
       ],
       "init_rc_sha256": "7cf5a31a680e4ef03e6fdc550a579865387de0b0c061898b5655bc690567012b",
-      "rebuilt_cpio_sha256": "f716e1032831bc0836026d0695a053657bf23abdd2b84838f931d37409c297ea",
-      "rebuilt_ramdisk_gzip_sha256": "0f7b74253781ab845c56f7bc766f76cc0bed8e26b0bd25f9e1d47afd4ed24408"
+      "rebuilt_cpio_sha256": "ee2fe00ddcb0f3951cac41c51eb6398cd74f3c6ee121c196dd202125e40ed1f8",
+      "rebuilt_ramdisk_gzip_sha256": "cd9e713ff28affebfc8014e747dd9ef4f709dec1fc693dd92758fe95d1fa05cd"
     },
     "boot_partition_bytes": 16777216,
-    "boot_used_padded_bytes": 13084672,
-    "boot_spare_bytes": 3692544,
+    "boot_used_padded_bytes": 13088768,
+    "boot_spare_bytes": 3688448,
     "fits_whole_boot_partition": true,
     "readback_verified": true,
-    "boot_sha256": "aea79bc0bff803c8153f6c9b3077110b1dc2e8611e7539de000908fd30dec8b9",
+    "boot_sha256": "249a5084d73dda3a93baafef5f0334866f0697d050fd2d5a008959fa226b0b64",
     "board_boot_tested": false,
     "droidspaces_runtime_tested": false,
     "ready_for_flash": false,
