@@ -17,7 +17,12 @@
         "CONFIG_NETFILTER_XT_MATCH_QTAGUID does not exist; the driver source is absent.",
         "CONFIG_AMLOGIC_RESET, CONFIG_ANON_INODES, CONFIG_CRYPTO_SPECK*, CONFIG_DM_VERITY_HASH_PREFETCH_*, CONFIG_FIQ_*, CONFIG_INPUT_KEYCHORD, CONFIG_NVM, CONFIG_R3964, CONFIG_USB_RIO500 do not exist as symbols.",
         "The ARM unwinder is a Kconfig choice, so stock's independent ARM_UNWIND=y plus FRAME_POINTER=y cannot both be set."
-      ]
+      ],
+      "request_fragments": [
+        "ports/stock-arm32-droidspaces/container.config",
+        "ports/stock-arm32-droidspaces/stock-adaptations.config"
+      ],
+      "request_fragments_note": "The 4.9.337 base needs its own adaptation fragment for the unwinder choice, AMLOGIC_RESET_MESON and AMLOGIC_VOUT_CLK_SERVE."
     },
     "amlogic-4.9.113": {
       "role": "Downgraded base: same 4.9.113 release line as the stock kernel, Amlogic G12A/G12B Android vendor tree.",
@@ -49,7 +54,11 @@
       "caveats": [
         "Same release number is NOT the same source. CONFIG_MODVERSIONS=y CRCs are computed from the exact vendor source and config, so stock .ko files still need rebuilding against this tree; only vermagic can be made to match.",
         "No hardware, boot, Droidspaces runtime or vendor module load has been tested on this base."
-      ]
+      ],
+      "request_fragments": [
+        "ports/stock-arm32-droidspaces/container.config"
+      ],
+      "request_fragments_note": "This base already ships the stock spellings, so only the container requirements are requested; nothing is overridden to imitate 4.9.337."
     }
   }
 }

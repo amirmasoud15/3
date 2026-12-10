@@ -98,6 +98,7 @@ jobs:
               handle.write('QTAGUID_NATIVE='+outputs['qtaguid_native']+'\n')
               handle.write('PORT_OVERRIDES='+(base['port_overrides'] or '')+'\n')
               handle.write('ARM32_DEFCONFIG='+base['arm32_defconfig']+'\n')
+              handle.write('REQUESTED_FRAGMENTS='+' '.join(base['request_fragments'])+'\n')
           PY
       - name: Exact stock boot authority and pinned previously examined Amlogic source
         env:
@@ -142,7 +143,8 @@ jobs:
           from stock_arm32_kernel import values
           import subprocess
           source=Path('.cache/a32/kernel');config=Path('.cache/a32/out/.config')
-          for key,value in values(Path('ports/stock-arm32-droidspaces/container.config').read_text()+Path('ports/stock-arm32-droidspaces/stock-adaptations.config').read_text()).items():
+          fragments=''.join(Path(name).read_text() for name in os.environ['REQUESTED_FRAGMENTS'].split())
+          for key,value in values(fragments).items():
               subprocess.run([str(source/'scripts/config'),'--file',str(config),'-d' if value=='n' else '-e',key[7:]],check=True)
           extra=['-d','ANDROID_BINDER_IPC_32BIT','-d','LOCALVERSION_AUTO']
           if os.environ['SOURCE_VERSION']=='4.9.113':
@@ -161,7 +163,7 @@ jobs:
           from pathlib import Path
           sys.path.insert(0,'tools')
           from stock_arm32_kernel import values,safe
-          target=values(Path('.cache/a32/out/.config').read_text());requested=values(Path('ports/stock-arm32-droidspaces/container.config').read_text()+Path('ports/stock-arm32-droidspaces/stock-adaptations.config').read_text())
+          target=values(Path('.cache/a32/out/.config').read_text());requested=values(''.join(Path(name).read_text() for name in os.environ['REQUESTED_FRAGMENTS'].split()))
           missing={k:{'requested':v,'resolved':target.get(k)} for k,v in requested.items() if target.get(k,'n')!=v}
           checks={'CONFIG_ARM':'y','CONFIG_ARM64':'n','CONFIG_ARM64_A32':'y','CONFIG_ANDROID_BINDER_IPC':'y','CONFIG_ANDROID_BINDER_IPC_32BIT':'n','CONFIG_SECURITY_SELINUX':'y'}
           bad={k:target.get(k,'n') for k,v in checks.items() if target.get(k,'n')!=v}
@@ -182,12 +184,8 @@ jobs:
                       --target .cache/a32/out/.config
                       --source .cache/a32/kernel
                       --source-version "$SOURCE_VERSION")
-          REQUESTED=(ports/stock-arm32-droidspaces/container.config)
-          if [ "$SOURCE_VERSION" = "4.9.337" ]; then
-            REQUESTED+=(ports/stock-arm32-droidspaces/stock-adaptations.config)
-          fi
           if [ "$QTAGUID_NATIVE" = "true" ]; then ALIGN_ARGS+=(--qtaguid-native); fi
-          python3 tools/stock_alignment.py "${ALIGN_ARGS[@]}" --requested "${REQUESTED[@]}" \
+          python3 tools/stock_alignment.py "${ALIGN_ARGS[@]}" --requested ${REQUESTED_FRAGMENTS} \
             --output reports/stock-arm32/stock-alignment.json
           python3 - <<'PY'
           import json
