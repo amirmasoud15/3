@@ -36,8 +36,7 @@ jobs:
             .cache/qtaguid-ledger/scenarios "$case"
           done
           python3 -m unittest discover -s tests -p test_qtaguid_ledger_prototype.py -v
-      - name: Regenerate model report and compare with committed report (non-fatal)
-        continue-on-error: true
+      - name: Regenerate model report and compare with committed report
         run: |
           set -euo pipefail
           mkdir -p reports/stock-arm32
@@ -59,10 +58,3 @@ jobs:
           print('HOST-ONLY DESIGN MODEL ONLY. report equals committed:', equal,
                 '; ready_for_flash=false.')
           PY
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        continue-on-error: true
-        with:
-          name: QTAGUID-ledger-design-model-NOT-KERNEL
-          path: reports/stock-arm32/
-          retention-days: 14
