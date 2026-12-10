@@ -233,14 +233,19 @@ int main(void) {
         self.assertEqual(tb['tar_sha256'], '98f2a74568390a1d837ef1a6009e037c0e19adcc71360cd8d762f2a11b015eb4')
         self.assertEqual(tb['make_vars'], ['CONFIG_TB_DETECT=m'])
         self.assertEqual(tb['prebuilt_objects'], ['32bit/tbff_fwalg_20190319.o_shipped'])
-        hdr_stub = next(x for x in profile['sources'] if x['id'] == 'hdr10_tmo_alg')
-        self.assertTrue(hdr_stub['noop_compat_stub'])
-        self.assertEqual(hdr_stub['local_dir'], 'ports/stock-arm32-droidspaces/noop-modules/hdr10_tmo_alg')
-        for rel, expected_sha in hdr_stub['local_files'].items():
-            self.assertEqual(hashlib.sha256((ROOT / hdr_stub['local_dir'] / rel).read_bytes()).hexdigest(), expected_sha)
+        mali = next(x for x in profile['sources'] if x['id'] == 'mali')
+        self.assertIn('BUILD=release', mali['make_vars'])
+        self.assertTrue(any(f['source'] == 'mali/linux/mali_sync.c' for f in mali['files']))
+        self.assertTrue(any(f['source'] == 'mali/linux/mali_internal_sync.c' for f in mali['files']))
+        self.assertTrue(media.get('extra_files'))
+        self.assertTrue(any(e['file'].endswith('amstream.c') for e in media.get('source_edits', [])))
+        hdr_real = next(x for x in profile['sources'] if x['id'] == 'hdr10_tmo_alg')
+        self.assertFalse(hdr_real.get('noop_compat_stub', False))
+        self.assertEqual(hdr_real['local_dir'], 'ports/stock-arm32-droidspaces/real-modules/hdr10_tmo_alg')
+        for rel, expected_sha in hdr_real['local_files'].items():
+            self.assertEqual(hashlib.sha256((ROOT / hdr_real['local_dir'] / rel).read_bytes()).hexdigest(), expected_sha)
         for source in profile['sources']:
             if 'local_dir' in source:
-                self.assertTrue(source.get('noop_compat_stub'))
                 self.assertTrue(source.get('local_files'))
                 continue
             self.assertRegex(source['commit'], r'^[0-9a-f]{40}$')
@@ -250,30 +255,64 @@ int main(void) {
                     self.assertRegex(row['blob'], r'^[0-9a-f]{40}$')
             else:
                 self.assertRegex(source['tar_sha256'], r'^[0-9a-f]{64}$')
+            for row in source.get('extra_files', []):
+                self.assertRegex(row['blob'], r'^[0-9a-f]{40}$')
 
-    def test_local_noop_stub_prepare_and_host_c_contract(self):
+    def test_local_noop_and_real_module_prepare_and_host_c_contracts(self):
+        noop_dir = ROOT / 'ports/stock-arm32-droidspaces/noop-modules/hdr10_tmo_alg'
+        noop_stub = {
+            'id': 'hdr10_tmo_alg_noop',
+            'local_dir': 'ports/stock-arm32-droidspaces/noop-modules/hdr10_tmo_alg',
+            'noop_compat_stub': True,
+            'local_files': {
+                rel: hashlib.sha256((noop_dir / rel).read_bytes()).hexdigest()
+                for rel in ('Makefile', 'hdr10_tmo_alg.c')
+            },
+        }
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes-4.9.113.json').read_text())
-        hdr_stub = next(x for x in profile['sources'] if x['id'] == 'hdr10_tmo_alg')
+        hdr_real = next(x for x in profile['sources'] if x['id'] == 'hdr10_tmo_alg')
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory) / 'prepared'
-            prepare(hdr_stub, root)
+            root = Path(directory) / 'prepared_noop'
+            prepare(noop_stub, root)
             self.assertTrue((root / 'Makefile').is_file())
             self.assertTrue((root / 'hdr10_tmo_alg.c').is_file())
-            with self.assertRaisesRegex(ValueError, 'noop_compat_stub'):
-                prepare({**hdr_stub, 'noop_compat_stub': False}, Path(directory) / 'bad_flag')
             with self.assertRaisesRegex(ValueError, 'noop-modules'):
-                prepare({**hdr_stub, 'local_dir': 'tools'}, Path(directory) / 'bad_dir')
+                prepare({**noop_stub, 'noop_compat_stub': False}, Path(directory) / 'bad_flag')
+            with self.assertRaisesRegex(ValueError, 'real-modules'):
+                prepare({**hdr_real, 'local_dir': 'tools'}, Path(directory) / 'bad_dir')
             with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
-                prepare({**hdr_stub, 'local_files': {**hdr_stub['local_files'], 'Makefile': '0' * 64}},
+                prepare({**hdr_real, 'local_files': {**hdr_real['local_files'], 'Makefile': '0' * 64}},
                         Path(directory) / 'bad_sha')
+            root_real = Path(directory) / 'prepared_real'
+            prepare(hdr_real, root_real)
+            self.assertTrue((root_real / 'hdr10_tmo_alg.c').is_file())
         compiler = shutil.which('cc')
         if not compiler:
             self.skipTest('Host C compiler unavailable')
         with tempfile.TemporaryDirectory() as directory:
             inc = Path(directory) / 'include/linux'
-            inc.mkdir(parents=True)
+            amv = inc / 'amlogic/media/amvecm'
+            amv.mkdir(parents=True)
             (inc / 'init.h').write_text('#define __init\n#define __exit\n')
-            (inc / 'kernel.h').write_text('#include <stdio.h>\n#define pr_info(...) ((void)0)\n')
+            (inc / 'types.h').write_text(
+                '#include <stdint.h>\n#include <stdbool.h>\n'
+                'typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef uint64_t u64;\n'
+                'typedef int32_t s32; typedef int64_t s64;\n'
+            )
+            (inc / 'kernel.h').write_text(
+                '#include <stdio.h>\n'
+                '#define pr_info(...) ((void)0)\n'
+                '#define clamp_t(type, val, lo, hi) ((type)((val)<(lo)?(lo):((val)>(hi)?(hi):(val))))\n'
+                '#define min_t(type, a, b) ((type)((a)<(b)?(a):(b)))\n'
+                '#define max_t(type, a, b) ((type)((a)>(b)?(a):(b)))\n'
+                '#define max(a, b) ((a)>(b)?(a):(b))\n'
+            )
+            (inc / 'string.h').write_text('#include <string.h>\n')
+            (inc / 'errno.h').write_text('#define ENODEV 19\n')
+            (inc / 'math64.h').write_text(
+                'static inline int64_t div64_s64(int64_t n, int64_t d){return d?n/d:0;}\n'
+                'static inline uint64_t div64_u64(uint64_t n, uint64_t d){return d?n/d:0;}\n'
+            )
             (inc / 'module.h').write_text(
                 '#include <assert.h>\n'
                 '#define module_param(name, type, perm) static const char *_parm_##name = #name ":" #type\n'
@@ -282,23 +321,60 @@ int main(void) {
                 '#define MODULE_AUTHOR(x)\n'
                 '#define MODULE_LICENSE(x)\n'
                 '#define MODULE_VERSION(x)\n'
+                '#define EXPORT_SYMBOL(x)\n'
                 'typedef int (*initfn_t)(void); typedef void (*exitfn_t)(void);\n'
                 'static initfn_t _reg_init; static exitfn_t _reg_exit;\n'
                 '#define module_init(fn) __attribute__((constructor)) static void _set_i(void){_reg_init=fn;}\n'
                 '#define module_exit(fn) __attribute__((constructor)) static void _set_e(void){_reg_exit=fn;}\n'
             )
+            (amv / 'hdr10_tmo_alg.h').write_text(
+                '#ifndef _HDR10_TMO_ALG_H\n#define _HDR10_TMO_ALG_H\n'
+                'struct aml_vm_reg { u32 ogain_lut[149]; };\n'
+                'struct aml_tmo_reg_sw {\n'
+                '  int tmo_en, reg_highlight, reg_hist_th, reg_light_th;\n'
+                '  int reg_highlight_th1, reg_highlight_th2, reg_display_e;\n'
+                '  int reg_middle_a, reg_middle_a_adj, reg_middle_b, reg_middle_s;\n'
+                '  int reg_max_th1, reg_middle_th, reg_thold1, reg_thold2, reg_thold3, reg_thold4;\n'
+                '  int reg_max_th2, reg_pnum_th, reg_hl0, reg_hl1, reg_hl2, reg_hl3;\n'
+                '  int reg_display_adj, reg_avg_th, reg_avg_adj, reg_low_adj;\n'
+                '  int reg_high_en, reg_high_adj1, reg_high_adj2, reg_high_maxdiff, reg_high_mindiff;\n'
+                '  unsigned int alpha; unsigned int *eo_lut; int w, h; int *oo_gain;\n'
+                '  void (*pre_hdr10_tmo_alg)(struct aml_tmo_reg_sw *reg_tmo, u32 *gain, int *hist);\n'
+                '};\n'
+                'struct aml_tmo_reg_sw *tmo_fw_param_get(void);\n'
+                '#endif\n'
+            )
             driver = Path(directory) / 'harness.c'
-            src_c = (ROOT / hdr_stub['local_dir'] / 'hdr10_tmo_alg.c').read_text()
+            src_c = (ROOT / hdr_real['local_dir'] / 'hdr10_tmo_alg.c').read_text()
             driver.write_text(
-                src_c + '\nint main(void) {\n'
+                '#include <linux/types.h>\n'
+                '#include <linux/amlogic/media/amvecm/hdr10_tmo_alg.h>\n'
+                'static unsigned int test_eo[143];\n'
+                'static struct aml_tmo_reg_sw fake_reg = {\n'
+                '  .tmo_en = 1, .reg_highlight = 185, .reg_light_th = 110, .reg_hist_th = 120,\n'
+                '  .reg_display_e = 700, .reg_middle_a = 102, .reg_middle_a_adj = 315,\n'
+                '  .reg_middle_b = 27, .reg_middle_s = 64, .reg_pnum_th = 5000,\n'
+                '  .reg_low_adj = 38, .reg_high_en = 2, .reg_high_adj1 = 13,\n'
+                '  .reg_avg_adj = 150, .eo_lut = test_eo, .w = 1920, .h = 1080\n'
+                '};\n'
+                'struct aml_tmo_reg_sw *tmo_fw_param_get(void) { return &fake_reg; }\n'
+                + src_c + '\n'
+                'int main(void) {\n'
+                '    u32 gain[149] = {0}; int hist[128] = {0}; int i;\n'
+                '    for (i = 0; i < 143; i++) test_eo[i] = (u32)(i * 1877170U);\n'
+                '    hist[80] = 500000; hist[115] = 20000;\n'
                 '    (void)_parm_alpha; (void)_parm_hdr10_tmo_debug;\n'
-                '    assert(alpha == 0 && hdr10_tmo_debug == 0);\n'
+                '    assert(alpha == 250 && hdr10_tmo_debug == 0);\n'
                 '    assert(_reg_init && _reg_init() == 0);\n'
+                '    assert(fake_reg.pre_hdr10_tmo_alg != NULL);\n'
+                '    fake_reg.pre_hdr10_tmo_alg(&fake_reg, gain, hist);\n'
+                '    assert(gain[0] > 0 && gain[148] > 0 && gain[148] < 1024);\n'
                 '    assert(_reg_exit); _reg_exit();\n'
+                '    assert(fake_reg.pre_hdr10_tmo_alg == NULL);\n'
                 '    return 0;\n'
                 '}\n'
             )
-            bin_path = Path(directory) / 'stub_check'
+            bin_path = Path(directory) / 'real_tmo_check'
             subprocess.run([compiler, '-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror',
                             '-I', str(Path(directory) / 'include'), str(driver), '-o', str(bin_path)],
                            check=True, capture_output=True)

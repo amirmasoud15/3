@@ -502,5 +502,299 @@
     "new": "\telse\n\t\treturn hdr_process_select;\n\n\tif (is_meson_tl1_cpu() || is_meson_gxlx2_cpu())\n\t\tbit_depth = 10;\n\n#ifdef HDR2_MODULE",
     "count": 1,
     "reason": "Set HDR2 bit_depth = 10 on GXLX2 in hdr_func() (verified in stock hdr_func)."
+  },
+  {
+    "file": "drivers/amlogic/media/common/Kconfig",
+    "old": "source \"drivers/amlogic/media/common/rdma/Kconfig\"\nsource \"drivers/amlogic/media/common/vfm/Kconfig\"",
+    "new": "source \"drivers/amlogic/media/common/rdma/Kconfig\"\nsource \"drivers/amlogic/media/common/uvm/Kconfig\"\nsource \"drivers/amlogic/media/common/vfm/Kconfig\"",
+    "count": 1,
+    "reason": "Wire stock AMLOGIC_UVM_CORE/ALLOCATOR/ION_DELAY_ALLOC Kconfig into drivers/amlogic/media/common/Kconfig."
+  },
+  {
+    "file": "drivers/amlogic/media/common/Makefile",
+    "old": "obj-$(CONFIG_AMLOGIC_MEDIA_RDMA)\t+=\trdma/\nobj-$(CONFIG_AMLOGIC_MEDIA_VFM)\t+=\tvfm/",
+    "new": "obj-$(CONFIG_AMLOGIC_MEDIA_RDMA)\t+=\trdma/\nobj-$(CONFIG_AMLOGIC_UVM_CORE)\t\t+=\tuvm/\nobj-$(CONFIG_AMLOGIC_MEDIA_VFM)\t+=\tvfm/",
+    "count": 1,
+    "reason": "Build backported UVM subsystem when CONFIG_AMLOGIC_UVM_CORE is enabled."
+  },
+  {
+    "file": "drivers/amlogic/media/video_processor/Kconfig",
+    "old": "source \"drivers/amlogic/media/video_processor/videosync/Kconfig\"\nendif",
+    "new": "source \"drivers/amlogic/media/video_processor/videosync/Kconfig\"\nsource \"drivers/amlogic/media/video_processor/v4lvideo/Kconfig\"\nsource \"drivers/amlogic/media/video_processor/video_composer/Kconfig\"\nsource \"drivers/amlogic/media/video_processor/videotunnel/Kconfig\"\nendif",
+    "count": 1,
+    "reason": "Wire stock AMLOGIC_V4L_VIDEO3, AMLOGIC_VIDEO_COMPOSER, and AMLOGIC_VIDEO_TUNNEL Kconfigs."
+  },
+  {
+    "file": "drivers/amlogic/media/video_processor/Makefile",
+    "old": "obj-$(CONFIG_AMLOGIC_VIDEOSYNC)\t+= videosync/",
+    "new": "obj-$(CONFIG_AMLOGIC_VIDEOSYNC)\t+= videosync/\nobj-$(CONFIG_AMLOGIC_V4L_VIDEO3)\t+= v4lvideo/\nobj-$(CONFIG_AMLOGIC_VIDEO_COMPOSER)\t+= video_composer/\nobj-$(CONFIG_AMLOGIC_VIDEO_TUNNEL)\t+= videotunnel/",
+    "count": 1,
+    "reason": "Build backported v4lvideo, video_composer, and videotunnel drivers."
+  },
+  {
+    "file": "drivers/amlogic/media/video_processor/videosync/Makefile",
+    "old": "obj-$(CONFIG_AMLOGIC_VIDEOSYNC) += videosync.o",
+    "new": "obj-$(CONFIG_AMLOGIC_VIDEOSYNC) += videosync.o\nifeq ($(CONFIG_AMLOGIC_VIDEO_TUNNEL),y)\nifeq ($(CONFIG_AMLOGIC_V4L_VIDEO3),y)\nobj-$(CONFIG_AMLOGIC_VIDEOSYNC) += tunnel_sync.o\nendif\nendif",
+    "count": 1,
+    "reason": "Build clean-room stock-parity tunnel_sync.o when AMLOGIC_VIDEOSYNC, VIDEO_TUNNEL, and V4L_VIDEO3 are enabled."
+  },
+  {
+    "file": "include/linux/amlogic/media/amdolbyvision/dolby_vision.h",
+    "old": "#ifndef _DV_H_\n#define _DV_H_",
+    "new": "#ifndef _DV_H_\n#define _DV_H_\n\n#define MD_BUF_SIZE 1024\n#define COMP_BUF_SIZE 8196",
+    "count": 1,
+    "reason": "Expose MD_BUF_SIZE and COMP_BUF_SIZE constants needed by backported v4lvideo."
+  },
+  {
+    "file": "include/linux/amlogic/media/amvecm/amvecm.h",
+    "old": "#include <linux/amlogic/media/utils/amstream.h>",
+    "new": "#include <linux/amlogic/media/utils/amstream.h>\n#include <linux/amlogic/media/amvecm/hdr10_tmo_alg.h>",
+    "count": 1,
+    "reason": "Include hdr10_tmo_alg.h so struct hdr_tmo_sw and aml_tmo_reg_sw are available to amvecm and external hdr10_tmo_alg.ko."
+  },
+  {
+    "file": "include/linux/amlogic/media/amvecm/amvecm.h",
+    "old": "#define AMVECM_IOC_G_HDR_TM  _IOR(_VE_CM, 0x64, struct hdr_tone_mapping_s)",
+    "new": "#define AMVECM_IOC_G_HDR_TM  _IOR(_VE_CM, 0x64, struct hdr_tone_mapping_s)\n#define AMVECM_IOC_S_HDR_TMO\t_IOW(_VE_CM, 0x74, struct hdr_tmo_sw)\n#define AMVECM_IOC_G_HDR_TMO\t_IOR(_VE_CM, 0x75, struct hdr_tmo_sw)",
+    "count": 1,
+    "reason": "Add AMVECM_IOC_{S,G}_HDR_TMO ioctls matching stock hdr10_tmo_fw interface."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/Makefile",
+    "old": "am_vecm-objs += hdr/am_hdr10_plus_ootf.o",
+    "new": "am_vecm-objs += hdr/am_hdr10_plus_ootf.o\nam_vecm-objs += hdr/am_hdr10_tmo_fw.o",
+    "count": 1,
+    "reason": "Compile am_hdr10_tmo_fw.o exporting tmo_fw_param_get() for hdr10_tmo_alg.ko."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "#include <linux/amlogic/media/amvecm/amvecm.h>",
+    "new": "#include <linux/amlogic/media/amvecm/amvecm.h>\n#include \"hdr/am_hdr10_tmo_fw.h\"",
+    "count": 1,
+    "reason": "Include am_hdr10_tmo_fw.h in amvecm.c for HDR10 TMO ioctl and sysfs control."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\tcase AMVECM_IOC_G_HDR_TYPE:\n\t\targp = (void __user *)arg;\n\t\tif (copy_to_user(argp,\n\t\t\t\t&hdr_source_type, sizeof(enum hdr_type_e)))\n\t\t\tret = -EFAULT;\n\t\tbreak;",
+    "new": "\tcase AMVECM_IOC_G_HDR_TYPE:\n\t\targp = (void __user *)arg;\n\t\tif (copy_to_user(argp,\n\t\t\t\t&hdr_source_type, sizeof(enum hdr_type_e)))\n\t\t\tret = -EFAULT;\n\t\tbreak;\n\tcase AMVECM_IOC_S_HDR_TMO: {\n\t\tstruct hdr_tmo_sw pre_tmo_reg;\n\t\tif (copy_from_user(&pre_tmo_reg, (void __user *)arg,\n\t\t\t\t   sizeof(struct hdr_tmo_sw)))\n\t\t\tret = -EFAULT;\n\t\telse\n\t\t\thdr10_tmo_reg_set(&pre_tmo_reg);\n\t\tbreak;\n\t}\n\tcase AMVECM_IOC_G_HDR_TMO: {\n\t\tstruct hdr_tmo_sw pre_tmo_reg;\n\t\thdr10_tmo_reg_get(&pre_tmo_reg);\n\t\tif (copy_to_user((void __user *)arg, &pre_tmo_reg,\n\t\t\t\t sizeof(struct hdr_tmo_sw)))\n\t\t\tret = -EFAULT;\n\t\tbreak;\n\t}",
+    "count": 1,
+    "reason": "Handle AMVECM_IOC_{S,G}_HDR_TMO ioctls via am_hdr10_tmo_fw."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.h",
+    "old": "extern int oo_y_lut_hdr_sdr_def[149];",
+    "new": "extern int oo_y_lut_hdr_sdr_def[149];\nextern u32 hdr_hist[16][128];",
+    "count": 1,
+    "reason": "Export HDR2 histogram table to am_hdr10_tmo_fw.c."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+    "old": "#include \"set_hdr2_v0.h\"",
+    "new": "#include \"set_hdr2_v0.h\"\n#include \"hdr/am_hdr10_tmo_fw.h\"",
+    "count": 1,
+    "reason": "Include am_hdr10_tmo_fw.h so set_hdr2_v0.c drives dynamic HDR10 TMO generation."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+    "old": "#define NUM_HDR_HIST 16\nstatic u32 hdr_hist[NUM_HDR_HIST][128];",
+    "new": "#define NUM_HDR_HIST 16\nu32 hdr_hist[NUM_HDR_HIST][128];",
+    "count": 1,
+    "reason": "Make hdr_hist non-static so am_hdr10_tmo_fw.c feeds live frame histograms into hdr10_tmo_alg.ko."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+    "old": "\t} else if (hdr_process_select == HDR_SDR ||\n\t\thdr_process_select == HDR10P_SDR) {\n\t\tfor (i = 0; i < HDR2_OETF_LUT_SIZE; i++) {\n\t\t\thdr_lut_param.oetf_lut[i]  = oe_y_lut_sdr[i];\n\t\t\thdr_lut_param.ogain_lut[i] = oo_y_lut_hdr_sdr[i];",
+    "new": "\t} else if (hdr_process_select == HDR_SDR ||\n\t\thdr_process_select == HDR10P_SDR) {\n\t\tu32 tmo_gain[HDR2_OOTF_LUT_SIZE];\n\t\tif (tmo_fw_param_get()->tmo_en &&\n\t\t    tmo_fw_param_get()->pre_hdr10_tmo_alg) {\n\t\t\tmemcpy(tmo_gain, oo_y_lut_hdr_sdr, sizeof(tmo_gain));\n\t\t\thdr10_tmo_gen(tmo_gain);\n\t\t\tfor (i = 0; i < HDR2_OOTF_LUT_SIZE; i++)\n\t\t\t\too_y_lut_hdr_sdr[i] = tmo_gain[i];\n\t\t}\n\t\tfor (i = 0; i < HDR2_OETF_LUT_SIZE; i++) {\n\t\t\thdr_lut_param.oetf_lut[i]  = oe_y_lut_sdr[i];\n\t\t\thdr_lut_param.ogain_lut[i] = oo_y_lut_hdr_sdr[i];",
+    "count": 1,
+    "reason": "Invoke hdr10_tmo_gen() from HDR-to-SDR LUT setup when dynamic TMO callback is registered."
+  },
+  {
+    "file": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+    "old": "static bool lmv_lock_win_en;\nmodule_param_named(lmv_lock_win_en, lmv_lock_win_en, bool, 0644);",
+    "new": "static bool lmv_lock_win_en;\nmodule_param_named(lmv_lock_win_en, lmv_lock_win_en, bool, 0644);\n\nunsigned char di_get_lmv_en(void)\n{\n\treturn (unsigned char)lmv_lock_win_en;\n}\nEXPORT_SYMBOL(di_get_lmv_en);",
+    "count": 1,
+    "reason": "Add stock di_get_lmv_en() helper returning lmv_lock_win_en."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/vdac/vdac_dev.c",
+    "old": "void vdac_set_ctrl0_ctrl1(unsigned int ctrl0, unsigned int ctrl1)",
+    "new": "int vdac_vref_adj(unsigned int value)\n{\n\tstruct meson_vdac_ctrl_s *table;\n\tunsigned int reg;\n\tunsigned int bit = 16;\n\tint i = 0;\n\n\tif (!s_vdac_data) {\n\t\tpr_err(\"\\n%s: s_vdac_data NULL\\n\", __func__);\n\t\treturn -1;\n\t}\n\ttable = s_vdac_data->ctrl_table;\n\treg = s_vdac_data->reg_cntl0;\n\twhile (i < VDAC_CTRL_MAX) {\n\t\tif (table[i].reg == VDAC_REG_MAX)\n\t\t\tbreak;\n\t\tif (table[i].reg == reg && table[i].bit == bit) {\n\t\t\tvdac_hiu_reg_setb(reg, value, bit, table[i].len);\n\t\t\treturn 0;\n\t\t}\n\t\ti++;\n\t}\n\treturn -1;\n}\nEXPORT_SYMBOL(vdac_vref_adj);\n\nint vdac_gsw_adj(unsigned int value)\n{\n\tstruct meson_vdac_ctrl_s *table;\n\tunsigned int reg;\n\tunsigned int bit = 0;\n\tint i = 0;\n\n\tif (!s_vdac_data) {\n\t\tpr_err(\"\\n%s: s_vdac_data NULL\\n\", __func__);\n\t\treturn -1;\n\t}\n\ttable = s_vdac_data->ctrl_table;\n\treg = s_vdac_data->reg_cntl1;\n\twhile (i < VDAC_CTRL_MAX) {\n\t\tif (table[i].reg == VDAC_REG_MAX)\n\t\t\tbreak;\n\t\tif (table[i].reg == reg && table[i].bit == bit) {\n\t\t\tvdac_hiu_reg_setb(reg, value, bit, table[i].len);\n\t\t\treturn 0;\n\t\t}\n\t\ti++;\n\t}\n\treturn -1;\n}\nEXPORT_SYMBOL(vdac_gsw_adj);\n\nvoid vdac_set_ctrl0_ctrl1(unsigned int ctrl0, unsigned int ctrl1)",
+    "count": 1,
+    "reason": "Add stock vdac_vref_adj() and vdac_gsw_adj() HIU calibration helpers."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+    "old": "static ssize_t show_hdmi_hdr_status(struct device *dev,",
+    "new": "static ssize_t show_hdmi_used(struct device *dev,\n\t\t\t      struct device_attribute *attr, char *buf)\n{\n\treturn snprintf(buf, PAGE_SIZE, \"%d\", hdmitx_device.already_used);\n}\n\nstatic ssize_t show_hdmi_hdr_status(struct device *dev,",
+    "count": 1,
+    "reason": "Add show_hdmi_used sysfs reader matching stock hdmitx."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+    "old": "static DEVICE_ATTR(hdmi_hdr_status, 0444, show_hdmi_hdr_status, NULL);",
+    "new": "static DEVICE_ATTR(hdmi_used, 0444, show_hdmi_used, NULL);\nstatic DEVICE_ATTR(hdmi_hdr_status, 0444, show_hdmi_hdr_status, NULL);",
+    "count": 1,
+    "reason": "Declare dev_attr_hdmi_used sysfs attribute."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+    "old": "\tret = device_create_file(dev, &dev_attr_contenttype_mode);",
+    "new": "\tret = device_create_file(dev, &dev_attr_contenttype_mode);\n\tret = device_create_file(dev, &dev_attr_hdmi_used);",
+    "count": 1,
+    "reason": "Expose /sys/class/amhdmitx/amhdmitx0/hdmi_used for Android display HAL."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+    "old": "static void set_phy_by_mode(unsigned int mode)",
+    "new": "static void set_tm2b_phy_para(unsigned int mode)\n{\n\tswitch (mode) {\n\tcase HDMI_PHYPARA_6G:\n\tcase HDMI_PHYPARA_4p5G:\n\tcase HDMI_PHYPARA_3p7G:\n\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL0, 0x33eb65c4);\n\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL3, 0x2ab0ff3b);\n\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL5, 0x0000080b);\n\t\tbreak;\n\tcase HDMI_PHYPARA_3G:\n\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL0, 0x33eb42a5);\n\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL3, 0x2ab0ff3b);\n\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL5, 0x00000003);\n\t\tbreak;\n\tcase HDMI_PHYPARA_270M:\n\tcase HDMI_PHYPARA_DEF:\n\tdefault:\n\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL0, 0x33eb4262);\n\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL3, 0x2ab0ff3b);\n\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL5, 0x00000003);\n\t\tbreak;\n\t}\n}\n\nstatic void set_phy_by_mode(unsigned int mode)",
+    "count": 1,
+    "reason": "Add set_tm2b_phy_para() matching stock hdmitx PHY table."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+    "old": "\tcase MESON_CPU_ID_TM2:\n\t\tswitch (mode) {\n\t\tcase HDMI_PHYPARA_6G: /* 5.94/4.5/3.7Gbps */\n\t\tcase HDMI_PHYPARA_4p5G:\n\t\tcase HDMI_PHYPARA_3p7G:\n\t\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL0, 0x33EB65c4);\n\t\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL3, 0x2ab0ff3b);\n\t\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL5, 0x0000080b);\n\t\t\tbreak;\n\t\tcase HDMI_PHYPARA_3G: /* 2.97Gbps */\n\t\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL0, 0x33eb42a5);\n\t\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL3, 0x2ab0ff3b);\n\t\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL5, 0x00000003);\n\t\t\tbreak;\n\t\tcase HDMI_PHYPARA_270M: /* 1.485Gbps, and below */\n\t\tcase HDMI_PHYPARA_DEF:\n\t\tdefault:\n\t\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL0, 0x33eb4262);\n\t\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL3, 0x2ab0ff3b);\n\t\t\thd_write_reg(P_TM2_HHI_HDMI_PHY_CNTL5, 0x00000003);\n\t\t\tbreak;\n\t\t}\n\t\tbreak;",
+    "new": "\tcase MESON_CPU_ID_TM2:\n\t\tset_tm2b_phy_para(mode);\n\t\tbreak;",
+    "count": 1,
+    "reason": "Call set_tm2b_phy_para() from MESON_CPU_ID_TM2 branch."
+  },
+  {
+    "file": "drivers/amlogic/ddr_tool/dmc_monitor.c",
+    "old": "static struct platform_driver dmc_monitor_driver = {\n\t.driver = {\n\t\t.name  = \"dmc_monitor\",\n\t\t.owner = THIS_MODULE,\n\t#ifdef CONFIG_OF\n\t\t.of_match_table = dmc_monitor_match,\n\t#endif\n\t},\n\t.probe = dmc_monitor_probe,\n\t.remove = dmc_monitor_remove,\n};",
+    "new": "#ifdef CONFIG_PM\nstatic int dmc_suspend(struct platform_device *pdev, pm_message_t state)\n{\n\tif (dmc_mon && dmc_mon->device)\n\t\tdmc_monitor_disable();\n\tpr_info(\"%s\\n\", __func__);\n\treturn 0;\n}\n\nstatic int dmc_resume(struct platform_device *pdev)\n{\n\tif (dmc_mon && dmc_mon->device)\n\t\tdmc_set_monitor(dmc_mon->addr_start, dmc_mon->addr_end,\n\t\t\t\tdmc_mon->device, 1);\n\tpr_info(\"%s\\n\", __func__);\n\treturn 0;\n}\n#endif\n\nstatic struct platform_driver dmc_monitor_driver = {\n\t.driver = {\n\t\t.name  = \"dmc_monitor\",\n\t\t.owner = THIS_MODULE,\n\t#ifdef CONFIG_OF\n\t\t.of_match_table = dmc_monitor_match,\n\t#endif\n\t},\n\t.probe = dmc_monitor_probe,\n\t.remove = dmc_monitor_remove,\n#ifdef CONFIG_PM\n\t.suspend = dmc_suspend,\n\t.resume = dmc_resume,\n#endif\n};",
+    "count": 1,
+    "reason": "Wire dmc_suspend() and dmc_resume() PM callbacks matching stock dmc_monitor."
+  },
+  {
+    "file": "drivers/amlogic/media/common/ge2d/ge2d_dmabuf.h",
+    "old": "void ge2d_dma_buffer_unmap(struct aml_dma_cfg *cfg);",
+    "new": "void ge2d_dma_buffer_unmap(struct aml_dma_cfg *cfg);\nint ge2d_dma_buffer_unmap_info(struct aml_dma_buffer *buffer,\n\t\t\t       struct aml_dma_cfg *cfg);",
+    "count": 1,
+    "reason": "Declare ge2d_dma_buffer_unmap_info()."
+  },
+  {
+    "file": "drivers/amlogic/media/common/ge2d/ge2d_dmabuf.c",
+    "old": "\tdma_buf_put(dbuf);\n\n\tge2d_log_dbg(\"%s, dbuf=0x%p\\n\", __func__, dbuf);\n}",
+    "new": "\tdma_buf_put(dbuf);\n\n\tge2d_log_dbg(\"%s, dbuf=0x%p\\n\", __func__, dbuf);\n}\n\nint ge2d_dma_buffer_unmap_info(struct aml_dma_buffer *buffer,\n\t\t\t       struct aml_dma_cfg *cfg)\n{\n\tint i;\n\n\tif (!buffer || !cfg || cfg->fd < 0)\n\t\treturn -EINVAL;\n\n\tfor (i = 0; i < AML_MAX_DMABUF; i++) {\n\t\tif (buffer->gd_buffer[i].alloc &&\n\t\t    cfg->dbuf == buffer->gd_buffer[i].dbuf) {\n\t\t\tge2d_dma_buffer_unmap(cfg);\n\t\t\tbreak;\n\t\t}\n\t}\n\treturn 0;\n}",
+    "count": 1,
+    "reason": "Add stock ge2d_dma_buffer_unmap_info() checking active gd_buffer slots before unmap."
+  },
+  {
+    "file": "drivers/amlogic/debug/debug_lockup.c",
+    "old": "#include <linux/uaccess.h>",
+    "new": "#include <linux/uaccess.h>\n#include <linux/amlogic/debug_ftrace_ramoops.h>",
+    "count": 1,
+    "reason": "Include debug_ftrace_ramoops.h for pstore_ftrace_io_tag() in debug_lockup."
+  },
+  {
+    "file": "drivers/amlogic/debug/debug_lockup.c",
+    "old": "#define CCCNT_WARN\t\t1000",
+    "new": "#define CCCNT_WARN\t\t15000",
+    "count": 1,
+    "reason": "Match stock/lineage-4.9 CCCNT_WARN threshold of 15000."
+  },
+  {
+    "file": "drivers/amlogic/debug/debug_lockup.c",
+    "old": "static unsigned long out_thr = OUT_WIN;\ncore_param(out_thr, out_thr, ulong, 0644);",
+    "new": "static unsigned long out_thr = OUT_WIN;\ncore_param(out_thr, out_thr, ulong, 0644);\n\nnoinline void isr_long_trace(void) {}\nEXPORT_SYMBOL(isr_long_trace);\nnoinline void irq_ratio_trace(void) {}\nEXPORT_SYMBOL(irq_ratio_trace);\nnoinline void sirq_long_trace(void) {}\nEXPORT_SYMBOL(sirq_long_trace);\nnoinline void dis_irq_long_trace(void) {}\nEXPORT_SYMBOL(dis_irq_long_trace);",
+    "count": 1,
+    "reason": "Export isr_long_trace, irq_ratio_trace, sirq_long_trace, and dis_irq_long_trace matching stock Image."
+  },
+  {
+    "file": "drivers/amlogic/debug/debug_lockup.c",
+    "old": "\tcpu_irq[cpu] = irq;\n\tcpu_action[cpu] = act;",
+    "new": "\tpstore_ftrace_io_tag((unsigned long)irq, (unsigned long)act);\n\tcpu_irq[cpu] = irq;\n\tcpu_action[cpu] = act;",
+    "count": 1,
+    "reason": "Tag ISR entry into pstore ramoops ring matching stock debug_lockup."
+  },
+  {
+    "file": "drivers/amlogic/debug/debug_lockup.c",
+    "old": "\tif (tout > isr_thr + tin) {\n\t\tt_diff = tout - tin;\n\t\tdo_div(t_diff, ns2ms);\n\t\tpr_err(\"ISR_Long___ERR. irq:%d  tout-tin:%llu ms\\n\",\n\t\t\tirq, t_diff);\n\t}",
+    "new": "\tpstore_ftrace_io_tag(0xFFF1, (unsigned long)irq);\n\tif (tout > isr_thr + tin) {\n\t\tisr_long_trace();\n\t\tt_diff = tout - tin;\n\t\tdo_div(t_diff, ns2ms);\n\t\tpr_err(\"ISR_Long___ERR. irq:%d  tout-tin:%llu ms\\n\",\n\t\t\tirq, t_diff);\n\t}",
+    "count": 1,
+    "reason": "Record ISR exit tag and call isr_long_trace() tracepoint."
+  },
+  {
+    "file": "drivers/amlogic/debug/debug_lockup.c",
+    "old": "\tif (t_isr[irq] * 100 >= 35 * t_total[irq]) {",
+    "new": "\tif (t_isr[irq] * 100 >= 35 * t_total[irq] || cnt_total[irq] > CCCNT_WARN) {\n\t\tirq_ratio_trace();",
+    "count": 1,
+    "reason": "Trigger irq_ratio_trace() and check CCCNT_WARN in ISR ratio monitor."
+  },
+  {
+    "file": "drivers/amlogic/debug/debug_lockup.c",
+    "old": "\tcpu_sirq[cpu] = p;\n\t*tin = sched_clock();",
+    "new": "\tcpu_sirq[cpu] = p;\n\t*tin = sched_clock();\n\tpstore_ftrace_io_tag(0xFFE0, (unsigned long)p);",
+    "count": 1,
+    "reason": "Tag softirq entry in pstore ramoops."
+  },
+  {
+    "file": "drivers/leds/leds-gpio.c",
+    "old": "struct gpio_led_data {\n\tstruct led_classdev cdev;\n\tstruct gpio_desc *gpiod;\n\tu8 can_sleep;\n\tu8 blinking;\n\tgpio_blink_set_t platform_gpio_blink_set;\n};",
+    "new": "struct gpio_led_data {\n\tstruct led_classdev cdev;\n\tstruct gpio_desc *gpiod;\n\tu8 can_sleep;\n\tu8 blinking;\n\tgpio_blink_set_t platform_gpio_blink_set;\n};\n\nstatic struct led_classdev *sys_led_cdev;\nstatic int suspend_ignore_led;",
+    "count": 1,
+    "reason": "Track sys_led_cdev and suspend_ignore_led in leds-gpio.c."
+  },
+  {
+    "file": "drivers/leds/leds-gpio.c",
+    "old": "\treturn devm_led_classdev_register(parent, &led_dat->cdev);",
+    "new": "\tif (template->name && !strcmp(template->name, \"sys_led\")) {\n\t\tpr_info(\"register sys led!\\n\");\n\t\tsys_led_cdev = &led_dat->cdev;\n\t}\n\n\treturn devm_led_classdev_register(parent, &led_dat->cdev);",
+    "count": 1,
+    "reason": "Capture sys_led classdev when GPIO LED \"sys_led\" is created."
+  },
+  {
+    "file": "drivers/leds/leds-gpio.c",
+    "old": "module_platform_driver(gpio_led_driver);",
+    "new": "void power_status_led_suspend(void)\n{\n\tpr_info(\"%s\\n\", __func__);\n\tif (sys_led_cdev)\n\t\tgpio_led_set(sys_led_cdev, LED_OFF);\n\telse\n\t\tpr_info(\"%s no sys led\\n\", __func__);\n}\nEXPORT_SYMBOL(power_status_led_suspend);\n\nvoid power_status_led_early_suspend(void)\n{\n\tpower_status_led_suspend();\n\tsuspend_ignore_led = 1;\n}\nEXPORT_SYMBOL(power_status_led_early_suspend);\n\nvoid power_status_led_resume(void)\n{\n\tpr_info(\"%s\\n\", __func__);\n\tif (!sys_led_cdev) {\n\t\tpr_info(\"%s no sys led\\n\", __func__);\n\t\treturn;\n\t}\n\tif (suspend_ignore_led) {\n\t\tpr_info(\"led resume ignore while suspend\\n\");\n\t\treturn;\n\t}\n\tgpio_led_set(sys_led_cdev, LED_FULL);\n}\nEXPORT_SYMBOL(power_status_led_resume);\n\nvoid power_status_led_late_resume(void)\n{\n\tsuspend_ignore_led = 0;\n\tpower_status_led_resume();\n}\nEXPORT_SYMBOL(power_status_led_late_resume);\n\nmodule_platform_driver(gpio_led_driver);",
+    "count": 1,
+    "reason": "Export power_status_led_{suspend,early_suspend,resume,late_resume} required by stock wifi/suspend drivers."
+  },
+  {
+    "file": "drivers/amlogic/bluetooth/bt_device.c",
+    "old": "static struct class *bt_addr_class;",
+    "new": "static struct class *bt_addr_class;\nstatic struct bt_dev_data *g_bt_pdata;",
+    "count": 1,
+    "reason": "Store probed bt_dev_data pointer for extern_bt_set_enable()."
+  },
+  {
+    "file": "drivers/amlogic/bluetooth/bt_device.c",
+    "old": "\tplatform_set_drvdata(pdev, pdata);",
+    "new": "\tplatform_set_drvdata(pdev, pdata);\n\tg_bt_pdata = pdata;",
+    "count": 1,
+    "reason": "Record active bt_dev_data instance during bt_probe()."
+  },
+  {
+    "file": "drivers/amlogic/bluetooth/bt_device.c",
+    "old": "static const struct rfkill_ops bt_rfkill_ops = {\n\t.set_block = bt_set_block,\n};",
+    "new": "void extern_bt_set_enable(int is_on)\n{\n\tif (g_bt_pdata)\n\t\tbt_set_block(g_bt_pdata, !is_on);\n}\nEXPORT_SYMBOL(extern_bt_set_enable);\n\nstatic const struct rfkill_ops bt_rfkill_ops = {\n\t.set_block = bt_set_block,\n};",
+    "count": 1,
+    "reason": "Export extern_bt_set_enable() used by btmtksdio.ko matching stock bt_device."
+  },
+  {
+    "file": "drivers/amlogic/mmc/aml_sd_emmc.c",
+    "old": "static int __init meson_mmc_init(void)",
+    "new": "void sdio_set_max_reqsz(unsigned int size)\n{\n\tstruct amlsd_platform *pdata;\n\n\tif (sdio_host) {\n\t\tsdio_host->max_req_size = size;\n\t\tsdio_host->max_seg_size = size;\n\t\tpdata = mmc_priv(sdio_host);\n\t\tpdata->max_req_size = size;\n\t} else {\n\t\tpr_info(\"meson-mmc: Error: sdio_host is NULL\\n\");\n\t}\n\tpr_info(\"meson-mmc: [%s] finish\\n\", __func__);\n}\nEXPORT_SYMBOL(sdio_set_max_reqsz);\n\nstatic int __init meson_mmc_init(void)",
+    "count": 1,
+    "reason": "Export sdio_set_max_reqsz() required by wlan_mt76x8_sdio.ko matching stock disassembly."
+  },
+  {
+    "file": "kernel/trace/trace.c",
+    "old": "static int trace_panic_handler(struct notifier_block *this,\n\t\t\t       unsigned long event, void *unused)\n{\n\tif (ftrace_dump_on_oops)\n\t\tftrace_dump(ftrace_dump_on_oops);\n\treturn NOTIFY_OK;\n}",
+    "new": "static void (*aml_wdt_stop_func)(void *);\nstatic void *aml_wdt_stop_data;\n\nvoid set_aml_wdt_stop_func(void (*func)(void *), void *data)\n{\n\taml_wdt_stop_func = func;\n\taml_wdt_stop_data = data;\n}\nEXPORT_SYMBOL(set_aml_wdt_stop_func);\n\nstatic int trace_panic_handler(struct notifier_block *this,\n\t\t\t       unsigned long event, void *unused)\n{\n\tif (aml_wdt_stop_func)\n\t\taml_wdt_stop_func(aml_wdt_stop_data);\n\tif (ftrace_dump_on_oops)\n\t\tftrace_dump(ftrace_dump_on_oops);\n\treturn NOTIFY_OK;\n}",
+    "count": 1,
+    "reason": "Provide set_aml_wdt_stop_func() and stop Amlogic watchdog cleanly during panic notifier."
+  },
+  {
+    "file": "drivers/amlogic/watchdog/meson_wdt.c",
+    "old": "static int aml_wdt_probe(struct platform_device *pdev)",
+    "new": "extern void set_aml_wdt_stop_func(void (*func)(void *), void *data);\n\nvoid aml_wdt_stop_panic(void *data)\n{\n\tstruct aml_wdt_dev *wdev = data;\n\n\tif (!wdev || !wdev->reg_base)\n\t\treturn;\n\tdisable_watchdog(wdev);\n\twdev->is_running = false;\n}\n\nstatic int aml_wdt_probe(struct platform_device *pdev)",
+    "count": 1,
+    "reason": "Add aml_wdt_stop_panic() disabling meson watchdog CTRL enable bit on panic."
+  },
+  {
+    "file": "drivers/amlogic/watchdog/meson_wdt.c",
+    "old": "\tdev_info(wdev->dev, \"AML Watchdog Timer probed done\\n\");",
+    "new": "\tdev_info(wdev->dev, \"AML Watchdog Timer probed done\\n\");\n\tset_aml_wdt_stop_func(aml_wdt_stop_panic, wdev);",
+    "count": 1,
+    "reason": "Register aml_wdt_stop_panic with set_aml_wdt_stop_func() at end of aml_wdt_probe()."
   }
 ]

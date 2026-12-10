@@ -90,7 +90,56 @@
         "CONFIG_AMLOGIC_MEDIA_VENC_H264=m",
         "CONFIG_AMLOGIC_MEDIA_VENC_H265=m"
       ],
-      "evidence": "Android Pie companion media module source matching the 4.9.113 Pie kernel tree (retains codec_mm_*_for_dma, v4lvideo_ext.h, GXLX/GXLX2, and DVB/sw_demux/dvb_ci/amvdec_ports Makefiles). Userspace/firmware equivalence is not established."
+      "evidence": "Android Pie companion media module source matching the 4.9.113 Pie kernel tree (retains codec_mm_*_for_dma, v4lvideo_ext.h, GXLX/GXLX2, and DVB/sw_demux/dvb_ci/amvdec_ports Makefiles). Userspace/firmware equivalence is not established.",
+      "extra_files": [
+        {
+          "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media",
+          "target": "drivers/frame_provider/decoder/utils/vdec_sync.c",
+          "blob": "314a4f0874cc6d6cd974a5abec244befebf952fb"
+        },
+        {
+          "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media",
+          "target": "drivers/frame_provider/decoder/utils/vdec_sync.h",
+          "blob": "062234115cdef8ad1370f8163b5809ada453264a"
+        }
+      ],
+      "source_edits": [
+        {
+          "file": "drivers/frame_provider/decoder/utils/Makefile",
+          "old": "decoder_common-objs\t+=\tvdec_v4l2_buffer_ops.o",
+          "new": "decoder_common-objs\t+=\tvdec_v4l2_buffer_ops.o\ndecoder_common-objs\t+=\tvdec_sync.o",
+          "count": 1,
+          "reason": "Compile and export vdec_fence_*/vdec_timeline_* in decoder_common.ko matching stock."
+        },
+        {
+          "file": "drivers/common/chips/chips.c",
+          "old": "\t{AM_MESON_CPU_MAJOR_ID_TXLX, \"txlx\"},",
+          "new": "\t{AM_MESON_CPU_MAJOR_ID_TXLX, \"txlx\"},\n\t{AM_MESON_CPU_MAJOR_ID_GXLX, \"gxlx\"},\n\t{AM_MESON_CPU_MAJOR_ID_GXLX2, \"gxlx2\"},",
+          "count": 1,
+          "reason": "Register gxlx and gxlx2 in get_cpu_type_name() table."
+        },
+        {
+          "file": "drivers/common/chips/decoder_cpu_ver_info.c",
+          "old": "\t{\n\t\t.compatible = \"amlogic, cpu-major-id-txlx\",\n\t\t.data = &cpu_ver_info[AM_MESON_CPU_MAJOR_ID_TXLX - MAJOR_ID_START],\n\t},",
+          "new": "\t{\n\t\t.compatible = \"amlogic, cpu-major-id-txlx\",\n\t\t.data = &cpu_ver_info[AM_MESON_CPU_MAJOR_ID_TXLX - MAJOR_ID_START],\n\t},\n\n\t{\n\t\t.compatible = \"amlogic, cpu-major-id-gxlx\",\n\t\t.data = &cpu_ver_info[AM_MESON_CPU_MAJOR_ID_GXLX - MAJOR_ID_START],\n\t},\n\n\t{\n\t\t.compatible = \"amlogic, cpu-major-id-gxlx2\",\n\t\t.data = &cpu_ver_info[AM_MESON_CPU_MAJOR_ID_GXLX2 - MAJOR_ID_START],\n\t},",
+          "count": 1,
+          "reason": "Recognize amlogic,cpu-major-id-gxlx and gxlx2 DT compatibles in media chips driver."
+        },
+        {
+          "file": "drivers/stream_input/amports/amstream.c",
+          "old": "#include <linux/amlogic/media/utils/amstream.h>",
+          "new": "#include <linux/amlogic/media/video_sink/video.h>\n#include <linux/amlogic/media/utils/amstream.h>",
+          "count": 1,
+          "reason": "Declare get_first_pic_coming() and get_toggle_frame_count() for AMSTREAM_IOC_GET_AVINFO."
+        },
+        {
+          "file": "drivers/stream_input/amports/amstream.c",
+          "old": "\t\t\t} else {\n\t\t\t\t/*Vdec didn't produce item,wait for 10 ms to avoid user application\n\t\t\t      infinitely calling*/\n\t\t\t\t//msleep(10); let user app handle it.\n\t\t\t}\n\t\t}\n\t\tbreak;\n\tdefault:\n\t\tr = -ENOIOCTLCMD;\n\t\tbreak;\n\t}\n\n\treturn r;\n}\n\nstatic long amstream_do_ioctl_old",
+          "new": "\t\t\t} else {\n\t\t\t\t/*Vdec didn't produce item,wait for 10 ms to avoid user application\n\t\t\t      infinitely calling*/\n\t\t\t\t//msleep(10); let user app handle it.\n\t\t\t}\n\t\t}\n\t\tbreak;\n\tcase AMSTREAM_IOC_GET_AVINFO:\n\t\t{\n\t\t\tstruct av_param_info_t __user *uarg = (void *)arg;\n\t\t\tstruct av_info_t av_info = {0};\n\t\t\tint delay;\n\t\t\tu32 avgbps;\n\t\t\tif (this->type & PORT_TYPE_VIDEO) {\n\t\t\t\tav_info.first_pic_coming = get_first_pic_coming();\n\t\t\t\tav_info.current_fps = -1;\n\t\t\t\tav_info.vpts = timestamp_vpts_get();\n\t\t\t\tav_info.vpts_err = tsync_get_vpts_error_num();\n\t\t\t\tav_info.apts = timestamp_apts_get();\n\t\t\t\tav_info.apts_err = tsync_get_apts_error_num();\n\t\t\t\tav_info.ts_error = get_discontinue_counter();\n\t\t\t\tav_info.first_vpts = timestamp_firstvpts_get();\n\t\t\t\tav_info.toggle_frame_count = get_toggle_frame_count();\n\t\t\t\tdelay = calculation_stream_delayed_ms(PTS_TYPE_VIDEO, NULL, &avgbps);\n\t\t\t\tav_info.dec_video_bps = (delay >= 0) ? avgbps : 0;\n\t\t\t}\n\t\t\tif (copy_to_user((void *)&uarg->av_info, (void *)&av_info,\n\t\t\t\t\t sizeof(struct av_info_t)))\n\t\t\t\tr = -EFAULT;\n\t\t}\n\t\tbreak;\n\tdefault:\n\t\tr = -ENOIOCTLCMD;\n\t\tbreak;\n\t}\n\n\treturn r;\n}\n\nstatic long amstream_do_ioctl_old",
+          "count": 1,
+          "reason": "Implement AMSTREAM_IOC_GET_AVINFO ioctl matching stock stream_input.ko."
+        }
+      ]
     },
     {
       "id": "mali",
@@ -158,799 +207,809 @@
           "blob": "b6bb51a6a62e42268a69394c0e53a2efa8bc8132"
         },
         {
-          "source": "utgard/r7p0/.version",
+          "source": "utgard/platform/Kbuild.amlogic",
+          "target": "platform/Kbuild.amlogic",
+          "blob": "51a8d8da66e830d06f020b43a5b63ee880491598"
+        },
+        {
+          "source": "mali/.version",
           "target": ".version",
-          "blob": "4175ceb7aee5d438a79beccfb8220ee67db91ba0"
+          "blob": "f84a6cb2814272caea968a29f8adc34995669f72"
         },
         {
-          "source": "utgard/r7p0/Kbuild",
+          "source": "mali/Kbuild",
           "target": "Kbuild",
-          "blob": "49b4ea3121e3e4a1a3a0d862f69b8e48611a0db4"
+          "blob": "a2f8357402b3f1ab4461b450c28545c8fcceeb67"
         },
         {
-          "source": "utgard/r7p0/Kconfig",
+          "source": "mali/Kconfig",
           "target": "Kconfig",
           "blob": "fbf08dea86be14bde52f77bf05bb13647d5cfc81"
         },
         {
-          "source": "utgard/r7p0/Makefile",
+          "source": "mali/Makefile",
           "target": "Makefile",
-          "blob": "1eda0ab2090ceded5fa6a1208f308c2018bacc95"
+          "blob": "5a259fea66b0141ab79f81ab42979a6922b49fa1"
         },
         {
-          "source": "utgard/r7p0/clean.sh",
+          "source": "mali/clean.sh",
           "target": "clean.sh",
           "blob": "130fd73cf8ab90e9740629f83f37195a1fecd340"
         },
         {
-          "source": "utgard/r7p0/common/mali_broadcast.c",
+          "source": "mali/common/mali_broadcast.c",
           "target": "common/mali_broadcast.c",
-          "blob": "5b6d1ec4452d327f4abb8746d157ac9622d336d1"
+          "blob": "4c4b2bc9ee9644e71589e6ddd616bfb0694fe8e3"
         },
         {
-          "source": "utgard/r7p0/common/mali_broadcast.h",
+          "source": "mali/common/mali_broadcast.h",
           "target": "common/mali_broadcast.h",
-          "blob": "1516243d901ca0a647d68ba30d4776071685c93f"
+          "blob": "e12e8a2b59029a4923a906060cf0d8ffd814312b"
         },
         {
-          "source": "utgard/r7p0/common/mali_control_timer.c",
+          "source": "mali/common/mali_control_timer.c",
           "target": "common/mali_control_timer.c",
-          "blob": "a1f79feec2583e1bc22d845d5cd37e5d578e5cbd"
+          "blob": "fc6ceb43fbbb2ae1d89e447a646bb87fdbb7d275"
         },
         {
-          "source": "utgard/r7p0/common/mali_control_timer.h",
+          "source": "mali/common/mali_control_timer.h",
           "target": "common/mali_control_timer.h",
-          "blob": "258af6d407e5e40c3ce339f647c490af70ecebbc"
+          "blob": "1265390348a4a38b2c940b1764454781033f702c"
         },
         {
-          "source": "utgard/r7p0/common/mali_dlbu.c",
+          "source": "mali/common/mali_dlbu.c",
           "target": "common/mali_dlbu.c",
-          "blob": "01804b60428059d5b912f261ded916494b439b43"
+          "blob": "4f2a121fc0e6fb3eadac7bd66eb276c66ce2d2d7"
         },
         {
-          "source": "utgard/r7p0/common/mali_dlbu.h",
+          "source": "mali/common/mali_dlbu.h",
           "target": "common/mali_dlbu.h",
-          "blob": "720c1055adfadeb60db99a83747256fedd407c6a"
+          "blob": "c031f1150b83a0089a9650452c486df9f15da0f0"
         },
         {
-          "source": "utgard/r7p0/common/mali_dvfs_policy.c",
+          "source": "mali/common/mali_dvfs_policy.c",
           "target": "common/mali_dvfs_policy.c",
-          "blob": "712bf114ffafc98cbf428a7c5f794bdbfcc0b6eb"
+          "blob": "1094f9df9dbe05d01a4154e4c326ced6503124b2"
         },
         {
-          "source": "utgard/r7p0/common/mali_dvfs_policy.h",
+          "source": "mali/common/mali_dvfs_policy.h",
           "target": "common/mali_dvfs_policy.h",
-          "blob": "3d3193afc8c83e82a52f08806294a31f5be21571"
+          "blob": "17704269b7aae9c6a550271c53b787fc10839451"
         },
         {
-          "source": "utgard/r7p0/common/mali_executor.c",
+          "source": "mali/common/mali_executor.c",
           "target": "common/mali_executor.c",
-          "blob": "d8bf8224f2a1b16f1d258c08a43eaae4380d37bd"
+          "blob": "0359c77bd1a7d669c2899ae603f5bcd01c825a50"
         },
         {
-          "source": "utgard/r7p0/common/mali_executor.h",
+          "source": "mali/common/mali_executor.h",
           "target": "common/mali_executor.h",
-          "blob": "988693b43afe1fd19e2b88a827722876c826a33c"
+          "blob": "1d69dc3ad03e9bf7bda27fe6df0e49a9c8762b77"
         },
         {
-          "source": "utgard/r7p0/common/mali_gp.c",
+          "source": "mali/common/mali_gp.c",
           "target": "common/mali_gp.c",
-          "blob": "2a1eef2bdd86718cd260c13015baaeefec8c9ac2"
+          "blob": "60da8acb6a630b27e32fb6111f0de85f50d1b586"
         },
         {
-          "source": "utgard/r7p0/common/mali_gp.h",
+          "source": "mali/common/mali_gp.h",
           "target": "common/mali_gp.h",
-          "blob": "fe739068cdaa77cc77aff081ba3fbb9c8acf5440"
+          "blob": "ecbe70e940c33f42521a992617304436a36f338e"
         },
         {
-          "source": "utgard/r7p0/common/mali_gp_job.c",
+          "source": "mali/common/mali_gp_job.c",
           "target": "common/mali_gp_job.c",
-          "blob": "89db3fa781f93c876c8fe84d82eb4d972583021b"
+          "blob": "fb8dcd8292e108f4eb0decc44255f6fbf094a978"
         },
         {
-          "source": "utgard/r7p0/common/mali_gp_job.h",
+          "source": "mali/common/mali_gp_job.h",
           "target": "common/mali_gp_job.h",
-          "blob": "c59b6ad0467d3f86e7344dfeaae65b28809d68b2"
+          "blob": "6a675438e26391badc8c11d46bb1c7642c2b146e"
         },
         {
-          "source": "utgard/r7p0/common/mali_group.c",
+          "source": "mali/common/mali_group.c",
           "target": "common/mali_group.c",
-          "blob": "26cbce4a6c911e17ee6031854f6cf85216533672"
+          "blob": "287863953f7b44572ee70eae0371aaef5a26311d"
         },
         {
-          "source": "utgard/r7p0/common/mali_group.h",
+          "source": "mali/common/mali_group.h",
           "target": "common/mali_group.h",
-          "blob": "60d78b8f44c986782f7292026ad85b1caac61e91"
+          "blob": "afe966f9f8d7c72a696c3ebcfcbf0a5e6e2103c4"
         },
         {
-          "source": "utgard/r7p0/common/mali_hw_core.c",
+          "source": "mali/common/mali_hw_core.c",
           "target": "common/mali_hw_core.c",
-          "blob": "3ee81c1eb61b131ed9104cd71e132c734f5514ba"
+          "blob": "dd10cfe89aeb8fe52df5e16d3c828590082ce27b"
         },
         {
-          "source": "utgard/r7p0/common/mali_hw_core.h",
+          "source": "mali/common/mali_hw_core.h",
           "target": "common/mali_hw_core.h",
-          "blob": "fc0ace68f04ab3040d4eae9b74858a13109e7439"
+          "blob": "e4357253998be1dd36c7c168afd9e44e5639da76"
         },
         {
-          "source": "utgard/r7p0/common/mali_kernel_common.h",
+          "source": "mali/common/mali_kernel_common.h",
           "target": "common/mali_kernel_common.h",
-          "blob": "76ebe1ab6600e6a600c895154b1de64a98abd227"
+          "blob": "9bae26579866ceb107f42e668216ca66b1d6ce63"
         },
         {
-          "source": "utgard/r7p0/common/mali_kernel_core.c",
+          "source": "mali/common/mali_kernel_core.c",
           "target": "common/mali_kernel_core.c",
-          "blob": "e4d3558206acb126ec79a36af32821fe61f34cca"
+          "blob": "bee4033f37fe3b5935e79487decdadd0a9768ea1"
         },
         {
-          "source": "utgard/r7p0/common/mali_kernel_core.h",
+          "source": "mali/common/mali_kernel_core.h",
           "target": "common/mali_kernel_core.h",
-          "blob": "7fdf9a79c034f97bd73f9dd28c67f2239fda9e9d"
+          "blob": "cf6af3263f0b387daaebe0e6324c8034df53fbf2"
         },
         {
-          "source": "utgard/r7p0/common/mali_kernel_utilization.c",
+          "source": "mali/common/mali_kernel_utilization.c",
           "target": "common/mali_kernel_utilization.c",
-          "blob": "2ec054f5f6b81536239736c4072be2b33a2524f0"
+          "blob": "ca7ebea4763b92404fe49fb7bae95e52f1b63b2b"
         },
         {
-          "source": "utgard/r7p0/common/mali_kernel_utilization.h",
+          "source": "mali/common/mali_kernel_utilization.h",
           "target": "common/mali_kernel_utilization.h",
-          "blob": "0581a3b4b6bb717ea2b6e1ecc817dd214193e63f"
+          "blob": "5206225ca2f11ba70fede83ab9e67c983b6f04da"
         },
         {
-          "source": "utgard/r7p0/common/mali_kernel_vsync.c",
+          "source": "mali/common/mali_kernel_vsync.c",
           "target": "common/mali_kernel_vsync.c",
-          "blob": "8e44c4e3760a7afcb0da7431de0d693513779d0e"
+          "blob": "3b2b108c747a8f03f806c1217add6984ef3a8a6f"
         },
         {
-          "source": "utgard/r7p0/common/mali_l2_cache.c",
+          "source": "mali/common/mali_l2_cache.c",
           "target": "common/mali_l2_cache.c",
-          "blob": "3ba9b1ab110f9af2e48fae683e072b98ce434f09"
+          "blob": "60c3957651dca58edc2cff78647ff0318e22dda3"
         },
         {
-          "source": "utgard/r7p0/common/mali_l2_cache.h",
+          "source": "mali/common/mali_l2_cache.h",
           "target": "common/mali_l2_cache.h",
-          "blob": "42ea40f4b7653680606115c12db4dde119833f14"
+          "blob": "de92ad63e9aa7fed6985aee4519484648a2ab35f"
         },
         {
-          "source": "utgard/r7p0/common/mali_mem_validation.c",
+          "source": "mali/common/mali_mem_validation.c",
           "target": "common/mali_mem_validation.c",
-          "blob": "34c20907783ed7cf965f4719c23c55674cf4b8dc"
+          "blob": "dddfb581c6dbd58e9dea01dc19e736505fdfeec4"
         },
         {
-          "source": "utgard/r7p0/common/mali_mem_validation.h",
+          "source": "mali/common/mali_mem_validation.h",
           "target": "common/mali_mem_validation.h",
-          "blob": "73d600be8131d9b7fc376e0434b4fc0a538e303e"
+          "blob": "f7e6cb1009b3d097fed4afeef8b7faf94594e8a5"
         },
         {
-          "source": "utgard/r7p0/common/mali_mmu.c",
+          "source": "mali/common/mali_mmu.c",
           "target": "common/mali_mmu.c",
-          "blob": "9b34773d108e4765c4b79c5b35e9db83983e2883"
+          "blob": "c08ce1ff90ed1169fafdc7c6ecc998c7b4875bc4"
         },
         {
-          "source": "utgard/r7p0/common/mali_mmu.h",
+          "source": "mali/common/mali_mmu.h",
           "target": "common/mali_mmu.h",
-          "blob": "7c2d9a283302fb47cb6ab4ce6c0eb85e26f99202"
+          "blob": "ac31c7acfcffb03b3974f8f8ab34575fb2593524"
         },
         {
-          "source": "utgard/r7p0/common/mali_mmu_page_directory.c",
+          "source": "mali/common/mali_mmu_page_directory.c",
           "target": "common/mali_mmu_page_directory.c",
-          "blob": "774c233cb9e0a8d33a56688b341a92090e6b233d"
+          "blob": "a752f5cc1dcac01af513f3b52a95ce3e6e3dae33"
         },
         {
-          "source": "utgard/r7p0/common/mali_mmu_page_directory.h",
+          "source": "mali/common/mali_mmu_page_directory.h",
           "target": "common/mali_mmu_page_directory.h",
-          "blob": "9c88087296ad31453ab2eb6bab698b27f70a98d3"
+          "blob": "4fc1058d73f6c0b9b52a6dc7373c0fe7de4c59db"
         },
         {
-          "source": "utgard/r7p0/common/mali_osk.h",
+          "source": "mali/common/mali_osk.h",
           "target": "common/mali_osk.h",
-          "blob": "d096efe79e91d8f7810da0a076b5c32f346a3d48"
+          "blob": "5c20fc32993f0e29fc75d03d874ab7ba9a315fc9"
         },
         {
-          "source": "utgard/r7p0/common/mali_osk_bitops.h",
+          "source": "mali/common/mali_osk_bitops.h",
           "target": "common/mali_osk_bitops.h",
-          "blob": "99a4decb24493dc7b8b9c01bcddf3d2d4cdf2422"
+          "blob": "61e0a9110b3ffaf8e1472ba20efa768fb5108607"
         },
         {
-          "source": "utgard/r7p0/common/mali_osk_list.h",
+          "source": "mali/common/mali_osk_list.h",
           "target": "common/mali_osk_list.h",
-          "blob": "8cdd00930d0804834e0aca6dc4c2938ca0f1b53e"
+          "blob": "a41f5ab3e77ba228cd3b7f084c5525e94beded62"
         },
         {
-          "source": "utgard/r7p0/common/mali_osk_mali.h",
+          "source": "mali/common/mali_osk_mali.h",
           "target": "common/mali_osk_mali.h",
-          "blob": "d6c8442500781cd57edc6b791005584707f7b8b8"
+          "blob": "f242cd4e807745964775e99f75efa5cb86b86c7f"
         },
         {
-          "source": "utgard/r7p0/common/mali_osk_profiling.h",
+          "source": "mali/common/mali_osk_profiling.h",
           "target": "common/mali_osk_profiling.h",
-          "blob": "0f66756f5e432523d05ec4dfa967f1d5cd2c1782"
+          "blob": "eca6ad493c33b492b617aecd5b9735e76abd64a8"
         },
         {
-          "source": "utgard/r7p0/common/mali_osk_types.h",
+          "source": "mali/common/mali_osk_types.h",
           "target": "common/mali_osk_types.h",
-          "blob": "ae0c6f8d4a20d76b37592027ca7f25e42b9332b5"
+          "blob": "6e9a1336bf0be77fb7a26c9212422a03f78f3c5c"
         },
         {
-          "source": "utgard/r7p0/common/mali_pm.c",
+          "source": "mali/common/mali_pm.c",
           "target": "common/mali_pm.c",
-          "blob": "501030f67e3a823b71cbe9a623bb23364316af7c"
+          "blob": "1ef03a69a084a792a49af8522a610e73bae1b7db"
         },
         {
-          "source": "utgard/r7p0/common/mali_pm.h",
+          "source": "mali/common/mali_pm.h",
           "target": "common/mali_pm.h",
-          "blob": "3854d44949e9f883f598d9059d11a834daf29f91"
+          "blob": "3c11977f00fa062353fdee583aced401efa50486"
         },
         {
-          "source": "utgard/r7p0/common/mali_pm_domain.c",
+          "source": "mali/common/mali_pm_domain.c",
           "target": "common/mali_pm_domain.c",
-          "blob": "04dc29857f5eea89dbc26115c96c58278db8a5f0"
+          "blob": "9db848865a80c7e241208987adbd05370939d19a"
         },
         {
-          "source": "utgard/r7p0/common/mali_pm_domain.h",
+          "source": "mali/common/mali_pm_domain.h",
           "target": "common/mali_pm_domain.h",
-          "blob": "c0ac2f788bd7952890c855628db472f7a5e2c3ac"
+          "blob": "2ac8c0d3068c3694f74ac9950be75951a01eecd5"
         },
         {
-          "source": "utgard/r7p0/common/mali_pm_metrics.c",
+          "source": "mali/common/mali_pm_metrics.c",
           "target": "common/mali_pm_metrics.c",
-          "blob": "b150038b9afe5aea5816c54a471088f6bb7ab752"
+          "blob": "981ec815d0368102c39c959964684eac9eddcc87"
         },
         {
-          "source": "utgard/r7p0/common/mali_pm_metrics.h",
+          "source": "mali/common/mali_pm_metrics.h",
           "target": "common/mali_pm_metrics.h",
-          "blob": "faee78117c989c34b3a5504f357f1986a9f7052e"
+          "blob": "256f4484a8a4868a1f869845026cff998551746b"
         },
         {
-          "source": "utgard/r7p0/common/mali_pmu.c",
+          "source": "mali/common/mali_pmu.c",
           "target": "common/mali_pmu.c",
-          "blob": "3beab99ca7a39bd23a85a1be6bae36a9999b56be"
+          "blob": "bf0d4135159948b5febb0997128d56a628aecb32"
         },
         {
-          "source": "utgard/r7p0/common/mali_pmu.h",
+          "source": "mali/common/mali_pmu.h",
           "target": "common/mali_pmu.h",
-          "blob": "d100cf62665eefd71a5c8afa4d10b3f7f175a75a"
+          "blob": "36ff58ea2d9f2b672ee7ea5b1a017fe19a1385dc"
         },
         {
-          "source": "utgard/r7p0/common/mali_pp.c",
+          "source": "mali/common/mali_pp.c",
           "target": "common/mali_pp.c",
-          "blob": "a22727278f06ca50283eb268dcdec41a6af2337e"
+          "blob": "e1cd4707263decdce6c54954ca42282bdce11282"
         },
         {
-          "source": "utgard/r7p0/common/mali_pp.h",
+          "source": "mali/common/mali_pp.h",
           "target": "common/mali_pp.h",
-          "blob": "99a4bed3e45d9522f9e0d0984790d9f34d2cc3e6"
+          "blob": "7633ecd3e42ce148dc7675def779224afe223214"
         },
         {
-          "source": "utgard/r7p0/common/mali_pp_job.c",
+          "source": "mali/common/mali_pp_job.c",
           "target": "common/mali_pp_job.c",
-          "blob": "a31454ad09e816e57b448f03b321a3b505335d6d"
+          "blob": "c2ed210b6c7467761a9bd341833e99a8866b9265"
         },
         {
-          "source": "utgard/r7p0/common/mali_pp_job.h",
+          "source": "mali/common/mali_pp_job.h",
           "target": "common/mali_pp_job.h",
-          "blob": "630087ad27fbcece16c1fae341898390fccb586f"
+          "blob": "0ebd138316ba5c57225cfb7529e8fe24ad0e6374"
         },
         {
-          "source": "utgard/r7p0/common/mali_scheduler.c",
+          "source": "mali/common/mali_scheduler.c",
           "target": "common/mali_scheduler.c",
-          "blob": "68afc593d013c2e249c6e3c1650c6f983340096c"
+          "blob": "5410f864d842864da622cee1105ac3da90650c52"
         },
         {
-          "source": "utgard/r7p0/common/mali_scheduler.h",
+          "source": "mali/common/mali_scheduler.h",
           "target": "common/mali_scheduler.h",
-          "blob": "2fa22eef2780ff97cec2c5e76da09a90459db8c1"
+          "blob": "8a7ebc9ff5bfca5dd84433dfdf0314f44ff92f74"
         },
         {
-          "source": "utgard/r7p0/common/mali_scheduler_types.h",
+          "source": "mali/common/mali_scheduler_types.h",
           "target": "common/mali_scheduler_types.h",
-          "blob": "db5aaf1adc9faa7c125bd4e116d9a4001d20a6e3"
+          "blob": "0819c590b4d2fd6350fe73a00e8184aaa032fef2"
         },
         {
-          "source": "utgard/r7p0/common/mali_session.c",
+          "source": "mali/common/mali_session.c",
           "target": "common/mali_session.c",
-          "blob": "11e4cf404093e0744fca8ebe28a4c321a3640586"
+          "blob": "95819f6635c9309ac78af7dd5161a593cfc23eb5"
         },
         {
-          "source": "utgard/r7p0/common/mali_session.h",
+          "source": "mali/common/mali_session.h",
           "target": "common/mali_session.h",
-          "blob": "88abc71a864eecec8ea2ed7b9cd4126aace077f7"
+          "blob": "f669a31135f61eb3fa5351940c99e6a3de9e75dd"
         },
         {
-          "source": "utgard/r7p0/common/mali_soft_job.c",
+          "source": "mali/common/mali_soft_job.c",
           "target": "common/mali_soft_job.c",
-          "blob": "adf0da6e161e6a1591a2730221468dbef68e3f99"
+          "blob": "739ec785787ec1111167ab148651666dc598fd8a"
         },
         {
-          "source": "utgard/r7p0/common/mali_soft_job.h",
+          "source": "mali/common/mali_soft_job.h",
           "target": "common/mali_soft_job.h",
-          "blob": "42e4ae4066a799bc81741a14f2fa9eb6daed8606"
+          "blob": "4dd05897b2e0c4d5c0e16aeaa936f62fa7f9a0fa"
         },
         {
-          "source": "utgard/r7p0/common/mali_spinlock_reentrant.c",
+          "source": "mali/common/mali_spinlock_reentrant.c",
           "target": "common/mali_spinlock_reentrant.c",
-          "blob": "7b3b253e9d8b3a17b0631955d12a2b6379bf8ca4"
+          "blob": "28e2e17112774eafa0653f4551f9d8f71aaafe73"
         },
         {
-          "source": "utgard/r7p0/common/mali_spinlock_reentrant.h",
+          "source": "mali/common/mali_spinlock_reentrant.h",
           "target": "common/mali_spinlock_reentrant.h",
-          "blob": "4a412e45b4871ef47e89974bbffef1474966ed7f"
+          "blob": "793875a0e7ed1f18a77300595aa7522135710052"
         },
         {
-          "source": "utgard/r7p0/common/mali_timeline.c",
+          "source": "mali/common/mali_timeline.c",
           "target": "common/mali_timeline.c",
-          "blob": "2feae1a9b242451bfc0307b62d9e6521f03b66a6"
+          "blob": "4ed5f867ea502f964c8820015f9b439973c5db38"
         },
         {
-          "source": "utgard/r7p0/common/mali_timeline.h",
+          "source": "mali/common/mali_timeline.h",
           "target": "common/mali_timeline.h",
-          "blob": "126e134bbe68c44048d8599cf4eaf59e51bc599a"
+          "blob": "3aeb75ce1de53ad3029e1e401406003115e2d79b"
         },
         {
-          "source": "utgard/r7p0/common/mali_timeline_fence_wait.c",
+          "source": "mali/common/mali_timeline_fence_wait.c",
           "target": "common/mali_timeline_fence_wait.c",
-          "blob": "4aaea07cf922b847cdad630b208e18b6ece0bb2d"
+          "blob": "8e709a2dce209d15e9d98b6e1ee5ee91f27f1d96"
         },
         {
-          "source": "utgard/r7p0/common/mali_timeline_fence_wait.h",
+          "source": "mali/common/mali_timeline_fence_wait.h",
           "target": "common/mali_timeline_fence_wait.h",
-          "blob": "d56cfcb9061cf9bffcd57588b590bd08d91329f2"
+          "blob": "348652b4446a26b9ab1a3f7b90a4ca775111163b"
         },
         {
-          "source": "utgard/r7p0/common/mali_timeline_sync_fence.c",
+          "source": "mali/common/mali_timeline_sync_fence.c",
           "target": "common/mali_timeline_sync_fence.c",
-          "blob": "0bca5c170bcb563a81b96575e972ecdbe83bb88a"
+          "blob": "4541ca6108a1a57a7a873e388227f61ca3248ffc"
         },
         {
-          "source": "utgard/r7p0/common/mali_timeline_sync_fence.h",
+          "source": "mali/common/mali_timeline_sync_fence.h",
           "target": "common/mali_timeline_sync_fence.h",
-          "blob": "93aa1208fea52419e87e8a30065e56eec5281f0d"
+          "blob": "a88f4fb3ce7e7c4e5a554731059c1976a8d07d11"
         },
         {
-          "source": "utgard/r7p0/common/mali_ukk.h",
+          "source": "mali/common/mali_ukk.h",
           "target": "common/mali_ukk.h",
-          "blob": "f29d45d9189c74ed2774c302897a81a24b970f37"
+          "blob": "79829b9d891e5717999d52e153900df5592e13d7"
         },
         {
-          "source": "utgard/r7p0/common/mali_user_settings_db.c",
+          "source": "mali/common/mali_user_settings_db.c",
           "target": "common/mali_user_settings_db.c",
-          "blob": "5cc6f350c15b6b45d624490f377d43cca7b261ed"
+          "blob": "a1a613fde3a9667af797ac1b556182aaa52ee0f5"
         },
         {
-          "source": "utgard/r7p0/common/mali_user_settings_db.h",
+          "source": "mali/common/mali_user_settings_db.h",
           "target": "common/mali_user_settings_db.h",
-          "blob": "7f89c273d43eef8d112cfb9086b27e5d1af08cae"
+          "blob": "6828dc7b30d591030758dce5e2a795c4e70d8c1f"
         },
         {
-          "source": "utgard/r7p0/include/linux/mali/mali_utgard.h",
+          "source": "mali/include/linux/mali/mali_utgard.h",
           "target": "include/linux/mali/mali_utgard.h",
-          "blob": "b5b15e3b0b3b3fe5dde9e581e46c0389cbef9095"
+          "blob": "e58ed1f90eb8d44703ef8fb57eded714dc6c9cca"
         },
         {
-          "source": "utgard/r7p0/include/linux/mali/mali_utgard_ioctl.h",
+          "source": "mali/include/linux/mali/mali_utgard_ioctl.h",
           "target": "include/linux/mali/mali_utgard_ioctl.h",
-          "blob": "d09aa6557d97532309020c270d92bac7d68ba7f9"
+          "blob": "dfe152bae8651e23fc09564623d8f838a0ef1809"
         },
         {
-          "source": "utgard/r7p0/include/linux/mali/mali_utgard_profiling_events.h",
+          "source": "mali/include/linux/mali/mali_utgard_profiling_events.h",
           "target": "include/linux/mali/mali_utgard_profiling_events.h",
-          "blob": "0bc57ca0027e785a80a5ba3749431f3c04fb3b65"
+          "blob": "f505e91edae5610463b528810fe79f821334af66"
         },
         {
-          "source": "utgard/r7p0/include/linux/mali/mali_utgard_profiling_gator_api.h",
+          "source": "mali/include/linux/mali/mali_utgard_profiling_gator_api.h",
           "target": "include/linux/mali/mali_utgard_profiling_gator_api.h",
-          "blob": "e24fa2d5cdd157d0b69595319f0c8ae4a5e86cc5"
+          "blob": "c82d8b1557b6ee8652981aa8e24f075dba9fe2c6"
         },
         {
-          "source": "utgard/r7p0/include/linux/mali/mali_utgard_uk_types.h",
+          "source": "mali/include/linux/mali/mali_utgard_uk_types.h",
           "target": "include/linux/mali/mali_utgard_uk_types.h",
-          "blob": "fc817a61097369d6697703be677c4aaeaa6345e7"
+          "blob": "99835a5c9daaeab392b91a8216594d5927d03268"
         },
         {
-          "source": "utgard/r7p0/linux/license/gpl/mali_kernel_license.h",
+          "source": "mali/linux/license/gpl/mali_kernel_license.h",
           "target": "linux/license/gpl/mali_kernel_license.h",
-          "blob": "2e00603f4a8614522c867ea3e972e930018b00b9"
+          "blob": "264555dda2cf2acbd6aae94dcde6ba8aabfb0234"
         },
         {
-          "source": "utgard/r7p0/linux/mali_devfreq.c",
+          "source": "mali/linux/mali_devfreq.c",
           "target": "linux/mali_devfreq.c",
-          "blob": "2d65e50a2ba3ce231fd374d3debc0fb085880bc1"
+          "blob": "0b0ba1481eed772bfcc26103a90f9c4d53a9ea90"
         },
         {
-          "source": "utgard/r7p0/linux/mali_devfreq.h",
+          "source": "mali/linux/mali_devfreq.h",
           "target": "linux/mali_devfreq.h",
-          "blob": "b071b37123c2569420da7e6cda8a8c7e7dc5b300"
+          "blob": "faf84f251d7dc9c2a662b88fa0e444b4f70fe730"
         },
         {
-          "source": "utgard/r7p0/linux/mali_device_pause_resume.c",
+          "source": "mali/linux/mali_device_pause_resume.c",
           "target": "linux/mali_device_pause_resume.c",
-          "blob": "2fcd00d425e7a157e3c6d97e4d06ae16ad27f9c1"
+          "blob": "cb2f702f15ae4cb377292707fe790e62e104e4d3"
         },
         {
-          "source": "utgard/r7p0/linux/mali_dma_fence.c",
+          "source": "mali/linux/mali_dma_fence.c",
           "target": "linux/mali_dma_fence.c",
-          "blob": "0b464755c0ad44e80b02a4e5c312071869e8353a"
+          "blob": "7db30b89e93e330b52e90a14d9f70ce8ee1d9723"
         },
         {
-          "source": "utgard/r7p0/linux/mali_dma_fence.h",
+          "source": "mali/linux/mali_dma_fence.h",
           "target": "linux/mali_dma_fence.h",
-          "blob": "ec2e4a7149b14cbb64729a87600d75bf483ce787"
+          "blob": "112fdd1964c003bed7cebb4f8af60ca483a8a4f9"
         },
         {
-          "source": "utgard/r7p0/linux/mali_kernel_linux.c",
+          "source": "mali/linux/mali_internal_sync.c",
+          "target": "linux/mali_internal_sync.c",
+          "blob": "be8a53e5bdc2a2b6073adedd6d9789720a7fe21e"
+        },
+        {
+          "source": "mali/linux/mali_internal_sync.h",
+          "target": "linux/mali_internal_sync.h",
+          "blob": "88307bccb85edf526485b4b7805544b8f3b22219"
+        },
+        {
+          "source": "mali/linux/mali_kernel_linux.c",
           "target": "linux/mali_kernel_linux.c",
-          "blob": "c5b9f67eeaed8bb260ed04e0beeeed8f28bf95f2"
+          "blob": "4a0b9e81fc3d16d471d2436dfa507d201fc1719e"
         },
         {
-          "source": "utgard/r7p0/linux/mali_kernel_linux.h",
+          "source": "mali/linux/mali_kernel_linux.h",
           "target": "linux/mali_kernel_linux.h",
-          "blob": "4d9deeed7b4276010665ed45edb0f2373584dd2b"
+          "blob": "9b4307efbd7583700156437a7f6ec237868bba8c"
         },
         {
-          "source": "utgard/r7p0/linux/mali_kernel_sysfs.c",
+          "source": "mali/linux/mali_kernel_sysfs.c",
           "target": "linux/mali_kernel_sysfs.c",
-          "blob": "47da8658f4dd75841910433b24ca876feebb8616"
+          "blob": "bf0cc88674ec424b4744e981b670ddeddab29ab3"
         },
         {
-          "source": "utgard/r7p0/linux/mali_kernel_sysfs.h",
+          "source": "mali/linux/mali_kernel_sysfs.h",
           "target": "linux/mali_kernel_sysfs.h",
-          "blob": "9d98e3a59179f142d5b70eea5a5839a3b89a157d"
+          "blob": "9dad7f24ccadfbcde2fcecfedca9ed6890bd7218"
         },
         {
-          "source": "utgard/r7p0/linux/mali_linux_trace.h",
+          "source": "mali/linux/mali_linux_trace.h",
           "target": "linux/mali_linux_trace.h",
-          "blob": "70ab5b8f81683b9438741b39659ed2ecafec1a44"
+          "blob": "08682a791fb6e4603fd2e37b3cec8b7e431b3b76"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory.c",
+          "source": "mali/linux/mali_memory.c",
           "target": "linux/mali_memory.c",
-          "blob": "8590675c11656818a6d5d881c3bf02cbbf08d11b"
+          "blob": "f159514dd7a1bc83d11e686c745c8f7923333322"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory.h",
+          "source": "mali/linux/mali_memory.h",
           "target": "linux/mali_memory.h",
-          "blob": "675ca8e9d2f0d0b7a535e3b3700c415573547900"
+          "blob": "e5e4f66ec02e4553203a1adad5eb627776051dc4"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_block_alloc.c",
+          "source": "mali/linux/mali_memory_block_alloc.c",
           "target": "linux/mali_memory_block_alloc.c",
-          "blob": "9dd87aeab9dac808f3d142887e04de9db7cf2fc9"
+          "blob": "af3dd4d5efeb73ac57bafed3e9a2bc2347108b37"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_block_alloc.h",
+          "source": "mali/linux/mali_memory_block_alloc.h",
           "target": "linux/mali_memory_block_alloc.h",
-          "blob": "684fd1658054a39df7044dce975b4401cb1a848c"
+          "blob": "3e11ef25888e35ccbf2de014a2d5875b245536e8"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_cow.c",
+          "source": "mali/linux/mali_memory_cow.c",
           "target": "linux/mali_memory_cow.c",
-          "blob": "153248fe46b4c1a88c47a7251e0145d5c0c6d632"
+          "blob": "ae417db27e4d478a2034a01decc921fcc3f466ca"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_cow.h",
+          "source": "mali/linux/mali_memory_cow.h",
           "target": "linux/mali_memory_cow.h",
-          "blob": "b32ee751fa8f8cfc25953f61dfa47a10e814bb23"
+          "blob": "9b9e834915264c177d5600828bb26a5957fc3bd8"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_defer_bind.c",
+          "source": "mali/linux/mali_memory_defer_bind.c",
           "target": "linux/mali_memory_defer_bind.c",
-          "blob": "5ad1ef6ec5b95db52d9415fafe4eb193d499fc72"
+          "blob": "a13eea0cceadcc21eb1de7d25ae5ec7a16bb7bb8"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_defer_bind.h",
+          "source": "mali/linux/mali_memory_defer_bind.h",
           "target": "linux/mali_memory_defer_bind.h",
-          "blob": "58353e054fde92002e70dbde654fc3e90396036e"
+          "blob": "4cf6f1692f00d36c684836f53c3f02e344d1d59b"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_dma_buf.c",
+          "source": "mali/linux/mali_memory_dma_buf.c",
           "target": "linux/mali_memory_dma_buf.c",
-          "blob": "8895f20cdeb3b108bfddd799f9aaa0520253a70e"
+          "blob": "59107fa5df95aef81455a607b259cf890fa3d1b2"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_dma_buf.h",
+          "source": "mali/linux/mali_memory_dma_buf.h",
           "target": "linux/mali_memory_dma_buf.h",
-          "blob": "063421b82c8612c824fbedb430585f32476dbd5d"
+          "blob": "37b6f6b4368062ed2ae844ed82483c163d749586"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_external.c",
+          "source": "mali/linux/mali_memory_external.c",
           "target": "linux/mali_memory_external.c",
-          "blob": "c89cc2520cfad82a7e2fdf22aa6f39ee0bcd6017"
+          "blob": "c0097f6706f8bf7edc9a6c2be70cdc84726ca367"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_external.h",
+          "source": "mali/linux/mali_memory_external.h",
           "target": "linux/mali_memory_external.h",
-          "blob": "9f04920aaf7226e3aec389c466042a97c0bc748a"
+          "blob": "800ac2a4d5fcfec0214ed37c19f2b295ed5c1f22"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_manager.c",
+          "source": "mali/linux/mali_memory_manager.c",
           "target": "linux/mali_memory_manager.c",
-          "blob": "65af52a20b484320412fe796cd18d96add7447ce"
+          "blob": "10d367ec64c8d3b68f30556932b923323b2668b5"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_manager.h",
+          "source": "mali/linux/mali_memory_manager.h",
           "target": "linux/mali_memory_manager.h",
           "blob": "caccd9efacd997a29e71fce27149c469ae631e8a"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_os_alloc.c",
+          "source": "mali/linux/mali_memory_os_alloc.c",
           "target": "linux/mali_memory_os_alloc.c",
-          "blob": "e789a035567d098f75bb3b9d549ace231373b13c"
+          "blob": "73ca64b9703598173be3e1fdee866746fed0a48b"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_os_alloc.h",
+          "source": "mali/linux/mali_memory_os_alloc.h",
           "target": "linux/mali_memory_os_alloc.h",
-          "blob": "58efa25d647b521b53c02dd894da41254546c6b6"
+          "blob": "b92fffe0dfecbb14527cfad523c5db90e7941680"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_secure.c",
+          "source": "mali/linux/mali_memory_secure.c",
           "target": "linux/mali_memory_secure.c",
-          "blob": "0ee7a5afc9721107ee52ac7457633944f2e5df89"
+          "blob": "7856ae6c74cefc85d54e3639ccdc8e103f8ee322"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_secure.h",
+          "source": "mali/linux/mali_memory_secure.h",
           "target": "linux/mali_memory_secure.h",
-          "blob": "41b4e9c7faecc5c280f72ddf01907cc0c815504f"
+          "blob": "cb85767c032bf17e115459f4282576bbcd5afb25"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_swap_alloc.c",
+          "source": "mali/linux/mali_memory_swap_alloc.c",
           "target": "linux/mali_memory_swap_alloc.c",
-          "blob": "7f5be005ee9b4a4d412dabecba735107f77bf0cf"
+          "blob": "132bad4cd6ed5bfadc08fb635c6ebe570702f3ac"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_swap_alloc.h",
+          "source": "mali/linux/mali_memory_swap_alloc.h",
           "target": "linux/mali_memory_swap_alloc.h",
-          "blob": "8d27ca46a47458533e3c38155fdb046778f66c99"
+          "blob": "3624d710d78b970982f09b41f5494a373e664a3a"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_types.h",
+          "source": "mali/linux/mali_memory_types.h",
           "target": "linux/mali_memory_types.h",
-          "blob": "ec565c64377b5a34e59b850fcfffd8fbe60ebca0"
+          "blob": "60cd9f47cbd86c18f412b03e1a33832a208bcf9b"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_ump.c",
+          "source": "mali/linux/mali_memory_ump.c",
           "target": "linux/mali_memory_ump.c",
-          "blob": "c548c30af9842ed469a7408cb0b7230c2d7d7413"
+          "blob": "72bef08fe51bff2f6fd5bdf5ba2964d17739153d"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_ump.h",
+          "source": "mali/linux/mali_memory_ump.h",
           "target": "linux/mali_memory_ump.h",
           "blob": "23f59ae4ea67dde650ce8cdbf2b7549457c7dcbd"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_util.c",
+          "source": "mali/linux/mali_memory_util.c",
           "target": "linux/mali_memory_util.c",
-          "blob": "dd5a9dae23afe23ec767a79fee061bffb3e8a3da"
+          "blob": "5114388f8c2459ad629bce35eabb33fe81990046"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_util.h",
+          "source": "mali/linux/mali_memory_util.h",
           "target": "linux/mali_memory_util.h",
           "blob": "0a23b77d0a48f1bf85e285492184089f392e8244"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_virtual.c",
+          "source": "mali/linux/mali_memory_virtual.c",
           "target": "linux/mali_memory_virtual.c",
-          "blob": "7e81f67fe17ed50494579200d789c854c0d44f90"
+          "blob": "a217e43632ce4bf746643f11aec0216219bf9d6a"
         },
         {
-          "source": "utgard/r7p0/linux/mali_memory_virtual.h",
+          "source": "mali/linux/mali_memory_virtual.h",
           "target": "linux/mali_memory_virtual.h",
           "blob": "2a70cbb9ce23a7f6dac1df70c0b3e0b89d460cb7"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_atomics.c",
+          "source": "mali/linux/mali_osk_atomics.c",
           "target": "linux/mali_osk_atomics.c",
-          "blob": "f3856e7e6349ef20e8bb81e7998816bbb519307b"
+          "blob": "03f4421ef1eab9d5e1e49d2e4ac9e2cb63f8f6c1"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_bitmap.c",
+          "source": "mali/linux/mali_osk_bitmap.c",
           "target": "linux/mali_osk_bitmap.c",
-          "blob": "243b9a7bed391c136625b6e234f839cc48b9cc5e"
+          "blob": "67cc7e42b83f6c0a1df093bb39bd406e2b35dd81"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_irq.c",
+          "source": "mali/linux/mali_osk_irq.c",
           "target": "linux/mali_osk_irq.c",
-          "blob": "7d33905d2ee0f84ebe1d14d8fb00da78c415d47e"
+          "blob": "9dc45deb8f7dcf7b72c2ea13aebba55537e904ae"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_locks.c",
+          "source": "mali/linux/mali_osk_locks.c",
           "target": "linux/mali_osk_locks.c",
-          "blob": "a41c45b978ea7f812b9bdda211a0ea557b76a88c"
+          "blob": "4fa93981858e1491472db0f13c378590e2d31228"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_locks.h",
+          "source": "mali/linux/mali_osk_locks.h",
           "target": "linux/mali_osk_locks.h",
-          "blob": "263d8a44361fca5db32d74e6b7e5f834b5fb8ae7"
+          "blob": "a05586f0e12bdebbb0adbeebb8aab573353c7220"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_low_level_mem.c",
+          "source": "mali/linux/mali_osk_low_level_mem.c",
           "target": "linux/mali_osk_low_level_mem.c",
-          "blob": "45a467c9eefb808af4ffba087f5db210b9524853"
+          "blob": "bc713a175d2037a827386669ed07484a250d7b6f"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_mali.c",
+          "source": "mali/linux/mali_osk_mali.c",
           "target": "linux/mali_osk_mali.c",
-          "blob": "129e68875b874f431f5f43e12c9c939a4978ae08"
+          "blob": "f47b343449877f71de6a5aebda8933a65dbbd5ff"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_math.c",
+          "source": "mali/linux/mali_osk_math.c",
           "target": "linux/mali_osk_math.c",
-          "blob": "e3c5dc95abeb4875207583328ad1117f770cac48"
+          "blob": "3f06723ad062ccc8a19210b9432619a2221fc74c"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_memory.c",
+          "source": "mali/linux/mali_osk_memory.c",
           "target": "linux/mali_osk_memory.c",
-          "blob": "41c7504a5658c0db7fad75fb2316c8af95d60074"
+          "blob": "ad5494d338d3aa9932225697b1a550673a49d9e8"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_misc.c",
+          "source": "mali/linux/mali_osk_misc.c",
           "target": "linux/mali_osk_misc.c",
-          "blob": "1dc150f3dcd1c57deef104151122f04370985876"
+          "blob": "2a6ae911727becd560219823734940aac4d4e230"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_notification.c",
+          "source": "mali/linux/mali_osk_notification.c",
           "target": "linux/mali_osk_notification.c",
-          "blob": "cc92cb7d039eebe7de96828fd7ba4797e8187038"
+          "blob": "58678417b34f48247c614bfcb2e86fea63247caa"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_pm.c",
+          "source": "mali/linux/mali_osk_pm.c",
           "target": "linux/mali_osk_pm.c",
-          "blob": "e2d9d7c9a08d9c4997f1db77fb1b086237f013e0"
+          "blob": "6a579ad3171682b9cdcae4d668bf7db28e72a773"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_profiling.c",
+          "source": "mali/linux/mali_osk_profiling.c",
           "target": "linux/mali_osk_profiling.c",
-          "blob": "b9fca0c4978bac0813e0e6223b3a37a65ab3f895"
+          "blob": "35d1abcb49643aa324ec16d9b54227d6eaed2b4c"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_specific.h",
+          "source": "mali/linux/mali_osk_specific.h",
           "target": "linux/mali_osk_specific.h",
-          "blob": "372a8eaceb7a2c9f0b905433831f0c7742f611ba"
+          "blob": "0826b08a963e1a4a1e188605797a10ed0528682c"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_time.c",
+          "source": "mali/linux/mali_osk_time.c",
           "target": "linux/mali_osk_time.c",
-          "blob": "2ce10fe450aa80730e20a06829cdc970e8c384e6"
+          "blob": "76876b61834f56e2760aad03a6e85faa5293bed6"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_timers.c",
+          "source": "mali/linux/mali_osk_timers.c",
           "target": "linux/mali_osk_timers.c",
-          "blob": "40ee6a809e6a1a734f07db249f92ec9edce46af8"
+          "blob": "8ada2da8d386b0659f7f13727b3cec1967b015bf"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_wait_queue.c",
+          "source": "mali/linux/mali_osk_wait_queue.c",
           "target": "linux/mali_osk_wait_queue.c",
-          "blob": "9c89daac07cffed52069bc1b6feb9aea418447e8"
+          "blob": "caa3abe109fb45c670f0ec514816b22f3821b88e"
         },
         {
-          "source": "utgard/r7p0/linux/mali_osk_wq.c",
+          "source": "mali/linux/mali_osk_wq.c",
           "target": "linux/mali_osk_wq.c",
-          "blob": "3ad92c650aa83ee22ce8d5d3e6168dc0a3cd5b5a"
+          "blob": "06afa04032c59469798bc687f48a6a119c55d16b"
         },
         {
-          "source": "utgard/r7p0/linux/mali_pmu_power_up_down.c",
+          "source": "mali/linux/mali_pmu_power_up_down.c",
           "target": "linux/mali_pmu_power_up_down.c",
-          "blob": "527f4debf26cd63934414ef6715943d2dada0c40"
+          "blob": "6a6c9f8c690670c50658767e972b2f44f746100f"
         },
         {
-          "source": "utgard/r7p0/linux/mali_profiling_events.h",
+          "source": "mali/linux/mali_profiling_events.h",
           "target": "linux/mali_profiling_events.h",
-          "blob": "262d53f2688beb461e8916bea59823bc632c9991"
+          "blob": "5e51095894e77c06ab93c1cc92db6ef6ac543647"
         },
         {
-          "source": "utgard/r7p0/linux/mali_profiling_gator_api.h",
+          "source": "mali/linux/mali_profiling_gator_api.h",
           "target": "linux/mali_profiling_gator_api.h",
-          "blob": "8ce4e251ccfb20cb0f0830833873d46f784f2f71"
+          "blob": "e37197138f8d81f6339c539db8fb0c992d7ddea7"
         },
         {
-          "source": "utgard/r7p0/linux/mali_profiling_internal.c",
+          "source": "mali/linux/mali_profiling_internal.c",
           "target": "linux/mali_profiling_internal.c",
-          "blob": "a63779c2a366217637eea919b6c6f4f2bdae4593"
+          "blob": "918caa07fd3bb82b558282d03a6a399787fece51"
         },
         {
-          "source": "utgard/r7p0/linux/mali_profiling_internal.h",
+          "source": "mali/linux/mali_profiling_internal.h",
           "target": "linux/mali_profiling_internal.h",
-          "blob": "d24096987b522fdcd5a8b1acaa2b03e15772c050"
+          "blob": "6e05ffdc927a2fe0cb6bc74275c3486420b4f8c8"
         },
         {
-          "source": "utgard/r7p0/linux/mali_sync.c",
+          "source": "mali/linux/mali_sync.c",
           "target": "linux/mali_sync.c",
-          "blob": "69ba31f58069d37c405cd194f604d11dad84eee0"
+          "blob": "1712cfdd40fdc071f543e49bab3d641b5b115d4d"
         },
         {
-          "source": "utgard/r7p0/linux/mali_sync.h",
+          "source": "mali/linux/mali_sync.h",
           "target": "linux/mali_sync.h",
-          "blob": "b683c85d7ab99f676d045ee11662fd27a291d627"
+          "blob": "553dba726ff7a3349341f185d0e59df780d18415"
         },
         {
-          "source": "utgard/r7p0/linux/mali_uk_types.h",
+          "source": "mali/linux/mali_uk_types.h",
           "target": "linux/mali_uk_types.h",
-          "blob": "76c52031251ac7b47951e1933f195e58f2ba848f"
+          "blob": "00ba28b14300328e72cebf4b70f529b6d911eea0"
         },
         {
-          "source": "utgard/r7p0/linux/mali_ukk_core.c",
+          "source": "mali/linux/mali_ukk_core.c",
           "target": "linux/mali_ukk_core.c",
-          "blob": "1cc01804f62b471ad51252ca35cb1136f1749afc"
+          "blob": "62e31c9add6656e4c8725b95371bfb1985c82372"
         },
         {
-          "source": "utgard/r7p0/linux/mali_ukk_gp.c",
+          "source": "mali/linux/mali_ukk_gp.c",
           "target": "linux/mali_ukk_gp.c",
-          "blob": "ef7fb9889bff2555f7aafedb653c5130b176e519"
+          "blob": "6909e52c112d4c1d2dd0bb4d98601324abc6838b"
         },
         {
-          "source": "utgard/r7p0/linux/mali_ukk_mem.c",
+          "source": "mali/linux/mali_ukk_mem.c",
           "target": "linux/mali_ukk_mem.c",
-          "blob": "5e8559d2f4884ac2e32369d6743b3f1849fc2707"
+          "blob": "440b4777c4446a85168b2a0ecf8841c029948460"
         },
         {
-          "source": "utgard/r7p0/linux/mali_ukk_pp.c",
+          "source": "mali/linux/mali_ukk_pp.c",
           "target": "linux/mali_ukk_pp.c",
-          "blob": "2f9b03a156949f62f049eea3cee90cb5c3516505"
+          "blob": "17ac889c2da72e8067d01e8d93c0daf516328348"
         },
         {
-          "source": "utgard/r7p0/linux/mali_ukk_profiling.c",
+          "source": "mali/linux/mali_ukk_profiling.c",
           "target": "linux/mali_ukk_profiling.c",
-          "blob": "fa1b400e8ead319edc2c64a8ee6508b341c35e80"
+          "blob": "1c826111e7a91a32745de5f05874db19269a7b03"
         },
         {
-          "source": "utgard/r7p0/linux/mali_ukk_soft_job.c",
+          "source": "mali/linux/mali_ukk_soft_job.c",
           "target": "linux/mali_ukk_soft_job.c",
-          "blob": "4197068a251fd4b25466082c3b80d48de16595c1"
+          "blob": "5d700ea296d7690f49ee1eaecb30a76615bdc3d8"
         },
         {
-          "source": "utgard/r7p0/linux/mali_ukk_timeline.c",
+          "source": "mali/linux/mali_ukk_timeline.c",
           "target": "linux/mali_ukk_timeline.c",
-          "blob": "368010814e7caee1ff40d01204ad296cad299204"
+          "blob": "8670d045a745ed9014b17d04ccade7bd878575ea"
         },
         {
-          "source": "utgard/r7p0/linux/mali_ukk_vsync.c",
+          "source": "mali/linux/mali_ukk_vsync.c",
           "target": "linux/mali_ukk_vsync.c",
-          "blob": "7708a878aa12fb4e1ca20d44d52f4d4544e39e47"
+          "blob": "e3f1d326a06035c33f391d461a72602fea56a3ae"
         },
         {
-          "source": "utgard/r7p0/linux/mali_ukk_wrappers.h",
+          "source": "mali/linux/mali_ukk_wrappers.h",
           "target": "linux/mali_ukk_wrappers.h",
-          "blob": "f511391c44fe3a9c7ea51c2affff8d2be4d47449"
+          "blob": "7e59346facace2488a16bc6f7b0243817c171cc4"
         },
         {
-          "source": "utgard/r7p0/readme.txt",
+          "source": "mali/readme.txt",
           "target": "readme.txt",
           "blob": "6785ac933b38b1f605f34c08a848d87cf3314260"
         },
         {
-          "source": "utgard/r7p0/regs/mali_200_regs.h",
+          "source": "mali/regs/mali_200_regs.h",
           "target": "regs/mali_200_regs.h",
-          "blob": "cd2056c0da3a7cb6282d56731811d78112a39d0a"
+          "blob": "c904ad23b28dbb1cfd1d9dae403e108053546a0f"
         },
         {
-          "source": "utgard/r7p0/regs/mali_gp_regs.h",
+          "source": "mali/regs/mali_gp_regs.h",
           "target": "regs/mali_gp_regs.h",
-          "blob": "6983e4edf2144ac2c045b80371ec15445d0f1ad8"
+          "blob": "435953d46e8b54284f53775e364629fd5ede8640"
         },
         {
-          "source": "utgard/r7p0/timestamp-arm11-cc/mali_timestamp.c",
+          "source": "mali/timestamp-arm11-cc/mali_timestamp.c",
           "target": "timestamp-arm11-cc/mali_timestamp.c",
-          "blob": "2e2e2b6f9fee3dbe8e7db363aeaa215aaa8cc665"
+          "blob": "f7f7baf4d8be3f299fa101e0bfb16d7f4498faed"
         },
         {
-          "source": "utgard/r7p0/timestamp-arm11-cc/mali_timestamp.h",
+          "source": "mali/timestamp-arm11-cc/mali_timestamp.h",
           "target": "timestamp-arm11-cc/mali_timestamp.h",
-          "blob": "c9d705d3a5cc96ad218645fc63d8df806c5da2a2"
+          "blob": "757f6433bf3d350f1aa55e86f103a75c9f579f67"
         },
         {
-          "source": "utgard/r7p0/timestamp-default/mali_timestamp.c",
+          "source": "mali/timestamp-default/mali_timestamp.c",
           "target": "timestamp-default/mali_timestamp.c",
-          "blob": "2e2e2b6f9fee3dbe8e7db363aeaa215aaa8cc665"
+          "blob": "f7f7baf4d8be3f299fa101e0bfb16d7f4498faed"
         },
         {
-          "source": "utgard/r7p0/timestamp-default/mali_timestamp.h",
+          "source": "mali/timestamp-default/mali_timestamp.h",
           "target": "timestamp-default/mali_timestamp.h",
-          "blob": "b0fcdd4a8b9b2ebb5e2634724a390cef0bb02833"
-        },
-        {
-          "source": "utgard/platform/Kbuild.amlogic",
-          "target": "platform/Kbuild.amlogic",
-          "blob": "51a8d8da66e830d06f020b43a5b63ee880491598"
+          "blob": "21700fe3216f8cf240295edf40180d229bac6e5f"
         }
       ],
       "module_subdir": ".",
@@ -964,9 +1023,10 @@
         "USING_DVFS=0",
         "USING_DMA_BUF_FENCE=0",
         "MALI_UPPER_HALF_SCHEDULING=1",
-        "OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16"
+        "OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16",
+        "BUILD=release"
       ],
-      "evidence": "Stock binary reports API_VERSION=900 and meson_bu; pinned r7p0 source also declares API version 900 and has meson_bu platform. Revision/ioctl equivalence not yet proven."
+      "evidence": "Stock binary reports API_VERSION=900, BUILD=release, meson_bu, USING_GPU_UTILIZATION=1, MALI_UPPER_HALF_SCHEDULING=1, and imports sync_file/fence symbols (mali_sync + mali_internal_sync). Pinned khadas mali/ (r8p0-01rel0) compiles mali_sync.o + mali_internal_sync.o under CONFIG_SYNC_FILE=y and uses API version 900 with utgard/platform/meson_bu."
     },
     {
       "id": "wifi",
@@ -1051,16 +1111,14 @@
     },
     {
       "id": "hdr10_tmo_alg",
-      "local_dir": "ports/stock-arm32-droidspaces/noop-modules/hdr10_tmo_alg",
-      "noop_compat_stub": true,
-      "stub_scope": "Intentional no-op compatibility stub (user-requested): loads cleanly on insmod, exposes alpha/hdr10_tmo_debug module parameters, performs zero register/VPU/HDR writes, and is excluded from real active driver coverage.",
+      "local_dir": "ports/stock-arm32-droidspaces/real-modules/hdr10_tmo_alg",
       "local_files": {
-        "Makefile": "e1a0a133fb24e0ed38ca817eb63cc64868f9e1447b37e9cdaff6ead5ee923391",
-        "hdr10_tmo_alg.c": "b0c2a9db6ff18f2048952d83bf916acd89a8bc1ceb65a50f807f86ea2ec753b6"
+        "Makefile": "4e952b084d1642c1ee517f200fe5f476e981e8206538b3d7ececafd1a263be15",
+        "hdr10_tmo_alg.c": "de86fbc334bdd09f919dea3d6dbe42cc11f4c4cbebf37e9c5c7f63ba7e84137f"
       },
       "module_subdir": ".",
       "make_vars": [],
-      "evidence": "Amlogic hdr10_tmo_alg.ko is closed-source (CoreELEC EXTRA_CLOSED_SOURCE_MODULE_LIST) and 4.9.113-pie lacks tmo_fw_param_get(). This explicit no-op stub satisfies init.amlogic.board.rc insmod without modifying HDR output or claiming functional parity."
+      "evidence": "Real GPL dynamic HDR10 TMO module reconstructed from stock hdr10_tmo_alg.ko and integrating with in-kernel am_hdr10_tmo_fw tmo_fw_param_get() hook."
     }
   ]
 }

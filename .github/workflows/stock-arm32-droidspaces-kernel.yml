@@ -29,6 +29,8 @@ on:
       - config/stock-arm32-source-bases.json
       - tools/port_kernel_edits.py
       - tests/test_port_kernel_edits.py
+      - tools/port_kernel_backports.py
+      - tests/test_port_kernel_backports.py
       - tools/align_arm32_ramdisk_boot.py
       - tests/test_align_arm32_ramdisk_boot.py
       - ports/stock-arm32-droidspaces/**
@@ -67,6 +69,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_qtaguid_passive_candidate.py -v
           python3 -m unittest discover -s tests -p test_stock_alignment.py -v
           python3 -m unittest discover -s tests -p test_port_kernel_edits.py -v
+          python3 -m unittest discover -s tests -p test_port_kernel_backports.py -v
           python3 -m unittest discover -s tests -p test_qtaguid_49113_edits.py -v
           python3 -m unittest discover -s tests -p test_gxlx2_49113_edits.py -v
           python3 -m unittest discover -s tests -p test_align_arm32_ramdisk_boot.py -v
@@ -113,6 +116,7 @@ jobs:
               handle.write('ARM32_DEFCONFIG='+base['arm32_defconfig']+'\n')
               handle.write('REQUESTED_FRAGMENTS='+' '.join(base['request_fragments'])+'\n')
               handle.write('SOURCE_EDITS='+' '.join(base['source_edits'])+'\n')
+              handle.write('BACKPORTS_MANIFEST='+(base.get('backports_manifest') or '')+'\n')
               handle.write('PINCTRL_PROFILE='+(base.get('pinctrl_profile') or '')+'\n')
           PY
       - name: Exact stock boot authority and pinned previously examined Amlogic source
@@ -135,6 +139,9 @@ jobs:
           for spec in $SOURCE_EDITS; do PORT_ARGS+=(--edits "$spec"); done
           if [ -n "$PORT_OVERRIDES" ]; then PORT_ARGS+=(--overrides "$PORT_OVERRIDES"); fi
           python3 tools/port_kernel_edits.py "${PORT_ARGS[@]}"
+          if [ -n "$BACKPORTS_MANIFEST" ]; then
+            python3 tools/port_kernel_backports.py --source .cache/a32/kernel --expect-version "$SOURCE_VERSION" --manifest "$BACKPORTS_MANIFEST" --output reports/stock-arm32/ARM32-backports.json
+          fi
       - id: config
         name: Compare expanded source default with stock; build configuration FROM extracted stock
         run: |

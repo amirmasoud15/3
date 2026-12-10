@@ -47,15 +47,9 @@
         "Recovers AMLOGIC_FIRMWARE, AMLOGIC_HIFI4DSP, AMLOGIC_IRBLASTER_*, AMLOGIC_PIXEL_PROBE, AMLOGIC_SLAB_TRACE, AMLOGIC_WATCHPOINT, AMLKARAOKE, AMLOGIC_DDR_BANDWIDTH_GX, AMLOGIC_DMC_MONITOR_GX, AMLOGIC_IRCUT, AMLOGIC_LCD_EXTERN_I2C_CS602, AMLOGIC_LCD_SPI, and AMLOGIC_PINCTRL_MESON_TM2.",
         "Retains include/linux/wakelock.h (needed by MT6632 Wi-Fi), Pie codec_mm/v4lvideo_ext headers (matching companion media-pie), dtc-lexer GCC 10+ fix, EXPORT_SYMBOL(get_ukdev), is_meson_gxl_package_905W(), NL80211_WPA_VERSION_3, and native xt_qtaguid.c."
       ],
-      "stock_symbol_gaps": [
-        "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
-        "CONFIG_AMLOGIC_UVM_ALLOCATOR",
-        "CONFIG_AMLOGIC_UVM_CORE",
-        "CONFIG_AMLOGIC_V4L_VIDEO3",
-        "CONFIG_AMLOGIC_VIDEO_COMPOSER",
-        "CONFIG_AMLOGIC_VIDEO_TUNNEL"
-      ],
-      "stock_symbol_gap_note": "Only 6 stock symbols do not exist in this 4.9.113 Android Pie tree (OEM Android Q/10 additions for UVM, ion_delay_alloc, v4l_video3, video_composer, and videotunnel). Direct inspection of LineageOS/android_kernel_amlogic_linux-4.9 (4.9.337) confirms these subsystems depend on Android Q ion_priv/meson_ion/v4lvideo_ext/meson_uvm_core/aml_sync_api/video_sink changes absent from Pie, so blindly backporting them onto 4.9.113 Pie is rejected. CONFIG_AMLOGIC_PINCTRL_MESON_GXLX is restored by tools/gxlx_pinctrl_port.py.",
+      "stock_symbol_gaps": [],
+      "stock_symbol_gap_note": "All 6 previously missing stock symbols (AMLOGIC_ION_DELAY_ALLOC, AMLOGIC_UVM_ALLOCATOR, AMLOGIC_UVM_CORE, AMLOGIC_V4L_VIDEO3, AMLOGIC_VIDEO_COMPOSER, AMLOGIC_VIDEO_TUNNEL) plus tunnel_sync, video_sink updates, vfm updates, am_hdr10_tmo_fw, vout/vdac/hdmitx/phy/ddr/ge2d/di/debug/wdt/bt/sdio/led parity symbols are restored via ports/stock-arm32-droidspaces/backports-4.9.113.json and source-edits-gxlx2-4.9.113.json. CONFIG_AMLOGIC_PINCTRL_MESON_GXLX is restored by tools/gxlx_pinctrl_port.py.",
+      "backports_manifest": "ports/stock-arm32-droidspaces/backports-4.9.113.json",
       "caveats": [
         "Same release number is NOT the exact OEM private -dirty tree (4.9.113-g209e59b9-dirty built Thu Sep 25 10:08:53 CST 2025 on s02@server01-PowerEdge-R730XD). CONFIG_MODVERSIONS=y CRCs still differ from stock .ko binaries, so external modules must be rebuilt against this kernel.",
         "No hardware, boot, Droidspaces runtime or vendor module load has been tested on this base."

@@ -40,15 +40,17 @@ def prepare(source, root):
         raise ValueError('Probe source root already exists; use a fresh directory')
     root.mkdir(parents=True)
     if 'local_dir' in source:
-        if source.get('noop_compat_stub') is not True:
-            raise ValueError('local_dir is restricted to explicit noop_compat_stub modules')
-        allowed_root = (ROOT / 'ports/stock-arm32-droidspaces/noop-modules').resolve()
+        is_noop = source.get('noop_compat_stub') is True
+        sub_base = 'ports/stock-arm32-droidspaces/noop-modules' if is_noop else 'ports/stock-arm32-droidspaces/real-modules'
+        allowed_root = (ROOT / sub_base).resolve()
         raw_dir = PurePosixPath(source['local_dir'])
         if raw_dir.is_absolute() or '..' in raw_dir.parts or not raw_dir.parts:
             raise ValueError('Unsafe local_dir path')
         src_dir = (ROOT / raw_dir).resolve()
         if not src_dir.is_relative_to(allowed_root) or src_dir == allowed_root or not src_dir.is_dir():
-            raise ValueError('local_dir must resolve to a subdirectory of noop-modules')
+            if is_noop:
+                raise ValueError('local_dir must resolve to a subdirectory of noop-modules')
+            raise ValueError('local_dir is restricted to explicit noop-modules (with noop_compat_stub=true) or real-modules subdirectories')
         local_files = source.get('local_files')
         if not isinstance(local_files, dict) or not local_files:
             raise ValueError('local_dir requires pinned local_files sha256 map')
@@ -127,6 +129,22 @@ def prepare(source, root):
                     raise ValueError('Unsafe source symlink')
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.symlink_to(member.linkname)
+    if source.get('extra_files'):
+        def fetch_extra(row):
+            repo = row.get('repository') or source['repository']
+            result = subprocess.check_output(['gh', 'api', 'repos/' + repo + '/git/blobs/' + row['blob']])
+            blob = json.loads(result)
+            data = base64.b64decode(blob['content'], validate=False)
+            if git_blob_sha(data) != row['blob']:
+                raise ValueError('Git blob checksum mismatch for extra_file: ' + row['target'])
+            path = safe_path(root, row['target'])
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        targets = [row['target'] for row in source['extra_files']]
+        if len(targets) != len(set(targets)):
+            raise ValueError('Duplicate extra_files target')
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(fetch_extra, source['extra_files']))
 
 
 def diagnostics(text):
@@ -187,7 +205,7 @@ def run_probe(source, directory, kernel, out):
                             env=build_environment(os.environ))
     text = result.stdout.decode('utf-8', errors='backslashreplace')
     row = {'id': source['id'], 'repository': source.get('repository', 'local:' + source.get('local_dir', '')),
-           'commit': source.get('commit', 'local-noop-stub'),
+           'commit': source.get('commit', 'local-noop-stub' if source.get('noop_compat_stub') else 'local-real-module'),
            'build_exit_code': result.returncode, 'source_edits': source_edits, 'diagnostics': diagnostics(text), 'runtime_tested': False, 'ready_for_flash': False}
     if source.get('noop_compat_stub') is True:
         row['noop_compat_stub'] = True
@@ -241,7 +259,7 @@ def main():
             row = run_probe(source, args.work.resolve() / source['id'], args.kernel.resolve(), args.out.resolve())
         except (ValueError, OSError, subprocess.SubprocessError) as error:
             row = {'id': source['id'], 'repository': source.get('repository', 'local:' + source.get('local_dir', '')),
-                   'commit': source.get('commit', 'local-noop-stub'), 'build_exit_code': -1,
+                   'commit': source.get('commit', 'local-noop-stub' if source.get('noop_compat_stub') else 'local-real-module'), 'build_exit_code': -1,
                    'error': type(error).__name__ + ': ' + str(error), 'runtime_tested': False, 'ready_for_flash': False}
             if source.get('noop_compat_stub') is True:
                 row['noop_compat_stub'] = True
