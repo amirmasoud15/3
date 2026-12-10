@@ -99,6 +99,7 @@ jobs:
               handle.write('PORT_OVERRIDES='+(base['port_overrides'] or '')+'\n')
               handle.write('ARM32_DEFCONFIG='+base['arm32_defconfig']+'\n')
               handle.write('REQUESTED_FRAGMENTS='+' '.join(base['request_fragments'])+'\n')
+              handle.write('SOURCE_EDITS='+' '.join(base['source_edits'])+'\n')
           PY
       - name: Exact stock boot authority and pinned previously examined Amlogic source
         env:
@@ -117,6 +118,7 @@ jobs:
           python3 tools/apply_arm64_kernel_edits.py --source .cache/a32/kernel > reports/stock-arm32/release-suffix-source-edit.json
           PORT_ARGS=(--source .cache/a32/kernel --expect-version "$SOURCE_VERSION"
                      --output reports/stock-arm32/ARM32-source-edits.json)
+          for spec in $SOURCE_EDITS; do PORT_ARGS+=(--edits "$spec"); done
           if [ -n "$PORT_OVERRIDES" ]; then PORT_ARGS+=(--overrides "$PORT_OVERRIDES"); fi
           python3 tools/port_kernel_edits.py "${PORT_ARGS[@]}"
       - id: config

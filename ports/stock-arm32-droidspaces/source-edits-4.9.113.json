@@ -1,0 +1,9 @@
+[
+  {
+    "file": "arch/arm/kernel/setup.c",
+    "old": "static const char *cpu_name;\nstatic const char *machine_name;\n",
+    "new": "static const char *cpu_name;\nconst char *machine_name;\n",
+    "count": 1,
+    "reason": "Amlogic's include/linux/amlogic/cpu_version.h declares machine_name as a global that the ARM64 setup.c defines; this ARM32 vendor base keeps the upstream 'static' qualifier in arch/arm/kernel/setup.c, which modern GCC rejects as 'static declaration follows non-static declaration'. Dropping the qualifier defines the symbol the Amlogic header already declares, and changes no initialisation or access."
+  }
+]

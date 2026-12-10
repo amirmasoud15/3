@@ -22,7 +22,10 @@
         "ports/stock-arm32-droidspaces/container.config",
         "ports/stock-arm32-droidspaces/stock-adaptations.config"
       ],
-      "request_fragments_note": "The 4.9.337 base needs its own adaptation fragment for the unwinder choice, AMLOGIC_RESET_MESON and AMLOGIC_VOUT_CLK_SERVE."
+      "request_fragments_note": "The 4.9.337 base needs its own adaptation fragment for the unwinder choice, AMLOGIC_RESET_MESON and AMLOGIC_VOUT_CLK_SERVE.",
+      "source_edits": [
+        "ports/stock-arm32-droidspaces/source-edits.json"
+      ]
     },
     "amlogic-4.9.113": {
       "role": "Downgraded base: same 4.9.113 release line as the stock kernel, Amlogic G12A/G12B Android vendor tree.",
@@ -58,7 +61,12 @@
       "request_fragments": [
         "ports/stock-arm32-droidspaces/container.config"
       ],
-      "request_fragments_note": "This base already ships the stock spellings, so only the container requirements are requested; nothing is overridden to imitate 4.9.337."
+      "request_fragments_note": "This base already ships the stock spellings, so only the container requirements are requested; nothing is overridden to imitate 4.9.337.",
+      "source_edits": [
+        "ports/stock-arm32-droidspaces/source-edits.json",
+        "ports/stock-arm32-droidspaces/source-edits-4.9.113.json"
+      ],
+      "source_edits_note": "The vendor tree needs one extra edit: its Amlogic cpu_version.h declares machine_name as a global while arch/arm/kernel/setup.c still marks it static, which modern GCC rejects."
     }
   }
 }

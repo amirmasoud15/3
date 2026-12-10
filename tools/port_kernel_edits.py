@@ -75,7 +75,7 @@ def classify(source, edits, overrides=None):
         name, old, new = edit['file'], edit['old'], edit['new']
         count = edit.get('count', 1)
         record = {'index': index, 'file': name, 'old_sha256': old_digest(edit),
-                  'expected_count': count}
+                  'expected_count': count, 'spec': edit.get('spec')}
         override = table.get((name, old_digest(edit)))
         target = _safe_target(source, name)
         if override:
@@ -127,8 +127,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--source', type=Path, required=True)
-    parser.add_argument('--edits', type=Path,
-                        default=ROOT/'ports/stock-arm32-droidspaces/source-edits.json')
+    parser.add_argument('--edits', type=Path, action='append',
+                        help='edit list; repeat to apply several lists in order '
+                             '(default: the pinned ARM32 edit list)')
     parser.add_argument('--overrides', type=Path)
     parser.add_argument('--expect-version')
     parser.add_argument('--output', type=Path, required=True)
@@ -140,13 +141,17 @@ def main():
     if args.expect_version and version != args.expect_version:
         raise SystemExit('source is '+version+', expected '+args.expect_version)
 
-    edits = json.loads(args.edits.read_text())
+    specs = args.edits or [ROOT/'ports/stock-arm32-droidspaces/source-edits.json']
+    edits = []
+    for spec in specs:
+        for edit in json.loads(Path(spec).read_text()):
+            edits.append({**edit, 'spec': str(spec)})
     overrides = json.loads(args.overrides.read_text()) if args.overrides else None
     result = port(args.source, edits, overrides)
 
     report = {'source': str(args.source), 'kernel_version': version,
               'expected_version': args.expect_version,
-              'edit_file': str(args.edits),
+              'edit_files': [str(spec) for spec in specs],
               'overrides': str(args.overrides) if args.overrides else None,
               'ok': not result['blocking'],
               'counts': result['counts'],
