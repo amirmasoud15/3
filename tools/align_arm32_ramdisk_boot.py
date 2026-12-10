@@ -21,6 +21,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -696,6 +697,18 @@ def align_and_pack(
     return assembled_bytes, report
 
 
+def parse_utsrelease_header(header_path):
+    """Return (uts_release, vermagic_prefix) from include/generated/utsrelease.h."""
+    text = Path(header_path).read_text(encoding='utf-8')
+    m_rel = re.search(r'^#define\s+UTS_RELEASE\s+"([^"]+)"', text, re.MULTILINE)
+    m_rely = re.search(r'^#define\s+UTS_RELEASEY\s+"([^"]+)"', text, re.MULTILINE)
+    if not m_rel:
+        raise ValueError(f'Missing UTS_RELEASE in {header_path}')
+    uts_release = m_rel.group(1)
+    vermagic_prefix = m_rely.group(1) if m_rely else uts_release
+    return uts_release, vermagic_prefix
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--boot', type=Path, required=True, help='Stock 16 MiB boot.img authority')
@@ -704,36 +717,51 @@ def main():
     parser.add_argument('--module-dir', type=Path, action='append', default=[], help='Directory containing built .ko modules (repeatable)')
     parser.add_argument('--strip-tool', default='arm-linux-gnueabi-strip', help='Strip binary (or "none" to skip)')
     parser.add_argument('--kernel-release', default=None, help='Expected kernel release prefix in module vermagic')
+    parser.add_argument('--utsrelease-header', type=Path, default=None, help='Path to include/generated/utsrelease.h (resolves UTS_RELEASEY/UTS_RELEASE)')
     parser.add_argument('--uimage-label', default='ARM32-4.9.113-DS-EXP', help='32-byte uImage name field')
     parser.add_argument('--output', type=Path, required=True, help='Output path for packed boot.img')
     parser.add_argument('--report', type=Path, required=True, help='Output JSON verification report')
     parser.add_argument('--allow-fixture', action='store_true', help='Skip stock-boot-profile.json SHA-256 check (for synthetic fixtures)')
     args = parser.parse_args()
 
-    stock_bytes = args.boot.read_bytes()
-    if not args.allow_fixture:
-        expected = json.loads((ROOT / 'config/stock-boot-profile.json').read_text())
-        if sha256_bytes(stock_bytes) != expected['boot_sha256']:
-            raise ValueError('Wrong stock boot authority (SHA-256 differs from config/stock-boot-profile.json)')
+    try:
+        stock_bytes = args.boot.read_bytes()
+        if not args.allow_fixture:
+            expected = json.loads((ROOT / 'config/stock-boot-profile.json').read_text())
+            if sha256_bytes(stock_bytes) != expected['boot_sha256']:
+                raise ValueError('Wrong stock boot authority (SHA-256 differs from config/stock-boot-profile.json)')
 
-    zimage_bytes = args.zimage.read_bytes()
-    with args.vmlinux.open('rb') as vf:
-        vmlinux_header = vf.read(52)
+        uts_release = None
+        expected_release = args.kernel_release
+        if args.utsrelease_header is not None:
+            uts_release, vermagic_prefix = parse_utsrelease_header(args.utsrelease_header)
+            if expected_release is None:
+                expected_release = vermagic_prefix
 
-    assembled, report = align_and_pack(
-        stock_bytes,
-        zimage_bytes,
-        vmlinux_header,
-        args.module_dir,
-        strip_tool=args.strip_tool,
-        expected_release=args.kernel_release,
-        uimage_label=args.uimage_label,
-    )
+        zimage_bytes = args.zimage.read_bytes()
+        with args.vmlinux.open('rb') as vf:
+            vmlinux_header = vf.read(52)
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(assembled)
-    args.report.write_text(json.dumps(report, indent=2) + '\n')
+        assembled, report = align_and_pack(
+            stock_bytes,
+            zimage_bytes,
+            vmlinux_header,
+            args.module_dir,
+            strip_tool=args.strip_tool,
+            expected_release=expected_release,
+            uimage_label=args.uimage_label,
+        )
+        if uts_release is not None:
+            report['uts_release'] = uts_release
+
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_bytes(assembled)
+        args.report.write_text(json.dumps(report, indent=2) + '\n')
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
+        msg = (type(error).__name__ + ': ' + str(error)).replace('%', '%25').replace('\n', '%0A')
+        print('::error title=Align ARM32 boot::' + msg)
+        raise
 
 
 if __name__ == '__main__':

@@ -300,14 +300,14 @@ jobs:
             --module-dir .cache/a32/out \
             --module-dir .cache/a32/external \
             --strip-tool arm-linux-gnueabi-strip \
-            --kernel-release "$KVER" \
+            --utsrelease-header .cache/a32/out/include/generated/utsrelease.h \
             --output .cache/a32/aligned-boot/boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img \
             --report .cache/a32/aligned-boot/aligned-boot-report.json
           cp .cache/a32/aligned-boot/aligned-boot-report.json reports/stock-arm32/aligned-boot-report.json
           printf '%s\n' \
             'EXPERIMENTAL ALIGNED ARM32 BOOT IMAGE (4.9.113 + STOCK ANDROID 9 RAMDISK/INIT + OVERLAY MODULES).' \
             'NOT BOARD-BOOT OR DROIDSPACES RUNTIME VALIDATED. DO NOT FLASH WITHOUT SERIAL/BACKUP RECOVERY.' \
-            "Source: $SOURCE_REPO @ $SOURCE_COMMIT (Linux $SOURCE_VERSION, vermagic release $KVER)" \
+            "Source: $SOURCE_REPO @ $SOURCE_COMMIT (Linux $SOURCE_VERSION, kernel.release $KVER)" \
             > .cache/a32/aligned-boot/NOT-FOR-FLASH.txt
           python3 - <<'PY'
           import json
@@ -318,6 +318,7 @@ jobs:
               'boot_spare_bytes': r['boot_spare_bytes'],
               'staged_module_count': r['staged_module_count'],
               'staged_modules_stripped_bytes': r['staged_modules_stripped_bytes'],
+              'expected_kernel_release': r.get('expected_kernel_release'),
               'cmdline_aligned': r['cmdline_aligned'],
               'readback_verified': r['readback_verified'],
               'boot_sha256': r['boot_sha256'],

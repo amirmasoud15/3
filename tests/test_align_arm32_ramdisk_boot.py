@@ -329,15 +329,21 @@ class AlignArm32RamdiskBootTest(unittest.TestCase):
             self.assertTrue(audit['kernel']['uimage_payload_crc_verified'])
             self.assertEqual(audit['ramdisk']['init']['sha256'], report['ramdisk']['stock_init_sha256'])
 
-            # Also verify CLI entrypoint (`main()`) via subprocess with --allow-fixture.
+            # Also verify CLI entrypoint (`main()`) via subprocess with --utsrelease-header and --allow-fixture.
             boot_in = Path(td) / 'stock.img'
             zimg_in = Path(td) / 'zImage'
             vmlinux_in = Path(td) / 'vmlinux'
+            uts_in = Path(td) / 'utsrelease.h'
             cli_out = Path(td) / 'cli-aligned.img'
             cli_rep = Path(td) / 'cli-report.json'
             boot_in.write_bytes(stock_boot)
             zimg_in.write_bytes(zimage)
             vmlinux_in.write_bytes(vmlinux_hdr)
+            uts_in.write_text('#define UTS_RELEASE "4.9.113"\n#define UTS_RELEASEY "4.9.y"\n')
+            self.assertEqual(aligner.parse_utsrelease_header(uts_in), ('4.9.113', '4.9.y'))
+            uts_vanilla = Path(td) / 'utsrelease-vanilla.h'
+            uts_vanilla.write_text('#define UTS_RELEASE "4.9.337"\n')
+            self.assertEqual(aligner.parse_utsrelease_header(uts_vanilla), ('4.9.337', '4.9.337'))
             res = subprocess.run(
                 [
                     sys.executable,
@@ -347,7 +353,7 @@ class AlignArm32RamdiskBootTest(unittest.TestCase):
                     '--vmlinux', str(vmlinux_in),
                     '--module-dir', str(mdir),
                     '--strip-tool', 'none',
-                    '--kernel-release', '4.9.y',
+                    '--utsrelease-header', str(uts_in),
                     '--output', str(cli_out),
                     '--report', str(cli_rep),
                     '--allow-fixture',
@@ -358,6 +364,10 @@ class AlignArm32RamdiskBootTest(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 0, msg=res.stderr)
             self.assertEqual(cli_out.read_bytes(), packed)
+            import json as _json
+            rep_data = _json.loads(cli_rep.read_text())
+            self.assertEqual(rep_data['uts_release'], '4.9.113')
+            self.assertEqual(rep_data['expected_kernel_release'], '4.9.y')
 
             # Oversized kernel must raise without truncation.
             with self.assertRaisesRegex(ValueError, 'exceeds 16 MiB'):
