@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48563580957",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48581268399",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "97b2b1602b6168598a5905a03c5027a964d41ea1",
+  "source_recipe_commit": "835ae5f17744157d77f7ccd8cdb205355a25b513",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
@@ -1488,7 +1488,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "9ba4de155fd532ccf5a0961c290fdd37a044cde2515b7b609493383f745df709"
+    "archive_sha256": "07edb86026b9ee3035751375287d70a04ebf484f4c680aa98406cf071b16f2c2"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes for the 4.9.113 Android Pie base. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -2236,13 +2236,13 @@
           {
             "path": "mali.ko",
             "bytes": 6691104,
-            "sha256": "e761ef0e82edcd7fe06395842596694622759b70469f4b1d8c8e7e69e5f59e60",
+            "sha256": "db6a589dd5c5691ad5eaaf1648db86857832c8fad13c5f8318fed38d24850ae8",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "19D23104EAE342ECB23A430"
+                "249BD6298F7230172160AD8"
               ],
               "depends": [
                 ""
@@ -2405,6 +2405,57 @@
             "missing_exports": [],
             "crc_mismatches": [],
             "matching_crc_count": 8,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "hdr10_tmo_alg",
+        "repository": "local:ports/stock-arm32-droidspaces/noop-modules/hdr10_tmo_alg",
+        "commit": "local-noop-stub",
+        "build_exit_code": 0,
+        "source_edits": [],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "noop_compat_stub": true,
+        "stub_scope": "Intentional no-op compatibility stub (user-requested): loads cleanly on insmod, exposes alpha/hdr10_tmo_debug module parameters, performs zero register/VPU/HDR writes, and is excluded from real active driver coverage.",
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "hdr10_tmo_alg.ko",
+            "bytes": 42008,
+            "sha256": "256531561508761d3d6fc3ef265fbcd13f5e4c5531996f8f2b941a59a016d845",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "srcversion": [
+                "0338622A7C2192BCEA01A20"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "hdr10_tmo_alg.ko",
+            "versioned_symbol_count": 4,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 4,
             "static_crc_checks_pass": true
           }
         ],
