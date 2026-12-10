@@ -1,6 +1,6 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48501379871",
-  "source_recipe_commit": "3b60af2336980a56d82a3a06b35e1af83e09e247",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48502108563",
+  "source_recipe_commit": "22398b8d7dc9f1881b83f64f6ddbe4d90e3986cf",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
@@ -1017,7 +1017,7 @@
     "overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
     "ok": true,
     "counts": {
-      "applied": 7,
+      "applied": 8,
       "obsolete_on_base": 2
     },
     "blocking": [],
@@ -1051,6 +1051,11 @@
         "file": "arch/arm/kernel/setup.c",
         "old_sha256": "f7637b9e68033732a7d178ddac5cdbe5817f29c1d1d0e1fc6048b932c01e9a1e",
         "new_sha256": "43d1f00644ef26c72abd3f6e8dd11175994ed1f43ef30dba2345c68d9b3edf78"
+      },
+      {
+        "file": "block/partitions/mpt.c",
+        "old_sha256": "35f962eadeb16790b8d10dc1ab3cfa5aeb458216dbb718c39c7377f768f10877",
+        "new_sha256": "ff7185c7e4b9cb3c741c581de15f5aed300b3698e81d5a8d663fa225916bf53f"
       }
     ],
     "edits": [
@@ -1134,6 +1139,15 @@
         "spec": "ports/stock-arm32-droidspaces/source-edits-4.9.113.json",
         "status": "applied",
         "reason": "Amlogic's include/linux/amlogic/cpu_version.h declares machine_name as a global that the ARM64 setup.c defines; this ARM32 vendor base keeps the upstream 'static' qualifier in arch/arm/kernel/setup.c, which modern GCC rejects as 'static declaration follows non-static declaration'. Dropping the qualifier defines the symbol the Amlogic header already declares, and changes no initialisation or access."
+      },
+      {
+        "index": 9,
+        "file": "block/partitions/mpt.c",
+        "old_sha256": "50f2bb95d65ec7efa32b21ddb784f32aade38e074b62e1c34235c95af667f3d0",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-4.9.113.json",
+        "status": "applied",
+        "reason": "mpt.c is a hardkernel addition that defines boot_device only under CONFIG_ARCH_MESON64_ODROID_COMMON but uses it unconditionally, so any config without that ODROID board option fails to compile. CONFIG_MPT_PARTITION defaults to y behind an invisible prompt, so the parser cannot be switched off from the stock config. The guard preserves the vendor check verbatim when ODROID common support is enabled and keeps the parser compiling otherwise; no partition is written or hidden by this change."
       }
     ],
     "tree_modified": true
