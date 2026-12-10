@@ -28,32 +28,39 @@
       ]
     },
     "amlogic-4.9.113": {
-      "role": "Downgraded base: same 4.9.113 release line as the stock kernel, Amlogic G12A/G12B Android vendor tree.",
-      "repository": "hardkernel/linux",
-      "ref": "odroidg12-4.9.y-android",
-      "commit": "2ab6e98ee864021111db475f5e9d5726e5cfea07",
+      "role": "Downgraded base: the Amlogic 4.9.113 vendor tree itself, the same release line the stock kernel reports.",
+      "repository": "khadas/linux",
+      "ref": "amlogic",
+      "commit": "76de9b2a7a4124a9fc4ff9f1a23bf0e712c5b3a0",
       "kernel_version": "4.9.113",
-      "archive": "https://codeload.github.com/hardkernel/linux/tar.gz/2ab6e98ee864021111db475f5e9d5726e5cfea07",
-      "archive_sha256": "255c76b810906801fc82826c750d8e9846ad3d8a6e3c74c06f152f1cb777e2d9",
-      "archive_bytes": 149567354,
+      "archive": "https://codeload.github.com/khadas/linux/tar.gz/76de9b2a7a4124a9fc4ff9f1a23bf0e712c5b3a0",
+      "archive_sha256": "aad19136cc4fdab9d5c406c9f117554741026611f2a7d81600ef6fbfe8589f6b",
       "arm32_defconfig": "meson64_a32_defconfig",
       "qtaguid_native": true,
       "port_overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
       "why_this_base": [
         "Kernel release is exactly 4.9.113, the release the stock config and the stock vermagic come from.",
-        "It is the Amlogic G12A/G12B Android vendor tree (arch/arm/configs/meson64_a32_defconfig exists), the closest public line to a GXLX2 Android 9 box.",
-        "Only two vendor trees with this exact release were found; this one misses 8 of the 1,616 explicitly set stock symbols, khadas/linux@amlogic misses 16, so this is the closer of the two."
+        "It is Amlogic's own vendor tree rather than a board vendor's fork, and arch/arm/configs/meson64_a32_defconfig is a supported build path in it.",
+        "It is internally consistent on the ARM32 path: struct lcd_timing_s has bit_rate, no file references the undefined LCD_CHIP_TM2, and no file calls the ODROID-only board helpers.",
+        "Two 4.9.113 vendor trees were compared; this one misses 16 of the 1,616 explicitly set stock symbols, hardkernel/linux misses 7 but does not compile for ARCH=arm (see rejected_candidates)."
       ],
       "stock_symbol_gaps": [
+        "CONFIG_AMLOGIC_FIRMWARE",
+        "CONFIG_AMLOGIC_HIFI4DSP",
         "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+        "CONFIG_AMLOGIC_IRBLASTER_CORE",
+        "CONFIG_AMLOGIC_IRBLASTER_MESON",
+        "CONFIG_AMLOGIC_IRBLASTER_PROTOCOL",
+        "CONFIG_AMLOGIC_PIXEL_PROBE",
+        "CONFIG_AMLOGIC_SLAB_TRACE",
         "CONFIG_AMLOGIC_UVM_ALLOCATOR",
         "CONFIG_AMLOGIC_UVM_CORE",
         "CONFIG_AMLOGIC_V4L_VIDEO3",
-        "CONFIG_AMLOGIC_VIDEO_CAPTURE_GC2145_MIPI",
         "CONFIG_AMLOGIC_VIDEO_COMPOSER",
-        "CONFIG_AMLOGIC_VIDEO_TUNNEL"
+        "CONFIG_AMLOGIC_VIDEO_TUNNEL",
+        "CONFIG_AMLOGIC_WATCHPOINT"
       ],
-      "stock_symbol_gap_note": "7 vendor media/UVM symbols of the stock config do not exist in this tree, plus CONFIG_AMLOGIC_PINCTRL_MESON_GXLX which is a symbol this repository adds itself by recovering the stock pin tables. The 7 are a real gap: the vendor media stack of this base is a different generation than the stock one.",
+      "stock_symbol_gap_note": "14 vendor symbols of the stock config do not exist in this tree: the IR blaster, DSP firmware, UVM, V4L video3 and video composer/tunnel stacks. CONFIG_AMLOGIC_PINCTRL_MESON_GXLX and CONFIG_AMLOGIC_PINCTRL_MESON_TM2 complete the 16: GXLX is a symbol this repository adds by recovering the stock pin tables, TM2 is a SoC this box does not use.",
       "caveats": [
         "Same release number is NOT the same source. CONFIG_MODVERSIONS=y CRCs are computed from the exact vendor source and config, so stock .ko files still need rebuilding against this tree; only vermagic can be made to match.",
         "No hardware, boot, Droidspaces runtime or vendor module load has been tested on this base."
@@ -63,10 +70,26 @@
       ],
       "request_fragments_note": "This base already ships the stock spellings, so only the container requirements are requested; nothing is overridden to imitate 4.9.337.",
       "source_edits": [
-        "ports/stock-arm32-droidspaces/source-edits.json",
-        "ports/stock-arm32-droidspaces/source-edits-4.9.113.json"
+        "ports/stock-arm32-droidspaces/source-edits.json"
       ],
-      "source_edits_note": "The vendor tree needs one extra edit: its Amlogic cpu_version.h declares machine_name as a global while arch/arm/kernel/setup.c still marks it static, which modern GCC rejects."
+      "source_edits_note": "The shared edit list ports without a base-specific addition here; unlike the hardkernel tree this one has no ODROID-only code on the ARM32 path.",
+      "rejected_candidates": [
+        {
+          "repository": "hardkernel/linux",
+          "ref": "odroidg12-4.9.y-android",
+          "commit": "2ab6e98ee864021111db475f5e9d5726e5cfea07",
+          "kernel_version": "4.9.113",
+          "status": "rejected: does not compile for ARCH=arm",
+          "evidence": [
+            "runs 48500102355, 48500528286, 48501013948, 48501379871, 48502108563 walked it from config to compile.",
+            "scripts/dtc needs HOSTCFLAGS=-fcommon on GCC 10+ (yylloc defined twice); that workaround is kept for any 4.9.113 base.",
+            "arch/arm/kernel/setup.c declares machine_name static while include/linux/amlogic/cpu_version.h declares it global; the ARM64 file defines it globally, so only the ARM32 path breaks.",
+            "block/partitions/mpt.c defines boot_device only under CONFIG_ARCH_MESON64_ODROID_COMMON, an arm64-only symbol, but uses it unguarded while CONFIG_MPT_PARTITION defaults to y behind an invisible prompt.",
+            "drivers/amlogic/media/vout/lcd and sound/soc/amlogic/auge reference LCD_CHIP_TM2 (undefined anywhere in the tree) and board_is_odroidn2(), so the LCD and audio stacks cannot compile without ODROID board support.",
+            "Conclusion: hardkernel's additions assume an arm64 ODROID build; keeping meson64_a32_defconfig alive there would need many vendor-only guards."
+          ]
+        }
+      ]
     }
   }
 }
