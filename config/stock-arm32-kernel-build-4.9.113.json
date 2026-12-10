@@ -1,11 +1,11 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48500447768",
-  "source_recipe_commit": "e4727000bb236204794baaaa5bfbb7ae755d04d2",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48500528286",
+  "source_recipe_commit": "b59d6a5779a21093a0647e8c0cf2e91eb0ab80dd",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
-  "config_outcome": "skipped",
-  "alignment_outcome": "skipped",
-  "build_outcome": "skipped",
+  "config_outcome": "success",
+  "alignment_outcome": "success",
+  "build_outcome": "failure",
   "fit_outcome": "skipped",
   "external_outcome": "skipped",
   "ready_for_flash": false,
@@ -26,5 +26,1100 @@
       "Same release number is NOT the same source. CONFIG_MODVERSIONS=y CRCs are computed from the exact vendor source and config, so stock .ko files still need rebuilding against this tree; only vermagic can be made to match.",
       "No hardware, boot, Droidspaces runtime or vendor module load has been tested on this base."
     ]
+  },
+  "extraction": {
+    "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+    "stock_kernel_version": "4.9.113-g209e59b9-dirty",
+    "stock_embedded_config_sha256": "9cd48d72920143b14b4a1812851d2b31c17252105ad36c59887f355c796d473f",
+    "stock_config_symbols": 4516,
+    "architecture": "ARM32",
+    "stock_boot_partition_bytes": 16777216,
+    "raw_boot_and_dt_not_published": true
+  },
+  "stock-vs-source-default": {
+    "stock_symbols": 4516,
+    "source_symbols": 4544,
+    "shared_symbols": 4499,
+    "equal_shared_symbols": 4482,
+    "changed_shared_symbols": 17,
+    "stock_symbols_absent_from_source": 17,
+    "source_symbols_absent_from_stock": 45,
+    "equal_shared_percent": 99.622,
+    "changes": [
+      {
+        "symbol": "CONFIG_AMLKARAOKE",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_ATV_DEMOD",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_AVIN_DETECT",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_HIFI4DSP",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_TM2",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_TOUCHSCREEN",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_CAPTURE_GC2145",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_DM_VERITY_AVB",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_DM_VERITY_HASH_PREFETCH_MIN_SIZE_128",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_I2C_GPIO",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_IRQSOFF_TRACER",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_PREEMPT_TRACER",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_PSTORE_FTRACE",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_SND_ALOOP",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_SND_DYNAMIC_MINORS",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_TRACER_SNAPSHOT",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_USBNET",
+        "stock": "n",
+        "source": "y"
+      }
+    ],
+    "stock_only": [
+      {
+        "symbol": "CONFIG_AMLOGIC_DDR_BANDWIDTH_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DEBUG_FTRACE_PSTORE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DMC_MONITOR_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_GXLX",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_ALLOCATOR",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_CORE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_V4L_VIDEO3",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_CAPTURE_GC2145_MIPI",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_COMPOSER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_TUNNEL",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_RING_BUFFER_ALLOW_SWAP",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_SND_MAX_CARDS",
+        "value": "32"
+      },
+      {
+        "symbol": "CONFIG_TRACER_MAX_TRACE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_TRACER_SNAPSHOT_PER_CPU_SWAP",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_TRACE_IRQFLAGS",
+        "value": "y"
+      }
+    ],
+    "source_only": [
+      {
+        "symbol": "CONFIG_AMLOGIC_GPIOMEM",
+        "value": "m"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_SND_USB_CAPTURE_DATA",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_TOUCHSCREEN_FTS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_TOUCHSCREEN_GT1X",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_TOUCHSCREEN_GT9XX",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_DM_ANDROID_VERITY",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_DRM_LT8619C_QC4011",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_GPIO_RESET_CONTROLLER",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_MPT_PARTITION",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_ODROIDN2_SYSFS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_PWM_GPIO",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_ALI_M5632",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_AN2720",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_ARMLINUX",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_BELKIN",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_CDC_PHONET",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_EPSON2888",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_KC2190",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_AX88179_178A",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_AX8817X",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_CDCETHER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_CDC_EEM",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_CDC_MBIM",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_CDC_NCM",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_CDC_SUBSET",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_CDC_SUBSET_ENABLE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_CH9200",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_CX82310_ETH",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_DM9601",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_GL620A",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_HUAWEI_CDC_NCM",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_INT51X1",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_KALMIA",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_MCS7830",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_NET1080",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_PLUSB",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_QMI_WWAN",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_RNDIS_HOST",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_SMSC75XX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_SMSC95XX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_SR9700",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_SR9800",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_NET_ZAURUS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USB_SIERRA_NET",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_VL600",
+        "value": "n"
+      }
+    ],
+    "config_similarity_is_not_source_or_hardware_equivalence": true
+  },
+  "stock-vs-source-normalized": {
+    "stock_symbols": 4516,
+    "source_symbols": 4513,
+    "shared_symbols": 4506,
+    "equal_shared_symbols": 4506,
+    "changed_shared_symbols": 0,
+    "stock_symbols_absent_from_source": 10,
+    "source_symbols_absent_from_stock": 7,
+    "equal_shared_percent": 100.0,
+    "changes": [],
+    "stock_only": [
+      {
+        "symbol": "CONFIG_AMLOGIC_DDR_BANDWIDTH_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DMC_MONITOR_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_ALLOCATOR",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_CORE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_V4L_VIDEO3",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_CAPTURE_GC2145_MIPI",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_COMPOSER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_TUNNEL",
+        "value": "y"
+      }
+    ],
+    "source_only": [
+      {
+        "symbol": "CONFIG_AMLOGIC_GPIOMEM",
+        "value": "m"
+      },
+      {
+        "symbol": "CONFIG_DM_ANDROID_VERITY",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_DRM_LT8619C_QC4011",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_GPIO_RESET_CONTROLLER",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_MPT_PARTITION",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_ODROIDN2_SYSFS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_PWM_GPIO",
+        "value": "n"
+      }
+    ],
+    "config_similarity_is_not_source_or_hardware_equivalence": true
+  },
+  "stock-vs-container-target": {
+    "stock_symbols": 4516,
+    "source_symbols": 4546,
+    "shared_symbols": 4506,
+    "equal_shared_symbols": 4491,
+    "changed_shared_symbols": 15,
+    "stock_symbols_absent_from_source": 10,
+    "source_symbols_absent_from_stock": 40,
+    "equal_shared_percent": 99.667,
+    "changes": [
+      {
+        "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_BRIDGE_NETFILTER",
+        "stock": "m",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_CFS_BANDWIDTH",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_DEVICE",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_NET_PRIO",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_PIDS",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_FW_LOADER_USER_HELPER_FALLBACK",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_LOCALVERSION_AUTO",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_MEMCG",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_NAMESPACES",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_OVERLAY_FS",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_SYSVIPC",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_VETH",
+        "stock": "n",
+        "source": "y"
+      }
+    ],
+    "stock_only": [
+      {
+        "symbol": "CONFIG_AMLOGIC_DDR_BANDWIDTH_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DMC_MONITOR_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_ALLOCATOR",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_CORE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_V4L_VIDEO3",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_CAPTURE_GC2145_MIPI",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_COMPOSER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_TUNNEL",
+        "value": "y"
+      }
+    ],
+    "source_only": [
+      {
+        "symbol": "CONFIG_AMLOGIC_GPIOMEM",
+        "value": "m"
+      },
+      {
+        "symbol": "CONFIG_DM_ANDROID_VERITY",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_DRM_LT8619C_QC4011",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_FW_LOADER_USER_HELPER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_GPIO_RESET_CONTROLLER",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_IPC_NS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_MEMCG_SWAP",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_MEMCG_SWAP_ENABLED",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_MPT_PARTITION",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_NET_NS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_NFT_COMPAT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_COUNTER",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_CT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_EXTHDR",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_HASH",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_LIMIT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_LOG",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_MASQ",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_META",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_NAT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_NUMGEN",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_QUEUE",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_QUOTA",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_REDIR",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_REJECT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_SET_HASH",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_SET_RBTREE",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_ARP",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_BRIDGE",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_INET",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_IPV4",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_IPV6",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_NETDEV",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_ODROIDN2_SYSFS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_PAGE_COUNTER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_PID_NS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_PWM_GPIO",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_SYSVIPC_SYSCTL",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USER_NS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_UTS_NS",
+        "value": "y"
+      }
+    ],
+    "config_similarity_is_not_source_or_hardware_equivalence": true
+  },
+  "config-result": {
+    "all_requested_container_options_resolved": true,
+    "missing_or_dropped_options": {},
+    "architecture_or_security_errors": {},
+    "build_input": "EXTRACTED STOCK CONFIG, not source defconfig",
+    "source_commit": "2ab6e98ee864021111db475f5e9d5726e5cfea07",
+    "source_version": "4.9.113",
+    "source_repo": "hardkernel/linux",
+    "droidspaces_reference_commit": "0fbda4015a33543162269fd229e08634934d2297",
+    "native_ARM32_requested": true,
+    "droidspaces_runtime_tested": false,
+    "full_hardware_parity_verified": false,
+    "upstream_non_GKI_patches_review_pending": false,
+    "cgroup_prefix_patch_adapted": true,
+    "qtaguid_patch_not_applicable_driver_absent": false,
+    "qtaguid_native_in_base": true,
+    "ready_for_flash": false
+  },
+  "stock-alignment": {
+    "scope": "Config comparison only; NOT source, ABI, module or hardware equivalence. String values are redacted.",
+    "stock_symbols": 4516,
+    "target_symbols": 4546,
+    "shared_symbols": 4506,
+    "equal_shared_symbols": 4491,
+    "changed_shared_symbols": 15,
+    "stock_only": 10,
+    "target_only": 40,
+    "equal_shared_percent": 99.667,
+    "class_counts": {
+      "container_required": 13,
+      "stock_restoration": 0,
+      "build_identity": 1,
+      "security_tradeoff": 1,
+      "driver_variant": 0,
+      "unwinder_choice": 0,
+      "off_in_target": 0,
+      "unavailable_in_source": 10,
+      "available_but_off": 0,
+      "unexpected": 0
+    },
+    "changes": [
+      {
+        "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
+        "class": "security_tradeoff",
+        "note": "Android paranoid-network gate disabled so containers created by Droidspaces can open sockets without host AID_INET membership; stock Android had it enabled.",
+        "stock": "y",
+        "target": "n"
+      },
+      {
+        "symbol": "CONFIG_BRIDGE_NETFILTER",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "m",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CFS_BANDWIDTH",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_DEVICE",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_NET_PRIO",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_PIDS",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_FW_LOADER_USER_HELPER_FALLBACK",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_LOCALVERSION_AUTO",
+        "class": "build_identity",
+        "note": "Build naming only; changes vermagic, not behaviour.",
+        "stock": "y",
+        "target": "n"
+      },
+      {
+        "symbol": "CONFIG_MEMCG",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_NAMESPACES",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_OVERLAY_FS",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_SYSVIPC",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_VETH",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      }
+    ],
+    "stock_only_symbols": [
+      {
+        "symbol": "CONFIG_AMLOGIC_DDR_BANDWIDTH_GX",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DMC_MONITOR_GX",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_ALLOCATOR",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_CORE",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_V4L_VIDEO3",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_CAPTURE_GC2145_MIPI",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_COMPOSER",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_TUNNEL",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      }
+    ],
+    "target_only_enabled": [
+      "CONFIG_AMLOGIC_GPIOMEM",
+      "CONFIG_FW_LOADER_USER_HELPER",
+      "CONFIG_IPC_NS",
+      "CONFIG_MEMCG_SWAP",
+      "CONFIG_MEMCG_SWAP_ENABLED",
+      "CONFIG_MPT_PARTITION",
+      "CONFIG_NET_NS",
+      "CONFIG_ODROIDN2_SYSFS",
+      "CONFIG_PAGE_COUNTER",
+      "CONFIG_PID_NS",
+      "CONFIG_SYSVIPC_SYSCTL",
+      "CONFIG_USER_NS",
+      "CONFIG_UTS_NS"
+    ],
+    "unexpected_count": 0,
+    "config_alignment_without_source_edit": true,
+    "source_version": "4.9.113",
+    "stock_version": "4.9.113",
+    "hard_gaps_not_fixable_by_config": [
+      "Stock vendor modules were built against 4.9.113 with CONFIG_MODVERSIONS=y. This tree is also 4.9.113, so vermagic can match, but the symbol CRCs are computed from the exact vendor source and its config, not from the version number alone: a different 4.9.113 tree still produces different CRCs. Rebuilding those modules from their own source against this tree is required; force-loading is not an option.",
+      "CONFIG_NETFILTER_XT_MATCH_QTAGUID exists in this base, so Android network accounting is a config choice here; the remaining blocker for stock tethering modules is still the CRC mismatch above.",
+      "These stock symbols do not exist as symbols in this tree: CONFIG_AMLOGIC_DDR_BANDWIDTH_GX, CONFIG_AMLOGIC_DMC_MONITOR_GX, CONFIG_AMLOGIC_ION_DELAY_ALLOC, CONFIG_AMLOGIC_LCD_SPI, CONFIG_AMLOGIC_UVM_ALLOCATOR, CONFIG_AMLOGIC_UVM_CORE, CONFIG_AMLOGIC_V4L_VIDEO3, CONFIG_AMLOGIC_VIDEO_CAPTURE_GC2145_MIPI, CONFIG_AMLOGIC_VIDEO_COMPOSER, CONFIG_AMLOGIC_VIDEO_TUNNEL."
+    ]
+  },
+  "ARM32-source-edits": {
+    "source": ".cache/a32/kernel",
+    "kernel_version": "4.9.113",
+    "expected_version": "4.9.113",
+    "edit_file": "/home/runner/work/3/3/ports/stock-arm32-droidspaces/source-edits.json",
+    "overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
+    "ok": true,
+    "counts": {
+      "applied": 6,
+      "obsolete_on_base": 2
+    },
+    "blocking": [],
+    "written": [
+      {
+        "file": "include/linux/workqueue.h",
+        "old_sha256": "6bdd25108a44c65c3749ef84431445cc50e4373884b70323c3bf5a7019337d64",
+        "new_sha256": "4b7833c1aac5b9d89f363ad227688d244799370c047d1e79e9ae38392cc922ee"
+      },
+      {
+        "file": "arch/arm/mm/proc-v7.S",
+        "old_sha256": "b7eb490cb1b60f7ced7a3ed215470a73e119457d07d9c7082dd2f2931d6a51dc",
+        "new_sha256": "e0ccd7895d7101f4b15de9fbddbbeaf40fe3cf29dcba611914c7a6dc0ee8bc24"
+      },
+      {
+        "file": "kernel/cgroup.c",
+        "old_sha256": "38bbdffa6e9261ca8478adfa822c7a13f4420eef74a3ff78dc2a79674cf7a17c",
+        "new_sha256": "f52aa948274eb4b297b1305b6f4d8b1a2cfe3f28c7defadda265713d7d37467d"
+      },
+      {
+        "file": "arch/arm/boot/compressed/head.S",
+        "old_sha256": "963debea5504a7d8bb856bbdf9ce837edc0d7a4a5d8c879b744d3e8970d46836",
+        "new_sha256": "7389cbb8bbb0b8e0438a665906d8483d866994ce3e7ec7216ac4f5816e711ad0"
+      },
+      {
+        "file": "arch/arm/boot/compressed/piggy.S",
+        "old_sha256": "18e8344ace0fd672086cae85e369ed30b2c171b7cdc3ff9865854be4e9de8843",
+        "new_sha256": "5699f6b13a722cd66adcd67157d90839bfcf16ba883be4de3c04822985bf4339"
+      }
+    ],
+    "edits": [
+      {
+        "index": 0,
+        "file": "include/linux/workqueue.h",
+        "old_sha256": "742edd4c064300c53f0be90d5d3e88a33d37dd2409bf602d0488c936623297be",
+        "expected_count": 1,
+        "status": "applied",
+        "reason": "Keep complement operand unsigned-long-sized before enum conversion on modern GCC. In the old expression, an int-sized enumerator can promote ~mask to negative signed int; combined with large positive enum values this widens the enum on ARM32. The replacement computes the intended pointer-width mask directly, without silencing pointer truncation diagnostics or changing bit positions."
+      },
+      {
+        "index": 1,
+        "file": "arch/arm/mm/proc-v7.S",
+        "old_sha256": "98f07b62f0fbcb6ce6d55304ddf910cbbc4cd0bef748c2db1656a5d7b48016b8",
+        "expected_count": 1,
+        "status": "applied",
+        "reason": "Use the current GNU assembler spelling for an allocatable ELF section. Section name, allocation flag and processor table contents are unchanged; no boot instruction or CPU feature is removed."
+      },
+      {
+        "index": 2,
+        "file": "kernel/cgroup.c",
+        "old_sha256": "da46babd9260242c8ca36f921928e43dc15ec8751d0f879295874769cd45a4ba",
+        "expected_count": 1,
+        "status": "applied",
+        "reason": "Adapt Droidspaces non-GKI cgroup prefix fix to this 4.9 layout. Use the real legacy controller name and fail/roll back if alias creation fails; leave normal mounts and CFTYPE_NO_PREFIX unchanged."
+      },
+      {
+        "index": 3,
+        "file": "kernel/cgroup.c",
+        "old_sha256": "a76d0b4fef1c357f8f33a6a928b5b5657cde76119ebbf803ccdbcf97a80dc818",
+        "expected_count": 1,
+        "status": "applied",
+        "reason": "Remove the Droidspaces compatibility alias before its target; avoid stale aliases across controller disable/re-enable and add-file error unwinding."
+      },
+      {
+        "index": 4,
+        "file": "arch/arm/boot/compressed/head.S",
+        "old_sha256": "50878e47808a61c8c23df27255435553a3ca74418f268d7cabc964e8ddaa61de",
+        "expected_count": 1,
+        "status": "applied",
+        "reason": "GNU assembler-compatible ELF allocation/execution flags for the unchanged ARM32 decompressor entry section."
+      },
+      {
+        "index": 5,
+        "file": "arch/arm/boot/compressed/piggy.S",
+        "old_sha256": "9eea16d8a5b8aa48d30da0d9fd7439f516c3bcfe1496d42bc1519a9e4b92ccfd",
+        "expected_count": 1,
+        "status": "applied",
+        "reason": "GNU assembler-compatible allocatable flag for the unchanged compressed kernel payload section."
+      },
+      {
+        "index": 6,
+        "file": "arch/arm/Kconfig.debug",
+        "old_sha256": "ff6fa6ed7fdda068dff7dbb99e0c7ca759f01c377258f94a42d1dafb5509ef33",
+        "expected_count": 1,
+        "status": "obsolete_on_base",
+        "reason": "Removing AMLOGIC_USER_FAULT from the unwinder choice was needed only on 4.9.337. On 4.9.113 the symbol already lives outside any choice, directly before FRAME_POINTER and ARM_UNWIND, so this edit would delete a stock Kconfig option."
+      },
+      {
+        "index": 7,
+        "file": "arch/arm/Kconfig.debug",
+        "old_sha256": "fa8d7138e44fc2f480cc08a8b09f0c2da721b098c4028ce727e371ea7d2a3e35",
+        "expected_count": 1,
+        "status": "obsolete_on_base",
+        "reason": "Re-inserting AMLOGIC_USER_FAULT before the unwinder choice was needed only on 4.9.337. This base has no unwinder choice at all, so the anchor does not exist and no insertion is required."
+      }
+    ],
+    "tree_modified": true
+  },
+  "stock-gxlx-pinctrl-recovery": {
+    "state": "gxlx-source-reconstructed-not-yet-compiled",
+    "stock_tables_recovered_and_matched": true,
+    "driver_sha256": "ae86591040d6b67b183a5b8d2b16c4637450cd9aa9ff2ccd4adde23f49222bfd",
+    "gpio_numbering_replaced_with_gxl": false,
+    "hardware_tested": false,
+    "board_install_approved": false,
+    "dtb_modified": false
   }
 }
