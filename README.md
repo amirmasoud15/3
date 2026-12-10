@@ -27,6 +27,21 @@ No flashable firmware or working LineageOS build is claimed. Raw firmware, accou
 [شواهد بیلد آزمایشی قبلی](ports/android9-arm64/boot-build-evidence.json) فقط برای
 ردیابی حفظ شده‌اند. هیچ فایل جدیدی به‌عنوان پورت کامل یا مجاز برای فلش ارائه نشده است.
 
+## سورس کرنل ۳۲بیتی Linux 4.9
+
+[محل، هش و روش تأیید](docs/stock-arm32-kernel-source.fa.md): سورس مرجع `4.9.337` از
+`LineageOS/android_kernel_amlogic_linux-4.9` در commit
+`f90a00481e81b9ac4ebeabb8e706a87e25249890` است — نوک برنچ `lineage-22.2` — با
+SHA-256 آرشیو `eb2e344d…` و پیکربندی AArch32 روی `arch/arm/configs/meson64_a32_defconfig`.
+دریافت و کنترل خودکار:
+
+```bash
+./tools/fetch_arm32_kernel_source.sh   # .cache/arm32-kernel/src (git-ignored)
+```
+
+این درخت **سورس دقیق استوک 4.9.113 نیست** و DTهای GXLX/GXLX2 (`p291`, `p271`) را
+ندارد. دانلود و تأیید هش، بیلد ARM32 یا تأیید بوت روی دستگاه محسوب نمی‌شود.
+
 ## Offline tests
 
 ```bash
