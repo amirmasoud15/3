@@ -1,14 +1,16 @@
 {
   "scope": "Active stock module FILENAME coverage from recorded ARM32 compile/CRC/link checks only; not hardware functionality or project completion.",
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48535364342",
-  "source_recipe_commit": "3a0ffb0f5df8aaa74f6c0a8cca95aeeb33becb35",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48559783368",
+  "source_recipe_commit": "9a11ec52d7db905cfb0ae5d2c90358209ccbdcbd",
   "counted_probe_families": [
     "bluetooth",
     "media",
     "mali",
+    "tb_detect"
+  ],
+  "excluded_probe_families": [
     "wifi"
   ],
-  "excluded_probe_families": [],
   "active_stock_module_count": 28,
   "matched_active_filename_count": 26,
   "matched_active_filenames": [
@@ -36,12 +38,12 @@
     "mali",
     "media_clock",
     "stream_input",
-    "vpu",
-    "wlan_mt76x8_sdio"
+    "tb_detect",
+    "vpu"
   ],
   "missing_active_filenames": [
     "hdr10_tmo_alg",
-    "tb_detect"
+    "wlan_mt76x8_sdio"
   ],
   "active_filename_build_coverage_percent": 92.9,
   "hardware_functionality_percent": null,
