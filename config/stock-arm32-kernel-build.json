@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48559785729",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48563582832",
   "source_version": "4.9.337",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9",
-  "source_recipe_commit": "9a11ec52d7db905cfb0ae5d2c90358209ccbdcbd",
+  "source_recipe_commit": "97b2b1602b6168598a5905a03c5027a964d41ea1",
   "qtaguid_probe_outcome": "success",
   "qtaguid_identity_probe_outcome": "success",
   "config_outcome": "success",
@@ -5836,7 +5836,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "e1ebec073c434904e4c06b775e82e4009352ff1d1691b1cb5f0650f170f7fa89"
+    "archive_sha256": "88ac358bbcb339714aa0c1c6ce65c8096baea3420c6bbd0add8e815939b29870"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -6634,13 +6634,13 @@
           {
             "path": "mali.ko",
             "bytes": 6485472,
-            "sha256": "bd2a09ccfa73cf259c4c8d92137b8462902e8d7f261a6094c56091865ecd3709",
+            "sha256": "0dadcebe673ce6312207cc492e61e7062647cd9239f6a1ed7d7e648b786b2844",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "D5ECC4A1AC6420872CAE6CA"
+                "1A6B1F09502FFAF914381B4"
               ],
               "depends": [
                 ""
