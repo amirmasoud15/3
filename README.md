@@ -2,6 +2,10 @@
 
 Read-only tooling for investigating the stock Amlogic Android images and experimental LineageOS 17.1 / Android 10 preparation.
 
+**از این‌جا شروع کنید:** [وضعیت پروژه و هدف فعلی در یک نگاه](docs/status.fa.md) — هدف ثبت‌شده،
+سه مسیر موازی (ARM64 stock-first، ARM32+Droidspaces، کاربرفضای Android 10 ARM32)،
+گیت‌های سبز/باز با شاهد هرکدام، و آنچه فقط با ورودی/آزمون دستگاه ممکن است.
+
 - [ابزار تک‌فایلی ساخت دامپ آزمایشی روی خود آرمبیان، بدون فلش](docs/local-emmc-dump-builder.fa.md)
 - [بوت خارجی از USB، پیش‌نیازها و بررسی فقط‌خواندنی](docs/external-usb-boot.fa.md)
 - [پورت اندروید ۱۰ در ۱۰ مرحله: شواهد، پیشرفت واقعی و موانع باقی‌مانده](docs/lineage17-ten-stages.fa.md)
