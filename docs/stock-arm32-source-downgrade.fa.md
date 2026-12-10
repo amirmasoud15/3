@@ -6,14 +6,14 @@
 Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false`, `device_tested=false`).
 
 اجرای مرجع فعلی (بر پایهٔ Android Pie `4.9.113`):
-[48596351941](https://github.com/amirmasoud15/3/actions/runs/48596351941) — کل
-گام‌های بیلد، هم‌ترازی، fit، **هر ۵ probe واقعی خارجی (`bluetooth`, `media`, `mali`,
-`wifi` روی `wifi-pie@fd76e10404b2` و `tb_detect@9ad840af069d`)**، ماژول سازگاری بدون اثر
+[48636464090](https://github.com/amirmasoud15/3/actions/runs/48636464090) — کل
+گام‌های بیلد، هم‌ترازی، fit، **پورت کامل SoC/برد GXLX2 (`CPU 0x2A`, `ic_type=16` با ۷۲ ویرایش جدید در `source-edits-gxlx2-4.9.113.json`)**، **هر ۵ probe واقعی خارجی (`bluetooth`, `media`, `mali`, `wifi` روی `wifi-pie@fd76e10404b2` و `tb_detect@9ad840af069d`)**، ماژول سازگاری بدون اثر
 (`no-op compatibility stub`) برای **`hdr10_tmo_alg.ko`**، سخت‌سازی بومی `xt_qtaguid.c`،
-**و هماهنگ‌سازی کامل ramdisk / `init.rc` / `cmdline` استوک Android 9 + بسته‌بندی ۳۸ ماژول strip‌شده در `boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img`** سبز شدند (`external_probes_all_compiled=true`،
+**و هماهنگ‌سازی کامل ramdisk / `init.rc` / `cmdline` استوک Android 9 + بسته‌بندی ۳۸ ماژول strip‌شده در `boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img` (`249a5084…26b0b64`)** سبز شدند (`external_probes_all_compiled=true`،
 پوشش واقعی درایورها بدون تغییر در **۲۷ از ۲۸ = ۹۶٫۴٪** و خروجی در آرتیفکت
 `Aligned-ARM32-boot-image-EXPERIMENTAL-NOT-FOR-FLASH` با `readback_verified=true`).
 اجراهای قبلی همین بیس:
+[48596351941](https://github.com/amirmasoud15/3/actions/runs/48596351941) (پیش از پورت GXLX2 `0x2A` / `ic_type=16` — به‌صورت fail-fast در `tools/patch_emmc_boot_dump.py` بلاک شده به علت bootloop پیش از `/init` روی `gxlx2_p291_2g`)،
 [48581268399](https://github.com/amirmasoud15/3/actions/runs/48581268399) (پیش از هم‌ترازی ramdisk و بسته‌بندی آرتیفکت `boot.img`)،
 [48563580957](https://github.com/amirmasoud15/3/actions/runs/48563580957) (پیش از ماژول سازگاری `hdr10_tmo_alg.ko`)،
 [48535364342](https://github.com/amirmasoud15/3/actions/runs/48535364342) (پیش از افزودن `tb_detect`، سخت‌سازی `xt_qtaguid` و ارتقای `wifi-pie`)؛
@@ -80,9 +80,7 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
 
 ## ۴. پورت ویرایش‌ها و پروفایل خارجی ۴.۹.۱۱۳
 
-`tools/port_kernel_edits.py` ویرایش‌های مشترک (`source-edits.json`) و ویرایش‌های
-مخصوص این بیس (`source-edits-4.9.113.json`) را با استثناهای `port-overrides-4.9.113.json`
-اعمال می‌کند:
+`tools/port_kernel_edits.py` ویرایش‌های مشترک (`source-edits.json`)، ویرایش‌های بیلد/شبکهٔ این بیس (`source-edits-4.9.113.json`) و ویرایش‌های کامل SoC/برد **GXLX2** (`source-edits-gxlx2-4.9.113.json`) را با استثناهای `port-overrides-4.9.113.json` اعمال می‌کند:
 
 - ۶ ویرایش مشترک اعمال (`workqueue.h`, `proc-v7.S`, `cgroup.c`, `head.S`, `piggy.S`)
   و ۲ ویرایش choice آنتایندر `obsolete_on_base`؛
@@ -97,6 +95,12 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
   - حذف پیش‌شرط `if (unlikely(module_passive)) return` در `NETDEV_UNREGISTER` و آزادسازی تمیز بدون شمارش مضاعف هنگام unregister/rename؛
   - محافظت اتمیکِ ساخت دایرکتوری proc (`iface_stat_fmt_proc_show` فقط برای `init_net` و با گارد تک‌کارگری `cmpxchg`/`WARN` در برابر `fs/proc/generic.c:344` هنگام تداخل هم‌نام بین کانتینر و میزبان)، همراه با حفظ کامل مجوزهای `init_user_ns` (بدون هرگونه سست کردن دسترسی UID/proc).
   - اعتبارسنجی قرارداد میزبان روی توابع استخراج‌شدهٔ C واقعی (`-Wall -Wextra -Werror`) در `tests/test_qtaguid_49113_edits.py` (تست هم‌نامی میزبان/کانتینر، rename، passive unregister و تک‌اجرایی `proc_mkdir`)؛ با این حال تست هم‌زمانی واقعی چند-netns / `lockdep` / `KASAN` / `NetworkStatsService` روی دستگاه هنوز انجام نشده است (`docs/stock-arm32-qtaguid-namespace-plan.md`).
+- **پورت کامل GXLX2 (`CPU 0x2A`, `ic_type=16`) مطابق باینری `stock Image` (`ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json` — ۷۲ ویرایش، تست‌شده در `tests/test_gxlx2_49113_edits.py`):**
+  - `include/linux/amlogic/cpu_version.h`: افزودن `MESON_CPU_MAJOR_ID_GXLX2 (0x2A)`، `is_meson_gxlx2_cpu()` و اصلاح `cpu_after_eq(id)` تا برای `0x2A` مقدار `MESON_CPU_MAJOR_ID_GXLX >= id` را برگرداند (رفع خطای مقایسهٔ عددی `0x2A >= G12A/TXHD` در همهٔ زیرسیستم‌ها)؛
+  - `drivers/amlogic/media/common/arch/registers/register_ops{_m8,}.c`: افزودن `GXLX/GXLX2` به `REGISTER_FOR_{CPU,GXCPU}` و حفظ افست‌های رجیستر پیش از `TXLX` در `vdec_reg_ops_init` و `codec_reg_{read,write}`؛
+  - `hdmi_tx` (`hdmi_tx_module.h`, `reg_ops.c`, `hdmi_tx_hw.c`, `hw_clk.c`): افزودن `MESON_CPU_ID_GXLX2 (16)`، جدول `reg_maps_gxlx2` (`TOP 0xda808000/0x4000`, `DWC 0xda800000/0x8000`, `PERIPHS 0x100`) در `init_reg_map(16)` (رفع کرش/نگاشت اشتباه MMIO در `amhdmitx_probe`)، مسیریابی `HPD`/`DDC`/`HPLL`/`SSPLL` به توابع GXL، پالس ندادن بیت ۱۷ PHY، کلاک FE (`HHI_VID_CLK_CNTL2[9]=1` و `HHI_HDMI_CLK_CNTL[23:20]=0`) و بازگردانی ۱۸ ردیف فرکانس کامل VCO برای VESA در `setting_enc_clk_val_24` (تطبیق ۲۸/۲۸ با `hw_gxl.c`)؛
+  - `clk_measure.c`, `vdac_config.c`, `cvbs_out.c`, `smartcard.c`, `ddr_tool`: افزودن بایندینگ `"amlogic,gxlx-measure"` و جدول ۹۲تایی `gxlx_table` استخراج‌شده از استوک، اصلاح قطبیت `meson_gxlx_vdac_data.ctrl_table = vdac_ctrl_enable_gxl`، افزودن بایندینگ `"amlogic, cvbsout-gxlx"`، اصلاح `smc_get_reg_base()` (`0x2110`)، نگاشت `ddr_port_desc_gxlx` / `gxl_ddr_bw_ops` و حذف `0x2A` از `g12_dmc_mon_ops`؛
+  - `deinterlace` (`deinterlace.c`, `deinterlace_hw.c`, `nr_drv.c`), `video_sink/vpp.c` و `amvecm` (`amve.c`, `amcm.c`, `amvecm.c`, `amcsc.c`, `amcsc_pip.c`, `local_contrast.c`, `vlock.c`, `set_hdr2_v0.c`): همراهی `0x2A` با مسیرهای GXLX/10bit (`di_probe` با `HHI_VPU_CLKB_CNTL=0x1000101` و حذف `clk_*_vpu_clkb` در نبود DT، `vpp_set_10bit_datapath1()` در `aml_vecm_probe` و `bit_depth=10` در `hdr_func`) و جلوگیری از اجرای کدهای رجیستر G12A/TL1/TM2 روی `0x2A`.
 - `ports/stock-arm32-droidspaces/external-probes-4.9.113.json`: پروفایل ۴.۹.۱۱۳ برای
   پک مدیای هم‌دوره (`LineageOS/android_hardware_amlogic_kernel-modules_media-pie@87c3bf3e7f9f` — ۲۷ ماژول)،
   درایور وای‌فای Pie (`khadas/android_hardware_wifi_mtk_drivers_mt7668@fd76e10404b2` با رفع باگ‌های `vmap`/hostapd/reboot و ۸ ویرایش مینیمال GCC 13)،
@@ -107,7 +111,7 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
   ثبت کالبک یا دستکاری رجیستر، فقط پاسخ موفق به `insmod` طبق درخواست صریح کاربر)؛
   به همراه بسته‌بندی خودکار کلیهٔ ۳۲ ماژول `.ko` خارجی کامپایل‌شده در CI (`reports/stock-arm32/external-modules-ARM32-NOT-INSTALLABLE.tar.gz`).
 
-## ۵. نتیجهٔ اندازه‌گیری‌شده (اجرای `48596351941`)
+## ۵. نتیجهٔ اندازه‌گیری‌شده (اجرای `48636464090`)
 
 | مورد | مقدار |
 |---|---|
@@ -115,13 +119,13 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
 | تفاوت‌های تغییرکرده | ۱۶ — `container_required=13`, `build_identity=1` (`LOCALVERSION_AUTO`), `security_tradeoff=1`, `kconfig_default=1` (`INIT_ENV_ARG_LIMIT` بدون prompt `32→64`) |
 | فقط در استوک (`unavailable_in_source`) | **۶** — فقط پشتهٔ Android Q/10 (`ION_DELAY_ALLOC`, `UVM_ALLOCATOR`, `UVM_CORE`, `V4L_VIDEO3`, `VIDEO_COMPOSER`, `VIDEO_TUNNEL`) |
 | تفاوت بی‌دلیل / `driver_variant` / `off_in_target` | **۰** |
-| ویرایش‌های سورس اعمال‌شده روی ۴.۹.۱۱۳ | **۲۱ اعمال** (`6` مشترک + `2` بیلد + `13` `xt_qtaguid.c`)، `2` منسوخ روی بیس |
-| zImage | ۹٬۱۹۹٬۴۲۴ بایت، ELF32 / EM_ARM |
-| fit پایه (بدون ماژول داخل ramdisk) | ۱۰٬۸۶۸٬۷۳۶ از ۱۶٬۷۷۷٬۲۱۶ (۵٬۹۰۸٬۴۸۰ بایت آزاد) |
+| ویرایش‌های سورس اعمال‌شده روی ۴.۹.۱۱۳ | **۹۳ اعمال** (`6` مشترک + `15` بیلد/`xt_qtaguid.c` + `72` پورت GXLX2 `0x2A`/`ic_type=16`)، `2` منسوخ روی بیس |
+| zImage | ۹٬۲۰۲٬۶۶۴ بایت، ELF32 / EM_ARM (`25e06c2a...2999deff`) |
+| fit پایه (بدون ماژول داخل ramdisk) | ۱۰٬۸۷۲٬۸۳۲ از ۱۶٬۷۷۷٬۲۱۶ (۵٬۹۰۴٬۳۸۴ بایت آزاد، `d7f02aef...25f31f1`) |
 | probeهای واقعی خارجی (BT / Mali / Media-Pie ۲۷ ماژول / Wi‑Fi Pie / tb_detect) | **۵ از ۵ سبز** (`exit=0`, `link=True`, تطابق کامل CRC با `Module.symvers` برای کل **۳۱ ماژول واقعی `.ko`**) |
 | ماژول سازگاری بدون اثر (`hdr10_tmo_alg.ko`) | **ساخته‌شده و بسته‌بندی‌شده (`۴۲٬۰۰۸` بایت، `4/4` CRC، `link=True`)**؛ در پوشش واقعی **محاسبه نمی‌شود** (`excluded_probe_families=["hdr10_tmo_alg"]`) |
 | پوشش واقعی نام ماژول‌های فعال استوک | **۲۷ از ۲۸ (۹۶٫۴٪)** — تنها ماژول واقعیِ بدون سورس عمومی همچنان `hdr10_tmo_alg` است |
-| هم‌ترازی ramdisk + `/init` + overlay ماژول‌ها + `cmdline` (`tools/align_arm32_ramdisk_boot.py`) | **`init` استاتیک ARM32 (`32e4498b...`) و multi-DTB (`180,224` B) حفظ شدند**؛ `mount overlay overlay /vendor/lib/modules ro lowerdir=/lib/modules:/vendor/lib/modules` پس از `restorecon /postinstall` در `on early-init` درج شد؛ **۳۸ ماژول `.ko` (`6` داخلی + `32` خارجی) از `60,897,152` B به `6,178,652` B strip (`--strip-unneeded`, `vermagic=4.9.y ...`)** و داخل `/lib/modules` ramdisk قرار گرفتند؛ `swapaccount=1` به `cmdline` افزوده شد؛ مصرف کل **۱۳٬۰۸۴٬۶۷۲ از ۱۶٬۷۷۷٬۲۱۶ بایت (`3,692,544` B آزاد)**؛ `readback_verified=true` (`aea79bc0...0dec8b9`) |
+| هم‌ترازی ramdisk + `/init` + overlay ماژول‌ها + `cmdline` (`tools/align_arm32_ramdisk_boot.py`) | **`init` استاتیک ARM32 (`32e4498b...`) و multi-DTB (`180,224` B) حفظ شدند**؛ `mount overlay overlay /vendor/lib/modules ro lowerdir=/lib/modules:/vendor/lib/modules` پس از `restorecon /postinstall` در `on early-init` درج شد؛ **۳۸ ماژول `.ko` (`6` داخلی + `32` خارجی) از `60,897,152` B به `6,178,652` B strip (`--strip-unneeded`, `vermagic=4.9.y ...`)** و داخل `/lib/modules` ramdisk قرار گرفتند؛ `swapaccount=1` به `cmdline` افزوده شد؛ مصرف کل **۱۳٬۰۸۸٬۷۶۸ از ۱۶٬۷۷۷٬۲۱۶ بایت (`3,688,448` B آزاد)**؛ `readback_verified=true` (`249a5084...26b0b64`) |
 | آرتیفکت `boot.img` آزمایشی | `Aligned-ARM32-boot-image-EXPERIMENTAL-NOT-FOR-FLASH` (شامل `boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img`, `aligned-boot-report.json`, `NOT-FOR-FLASH.txt`) |
 
 ## ۶. آنچه هنوز حل نشده است
@@ -145,4 +149,4 @@ gh workflow run stock-arm32-droidspaces-kernel.yml \
 پیش‌فرض ورودی همان `lineage-4.9.337` مانده تا مسیر قبلی هم مستقل و سبز بماند (`48596353950`).
 شواهد ماشین‌خوان ۴.۹.۱۱۳: `config/stock-arm32-kernel-build-4.9.113.json` و
 `config/stock-arm32-driver-coverage-4.9.113.json`.
-تست‌های آفلاین ابزارها (از جمله ۷ تست `test_align_arm32_ramdisk_boot.py`): `۵۸۱` تست پاس (`۵۷` skip وابسته به ابزار cross/فایل خصوصی).
+تست‌های آفلاین ابزارها (از جمله `test_align_arm32_ramdisk_boot.py`, `test_patch_emmc_boot_dump.py` و `test_gxlx2_49113_edits.py`): **۵۹۲** تست پاس (**۵۷** skip وابسته به ابزار cross/فایل خصوصی).
