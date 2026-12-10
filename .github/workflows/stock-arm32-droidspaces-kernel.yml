@@ -207,11 +207,16 @@ jobs:
         name: Build complete ARM32 zImage and configured in-tree modules
         run: |
           set -euo pipefail
-          if ! make -C "$PWD/.cache/a32/kernel" O="$PWD/.cache/a32/out" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- -j4 zImage modules > .cache/a32/build.log 2>&1; then
+          # The 4.9.113 vendor scripts/dtc predates GCC 10's -fno-common default
+          # and its flex/bison output defines yylloc in two objects; the host
+          # tools must therefore be built with -fcommon.
+          MAKE_EXTRA=()
+          if [ "$SOURCE_VERSION" = "4.9.113" ]; then MAKE_EXTRA+=(HOSTCFLAGS=-fcommon); fi
+          if ! make -C "$PWD/.cache/a32/kernel" O="$PWD/.cache/a32/out" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- "${MAKE_EXTRA[@]}" -j4 zImage modules > .cache/a32/build.log 2>&1; then
             python3 - <<'PY'
           from pathlib import Path
           text=Path('.cache/a32/build.log').read_text(errors='replace')
-          errors=[v for v in text.splitlines() if 'error:' in v or 'Error:' in v or 'Assembler messages' in v or 'Error ' in v or 'undefined reference' in v or 'No rule' in v or 'fatal error' in v]
+          errors=[v for v in text.splitlines() if 'error:' in v or 'Error:' in v or 'Assembler messages' in v or 'Error ' in v or 'undefined reference' in v or 'multiple definition' in v or 'collect2' in v or 'No rule' in v or 'fatal error' in v]
           import re
           symbols=sorted(set(re.findall(r"undefined reference to [`']([^'`]+)",text)))
           if symbols:print('::error title=ARM32 unresolved symbols::'+', '.join(symbols))
