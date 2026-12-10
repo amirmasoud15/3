@@ -200,7 +200,12 @@ jobs:
           BRANCH_REF: ${{ github.ref_name }}
         run: |
           gh auth setup-git
-          git pull --ff-only origin "$BRANCH_REF"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # checkout leaves a detached HEAD; attach to the branch this run came
+          # from BEFORE writing evidence so local changes are never discarded.
+          git fetch --no-tags origin "$BRANCH_REF"
+          git checkout -B "$BRANCH_REF" FETCH_HEAD
           python3 - <<'PY'
           import json,os
           from pathlib import Path
@@ -217,11 +222,15 @@ jobs:
               live=json.loads(Path('config/stock-arm32-live-device.json').read_text())
               Path('config/stock-arm32-driver-coverage.json').write_text(json.dumps(coverage(result,live),indent=2)+'\n')
           PY
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add config/stock-arm32-kernel-build.json config/stock-arm32-driver-coverage.json config/stock-arm32-qtaguid-identity-probe.json
-          git commit -m 'Record actual stock-config comparison and ARM32 build/16MiB fit outcomes'
-          git push origin "$BRANCH_REF"
+          for evidence in config/stock-arm32-kernel-build.json config/stock-arm32-driver-coverage.json config/stock-arm32-qtaguid-identity-probe.json; do
+            if [ -f "$evidence" ]; then git add "$evidence"; fi
+          done
+          if git diff --cached --quiet; then
+            echo 'No evidence change to record.'
+          else
+            git commit -m 'Record actual stock-config alignment and ARM32 build/16MiB fit outcomes'
+            git push origin "HEAD:$BRANCH_REF"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

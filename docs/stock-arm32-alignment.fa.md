@@ -43,13 +43,21 @@
 
 ### هر ۱۷ تفاوت، با دلیل دسته‌بندی‌شده
 
+اعداد زیر خروجی همان گیت در بیلد `48495975848` است
+(`classes: {container_required: 13, build_identity: 2, security_tradeoff: 1,
+driver_variant: 1, off_in_target: 2, unavailable_in_source: 13,
+available_but_off: 1}`, `unexplained_differences: 0`).
+
 | کلاس | تعداد | نمونه‌ها | معنی |
 |---|---|---|---|
-| `container_required` | ۱۲ | `NAMESPACES`, `MEMCG`, `CGROUP_PIDS`, `OVERLAY_FS`, `VETH`, `NF_TABLES`, `SYSVIPC` | Droidspaces لازم دارد؛ عمداً با استوک فرق دارد |
+| `container_required` | ۱۳ | `NAMESPACES`, `MEMCG`, `CGROUP_PIDS`, `OVERLAY_FS`, `VETH`, `NF_TABLES`, `SYSVIPC`, `FW_LOADER_USER_HELPER_FALLBACK` | Droidspaces لازم دارد؛ عمداً با استوک فرق دارد |
 | `security_tradeoff` | ۱ | `ANDROID_PARANOID_NETWORK` | خاموش تا کانتینر بدون عضویت AID_INET بتواند سوکت باز کند |
 | `driver_variant` | ۱ | `RESET_MESON` | استوک درایور generic را داشت؛ این سورس آن را پشت `COMPILE_TEST` پنهان کرده و provider وندور (`AMLOGIC_RESET_MESON`) فعال شده |
 | `build_identity` | ۲ | `LOCALVERSION`, `LOCALVERSION_AUTO` | فقط نام release؛ روی رفتار اثری ندارد |
-| `unwinder_choice` | ۱ | `AMLOGIC_USER_FAULT` | در استوک عضو choice آنتایندر بود؛ با یک ویرایش بازبینی‌شده مستقل و روشن شد |
+
+`AMLOGIC_USER_FAULT` دیگر تفاوت نیست: با ویرایش بازبینی‌شدهٔ Kconfig از choice آنتایندر
+خارج و مثل استوک `y` شد؛ به همین دلیل کلاس `unwinder_choice` در این بیلد صفر است
+(قبلاً یک مورد بود).
 
 ### ۱۶ نماد «فقط استوک»
 
@@ -58,8 +66,9 @@
   `AMLOGIC_RESET`, `AMLOGIC_LCD_SPI`, `ANON_INODES`, `CRYPTO_SPECK*`,
   `DM_VERITY_HASH_PREFETCH_*`, `FIQ_DEBUGGER`, `FIQ_WATCHDOG`, `INPUT_KEYCHORD`,
   `NVM`, `R3964`, `USB_RIO500`. بقیه در استوک هم `n` بودند، پس تفاوت عملی ندارند.
-- **۳ نماد موجود ولی خاموش**: `ARM_UNWIND` (در این سورس داخل choice است و با
-  frame-pointer unwinder جمع نمی‌شود)، `KS8851_MLL` و `R3964` (در استوک هم `n`).
+- **۳ نماد موجود ولی خاموش** (`available_but_off` + `off_in_target`): `ARM_UNWIND`
+  (در این سورس داخل choice است و با frame-pointer unwinder جمع نمی‌شود)، `KS8851_MLL`
+  و `R3964` (در استوک هم `n`).
 
 ## ۳. گیت جدید: هیچ تفاوت بی‌دلیل پذیرفته نمی‌شود
 
