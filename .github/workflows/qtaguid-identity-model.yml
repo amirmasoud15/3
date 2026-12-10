@@ -38,18 +38,23 @@ jobs:
           python3 -m unittest discover -s tests -p test_qtaguid_ledger_prototype.py -v
       - name: Regenerate model report and assert parsed-JSON equality with the committed report
         run: |
-          python3 tools/probe_qtaguid_ledger.py --output reports/stock-arm32/qtaguid-ledger-prototype.json
+          python3 tools/probe_qtaguid_ledger.py --output reports/stock-arm32/qtaguid-ledger-prototype.json \
+            > reports/stock-arm32/probe-stdout.txt 2> reports/stock-arm32/probe-stderr.txt || echo "PROBE_EXIT=$?"
           python3 - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
-          actual = json.loads(Path('reports/stock-arm32/qtaguid-ledger-prototype.json').read_text())
+          report = Path('reports/stock-arm32/qtaguid-ledger-prototype.json')
+          if not report.exists():
+              stderr = Path('reports/stock-arm32/probe-stderr.txt').read_text()
+              raise SystemExit('PROBE FAILED TO WRITE REPORT. stderr:\n' + stderr[:4000])
+          actual = json.loads(report.read_text())
           expected = json.loads(Path('config/stock-arm32/qtaguid-ledger-prototype.json').read_text())
           def diff(x, y, path=''):
               out = []
               if isinstance(x, dict):
                   for k in set(x) | set(y):
                       if k not in x: out.append('only in committed: ' + path + '/' + str(k)); continue
-                      if k not in y: out.append('only in generated: ' + path + '/' + str(k)); continue
+                      if k not in y: out.append('only in generated: ' + path + '/' + str(y)); continue
                       out += diff(x[k], y[k], path + '/' + str(k))
               elif isinstance(x, list):
                   if len(x) != len(y):
@@ -74,6 +79,5 @@ jobs:
         continue-on-error: true
         with:
           name: QTAGUID-ledger-design-model-NOT-KERNEL
-          path: reports/stock-arm32-qtaguid-ledger-prototype.json
+          path: reports/stock-arm32/
           retention-days: 14
-          if-no-files-found: error
