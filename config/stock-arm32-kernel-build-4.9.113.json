@@ -1,6 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48504105671",
-  "source_recipe_commit": "6adcbe154e1ac51bc02c6209f1c954117ad21ee8",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48505617397",
+  "source_version": "4.9.113",
+  "source_base": "khadas/linux",
+  "source_recipe_commit": "8b46dc423b11088d641d01307afddd1887f595d2",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
@@ -1485,7 +1487,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "0ffb583d5cdd5946f308f38990c2cb41a618d9c25c0bf07c180cad02f4621e26"
+    "archive_sha256": "e71351214693d6d2e9fd122c4a1a8717ca9876c727ae2e548449def9b9dde9ce"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -1553,21 +1555,21 @@
         "build_exit_code": 2,
         "source_edits": [],
         "diagnostics": [
-          "/home/runner/work/3/3/.cache/a32/external/media/drivers/common/firmware/../../frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/../frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:132:15: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:133:45: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:168:31: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:171:51: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:173:61: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
-          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs/../utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/common/firmware/../../frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
           "make[3]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:341: /home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.o] Error 1",
           "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:648: /home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out] Error 2",
-          "make[4]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/media/drivers/common/firmware/firmware_drv.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs/../utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/amvdec_ports/aml_vcodec_dec.h:26:10: fatal error: linux/amlogic/media/video_sink/v4lvideo_ext.h: No such file or directory",
-          "make[5]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec_v4l2_buffer_ops.o] Error 1",
-          "make[4]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/parser/hw_demux/aml_dmx.o] Error 1",
+          "make[3]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/media/drivers/amvdec_ports/aml_vcodec_dec_drv.o] Error 1",
           "make[3]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:648: /home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/parser/hw_demux] Error 2",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/../../../amvdec_ports/aml_vcodec_dec.h:26:10: fatal error: linux/amlogic/media/video_sink/v4lvideo_ext.h: No such file or directory",
+          "make[5]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec_v4l2_buffer_ops.o] Error 1",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c:22:10: fatal error: dt-bindings/power/sc2-pd.h: No such file or directory",
           "make[5]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec_power_ctrl.o] Error 1",
@@ -1582,7 +1584,7 @@
         "ready_for_flash": false,
         "distinct_compiler_error_count": 74,
         "distinct_compiler_errors": [
-          "/home/runner/work/3/3/.cache/a32/external/media/drivers/common/firmware/../../frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/../frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:132:15: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/amvdec_ports/aml_vcodec_dec.h:26:10: fatal error: linux/amlogic/media/video_sink/v4lvideo_ext.h: No such file or directory",
           "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs/avs.c:828:20: error: \u2018VFRAME_EVENT_RECEIVER_REQ_STATE\u2019 undeclared (first use in this function); did you mean \u2018VFRAME_EVENT_RECEIVER_RESET\u2019?",
@@ -1665,13 +1667,13 @@
           {
             "path": "mali.ko",
             "bytes": 6729084,
-            "sha256": "f4ca090fab9cdba4a4e58e3fd0c891c040df8027ccb3e660cd5038798704e952",
+            "sha256": "e97939eb99bb4229593f9a94fa2b95f7d947741be475eddadb03eb9e78ce56f9",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "709E3714C6E43C991D32BBB"
+                "17BF12A4C45F32B5141DFB8"
               ],
               "depends": [
                 ""
@@ -1830,24 +1832,24 @@
           "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
           "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
           "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/dump.o] Error 1",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_lib.o] Error 1",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_oid.o] Error 1",
           "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_lib.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_oid.o] Error 1",
           "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_bow.o] Error 1",
           "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
           "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/nic.o] Error 1",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_p2p.o] Error 1",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_rlm.o] Error 1",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_bss.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_p2p.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_bss.o] Error 1",
           "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
           "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_rlm_obss.o] Error 1",
           "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/chips/mt7668.o] Error 1",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
           "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/wapi.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
           "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/chips/mt6632.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/chips/mt7668.o] Error 1",
           "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1623: _module_/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan] Error 2",
           "make: *** [Makefile:152: sub-make] Error 2"
         ],
@@ -1863,5 +1865,10 @@
     "all_compile_probes_passed": false,
     "stock_hardware_equivalence_verified": false,
     "ready_for_flash": false
-  }
+  },
+  "external_probes_all_compiled": false,
+  "external_probe_failures": [
+    "media",
+    "wifi"
+  ]
 }
