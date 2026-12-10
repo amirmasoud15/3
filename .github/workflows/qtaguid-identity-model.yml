@@ -38,6 +38,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_qtaguid_ledger_prototype.py -v
       - name: Regenerate model report and assert parsed-JSON equality with the committed report
         run: |
+          mkdir -p reports/stock-arm32
           python3 tools/probe_qtaguid_ledger.py --output reports/stock-arm32/qtaguid-ledger-prototype.json \
             > reports/stock-arm32/probe-stdout.txt 2> reports/stock-arm32/probe-stderr.txt || echo "PROBE_EXIT=$?"
           python3 - <<'PY'
