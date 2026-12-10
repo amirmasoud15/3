@@ -2,6 +2,12 @@
 
 **وضعیت: بیلد و fit سبزند؛ هیچ آزمون سخت‌افزاری یا بارگذاری ماژول vendor تأیید نشده است.**
 
+اجرای مرجع این صفحه:
+[48497390721](https://github.com/amirmasoud15/3/actions/runs/48497390721) — هر ۱۴ گام
+موفق، از جمله گیت هم‌ترازی. شواهد ماشین‌خوان در
+[config/stock-arm32-kernel-build.json](../config/stock-arm32-kernel-build.json)
+(کلید `stock-alignment`) ثبت شده است.
+
 این صفحه به سه سؤال پاسخ می‌دهد: استوکِ Drive کدام تصویر است، کرنل ما چقدر به آن شبیه
 است و چه چیزی هنوز شبیه نیست، و بیلد Droidspaces دقیقاً چه چیزی تولید می‌کند.
 
@@ -95,7 +101,7 @@ available_but_off: 1}`, `unexplained_differences: 0`).
 
 ## ۵. بیلد Droidspaces — خروجی واقعی
 
-| مورد | مقدار |
+| مورد | مقدار (اجرای `48497390721`) |
 |---|---|
 | زبان/معماری | ELF32 / EM_ARM (کرنل ۳۲بیتی واقعی، نه ARM64) |
 | zImage | ۹٬۹۷۰٬۶۲۴ بایت |
@@ -103,6 +109,7 @@ available_but_off: 1}`, `unexplained_differences: 0`).
 | ramdisk / DTB / آدرس‌های استوک | حفظ‌شده و readback تأییدشده |
 | ماژول‌های in-tree | ۷ مورد (از ۶۲ ماژول موجودی استوک، هیچ‌کدام جایگزین نیستند) |
 | ۴ probe خارجی (BT/Mali/media/Wi-Fi) | هر ۴ کامپایل شد؛ نصب/ABI تأیید نشده |
+| SHA-256 تصویر boot آزمایشی (خصوصی، حذف‌شده در CI) | `741e360c…d517` |
 | تست سخت‌افزار / Droidspaces runtime | **۰** |
 
 گزینه‌های کانتینر در [`container.config`](../ports/stock-arm32-droidspaces/container.config)
