@@ -971,11 +971,11 @@
     {
       "id": "wifi",
       "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
-      "commit": "43357a9d8d9bc2f44b89a0ef5775f5e6f122d766",
-      "tar_sha256": "ffbfa0726fa6f0f5fdf861d7abcacf405764e55c941f4b61ff52c7174f60238b",
+      "commit": "fd76e10404b220c552fc7951f5a359b56d599e3b",
+      "tar_sha256": "1fb62a608b9ce8ba8157a8025ba0d76ad1d085510b27982e4af33575d2841308",
       "module_subdir": "drv_wlan/MT6632/wlan",
       "make_vars": [],
-      "evidence": "Android MT7668 candidate with SDIO 037a:7608 and native module name wlan_mt76x8_sdio. Targets native include/linux/wakelock.h in the 4.9.113 Android Pie kernel base. Not proven exact stock source or firmware/vendor-command compatible.",
+      "evidence": "Android Oreo/Pie v2 MT7668 SDIO driver (SDIO 037a:7608, wlan_mt76x8_sdio) including upstream hostapd/wifitest, reboot panic/hang, GCC Pie/4.9, and vmap stack-DMA fixes targeting native include/linux/wakelock.h on 4.9.113. Not proven exact stock source or runtime equivalent.",
       "source_edits": [
         {
           "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
@@ -983,13 +983,6 @@
           "new": "memcpy(&rTxBfActionInfo.rProfilePnWrite.ucBuf[0], au2XSTS, sizeof(UINT_16)*12);",
           "count": 1,
           "reason": "Copy the 24 bytes of caller-supplied PFMU array, not bytes starting at the local pointer variable. Array parameter decays to UINT_16*. Same bug produced actual ARM32 stringop-overread failure in preceding candidate; verified present in this pinned source."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
-          "old": "memcpy(&prBssInfo->aucBSSID, &ucBssId, MAC_ADDR_LEN);",
-          "new": "memcpy(&prBssInfo->aucBSSID, ucBssId, MAC_ADDR_LEN);",
-          "count": 1,
-          "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement."
         },
         {
           "file": "drv_wlan/MT6632/wlan/nic/nic.c",
@@ -1006,67 +999,11 @@
           "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks."
         },
         {
-          "file": "drv_wlan/MT6632/wlan/os/linux/include/gl_os.h",
-          "old": "#include <net/cfg80211.h>",
-          "new": "#include <net/cfg80211.h>\n\n/* Real cfg80211 API transitions; keep scan completion and abort reporting. */\n#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 7, 0)\n#define IEEE80211_BAND_2GHZ NL80211_BAND_2GHZ\n#define IEEE80211_BAND_5GHZ NL80211_BAND_5GHZ\n#define IEEE80211_NUM_BANDS NUM_NL80211_BANDS\n#endif\n\nstatic inline void mtk_cfg80211_scan_done(struct cfg80211_scan_request *request,\n                                         bool aborted)\n{\n#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 8, 0)\n    struct cfg80211_scan_info info = { .aborted = aborted };\n\n    cfg80211_scan_done(request, &info);\n#else\n    cfg80211_scan_done(request, aborted);\n#endif\n}",
-          "count": 1,
-          "reason": "Actual run 48381117231 found pre-4.7 band constants and pre-4.8 bool scan_done API in Android driver. Use real renamed band enums and real cfg80211_scan_info, preserving aborted status and zero-initializing unavailable TSF data. No dummy scan completion or pointer casts."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/os/linux/gl_init.c",
-          "old": "cfg80211_scan_done(",
-          "new": "mtk_cfg80211_scan_done(",
-          "count": 1,
-          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/os/linux/gl_kal.c",
-          "old": "cfg80211_scan_done(",
-          "new": "mtk_cfg80211_scan_done(",
-          "count": 1,
-          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p.c",
-          "old": "cfg80211_scan_done(",
-          "new": "mtk_cfg80211_scan_done(",
-          "count": 1,
-          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.c",
-          "old": "cfg80211_scan_done(",
-          "new": "mtk_cfg80211_scan_done(",
-          "count": 1,
-          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_kal.c",
-          "old": "cfg80211_scan_done(",
-          "new": "mtk_cfg80211_scan_done(",
-          "count": 1,
-          "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false."
-        },
-        {
           "file": "drv_wlan/MT6632/wlan/os/linux/gl_bow.c",
           "old": "\t/* if(prGlueInfo->rBowInfo.prKfifo == NULL) */\n\tif (&(prGlueInfo->rBowInfo.rKfifo) == NULL)\n\t\tgoto fail_kfifo_alloc;",
           "new": "\t/* rKfifo is embedded storage, never a nullable allocation pointer.\n\t * The kfifo_alloc return-value check above handles allocation failure.\n\t */",
           "count": 1,
           "reason": "Real GCC -Werror=address in run 48381117231. Remove impossible address-of-embedded-object NULL check after the actual checked kfifo_alloc call, preserving failure cleanup and allocation behavior."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
-          "old": "\t\t\t\t\t\tprStaRec->fgIsWmmSupported = TRUE;\n\t\t\t\t\t\tprStaRec->fgIsUapsdSupported =\n\t\t\t\t\t\t    (((((P_IE_WMM_PARAM_T) pucIE)->ucQosInfo) & WMM_QOS_INFO_UAPSD) ?\n\t\t\t\t\t\t     TRUE : FALSE);",
-          "new": "\t\t\t\t\tprStaRec->fgIsWmmSupported = TRUE;\n\t\t\t\t\tprStaRec->fgIsUapsdSupported =\n\t\t\t\t\t    (((((P_IE_WMM_PARAM_T) pucIE)->ucQosInfo) & WMM_QOS_INFO_UAPSD) ?\n\t\t\t\t\t     TRUE : FALSE);",
-          "count": 1,
-          "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM PARAM path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
-          "old": "\t\t\t\t\t\tprStaRec->fgIsWmmSupported = TRUE;\n\t\t\t\t\t\tprStaRec->fgIsUapsdSupported =\n\t\t\t\t\t\t    (((((P_IE_WMM_INFO_T) pucIE)->ucQosInfo) & WMM_QOS_INFO_UAPSD) ?\n\t\t\t\t\t\t     TRUE : FALSE);",
-          "new": "\t\t\t\t\tprStaRec->fgIsWmmSupported = TRUE;\n\t\t\t\t\tprStaRec->fgIsUapsdSupported =\n\t\t\t\t\t    (((((P_IE_WMM_INFO_T) pucIE)->ucQosInfo) & WMM_QOS_INFO_UAPSD) ?\n\t\t\t\t\t     TRUE : FALSE);",
-          "count": 1,
-          "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM INFO path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics."
         },
         {
           "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
@@ -1088,65 +1025,22 @@
           "new": "\t/* Validate the update object and bounded embedded rate list before reads. */\n\t*pu4SetInfoLen = sizeof(*prCmd);\n\tif (u4SetBufferLen < sizeof(*prCmd))\n\t\treturn TDLS_STATUS_FAIL;\n\tprCmd = (CMD_PEER_UPDATE_T *) pvSetBuffer;\n\tif (prCmd->u2SupRateLen > sizeof(prCmd->aucSupRate))\n\t\treturn TDLS_STATUS_FAIL;",
           "count": 1,
           "reason": "Audit of the actual array warnings found unvalidated peer-update/rate lengths. Report UPDATE size, reject truncated objects and rate counts above the embedded 50-byte array before any peer mutation. Existing cfg80211 callers pass sizeof(CMD_PEER_UPDATE_T)."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
-          "old": "if (prCmd->aucSupRate) {",
-          "new": "/* Supported-rate storage is embedded, not a nullable pointer. */\n\t{",
-          "count": 1,
-          "reason": "Actual -Werror=address: remove only the always-true embedded-array guard, preserving its scope and existing valid-input computations. Real payload/rate-length checks are added before reads."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
-          "old": "if (prCmd->rHtCap.rMCS.arRxMask)\n\t\t\t\tprStaRec->ucPhyTypeSet |= PHY_TYPE_BIT_HT;",
-          "new": "/* Embedded Rx mask: retain the existing unconditional HT flag update. */\n\t\t\tprStaRec->ucPhyTypeSet |= PHY_TYPE_BIT_HT;",
-          "count": 2,
-          "reason": "Actual -Werror=address at both band paths. Remove an always-true array test without changing HT flags for valid inputs. This preserves existing behavior; it does not claim to fix or validate peer capability negotiation."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
-          "old": "if (prCmd->rHtCap.rMCS.arRxMask) {",
-          "new": "/* Embedded Rx mask: retain the existing capability-update scope. */\n\t{",
-          "count": 1,
-          "reason": "Actual -Werror=address: preserve the already-unconditional HT capability update scope rather than inventing a new capability predicate without firmware/runtime evidence."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
-          "old": "if (prAuthFrame->aucSrcAddr) {",
-          "new": "/* Source MAC is embedded; always retain the existing blacklist check. */\n\t\t\t{",
-          "count": 1,
-          "reason": "Actual -Werror=address: embedded source MAC is always present. Remove only the impossible NULL test; retain kalP2PCmpBlackList and its rejection/return path, never disable hotspot access checks."
-        },
-        {
-          "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.c",
-          "old": "\t\tprP2pInfo = prGlueInfo->prP2PInfo[u4Idx];\n\n\t\tif (u4Idx == KAL_P2P_NUM) {\n\t\t\t/* Role port full. */\n\t\t\tbreak;\n\t\t}",
-          "new": "\t\tif (u4Idx == KAL_P2P_NUM) {\n\t\t\t/* Role port full. */\n\t\t\tbreak;\n\t\t}\n\n\t\tprP2pInfo = prGlueInfo->prP2PInfo[u4Idx];",
-          "count": 1,
-          "reason": "Check u4Idx == KAL_P2P_NUM before indexing prGlueInfo->prP2PInfo[u4Idx] (2-element array) so role-full break cannot read one pointer past array bounds."
         }
+      ]
+    },
+    {
+      "id": "tb_detect",
+      "repository": "khadas/android_hardware_amlogic_tb_modules",
+      "commit": "9ad840af069d3dbce694152a6993add95e37332a",
+      "tar_sha256": "98f2a74568390a1d837ef1a6009e037c0e19adcc71360cd8d762f2a11b015eb4",
+      "module_subdir": ".",
+      "make_vars": [
+        "CONFIG_TB_DETECT=m"
       ],
-      "previous_probe": {
-        "repository": "chewitt/MT7668",
-        "commit": "45794d38d1eb69fb5c120287c8fcf41c91731dbd",
-        "source_edits": [
-          {
-            "file": "nic/nic.c",
-            "old": "\t\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\t\tprCmdInfo = NULL;",
-            "new": "\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\tprCmdInfo = NULL;",
-            "count": 1,
-            "reason": "Fix actual GCC misleading-indentation error from run 48367160823. These queue insertion and clearing statements are outside the preceding single-statement if (whose body is break); whitespace-only correction preserves existing control flow and all warnings."
-          },
-          {
-            "file": "nic/nic.c",
-            "old": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\t\tprMsduInfo = NULL;",
-            "new": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\tprMsduInfo = NULL;",
-            "count": 1,
-            "reason": "Fix actual GCC misleading-indentation error from run 48367160823. These queue insertion and clearing statements are outside the preceding single-statement if (whose body is break); whitespace-only correction preserves existing control flow and all warnings."
-          }
-        ],
-        "run": "48369117088",
-        "rejected_for": "Real compile failures: undefined abd123 DFS identifiers in gl_wext_priv.c and address-of-pointer memcpy overreads in gl_hook_api.c. Do not silently disable DFS/compiler diagnostics."
-      }
+      "prebuilt_objects": [
+        "32bit/tbff_fwalg_20190319.o_shipped"
+      ],
+      "evidence": "Khadas/Amlogic Pie tb_detect module (wrapper tb_module.c + prebuilt ELF32 EM_ARM 32bit/tbff_fwalg_20190319.o_shipped) matching 4.9.113 native RegisterTB_Function/UnRegisterTB_Function and CONFIG_ARM_UNWIND=y __aeabi_unwind_cpp_pr1 exports. Contains prebuilt binary object; not full open C source and not runtime-tested."
     }
   ]
 }

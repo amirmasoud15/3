@@ -55,7 +55,7 @@
         "CONFIG_AMLOGIC_VIDEO_COMPOSER",
         "CONFIG_AMLOGIC_VIDEO_TUNNEL"
       ],
-      "stock_symbol_gap_note": "Only 6 stock symbols do not exist in this 4.9.113 Android Pie tree (OEM Android Q/10 additions for UVM, ion_delay_alloc, v4l_video3, video_composer, and videotunnel). CONFIG_AMLOGIC_PINCTRL_MESON_GXLX is restored by tools/gxlx_pinctrl_port.py.",
+      "stock_symbol_gap_note": "Only 6 stock symbols do not exist in this 4.9.113 Android Pie tree (OEM Android Q/10 additions for UVM, ion_delay_alloc, v4l_video3, video_composer, and videotunnel). Direct inspection of LineageOS/android_kernel_amlogic_linux-4.9 (4.9.337) confirms these subsystems depend on Android Q ion_priv/meson_ion/v4lvideo_ext/meson_uvm_core/aml_sync_api/video_sink changes absent from Pie, so blindly backporting them onto 4.9.113 Pie is rejected. CONFIG_AMLOGIC_PINCTRL_MESON_GXLX is restored by tools/gxlx_pinctrl_port.py.",
       "caveats": [
         "Same release number is NOT the exact OEM private -dirty tree (4.9.113-g209e59b9-dirty built Thu Sep 25 10:08:53 CST 2025 on s02@server01-PowerEdge-R730XD). CONFIG_MODVERSIONS=y CRCs still differ from stock .ko binaries, so external modules must be rebuilt against this kernel.",
         "No hardware, boot, Droidspaces runtime or vendor module load has been tested on this base."
@@ -68,7 +68,7 @@
         "ports/stock-arm32-droidspaces/source-edits.json",
         "ports/stock-arm32-droidspaces/source-edits-4.9.113.json"
       ],
-      "source_edits_note": "The shared edit list ports cleanly (6 applied, 2 obsolete_on_base via port-overrides-4.9.113.json), plus source-edits-4.9.113.json guards unguarded obj-y GobiNet.o behind CONFIG_USB_USBNET.",
+      "source_edits_note": "The shared edit list ports cleanly (6 applied, 2 obsolete_on_base via port-overrides-4.9.113.json), plus source-edits-4.9.113.json guards unguarded obj-y GobiNet.o behind CONFIG_USB_USBNET, adds GCC 8-14 warning flags from 4.9.337 Makefile, and hardens native net/netfilter/xt_qtaguid.c with const-clean net_device identity lookup, duplicate proc_mkdir WARN suppression, and passive NETDEV_UNREGISTER cleanup.",
       "rejected_candidates": [
         {
           "repository": "hardkernel/linux",

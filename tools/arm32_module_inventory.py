@@ -56,6 +56,7 @@ def main():
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--archive', type=Path)
     parser.add_argument('--readelf', default='arm-linux-gnueabi-readelf')
+    parser.add_argument('--scope', default='New in-tree modules only; not a complete replacement for vendor modules.')
     args = parser.parse_args()
     if not args.root.is_dir():
         raise ValueError('Build output root does not exist')
@@ -65,7 +66,7 @@ def main():
     stock = json.loads((ROOT / 'config/stock-hardware-profile.json').read_text())['images']['vendor.img']['evidence']['inventory']['/lib/modules']
     names = {canonical(m['path']) for m in modules}
     stock_ko = [m for m in stock if m.endswith('.ko')]
-    report = {'scope': 'New in-tree modules only; not a complete replacement for vendor modules.', 'modules': modules,
+    report = {'scope': args.scope, 'modules': modules,
               'built_module_count': len(modules), 'stock_inventory_module_count': len(stock_ko),
               'stock_inventory_names_without_built_counterpart': [m for m in stock_ko if canonical(m) not in names],
               'module_abi_verified_against_stock': False, 'hardware_tested': False, 'ready_for_flash': False,

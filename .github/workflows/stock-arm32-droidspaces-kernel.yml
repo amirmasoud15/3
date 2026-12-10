@@ -51,6 +51,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Native ARM32 toolchain and packaging tests
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
@@ -63,6 +65,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_qtaguid_passive_candidate.py -v
           python3 -m unittest discover -s tests -p test_stock_alignment.py -v
           python3 -m unittest discover -s tests -p test_port_kernel_edits.py -v
+          python3 -m unittest discover -s tests -p test_qtaguid_49113_edits.py -v
           mkdir -p .cache/a32 reports/stock-arm32
       - id: source
         name: Resolve pinned kernel source base
@@ -272,6 +275,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 tools/probe_arm32_external_drivers.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/external --profile "$EXTERNAL_PROBES" --report reports/stock-arm32/external-probes.json
+      - id: package-external
+        if: ${{ always() && !cancelled() && steps.build.outcome == 'success' }}
+        continue-on-error: true
+        name: Package compiled external ARM32 probes (non-installable comparison artifact)
+        run: |
+          if find .cache/a32/external -name '*.ko' -print -quit | grep -q .; then
+            python3 tools/arm32_module_inventory.py --root .cache/a32/external --report reports/stock-arm32/external-modules.json --archive reports/stock-arm32/external-modules-ARM32-NOT-INSTALLABLE.tar.gz --scope 'Compiled external ARM32 probe modules only (non-installable comparison artifact; includes prebuilt .o_shipped where recorded).'
+          fi
       - id: qtaguid
         name: Compile isolated QTAGUID passive-cleanup candidate without enabling or linking into kernel
         if: ${{ always() && !cancelled() && steps.build.outcome == 'success' && steps.fit.outcome == 'success' && steps.source.outputs.qtaguid_native != 'true' }}

@@ -156,6 +156,8 @@ def run_probe(source, directory, kernel, out):
     text = result.stdout.decode('utf-8', errors='backslashreplace')
     row = {'id': source['id'], 'repository': source['repository'], 'commit': source['commit'],
            'build_exit_code': result.returncode, 'source_edits': source_edits, 'diagnostics': diagnostics(text), 'runtime_tested': False, 'ready_for_flash': False}
+    if source.get('prebuilt_objects'):
+        row['prebuilt_objects'] = source['prebuilt_objects']
     row.update(distinct_compiler_errors(text))
     if result.returncode == 0:
         row['modules'] = collect(directory)

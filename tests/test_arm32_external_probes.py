@@ -216,11 +216,21 @@ int main(void) {
 
     def test_49113_probe_profile_pins_and_hashes_are_explicit(self):
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes-4.9.113.json').read_text())
-        self.assertEqual({x['id'] for x in profile['sources']}, {'bluetooth', 'media', 'mali', 'wifi'})
+        self.assertEqual({x['id'] for x in profile['sources']}, {'bluetooth', 'media', 'mali', 'wifi', 'tb_detect'})
         media = next(x for x in profile['sources'] if x['id'] == 'media')
         self.assertEqual(media['repository'], 'LineageOS/android_hardware_amlogic_kernel-modules_media-pie')
         self.assertEqual(media['commit'], '87c3bf3e7f9fc152d023c4b555874dd38a816c89')
         self.assertEqual(media['tar_sha256'], '9caf360c7275e3090a90cdd0dd406bdcbd4e46aa1d2be33bca6404b3f9e0e676')
+        wifi = next(x for x in profile['sources'] if x['id'] == 'wifi')
+        self.assertEqual(wifi['repository'], 'khadas/android_hardware_wifi_mtk_drivers_mt7668')
+        self.assertEqual(wifi['commit'], 'fd76e10404b220c552fc7951f5a359b56d599e3b')
+        self.assertEqual(wifi['tar_sha256'], '1fb62a608b9ce8ba8157a8025ba0d76ad1d085510b27982e4af33575d2841308')
+        tb = next(x for x in profile['sources'] if x['id'] == 'tb_detect')
+        self.assertEqual(tb['repository'], 'khadas/android_hardware_amlogic_tb_modules')
+        self.assertEqual(tb['commit'], '9ad840af069d3dbce694152a6993add95e37332a')
+        self.assertEqual(tb['tar_sha256'], '98f2a74568390a1d837ef1a6009e037c0e19adcc71360cd8d762f2a11b015eb4')
+        self.assertEqual(tb['make_vars'], ['CONFIG_TB_DETECT=m'])
+        self.assertEqual(tb['prebuilt_objects'], ['32bit/tbff_fwalg_20190319.o_shipped'])
         for source in profile['sources']:
             self.assertRegex(source['commit'], r'^[0-9a-f]{40}$')
             if 'files' in source:
