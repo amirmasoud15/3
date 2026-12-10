@@ -19,7 +19,8 @@ from probe_arm32_external_drivers import build_environment
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('experimental/qtaguid-ledger/ledger.h',
            'experimental/qtaguid-ledger/ledger.c', 'tests/qtaguid_ledger_scenarios.c')
-CASES = ('identity', 'history', 'teardown', 'limits', 'generations', 'conservation')
+CASES = ('identity', 'history', 'teardown', 'limits', 'generations', 'conservation',
+          'cross_namespace')
 BASE_FLAGS = ['-std=c11', '-Wall', '-Wextra', '-Werror', '-Wconversion', '-Wshadow']
 
 

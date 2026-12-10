@@ -11,7 +11,7 @@
     },
     {
       "path": "tests/qtaguid_ledger_scenarios.c",
-      "sha256": "9a8e88f6a4bddb4b6042548163ab45fcd65b146fd26812ff6dd94af17f4c2f93"
+      "sha256": "59408e55da44c37c103be958b5ebda64acdde29fe0dfd3282774ef3b87b706ce"
     }
   ],
   "modes": [
@@ -50,6 +50,10 @@
         },
         {
           "case": "conservation",
+          "passed": true
+        },
+        {
+          "case": "cross_namespace",
           "passed": true
         }
       ]
@@ -91,6 +95,10 @@
         },
         {
           "case": "conservation",
+          "passed": true
+        },
+        {
+          "case": "cross_namespace",
           "passed": true
         }
       ]

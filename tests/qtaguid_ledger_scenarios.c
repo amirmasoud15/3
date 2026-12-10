@@ -130,6 +130,63 @@ static void teardown(void)
     UNCHANGED_ERROR(&ns, ql_complete(&ns, ticket, C(99)), QL_STALE);
 }
 
+static void cross_namespace(void)
+{
+    /* Concrete raw readings chosen so each delta is explicit; sum tracks the
+     * running total of device counters across all history rows. */
+    struct ql_manager manager = {0};
+    struct ql_namespace host = {0}, child = {0};
+    struct ql_token host_eth, child_eth, reused;
+    struct ql_ticket host_ticket, child_ticket;
+    uint64_t sum[2] = {10, 20}, packets = 0;
+    assert(ql_open(&manager, &host) == QL_OK);
+    assert(ql_open(&manager, &child) == QL_OK);
+    assert(host.epoch != child.epoch);
+    assert(ql_bind(&host, 1, "eth0", C(10), &host_eth) == QL_OK);
+    assert(ql_bind(&child, 2, "eth0", C(20), &child_eth) == QL_OK);
+    /* Same name in two namespaces keeps two distinct rows and epochs. */
+    assert(host.rows == 1 && child.rows == 1);
+    counts_equal(host.history[0].device, C(sum[0]));
+    counts_equal(child.history[0].device, C(sum[1]));
+    UNCHANGED_ERROR(&child, ql_observe(&child, host_eth, C(99)), QL_STALE);
+    UNCHANGED_ERROR(&host, ql_observe(&host, child_eth, C(99)), QL_STALE);
+    /* Each namespace independently renames, resets and conserves four counters. */
+    assert(ql_acquire(&host, host_eth, &host_ticket) == QL_OK);
+    assert(ql_acquire(&child, child_eth, &child_ticket) == QL_OK);
+    assert(ql_rename(&host, host_eth, "host0", C(15)) == QL_OK); /* +5 */
+    sum[0] += 5;
+    assert(ql_complete(&host, host_ticket, C(3)) == QL_OK);
+    packets += 3;
+    assert(ql_reset(&child, child_eth, C(24), C(1)) == QL_OK); /* (24-20)+1 */
+    sum[1] += 5;
+    assert(ql_complete(&child, child_ticket, C(4)) == QL_OK);
+    packets += 4;
+    assert(ql_observe(&host, host_eth, C(17)) == QL_OK); /* +2 */
+    sum[0] += 2;
+    assert(ql_observe(&child, child_eth, C(8)) == QL_OK); /* (8-1) */
+    sum[1] += 7;
+    counts_equal(total(&host, false), C(sum[0]));
+    counts_equal(total(&child, false), C(sum[1]));
+    counts_equal(total(&host, true), C(3));
+    counts_equal(total(&child, true), C(4));
+    /* Releasing a device cookie in one namespace must not disturb the other. */
+    assert(ql_detach(&host, host_eth, C(17)) == QL_OK);
+    counts_equal(total(&host, false), C(sum[0]));
+    counts_equal(total(&child, false), C(sum[1]));
+    /* Reused cookie in the same namespace gets a fresh generation, not the old row. */
+    assert(ql_bind(&host, 1, "eth0", C(4), &reused) == QL_OK);
+    assert(reused.binding == host_eth.binding && reused.generation != host_eth.generation);
+    UNCHANGED_ERROR(&host, ql_observe(&host, host_eth, C(99)), QL_STALE);
+    sum[0] += 4;
+    assert(ql_drain(&host) == QL_OK);
+    assert(ql_detach(&host, reused, C(4)) == QL_OK);
+    counts_equal(total(&host, false), C(sum[0]));
+    assert(ql_close(&host) == QL_OK);
+    assert(ql_drain(&child) == QL_OK);
+    assert(ql_detach(&child, child_eth, C(8)) == QL_OK);
+    assert(ql_close(&child) == QL_OK);
+}
+
 static void limits(void)
 {
     struct ql_manager manager = {0};
@@ -268,6 +325,7 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[1], "history")) history();
     else if (!strcmp(argv[1], "teardown")) teardown();
     else if (!strcmp(argv[1], "limits")) limits();
+    else if (!strcmp(argv[1], "cross_namespace")) cross_namespace();
     else if (!strcmp(argv[1], "conservation")) conservation();
     else if (!strcmp(argv[1], "generations")) generations();
     else return 2;

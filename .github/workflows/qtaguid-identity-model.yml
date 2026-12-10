@@ -1,0 +1,60 @@
+name: QTAGUID binding/history design model (host-only, not a kernel patch)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - .github/workflows/qtaguid-identity-model.yml
+      - tools/probe_qtaguid_ledger.py
+      - experimental/qtaguid-ledger/**
+      - tests/qtaguid_ledger_scenarios.c
+      - tests/test_qtaguid_ledger_prototype.py
+      - config/stock-arm32-qtaguid-ledger-prototype.json
+permissions:
+  contents: read
+concurrency:
+  group: qtaguid-identity-model-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  design-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Host compiler for the design prototype
+        run: sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y gcc
+      - name: Compile and run the host-only binding/history model and Python oracle
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/qtaguid-ledger
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow \
+            -I experimental/qtaguid-ledger experimental/qtaguid-ledger/ledger.c \
+            tests/qtaguid_ledger_scenarios.c -o .cache/qtaguid-ledger/scenarios
+          for case in identity history teardown limits generations conservation cross_namespace; do
+            .cache/qtaguid-ledger/scenarios "$case"
+          done
+          python3 -m unittest discover -s tests -p test_qtaguid_ledger_prototype.py -v
+      - name: Regenerate model report and assert parsed-JSON equality with the committed report
+        run: |
+          python3 tools/probe_qtaguid_ledger.py --output reports/stock-arm32-qtaguid-ledger-prototype.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          actual = json.loads(Path('reports/stock-arm32-qtaguid-ledger-prototype.json').read_text())
+          expected = json.loads(Path('config/stock-arm32-qtaguid-ledger-prototype.json').read_text())
+          assert actual == expected, 'Ledger design model differs from the committed report'
+          for flag in ('prototype_only', 'namespace_fix_integrated', 'kernel_build_performed',
+                       'kernel_feature_enabled', 'actual_linux_netns_tested', 'board_runtime_tested',
+                       'ready_for_flash'):
+              assert actual[flag] is False, flag
+          print('HOST-ONLY DESIGN MODEL ONLY. No Linux namespace lifetime, UID permission, Android proc/HAL'
+                ' integration, kernel activation or flash. ready_for_flash=false.')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: QTAGUID-ledger-design-model-NOT-KERNEL
+          path: reports/stock-arm32-qtaguid-ledger-prototype.json
+          retention-days: 14
+          if-no-files-found: error

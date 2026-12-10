@@ -138,3 +138,41 @@ and 131072 randomized transitions per mode. This proves finite model invariants
 only, **not** Linux namespace lifetime, UID permissions, Android proc/HAL
 compatibility or any kernel integration. `ready_for_flash=false`; coverage stays
 26/28 = 92.9%.
+
+## Binding/history design model is now a complete, CI-enforced oracle (all six gates)
+
+The host-only C model in `experimental/qtaguid-ledger/` plus the offline tests in
+`tests/test_qtaguid_ledger_prototype.py` now enforce a complete invariant set
+covering the six pre-patch gates from the plan:
+1. Namespace ownership/visibility: same names in two live namespaces stay
+   isolated by epoch and device cookie (cross_namespace).
+2. Consistent device identity across create/reactivation/packet/UID/tag/unregister
+   expressed as one binding key + generation; old tickets finish in their acquired
+   history row after rename or detach (identity, teardown).
+3. History separated from live bindings: rename checkpoints the old row and starts
+   a fresh one; explicit resets and 131072 randomized transitions conserve all four
+   counters and never double-count (history, conservation).
+4. Namespace ownership/destruction: stale epochs, reused bindings and closed
+   namespaces never resurrect a binding; drain refuses new work and close refuses
+   to erase live bindings or pending tickets; the manager epoch never wraps
+   (teardown, generations, limits).
+5. Permission semantics are explicitly out of scope for the model and must be
+   preserved by any real patch (init_user_ns conversion, original permission
+   checks, no blanket relaxation).
+6. Concurrency is modeled as serialized transitions with atomic, non-partial
+   failure on capacity/overflow/decreasing-raw and rejected duplicate ticket
+   completion (limits, generations).
+
+The model is enforced in CI by `qtaguid-identity-model.yml`, which regenerates
+`config/stock-arm32-qtaguid-ledger-prototype.json` and asserts parsed-JSON equality
+with the committed report; it uploads the report as a NOT-KERNEL artifact. This
+proves finite design invariants only, **not** Linux namespace lifetime, UID
+permissions, Android proc/HAL compatibility or any kernel integration.
+`ready_for_flash=false`; coverage stays 26/28 = 92.9%.
+
+### Next unambiguous gate before any real patch
+- Decide the ownership/visibility contract explicitly (gate 1): aggregation vs
+  per-namespace private view, and how identical names are represented.
+- Map each model invariant onto the exact `xt_qtaguid.c` paths (create, packet,
+  tag/UID, unregister, proc) as one coherent edit set; run ARM32 compile/ld/name
+  preflight, then the six gates plus real netns/board runtime before any enable.
