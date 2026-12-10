@@ -6,12 +6,15 @@
 Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false`, `device_tested=false`).
 
 اجرای مرجع فعلی (بر پایهٔ Android Pie `4.9.113`):
-[48535364342](https://github.com/amirmasoud15/3/actions/runs/48535364342) — کل
-گام‌های بیلد، هم‌ترازی، fit، و هر ۴ probe خارجی (`bluetooth`, `media`, `mali`,
-`wifi`) سبز (`external_probes_all_compiled=true`).
-اجرای قدیمی‌تر روی بیس قبلی (`khadas/linux@76de9b2a`):
-[48505617397](https://github.com/amirmasoud15/3/actions/runs/48505617397) (اکنون
-جایگزین شده است).
+[48563580957](https://github.com/amirmasoud15/3/actions/runs/48563580957) — کل
+گام‌های بیلد، هم‌ترازی، fit، و **هر ۵ probe خارجی (`bluetooth`, `media`, `mali`,
+`wifi` روی `wifi-pie@fd76e10404b2` و `tb_detect@9ad840af069d`)** همراه با سخت‌سازی
+بومی `xt_qtaguid.c` و بسته‌بندی آرشیو ماژول‌های خارجی سبز
+(`external_probes_all_compiled=true`، پوشش **۲۷ از ۲۸ = ۹۶٫۴٪**).
+اجرای قبلی همین بیس پیش از افزودن `tb_detect`، سخت‌سازی `xt_qtaguid` و ارتقای `wifi-pie`:
+[48535364342](https://github.com/amirmasoud15/3/actions/runs/48535364342)؛ و بیس قدیمی‌تر
+(`khadas/linux@76de9b2a`): [48505617397](https://github.com/amirmasoud15/3/actions/runs/48505617397)
+(هر دو جایگزین شده‌اند).
 
 ---
 
@@ -85,11 +88,18 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
 - `Makefile`: بک‌پورت ۶ `cc-disable-warning` از بالادست `4.9.337` (`stringop-truncation`,
   `zero-length-bounds`, `array-bounds`, `stringop-overflow`, `restrict`, `maybe-uninitialized`)
   برای سازگاری کامپایلر GCC 13/14 در CI با کدهای عصر GCC 6.3 استوک، **بدون** خاموش کردن `-Werror` یا بررسی نوع اشاره‌گرها؛
+- `net/netfilter/xt_qtaguid.c` (**۱۳ ویرایش بومی مستقیم روی کرنل ۴.۹.۱۱۳**):
+  - جداسازی کلید دستگاه بر اساس هویت واقعی `const struct net_device *` (`dev_net(el_dev)`) و پشتیبانی از تغییر نام دستگاه (`rename`) در `get_iface_entry`, `iface_stat_create`, `iface_stat_create_ipv6`, `iface_stat_update`, `iface_stat_update_from_skb`, `if_tag_stat_update` و `account_for_uid`؛
+  - حذف پیش‌شرط `if (unlikely(module_passive)) return` در `NETDEV_UNREGISTER` و آزادسازی تمیز بدون شمارش مضاعف هنگام unregister/rename؛
+  - محافظت اتمیکِ ساخت دایرکتوری proc (`iface_stat_fmt_proc_show` فقط برای `init_net` و با گارد تک‌کارگری `cmpxchg`/`WARN` در برابر `fs/proc/generic.c:344` هنگام تداخل هم‌نام بین کانتینر و میزبان)، همراه با حفظ کامل مجوزهای `init_user_ns` (بدون هرگونه سست کردن دسترسی UID/proc).
+  - اعتبارسنجی قرارداد میزبان روی توابع استخراج‌شدهٔ C واقعی (`-Wall -Wextra -Werror`) در `tests/test_qtaguid_49113_edits.py` (تست هم‌نامی میزبان/کانتینر، rename، passive unregister و تک‌اجرایی `proc_mkdir`)؛ با این حال تست هم‌زمانی واقعی چند-netns / `lockdep` / `KASAN` / `NetworkStatsService` روی دستگاه هنوز انجام نشده است (`docs/stock-arm32-qtaguid-namespace-plan.md`).
 - `ports/stock-arm32-droidspaces/external-probes-4.9.113.json`: پروفایل ۴.۹.۱۱۳ برای
-  پک مدیای هم‌دوره (`LineageOS/android_hardware_amlogic_kernel-modules_media-pie@87c3bf3e7f9f`)
-  و درایور MT6632 وای‌فای با رفع باگ اندیس `gl_p2p_cfg80211.c`.
+  پک مدیای هم‌دوره (`LineageOS/android_hardware_amlogic_kernel-modules_media-pie@87c3bf3e7f9f` — ۲۷ ماژول)،
+  درایور وای‌فای Pie (`khadas/android_hardware_wifi_mtk_drivers_mt7668@fd76e10404b2` با رفع باگ‌های `vmap`/hostapd/reboot و ۸ ویرایش مینیمال GCC 13)،
+  و probe جدید `tb_detect` (`khadas/android_hardware_amlogic_tb_modules@9ad840af069d` همراه با `32bit/tbff_fwalg_20190319.o_shipped`)؛
+  به همراه بسته‌بندی خودکار کلیهٔ `.ko`های خارجی کامپایل‌شده در CI (`reports/stock-arm32/external-modules-ARM32-NOT-INSTALLABLE.tar.gz`).
 
-## ۵. نتیجهٔ اندازه‌گیری‌شده (اجرای `48535364342`)
+## ۵. نتیجهٔ اندازه‌گیری‌شده (اجرای `48563580957`)
 
 | مورد | مقدار |
 |---|---|
@@ -97,10 +107,11 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
 | تفاوت‌های تغییرکرده | ۱۶ — `container_required=13`, `build_identity=1` (`LOCALVERSION_AUTO`), `security_tradeoff=1`, `kconfig_default=1` (`INIT_ENV_ARG_LIMIT` بدون prompt `32→64`) |
 | فقط در استوک (`unavailable_in_source`) | **۶** — فقط پشتهٔ Android Q/10 (`ION_DELAY_ALLOC`, `UVM_ALLOCATOR`, `UVM_CORE`, `V4L_VIDEO3`, `VIDEO_COMPOSER`, `VIDEO_TUNNEL`) |
 | تفاوت بی‌دلیل / `driver_variant` / `off_in_target` | **۰** |
-| zImage | ۹٬۱۹۹٬۳۶۰ بایت، ELF32 / EM_ARM |
+| ویرایش‌های سورس اعمال‌شده روی ۴.۹.۱۱۳ | **۲۱ اعمال** (`6` مشترک + `2` بیلد + `13` `xt_qtaguid.c`)، `2` منسوخ روی بیس |
+| zImage | ۹٬۱۹۹٬۴۲۴ بایت، ELF32 / EM_ARM |
 | مصرف boot | ۱۰٬۸۶۸٬۷۳۶ از ۱۶٬۷۷۷٬۲۱۶ (۵٬۹۰۸٬۴۸۰ بایت آزاد) |
-| probeهای خارجی (BT / Mali / Media-Pie ۲۷ ماژول / Wi-Fi) | **۴ از ۴ سبز** (`exit=0`, `link=True`, تطابق CRC با `Module.symvers`) |
-| پوشش نام ماژول‌های فعال استوک | **۲۶ از ۲۸ (۹۲٫۹٪)** — کل ماژول‌های متن‌باز فعال |
+| probeهای خارجی (BT / Mali / Media-Pie ۲۷ ماژول / Wi‑Fi Pie / tb_detect) | **۵ از ۵ سبز** (`exit=0`, `link=True`, تطابق کامل CRC با `Module.symvers` برای کل **۳۱ ماژول `.ko`**) |
+| پوشش نام ماژول‌های فعال استوک | **۲۷ از ۲۸ (۹۶٫۴٪)** — تنها باقیمانده، ماژول باینری اختصاصی `hdr10_tmo_alg` است |
 
 ## ۶. آنچه هنوز حل نشده است
 
@@ -108,9 +119,10 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
    جدول `CONFIG_MODVERSIONS=y` از *همان* سورس خصوصی `-dirty` استوک ساخته شده است.
    بنابراین ۲۸ فایل `.ko` داخل فریمور قدیمی همچنان روی این کرنل بار نمی‌شوند و باید از
    نسخه‌های بازسازی‌شدهٔ خودشان استفاده شود (نه force-load).
-2. **۶ نماد غایب Android Q/10 و ۲ ماژول بسته:** `uvm` / `video_composer` / `videotunnel` / `ion_delay_alloc` / `v4l_video3` در درخت Pie نیستند؛ همچنین `hdr10_tmo_alg` (بدون سورس کامل) و `tb_detect` (آبجکت باینری `tbff_fwalg_20190319.o_shipped`) بازسازی نشده‌اند.
+2. **۶ نماد غایب Android Q/10 و ۱ ماژول کاملاً بسته:** `uvm` / `video_composer` / `videotunnel` / `ion_delay_alloc` / `v4l_video3` در درخت Pie نیستند (و از `Image` استوک پیوندهای عمیق به پشتهٔ Android Q دارند)؛ همچنین تنها ماژول خارجیِ بازسازی‌نشده **`hdr10_tmo_alg.ko`** است (فاقد سورس عمومی و فهرست‌شده به‌عنوان باینری بسته در `CoreELEC/common_drivers`).
 3. **گیت‌های زمان اجرا:** بوت، DT فعال `p291` (شامل بررسی نبود نود `khadas-*`)، HDMI، وای‌فای/BT،
-   پاس‌دادن netns برای `xt_qtaguid`، و اجرای Droidspaces روی دستگاه واقعی آزمایش نشده‌اند.
+   رفتار چند-netns / `lockdep` / `NetworkStatsService` برای `xt_qtaguid`،
+   و اجرای Droidspaces روی دستگاه واقعی آزمایش نشده‌اند.
 
 ## ۷. چگونه اجرا شود
 
@@ -119,6 +131,6 @@ gh workflow run stock-arm32-droidspaces-kernel.yml \
   --ref <branch> -f source_base=amlogic-4.9.113
 ```
 
-پیش‌فرض ورودی همان `lineage-4.9.337` مانده تا مسیر قبلی هم مستقل و سبز بماند (`48535366172`).
+پیش‌فرض ورودی همان `lineage-4.9.337` مانده تا مسیر قبلی هم مستقل و سبز بماند (`48563582832`).
 شواهد ماشین‌خوان ۴.۹.۱۱۳: `config/stock-arm32-kernel-build-4.9.113.json` و
 `config/stock-arm32-driver-coverage-4.9.113.json`.
