@@ -1,15 +1,15 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48559783368",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48563580957",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "9a11ec52d7db905cfb0ae5d2c90358209ccbdcbd",
+  "source_recipe_commit": "97b2b1602b6168598a5905a03c5027a964d41ea1",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
   "alignment_outcome": "success",
   "build_outcome": "success",
   "fit_outcome": "success",
-  "external_outcome": "failure",
+  "external_outcome": "success",
   "ready_for_flash": false,
   "device_tested": false,
   "source-pin": {
@@ -1488,7 +1488,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "8ac201058b7e8b67a9e26e44e6bb264356df0c06adb41560f4e629b474584230"
+    "archive_sha256": "9ba4de155fd532ccf5a0961c290fdd37a044cde2515b7b609493383f745df709"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes for the 4.9.113 Android Pie base. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -2236,13 +2236,13 @@
           {
             "path": "mali.ko",
             "bytes": 6691104,
-            "sha256": "0f9e2c436480e23281a2d24bb5b951da48da88faac3f2174ce842c26975e04f7",
+            "sha256": "e761ef0e82edcd7fe06395842596694622759b70469f4b1d8c8e7e69e5f59e60",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "822527075532480F330346A"
+                "19D23104EAE342ECB23A430"
               ],
               "depends": [
                 ""
@@ -2273,13 +2273,19 @@
         "id": "wifi",
         "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
         "commit": "fd76e10404b220c552fc7951f5a359b56d599e3b",
-        "build_exit_code": 2,
+        "build_exit_code": 0,
         "source_edits": [
           {
             "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
             "reason": "Copy the 24 bytes of caller-supplied PFMU array, not bytes starting at the local pointer variable. Array parameter decays to UINT_16*. Same bug produced actual ARM32 stringop-overread failure in preceding candidate; verified present in this pinned source.",
             "old_sha256": "3c29d01626391ac75ac216dd91c14d823a38465fd221e9c0aa0982e451688613",
             "new_sha256": "267bc3518232ac953cd51301052fad84e2edbca0be302296cd5e26d2b6dc6424"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+            "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement.",
+            "old_sha256": "267bc3518232ac953cd51301052fad84e2edbca0be302296cd5e26d2b6dc6424",
+            "new_sha256": "51b4f6f8798eb1ebb75e75500c2caebe8181885df2f001613d7ddc406fc1257e"
           },
           {
             "file": "drv_wlan/MT6632/wlan/nic/nic.c",
@@ -2318,19 +2324,45 @@
             "new_sha256": "da4dd0ee1a8ff973d97774f5c27b0c7bcdaedb2e6947c28b7ca5843e551bd41a"
           }
         ],
-        "diagnostics": [
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c:3507:9: error: \u2018memcpy\u2019 reading 6 bytes from a region of size 4 [-Werror=stringop-overread]",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_hook_api.o] Error 1",
-          "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1639: _module_/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan] Error 2",
-          "make: *** [Makefile:152: sub-make] Error 2"
-        ],
+        "diagnostics": [],
         "runtime_tested": false,
         "ready_for_flash": false,
-        "distinct_compiler_error_count": 1,
-        "distinct_compiler_errors": [
-          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c:3507:9: error: \u2018memcpy\u2019 reading 6 bytes from a region of size 4 [-Werror=stringop-overread]"
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "bytes": 26730608,
+            "sha256": "ca323e9cee7007377b34af92a6c248fc0db8e6764766dc50751b52627124c310",
+            "modinfo": {
+              "license": [
+                "Dual BSD/GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
         ],
-        "distinct_compiler_errors_omitted": 0
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "versioned_symbol_count": 200,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 200,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
       },
       {
         "id": "tb_detect",
@@ -2382,12 +2414,10 @@
         "link_checks_pass": true
       }
     ],
-    "all_compile_probes_passed": false,
+    "all_compile_probes_passed": true,
     "stock_hardware_equivalence_verified": false,
     "ready_for_flash": false
   },
-  "external_probes_all_compiled": false,
-  "external_probe_failures": [
-    "wifi"
-  ]
+  "external_probes_all_compiled": true,
+  "external_probe_failures": []
 }
