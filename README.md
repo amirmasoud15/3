@@ -46,6 +46,10 @@ SHA-256 آرشیو `eb2e344d…` و پیکربندی AArch32 روی `arch/arm/co
 این درخت **سورس دقیق استوک 4.9.113 نیست** و DTهای GXLX/GXLX2 (`p291`, `p271`) را
 ندارد. دانلود و تأیید هش، بیلد ARM32 یا تأیید بوت روی دستگاه محسوب نمی‌شود.
 
+- [کرنل ۳۲بیتی شبیه استوکِ Drive و بیلد Droidspaces](docs/stock-arm32-alignment.fa.md):
+  هش تأییدشدهٔ Drive، هر ۱۷ تفاوت config با دلیل، گیت خودکار هم‌ترازی، و مانع‌هایی که
+  با config حل نمی‌شوند (CRC/vermagic ماژول‌های vendor، qtaguid).
+
 ## Offline tests
 
 ```bash

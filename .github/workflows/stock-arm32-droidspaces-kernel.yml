@@ -114,6 +114,32 @@ jobs:
           print('::notice title=ARM32 effective config::'+json.dumps(result).replace('%','%25'))
           if missing or bad:raise ValueError('Kconfig dropped a required option; refusing to call this a supported configuration')
           PY
+      - id: alignment
+        name: Classify every remaining difference from the extracted stock config
+        run: |
+          set -euo pipefail
+          python3 tools/stock_alignment.py \
+            --stock .cache/a32/stock.config \
+            --target .cache/a32/out/.config \
+            --source .cache/a32/kernel \
+            --requested ports/stock-arm32-droidspaces/container.config ports/stock-arm32-droidspaces/stock-adaptations.config \
+            --output reports/stock-arm32/stock-alignment.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path('reports/stock-arm32/stock-alignment.json').read_text())
+          summary = {k: v for k, v in r['class_counts'].items() if v}
+          print('::notice title=Stock alignment::' + json.dumps({
+              'equal_shared_percent': r['equal_shared_percent'],
+              'shared': r['shared_symbols'],
+              'changed': r['changed_shared_symbols'],
+              'stock_only': r['stock_only'],
+              'unexplained_differences': r['unexpected_count'],
+              'classes': summary,
+          }).replace('%', '%25'))
+          if r['unexpected_count']:
+              raise SystemExit('a config difference has no recorded justification; see stock-alignment.json')
+          PY
       - id: build
         name: Build complete ARM32 zImage and configured in-tree modules
         run: |
@@ -170,15 +196,17 @@ jobs:
           EXTERNAL_OUTCOME: ${{ steps.external.outcome }}
           QTAGUID_OUTCOME: ${{ steps.qtaguid.outcome }}
           QTAGUID_IDENTITY_OUTCOME: ${{ steps.qtaguid-identity.outcome }}
+          ALIGNMENT_OUTCOME: ${{ steps.alignment.outcome }}
+          BRANCH_REF: ${{ github.ref_name }}
         run: |
           gh auth setup-git
-          git pull --ff-only origin arena/f2a80eb2-3
+          git pull --ff-only origin "$BRANCH_REF"
           python3 - <<'PY'
           import json,os
           from pathlib import Path
           root=Path('reports/stock-arm32');root.mkdir(parents=True,exist_ok=True)
-          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'source_recipe_commit':os.environ['GITHUB_SHA'],'qtaguid_probe_outcome':os.environ['QTAGUID_OUTCOME'],'qtaguid_identity_probe_outcome':os.environ['QTAGUID_IDENTITY_OUTCOME'],'config_outcome':os.environ['CONFIG_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'ready_for_flash':False,'device_tested':False}
-          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-gxlx-pinctrl-recovery','boot-fit','built-modules','external-probes','qtaguid-probe','qtaguid-identity-probe'):
+          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'source_recipe_commit':os.environ['GITHUB_SHA'],'qtaguid_probe_outcome':os.environ['QTAGUID_OUTCOME'],'qtaguid_identity_probe_outcome':os.environ['QTAGUID_IDENTITY_OUTCOME'],'config_outcome':os.environ['CONFIG_OUTCOME'],'alignment_outcome':os.environ['ALIGNMENT_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'ready_for_flash':False,'device_tested':False}
+          for name in ('extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-alignment','stock-gxlx-pinctrl-recovery','boot-fit','built-modules','external-probes','qtaguid-probe','qtaguid-identity-probe'):
               path=root/(name+'.json')
               if path.exists():result[name]=json.loads(path.read_text())
           Path('config/stock-arm32-kernel-build.json').write_text(json.dumps(result,indent=2)+'\n')
@@ -193,7 +221,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add config/stock-arm32-kernel-build.json config/stock-arm32-driver-coverage.json config/stock-arm32-qtaguid-identity-probe.json
           git commit -m 'Record actual stock-config comparison and ARM32 build/16MiB fit outcomes'
-          git push origin arena/f2a80eb2-3
+          git push origin "$BRANCH_REF"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
