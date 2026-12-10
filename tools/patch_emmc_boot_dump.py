@@ -36,6 +36,25 @@ EXPECTED_HEADER_VERSION = 1
 STOCK_BOOT_MD5 = '4f2fd038869da8005d0869c9388a2aac'
 STOCK_BOOT_SHA256 = '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47'
 
+# Images from CI run 48596351941 built from unpatched amlogic-4.9.113-pie:
+# they lack GXLX2 (0x2a) CPU-ID and amhdmitx ic_type=16 MMIO handling and bootloop before /init.
+KNOWN_BOOTLOOP_BOOT_SHA256 = {
+    'aea79bc0bff803c8153f6c9b3077110b1dc2e8611e7539de000908fd30dec8b9': (
+        'CI 48596351941 Aligned-ARM32-boot-image-EXPERIMENTAL-NOT-FOR-FLASH '
+        '(bootloops on gxlx2_p291_2g due to amhdmitx ic_type=16 out-of-bounds MMIO and 0x2a CPU-ID)'
+    ),
+    'a107f6989a516c1fabe21d68f7f2d27538f0c3be17bfc7ff009ef367c45cc5a4': (
+        'CI 48596351941 pre-alignment boot-fit.img '
+        '(same unpatched 4.9.113-pie kernel with amhdmitx ic_type=16 and 0x2a CPU-ID bootloop)'
+    ),
+}
+KNOWN_BOOTLOOP_ZIMAGE_SHA256 = {
+    '3918520110635b4de2fcbffd7083f19a3ba5281ba979b2f2a1422270ce65aea4': (
+        'CI 48596351941 unpatched 4.9.113-pie zImage '
+        '(bootloops on gxlx2_p291_2g due to amhdmitx ic_type=16 out-of-bounds MMIO and 0x2a CPU-ID)'
+    ),
+}
+
 STOCK_EMMC_LAYOUT = {
     'backup_bytes': 15634268160,
     'mpt_offset': 37748736,
@@ -438,6 +457,35 @@ def file_sha256(path):
     return h.hexdigest()
 
 
+def validate_replacement_inputs_preflight(boot_path=None, zimage_path=None, allow_known_bootloop=False):
+    """Fail-fast validation of --boot or --zimage BEFORE streaming the 14.56 GiB dump."""
+    if boot_path is not None:
+        with open_regular(boot_path) as bf:
+            new_boot_bytes = bf.read()
+        new_boot_info = parse_and_validate_boot_image(new_boot_bytes, label=str(boot_path))
+        new_boot_sha = sha256_bytes(new_boot_bytes)
+        if not allow_known_bootloop and new_boot_sha in KNOWN_BOOTLOOP_BOOT_SHA256:
+            raise ValueError(
+                f'Refusing known-bootlooping replacement boot ({new_boot_sha}): '
+                f'{KNOWN_BOOTLOOP_BOOT_SHA256[new_boot_sha]}. '
+                'Pass --allow-known-bootloop only for serial/pstore diagnostics.'
+            )
+        return {'mode': 'replace_boot', 'boot_bytes': new_boot_bytes, 'boot_info': new_boot_info}
+
+    with open_regular(zimage_path) as zf:
+        zimage_bytes = zf.read()
+    if len(zimage_bytes) < 48 or zimage_bytes[36:40] != ZIMAGE_ARM32_MAGIC:
+        raise ValueError('Provided kernel file is not an ARM32 zImage (missing 0x016f2818 magic)')
+    zimage_sha = sha256_bytes(zimage_bytes)
+    if not allow_known_bootloop and zimage_sha in KNOWN_BOOTLOOP_ZIMAGE_SHA256:
+        raise ValueError(
+            f'Refusing known-bootlooping replacement zImage ({zimage_sha}): '
+            f'{KNOWN_BOOTLOOP_ZIMAGE_SHA256[zimage_sha]}. '
+            'Pass --allow-known-bootloop only for serial/pstore diagnostics.'
+        )
+    return {'mode': 'replace_zimage', 'zimage_bytes': zimage_bytes}
+
+
 def patch_emmc_boot(
     input_path,
     output_path=None,
@@ -446,6 +494,7 @@ def patch_emmc_boot(
     layout=None,
     compresslevel=1,
     allow_different_dtb=False,
+    allow_known_bootloop=False,
     dry_run=False,
 ):
     """Validate input dump + replacement boot/zImage and optionally write verified packed .img.gz."""
@@ -457,6 +506,7 @@ def patch_emmc_boot(
         raise ValueError('--compresslevel must be between 1 and 9')
 
     input_path = Path(input_path)
+    partial_path = None
     if not dry_run:
         if output_path is None:
             raise ValueError('--output is required unless --dry-run is set')
@@ -467,6 +517,17 @@ def patch_emmc_boot(
             raise FileExistsError(f'Output file already exists (refusing to overwrite): {output_path}')
         if output_path.parent.resolve() == input_path.parent.resolve() and output_path.name == input_path.name:
             raise ValueError('Output path must differ from input path')
+        partial_path = output_path.with_name(output_path.name + '.partial')
+        if partial_path.exists():
+            raise FileExistsError(f'Partial file already exists: {partial_path}')
+
+    # Fail fast on --boot / --zimage before decompressing 14.56 GiB of backup data.
+    staged = validate_replacement_inputs_preflight(
+        boot_path=boot_path,
+        zimage_path=zimage_path,
+        allow_known_bootloop=allow_known_bootloop,
+    )
+    if not dry_run:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open_regular(input_path) as source:
@@ -474,17 +535,15 @@ def patch_emmc_boot(
         print('Checking stock eMMC layout (MPT), existing boot, and preserved ranges...', flush=True)
         preflight = inspect_dump(source, layout)
 
-        if boot_path is not None:
-            with open_regular(boot_path) as bf:
-                new_boot_bytes = bf.read()
-            new_boot_info = parse_and_validate_boot_image(new_boot_bytes, label=str(boot_path))
+        if staged['mode'] == 'replace_boot':
+            new_boot_bytes = staged['boot_bytes']
+            new_boot_info = staged['boot_info']
             mode = 'replace_boot'
         else:
-            with open_regular(zimage_path) as zf:
-                zimage_bytes = zf.read()
+            zimage_bytes = staged['zimage_bytes']
             print(
                 'WARNING: --zimage mode preserves the dump\'s original ramdisk/modules; '
-                'prefer --boot boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img for aligned 4.9.113 modules.',
+                'prefer a GXLX2-fixed --boot image for aligned 4.9.113 modules.',
                 flush=True,
             )
             new_boot_bytes = repack_boot_with_zimage(preflight['dump_boot_bytes'], zimage_bytes)
@@ -531,10 +590,6 @@ def patch_emmc_boot(
         if dry_run:
             report['status'] = 'preflight-only-no-output-written'
             return report
-
-        partial_path = output_path.with_name(output_path.name + '.partial')
-        if partial_path.exists():
-            raise FileExistsError(f'Partial file already exists: {partial_path}')
 
         try:
             expected_raw_sha = stream_patch_dump(
@@ -618,6 +673,11 @@ def main():
         help='Allow replacement boot.img whose multi-DTB or load addresses differ from dump boot',
     )
     parser.add_argument(
+        '--allow-known-bootloop',
+        action='store_true',
+        help='Allow known-bootlooping experimental images (only for serial/pstore diagnostics)',
+    )
+    parser.add_argument(
         '--dry-run',
         action='store_true',
         help='Verify MPT, existing boot, replacement boot/zImage, and DTB match without writing output',
@@ -632,6 +692,7 @@ def main():
             zimage_path=args.zimage,
             compresslevel=args.compresslevel,
             allow_different_dtb=args.allow_different_dtb,
+            allow_known_bootloop=args.allow_known_bootloop,
             dry_run=args.dry_run,
         )
         print(json.dumps(report, indent=2))

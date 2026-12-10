@@ -66,9 +66,10 @@
       "request_fragments_note": "This base already ships the stock spellings, so only the container requirements are requested; nothing is overridden to imitate 4.9.337.",
       "source_edits": [
         "ports/stock-arm32-droidspaces/source-edits.json",
-        "ports/stock-arm32-droidspaces/source-edits-4.9.113.json"
+        "ports/stock-arm32-droidspaces/source-edits-4.9.113.json",
+        "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json"
       ],
-      "source_edits_note": "The shared edit list ports cleanly (6 applied, 2 obsolete_on_base via port-overrides-4.9.113.json), plus source-edits-4.9.113.json guards unguarded obj-y GobiNet.o behind CONFIG_USB_USBNET, adds GCC 8-14 warning flags from 4.9.337 Makefile, and hardens native net/netfilter/xt_qtaguid.c with const-clean net_device identity lookup, duplicate proc_mkdir WARN suppression, and passive NETDEV_UNREGISTER cleanup.",
+      "source_edits_note": "The shared edit list ports cleanly (6 applied, 2 obsolete_on_base via port-overrides-4.9.113.json), source-edits-4.9.113.json guards unguarded obj-y GobiNet.o behind CONFIG_USB_USBNET, adds GCC 8-14 warning flags from 4.9.337 Makefile, and hardens native net/netfilter/xt_qtaguid.c, and source-edits-gxlx2-4.9.113.json adapts CPU 0x2A (GXLX2) and ic_type=16 (HDMITX MMIO map 0xda808000/0xda800000, HPD/DDC/PHY/HPLL/FE clocks, clk_measure amlogic,gxlx-measure, vdac polarity, cvbsout-gxlx, smartcard, ddr_tool, register_ops, deinterlace, vpp, and amvecm) to match stock Image.",
       "rejected_candidates": [
         {
           "repository": "hardkernel/linux",

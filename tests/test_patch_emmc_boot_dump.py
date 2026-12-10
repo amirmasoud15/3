@@ -223,11 +223,69 @@ class PatchEmmcBootDumpTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'MPT checksum mismatch'):
                 patcher.patch_emmc_boot(bad_file, boot_path=b_diff, layout=layout, dry_run=True)
 
+    def test_fail_fast_preflight_runs_before_reading_dump_and_blocks_known_bootloop(self):
+        orig_boot, _ = _make_boot(zimage_seed=b'ORIG')
+        layout, raw_dump, _ = _make_synthetic_emmc_layout_and_raw(orig_boot)
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            # Deliberately invalid dump content: if inspect_dump ran first it would fail on MPT/size.
+            bad_dump = td_path / 'truncated-dump.img'
+            bad_dump.write_bytes(b'NOT_A_FULL_DUMP')
+
+            bad_zimg = td_path / 'bad-zimage.bin'
+            bad_zimg.write_bytes(b'NOT_ZIMAGE' * 10)
+            with self.assertRaisesRegex(ValueError, 'ARM32 zImage'):
+                patcher.patch_emmc_boot(bad_dump, zimage_path=bad_zimg, layout=layout, dry_run=True)
+
+            bad_boot = td_path / 'bad-boot.img'
+            bad_boot.write_bytes(b'NOT_ANDROID' * 10)
+            with self.assertRaisesRegex(ValueError, '16777216 bytes'):
+                patcher.patch_emmc_boot(bad_dump, boot_path=bad_boot, layout=layout, dry_run=True)
+
+            # Known-bootlooping SHA-256 guard blocks before touching dump and allows explicit override.
+            in_raw = td_path / 'raw.img'
+            in_raw.write_bytes(raw_dump)
+            fake_known_sha = patcher.sha256_bytes(orig_boot)
+            old_boot_map = dict(patcher.KNOWN_BOOTLOOP_BOOT_SHA256)
+            patcher.KNOWN_BOOTLOOP_BOOT_SHA256[fake_known_sha] = 'synthetic known bootloop'
+            try:
+                boot_known = td_path / 'known-bootloop.img'
+                boot_known.write_bytes(orig_boot)
+                with self.assertRaisesRegex(ValueError, 'known-bootlooping'):
+                    patcher.patch_emmc_boot(bad_dump, boot_path=boot_known, layout=layout, dry_run=True)
+
+                rep = patcher.patch_emmc_boot(
+                    in_raw,
+                    boot_path=boot_known,
+                    layout=layout,
+                    allow_known_bootloop=True,
+                    dry_run=True,
+                )
+                self.assertEqual(rep['status'], 'preflight-only-no-output-written')
+            finally:
+                patcher.KNOWN_BOOTLOOP_BOOT_SHA256.clear()
+                patcher.KNOWN_BOOTLOOP_BOOT_SHA256.update(old_boot_map)
+
+            _, orig_zimg = _make_boot(zimage_seed=b'ORIG')
+            z_sha = patcher.sha256_bytes(orig_zimg)
+            old_z_map = dict(patcher.KNOWN_BOOTLOOP_ZIMAGE_SHA256)
+            patcher.KNOWN_BOOTLOOP_ZIMAGE_SHA256[z_sha] = 'synthetic known bootloop zImage'
+            try:
+                z_known = td_path / 'known-zImage'
+                z_known.write_bytes(orig_zimg)
+                with self.assertRaisesRegex(ValueError, 'known-bootlooping'):
+                    patcher.patch_emmc_boot(bad_dump, zimage_path=z_known, layout=layout, dry_run=True)
+            finally:
+                patcher.KNOWN_BOOTLOOP_ZIMAGE_SHA256.clear()
+                patcher.KNOWN_BOOTLOOP_ZIMAGE_SHA256.update(old_z_map)
+
     def test_cli_help_works_standalone(self):
         res = subprocess.run([sys.executable, str(ROOT / 'tools/patch_emmc_boot_dump.py'), '--help'], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0)
         self.assertIn('--boot', res.stdout)
         self.assertIn('--zimage', res.stdout)
+        self.assertIn('--allow-known-bootloop', res.stdout)
 
 
 if __name__ == '__main__':

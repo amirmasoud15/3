@@ -68,6 +68,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_stock_alignment.py -v
           python3 -m unittest discover -s tests -p test_port_kernel_edits.py -v
           python3 -m unittest discover -s tests -p test_qtaguid_49113_edits.py -v
+          python3 -m unittest discover -s tests -p test_gxlx2_49113_edits.py -v
           python3 -m unittest discover -s tests -p test_align_arm32_ramdisk_boot.py -v
           mkdir -p .cache/a32 reports/stock-arm32
       - id: source

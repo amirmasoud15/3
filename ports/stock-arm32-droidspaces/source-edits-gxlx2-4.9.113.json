@@ -1,0 +1,506 @@
+[
+  {
+    "file": "include/linux/amlogic/cpu_version.h",
+    "old": "#define MESON_CPU_MAJOR_ID_G12A\t\t0x28\n#define MESON_CPU_MAJOR_ID_G12B\t\t0x29\n#define MESON_CPU_MAJOR_ID_SM1\t\t0x2B",
+    "new": "#define MESON_CPU_MAJOR_ID_G12A\t\t0x28\n#define MESON_CPU_MAJOR_ID_G12B\t\t0x29\n#define MESON_CPU_MAJOR_ID_GXLX2\t0x2A\n#define MESON_CPU_MAJOR_ID_SM1\t\t0x2B",
+    "count": 1,
+    "reason": "Define stock MESON_CPU_MAJOR_ID_GXLX2 (0x2A) so S905L2/P291 CPU ID is not numerically misordered after G12A/G12B."
+  },
+  {
+    "file": "include/linux/amlogic/cpu_version.h",
+    "old": "static inline bool is_meson_gxlx_cpu(void)\n{\n\treturn get_cpu_type() == MESON_CPU_MAJOR_ID_GXLX;\n}",
+    "new": "static inline bool is_meson_gxlx_cpu(void)\n{\n\treturn get_cpu_type() == MESON_CPU_MAJOR_ID_GXLX;\n}\n\nstatic inline bool is_meson_gxlx2_cpu(void)\n{\n\treturn get_cpu_type() == MESON_CPU_MAJOR_ID_GXLX2;\n}",
+    "count": 1,
+    "reason": "Provide is_meson_gxlx2_cpu() helper matching stock kernel."
+  },
+  {
+    "file": "include/linux/amlogic/cpu_version.h",
+    "old": "static inline bool cpu_after_eq(unsigned int id)\n{\n\treturn get_cpu_type() >= id;\n}",
+    "new": "static inline bool cpu_after_eq(unsigned int id)\n{\n\tif (is_meson_gxlx2_cpu())\n\t\treturn MESON_CPU_MAJOR_ID_GXLX >= id;\n\treturn get_cpu_type() >= id;\n}",
+    "count": 1,
+    "reason": "Stock cpu_after_eq(id) maps GXLX2 (0x2A) to GXLX (0x26) >= id so >= G12A/TXHD checks are false and >= GXL/TXL/TXLX/GXLX checks are true (verified against stock Image pre_de_process, di_suspend, video_early_init)."
+  },
+  {
+    "file": "drivers/amlogic/media/common/arch/registers/register_ops_m8.c",
+    "old": "\tMESON_CPU_MAJOR_ID_AXG, \\\n\tMESON_CPU_MAJOR_ID_G12A, \\",
+    "new": "\tMESON_CPU_MAJOR_ID_AXG, \\\n\tMESON_CPU_MAJOR_ID_GXLX, \\\n\tMESON_CPU_MAJOR_ID_GXLX2, \\\n\tMESON_CPU_MAJOR_ID_G12A, \\",
+    "count": 2,
+    "reason": "Register IO bus ops and extended GX bus ops for GXLX and GXLX2 (0x2A) in REGISTER_FOR_CPU and REGISTER_FOR_GXCPU."
+  },
+  {
+    "file": "drivers/amlogic/media/common/arch/registers/register_ops_m8.c",
+    "old": "\tif (get_cpu_type() > MESON_CPU_MAJOR_ID_TXL) {",
+    "new": "\tif ((get_cpu_type() > MESON_CPU_MAJOR_ID_TXL) &&\n\t    !is_meson_gxlx_cpu() &&\n\t    !is_meson_gxlx2_cpu()) {",
+    "count": 1,
+    "reason": "GXLX/GXLX2 retain pre-TXLX PARSER/AIU/DEMUX/RESET register offsets (verified in stock vdec_reg_ops_init)."
+  },
+  {
+    "file": "drivers/amlogic/media/common/arch/registers/register_ops.c",
+    "old": "\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))",
+    "count": 2,
+    "reason": "Exclude GXLX2 (0x2A) from G12A AIU FIFO -0x80 offset in codec_reg_read/codec_reg_write."
+  },
+  {
+    "file": "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h",
+    "old": "#define MESON_CPU_ID_SM1\t\t12\n#define MESON_CPU_ID_TM2\t\t13",
+    "new": "#define MESON_CPU_ID_SM1\t\t12\n#define MESON_CPU_ID_TM2\t\t13\n#define MESON_CPU_ID_GXLX2\t\t16",
+    "count": 1,
+    "reason": "Match DTB 2 /amhdmitx ic_type = 16 (MESON_CPU_ID_GXLX2)."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c",
+    "old": "static struct reg_map *map;",
+    "new": "/* For gxlx2 */\nstatic struct reg_map reg_maps_gxlx2[] = {\n\t[CBUS_REG_IDX] = { /* CBUS */\n\t\t.phy_addr = 0xc1109800,\n\t\t.size = 0xa00000,\n\t},\n\t[PERIPHS_REG_IDX] = { /* PERIPHS */\n\t\t.phy_addr = 0xc8834400,\n\t\t.size = 0x100,\n\t},\n\t[VCBUS_REG_IDX] = { /* VPU */\n\t\t.phy_addr = 0xd0100000,\n\t\t.size = 0x40000,\n\t},\n\t[AOBUS_REG_IDX] = { /* RTI */\n\t\t.phy_addr = 0xc8100000,\n\t\t.size = 0x100000,\n\t},\n\t[HHI_REG_IDX] = { /* HIU */\n\t\t.phy_addr = 0xc883c000,\n\t\t.size = 0x2000,\n\t},\n\t[RESET_CBUS_REG_IDX] = { /* RESET */\n\t\t.phy_addr = 0xc1104400,\n\t\t.size = 0x100,\n\t},\n\t[HDMITX_REG_IDX] = { /* HDMITX TOP LEVEL */\n\t\t.phy_addr = 0xda808000,\n\t\t.size = 0x4000,\n\t},\n\t[HDMITX_SEC_REG_IDX] = { /* HDMITX DWC LEVEL */\n\t\t.phy_addr = 0xda800000,\n\t\t.size = 0x8000,\n\t},\n\t[ELP_ESM_REG_IDX] = {\n\t\t.phy_addr = 0xd0044000,\n\t\t.size = 0x100,\n\t},\n};\n\nstatic struct reg_map *map;",
+    "count": 1,
+    "reason": "Add stock GXLX2 HDMITX MMIO map (TOP 0xda808000/0x4000, DWC 0xda800000/0x8000, PERIPHS size 0x100) verified against stock Image reg_maps_gxlx2."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c",
+    "old": "\tcase MESON_CPU_ID_G12A:\n\tcase MESON_CPU_ID_G12B:\n\tcase MESON_CPU_ID_SM1:\n\t\tmap = reg_maps_g12a;",
+    "new": "\tcase MESON_CPU_ID_GXLX2:\n\t\tmap = reg_maps_gxlx2;\n\t\tfor (i = 0; i < REG_IDX_END; i++) {\n\t\t\tmap[i].p = ioremap(map[i].phy_addr, map[i].size);\n\t\t\tif (!map[i].p) {\n\t\t\t\tpr_info(\"hdmitx20: failed Mapped PHY: 0x%x\\n\",\n\t\t\t\t\tmap[i].phy_addr);\n\t\t\t} else {\n\t\t\t\tpr_info(\"hdmitx20: Mapped PHY: 0x%x\\n\",\n\t\t\t\t\tmap[i].phy_addr);\n\t\t\t}\n\t\t}\n\t\tbreak;\n\tcase MESON_CPU_ID_G12A:\n\tcase MESON_CPU_ID_G12B:\n\tcase MESON_CPU_ID_SM1:\n\t\tmap = reg_maps_g12a;",
+    "count": 1,
+    "reason": "Select and ioremap reg_maps_gxlx2 in init_reg_map(16); without this, GXLX2 falls to reg_maps_def (wrong 0xc883a000/0xda83a000 phys) instead of 0xda808000/0xda800000."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+    "old": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\t\treturn hdmitx_hpd_hw_op_gxl(cmd);",
+    "new": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\tcase MESON_CPU_ID_GXLX2:\n\t\treturn hdmitx_hpd_hw_op_gxl(cmd);",
+    "count": 1,
+    "reason": "Route GXLX2 (ic_type=16) HPD operations through hdmitx_hpd_hw_op_gxl (stock switch)."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+    "old": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\t\treturn read_hpd_gpio_gxl();",
+    "new": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\tcase MESON_CPU_ID_GXLX2:\n\t\treturn read_hpd_gpio_gxl();",
+    "count": 1,
+    "reason": "Route GXLX2 (ic_type=16) HPD GPIO reads through read_hpd_gpio_gxl (stock switch)."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+    "old": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\t\treturn hdmitx_ddc_hw_op_gxl(cmd);",
+    "new": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\tcase MESON_CPU_ID_GXLX2:\n\t\treturn hdmitx_ddc_hw_op_gxl(cmd);",
+    "count": 1,
+    "reason": "Route GXLX2 (ic_type=16) DDC operations through hdmitx_ddc_hw_op_gxl (stock switch)."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+    "old": "\t\thd_set_reg_bits(P_HHI_HDMI_PHY_CNTL1, 0x0390, 16, 16);\n\t\thd_set_reg_bits(P_HHI_HDMI_PHY_CNTL1, 0x1, 17, 1);\n\t\tif (hdev->chip_type >= MESON_CPU_ID_GXL)\n\t\t\thd_set_reg_bits(P_HHI_HDMI_PHY_CNTL1, 0x0, 17, 1);",
+    "new": "\t\thd_set_reg_bits(P_HHI_HDMI_PHY_CNTL1, 0x0390, 16, 16);\n\t\tif (hdev->chip_type >= MESON_CPU_ID_GXL)\n\t\t\thd_set_reg_bits(P_HHI_HDMI_PHY_CNTL1, 0x0, 17, 1);\n\t\telse\n\t\t\thd_set_reg_bits(P_HHI_HDMI_PHY_CNTL1, 0x1, 17, 1);",
+    "count": 1,
+    "reason": "Avoid spurious bit-17 pulse in hdmitx_set_phy on GXL+ (matching stock hdmitx_set_phy)."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+    "old": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\tcase MESON_CPU_ID_TXLX:\n\t\tset_gxl_hpll_clk_out(frac_rate, clk);",
+    "new": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\tcase MESON_CPU_ID_TXLX:\n\tcase MESON_CPU_ID_GXLX2:\n\t\tset_gxl_hpll_clk_out(frac_rate, clk);",
+    "count": 1,
+    "reason": "Drive GXLX2 HDMI PLL using set_gxl_hpll_clk_out (verified in stock hdmitx_set_clk jump table)."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+    "old": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\t\tset_hpll_sspll_gxl(vic);",
+    "new": "\tcase MESON_CPU_ID_GXL:\n\tcase MESON_CPU_ID_GXM:\n\tcase MESON_CPU_ID_GXLX2:\n\t\tset_hpll_sspll_gxl(vic);",
+    "count": 1,
+    "reason": "Enable GXL SSPLL settings for GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+    "old": "\t/* pll setting for VESA modes */\n\t{{HDMIV_640x480p60hz, /* 4.028G / 16 = 251.75M */\n\t  HDMI_VIC_END},\n\t\t251750, 4, 4, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_800x480p60hz,\n\t  HDMI_VIC_END},\n\t\t292300, 4, 4, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1280x480p60hz,\n\t  HDMI_VIC_END},\n\t\t432000, 4, 2, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_800x600p60hz,\n\t  HDMI_VIC_END},\n\t\t400000, 4, 2, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_852x480p60hz,\n\t   HDMIV_854x480p60hz,\n\t  HDMI_VIC_END},\n\t\t4838400, 4, 4, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1024x600p60hz,\n\t  HDMI_VIC_END},\n\t\t504000, 4, 2, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1024x768p60hz,\n\t  HDMI_VIC_END},\n\t\t650000, 4, 2, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1280x768p60hz,\n\t  HDMI_VIC_END},\n\t\t3180000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1280x800p60hz,\n\t  HDMI_VIC_END},\n\t\t835000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1152x864p75hz,\n\t  HDMIV_1280x960p60hz,\n\t  HDMIV_1280x1024p60hz,\n\t  HDMIV_1600x900p60hz,\n\t  HDMI_VIC_END},\n\t\t1080000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1600x1200p60hz,\n\t  HDMI_VIC_END},\n\t\t1620000, 2, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1360x768p60hz,\n\t  HDMIV_1366x768p60hz,\n\t  HDMI_VIC_END},\n\t\t855000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1400x1050p60hz,\n\t  HDMI_VIC_END},\n\t\t4870000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1440x900p60hz,\n\t  HDMI_VIC_END},\n\t\t1065000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1440x2560p60hz,\n\t  HDMI_VIC_END},\n\t\t4897000, 2, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1680x1050p60hz,\n\t  HDMI_VIC_END},\n\t\t1190000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1920x1200p60hz,\n\t  HDMI_VIC_END},\n\t\t1932500, 2, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_2160x1200p90hz,\n\t  HDMI_VIC_END},\n\t\t5371100, 1, 2, 2, VID_PLL_DIV_5, 1, 1, 1, -1},\n\t{{HDMIV_2560x1600p60hz,\n\t  HDMI_VIC_END},\n\t\t3485000, 1, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_2560x1080p60hz,\n\t  HDMI_VIC_END},\n\t\t1980000, 2, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_2560x1440p60hz,\n\t  HDMI_VIC_END},\n\t\t2415000, 2, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_480x320p60hz,\n\t  HDMI_VIC_END},\n\t\t252000, 4, 4, 1, VID_PLL_DIV_5, 2, 1, 1, -1},",
+    "new": "\t/* pll setting for VESA modes (GXL/GXLX2 full VCO kHz) */\n\t{{HDMIV_640x480p60hz, /* 4.028G / 16 = 251.75M */\n\t  HDMI_VIC_END},\n\t\t4028000, 4, 4, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_800x480p60hz,\n\t  HDMI_VIC_END},\n\t\t4761600, 4, 4, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_800x600p60hz,\n\t  HDMI_VIC_END},\n\t\t3200000, 4, 2, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_852x480p60hz,\n\t   HDMIV_854x480p60hz,\n\t  HDMI_VIC_END},\n\t\t4838400, 4, 4, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1024x600p60hz,\n\t  HDMI_VIC_END},\n\t\t4115866, 4, 2, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1024x768p60hz,\n\t  HDMI_VIC_END},\n\t\t5200000, 4, 2, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1280x768p60hz,\n\t  HDMI_VIC_END},\n\t\t3180000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1280x800p60hz,\n\t  HDMI_VIC_END},\n\t\t5680000, 4, 2, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1152x864p75hz,\n\t  HDMIV_1280x960p60hz,\n\t  HDMIV_1280x1024p60hz,\n\t  HDMIV_1600x900p60hz,\n\t  HDMI_VIC_END},\n\t\t4320000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1600x1200p60hz,\n\t  HDMI_VIC_END},\n\t\t3240000, 2, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1360x768p60hz,\n\t  HDMIV_1366x768p60hz,\n\t  HDMI_VIC_END},\n\t\t3420000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1400x1050p60hz,\n\t  HDMI_VIC_END},\n\t\t4870000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1440x900p60hz,\n\t  HDMI_VIC_END},\n\t\t4260000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1440x2560p60hz,\n\t  HDMI_VIC_END},\n\t\t4897000, 2, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1680x1050p60hz,\n\t  HDMI_VIC_END},\n\t\t5850000, 4, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_1920x1200p60hz,\n\t  HDMI_VIC_END},\n\t\t3865000, 2, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},\n\t{{HDMIV_2160x1200p90hz,\n\t  HDMI_VIC_END},\n\t\t5371100, 1, 2, 2, VID_PLL_DIV_5, 1, 1, 1, -1},\n\t{{HDMIV_2560x1600p60hz,\n\t  HDMI_VIC_END},\n\t\t3485000, 1, 1, 1, VID_PLL_DIV_5, 2, 1, 1, -1},",
+    "count": 1,
+    "reason": "Restore exact 18 stock GXL/GXLX2 VESA HPLL VCO frequencies matching set_gxl_hpll_clk_out and stock setting_enc_clk_val_24 (replaces G12A pixel-clock entries)."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+    "old": "\thdmitx_set_cts_sys_clk(hdev);\n\tset_hpll_clk_out(p_enc[j].hpll_clk_out);\n\tif ((cd == COLORDEPTH_24B) && (hdev->sspll))",
+    "new": "\thdmitx_set_cts_sys_clk(hdev);\n\tset_hpll_clk_out(p_enc[j].hpll_clk_out);\n\tif (hdev->chip_type == MESON_CPU_ID_GXLX2) {\n\t\thd_set_reg_bits(P_HHI_VID_CLK_CNTL2, 1, 9, 1);\n\t\thd_set_reg_bits(P_HHI_HDMI_CLK_CNTL, 0, 20, 4);\n\t}\n\tif ((cd == COLORDEPTH_24B) && (hdev->sspll))",
+    "count": 1,
+    "reason": "Program GXLX2 HDMI front-end clock gate (HHI_VID_CLK_CNTL2[9]=1, HHI_HDMI_CLK_CNTL[23:20]=0), verified at stock hdmitx_set_clk+0x31c..0x35c."
+  },
+  {
+    "file": "drivers/amlogic/clk/clk_measure.c",
+    "old": "static const struct of_device_id meson_clkmsr_dt_match[] = {\n\t{\t.compatible = \"amlogic, gxl_measure\",},",
+    "new": "static const char * const gxlx_table[] = {\n\t[91] = \"am_ring_osc_clk_out_ee[11]\",\n\t[90] = \"am_ring_osc_clk_out_ee[10]\",\n\t[89] = \"am_ring_osc_clk_out_ee[9]\",\n\t[88] = \"am_ring_osc_clk_out_ee[8]\",\n\t[87] = \"am_ring_osc_clk_out_ee[7]\",\n\t[86] = \"am_ring_osc_clk_out_ee[6]\",\n\t[85] = \"am_ring_osc_clk_out_ee[5]\",\n\t[84] = \"am_ring_osc_clk_out_ee[4]\",\n\t[83] = \"am_ring_osc_clk_out_ee[3]\",\n\t[82] = \"Cts_ge2d_clk\",\n\t[81] = \"Cts_vapbclk\",\n\t[80] = \"Rng_ring_osc_clk[3]\",\n\t[79] = \"Rng_ring_osc_clk[2]\",\n\t[78] = \"Rng_ring_osc_clk[1]\",\n\t[77] = \"Rng_ring_osc_clk[0]\",\n\t[76] = \"cts_aoclk_int\",\n\t[75] = \"cts_aoclkx2_int\",\n\t[74] = NULL,\n\t[73] = \"cts_pwm_C_clk\",\n\t[72] = \"cts_pwm_D_clk\",\n\t[71] = \"cts_pwm_E_clk\",\n\t[70] = \"cts_pwm_F_clk\",\n\t[69] = \"cts_hdcp22_skpclk\",\n\t[68] = \"cts_hdcp22_esmclk\",\n\t[67] = NULL,\n\t[66] = \"cts_vid_lock_clk\",\n\t[65] = NULL,\n\t[64] = NULL,\n\t[63] = NULL,\n\t[62] = \"cts_hevc_clk\",\n\t[61] = \"gpio_clk_msr\",\n\t[60] = \"alt_32k_clk\",\n\t[59] = \"cts_hcodec_clk\",\n\t[58] = \"cts_wave420l_bclk\",\n\t[57] = \"cts_wave420l_cclk\",\n\t[56] = NULL,\n\t[55] = \"vid_pll_div_clk_out\",\n\t[54] = NULL,\n\t[53] = \"Sd_emmc_clk_A\",\n\t[52] = \"Sd_emmc_clk_B\",\n\t[51] = \"Cts_nand_core_clk\",\n\t[50] = \"Mp3_clk_out\",\n\t[49] = \"mp2_clk_out\",\n\t[48] = \"mp1_clk_out\",\n\t[47] = \"ddr_dpll_pt_clk\",\n\t[46] = \"cts_vpu_clk\",\n\t[45] = \"cts_pwm_A_clk\",\n\t[44] = \"cts_pwm_B_clk\",\n\t[43] = \"fclk_div5\",\n\t[42] = \"mp0_clk_out\",\n\t[41] = \"eth_rx_clk_or_clk_rmii\",\n\t[40] = \"cts_pcm_mclk\",\n\t[39] = \"cts_pcm_sclk\",\n\t[38] = \"cts_vdin_meas_clk\",\n\t[37] = \"cts_clk_i958\",\n\t[36] = \"cts_hdmi_tx_pixel_clk\",\n\t[35] = \"cts_mali_clk\",\n\t[34] = NULL,\n\t[33] = NULL,\n\t[32] = \"cts_vdec_clk\",\n\t[31] = \"MPLL_CLK_TEST_OUT\",\n\t[30] = NULL,\n\t[29] = NULL,\n\t[28] = \"cts_sar_adc_clk\",\n\t[27] = \"cts_demod_adc_clk\",\n\t[26] = \"sc_clk_int\",\n\t[25] = NULL,\n\t[24] = NULL,\n\t[23] = \"HDMI_CLK_TODIG\",\n\t[22] = \"eth_phy_ref_clk\",\n\t[21] = \"i2s_clk_in_src0\",\n\t[20] = \"rtc_osc_clk_out\",\n\t[19] = \"cts_hdmitx_sys_clk\",\n\t[18] = \"sys_cpu_clk_div16\",\n\t[17] = \"sys_pll_div16\",\n\t[16] = \"cts_FEC_CLK_2\",\n\t[15] = \"cts_FEC_CLK_1\",\n\t[14] = \"cts_FEC_CLK_0\",\n\t[13] = \"cts_amclk\",\n\t[12] = \"Cts_pdm_clk\",\n\t[11] = \"rgmii_tx_clk_to_phy\",\n\t[10] = \"cts_vdac_clk\",\n\t[9] = \"cts_encl_clk\",\n\t[8] = \"cts_encp_clk\",\n\t[7] = \"clk81\",\n\t[6] = \"cts_enci_clk\",\n\t[5] = \"cts_demod_core_clk\",\n\t[4] = \"gp0_pll_clk\",\n\t[3] = \"A53_ring_osc_clk\",\n\t[2] = \"am_ring_osc_clk_out_ee[2]\",\n\t[1] = \"am_ring_osc_clk_out_ee[1]\",\n\t[0] = \"am_ring_osc_clk_out_ee[0]\",\n};\n\nstatic const struct meson_clkmsr_data gxlx_data = {\n\t.clk_table = gxlx_table,\n\t.table_size = ARRAY_SIZE(gxlx_table),\n\t.clk_msr_function = gxbb_clk_util_clk_msr,\n};\nstatic const struct of_device_id meson_clkmsr_dt_match[] = {\n\t{\t.compatible = \"amlogic, gxl_measure\",},\n\t{\t.compatible = \"amlogic,gxlx-measure\", .data = &gxlx_data },",
+    "count": 1,
+    "reason": "Restore stock amlogic,gxlx-measure binding and 92-entry gxlx_table verified against stock Image."
+  },
+  {
+    "file": "drivers/amlogic/clk/clk_measure.c",
+    "old": "\t\tfor (i = 0; i < len; i++)\n\t\t\tseq_printf(s, \"[%2d][%10d]%s\\n\", i,\n\t\t\tclk_data->clk_msr_function(i), clk_table[i]);",
+    "new": "\t\tfor (i = 0; i < len; i++)\n\t\t\tif (clk_table[i])\n\t\t\t\tseq_printf(s, \"[%2d][%10d]%s\\n\", i,\n\t\t\t\tclk_data->clk_msr_function(i), clk_table[i]);",
+    "count": 1,
+    "reason": "Skip NULL mux entries cleanly in gxlx_table during debugfs clkmsr dump."
+  },
+  {
+    "file": "drivers/amlogic/clk/clk_measure.c",
+    "old": "\t\tcase MESON_CPU_MAJOR_ID_GXL:\n\t\tcase MESON_CPU_MAJOR_ID_GXM:",
+    "new": "\t\tcase MESON_CPU_MAJOR_ID_GXL:\n\t\tcase MESON_CPU_MAJOR_ID_GXM:\n\t\tcase MESON_CPU_MAJOR_ID_GXLX2:",
+    "count": 1,
+    "reason": "Support GXLX2 (0x2A) fallback in meson_clk_measure()."
+  },
+  {
+    "file": "drivers/amlogic/clk/clk_measure.c",
+    "old": "\t\telse if (get_cpu_type() == MESON_CPU_MAJOR_ID_GXL)\n\t\t\tgxl_clk_measure(s, what, clk_msr_index);",
+    "new": "\t\telse if (get_cpu_type() == MESON_CPU_MAJOR_ID_GXL ||\n\t\t\t get_cpu_type() == MESON_CPU_MAJOR_ID_GXLX2)\n\t\t\tgxl_clk_measure(s, what, clk_msr_index);",
+    "count": 1,
+    "reason": "Support GXLX2 (0x2A) fallback in dump_clk()."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/vdac/vdac_config.c",
+    "old": "static struct meson_vdac_data meson_gxlx_vdac_data = {\n\t.cpu_id = VDAC_CPU_GXLX,\n\t.name = \"meson-gxlx-vdac\",\n\n\t.reg_cntl0 = HHI_VDAC_CNTL0,\n\t.reg_cntl1 = HHI_VDAC_CNTL1,\n\t.ctrl_table = vdac_ctrl_enable_txl,\n};",
+    "new": "static struct meson_vdac_data meson_gxlx_vdac_data = {\n\t.cpu_id = VDAC_CPU_GXLX,\n\t.name = \"meson-gxlx-vdac\",\n\n\t.reg_cntl0 = HHI_VDAC_CNTL0,\n\t.reg_cntl1 = HHI_VDAC_CNTL1,\n\t.ctrl_table = vdac_ctrl_enable_gxl,\n};",
+    "count": 1,
+    "reason": "Match stock meson_gxlx_vdac_data ctrl_table = vdac_ctrl_enable_gxl (HHI_VDAC_CNTL0[9]=0, HHI_VDAC_CNTL1[3]=0)."
+  },
+  {
+    "file": "drivers/amlogic/media/vout/cvbs/cvbs_out.c",
+    "old": "\t{\n\t\t.compatible = \"amlogic, cvbsout-gxl\",\n\t\t.data\t\t= &meson_gxl_cvbsout_data,\n\t},",
+    "new": "\t{\n\t\t.compatible = \"amlogic, cvbsout-gxl\",\n\t\t.data\t\t= &meson_gxl_cvbsout_data,\n\t}, {\n\t\t.compatible = \"amlogic, cvbsout-gxlx\",\n\t\t.data\t\t= &meson_gxl_cvbsout_data,\n\t},",
+    "count": 1,
+    "reason": "Bind DTB 2 /cvbsout compatible \"amlogic, cvbsout-gxlx\" to meson_gxl_cvbsout_data (cntl0_val=0xb0001)."
+  },
+  {
+    "file": "drivers/amlogic/smartcard/smartcard.c",
+    "old": "\tif (get_cpu_type() > MESON_CPU_MAJOR_ID_TXL &&\n\t\tget_cpu_type() != MESON_CPU_MAJOR_ID_GXLX) {",
+    "new": "\tif (get_cpu_type() > MESON_CPU_MAJOR_ID_TXL &&\n\t\tget_cpu_type() != MESON_CPU_MAJOR_ID_GXLX &&\n\t\t!is_meson_gxlx2_cpu()) {",
+    "count": 1,
+    "reason": "Match stock smc_get_reg_base() returning 0x2110 on GXLX2 (0x2A)."
+  },
+  {
+    "file": "drivers/amlogic/ddr_tool/ddr_port_desc.c",
+    "old": "\tcase MESON_CPU_MAJOR_ID_GXLX:\n\t\t*desc = ddr_port_desc_gxlx;",
+    "new": "\tcase MESON_CPU_MAJOR_ID_GXLX:\n\tcase MESON_CPU_MAJOR_ID_GXLX2:\n\t\t*desc = ddr_port_desc_gxlx;",
+    "count": 1,
+    "reason": "Map GXLX2 (0x2A) to ddr_port_desc_gxlx in ddr_find_port_desc()."
+  },
+  {
+    "file": "drivers/amlogic/ddr_tool/ddr_bandwidth.c",
+    "old": "\tif (aml_db->cpu_type < MESON_CPU_MAJOR_ID_G12A) {",
+    "new": "\tif (aml_db->cpu_type < MESON_CPU_MAJOR_ID_G12A ||\n\t    aml_db->cpu_type == MESON_CPU_MAJOR_ID_GXLX2) {",
+    "count": 1,
+    "reason": "Use pre-G12A DMC_AXI*/DMC_AM* urgent register layout on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/ddr_tool/ddr_bandwidth.c",
+    "old": "\t\t\t|| (aml_db->cpu_type >= MESON_CPU_MAJOR_ID_G12A)) {",
+    "new": "\t\t\t|| (aml_db->cpu_type >= MESON_CPU_MAJOR_ID_G12A &&\n\t\t\t    aml_db->cpu_type != MESON_CPU_MAJOR_ID_GXLX2)) {",
+    "count": 1,
+    "reason": "Use dual Mali DDR ports (port1/port2) rather than G12A single port on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/ddr_tool/ddr_bandwidth.c",
+    "old": "\t} else if ((aml_db->cpu_type <= MESON_CPU_MAJOR_ID_TXHD) &&\n\t\t (aml_db->cpu_type >= MESON_CPU_MAJOR_ID_GXL)) {\n\t\taml_db->ops = &gxl_ddr_bw_ops;\n\t} else if (aml_db->cpu_type >= MESON_CPU_MAJOR_ID_G12A) {",
+    "new": "\t} else if (((aml_db->cpu_type <= MESON_CPU_MAJOR_ID_TXHD) &&\n\t\t (aml_db->cpu_type >= MESON_CPU_MAJOR_ID_GXL)) ||\n\t\t (aml_db->cpu_type == MESON_CPU_MAJOR_ID_GXLX2)) {\n\t\taml_db->ops = &gxl_ddr_bw_ops;\n\t} else if (aml_db->cpu_type >= MESON_CPU_MAJOR_ID_G12A) {",
+    "count": 1,
+    "reason": "Select gxl_ddr_bw_ops instead of g12_ddr_bw_ops on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/ddr_tool/dmc_monitor.c",
+    "old": "\tif (dmc_mon->chip >= MESON_CPU_MAJOR_ID_G12A) {",
+    "new": "\tif (dmc_mon->chip >= MESON_CPU_MAJOR_ID_G12A &&\n\t    dmc_mon->chip != MESON_CPU_MAJOR_ID_GXLX2) {",
+    "count": 1,
+    "reason": "Prevent G12A dmc_mon_ops selection on GXLX2 (stock skips g12_dmc_mon_ops for <= TXHD and GXLX2)."
+  },
+  {
+    "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+    "old": "is_meson_gxlx_cpu()",
+    "new": "(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())",
+    "count": 8,
+    "reason": "Include GXLX2 (0x2A) alongside GXLX across deinterlace.c hardware/buffer/irq paths (stock Image parity)."
+  },
+  {
+    "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+    "old": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {\n\t\tdi_get_vpu_clkb(&pdev->dev, di_devp);\n\t\t#ifdef CLK_TREE_SUPPORT\n\t\tclk_prepare_enable(di_devp->vpu_clkb);\n\t\tpr_info(\"DI:enable vpu clkb.\\n\");\n\t\t#else\n\t\taml_write_hiubus(HHI_VPU_CLKB_CNTL, 0x1000100);\n\t\t#endif\n\t}",
+    "new": "\tif ((is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())) {\n\t\taml_write_hiubus(HHI_VPU_CLKB_CNTL, 0x1000101);\n\t} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {\n\t\tdi_get_vpu_clkb(&pdev->dev, di_devp);\n\t\t#ifdef CLK_TREE_SUPPORT\n\t\tclk_prepare_enable(di_devp->vpu_clkb);\n\t\tpr_info(\"DI:enable vpu clkb.\\n\");\n\t\t#else\n\t\taml_write_hiubus(HHI_VPU_CLKB_CNTL, 0x1000100);\n\t\t#endif\n\t}",
+    "count": 1,
+    "reason": "Skip missing DT vpu_clkb lookup on GXLX/GXLX2 and initialize HHI_VPU_CLKB_CNTL=0x1000101 directly (verified in stock di_probe)."
+  },
+  {
+    "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+    "old": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))\n\t\tclk_disable_unprepare(di_devp->vpu_clkb);",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX) &&\n\t    !(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu()))\n\t\tclk_disable_unprepare(di_devp->vpu_clkb);",
+    "count": 1,
+    "reason": "Skip vpu_clkb clk_disable_unprepare on GXLX/GXLX2 in di_remove (verified in stock di_remove)."
+  },
+  {
+    "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+    "old": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))\n\t\tclk_disable_unprepare(di_devp->vpu_clkb);",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD) &&\n\t    !(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu()))\n\t\tclk_disable_unprepare(di_devp->vpu_clkb);",
+    "count": 1,
+    "reason": "Match stock di_suspend vpu_clkb guard explicitly."
+  },
+  {
+    "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+    "old": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))\n\t\tclk_prepare_enable(di_devp->vpu_clkb);",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL) &&\n\t    !(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu()))\n\t\tclk_prepare_enable(di_devp->vpu_clkb);",
+    "count": 1,
+    "reason": "Skip vpu_clkb clk_prepare_enable on GXLX/GXLX2 in di_resume (verified in stock di_resume)."
+  },
+  {
+    "file": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+    "old": "is_meson_gxlx_cpu()",
+    "new": "(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())",
+    "count": 5,
+    "reason": "Include GXLX2 (0x2A) alongside GXLX in deinterlace_hw.c (stock Image parity)."
+  },
+  {
+    "file": "drivers/amlogic/media/deinterlace/nr_drv.c",
+    "old": "is_meson_gxlx_cpu()",
+    "new": "(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())",
+    "count": 3,
+    "reason": "Include GXLX2 (0x2A) alongside GXLX in nr_drv.c (stock Image parity)."
+  },
+  {
+    "file": "drivers/amlogic/media/video_sink/vpp.c",
+    "old": "\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_TXHD) {",
+    "new": "\tif (!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {",
+    "count": 1,
+    "reason": "Keep GXLX2 (0x2A) inside VPP_VE_ENABLE_CTRL datapath selection."
+  },
+  {
+    "file": "drivers/amlogic/media/video_sink/vpp.c",
+    "old": "is_meson_gxlx_cpu()",
+    "new": "(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())",
+    "count": 3,
+    "reason": "Select GXLX super-scaler CORE1 paths for GXLX2 (0x2A) in vpp.c (stock Image parity)."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+    "old": "is_meson_gxlx_cpu()",
+    "new": "(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())",
+    "count": 4,
+    "reason": "Route GXLX2 DNLP sharpness registers via SRSHARP1 like GXLX (stock ve_dnlp_load_reg)."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+    "old": "get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A",
+    "new": "cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)",
+    "count": 3,
+    "reason": "Keep GXLX2 on pre-G12A VPP_VADJ1/matrix registers in amve.c."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+    "old": "\t\t\t\t\tif (get_cpu_type() >=\n\t\t\t\t\t\tMESON_CPU_MAJOR_ID_G12A)",
+    "new": "\t\t\t\t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))",
+    "count": 1,
+    "reason": "Use pre-G12A CM2 reg 0x208 mask when !cm_en on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+    "old": "\t\t\t\tif (get_cpu_type() >=\n\t\t\t\t\tMESON_CPU_MAJOR_ID_G12A)\n\t\t\t\t\tp->am_reg[i].val =\n\t\t\t\t\t\tp->am_reg[i].val & 0xfffffffd;",
+    "new": "\t\t\t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\t\t\t\tp->am_reg[i].val =\n\t\t\t\t\t\tp->am_reg[i].val & 0xfffffffd;",
+    "count": 1,
+    "reason": "Use pre-G12A CM2 reg 0x208 mask when cm_en on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+    "old": "\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tif (temp & 0x1) {",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tif (temp & 0x1) {",
+    "count": 1,
+    "reason": "Use pre-G12A CM2 VPP_CHROMA_DATA_PORT bit 1 in amcm_disable on GXLX2 (verified in stock amcm_disable)."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+    "old": "\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tif (!(temp & 0x1)) {",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tif (!(temp & 0x1)) {",
+    "count": 1,
+    "reason": "Use pre-G12A CM2 VPP_CHROMA_DATA_PORT bit 1 in amcm_enable on GXLX2 (verified in stock amcm_enable)."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "static int amvecm_set_contrast2(int val)\n{\n\tval += 0x80;\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y_2,\n\t\t\tval, 0, 8);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_MISC, 1, 0, 1);\n\n\t} else {\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y,\n\t\t\tval, 0, 8);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 2, 1);\n\t}\n\treturn 0;\n}\n\nstatic int amvecm_set_brightness2(int val)\n{\n\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB)\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y,\n\t\t\tval, 8, 9);\n\telse if (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y_2,\n\t\t\tval, 8, 11);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y,\n\t\t\tval >> 1, 8, 10);\n\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_MISC, 1, 0, 1);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 2, 1);\n\treturn 0;\n}\n\nstatic void amvecm_size_patch(unsigned int cm_in_w,\n\tunsigned int cm_in_h)\n{\n\tunsigned int hs, he, vs, ve;\n\n\tif ((cm_in_w == 0) && (cm_in_h == 0)) {\n\t\ths = READ_VPP_REG_BITS(VPP_POSTBLEND_VD1_H_START_END, 16, 13);\n\t\the = READ_VPP_REG_BITS(VPP_POSTBLEND_VD1_H_START_END, 0, 13);\n\n\t\tvs = READ_VPP_REG_BITS(VPP_POSTBLEND_VD1_V_START_END, 16, 13);\n\t\tve = READ_VPP_REG_BITS(VPP_POSTBLEND_VD1_V_START_END, 0, 13);\n\t\tcm2_frame_size_patch(he-hs+1, ve-vs+1);\n\t} else\n\t\tcm2_frame_size_patch(cm_in_w, cm_in_h);\n}\n\n/* video adj1 */\nstatic ssize_t video_adj1_brightness_show(struct class *cla,\n\t\t\tstruct class_attribute *attr, char *buf)\n{\n\ts32 val = 0;\n\n\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB) {\n\t\tval = (READ_VPP_REG(VPP_VADJ1_Y) >> 8) & 0x1ff;\n\t\tval = (val << 23) >> 23;\n\n\t\treturn sprintf(buf, \"%d\\n\", val);\n\t} else if (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tval = (READ_VPP_REG(VPP_VADJ1_Y_2) >> 8) & 0x7ff;\n\t\tval = (val << 21) >> 21;\n\n\t\treturn sprintf(buf, \"%d\\n\", val);\n\t}\n\tval = (READ_VPP_REG(VPP_VADJ1_Y) >> 8) & 0x3ff;\n\tval = (val << 22) >> 22;\n\n\treturn sprintf(buf, \"%d\\n\", val << 1);\n}\n\nstatic ssize_t video_adj1_brightness_store(struct class *cla,\n\t\t\tstruct class_attribute *attr,\n\t\t\tconst char *buf, size_t count)\n{\n\tsize_t r;\n\tint val;\n\n\tr = sscanf(buf, \"%d\\n\", &val);\n\tif ((r != 1) || (val < -1024) || (val > 1023))\n\t\treturn -EINVAL;\n\n\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB)\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y, val, 8, 9);\n\telse if (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y_2, val, 8, 11);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y, val >> 1, 8, 10);\n\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\n\treturn count;\n}\n\nstatic ssize_t video_adj1_contrast_show(struct class *cla,\n\t\t\tstruct class_attribute *attr, char *buf)\n{\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\treturn sprintf(buf, \"%d\\n\",\n\t\t\t(int)(READ_VPP_REG(VPP_VADJ1_Y_2) & 0xff) - 0x80);\n\telse\n\t\treturn sprintf(buf, \"%d\\n\",\n\t\t\t(int)(READ_VPP_REG(VPP_VADJ1_Y) & 0xff) - 0x80);\n}\n\nstatic ssize_t video_adj1_contrast_store(struct class *cla,\n\t\t\tstruct class_attribute *attr,\n\t\t\tconst char *buf, size_t count)\n{\n\tsize_t r;\n\tint val;\n\n\tr = sscanf(buf, \"%d\\n\", &val);\n\tif ((r != 1) || (val < -127) || (val > 127))\n\t\treturn -EINVAL;\n\n\tval += 0x80;\n\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y_2, val, 0, 8);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t} else {\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y, val, 0, 8);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\t}\n\n\treturn count;\n}\n\n/* video adj2 */\nstatic ssize_t video_adj2_brightness_show(struct class *cla,\n\t\t\tstruct class_attribute *attr, char *buf)\n{\n\ts32 val = 0;\n\n\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB) {\n\t\tval = (READ_VPP_REG(VPP_VADJ2_Y) >> 8) & 0x1ff;\n\t\tval = (val << 23) >> 23;\n\n\t\treturn sprintf(buf, \"%d\\n\", val);\n\t} else if (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tval = (READ_VPP_REG(VPP_VADJ2_Y_2) >> 8) & 0x7ff;\n\t\tval = (val << 21) >> 21;\n\n\t\treturn sprintf(buf, \"%d\\n\", val);\n\t}\n\tval = (READ_VPP_REG(VPP_VADJ2_Y) >> 8) & 0x3ff;\n\tval = (val << 22) >> 22;\n\n\treturn sprintf(buf, \"%d\\n\", val << 1);\n}\n\nstatic ssize_t video_adj2_brightness_store(struct class *cla,\n\t\t\tstruct class_attribute *attr,\n\t\t\tconst char *buf, size_t count)\n{\n\tsize_t r;\n\tint val;\n\n\tr = sscanf(buf, \"%d\\n\", &val);\n\tif ((r != 1) || (val < -1024) || (val > 1023))\n\t\treturn -EINVAL;\n\tamvecm_set_brightness2(val);\n\treturn count;\n}\n\nstatic ssize_t video_adj2_contrast_show(struct class *cla,\n\t\t\tstruct class_attribute *attr, char *buf)\n{\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\treturn sprintf(buf, \"%d\\n\",\n\t\t\t(int)(READ_VPP_REG(VPP_VADJ2_Y_2) & 0xff) - 0x80);\n\telse\n\t\treturn sprintf(buf, \"%d\\n\",\n\t\t\t(int)(READ_VPP_REG(VPP_VADJ2_Y) & 0xff) - 0x80);\n}\n\nstatic ssize_t video_adj2_contrast_store(struct class *cla,\n\t\t\tstruct class_attribute *attr,\n\t\t\tconst char *buf, size_t count)\n{\n",
+    "new": "static int amvecm_set_contrast2(int val)\n{\n\tval += 0x80;\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y_2,\n\t\t\tval, 0, 8);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_MISC, 1, 0, 1);\n\n\t} else {\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y,\n\t\t\tval, 0, 8);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 2, 1);\n\t}\n\treturn 0;\n}\n\nstatic int amvecm_set_brightness2(int val)\n{\n\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB)\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y,\n\t\t\tval, 8, 9);\n\telse if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y_2,\n\t\t\tval, 8, 11);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_Y,\n\t\t\tval >> 1, 8, 10);\n\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_MISC, 1, 0, 1);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 2, 1);\n\treturn 0;\n}\n\nstatic void amvecm_size_patch(unsigned int cm_in_w,\n\tunsigned int cm_in_h)\n{\n\tunsigned int hs, he, vs, ve;\n\n\tif ((cm_in_w == 0) && (cm_in_h == 0)) {\n\t\ths = READ_VPP_REG_BITS(VPP_POSTBLEND_VD1_H_START_END, 16, 13);\n\t\the = READ_VPP_REG_BITS(VPP_POSTBLEND_VD1_H_START_END, 0, 13);\n\n\t\tvs = READ_VPP_REG_BITS(VPP_POSTBLEND_VD1_V_START_END, 16, 13);\n\t\tve = READ_VPP_REG_BITS(VPP_POSTBLEND_VD1_V_START_END, 0, 13);\n\t\tcm2_frame_size_patch(he-hs+1, ve-vs+1);\n\t} else\n\t\tcm2_frame_size_patch(cm_in_w, cm_in_h);\n}\n\n/* video adj1 */\nstatic ssize_t video_adj1_brightness_show(struct class *cla,\n\t\t\tstruct class_attribute *attr, char *buf)\n{\n\ts32 val = 0;\n\n\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB) {\n\t\tval = (READ_VPP_REG(VPP_VADJ1_Y) >> 8) & 0x1ff;\n\t\tval = (val << 23) >> 23;\n\n\t\treturn sprintf(buf, \"%d\\n\", val);\n\t} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tval = (READ_VPP_REG(VPP_VADJ1_Y_2) >> 8) & 0x7ff;\n\t\tval = (val << 21) >> 21;\n\n\t\treturn sprintf(buf, \"%d\\n\", val);\n\t}\n\tval = (READ_VPP_REG(VPP_VADJ1_Y) >> 8) & 0x3ff;\n\tval = (val << 22) >> 22;\n\n\treturn sprintf(buf, \"%d\\n\", val << 1);\n}\n\nstatic ssize_t video_adj1_brightness_store(struct class *cla,\n\t\t\tstruct class_attribute *attr,\n\t\t\tconst char *buf, size_t count)\n{\n\tsize_t r;\n\tint val;\n\n\tr = sscanf(buf, \"%d\\n\", &val);\n\tif ((r != 1) || (val < -1024) || (val > 1023))\n\t\treturn -EINVAL;\n\n\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB)\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y, val, 8, 9);\n\telse if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y_2, val, 8, 11);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y, val >> 1, 8, 10);\n\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\telse\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\n\treturn count;\n}\n\nstatic ssize_t video_adj1_contrast_show(struct class *cla,\n\t\t\tstruct class_attribute *attr, char *buf)\n{\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\treturn sprintf(buf, \"%d\\n\",\n\t\t\t(int)(READ_VPP_REG(VPP_VADJ1_Y_2) & 0xff) - 0x80);\n\telse\n\t\treturn sprintf(buf, \"%d\\n\",\n\t\t\t(int)(READ_VPP_REG(VPP_VADJ1_Y) & 0xff) - 0x80);\n}\n\nstatic ssize_t video_adj1_contrast_store(struct class *cla,\n\t\t\tstruct class_attribute *attr,\n\t\t\tconst char *buf, size_t count)\n{\n\tsize_t r;\n\tint val;\n\n\tr = sscanf(buf, \"%d\\n\", &val);\n\tif ((r != 1) || (val < -127) || (val > 127))\n\t\treturn -EINVAL;\n\n\tval += 0x80;\n\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y_2, val, 0, 8);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t} else {\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_Y, val, 0, 8);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\t}\n\n\treturn count;\n}\n\n/* video adj2 */\nstatic ssize_t video_adj2_brightness_show(struct class *cla,\n\t\t\tstruct class_attribute *attr, char *buf)\n{\n\ts32 val = 0;\n\n\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_GXTVBB) {\n\t\tval = (READ_VPP_REG(VPP_VADJ2_Y) >> 8) & 0x1ff;\n\t\tval = (val << 23) >> 23;\n\n\t\treturn sprintf(buf, \"%d\\n\", val);\n\t} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tval = (READ_VPP_REG(VPP_VADJ2_Y_2) >> 8) & 0x7ff;\n\t\tval = (val << 21) >> 21;\n\n\t\treturn sprintf(buf, \"%d\\n\", val);\n\t}\n\tval = (READ_VPP_REG(VPP_VADJ2_Y) >> 8) & 0x3ff;\n\tval = (val << 22) >> 22;\n\n\treturn sprintf(buf, \"%d\\n\", val << 1);\n}\n\nstatic ssize_t video_adj2_brightness_store(struct class *cla,\n\t\t\tstruct class_attribute *attr,\n\t\t\tconst char *buf, size_t count)\n{\n\tsize_t r;\n\tint val;\n\n\tr = sscanf(buf, \"%d\\n\", &val);\n\tif ((r != 1) || (val < -1024) || (val > 1023))\n\t\treturn -EINVAL;\n\tamvecm_set_brightness2(val);\n\treturn count;\n}\n\nstatic ssize_t video_adj2_contrast_show(struct class *cla,\n\t\t\tstruct class_attribute *attr, char *buf)\n{\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\treturn sprintf(buf, \"%d\\n\",\n\t\t\t(int)(READ_VPP_REG(VPP_VADJ2_Y_2) & 0xff) - 0x80);\n\telse\n\t\treturn sprintf(buf, \"%d\\n\",\n\t\t\t(int)(READ_VPP_REG(VPP_VADJ2_Y) & 0xff) - 0x80);\n}\n\nstatic ssize_t video_adj2_contrast_store(struct class *cla,\n\t\t\tstruct class_attribute *attr,\n\t\t\tconst char *buf, size_t count)\n{\n",
+    "count": 1,
+    "reason": "Keep video_adj1/2 brightness/contrast sysfs paths on pre-G12A VPP_VADJ1/2_Y registers on GXLX2 (10 sites)."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\t/*TL1 remove VPP_IN_H_V_SIZE register*/\n\t\thist_width = READ_VPP_REG_BITS(VPP_PREBLEND_H_SIZE, 0, 13);\n\t\thist_height = READ_VPP_REG_BITS(VPP_PREBLEND_H_SIZE, 16, 13);\n\t} else {\n\t\thist_height = READ_VPP_REG_BITS(VPP_IN_H_V_SIZE, 0, 13);\n\t\thist_width = READ_VPP_REG_BITS(VPP_IN_H_V_SIZE, 16, 13);\n",
+    "new": "\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\t/*TL1 remove VPP_IN_H_V_SIZE register*/\n\t\thist_width = READ_VPP_REG_BITS(VPP_PREBLEND_H_SIZE, 0, 13);\n\t\thist_height = READ_VPP_REG_BITS(VPP_PREBLEND_H_SIZE, 16, 13);\n\t} else {\n\t\thist_height = READ_VPP_REG_BITS(VPP_IN_H_V_SIZE, 0, 13);\n\t\thist_width = READ_VPP_REG_BITS(VPP_IN_H_V_SIZE, 16, 13);\n",
+    "count": 1,
+    "reason": "Read VPP_IN_H_V_SIZE rather than VPP_PREBLEND_H_SIZE on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\tif (vf->flag & VFRAME_FLAG_GAME_MODE) {\n\t\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 0, 0, 1);\n\t\telse\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 0, 1);\n\t}\n}\n",
+    "new": "\tif (vf->flag & VFRAME_FLAG_GAME_MODE) {\n\t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 0, 0, 1);\n\t\telse\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 0, 1);\n\t}\n}\n",
+    "count": 1,
+    "reason": "Use VPP_VADJ_CTRL in vpp_game_mode_process on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\tmab =  ((ma & 0x3ff) << 16) | (mb & 0x3ff);\n\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\tWRITE_VPP_REG(VPP_VADJ1_MA_MB_2, mab);\n\telse\n\t\tWRITE_VPP_REG(VPP_VADJ1_MA_MB, mab);\n\n\tmc = (s16)((mab<<22)>>22); /* mc = -mb */\n\tmc = 0 - mc;\n\tif (mc > 511)\n\t\tmc = 511;\n\tif (mc <  -512)\n\t\tmc = -512;\n\tmd = (s16)((mab<<6)>>22);  /* md =  ma; */\n\tmab = ((mc&0x3ff)<<16)|(md&0x3ff);\n\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tWRITE_VPP_REG(VPP_VADJ1_MC_MD_2, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t} else {\n\t\tWRITE_VPP_REG(VPP_VADJ1_MC_MD, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\t}\n\tpr_amvecm_dbg(\"%s set video_saturation_hue OK!!!\\n\", __func__);\n",
+    "new": "\tmab =  ((ma & 0x3ff) << 16) | (mb & 0x3ff);\n\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\tWRITE_VPP_REG(VPP_VADJ1_MA_MB_2, mab);\n\telse\n\t\tWRITE_VPP_REG(VPP_VADJ1_MA_MB, mab);\n\n\tmc = (s16)((mab<<22)>>22); /* mc = -mb */\n\tmc = 0 - mc;\n\tif (mc > 511)\n\t\tmc = 511;\n\tif (mc <  -512)\n\t\tmc = -512;\n\tmd = (s16)((mab<<6)>>22);  /* md =  ma; */\n\tmab = ((mc&0x3ff)<<16)|(md&0x3ff);\n\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tWRITE_VPP_REG(VPP_VADJ1_MC_MD_2, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t} else {\n\t\tWRITE_VPP_REG(VPP_VADJ1_MC_MD, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\t}\n\tpr_amvecm_dbg(\"%s set video_saturation_hue OK!!!\\n\", __func__);\n",
+    "count": 1,
+    "reason": "Use VPP_VADJ1_MA_MB/MC_MD and VPP_VADJ_CTRL in amvecm_set_saturation_hue on GXLX2 (2 sites)."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\tpr_info(\"\\n[amvideo..] saturation_post:%d hue_post:%d mab:%x\\n\",\n\t\t\tsaturation_post, hue_post, mab);\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\tWRITE_VPP_REG(VPP_VADJ2_MA_MB_2, mab);\n\telse\n\t\tWRITE_VPP_REG(VPP_VADJ2_MA_MB, mab);\n\tmc = (s16)((mab<<22)>>22); /* mc = -mb */\n\tmc = 0 - mc;\n\tif (mc > 511)\n\t\tmc = 511;\n\tif (mc < -512)\n\t\tmc = -512;\n\tmd = (s16)((mab<<6)>>22);  /* md =\tma; */\n\tmab = ((mc&0x3ff)<<16)|(md&0x3ff);\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tWRITE_VPP_REG(VPP_VADJ2_MC_MD_2, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_MISC, 1, 0, 1);\n\t} else {\n\t\tWRITE_VPP_REG(VPP_VADJ2_MC_MD, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 2, 1);\n\t}\n",
+    "new": "\tpr_info(\"\\n[amvideo..] saturation_post:%d hue_post:%d mab:%x\\n\",\n\t\t\tsaturation_post, hue_post, mab);\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\tWRITE_VPP_REG(VPP_VADJ2_MA_MB_2, mab);\n\telse\n\t\tWRITE_VPP_REG(VPP_VADJ2_MA_MB, mab);\n\tmc = (s16)((mab<<22)>>22); /* mc = -mb */\n\tmc = 0 - mc;\n\tif (mc > 511)\n\t\tmc = 511;\n\tif (mc < -512)\n\t\tmc = -512;\n\tmd = (s16)((mab<<6)>>22);  /* md =\tma; */\n\tmab = ((mc&0x3ff)<<16)|(md&0x3ff);\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tWRITE_VPP_REG(VPP_VADJ2_MC_MD_2, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ2_MISC, 1, 0, 1);\n\t} else {\n\t\tWRITE_VPP_REG(VPP_VADJ2_MC_MD, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 2, 1);\n\t}\n",
+    "count": 1,
+    "reason": "Use VPP_VADJ2_MA_MB/MC_MD and VPP_VADJ_CTRL in saturation/hue post path on GXLX2 (2 sites)."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\t\tstruct class_attribute *attr, char *buf)\n{\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\treturn sprintf(buf, \"0x%x\\n\",\n\t\t\tREAD_VPP_REG(VPP_VADJ1_MA_MB_2));\n\telse\n\t\treturn sprintf(buf, \"0x%x\\n\",\n\t\t\tREAD_VPP_REG(VPP_VADJ1_MA_MB));\n}\n",
+    "new": "\t\tstruct class_attribute *attr, char *buf)\n{\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\treturn sprintf(buf, \"0x%x\\n\",\n\t\t\tREAD_VPP_REG(VPP_VADJ1_MA_MB_2));\n\telse\n\t\treturn sprintf(buf, \"0x%x\\n\",\n\t\t\tREAD_VPP_REG(VPP_VADJ1_MA_MB));\n}\n",
+    "count": 1,
+    "reason": "Read VPP_VADJ1_MA_MB in sysfs debug show on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\t\tmb = -512;\n\tmab =  ((ma & 0x3ff) << 16) | (mb & 0x3ff);\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\tWRITE_VPP_REG(VPP_VADJ1_MA_MB_2, mab);\n\telse\n\t\tWRITE_VPP_REG(VPP_VADJ1_MA_MB, mab);\n\tmc = (s16)((mab<<22)>>22); /* mc = -mb */\n\tmc = 0 - mc;\n\tif (mc > 511)\n\t\tmc = 511;\n\tif (mc < -512)\n\t\tmc = -512;\n\tmd = (s16)((mab<<6)>>22);  /* md =\tma; */\n\tmab = ((mc&0x3ff)<<16)|(md&0x3ff);\n\n\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tWRITE_VPP_REG(VPP_VADJ1_MC_MD_2, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t} else {\n\t\tWRITE_VPP_REG(VPP_VADJ1_MC_MD, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\t}\n};\n",
+    "new": "\t\tmb = -512;\n\tmab =  ((ma & 0x3ff) << 16) | (mb & 0x3ff);\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\tWRITE_VPP_REG(VPP_VADJ1_MA_MB_2, mab);\n\telse\n\t\tWRITE_VPP_REG(VPP_VADJ1_MA_MB, mab);\n\tmc = (s16)((mab<<22)>>22); /* mc = -mb */\n\tmc = 0 - mc;\n\tif (mc > 511)\n\t\tmc = 511;\n\tif (mc < -512)\n\t\tmc = -512;\n\tmd = (s16)((mab<<6)>>22);  /* md =\tma; */\n\tmab = ((mc&0x3ff)<<16)|(md&0x3ff);\n\n\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tWRITE_VPP_REG(VPP_VADJ1_MC_MD_2, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t} else {\n\t\tWRITE_VPP_REG(VPP_VADJ1_MC_MD, mab);\n\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\t}\n};\n",
+    "count": 1,
+    "reason": "Write VPP_VADJ1_MA_MB/MC_MD and VPP_VADJ_CTRL in sysfs saturation/hue store on GXLX2 (2 sites)."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\t\t}\n\n\t\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t\telse\n\t\t\tVSYNC_WR_MPEG_REG(VPP_VADJ_CTRL, 0xd);\n\t\tpc_mode_last = pc_mode;\n\t} else if ((pc_mode == 0) && (pc_mode != pc_mode_last)) {\n\t\tdnlp_en = 0;\n",
+    "new": "\t\t}\n\n\t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t\telse\n\t\t\tVSYNC_WR_MPEG_REG(VPP_VADJ_CTRL, 0xd);\n\t\tpc_mode_last = pc_mode;\n\t} else if ((pc_mode == 0) && (pc_mode != pc_mode_last)) {\n\t\tdnlp_en = 0;\n",
+    "count": 1,
+    "reason": "Use VPP_VADJ_CTRL in pc_mode enable on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\t\t}\n\n\t\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 0, 0, 1);\n\t\telse\n\t\t\tVSYNC_WR_MPEG_REG(VPP_VADJ_CTRL, 0x0);\n\n\t\tpc_mode_last = pc_mode;\n\t}\n",
+    "new": "\t\t}\n\n\t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 0, 0, 1);\n\t\telse\n\t\t\tVSYNC_WR_MPEG_REG(VPP_VADJ_CTRL, 0x0);\n\n\t\tpc_mode_last = pc_mode;\n\t}\n",
+    "count": 1,
+    "reason": "Use VPP_VADJ_CTRL in pc_mode disable on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\n\t\tvecm_latch_flag |= FLAG_GAMMA_TABLE_EN;\n\t\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t\telse\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\t} else {\n\t\tvecm_latch_flag |= FLAG_VE_DNLP_DIS;\n\n",
+    "new": "\n\t\tvecm_latch_flag |= FLAG_GAMMA_TABLE_EN;\n\t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 1, 0, 1);\n\t\telse\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 1, 0, 1);\n\t} else {\n\t\tvecm_latch_flag |= FLAG_VE_DNLP_DIS;\n\n",
+    "count": 1,
+    "reason": "Use VPP_VADJ_CTRL on gamma table enable on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\t\tvecm_latch_flag |= FLAG_GAMMA_TABLE_DIS;\n\n\t\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A)\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 0, 0, 1);\n\t\telse\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 0, 1);\n\t}\n}\n\n",
+    "new": "\t\tvecm_latch_flag |= FLAG_GAMMA_TABLE_DIS;\n\n\t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A))\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ1_MISC, 0, 0, 1);\n\t\telse\n\t\t\tWRITE_VPP_REG_BITS(VPP_VADJ_CTRL, 0, 0, 1);\n\t}\n}\n\n",
+    "count": 1,
+    "reason": "Use VPP_VADJ_CTRL on gamma table disable on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "is_meson_gxlx_cpu()",
+    "new": "(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())",
+    "count": 2,
+    "reason": "Run GXLX sharpness init and adaptive setting on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+    "old": "\t} else if (is_meson_txhd_cpu())\n\t\tvpp_set_10bit_datapath1();",
+    "new": "\t} else if (is_meson_txhd_cpu() || is_meson_gxlx2_cpu())\n\t\tvpp_set_10bit_datapath1();",
+    "count": 1,
+    "reason": "Call vpp_set_10bit_datapath1() during aml_vecm_probe on GXLX2 (verified in stock aml_vecm_probe)."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+    "old": "\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\thdr_func(OSD1_HDR, HDR_BYPASS, vinfo);\n\t\tif (vd_path == VD1_PATH)\n\t\t\thdr10p_func(",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\thdr_func(OSD1_HDR, HDR_BYPASS, vinfo);\n\t\tif (vd_path == VD1_PATH)\n\t\t\thdr10p_func(",
+    "count": 1,
+    "reason": "Use pre-G12A hdr_bypass path in amcsc.c on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+    "old": "\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\thdr_highclip_by_luma(master_info);",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\thdr_highclip_by_luma(master_info);",
+    "count": 1,
+    "reason": "Use pre-G12A hdr_sdr_process in amcsc.c on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+    "old": "\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tif (vd_path == VD1_PATH)\n\t\t\thdr_func(VD1_HDR, HLG_SDR, vinfo);",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tif (vd_path == VD1_PATH)\n\t\t\thdr_func(VD1_HDR, HLG_SDR, vinfo);",
+    "count": 1,
+    "reason": "Use pre-G12A hlg_sdr_process in amcsc.c on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+    "old": "\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tif (vd_path == VD1_PATH)\n\t\t\thdr_func(VD1_HDR, HDR_BYPASS, vinfo);",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tif (vd_path == VD1_PATH)\n\t\t\thdr_func(VD1_HDR, HDR_BYPASS, vinfo);",
+    "count": 1,
+    "reason": "Use pre-G12A hdr_hdr_process in amcsc.c on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+    "old": "\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tif (vd_path == VD1_PATH)\n\t\t\thdr_func(VD1_HDR, HLG_HDR, vinfo);",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tif (vd_path == VD1_PATH)\n\t\t\thdr_func(VD1_HDR, HLG_HDR, vinfo);",
+    "count": 1,
+    "reason": "Use pre-G12A hlg_hdr_process in amcsc.c on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+    "old": "\t\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\t\tif (vd_path == VD1_PATH)\n\t\t\t\thdr_func(VD1_HDR, SDR_HDR, vinfo);",
+    "new": "\t\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\t\tif (vd_path == VD1_PATH)\n\t\t\t\thdr_func(VD1_HDR, SDR_HDR, vinfo);",
+    "count": 1,
+    "reason": "Use pre-G12A sdr_hdr_process in amcsc.c on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+    "old": "\tif (get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A) {\n\t\tif (vinfo->viu_color_fmt != COLOR_FMT_RGB444)\n\t\t\tmtx_setting(POST2_MTX, MATRIX_NULL, MTX_OFF);\n\t\telse\n\t\t\tmtx_setting(POST2_MTX,\n\t\t\t\tcsc_type",
+    "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {\n\t\tif (vinfo->viu_color_fmt != COLOR_FMT_RGB444)\n\t\t\tmtx_setting(POST2_MTX, MATRIX_NULL, MTX_OFF);\n\t\telse\n\t\t\tmtx_setting(POST2_MTX,\n\t\t\t\tcsc_type",
+    "count": 1,
+    "reason": "Skip G12A POST2_MTX path in amcsc.c hdr_process on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+    "old": "get_cpu_type() >= MESON_CPU_MAJOR_ID_G12A",
+    "new": "cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)",
+    "count": 1,
+    "reason": "Keep GXLX2 off G12A POST2_MTX path in amcsc_pip.c."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/local_contrast.c",
+    "old": "get_cpu_type() < MESON_CPU_MAJOR_ID_TL1",
+    "new": "!cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)",
+    "count": 1,
+    "reason": "Skip TL1 local contrast on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/vlock.c",
+    "old": "\t\tif (get_cpu_type() < MESON_CPU_MAJOR_ID_TL1) {\n\t\t\t/*clear accum1 value*/",
+    "new": "\t\tif (!cpu_after_eq(MESON_CPU_MAJOR_ID_TL1)) {\n\t\t\t/*clear accum1 value*/",
+    "count": 1,
+    "reason": "Clear accum1/accum0 for pre-TL1 vlock on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/vlock.c",
+    "old": "\t\t\t/*tl1 fix i problem*/\n\t\t\tif (get_cpu_type() < MESON_CPU_MAJOR_ID_TL1)\n\t\t\t\tinput_hz = input_hz >> 1;",
+    "new": "\t\t\t/*tl1 fix i problem*/\n\t\t\tif (!cpu_after_eq(MESON_CPU_MAJOR_ID_TL1))\n\t\t\t\tinput_hz = input_hz >> 1;",
+    "count": 1,
+    "reason": "Halve interlace input_hz on GXLX2 in vlock."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/vlock.c",
+    "old": "\t\tif (vf->type_original & VIDTYPE_TYPEMASK) {\n\t\t\tif (get_cpu_type() < MESON_CPU_MAJOR_ID_TL1)\n\t\t\t\tinput_hz = input_hz >> 1;",
+    "new": "\t\tif (vf->type_original & VIDTYPE_TYPEMASK) {\n\t\t\tif (!cpu_after_eq(MESON_CPU_MAJOR_ID_TL1))\n\t\t\t\tinput_hz = input_hz >> 1;",
+    "count": 1,
+    "reason": "Halve interlace input_hz on GXLX2 in second vlock interlace check."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+    "old": "get_cpu_type() < MESON_CPU_MAJOR_ID_G12A",
+    "new": "!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)",
+    "count": 1,
+    "reason": "Skip G12A HDR2 histogram read on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+    "old": "get_cpu_type() < MESON_CPU_MAJOR_ID_TM2",
+    "new": "!cpu_after_eq(MESON_CPU_MAJOR_ID_TM2)",
+    "count": 1,
+    "reason": "Skip TM2 HDR2 histogram config on GXLX2."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+    "old": "\telse\n\t\treturn hdr_process_select;\n\n\tif (is_meson_tl1_cpu())\n\t\tbit_depth = 10;\n\n#ifdef HDR2_MODULE",
+    "new": "\telse\n\t\treturn hdr_process_select;\n\n\tif (is_meson_tl1_cpu() || is_meson_gxlx2_cpu())\n\t\tbit_depth = 10;\n\n#ifdef HDR2_MODULE",
+    "count": 1,
+    "reason": "Set HDR2 bit_depth = 10 on GXLX2 in hdr_func() (verified in stock hdr_func)."
+  }
+]
