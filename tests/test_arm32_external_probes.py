@@ -225,6 +225,8 @@ int main(void) {
         self.assertEqual(wifi['repository'], 'khadas/android_hardware_wifi_mtk_drivers_mt7668')
         self.assertEqual(wifi['commit'], 'fd76e10404b220c552fc7951f5a359b56d599e3b')
         self.assertEqual(wifi['tar_sha256'], '1fb62a608b9ce8ba8157a8025ba0d76ad1d085510b27982e4af33575d2841308')
+        self.assertEqual(len(wifi['source_edits']), 8)
+        self.assertEqual(sum(1 for e in wifi['source_edits'] if e['file'].endswith('gl_hook_api.c')), 2)
         tb = next(x for x in profile['sources'] if x['id'] == 'tb_detect')
         self.assertEqual(tb['repository'], 'khadas/android_hardware_amlogic_tb_modules')
         self.assertEqual(tb['commit'], '9ad840af069d3dbce694152a6993add95e37332a')

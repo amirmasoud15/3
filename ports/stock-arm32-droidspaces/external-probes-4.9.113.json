@@ -985,6 +985,13 @@
           "reason": "Copy the 24 bytes of caller-supplied PFMU array, not bytes starting at the local pointer variable. Array parameter decays to UINT_16*. Same bug produced actual ARM32 stringop-overread failure in preceding candidate; verified present in this pinned source."
         },
         {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+          "old": "memcpy(&prBssInfo->aucBSSID, &ucBssId, MAC_ADDR_LEN);",
+          "new": "memcpy(&prBssInfo->aucBSSID, ucBssId, MAC_ADDR_LEN);",
+          "count": 1,
+          "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement."
+        },
+        {
           "file": "drv_wlan/MT6632/wlan/nic/nic.c",
           "old": "\t\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\t\tprCmdInfo = NULL;",
           "new": "\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\tprCmdInfo = NULL;",
