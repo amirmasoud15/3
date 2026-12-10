@@ -258,6 +258,10 @@ jobs:
           printf '%s\n' 'ARM32 BUILD/STATIC FIT ONLY. NOT BOARD-BOOT OR DROIDSPACES RUNTIME VALIDATED. DO NOT FLASH.' "Source: $SOURCE_REPO @ $SOURCE_COMMIT (Linux $SOURCE_VERSION); exact changes and config recipe are in this Actions source commit." > reports/stock-arm32/NOT-FOR-FLASH.txt
       - id: external
         name: Compile actual external Bluetooth Mali media and Wi-Fi source probes without installing
+        # Third-party driver sources are evidence, not a build gate: a probe that
+        # does not compile against this base is a recorded fact about that
+        # source, while the kernel, fit and alignment steps above are the gates.
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -302,10 +306,17 @@ jobs:
           import json,os
           from pathlib import Path
           root=Path('reports/stock-arm32');root.mkdir(parents=True,exist_ok=True)
-          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'source_recipe_commit':os.environ['GITHUB_SHA'],'qtaguid_probe_outcome':os.environ['QTAGUID_OUTCOME'],'qtaguid_identity_probe_outcome':os.environ['QTAGUID_IDENTITY_OUTCOME'],'config_outcome':os.environ['CONFIG_OUTCOME'],'alignment_outcome':os.environ['ALIGNMENT_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'ready_for_flash':False,'device_tested':False}
+          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'source_version':os.environ['SOURCE_VERSION'],'source_base':os.environ['SOURCE_REPO'],'source_recipe_commit':os.environ['GITHUB_SHA'],'qtaguid_probe_outcome':os.environ['QTAGUID_OUTCOME'],'qtaguid_identity_probe_outcome':os.environ['QTAGUID_IDENTITY_OUTCOME'],'config_outcome':os.environ['CONFIG_OUTCOME'],'alignment_outcome':os.environ['ALIGNMENT_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'ready_for_flash':False,'device_tested':False}
           for name in ('source-pin','extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-alignment','ARM32-source-edits','stock-gxlx-pinctrl-recovery','boot-fit','built-modules','external-probes','qtaguid-probe','qtaguid-identity-probe'):
               path=root/(name+'.json')
               if path.exists():result[name]=json.loads(path.read_text())
+          probes=result.get('external-probes') or {}
+          if probes:
+              failed=[row.get('id') for row in probes.get('results',[]) if row.get('build_exit_code') or not row.get('link_checks_pass',False)]
+              result['external_probes_all_compiled']=probes.get('all_compile_probes_passed')
+              result['external_probe_failures']=failed
+              if failed:
+                  print('::warning title=External probes that do not compile on this base::'+', '.join(str(name) for name in failed))
           Path('config/stock-arm32-kernel-build'+os.environ['EVIDENCE_SUFFIX']+'.json').write_text(json.dumps(result,indent=2)+'\n')
           if result.get('external-probes',{}).get('results'):
               import sys
