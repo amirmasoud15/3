@@ -5,5 +5,12 @@
     "new": "static const char *cpu_name;\nconst char *machine_name;\n",
     "count": 1,
     "reason": "Amlogic's include/linux/amlogic/cpu_version.h declares machine_name as a global that the ARM64 setup.c defines; this ARM32 vendor base keeps the upstream 'static' qualifier in arch/arm/kernel/setup.c, which modern GCC rejects as 'static declaration follows non-static declaration'. Dropping the qualifier defines the symbol the Amlogic header already declares, and changes no initialisation or access."
+  },
+  {
+    "file": "block/partitions/mpt.c",
+    "old": "\tdisk = state->bdev->bd_disk;\n\tif (strncmp(disk->disk_name, boot_device, strlen(disk->disk_name))) {\n\t\tprintk(KERN_CONT \"current, boot - (%s, %s)\\n\",\n\t\t\t\tdisk->disk_name, boot_device);\n\n\t\treturn 1;\n\t}\n",
+    "new": "#if defined(CONFIG_ARCH_MESON64_ODROID_COMMON)\n\tdisk = state->bdev->bd_disk;\n\tif (strncmp(disk->disk_name, boot_device, strlen(disk->disk_name))) {\n\t\tprintk(KERN_CONT \"current, boot - (%s, %s)\\n\",\n\t\t\t\tdisk->disk_name, boot_device);\n\n\t\treturn 1;\n\t}\n#else\n\t/* boot_device only exists in the ODROID common build; without it the\n\t * vendor check compares against an empty string and always bails.\n\t */\n\tdisk = state->bdev->bd_disk;\n\t(void)disk;\n#endif\n",
+    "count": 1,
+    "reason": "mpt.c is a hardkernel addition that defines boot_device only under CONFIG_ARCH_MESON64_ODROID_COMMON but uses it unconditionally, so any config without that ODROID board option fails to compile. CONFIG_MPT_PARTITION defaults to y behind an invisible prompt, so the parser cannot be switched off from the stock config. The guard preserves the vendor check verbatim when ODROID common support is enabled and keeps the parser compiling otherwise; no partition is written or hidden by this change."
   }
 ]

@@ -215,14 +215,32 @@ jobs:
           MAKE_EXTRA=()
           if [ "$SOURCE_VERSION" = "4.9.113" ]; then MAKE_EXTRA+=(HOSTCFLAGS=-fcommon); fi
           if ! make -C "$PWD/.cache/a32/kernel" O="$PWD/.cache/a32/out" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- "${MAKE_EXTRA[@]}" -j4 zImage modules > .cache/a32/build.log 2>&1; then
+            # One failed round should not hide the rest: keep going and report
+            # every distinct diagnostic so a base can be fixed in one pass.
+            make -C "$PWD/.cache/a32/kernel" O="$PWD/.cache/a32/out" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- "${MAKE_EXTRA[@]}" -k -j4 zImage modules > .cache/a32/build-keepgoing.log 2>&1 || true
             python3 - <<'PY'
-          from pathlib import Path
-          text=Path('.cache/a32/build.log').read_text(errors='replace')
-          errors=[v for v in text.splitlines() if 'error:' in v or 'Error:' in v or 'Assembler messages' in v or 'Error ' in v or 'undefined reference' in v or 'multiple definition' in v or 'collect2' in v or 'No rule' in v or 'fatal error' in v]
           import re
-          symbols=sorted(set(re.findall(r"undefined reference to [`']([^'`]+)",text)))
-          if symbols:print('::error title=ARM32 unresolved symbols::'+', '.join(symbols))
-          print('::error title=ARM32 compile diagnostic::'+'\n'.join(errors[-20:]).replace('%','%25').replace('\n','%0A'))
+          from pathlib import Path
+          text = ''
+          for name in ('.cache/a32/build.log', '.cache/a32/build-keepgoing.log'):
+              path = Path(name)
+              if path.exists():
+                  text += path.read_text(errors='replace')
+          seen, errors = set(), []
+          for line in text.splitlines():
+              if not any(marker in line for marker in ('error:', 'multiple definition',
+                                                      'undefined reference', 'No rule to make',
+                                                      'fatal error', 'Assembler messages')):
+                  continue
+              key = re.sub(r'\s+', ' ', line).strip()
+              if key in seen:
+                  continue
+              seen.add(key)
+              errors.append(key)
+          symbols = sorted(set(re.findall(r"undefined reference to [`']([^'`]+)", text)))
+          if symbols:
+              print('::error title=ARM32 unresolved symbols::'+', '.join(symbols))
+          print('::error title=ARM32 compile diagnostic::'+'\n'.join(errors[:60]).replace('%', '%25').replace('\n', '%0A'))
           PY
             exit 1
           fi
