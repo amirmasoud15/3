@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48581268399",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48590960670",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "835ae5f17744157d77f7ccd8cdb205355a25b513",
+  "source_recipe_commit": "a35c00b4ab87fe0bf480424dee669eb7219b1fc5",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
@@ -10,6 +10,7 @@
   "build_outcome": "success",
   "fit_outcome": "success",
   "external_outcome": "success",
+  "align_boot_outcome": "failure",
   "ready_for_flash": false,
   "device_tested": false,
   "source-pin": {
@@ -1488,7 +1489,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "07edb86026b9ee3035751375287d70a04ebf484f4c680aa98406cf071b16f2c2"
+    "archive_sha256": "29042d3ae0b7681bfd281557815973a6f26df7038ccdf7bf0c96bb1936d37ccd"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes for the 4.9.113 Android Pie base. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -2236,13 +2237,13 @@
           {
             "path": "mali.ko",
             "bytes": 6691104,
-            "sha256": "db6a589dd5c5691ad5eaaf1648db86857832c8fad13c5f8318fed38d24850ae8",
+            "sha256": "0ac8b1c65548b1b82f66062da23bd8bfe91fab65664cb67f4d8be60a137a87a1",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "249BD6298F7230172160AD8"
+                "58F4861F92B7ACD292B4563"
               ],
               "depends": [
                 ""
