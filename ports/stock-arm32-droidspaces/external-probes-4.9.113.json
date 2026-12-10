@@ -1116,6 +1116,13 @@
           "new": "/* Source MAC is embedded; always retain the existing blacklist check. */\n\t\t\t{",
           "count": 1,
           "reason": "Actual -Werror=address: embedded source MAC is always present. Remove only the impossible NULL test; retain kalP2PCmpBlackList and its rejection/return path, never disable hotspot access checks."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.c",
+          "old": "\t\tprP2pInfo = prGlueInfo->prP2PInfo[u4Idx];\n\n\t\tif (u4Idx == KAL_P2P_NUM) {\n\t\t\t/* Role port full. */\n\t\t\tbreak;\n\t\t}",
+          "new": "\t\tif (u4Idx == KAL_P2P_NUM) {\n\t\t\t/* Role port full. */\n\t\t\tbreak;\n\t\t}\n\n\t\tprP2pInfo = prGlueInfo->prP2PInfo[u4Idx];",
+          "count": 1,
+          "reason": "Check u4Idx == KAL_P2P_NUM before indexing prGlueInfo->prP2PInfo[u4Idx] (2-element array) so role-full break cannot read one pointer past array bounds."
         }
       ],
       "previous_probe": {

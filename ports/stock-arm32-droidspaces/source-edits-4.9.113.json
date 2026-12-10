@@ -5,5 +5,12 @@
     "new": "obj-$(CONFIG_USB_USBNET) += GobiNet.o\nGobiNet-objs := GobiUSBNet.o QMIDevice.o QMI.o",
     "count": 1,
     "reason": "GobiUSBNet calls usbnet_probe, usbnet_disconnect, usbnet_suspend, usbnet_resume, usbnet_start_xmit, usbnet_tx_timeout and usbnet_skb_return from usbnet.c, which only compiles when CONFIG_USB_USBNET is enabled. Guard GobiNet.o with CONFIG_USB_USBNET so configs matching stock (# CONFIG_USB_USBNET is not set) link cleanly while keeping GobiNet enabled whenever USBNET is enabled."
+  },
+  {
+    "file": "Makefile",
+    "old": "# disable pointer signed / unsigned warnings in gcc 4.0\nKBUILD_CFLAGS += $(call cc-disable-warning, pointer-sign)",
+    "new": "# disable pointer signed / unsigned warnings in gcc 4.0\nKBUILD_CFLAGS += $(call cc-disable-warning, pointer-sign)\n\n# Backported from upstream Linux 4.9.337 Makefile for GCC 8-14 host toolchains\n# (stock 4.9.113 was compiled with Linaro GCC 6.3). Does not suppress -Werror,\n# implicit-function-declaration, incompatible-pointer-types, address, or\n# stringop-overread checks.\nKBUILD_CFLAGS += $(call cc-disable-warning, stringop-truncation)\nKBUILD_CFLAGS += $(call cc-disable-warning, zero-length-bounds)\nKBUILD_CFLAGS += $(call cc-disable-warning, array-bounds)\nKBUILD_CFLAGS += $(call cc-disable-warning, stringop-overflow)\nKBUILD_CFLAGS += $(call cc-disable-warning, restrict)\nKBUILD_CFLAGS += $(call cc-disable-warning, maybe-uninitialized)",
+    "count": 1,
+    "reason": "Upstream Linux 4.9 stable added these cc-disable-warning guards after -Wall so GCC 8-14 toolchains build 4.9-era code (including thread_info.h copy_from_user and modules built with -Werror) equivalently to GCC 6.3 without disabling -Werror or pointer/prototype diagnostics."
   }
 ]
