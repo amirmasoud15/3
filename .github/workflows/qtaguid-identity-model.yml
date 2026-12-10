@@ -38,13 +38,30 @@ jobs:
           python3 -m unittest discover -s tests -p test_qtaguid_ledger_prototype.py -v
       - name: Regenerate model report and assert parsed-JSON equality with the committed report
         run: |
-          python3 tools/probe_qtaguid_ledger.py --output reports/stock-arm32-qtaguid-ledger-prototype.json
+          python3 tools/probe_qtaguid_ledger.py --output reports/stock-arm32/qtaguid-ledger-prototype.json
           python3 - <<'PY'
           import json
           from pathlib import Path
-          actual = json.loads(Path('reports/stock-arm32-qtaguid-ledger-prototype.json').read_text())
-          expected = json.loads(Path('config/stock-arm32-qtaguid-ledger-prototype.json').read_text())
-          assert actual == expected, 'Ledger design model differs from the committed report'
+          actual = json.loads(Path('reports/stock-arm32/qtaguid-ledger-prototype.json').read_text())
+          expected = json.loads(Path('config/stock-arm32/qtaguid-ledger-prototype.json').read_text())
+          def diff(x, y, path=''):
+              out = []
+              if isinstance(x, dict):
+                  for k in set(x) | set(y):
+                      if k not in x: out.append('only in committed: ' + path + '/' + str(k)); continue
+                      if k not in y: out.append('only in generated: ' + path + '/' + str(k)); continue
+                      out += diff(x[k], y[k], path + '/' + str(k))
+              elif isinstance(x, list):
+                  if len(x) != len(y):
+                      out.append('len ' + path + ' ' + str(len(x)) + ' vs ' + str(len(y))); return out
+                  for i, (u, v) in enumerate(zip(x, y)):
+                      out += diff(u, v, path + '[' + str(i) + ']')
+              elif x != y:
+                  out.append('val ' + path + ': ' + repr(x) + ' vs ' + repr(y))
+              return out
+          delta = diff(actual, expected)
+          Path('reports/stock-arm32/qtaguid-ledger-diff.txt').write_text('\n'.join(delta) or 'NO DIFF')
+          assert not delta, 'Ledger design model differs from the committed report:\n' + '\n'.join(delta)
           for flag in ('prototype_only', 'namespace_fix_integrated', 'kernel_build_performed',
                        'kernel_feature_enabled', 'actual_linux_netns_tested', 'board_runtime_tested',
                        'ready_for_flash'):
@@ -53,6 +70,8 @@ jobs:
                 ' integration, kernel activation or flash. ready_for_flash=false.')
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        continue-on-error: true
         with:
           name: QTAGUID-ledger-design-model-NOT-KERNEL
           path: reports/stock-arm32-qtaguid-ledger-prototype.json

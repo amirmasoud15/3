@@ -158,6 +158,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          rm -f .cache/a32/out/net/netfilter/xt_qtaguid.o .cache/a32/out/net/netfilter/xt_qtaguid_print.o
           python3 tools/probe_arm32_qtaguid.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/qtaguid-identity --report reports/stock-arm32/qtaguid-identity-probe.json --lifetime-edits ports/stock-arm32-droidspaces/qtaguid-identity-candidate.json
       - name: Record actual comparison and build outcomes, even if compilation failed
         if: always()
