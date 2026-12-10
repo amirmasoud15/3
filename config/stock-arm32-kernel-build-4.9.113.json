@@ -1,6 +1,6 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48501013948",
-  "source_recipe_commit": "f686d7f222a76fa093443bf6457a53ab6c2182f3",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48501379871",
+  "source_recipe_commit": "3b60af2336980a56d82a3a06b35e1af83e09e247",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
@@ -1010,11 +1010,14 @@
     "source": ".cache/a32/kernel",
     "kernel_version": "4.9.113",
     "expected_version": "4.9.113",
-    "edit_file": "/home/runner/work/3/3/ports/stock-arm32-droidspaces/source-edits.json",
+    "edit_files": [
+      "ports/stock-arm32-droidspaces/source-edits.json",
+      "ports/stock-arm32-droidspaces/source-edits-4.9.113.json"
+    ],
     "overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
     "ok": true,
     "counts": {
-      "applied": 6,
+      "applied": 7,
       "obsolete_on_base": 2
     },
     "blocking": [],
@@ -1043,6 +1046,11 @@
         "file": "arch/arm/boot/compressed/piggy.S",
         "old_sha256": "18e8344ace0fd672086cae85e369ed30b2c171b7cdc3ff9865854be4e9de8843",
         "new_sha256": "5699f6b13a722cd66adcd67157d90839bfcf16ba883be4de3c04822985bf4339"
+      },
+      {
+        "file": "arch/arm/kernel/setup.c",
+        "old_sha256": "f7637b9e68033732a7d178ddac5cdbe5817f29c1d1d0e1fc6048b932c01e9a1e",
+        "new_sha256": "43d1f00644ef26c72abd3f6e8dd11175994ed1f43ef30dba2345c68d9b3edf78"
       }
     ],
     "edits": [
@@ -1051,6 +1059,7 @@
         "file": "include/linux/workqueue.h",
         "old_sha256": "742edd4c064300c53f0be90d5d3e88a33d37dd2409bf602d0488c936623297be",
         "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits.json",
         "status": "applied",
         "reason": "Keep complement operand unsigned-long-sized before enum conversion on modern GCC. In the old expression, an int-sized enumerator can promote ~mask to negative signed int; combined with large positive enum values this widens the enum on ARM32. The replacement computes the intended pointer-width mask directly, without silencing pointer truncation diagnostics or changing bit positions."
       },
@@ -1059,6 +1068,7 @@
         "file": "arch/arm/mm/proc-v7.S",
         "old_sha256": "98f07b62f0fbcb6ce6d55304ddf910cbbc4cd0bef748c2db1656a5d7b48016b8",
         "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits.json",
         "status": "applied",
         "reason": "Use the current GNU assembler spelling for an allocatable ELF section. Section name, allocation flag and processor table contents are unchanged; no boot instruction or CPU feature is removed."
       },
@@ -1067,6 +1077,7 @@
         "file": "kernel/cgroup.c",
         "old_sha256": "da46babd9260242c8ca36f921928e43dc15ec8751d0f879295874769cd45a4ba",
         "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits.json",
         "status": "applied",
         "reason": "Adapt Droidspaces non-GKI cgroup prefix fix to this 4.9 layout. Use the real legacy controller name and fail/roll back if alias creation fails; leave normal mounts and CFTYPE_NO_PREFIX unchanged."
       },
@@ -1075,6 +1086,7 @@
         "file": "kernel/cgroup.c",
         "old_sha256": "a76d0b4fef1c357f8f33a6a928b5b5657cde76119ebbf803ccdbcf97a80dc818",
         "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits.json",
         "status": "applied",
         "reason": "Remove the Droidspaces compatibility alias before its target; avoid stale aliases across controller disable/re-enable and add-file error unwinding."
       },
@@ -1083,6 +1095,7 @@
         "file": "arch/arm/boot/compressed/head.S",
         "old_sha256": "50878e47808a61c8c23df27255435553a3ca74418f268d7cabc964e8ddaa61de",
         "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits.json",
         "status": "applied",
         "reason": "GNU assembler-compatible ELF allocation/execution flags for the unchanged ARM32 decompressor entry section."
       },
@@ -1091,6 +1104,7 @@
         "file": "arch/arm/boot/compressed/piggy.S",
         "old_sha256": "9eea16d8a5b8aa48d30da0d9fd7439f516c3bcfe1496d42bc1519a9e4b92ccfd",
         "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits.json",
         "status": "applied",
         "reason": "GNU assembler-compatible allocatable flag for the unchanged compressed kernel payload section."
       },
@@ -1099,6 +1113,7 @@
         "file": "arch/arm/Kconfig.debug",
         "old_sha256": "ff6fa6ed7fdda068dff7dbb99e0c7ca759f01c377258f94a42d1dafb5509ef33",
         "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits.json",
         "status": "obsolete_on_base",
         "reason": "Removing AMLOGIC_USER_FAULT from the unwinder choice was needed only on 4.9.337. On 4.9.113 the symbol already lives outside any choice, directly before FRAME_POINTER and ARM_UNWIND, so this edit would delete a stock Kconfig option."
       },
@@ -1107,8 +1122,18 @@
         "file": "arch/arm/Kconfig.debug",
         "old_sha256": "fa8d7138e44fc2f480cc08a8b09f0c2da721b098c4028ce727e371ea7d2a3e35",
         "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits.json",
         "status": "obsolete_on_base",
         "reason": "Re-inserting AMLOGIC_USER_FAULT before the unwinder choice was needed only on 4.9.337. This base has no unwinder choice at all, so the anchor does not exist and no insertion is required."
+      },
+      {
+        "index": 8,
+        "file": "arch/arm/kernel/setup.c",
+        "old_sha256": "3d018564a362a6ecd914f7281d5d1b57219a887eeec5ff70fbb418deab4fdff5",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-4.9.113.json",
+        "status": "applied",
+        "reason": "Amlogic's include/linux/amlogic/cpu_version.h declares machine_name as a global that the ARM64 setup.c defines; this ARM32 vendor base keeps the upstream 'static' qualifier in arch/arm/kernel/setup.c, which modern GCC rejects as 'static declaration follows non-static declaration'. Dropping the qualifier defines the symbol the Amlogic header already declares, and changes no initialisation or access."
       }
     ],
     "tree_modified": true
