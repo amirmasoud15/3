@@ -1,0 +1,9 @@
+[
+  {
+    "file": "drivers/net/usb/Makefile",
+    "old": "obj-y += GobiNet.o\nGobiNet-objs := GobiUSBNet.o QMIDevice.o QMI.o",
+    "new": "obj-$(CONFIG_USB_USBNET) += GobiNet.o\nGobiNet-objs := GobiUSBNet.o QMIDevice.o QMI.o",
+    "count": 1,
+    "reason": "GobiUSBNet calls usbnet_probe, usbnet_disconnect, usbnet_suspend, usbnet_resume, usbnet_start_xmit, usbnet_tx_timeout and usbnet_skb_return from usbnet.c, which only compiles when CONFIG_USB_USBNET is enabled. Guard GobiNet.o with CONFIG_USB_USBNET so configs matching stock (# CONFIG_USB_USBNET is not set) link cleanly while keeping GobiNet enabled whenever USBNET is enabled."
+  }
+]

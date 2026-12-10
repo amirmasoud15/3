@@ -65,9 +65,10 @@
       ],
       "request_fragments_note": "This base already ships the stock spellings, so only the container requirements are requested; nothing is overridden to imitate 4.9.337.",
       "source_edits": [
-        "ports/stock-arm32-droidspaces/source-edits.json"
+        "ports/stock-arm32-droidspaces/source-edits.json",
+        "ports/stock-arm32-droidspaces/source-edits-4.9.113.json"
       ],
-      "source_edits_note": "The shared edit list ports cleanly (6 applied, 2 obsolete_on_base via port-overrides-4.9.113.json) because FRAME_POINTER and ARM_UNWIND are already independent bools.",
+      "source_edits_note": "The shared edit list ports cleanly (6 applied, 2 obsolete_on_base via port-overrides-4.9.113.json), plus source-edits-4.9.113.json guards unguarded obj-y GobiNet.o behind CONFIG_USB_USBNET.",
       "rejected_candidates": [
         {
           "repository": "hardkernel/linux",
