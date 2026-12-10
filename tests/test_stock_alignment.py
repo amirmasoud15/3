@@ -96,6 +96,34 @@ class StockAlignmentTests(unittest.TestCase):
         self.assertIn('4.9.113', gaps)
         self.assertIn('QTAGUID', gaps)
 
+    def test_hard_gaps_describe_an_equal_version_base_honestly(self):
+        report = a.alignment(STOCK, TARGET, {}, None, version='4.9.113',
+                             stock_version='4.9.113', qtaguid_native=True)
+        gaps = ' '.join(report['hard_gaps_not_fixable_by_config'])
+        self.assertEqual(report['source_version'], '4.9.113')
+        self.assertIn('also 4.9.113', gaps)
+        self.assertIn('CRCs', gaps)
+        self.assertIn('exists in this base', gaps)
+        self.assertNotIn('is absent from this source', gaps)
+
+    def test_hard_gaps_name_the_symbols_this_base_is_missing(self):
+        report = a.alignment(STOCK, TARGET, {}, {'ARM', 'NAMESPACES'},
+                             version='4.9.113', stock_version='4.9.113')
+        gaps = report['hard_gaps_not_fixable_by_config']
+        absent = report['stock_only_symbols']
+        named = [s['symbol'] for s in absent if s['class'] == 'unavailable_in_source']
+        self.assertTrue(named)
+        self.assertIn(', '.join(named), ' '.join(gaps))
+        self.assertIn('do not exist as symbols in this tree', ' '.join(gaps))
+
+    def test_source_version_is_read_from_the_kernel_makefile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, 'Makefile').write_text('VERSION = 4\nPATCHLEVEL = 9\nSUBLEVEL = 113\n')
+            self.assertEqual(a.source_version(tmp), '4.9.113')
+            Path(tmp, 'Makefile').write_text('NAME = nothing\n')
+            self.assertIsNone(a.source_version(tmp))
+        self.assertIsNone(a.source_version(None))
+
 
 class CommandLineTests(unittest.TestCase):
     def run_tool(self, *args):

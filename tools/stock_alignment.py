@@ -113,7 +113,57 @@ def classify_stock_only(symbol, value, in_source):
     return 'available_but_off', 'Exists in this source but is not enabled.'
 
 
-def alignment(stock_text, target_text, requested, source_symbols=None):
+def source_version(source):
+    """VERSION.PATCHLEVEL.SUBLEVEL of a kernel tree, or None."""
+    if not source:
+        return None
+    parts = {}
+    for line in (Path(source)/'Makefile').read_text(errors='replace').splitlines()[:8]:
+        key, _, value = line.partition('=')
+        if key.strip() in ('VERSION', 'PATCHLEVEL', 'SUBLEVEL'):
+            parts[key.strip()] = value.strip()
+    if len(parts) != 3:
+        return None
+    return '.'.join(parts[k] for k in ('VERSION', 'PATCHLEVEL', 'SUBLEVEL'))
+
+
+def hard_gaps(source_symbols, absent, version, stock_version, qtaguid_native):
+    """State what a config change cannot fix, in terms of this exact tree."""
+    same_version = bool(version) and version == stock_version
+    if same_version:
+        abi = ('Stock vendor modules were built against %s with CONFIG_MODVERSIONS=y. '
+               'This tree is also %s, so vermagic can match, but the symbol CRCs are '
+               'computed from the exact vendor source and its config, not from the '
+               'version number alone: a different %s tree still produces different CRCs. '
+               'Rebuilding those modules from their own source against this tree is '
+               'required; force-loading is not an option.'
+               % (stock_version, version, stock_version))
+    else:
+        abi = ('Stock vendor modules were built against %s with CONFIG_MODVERSIONS=y; '
+               'this tree is %s, so their CRC/vermagic cannot match. Rebuilding '
+               'those modules from source is required; force-loading is not an option.'
+               % (stock_version, version or 'a newer release'))
+    gaps = [abi]
+    if qtaguid_native:
+        gaps.append('CONFIG_NETFILTER_XT_MATCH_QTAGUID exists in this base, so Android '
+                    'network accounting is a config choice here; the remaining blocker '
+                    'for stock tethering modules is still the CRC mismatch above.')
+    else:
+        gaps.append('CONFIG_NETFILTER_XT_MATCH_QTAGUID is absent from this source; '
+                    'Android network accounting cannot be restored by a config change.')
+    if absent:
+        gaps.append('These stock symbols do not exist as symbols in this tree: '
+                    + ', '.join(absent) + '.')
+    elif source_symbols is None:
+        gaps.append('CONFIG_AMLOGIC_RESET / CONFIG_AMLOGIC_LCD_SPI / CONFIG_ANON_INODES / '
+                    'CONFIG_CRYPTO_SPECK* / CONFIG_DM_VERITY_HASH_PREFETCH_* / '
+                    'CONFIG_FIQ_* / CONFIG_INPUT_KEYCHORD / CONFIG_NVM / CONFIG_R3964 / '
+                    'CONFIG_USB_RIO500 do not exist as symbols in this tree.')
+    return gaps
+
+
+def alignment(stock_text, target_text, requested, source_symbols=None,
+              version=None, stock_version='4.9.113', qtaguid_native=False):
     stock = values(stock_text)
     target = values(target_text)
     shared = set(stock) & set(target)
@@ -158,17 +208,12 @@ def alignment(stock_text, target_text, requested, source_symbols=None):
         'target_only_enabled': [s for s in source_only if target[s] != 'n'],
         'unexpected_count': counts['unexpected'],
         'config_alignment_without_source_edit': counts['unexpected'] == 0,
-        'hard_gaps_not_fixable_by_config': [
-            'Stock vendor modules were built against 4.9.113 with CONFIG_MODVERSIONS=y; '
-            'this tree is 4.9.337, so their CRC/vermagic cannot match. Rebuilding '
-            'those modules from source is required; force-loading is not an option.',
-            'CONFIG_NETFILTER_XT_MATCH_QTAGUID is absent from this source; Android '
-            'network accounting cannot be restored by a config change.',
-            'CONFIG_AMLOGIC_RESET / CONFIG_AMLOGIC_LCD_SPI / CONFIG_ANON_INODES / '
-            'CONFIG_CRYPTO_SPECK* / CONFIG_DM_VERITY_HASH_PREFETCH_* / '
-            'CONFIG_FIQ_* / CONFIG_INPUT_KEYCHORD / CONFIG_NVM / CONFIG_R3964 / '
-            'CONFIG_USB_RIO500 do not exist as symbols in this tree.',
-        ],
+        'source_version': version,
+        'stock_version': stock_version,
+        'hard_gaps_not_fixable_by_config': hard_gaps(
+            source_symbols,
+            [item['symbol'] for item in missing if item['class'] == 'unavailable_in_source'],
+            version, stock_version, qtaguid_native),
     }
 
 
@@ -179,6 +224,12 @@ def main(argv=None):
     parser.add_argument('--source', help='pinned kernel tree to check symbol existence')
     parser.add_argument('--requested', nargs='+', default=[],
                         help='container target fragments (default: none)')
+    parser.add_argument('--source-version', help='kernel version of --source '
+                        '(detected from its Makefile when omitted)')
+    parser.add_argument('--stock-version', default='4.9.113',
+                        help='kernel version the stock config came from')
+    parser.add_argument('--qtaguid-native', action='store_true',
+                        help='this base ships CONFIG_NETFILTER_XT_MATCH_QTAGUID')
     parser.add_argument('--output', required=True, help='JSON report path')
     args = parser.parse_args(argv)
 
@@ -192,15 +243,19 @@ def main(argv=None):
     if args.source and not source_symbols:
         raise SystemExit('no Kconfig symbols found in --source')
 
+    version = args.source_version or source_version(args.source)
     report = alignment(Path(args.stock).read_text(),
                        Path(args.target).read_text(),
                        requested_symbols(args.requested),
-                       source_symbols)
+                       source_symbols,
+                       version=version,
+                       stock_version=args.stock_version,
+                       qtaguid_native=args.qtaguid_native)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + '\n')
 
     counts = report['class_counts']
-    print(f"shared={report['shared_symbols']} equal={report['equal_shared_symbols']} "
+    print(f"source_version={report['source_version']} shared={report['shared_symbols']} equal={report['equal_shared_symbols']} "
           f"changed={report['changed_shared_symbols']} "
           f"stock_only={report['stock_only']} target_only={report['target_only']}")
     print('classes: ' + ', '.join(f'{k}={v}' for k, v in counts.items() if v))

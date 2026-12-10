@@ -1,0 +1,55 @@
+{
+  "scope": "Pinned kernel source bases for the ARM32 stock-aligned build. Each base is fetched by commit and verified by tarball SHA-256 in CI; nothing here claims module ABI, boot or runtime equivalence.",
+  "default": "lineage-4.9.337",
+  "bases": {
+    "lineage-4.9.337": {
+      "role": "Reference base used until now: newer 4.9 stable, Amlogic GXL/G12 vendor patches.",
+      "repository": "LineageOS/android_kernel_amlogic_linux-4.9",
+      "ref": "lineage-22.2",
+      "commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+      "kernel_version": "4.9.337",
+      "archive": "https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9/tar.gz/f90a00481e81b9ac4ebeabb8e706a87e25249890",
+      "archive_sha256": "eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0",
+      "arm32_defconfig": "meson64_a32_defconfig",
+      "qtaguid_native": false,
+      "port_overrides": null,
+      "known_gaps": [
+        "CONFIG_NETFILTER_XT_MATCH_QTAGUID does not exist; the driver source is absent.",
+        "CONFIG_AMLOGIC_RESET, CONFIG_ANON_INODES, CONFIG_CRYPTO_SPECK*, CONFIG_DM_VERITY_HASH_PREFETCH_*, CONFIG_FIQ_*, CONFIG_INPUT_KEYCHORD, CONFIG_NVM, CONFIG_R3964, CONFIG_USB_RIO500 do not exist as symbols.",
+        "The ARM unwinder is a Kconfig choice, so stock's independent ARM_UNWIND=y plus FRAME_POINTER=y cannot both be set."
+      ]
+    },
+    "amlogic-4.9.113": {
+      "role": "Downgraded base: same 4.9.113 release line as the stock kernel, Amlogic G12A/G12B Android vendor tree.",
+      "repository": "hardkernel/linux",
+      "ref": "odroidg12-4.9.y-android",
+      "commit": "2ab6e98ee864021111db475f5e9d5726e5cfea07",
+      "kernel_version": "4.9.113",
+      "archive": "https://codeload.github.com/hardkernel/linux/tar.gz/2ab6e98ee864021111db475f5e9d5726e5cfea07",
+      "archive_sha256": "255c76b810906801fc82826c750d8e9846ad3d8a6e3c74c06f152f1cb777e2d9",
+      "archive_bytes": 149567354,
+      "arm32_defconfig": "meson64_a32_defconfig",
+      "qtaguid_native": true,
+      "port_overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
+      "why_this_base": [
+        "Kernel release is exactly 4.9.113, the release the stock config and the stock vermagic come from.",
+        "It is the Amlogic G12A/G12B Android vendor tree (arch/arm/configs/meson64_a32_defconfig exists), the closest public line to a GXLX2 Android 9 box.",
+        "Only two vendor trees with this exact release were found; this one misses 8 of the 1,616 explicitly set stock symbols, khadas/linux@amlogic misses 16, so this is the closer of the two."
+      ],
+      "stock_symbol_gaps": [
+        "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+        "CONFIG_AMLOGIC_UVM_ALLOCATOR",
+        "CONFIG_AMLOGIC_UVM_CORE",
+        "CONFIG_AMLOGIC_V4L_VIDEO3",
+        "CONFIG_AMLOGIC_VIDEO_CAPTURE_GC2145_MIPI",
+        "CONFIG_AMLOGIC_VIDEO_COMPOSER",
+        "CONFIG_AMLOGIC_VIDEO_TUNNEL"
+      ],
+      "stock_symbol_gap_note": "7 vendor media/UVM symbols of the stock config do not exist in this tree, plus CONFIG_AMLOGIC_PINCTRL_MESON_GXLX which is a symbol this repository adds itself by recovering the stock pin tables. The 7 are a real gap: the vendor media stack of this base is a different generation than the stock one.",
+      "caveats": [
+        "Same release number is NOT the same source. CONFIG_MODVERSIONS=y CRCs are computed from the exact vendor source and config, so stock .ko files still need rebuilding against this tree; only vermagic can be made to match.",
+        "No hardware, boot, Droidspaces runtime or vendor module load has been tested on this base."
+      ]
+    }
+  }
+}
