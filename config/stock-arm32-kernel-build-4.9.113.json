@@ -1,13 +1,13 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48503701928",
-  "source_recipe_commit": "49b12b52e37228c47190aa3e9bdd63d0440e3f65",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48504105671",
+  "source_recipe_commit": "6adcbe154e1ac51bc02c6209f1c954117ad21ee8",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
-  "config_outcome": "failure",
-  "alignment_outcome": "skipped",
-  "build_outcome": "skipped",
-  "fit_outcome": "skipped",
-  "external_outcome": "skipped",
+  "config_outcome": "success",
+  "alignment_outcome": "success",
+  "build_outcome": "success",
+  "fit_outcome": "success",
+  "external_outcome": "failure",
   "ready_for_flash": false,
   "device_tested": false,
   "source-pin": {
@@ -406,6 +406,748 @@
     ],
     "config_similarity_is_not_source_or_hardware_equivalence": true
   },
+  "stock-vs-source-normalized": {
+    "stock_symbols": 4516,
+    "source_symbols": 4497,
+    "shared_symbols": 4495,
+    "equal_shared_symbols": 4495,
+    "changed_shared_symbols": 0,
+    "stock_symbols_absent_from_source": 21,
+    "source_symbols_absent_from_stock": 2,
+    "equal_shared_percent": 100.0,
+    "changes": [],
+    "stock_only": [
+      {
+        "symbol": "CONFIG_AMLKARAOKE",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DDR_BANDWIDTH_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DMC_MONITOR_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_FIRMWARE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_HIFI4DSP",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER_CORE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER_MESON",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER_PROTOCOL",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRCUT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_EXTERN_I2C_CS602",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_TM2",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_PIXEL_PROBE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_SLAB_TRACE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_ALLOCATOR",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_CORE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_V4L_VIDEO3",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_COMPOSER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_TUNNEL",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_WATCHPOINT",
+        "value": "y"
+      }
+    ],
+    "source_only": [
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_DM_ANDROID_VERITY",
+        "value": "n"
+      }
+    ],
+    "config_similarity_is_not_source_or_hardware_equivalence": true
+  },
+  "stock-vs-container-target": {
+    "stock_symbols": 4516,
+    "source_symbols": 4530,
+    "shared_symbols": 4495,
+    "equal_shared_symbols": 4480,
+    "changed_shared_symbols": 15,
+    "stock_symbols_absent_from_source": 21,
+    "source_symbols_absent_from_stock": 35,
+    "equal_shared_percent": 99.666,
+    "changes": [
+      {
+        "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_BRIDGE_NETFILTER",
+        "stock": "m",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_CFS_BANDWIDTH",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_DEVICE",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_NET_PRIO",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_PIDS",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_FW_LOADER_USER_HELPER_FALLBACK",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_LOCALVERSION_AUTO",
+        "stock": "y",
+        "source": "n"
+      },
+      {
+        "symbol": "CONFIG_MEMCG",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_NAMESPACES",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_OVERLAY_FS",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_SYSVIPC",
+        "stock": "n",
+        "source": "y"
+      },
+      {
+        "symbol": "CONFIG_VETH",
+        "stock": "n",
+        "source": "y"
+      }
+    ],
+    "stock_only": [
+      {
+        "symbol": "CONFIG_AMLKARAOKE",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DDR_BANDWIDTH_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DMC_MONITOR_GX",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_FIRMWARE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_HIFI4DSP",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER_CORE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER_MESON",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER_PROTOCOL",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRCUT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_EXTERN_I2C_CS602",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_TM2",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_PIXEL_PROBE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_SLAB_TRACE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_ALLOCATOR",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_CORE",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_V4L_VIDEO3",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_COMPOSER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_TUNNEL",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_WATCHPOINT",
+        "value": "y"
+      }
+    ],
+    "source_only": [
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_DM_ANDROID_VERITY",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_FW_LOADER_USER_HELPER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_IPC_NS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_MEMCG_SWAP",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_MEMCG_SWAP_ENABLED",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_NET_NS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_NFT_COMPAT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_COUNTER",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_CT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_EXTHDR",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_HASH",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_LIMIT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_LOG",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_MASQ",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_META",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_NAT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_NUMGEN",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_QUEUE",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_QUOTA",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_REDIR",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_REJECT",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_SET_HASH",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NFT_SET_RBTREE",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_ARP",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_BRIDGE",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_INET",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_IPV4",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_IPV6",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES_NETDEV",
+        "value": "n"
+      },
+      {
+        "symbol": "CONFIG_PAGE_COUNTER",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_PID_NS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_SYSVIPC_SYSCTL",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_USER_NS",
+        "value": "y"
+      },
+      {
+        "symbol": "CONFIG_UTS_NS",
+        "value": "y"
+      }
+    ],
+    "config_similarity_is_not_source_or_hardware_equivalence": true
+  },
+  "config-result": {
+    "all_requested_container_options_resolved": true,
+    "missing_or_dropped_options": {},
+    "architecture_or_security_errors": {},
+    "build_input": "EXTRACTED STOCK CONFIG, not source defconfig",
+    "source_commit": "76de9b2a7a4124a9fc4ff9f1a23bf0e712c5b3a0",
+    "source_version": "4.9.113",
+    "source_repo": "khadas/linux",
+    "droidspaces_reference_commit": "0fbda4015a33543162269fd229e08634934d2297",
+    "native_ARM32_requested": true,
+    "droidspaces_runtime_tested": false,
+    "full_hardware_parity_verified": false,
+    "upstream_non_GKI_patches_review_pending": false,
+    "cgroup_prefix_patch_adapted": true,
+    "qtaguid_patch_not_applicable_driver_absent": false,
+    "qtaguid_native_in_base": true,
+    "ready_for_flash": false
+  },
+  "stock-alignment": {
+    "scope": "Config comparison only; NOT source, ABI, module or hardware equivalence. String values are redacted.",
+    "stock_symbols": 4516,
+    "target_symbols": 4530,
+    "shared_symbols": 4495,
+    "equal_shared_symbols": 4480,
+    "changed_shared_symbols": 15,
+    "stock_only": 21,
+    "target_only": 35,
+    "equal_shared_percent": 99.666,
+    "class_counts": {
+      "container_required": 13,
+      "stock_restoration": 0,
+      "build_identity": 1,
+      "security_tradeoff": 1,
+      "driver_variant": 0,
+      "unwinder_choice": 0,
+      "off_in_target": 0,
+      "unavailable_in_source": 21,
+      "available_but_off": 0,
+      "unexpected": 0
+    },
+    "changes": [
+      {
+        "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
+        "class": "security_tradeoff",
+        "note": "Android paranoid-network gate disabled so containers created by Droidspaces can open sockets without host AID_INET membership; stock Android had it enabled.",
+        "stock": "y",
+        "target": "n"
+      },
+      {
+        "symbol": "CONFIG_BRIDGE_NETFILTER",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "m",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CFS_BANDWIDTH",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_DEVICE",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_NET_PRIO",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_PIDS",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_FW_LOADER_USER_HELPER_FALLBACK",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_LOCALVERSION_AUTO",
+        "class": "build_identity",
+        "note": "Build naming only; changes vermagic, not behaviour.",
+        "stock": "y",
+        "target": "n"
+      },
+      {
+        "symbol": "CONFIG_MEMCG",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_NAMESPACES",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_OVERLAY_FS",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_SYSVIPC",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_VETH",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      }
+    ],
+    "stock_only_symbols": [
+      {
+        "symbol": "CONFIG_AMLKARAOKE",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DDR_BANDWIDTH_GX",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_DMC_MONITOR_GX",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_FIRMWARE",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_HIFI4DSP",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER_CORE",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER_MESON",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRBLASTER_PROTOCOL",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_IRCUT",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_EXTERN_I2C_CS602",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_TM2",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_PIXEL_PROBE",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_SLAB_TRACE",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_ALLOCATOR",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_UVM_CORE",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_V4L_VIDEO3",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_COMPOSER",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_VIDEO_TUNNEL",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_WATCHPOINT",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      }
+    ],
+    "target_only_enabled": [
+      "CONFIG_FW_LOADER_USER_HELPER",
+      "CONFIG_IPC_NS",
+      "CONFIG_MEMCG_SWAP",
+      "CONFIG_MEMCG_SWAP_ENABLED",
+      "CONFIG_NET_NS",
+      "CONFIG_PAGE_COUNTER",
+      "CONFIG_PID_NS",
+      "CONFIG_SYSVIPC_SYSCTL",
+      "CONFIG_USER_NS",
+      "CONFIG_UTS_NS"
+    ],
+    "unexpected_count": 0,
+    "config_alignment_without_source_edit": true,
+    "source_version": "4.9.113",
+    "stock_version": "4.9.113",
+    "hard_gaps_not_fixable_by_config": [
+      "Stock vendor modules were built against 4.9.113 with CONFIG_MODVERSIONS=y. This tree is also 4.9.113, so vermagic can match, but the symbol CRCs are computed from the exact vendor source and its config, not from the version number alone: a different 4.9.113 tree still produces different CRCs. Rebuilding those modules from their own source against this tree is required; force-loading is not an option.",
+      "CONFIG_NETFILTER_XT_MATCH_QTAGUID exists in this base, so Android network accounting is a config choice here; the remaining blocker for stock tethering modules is still the CRC mismatch above.",
+      "These stock symbols do not exist as symbols in this tree: CONFIG_AMLKARAOKE, CONFIG_AMLOGIC_DDR_BANDWIDTH_GX, CONFIG_AMLOGIC_DMC_MONITOR_GX, CONFIG_AMLOGIC_FIRMWARE, CONFIG_AMLOGIC_HIFI4DSP, CONFIG_AMLOGIC_ION_DELAY_ALLOC, CONFIG_AMLOGIC_IRBLASTER_CORE, CONFIG_AMLOGIC_IRBLASTER_MESON, CONFIG_AMLOGIC_IRBLASTER_PROTOCOL, CONFIG_AMLOGIC_IRCUT, CONFIG_AMLOGIC_LCD_EXTERN_I2C_CS602, CONFIG_AMLOGIC_LCD_SPI, CONFIG_AMLOGIC_PINCTRL_MESON_TM2, CONFIG_AMLOGIC_PIXEL_PROBE, CONFIG_AMLOGIC_SLAB_TRACE, CONFIG_AMLOGIC_UVM_ALLOCATOR, CONFIG_AMLOGIC_UVM_CORE, CONFIG_AMLOGIC_V4L_VIDEO3, CONFIG_AMLOGIC_VIDEO_COMPOSER, CONFIG_AMLOGIC_VIDEO_TUNNEL, CONFIG_AMLOGIC_WATCHPOINT."
+    ]
+  },
   "ARM32-source-edits": {
     "source": ".cache/a32/kernel",
     "kernel_version": "4.9.113",
@@ -522,5 +1264,604 @@
       }
     ],
     "tree_modified": true
+  },
+  "stock-gxlx-pinctrl-recovery": {
+    "state": "gxlx-source-reconstructed-not-yet-compiled",
+    "stock_tables_recovered_and_matched": true,
+    "driver_sha256": "ae86591040d6b67b183a5b8d2b16c4637450cd9aa9ff2ccd4adde23f49222bfd",
+    "gpio_numbering_replaced_with_gxl": false,
+    "hardware_tested": false,
+    "board_install_approved": false,
+    "dtb_modified": false
+  },
+  "boot-fit": {
+    "kernel_zimage_bytes": 9459328,
+    "kernel_wrapped_bytes": 9459392,
+    "ramdisk_bytes": 1486460,
+    "multidtb_bytes": 180224,
+    "boot_partition_bytes": 16777216,
+    "boot_used_padded_bytes": 11128832,
+    "boot_spare_bytes": 5648384,
+    "fits_whole_boot_partition": true,
+    "stock_ramdisk_preserved": true,
+    "stock_multidtb_preserved": true,
+    "stock_load_addresses_preserved": true,
+    "kernel_payload_readback_verified": true,
+    "boot_sha256": "4973efa621f611c9af647fcf5fc4991d33c3cd586d7a9538022262f4f6955343",
+    "board_boot_tested": false,
+    "module_compatibility_verified": false,
+    "droidspaces_runtime_tested": false,
+    "ready_for_flash": false,
+    "vmlinux_architecture": "ELF32 EM_ARM"
+  },
+  "built-modules": {
+    "scope": "New in-tree modules only; not a complete replacement for vendor modules.",
+    "modules": [
+      {
+        "path": "drivers/amlogic/ddr_tool/ddr_window.ko",
+        "bytes": 132652,
+        "sha256": "f63b83661cb6f05011a7ded42c5adcfc2fe4c3fa4bb64fea5e01644af1455903",
+        "modinfo": {
+          "license": [
+            "GPL v2"
+          ],
+          "depends": [
+            ""
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/media/usb/gspca/gspca_main.ko",
+        "bytes": 411552,
+        "sha256": "3634bc50ccfb7ea868ce620c291eae82c9afb0883cd3f82713a8ddffd75a0cba",
+        "modinfo": {
+          "license": [
+            "GPL"
+          ],
+          "srcversion": [
+            "3B347441C25CC5199B44097"
+          ],
+          "depends": [
+            ""
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/net/wireless/ath/ath.ko",
+        "bytes": 1151316,
+        "sha256": "8eb4a83328e69abb3ef8f84639e751596557b256fd92884e52edbb10ce1d35cd",
+        "modinfo": {
+          "license": [
+            "Dual BSD/GPL"
+          ],
+          "depends": [
+            ""
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/net/wireless/ath/ath10k/ath10k_core.ko",
+        "bytes": 6073576,
+        "sha256": "b0f04068a147270dfef07dbd7921ba34653c86d9964d3d1ecab94c78752d3940",
+        "modinfo": {
+          "license": [
+            "Dual BSD/GPL"
+          ],
+          "depends": [
+            "ath"
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/net/wireless/ath/ath10k/ath10k_pci.ko",
+        "bytes": 783660,
+        "sha256": "0a5c172178df8e2684c523b1a67d01da8d109b6b2431be47815c2c11e730bdcc",
+        "modinfo": {
+          "license": [
+            "Dual BSD/GPL"
+          ],
+          "depends": [
+            "ath10k_core"
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/video/backlight/lcd.ko",
+        "bytes": 145180,
+        "sha256": "33e36405b8da11216421bc62e578c7e7e40f1e95eff4dca04dd29a9ffc8e2116",
+        "modinfo": {
+          "license": [
+            "GPL"
+          ],
+          "depends": [
+            ""
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      }
+    ],
+    "built_module_count": 6,
+    "stock_inventory_module_count": 62,
+    "stock_inventory_names_without_built_counterpart": [
+      "8188eu.ko",
+      "8189es.ko",
+      "8189fs.ko",
+      "8723bs.ko",
+      "8723bu.ko",
+      "8723ds.ko",
+      "8723du.ko",
+      "8821au.ko",
+      "8821cs.ko",
+      "8821cu.ko",
+      "8822bs.ko",
+      "8822bu.ko",
+      "8822cs.ko",
+      "aml_hardware_dmx.ko",
+      "amvdec_avs.ko",
+      "amvdec_avs2.ko",
+      "amvdec_h264.ko",
+      "amvdec_h264mvc.ko",
+      "amvdec_h265.ko",
+      "amvdec_mavs.ko",
+      "amvdec_mh264.ko",
+      "amvdec_mjpeg.ko",
+      "amvdec_mmjpeg.ko",
+      "amvdec_mmpeg12.ko",
+      "amvdec_mmpeg4.ko",
+      "amvdec_mpeg12.ko",
+      "amvdec_mpeg4.ko",
+      "amvdec_real.ko",
+      "amvdec_vc1.ko",
+      "amvdec_vp9.ko",
+      "bcmdhd.ko",
+      "btmtk_usb.ko",
+      "btmtksdio.ko",
+      "btusb.ko",
+      "ci.ko",
+      "cimax-usb.ko",
+      "decoder_common.ko",
+      "dhd.ko",
+      "encoder.ko",
+      "firmware.ko",
+      "hdr10_tmo_alg.ko",
+      "mali.ko",
+      "media_clock.ko",
+      "mt7601usta.ko",
+      "mt7603usta.ko",
+      "mtprealloc.ko",
+      "rtk_btusb.ko",
+      "sprdbt_tty.ko",
+      "sprdwl_ng.ko",
+      "ssv6051.ko",
+      "ssv6x5x.ko",
+      "ssv_hwif_ctrl.ko",
+      "stream_input.ko",
+      "tb_detect.ko",
+      "uwe5621_bsp_sdio.ko",
+      "vpu.ko",
+      "wlan_6174.ko",
+      "wlan_9377.ko",
+      "wlan_9379.ko",
+      "wlan_mt7663_sdio.ko",
+      "wlan_mt76x8_sdio.ko",
+      "wlan_mt76x8_usb.ko"
+    ],
+    "module_abi_verified_against_stock": false,
+    "hardware_tested": false,
+    "ready_for_flash": false,
+    "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
+    "archive_sha256": "0ffb583d5cdd5946f308f38990c2cb41a618d9c25c0bf07c180cad02f4621e26"
+  },
+  "external-probes": {
+    "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
+    "results": [
+      {
+        "id": "bluetooth",
+        "repository": "realme-kernel-opensource/realme_C3_C3i_6i_7i__Narzo_10_10A_20_30A__AndroidR-kernel-source",
+        "commit": "6a343b86c6dcfb882c4b19d3335f4e39fac09a55",
+        "build_exit_code": 0,
+        "source_edits": [
+          {
+            "file": "Makefile",
+            "reason": "The real target kernel exports one-argument wakeup_source_register. The forced Realme-only flag selects a two-argument backport; make this flag conditional on the actual target kernel config rather than removing wakeup support.",
+            "old_sha256": "7afdff36ac428530272fd58d9be855c5b39508eb437178ab8c25857fbf712255",
+            "new_sha256": "4479c7f1ad73e459f9f371135cb09801fc642ff296c26966173b6dd198f5707e"
+          }
+        ],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "btmtksdio.ko",
+            "bytes": 906180,
+            "sha256": "d64160d59f661671d9204318aef00bfd552bae32c6f44257b63e9e5f9ff5f65a",
+            "modinfo": {
+              "license": [
+                "GPL v2"
+              ],
+              "srcversion": [
+                "CD52109202AC50F9673A28D"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "btmtksdio.ko",
+            "versioned_symbol_count": 121,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 121,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "media",
+        "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media",
+        "commit": "1b00543d58963a80b7bd76c5892cbb4c0243a968",
+        "build_exit_code": 2,
+        "source_edits": [],
+        "diagnostics": [
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/common/firmware/../../frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/../frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:132:15: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:133:45: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:168:31: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:171:51: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:173:61: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs/../utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
+          "make[3]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:341: /home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:648: /home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out] Error 2",
+          "make[4]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/media/drivers/common/firmware/firmware_drv.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/amvdec_ports/aml_vcodec_dec.h:26:10: fatal error: linux/amlogic/media/video_sink/v4lvideo_ext.h: No such file or directory",
+          "make[5]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec_v4l2_buffer_ops.o] Error 1",
+          "make[4]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/parser/hw_demux/aml_dmx.o] Error 1",
+          "make[3]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:648: /home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/parser/hw_demux] Error 2",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec_power_ctrl.c:22:10: fatal error: dt-bindings/power/sc2-pd.h: No such file or directory",
+          "make[5]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec_power_ctrl.o] Error 1",
+          "make[4]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:648: /home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils] Error 2",
+          "make[3]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:648: /home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder] Error 2",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:648: /home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider] Error 2",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:648: /home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input] Error 2",
+          "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1623: _module_/home/runner/work/3/3/.cache/a32/external/media/drivers] Error 2",
+          "make: *** [Makefile:152: sub-make] Error 2"
+        ],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 74,
+        "distinct_compiler_errors": [
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/common/firmware/../../frame_provider/decoder/utils/vdec.h:310:25: error: field \u2018fcc_mode\u2019 has incomplete type",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/fake_video_out/fake_video.c:132:15: error: \u2018struct vframe_s\u2019 has no member named \u2018fence\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/amvdec_ports/aml_vcodec_dec.h:26:10: fatal error: linux/amlogic/media/video_sink/v4lvideo_ext.h: No such file or directory",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs/avs.c:828:20: error: \u2018VFRAME_EVENT_RECEIVER_REQ_STATE\u2019 undeclared (first use in this function); did you mean \u2018VFRAME_EVENT_RECEIVER_RESET\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs/avs.c:831:24: error: invalid use of undefined type \u2018struct provider_state_req_s\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs/avs.c:831:38: error: \u2018REQ_STATE_SECURE\u2019 undeclared (first use in this function)",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_sink/encoder/h264/encoder.c:54:10: fatal error: dt-bindings/power/sc2-pd.h: No such file or directory",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/common/media_clock/../chips/chips.c:150:10: error: \u2018VFORMAT_AV1\u2019 undeclared here (not in a function); did you mean \u2018VFORMAT_AVS\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:4172:11: error: \u2018struct vframe_s\u2019 has no member named \u2018sidebind_type\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:4173:11: error: \u2018struct vframe_s\u2019 has no member named \u2018sidebind_channel_id\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:4759:41: error: \u2018struct vdec_info\u2019 has no member named \u2018i_decoded_frames\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:4761:41: error: \u2018struct vdec_info\u2019 has no member named \u2018p_decoded_frames\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:4763:41: error: \u2018struct vdec_info\u2019 has no member named \u2018b_decoded_frames\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:4767:30: error: \u2018struct vdec_info\u2019 has no member named \u2018bit_depth_luma\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:4768:30: error: \u2018struct vdec_info\u2019 has no member named \u2018bit_depth_chroma\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:4769:30: error: \u2018struct vdec_info\u2019 has no member named \u2018double_write_mode\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:4968:50: error: invalid use of undefined type \u2018struct vdec_frames_s\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:6316:16: error: \u2018struct vdec_info\u2019 has no member named \u2018i_lost_frames\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:6317:16: error: \u2018struct vdec_info\u2019 has no member named \u2018i_concealed_frames\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:6319:16: error: \u2018struct vdec_info\u2019 has no member named \u2018p_lost_frames\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:6320:16: error: \u2018struct vdec_info\u2019 has no member named \u2018p_concealed_frames\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:6322:16: error: \u2018struct vdec_info\u2019 has no member named \u2018b_lost_frames\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:6323:16: error: \u2018struct vdec_info\u2019 has no member named \u2018b_concealed_frames\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/avs2/vavs2.c:6414:54: error: \u2018TRICKMODE_I_HEVC\u2019 undeclared (first use in this function); did you mean \u2018TRICKMODE_I\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/common/media_clock/clk/clk.c:338:30: error: \u2018VFORMAT_AV1\u2019 undeclared (first use in this function); did you mean \u2018VFORMAT_AVS\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/media_sync/media_sync_dev.c:382:29: error: \u2018MEDIASYNC_MAJOR\u2019 undeclared (first use in this function); did you mean \u2018VIDEOSYNC_MAJOR\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2063:14: error: \u2018AMSTREAM_GET_VPTS_U64\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_GET_VPTS\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2064:32: error: implicit declaration of function \u2018timestamp_vpts_get_u64\u2019; did you mean \u2018timestamp_vpts_get\u2019? [-Werror=implicit-function-declaration]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2066:14: error: \u2018AMSTREAM_GET_APTS_U64\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_GET_APTS\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2067:32: error: implicit declaration of function \u2018timestamp_apts_get_u64\u2019; did you mean \u2018timestamp_apts_get\u2019? [-Werror=implicit-function-declaration]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2149:14: error: \u2018AMSTREAM_GET_OFFSET\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_GET_APTS\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2414:14: error: \u2018AMSTREAM_SET_WORKMODE\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_SET_DRMMODE\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2415:14: error: \u2018AMSTREAM_SET_FCC_MODE\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_SET_TRICKMODE\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2419:53: error: \u2018FCC_DEC_MODE\u2019 undeclared (first use in this function)",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2428:37: error: \u2018FCC_DISCARD_MODE\u2019 undeclared (first use in this function)",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2491:14: error: \u2018AMSTREAM_SET_VIDEO_ID\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_SET_VID\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2507:14: error: \u2018AMSTREAM_SET_DMC_URGENT\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_SET_VSYNC_UPINT\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2679:14: error: \u2018AMSTREAM_GET_EX_WR_COUNT\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_GET_EX_ADECSTAT\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2688:26: error: \u2018struct am_ioctl_parm_ex\u2019 has no member named \u2018wr_count\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2798:14: error: \u2018AMSTREAM_SET_PTR_HDR10P_DATA\u2019 undeclared (first use in this function)",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2860:14: error: \u2018AMSTREAM_IOC_GET_MVDECINFO\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_IOC_GET_AVINFO\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2867:56: error: invalid application of \u2018sizeof\u2019 to incomplete type \u2018struct vframe_counter_s\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2878:52: error: invalid use of undefined type \u2018struct av_param_mvdec_t\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2897:59: error: passing argument 2 of \u2018vdec_get_frame_vdec\u2019 from incompatible pointer type [-Werror=incompatible-pointer-types]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2904:72: error: invalid application of \u2018sizeof\u2019 to incomplete type \u2018struct vframe_comm_s\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2910:67: error: invalid application of \u2018sizeof\u2019 to incomplete type \u2018struct av_param_mvdec_t_old\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2914:91: error: invalid use of undefined type \u2018struct av_param_mvdec_t_old\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2915:88: error: invalid use of undefined type \u2018struct vframe_counter_s\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2916:88: error: invalid application of \u2018sizeof\u2019 to incomplete type \u2018struct vframe_counter_s_old\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2927:74: error: invalid application of \u2018sizeof\u2019 to incomplete type \u2018struct av_param_mvdec_t\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2975:60: error: implicit declaration of function \u2018get_first_pic_coming\u2019 [-Werror=implicit-function-declaration]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2978:52: error: implicit declaration of function \u2018tsync_get_vpts_error_num\u2019 [-Werror=implicit-function-declaration]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2980:52: error: implicit declaration of function \u2018tsync_get_apts_error_num\u2019 [-Werror=implicit-function-declaration]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2983:62: error: implicit declaration of function \u2018get_toggle_frame_count\u2019 [-Werror=implicit-function-declaration]",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2987:48: error: \u2018struct av_info_t\u2019 has no member named \u2018dec_video_bps\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:3719:14: error: \u2018AMSTREAM_IOC_SET_CRC\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_IOC_SET_EX\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:3720:39: error: storage size of \u2018crc_info\u2019 isn\u2019t known",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:3724:32: error: invalid application of \u2018sizeof\u2019 to incomplete type \u2018struct usr_crc_info_t\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:3746:43: error: invalid use of undefined type \u2018struct usr_crc_info_t\u2019",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:3751:14: error: \u2018AMSTREAM_IOC_GET_CRC_CMP_RESULT\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_IOC_SET_DEC_RESET\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:3772:14: error: \u2018AMSTREAM_IOC_INIT_EX_STBUF\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_IOC_SET_EX\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:3795:14: error: \u2018AMSTREAM_IOC_WR_STBUF_META\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_IOC_UD_BUF_READ\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:3825:14: error: \u2018AMSTREAM_IOC_GET_STBUF_STATUS\u2019 undeclared (first use in this function); did you mean \u2018AMSTREAM_GET_EX_VF_STATUS\u2019?",
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/vdec_input.c:232:57: error: passing argument 1 of \u2018codec_mm_dma_free_coherent\u2019 makes pointer from integer without a cast [-Werror=int-conversion]"
+        ],
+        "distinct_compiler_errors_omitted": 10
+      },
+      {
+        "id": "mali",
+        "repository": "khadas/android_vendor_amlogic_gpu",
+        "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
+        "build_exit_code": 0,
+        "source_edits": [],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "mali.ko",
+            "bytes": 6729084,
+            "sha256": "f4ca090fab9cdba4a4e58e3fd0c891c040df8027ccb3e660cd5038798704e952",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "srcversion": [
+                "709E3714C6E43C991D32BBB"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "mali.ko",
+            "versioned_symbol_count": 190,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 190,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "wifi",
+        "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
+        "commit": "43357a9d8d9bc2f44b89a0ef5775f5e6f122d766",
+        "build_exit_code": 2,
+        "source_edits": [
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+            "reason": "Copy the 24 bytes of caller-supplied PFMU array, not bytes starting at the local pointer variable. Array parameter decays to UINT_16*. Same bug produced actual ARM32 stringop-overread failure in preceding candidate; verified present in this pinned source.",
+            "old_sha256": "a6253f74d65cbe304fdd7e57e56bf849f86ae088b612a96ea2fef6bfc1284997",
+            "new_sha256": "ebdeef55587388405ec29bb5ea49ba8e92ed6dd8c144358dfde8d0dd0fe823dd"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+            "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement.",
+            "old_sha256": "ebdeef55587388405ec29bb5ea49ba8e92ed6dd8c144358dfde8d0dd0fe823dd",
+            "new_sha256": "7592ccc1029ba8349414a8db85ee04e0ecd58ee4dd71884917ef0d5b399b4297"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+            "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks.",
+            "old_sha256": "d5da98d5ee03a3dcc208fbfe612cd7cd9beb36eb951be2a142a3819e704f6231",
+            "new_sha256": "fc86b8c3838dc082c793365d12d45498f24d2b547aebf7e6f36d86f28b6d60b6"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+            "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks.",
+            "old_sha256": "fc86b8c3838dc082c793365d12d45498f24d2b547aebf7e6f36d86f28b6d60b6",
+            "new_sha256": "81b262943024d6876a56c7701fe0b8e5f984424d9df323f62923c43c1db36061"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/include/gl_os.h",
+            "reason": "Actual run 48381117231 found pre-4.7 band constants and pre-4.8 bool scan_done API in Android driver. Use real renamed band enums and real cfg80211_scan_info, preserving aborted status and zero-initializing unavailable TSF data. No dummy scan completion or pointer casts.",
+            "old_sha256": "9bad2c280cb572d607f44a0917dca04851fc46ad415fef6eda958a0a8bd05f71",
+            "new_sha256": "5fcd83c8240721582c3a08dc3ad050ad6494f3e28dccba3c1201d2e5f86d7004"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_init.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "2281a12b31bdec655a03f29a4046ef66f4aba31169499f8bd856645936414145",
+            "new_sha256": "bb5cf03262620e1774d1bc2a098b28f3c30cad40ae08467c432cc84c29626772"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_kal.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "c1f203d646c78adcb8cb9a7564ed83fd409d7c3ceacc84a268cd6156ebfa1e40",
+            "new_sha256": "1a9b0ac736feb3a37dd1c2db2a5ac271772652cdec750309c986236ca9e7debe"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "57527b5458d7a6bc0f7aef55417cfb1186560650f8ab6ed5049b1d9db565a894",
+            "new_sha256": "95218e7258654a78d0731450d0eeb2077d85737c919c8dd04b738fb503f3fda8"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "b5ca74d57c07e0a306fbea3ee497cd4b12741ceff3f9717d5926fe8435002b7c",
+            "new_sha256": "cea7a7729344df0170c6970957ebfb9e34bde582044fb7412440dc33ada08fe8"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_kal.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "a9a0888dbbfff2b470479cc0571783aa6d536c37954ab5d0a22d561c98e0349e",
+            "new_sha256": "f012d7e0b025dde292cb278fb22c7f2150b6a78f025d7a6e4a77e87c7ff55c9a"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_bow.c",
+            "reason": "Real GCC -Werror=address in run 48381117231. Remove impossible address-of-embedded-object NULL check after the actual checked kfifo_alloc call, preserving failure cleanup and allocation behavior.",
+            "old_sha256": "4df9d143103212b0bfb856a2746291847f45ce8fcb2425f64b9d19e5cd7b6a8c",
+            "new_sha256": "35780cdd4daf86764ab06646b125ea7b77863d9ff9e1f5139b0596cc4a2672aa"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+            "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM PARAM path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics.",
+            "old_sha256": "4384c5865248237186bc9b912058da118079389f34e39b12f39602f1b9bc83b6",
+            "new_sha256": "8e7f7549193058d0535452fcaf21614dcba4901911b4db78d9f59acd6492101b"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+            "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM INFO path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics.",
+            "old_sha256": "8e7f7549193058d0535452fcaf21614dcba4901911b4db78d9f59acd6492101b",
+            "new_sha256": "b7e17c7e1cde22974cf0e4649758792a4f6676600960b9b15ebbd14f06823fca"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+            "reason": "Actual -Werror=address from run 48385890747 exposed an invalid embedded-array NULL test and missing payload validation. Reject NULL/negative/truncated testmode input before reading the six-byte MAC; accept complete payloads without demanding C tail padding.",
+            "old_sha256": "653366d53aba4c23dd5e3312b19894da2286379b753b016ef568d77bca37bdc9",
+            "new_sha256": "bfcd0a400e3c297a1d3415dca4f78f39357c682e287847e31aa30d35322a1c51"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+            "reason": "Actual -Werror=address: keep the real match_sets pointer check. Within the existing i < n_match_sets loop, the address of an existing array element is not independently nullable; preserve NULL-array handling and SSID copying.",
+            "old_sha256": "bfcd0a400e3c297a1d3415dca4f78f39357c682e287847e31aa30d35322a1c51",
+            "new_sha256": "fbc4c640982b9f9fd01ad9aa43f4d17149ba11acf6a36e35ce71ac6dd4649020"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Audit of the actual array warnings found unvalidated peer-update/rate lengths. Report UPDATE size, reject truncated objects and rate counts above the embedded 50-byte array before any peer mutation. Existing cfg80211 callers pass sizeof(CMD_PEER_UPDATE_T).",
+            "old_sha256": "c45f378c6e7215bddc8424030890812ea8b9e4cc08f31067838410ee28f8f8f1",
+            "new_sha256": "ef804680d5d1c0ae24873a9cc7168c3bb33a4f571d3238ba90a074d2b051e1e5"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Actual -Werror=address: remove only the always-true embedded-array guard, preserving its scope and existing valid-input computations. Real payload/rate-length checks are added before reads.",
+            "old_sha256": "ef804680d5d1c0ae24873a9cc7168c3bb33a4f571d3238ba90a074d2b051e1e5",
+            "new_sha256": "e63cf9413bbbeca34298f187795ea781cba748f3bd29fa9ef88bd2b69b900f7f"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Actual -Werror=address at both band paths. Remove an always-true array test without changing HT flags for valid inputs. This preserves existing behavior; it does not claim to fix or validate peer capability negotiation.",
+            "old_sha256": "e63cf9413bbbeca34298f187795ea781cba748f3bd29fa9ef88bd2b69b900f7f",
+            "new_sha256": "1cac254330bc44450c8be0672da613b64d5af72d6f6ac1c4de7dba6be7a85726"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Actual -Werror=address: preserve the already-unconditional HT capability update scope rather than inventing a new capability predicate without firmware/runtime evidence.",
+            "old_sha256": "1cac254330bc44450c8be0672da613b64d5af72d6f6ac1c4de7dba6be7a85726",
+            "new_sha256": "55aec7f8a36f7275a19c2a1161787824276a1d18765341645156a74f04ee18ac"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+            "reason": "Actual -Werror=address: embedded source MAC is always present. Remove only the impossible NULL test; retain kalP2PCmpBlackList and its rejection/return path, never disable hotspot access checks.",
+            "old_sha256": "ebb24859a2288958a2d6df5217a7084a4e22c4498f41ede11aba12b445d4f27d",
+            "new_sha256": "25a4c3ee66cce06dcf1b64546e6a8a9d2d86d0dd6318cc568f5a2f0418ea7d3b"
+          }
+        ],
+        "diagnostics": [
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/dump.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_lib.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_oid.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_bow.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:334: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/nic/nic.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/common/wlan_p2p.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_rlm.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_bss.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/p2p_rlm_obss.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/chips/mt7668.o] Error 1",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/mgmt/wapi.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:335: /home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/chips/mt6632.o] Error 1",
+          "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1623: _module_/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan] Error 2",
+          "make: *** [Makefile:152: sub-make] Error 2"
+        ],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 1,
+        "distinct_compiler_errors": [
+          "/home/runner/work/3/3/.cache/a32/external/wifi/drv_wlan/MT6632/wlan/os/linux/include/gl_os.h:124:10: fatal error: linux/wakelock.h: No such file or directory"
+        ],
+        "distinct_compiler_errors_omitted": 0
+      }
+    ],
+    "all_compile_probes_passed": false,
+    "stock_hardware_equivalence_verified": false,
+    "ready_for_flash": false
   }
 }
