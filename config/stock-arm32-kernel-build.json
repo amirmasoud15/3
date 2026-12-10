@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48636466499",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48672185492",
   "source_version": "4.9.337",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9",
-  "source_recipe_commit": "eaa2942923d7d8fddaf9fe3c1248b579123d2a32",
+  "source_recipe_commit": "eee36418bab0c34317621d22b4061ee10b487dbf",
   "qtaguid_probe_outcome": "success",
   "qtaguid_identity_probe_outcome": "success",
   "config_outcome": "success",
@@ -4607,13 +4607,13 @@
   },
   "stock-vs-container-target": {
     "stock_symbols": 4516,
-    "source_symbols": 4597,
+    "source_symbols": 4596,
     "shared_symbols": 4500,
-    "equal_shared_symbols": 4483,
-    "changed_shared_symbols": 17,
+    "equal_shared_symbols": 4484,
+    "changed_shared_symbols": 16,
     "stock_symbols_absent_from_source": 16,
-    "source_symbols_absent_from_stock": 97,
-    "equal_shared_percent": 99.622,
+    "source_symbols_absent_from_stock": 96,
+    "equal_shared_percent": 99.644,
     "changes": [
       {
         "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
@@ -4642,11 +4642,6 @@
       },
       {
         "symbol": "CONFIG_CGROUP_PIDS",
-        "stock": "n",
-        "source": "y"
-      },
-      {
-        "symbol": "CONFIG_FW_LOADER_USER_HELPER_FALLBACK",
         "stock": "n",
         "source": "y"
       },
@@ -4891,10 +4886,6 @@
       {
         "symbol": "CONFIG_ENA_ETHERNET",
         "value": "n"
-      },
-      {
-        "symbol": "CONFIG_FW_LOADER_USER_HELPER",
-        "value": "y"
       },
       {
         "symbol": "CONFIG_GENERIC_CPU_VULNERABILITIES",
@@ -5180,15 +5171,15 @@
   "stock-alignment": {
     "scope": "Config comparison only; NOT source, ABI, module or hardware equivalence. String values are redacted.",
     "stock_symbols": 4516,
-    "target_symbols": 4597,
+    "target_symbols": 4596,
     "shared_symbols": 4500,
-    "equal_shared_symbols": 4483,
-    "changed_shared_symbols": 17,
+    "equal_shared_symbols": 4484,
+    "changed_shared_symbols": 16,
     "stock_only": 16,
-    "target_only": 97,
-    "equal_shared_percent": 99.622,
+    "target_only": 96,
+    "equal_shared_percent": 99.644,
     "class_counts": {
-      "container_required": 13,
+      "container_required": 12,
       "stock_restoration": 0,
       "build_identity": 2,
       "security_tradeoff": 1,
@@ -5238,13 +5229,6 @@
       },
       {
         "symbol": "CONFIG_CGROUP_PIDS",
-        "class": "container_required",
-        "note": "Requested by the container target fragment.",
-        "stock": "n",
-        "target": "y"
-      },
-      {
-        "symbol": "CONFIG_FW_LOADER_USER_HELPER_FALLBACK",
         "class": "container_required",
         "note": "Requested by the container target fragment.",
         "stock": "n",
@@ -5441,7 +5425,6 @@
       "CONFIG_AMLOGIC_VOUT_CLK_SERVE",
       "CONFIG_ARCH_WANT_FRAME_POINTERS",
       "CONFIG_CPU_SPECTRE",
-      "CONFIG_FW_LOADER_USER_HELPER",
       "CONFIG_GENERIC_CPU_VULNERABILITIES",
       "CONFIG_GENERIC_IRQ_MIGRATION",
       "CONFIG_HARDEN_BRANCH_HISTORY",
@@ -5608,19 +5591,19 @@
     "dtb_modified": false
   },
   "boot-fit": {
-    "kernel_zimage_bytes": 9970624,
-    "kernel_wrapped_bytes": 9970688,
+    "kernel_zimage_bytes": 9968672,
+    "kernel_wrapped_bytes": 9968736,
     "ramdisk_bytes": 1486460,
     "multidtb_bytes": 180224,
     "boot_partition_bytes": 16777216,
-    "boot_used_padded_bytes": 11640832,
-    "boot_spare_bytes": 5136384,
+    "boot_used_padded_bytes": 11638784,
+    "boot_spare_bytes": 5138432,
     "fits_whole_boot_partition": true,
     "stock_ramdisk_preserved": true,
     "stock_multidtb_preserved": true,
     "stock_load_addresses_preserved": true,
     "kernel_payload_readback_verified": true,
-    "boot_sha256": "741e360c4637f834aa94dbd62c3f2cf06b715e03843b3a4162955621c61ed517",
+    "boot_sha256": "f7a21dece4f89e93fbce792ccd453795b29ae240ac15f133cd0cd933cda80597",
     "board_boot_tested": false,
     "module_compatibility_verified": false,
     "droidspaces_runtime_tested": false,
@@ -5837,7 +5820,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "fcf2491f18f7777c3a009a4b2790cb7cff76b2438c55ab24a19f920f6bf7a955"
+    "archive_sha256": "ed04ae917a82f19ee4a3b9627560fec0d8d007ffcb24e17f113cb0be0d0336c1"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -6635,13 +6618,13 @@
           {
             "path": "mali.ko",
             "bytes": 6485472,
-            "sha256": "c8d8fb1778185bff03df99e71d2d616945cd1a786d8578cf999ced790d85760c",
+            "sha256": "24106f5d9ebf564b08f50f72e9094b56e324749e968146bf9d3587c910d3e387",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "0A9BCA4D1ADB3A286E2FAEB"
+                "A16D77FF0171ED11BEAA987"
               ],
               "depends": [
                 ""
@@ -6852,10 +6835,10 @@
     "runtime_tested": false,
     "ready_for_flash": false,
     "baseline_before_sha256": {
-      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
-      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      ".config": "cfc14e8fc3c5d132ef8d074c9eb7a918c0b6c32e0ee20eb70f48cc91f29ca29a",
+      "vmlinux": "d588be99bff5a0cc7ba606a89c0c2b7aade2a56c41498337ce6486443453eceb",
       "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
-      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+      "arch/arm/boot/zImage": "2eb2d9a60e203948a28a79b02b1748e0624abf8933577be3a830eaa68d7b07eb"
     },
     "verified_source_files": [
       {
@@ -6936,10 +6919,10 @@
     "static_symbol_name_resolution_pass": true,
     "static_symbol_check_limit": "Name availability for a prospective built-in link, not module CRCs, full vmlinux integration or runtime semantics.",
     "baseline_after_sha256": {
-      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
-      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      ".config": "cfc14e8fc3c5d132ef8d074c9eb7a918c0b6c32e0ee20eb70f48cc91f29ca29a",
+      "vmlinux": "d588be99bff5a0cc7ba606a89c0c2b7aade2a56c41498337ce6486443453eceb",
       "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
-      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+      "arch/arm/boot/zImage": "2eb2d9a60e203948a28a79b02b1748e0624abf8933577be3a830eaa68d7b07eb"
     },
     "baseline_build_files_unchanged": true,
     "staged_source_files_removed": true,
@@ -6957,10 +6940,10 @@
     "runtime_tested": false,
     "ready_for_flash": false,
     "baseline_before_sha256": {
-      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
-      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      ".config": "cfc14e8fc3c5d132ef8d074c9eb7a918c0b6c32e0ee20eb70f48cc91f29ca29a",
+      "vmlinux": "d588be99bff5a0cc7ba606a89c0c2b7aade2a56c41498337ce6486443453eceb",
       "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
-      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+      "arch/arm/boot/zImage": "2eb2d9a60e203948a28a79b02b1748e0624abf8933577be3a830eaa68d7b07eb"
     },
     "verified_source_files": [
       {
@@ -7071,10 +7054,10 @@
     "static_symbol_name_resolution_pass": true,
     "static_symbol_check_limit": "Name availability for a prospective built-in link, not module CRCs, full vmlinux integration or runtime semantics.",
     "baseline_after_sha256": {
-      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
-      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      ".config": "cfc14e8fc3c5d132ef8d074c9eb7a918c0b6c32e0ee20eb70f48cc91f29ca29a",
+      "vmlinux": "d588be99bff5a0cc7ba606a89c0c2b7aade2a56c41498337ce6486443453eceb",
       "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
-      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+      "arch/arm/boot/zImage": "2eb2d9a60e203948a28a79b02b1748e0624abf8933577be3a830eaa68d7b07eb"
     },
     "baseline_build_files_unchanged": true,
     "staged_source_files_removed": true,
