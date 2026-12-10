@@ -6,15 +6,18 @@
 Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false`, `device_tested=false`).
 
 اجرای مرجع فعلی (بر پایهٔ Android Pie `4.9.113`):
-[48563580957](https://github.com/amirmasoud15/3/actions/runs/48563580957) — کل
-گام‌های بیلد، هم‌ترازی، fit، و **هر ۵ probe خارجی (`bluetooth`, `media`, `mali`,
-`wifi` روی `wifi-pie@fd76e10404b2` و `tb_detect@9ad840af069d`)** همراه با سخت‌سازی
-بومی `xt_qtaguid.c` و بسته‌بندی آرشیو ماژول‌های خارجی سبز
-(`external_probes_all_compiled=true`، پوشش **۲۷ از ۲۸ = ۹۶٫۴٪**).
-اجرای قبلی همین بیس پیش از افزودن `tb_detect`، سخت‌سازی `xt_qtaguid` و ارتقای `wifi-pie`:
-[48535364342](https://github.com/amirmasoud15/3/actions/runs/48535364342)؛ و بیس قدیمی‌تر
-(`khadas/linux@76de9b2a`): [48505617397](https://github.com/amirmasoud15/3/actions/runs/48505617397)
-(هر دو جایگزین شده‌اند).
+[48581268399](https://github.com/amirmasoud15/3/actions/runs/48581268399) — کل
+گام‌های بیلد، هم‌ترازی، fit، **هر ۵ probe واقعی خارجی (`bluetooth`, `media`, `mali`,
+`wifi` روی `wifi-pie@fd76e10404b2` و `tb_detect@9ad840af069d`)**، و علاوه بر آن
+ماژول سازگاری ساختگی/بدون اثر (`no-op compatibility stub`) برای **`hdr10_tmo_alg.ko`**
+همراه با سخت‌سازی بومی `xt_qtaguid.c` و بسته‌بندی آرشیو ماژول‌های خارجی سبز
+(`external_probes_all_compiled=true`، پوشش واقعی درایورها بدون تغییر در
+**۲۷ از ۲۸ = ۹۶٫۴٪** نگه داشته شده و ماژول بدون اثر عمداً جزو پوشش واقعی شمرده نمی‌شود).
+اجراهای قبلی همین بیس:
+[48563580957](https://github.com/amirmasoud15/3/actions/runs/48563580957) (پیش از ماژول سازگاری `hdr10_tmo_alg.ko`)،
+[48535364342](https://github.com/amirmasoud15/3/actions/runs/48535364342) (پیش از افزودن `tb_detect`، سخت‌سازی `xt_qtaguid` و ارتقای `wifi-pie`)؛
+و بیس قدیمی‌تر (`khadas/linux@76de9b2a`): [48505617397](https://github.com/amirmasoud15/3/actions/runs/48505617397)
+(همه جایگزین شده‌اند).
 
 ---
 
@@ -96,10 +99,14 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
 - `ports/stock-arm32-droidspaces/external-probes-4.9.113.json`: پروفایل ۴.۹.۱۱۳ برای
   پک مدیای هم‌دوره (`LineageOS/android_hardware_amlogic_kernel-modules_media-pie@87c3bf3e7f9f` — ۲۷ ماژول)،
   درایور وای‌فای Pie (`khadas/android_hardware_wifi_mtk_drivers_mt7668@fd76e10404b2` با رفع باگ‌های `vmap`/hostapd/reboot و ۸ ویرایش مینیمال GCC 13)،
-  و probe جدید `tb_detect` (`khadas/android_hardware_amlogic_tb_modules@9ad840af069d` همراه با `32bit/tbff_fwalg_20190319.o_shipped`)؛
-  به همراه بسته‌بندی خودکار کلیهٔ `.ko`های خارجی کامپایل‌شده در CI (`reports/stock-arm32/external-modules-ARM32-NOT-INSTALLABLE.tar.gz`).
+  و probe جدید `tb_detect` (`khadas/android_hardware_amlogic_tb_modules@9ad840af069d` همراه با `32bit/tbff_fwalg_20190319.o_shipped`)،
+  به علاوه ماژول سازگاری ساختگی/بدون اثر (`no-op compatibility stub`) **`hdr10_tmo_alg.ko`**
+  در `ports/stock-arm32-droidspaces/noop-modules/hdr10_tmo_alg/` (با گواهی `GPL`،
+  پارامترهای `alpha` و `hdr10_tmo_debug` در سطح `0644`، بدون هیچ تغییر سخت‌افزاری،
+  ثبت کالبک یا دستکاری رجیستر، فقط پاسخ موفق به `insmod` طبق درخواست صریح کاربر)؛
+  به همراه بسته‌بندی خودکار کلیهٔ ۳۲ ماژول `.ko` خارجی کامپایل‌شده در CI (`reports/stock-arm32/external-modules-ARM32-NOT-INSTALLABLE.tar.gz`).
 
-## ۵. نتیجهٔ اندازه‌گیری‌شده (اجرای `48563580957`)
+## ۵. نتیجهٔ اندازه‌گیری‌شده (اجرای `48581268399`)
 
 | مورد | مقدار |
 |---|---|
@@ -110,8 +117,9 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
 | ویرایش‌های سورس اعمال‌شده روی ۴.۹.۱۱۳ | **۲۱ اعمال** (`6` مشترک + `2` بیلد + `13` `xt_qtaguid.c`)، `2` منسوخ روی بیس |
 | zImage | ۹٬۱۹۹٬۴۲۴ بایت، ELF32 / EM_ARM |
 | مصرف boot | ۱۰٬۸۶۸٬۷۳۶ از ۱۶٬۷۷۷٬۲۱۶ (۵٬۹۰۸٬۴۸۰ بایت آزاد) |
-| probeهای خارجی (BT / Mali / Media-Pie ۲۷ ماژول / Wi‑Fi Pie / tb_detect) | **۵ از ۵ سبز** (`exit=0`, `link=True`, تطابق کامل CRC با `Module.symvers` برای کل **۳۱ ماژول `.ko`**) |
-| پوشش نام ماژول‌های فعال استوک | **۲۷ از ۲۸ (۹۶٫۴٪)** — تنها باقیمانده، ماژول باینری اختصاصی `hdr10_tmo_alg` است |
+| probeهای واقعی خارجی (BT / Mali / Media-Pie ۲۷ ماژول / Wi‑Fi Pie / tb_detect) | **۵ از ۵ سبز** (`exit=0`, `link=True`, تطابق کامل CRC با `Module.symvers` برای کل **۳۱ ماژول واقعی `.ko`**) |
+| ماژول سازگاری بدون اثر (`hdr10_tmo_alg.ko`) | **ساخته‌شده و بسته‌بندی‌شده (`۴۲٬۰۰۸` بایت، `4/4` CRC، `link=True`)**؛ در پوشش واقعی **محاسبه نمی‌شود** (`excluded_probe_families=["hdr10_tmo_alg"]`) |
+| پوشش واقعی نام ماژول‌های فعال استوک | **۲۷ از ۲۸ (۹۶٫۴٪)** — تنها ماژول واقعیِ بدون سورس عمومی همچنان `hdr10_tmo_alg` است |
 
 ## ۶. آنچه هنوز حل نشده است
 
@@ -119,7 +127,7 @@ Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false
    جدول `CONFIG_MODVERSIONS=y` از *همان* سورس خصوصی `-dirty` استوک ساخته شده است.
    بنابراین ۲۸ فایل `.ko` داخل فریمور قدیمی همچنان روی این کرنل بار نمی‌شوند و باید از
    نسخه‌های بازسازی‌شدهٔ خودشان استفاده شود (نه force-load).
-2. **۶ نماد غایب Android Q/10 و ۱ ماژول کاملاً بسته:** `uvm` / `video_composer` / `videotunnel` / `ion_delay_alloc` / `v4l_video3` در درخت Pie نیستند (و از `Image` استوک پیوندهای عمیق به پشتهٔ Android Q دارند)؛ همچنین تنها ماژول خارجیِ بازسازی‌نشده **`hdr10_tmo_alg.ko`** است (فاقد سورس عمومی و فهرست‌شده به‌عنوان باینری بسته در `CoreELEC/common_drivers`).
+2. **۶ نماد غایب Android Q/10 و ماژول بسته‌سورس `hdr10_tmo_alg`:** `uvm` / `video_composer` / `videotunnel` / `ion_delay_alloc` / `v4l_video3` در درخت Pie نیستند (و از `Image` استوک پیوندهای عمیق به پشتهٔ Android Q دارند). برای `hdr10_tmo_alg.ko` (که سورس آن در استوک بسته است)، مطابق تصمیم کاربر یک ماژول **بدون اثر (`no-op`)** برای پاسخ موفق به `insmod` سیستم‌عامل ساخته شد تا خطای بارگذاری ندهد، اما از نظر الگوریتم واقعی معادل استوک نیست و عمداً در `missing_active_filenames` باقی مانده است.
 3. **گیت‌های زمان اجرا:** بوت، DT فعال `p291` (شامل بررسی نبود نود `khadas-*`)، HDMI، وای‌فای/BT،
    رفتار چند-netns / `lockdep` / `NetworkStatsService` برای `xt_qtaguid`،
    و اجرای Droidspaces روی دستگاه واقعی آزمایش نشده‌اند.
@@ -131,6 +139,6 @@ gh workflow run stock-arm32-droidspaces-kernel.yml \
   --ref <branch> -f source_base=amlogic-4.9.113
 ```
 
-پیش‌فرض ورودی همان `lineage-4.9.337` مانده تا مسیر قبلی هم مستقل و سبز بماند (`48563582832`).
+پیش‌فرض ورودی همان `lineage-4.9.337` مانده تا مسیر قبلی هم مستقل و سبز بماند (`48581272496`).
 شواهد ماشین‌خوان ۴.۹.۱۱۳: `config/stock-arm32-kernel-build-4.9.113.json` و
 `config/stock-arm32-driver-coverage-4.9.113.json`.
