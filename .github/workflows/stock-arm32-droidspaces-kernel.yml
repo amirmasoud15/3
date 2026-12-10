@@ -29,6 +29,8 @@ on:
       - config/stock-arm32-source-bases.json
       - tools/port_kernel_edits.py
       - tests/test_port_kernel_edits.py
+      - tools/align_arm32_ramdisk_boot.py
+      - tests/test_align_arm32_ramdisk_boot.py
       - ports/stock-arm32-droidspaces/**
       - tests/test_stock_arm32_kernel.py
 permissions:
@@ -66,6 +68,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_stock_alignment.py -v
           python3 -m unittest discover -s tests -p test_port_kernel_edits.py -v
           python3 -m unittest discover -s tests -p test_qtaguid_49113_edits.py -v
+          python3 -m unittest discover -s tests -p test_align_arm32_ramdisk_boot.py -v
           mkdir -p .cache/a32 reports/stock-arm32
       - id: source
         name: Resolve pinned kernel source base
@@ -283,6 +286,43 @@ jobs:
           if find .cache/a32/external -name '*.ko' -print -quit | grep -q .; then
             python3 tools/arm32_module_inventory.py --root .cache/a32/external --report reports/stock-arm32/external-modules.json --archive reports/stock-arm32/external-modules-ARM32-NOT-INSTALLABLE.tar.gz --scope 'Compiled external ARM32 probe modules only (non-installable comparison artifact; includes prebuilt .o_shipped where recorded).'
           fi
+      - id: align-boot
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.fit.outcome == 'success' && steps.external.outcome == 'success' && steps.source.outputs.kernel_version == '4.9.113' }}
+        name: Align stock Android 9 ramdisk, init.rc, cmdline, and stripped modules into experimental 16MiB boot.img
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/a32/aligned-boot
+          KVER="$(cat .cache/a32/out/include/config/kernel.release)"
+          python3 tools/align_arm32_ramdisk_boot.py \
+            --boot .cache/a32/stock-boot.img \
+            --zimage .cache/a32/out/arch/arm/boot/zImage \
+            --vmlinux .cache/a32/out/vmlinux \
+            --module-dir .cache/a32/out \
+            --module-dir .cache/a32/external \
+            --strip-tool arm-linux-gnueabi-strip \
+            --kernel-release "$KVER" \
+            --output .cache/a32/aligned-boot/boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img \
+            --report .cache/a32/aligned-boot/aligned-boot-report.json
+          cp .cache/a32/aligned-boot/aligned-boot-report.json reports/stock-arm32/aligned-boot-report.json
+          printf '%s\n' \
+            'EXPERIMENTAL ALIGNED ARM32 BOOT IMAGE (4.9.113 + STOCK ANDROID 9 RAMDISK/INIT + OVERLAY MODULES).' \
+            'NOT BOARD-BOOT OR DROIDSPACES RUNTIME VALIDATED. DO NOT FLASH WITHOUT SERIAL/BACKUP RECOVERY.' \
+            "Source: $SOURCE_REPO @ $SOURCE_COMMIT (Linux $SOURCE_VERSION, vermagic release $KVER)" \
+            > .cache/a32/aligned-boot/NOT-FOR-FLASH.txt
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path('reports/stock-arm32/aligned-boot-report.json').read_text())
+          print('::notice title=Aligned ARM32 boot.img::' + json.dumps({
+              'boot_used_padded_bytes': r['boot_used_padded_bytes'],
+              'boot_spare_bytes': r['boot_spare_bytes'],
+              'staged_module_count': r['staged_module_count'],
+              'staged_modules_stripped_bytes': r['staged_modules_stripped_bytes'],
+              'cmdline_aligned': r['cmdline_aligned'],
+              'readback_verified': r['readback_verified'],
+              'boot_sha256': r['boot_sha256'],
+          }).replace('%', '%25'))
+          PY
       - id: qtaguid
         name: Compile isolated QTAGUID passive-cleanup candidate without enabling or linking into kernel
         if: ${{ always() && !cancelled() && steps.build.outcome == 'success' && steps.fit.outcome == 'success' && steps.source.outputs.qtaguid_native != 'true' }}
@@ -306,6 +346,7 @@ jobs:
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           FIT_OUTCOME: ${{ steps.fit.outcome }}
           EXTERNAL_OUTCOME: ${{ steps.external.outcome }}
+          ALIGN_BOOT_OUTCOME: ${{ steps.align-boot.outcome }}
           QTAGUID_OUTCOME: ${{ steps.qtaguid.outcome }}
           QTAGUID_IDENTITY_OUTCOME: ${{ steps.qtaguid-identity.outcome }}
           ALIGNMENT_OUTCOME: ${{ steps.alignment.outcome }}
@@ -323,8 +364,8 @@ jobs:
           import json,os
           from pathlib import Path
           root=Path('reports/stock-arm32');root.mkdir(parents=True,exist_ok=True)
-          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'source_version':os.environ['SOURCE_VERSION'],'source_base':os.environ['SOURCE_REPO'],'source_recipe_commit':os.environ['GITHUB_SHA'],'qtaguid_probe_outcome':os.environ['QTAGUID_OUTCOME'],'qtaguid_identity_probe_outcome':os.environ['QTAGUID_IDENTITY_OUTCOME'],'config_outcome':os.environ['CONFIG_OUTCOME'],'alignment_outcome':os.environ['ALIGNMENT_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'ready_for_flash':False,'device_tested':False}
-          for name in ('source-pin','extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-alignment','ARM32-source-edits','stock-gxlx-pinctrl-recovery','boot-fit','built-modules','external-probes','qtaguid-probe','qtaguid-identity-probe'):
+          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'source_version':os.environ['SOURCE_VERSION'],'source_base':os.environ['SOURCE_REPO'],'source_recipe_commit':os.environ['GITHUB_SHA'],'qtaguid_probe_outcome':os.environ['QTAGUID_OUTCOME'],'qtaguid_identity_probe_outcome':os.environ['QTAGUID_IDENTITY_OUTCOME'],'config_outcome':os.environ['CONFIG_OUTCOME'],'alignment_outcome':os.environ['ALIGNMENT_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'align_boot_outcome':os.environ['ALIGN_BOOT_OUTCOME'],'ready_for_flash':False,'device_tested':False}
+          for name in ('source-pin','extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-alignment','ARM32-source-edits','stock-gxlx-pinctrl-recovery','boot-fit','built-modules','external-probes','aligned-boot-report','qtaguid-probe','qtaguid-identity-probe'):
               path=root/(name+'.json')
               if path.exists():result[name]=json.loads(path.read_text())
           probes=result.get('external-probes') or {}
@@ -356,6 +397,13 @@ jobs:
         with:
           name: Stock-derived-ARM32-kernel-comparison-NOT-FOR-FLASH
           path: reports/stock-arm32/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() && steps.align-boot.outcome == 'success' }}
+        with:
+          name: Aligned-ARM32-boot-image-EXPERIMENTAL-NOT-FOR-FLASH
+          path: .cache/a32/aligned-boot/
           retention-days: 14
           if-no-files-found: error
       - name: Delete stock boot, raw DT/ramdisk/config and private candidate
