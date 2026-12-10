@@ -1,8 +1,10 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48397773942",
-  "source_recipe_commit": "2d7388d0848f47f4088ef35394b02ff2c853a128",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48497390721",
+  "source_recipe_commit": "c4c24a082843087ac0c4c852be6fd2d27dbae0df",
   "qtaguid_probe_outcome": "success",
+  "qtaguid_identity_probe_outcome": "success",
   "config_outcome": "success",
+  "alignment_outcome": "success",
   "build_outcome": "success",
   "fit_outcome": "success",
   "external_outcome": "success",
@@ -5155,6 +5157,303 @@
     "qtaguid_patch_not_applicable_driver_absent": true,
     "ready_for_flash": false
   },
+  "stock-alignment": {
+    "scope": "Config comparison only; NOT source, ABI, module or hardware equivalence. String values are redacted.",
+    "stock_symbols": 4516,
+    "target_symbols": 4597,
+    "shared_symbols": 4500,
+    "equal_shared_symbols": 4483,
+    "changed_shared_symbols": 17,
+    "stock_only": 16,
+    "target_only": 97,
+    "equal_shared_percent": 99.622,
+    "class_counts": {
+      "container_required": 13,
+      "stock_restoration": 0,
+      "build_identity": 2,
+      "security_tradeoff": 1,
+      "driver_variant": 1,
+      "unwinder_choice": 0,
+      "off_in_target": 2,
+      "unavailable_in_source": 13,
+      "available_but_off": 1,
+      "unexpected": 0
+    },
+    "changes": [
+      {
+        "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
+        "class": "security_tradeoff",
+        "note": "Android paranoid-network gate disabled so containers created by Droidspaces can open sockets without host AID_INET membership; stock Android had it enabled.",
+        "stock": "y",
+        "target": "n"
+      },
+      {
+        "symbol": "CONFIG_BRIDGE_NETFILTER",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "m",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CFS_BANDWIDTH",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_DEVICE",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_NET_PRIO",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_CGROUP_PIDS",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_FW_LOADER_USER_HELPER_FALLBACK",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_LOCALVERSION",
+        "class": "build_identity",
+        "note": "Build naming only; changes vermagic, not behaviour.",
+        "stock": "\"\"",
+        "target": "\"-arena-a32-ds-exp\""
+      },
+      {
+        "symbol": "CONFIG_LOCALVERSION_AUTO",
+        "class": "build_identity",
+        "note": "Build naming only; changes vermagic, not behaviour.",
+        "stock": "y",
+        "target": "n"
+      },
+      {
+        "symbol": "CONFIG_MEMCG",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_NAMESPACES",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_NF_TABLES",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_OVERLAY_FS",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_RESET_MESON",
+        "class": "driver_variant",
+        "note": "Stock used the generic drivers/reset/reset-meson.c provider; this source hides that symbol behind COMPILE_TEST and the tree ships a vendor provider (AMLOGIC_RESET_MESON) for the same compatibles. Switching requires active-DT evidence and is not claimed here.",
+        "stock": "y",
+        "target": "n"
+      },
+      {
+        "symbol": "CONFIG_SYSVIPC",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      },
+      {
+        "symbol": "CONFIG_VETH",
+        "class": "container_required",
+        "note": "Requested by the container target fragment.",
+        "stock": "n",
+        "target": "y"
+      }
+    ],
+    "stock_only_symbols": [
+      {
+        "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_AMLOGIC_RESET",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_ANON_INODES",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_ARM_UNWIND",
+        "class": "available_but_off",
+        "note": "Exists in this source but is not enabled.",
+        "in_source": true,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_CRYPTO_SPECK",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_CRYPTO_SPECK_NEON",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_DM_VERITY_HASH_PREFETCH_MIN_SIZE",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "1"
+      },
+      {
+        "symbol": "CONFIG_DM_VERITY_HASH_PREFETCH_MIN_SIZE_128",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_FIQ_DEBUGGER",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_FIQ_WATCHDOG",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_INPUT_KEYCHORD",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_KS8851_MLL",
+        "class": "off_in_target",
+        "note": "Stock kept it off; not settable or not useful here.",
+        "in_source": true,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_NETFILTER_XT_MATCH_QTAGUID",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "y"
+      },
+      {
+        "symbol": "CONFIG_NVM",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_R3964",
+        "class": "off_in_target",
+        "note": "Stock kept it off; not settable or not useful here.",
+        "in_source": true,
+        "stock": "n"
+      },
+      {
+        "symbol": "CONFIG_USB_RIO500",
+        "class": "unavailable_in_source",
+        "note": "Symbol is absent from this source tree.",
+        "in_source": false,
+        "stock": "n"
+      }
+    ],
+    "target_only_enabled": [
+      "CONFIG_AMLOGIC_AUCPU",
+      "CONFIG_AMLOGIC_RESET_MESON",
+      "CONFIG_AMLOGIC_VOUT_CLK_SERVE",
+      "CONFIG_ARCH_WANT_FRAME_POINTERS",
+      "CONFIG_CPU_SPECTRE",
+      "CONFIG_FW_LOADER_USER_HELPER",
+      "CONFIG_GENERIC_CPU_VULNERABILITIES",
+      "CONFIG_GENERIC_IRQ_MIGRATION",
+      "CONFIG_HARDEN_BRANCH_HISTORY",
+      "CONFIG_HARDEN_BRANCH_PREDICTOR",
+      "CONFIG_HAVE_FUTEX_CMPXCHG",
+      "CONFIG_INET_TABLE_PERTURB_ORDER",
+      "CONFIG_IPC_NS",
+      "CONFIG_KHADAS_HWVER",
+      "CONFIG_KHADAS_MCU",
+      "CONFIG_KHADAS_RED_LED",
+      "CONFIG_KHADAS_TCA6408",
+      "CONFIG_LDISC_AUTOLOAD",
+      "CONFIG_MEMCG_SWAP",
+      "CONFIG_MEMCG_SWAP_ENABLED",
+      "CONFIG_NET_NS",
+      "CONFIG_PAGE_COUNTER",
+      "CONFIG_PID_NS",
+      "CONFIG_RANDOM_TRUST_BOOTLOADER",
+      "CONFIG_SQUASHFS_FILE_CACHE",
+      "CONFIG_SYSVIPC_SYSCTL",
+      "CONFIG_UNIX_SCM",
+      "CONFIG_UNWINDER_FRAME_POINTER",
+      "CONFIG_USER_NS",
+      "CONFIG_UTS_NS"
+    ],
+    "unexpected_count": 0,
+    "config_alignment_without_source_edit": true,
+    "hard_gaps_not_fixable_by_config": [
+      "Stock vendor modules were built against 4.9.113 with CONFIG_MODVERSIONS=y; this tree is 4.9.337, so their CRC/vermagic cannot match. Rebuilding those modules from source is required; force-loading is not an option.",
+      "CONFIG_NETFILTER_XT_MATCH_QTAGUID is absent from this source; Android network accounting cannot be restored by a config change.",
+      "CONFIG_AMLOGIC_RESET / CONFIG_AMLOGIC_LCD_SPI / CONFIG_ANON_INODES / CONFIG_CRYPTO_SPECK* / CONFIG_DM_VERITY_HASH_PREFETCH_* / CONFIG_FIQ_* / CONFIG_INPUT_KEYCHORD / CONFIG_NVM / CONFIG_R3964 / CONFIG_USB_RIO500 do not exist as symbols in this tree."
+    ]
+  },
   "stock-gxlx-pinctrl-recovery": {
     "state": "gxlx-source-reconstructed-not-yet-compiled",
     "stock_tables_recovered_and_matched": true,
@@ -5394,7 +5693,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "4dfa9a5c0c530730e5c83d511571b3333f8a6fb14aef73df423327e7e58329d1"
+    "archive_sha256": "d9863218744a3f2f4a4e85fbb850a31ee2b0532e875823d1c9caa2053a2d3552"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -6192,13 +6491,13 @@
           {
             "path": "mali.ko",
             "bytes": 6485472,
-            "sha256": "5627fdf5e1b43799c37293b7f2c68f1f1867b26d2b2b9b773770ee6077863f2f",
+            "sha256": "8331cc3be9b3f90955963beec81ff40b18dba10aa9ff70351ef32fe275e32232",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "47709C4D55F1B3EA4A4E337"
+                "6956E4173D5A4FDD240EA41"
               ],
               "depends": [
                 ""
@@ -6487,6 +6786,141 @@
     ],
     "relocatable_link_exit_code": 0,
     "combined_object_sha256": "09f2e0ab1a69b470324092377c96164503e8ace314705146471e20c1dc032197",
+    "compiled_ARM32_builtin_objects": true,
+    "undefined_combined_object_import_count": 72,
+    "imports_missing_from_actual_vmlinux": [],
+    "static_symbol_name_resolution_pass": true,
+    "static_symbol_check_limit": "Name availability for a prospective built-in link, not module CRCs, full vmlinux integration or runtime semantics.",
+    "baseline_after_sha256": {
+      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
+      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+    },
+    "baseline_build_files_unchanged": true,
+    "staged_source_files_removed": true,
+    "object_probe_passed": true
+  },
+  "qtaguid-identity-probe": {
+    "scope": "Isolated real QTAGUID built-in object compile probe; NOT enabled or linked into the kernel image.",
+    "repository": "aosp-mirror/kernel_common",
+    "commit": "e02de2714d2e48feaa849547079f4dc9d2d1c264",
+    "enabled_in_candidate_kernel": false,
+    "linked_into_candidate_kernel": false,
+    "lifecycle_fix_applied": false,
+    "candidate_detach_patch_applied_to_isolated_sources": true,
+    "lifecycle_fix_validated": false,
+    "runtime_tested": false,
+    "ready_for_flash": false,
+    "baseline_before_sha256": {
+      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
+      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+    },
+    "verified_source_files": [
+      {
+        "path": "net/netfilter/xt_qtaguid.c",
+        "git_blob": "054021a78691c17645e2cdf62ea647403110dcaa",
+        "bytes": 86082,
+        "sha256": "471c104f319e5d8ac9746aea71df01127261682420b2bca5673ba279a7ad5cb0"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_internal.h",
+        "git_blob": "c7052707a6a40d4889cb54f29c952d344c5d118d",
+        "bytes": 9830,
+        "sha256": "74dd8b5ede13d8c366ee5cce3c998584a3c72878a1327c05082eb086cb0259c5"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.c",
+        "git_blob": "2a7190d285e607cd523cbca4bce417fd12933dd5",
+        "bytes": 14089,
+        "sha256": "8cf82aab4516b47ea659929acf93c8da912d3b20dc6ea0ba2907b3d8c36b9c47"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.h",
+        "git_blob": "b63871a0be5a7a0488cd75fc4531839649da803f",
+        "bytes": 3088,
+        "sha256": "9b643ee803c01a14750e8652a997cc03a58595d0046251cca2473e31181b8ea0"
+      },
+      {
+        "path": "include/linux/netfilter/xt_qtaguid.h",
+        "git_blob": "1c671552ec37f962039695e6a1f4cee008a10f26",
+        "bytes": 439,
+        "sha256": "50225159317facb5b0a8b5a4cf09f6ed0921ea41f20a61638d62d8836464775e"
+      }
+    ],
+    "candidate_lifetime_source_edits": [
+      {
+        "file": "net/netfilter/xt_qtaguid.c",
+        "reason": "get_iface_entry device-keyed lookup",
+        "old_sha256": "471c104f319e5d8ac9746aea71df01127261682420b2bca5673ba279a7ad5cb0",
+        "new_sha256": "0716b486d54e649fdffcddbc8f8ddb8bf5f50ffa65cf075795f3f27fafc37461"
+      },
+      {
+        "file": "net/netfilter/xt_qtaguid.c",
+        "reason": "iface_stat_create device-keyed lookup",
+        "old_sha256": "0716b486d54e649fdffcddbc8f8ddb8bf5f50ffa65cf075795f3f27fafc37461",
+        "new_sha256": "ed3dd0d22613857752b4ade173d300a43159c58b6ffede6a1457d5386d168c9c"
+      },
+      {
+        "file": "net/netfilter/xt_qtaguid.c",
+        "reason": "iface_stat_create6 device-keyed lookup",
+        "old_sha256": "ed3dd0d22613857752b4ade173d300a43159c58b6ffede6a1457d5386d168c9c",
+        "new_sha256": "26a648edcd81f867b55ddfaa88c7aa1020fb3c244ff039ee5a12da3d07ae20a5"
+      },
+      {
+        "file": "net/netfilter/xt_qtaguid.c",
+        "reason": "iface_stat_update device-keyed lookup",
+        "old_sha256": "26a648edcd81f867b55ddfaa88c7aa1020fb3c244ff039ee5a12da3d07ae20a5",
+        "new_sha256": "0e366433cdf40c282d985dc4e7f6e09650fb5179635bb342d4f21203ae97f439"
+      },
+      {
+        "file": "net/netfilter/xt_qtaguid.c",
+        "reason": "iface_stat_update_from_skb device-keyed lookup",
+        "old_sha256": "0e366433cdf40c282d985dc4e7f6e09650fb5179635bb342d4f21203ae97f439",
+        "new_sha256": "59038e4dbdfe7fd926bbca91bf909d7dcd2f0b2ab7eabcee41a35a9af2a0fc00"
+      },
+      {
+        "file": "net/netfilter/xt_qtaguid.c",
+        "reason": "if_tag_stat_update takes net_dev",
+        "old_sha256": "59038e4dbdfe7fd926bbca91bf909d7dcd2f0b2ab7eabcee41a35a9af2a0fc00",
+        "new_sha256": "e12fbc25762f74a0af3c48dada6d8396092d23247e69ec36926d977e1b47480a"
+      },
+      {
+        "file": "net/netfilter/xt_qtaguid.c",
+        "reason": "if_tag_stat_update body device-keyed lookup",
+        "old_sha256": "e12fbc25762f74a0af3c48dada6d8396092d23247e69ec36926d977e1b47480a",
+        "new_sha256": "0ef50e260e6ddf03558df8b753fb002b680c38a7fa7f4f998824fd8527f9cf5f"
+      },
+      {
+        "file": "net/netfilter/xt_qtaguid.c",
+        "reason": "account_for_uid threads device to tag stat",
+        "old_sha256": "0ef50e260e6ddf03558df8b753fb002b680c38a7fa7f4f998824fd8527f9cf5f",
+        "new_sha256": "22da1b71c313c0157944dd8cd8221e60f447d7c55d245ea72d55969e3a91a6ac"
+      }
+    ],
+    "compile_exit_code": 0,
+    "diagnostics": [],
+    "distinct_compiler_error_count": 0,
+    "distinct_compiler_errors": [],
+    "distinct_compiler_errors_omitted": 0,
+    "objects": [
+      {
+        "path": "net/netfilter/xt_qtaguid.o",
+        "architecture": "ELF32 EM_ARM",
+        "bytes": 383992,
+        "sha256": "f662345a7a1321c43b5ca6541969358879889090f19b1aa60c522a19191bd0fa"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.o",
+        "architecture": "ELF32 EM_ARM",
+        "bytes": 234764,
+        "sha256": "a8fd2bdc62530c6f5a1e9d76f2da3fbf671aaed1f996cb809cc819ee3db1b1f0"
+      }
+    ],
+    "relocatable_link_exit_code": 0,
+    "combined_object_sha256": "86f0b184b92da1c134820f41b8752eef3af40b7daf0771e1c2517a8d90a68073",
     "compiled_ARM32_builtin_objects": true,
     "undefined_combined_object_import_count": 72,
     "imports_missing_from_actual_vmlinux": [],
