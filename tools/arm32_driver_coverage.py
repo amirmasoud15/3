@@ -28,6 +28,8 @@ def coverage(build, live):
     built = set()
     accepted_families = []
     excluded_families = []
+    noop_stub_families = []
+    noop_stub_built = set()
     for probe in probes:
         checks = probe.get('rebuilt_module_version_checks', [])
         modules = probe.get('modules', [])
@@ -41,6 +43,12 @@ def coverage(build, live):
                   and len(check_paths) == len(set(check_paths))
                   and set(paths) == set(check_paths)
                   and all(check.get('static_crc_checks_pass') is True for check in checks))
+        if probe.get('noop_compat_stub') is True:
+            excluded_families.append(probe['id'])
+            if passed:
+                noop_stub_families.append(probe['id'])
+                noop_stub_built.update(module_name(path) for path in paths)
+            continue
         if not passed:
             excluded_families.append(probe['id'])
             continue
@@ -48,7 +56,8 @@ def coverage(build, live):
         accepted_families.append(probe['id'])
     matched = sorted(set(active) & built)
     missing = sorted(set(active) - built)
-    return {
+    noop_stubs = sorted(set(active) & noop_stub_built)
+    result = {
         'scope': 'Active stock module FILENAME coverage from recorded ARM32 compile/CRC/link checks only; not hardware functionality or project completion.',
         'run_url': build['run_url'],
         'source_recipe_commit': build.get('source_recipe_commit'),
@@ -64,6 +73,10 @@ def coverage(build, live):
         'hardware_equivalence_verified': False,
         'ready_for_flash': False,
     }
+    if noop_stub_families or noop_stubs:
+        result['noop_compat_stub_families'] = noop_stub_families
+        result['noop_compat_stub_filenames'] = noop_stubs
+    return result
 
 
 def main():

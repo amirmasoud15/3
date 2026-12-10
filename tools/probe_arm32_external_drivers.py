@@ -39,7 +39,39 @@ def prepare(source, root):
     if root.exists():
         raise ValueError('Probe source root already exists; use a fresh directory')
     root.mkdir(parents=True)
-    if 'files' in source:
+    if 'local_dir' in source:
+        if source.get('noop_compat_stub') is not True:
+            raise ValueError('local_dir is restricted to explicit noop_compat_stub modules')
+        allowed_root = (ROOT / 'ports/stock-arm32-droidspaces/noop-modules').resolve()
+        raw_dir = PurePosixPath(source['local_dir'])
+        if raw_dir.is_absolute() or '..' in raw_dir.parts or not raw_dir.parts:
+            raise ValueError('Unsafe local_dir path')
+        src_dir = (ROOT / raw_dir).resolve()
+        if not src_dir.is_relative_to(allowed_root) or src_dir == allowed_root or not src_dir.is_dir():
+            raise ValueError('local_dir must resolve to a subdirectory of noop-modules')
+        local_files = source.get('local_files')
+        if not isinstance(local_files, dict) or not local_files:
+            raise ValueError('local_dir requires pinned local_files sha256 map')
+        discovered = {}
+        for item in sorted(src_dir.rglob('*')):
+            if item.is_symlink():
+                raise ValueError('Symlinks are forbidden in local_dir')
+            if item.is_dir():
+                continue
+            if not item.is_file():
+                raise ValueError('Non-regular file in local_dir')
+            rel = item.relative_to(src_dir).as_posix()
+            discovered[rel] = item
+        if set(discovered) != set(local_files):
+            raise ValueError('local_files manifest does not match local_dir files')
+        for rel, item in discovered.items():
+            data = item.read_bytes()
+            if hashlib.sha256(data).hexdigest() != local_files[rel]:
+                raise ValueError('Pinned local file checksum mismatch: ' + rel)
+            path = safe_path(root, rel)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+    elif 'files' in source:
         def fetch_file(row):
             result = subprocess.check_output(['gh', 'api', 'repos/' + source['repository'] + '/git/blobs/' + row['blob']])
             blob = json.loads(result)
@@ -154,8 +186,13 @@ def run_probe(source, directory, kernel, out):
     result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900,
                             env=build_environment(os.environ))
     text = result.stdout.decode('utf-8', errors='backslashreplace')
-    row = {'id': source['id'], 'repository': source['repository'], 'commit': source['commit'],
+    row = {'id': source['id'], 'repository': source.get('repository', 'local:' + source.get('local_dir', '')),
+           'commit': source.get('commit', 'local-noop-stub'),
            'build_exit_code': result.returncode, 'source_edits': source_edits, 'diagnostics': diagnostics(text), 'runtime_tested': False, 'ready_for_flash': False}
+    if source.get('noop_compat_stub') is True:
+        row['noop_compat_stub'] = True
+        if source.get('stub_scope'):
+            row['stub_scope'] = source['stub_scope']
     if source.get('prebuilt_objects'):
         row['prebuilt_objects'] = source['prebuilt_objects']
     row.update(distinct_compiler_errors(text))
@@ -203,8 +240,11 @@ def main():
         try:
             row = run_probe(source, args.work.resolve() / source['id'], args.kernel.resolve(), args.out.resolve())
         except (ValueError, OSError, subprocess.SubprocessError) as error:
-            row = {'id': source['id'], 'repository': source['repository'], 'commit': source['commit'], 'build_exit_code': -1,
+            row = {'id': source['id'], 'repository': source.get('repository', 'local:' + source.get('local_dir', '')),
+                   'commit': source.get('commit', 'local-noop-stub'), 'build_exit_code': -1,
                    'error': type(error).__name__ + ': ' + str(error), 'runtime_tested': False, 'ready_for_flash': False}
+            if source.get('noop_compat_stub') is True:
+                row['noop_compat_stub'] = True
         results.append(row)
         if row['build_exit_code'] or not row.get('link_checks_pass', False):
             message = source['id'] + ': ' + json.dumps(row.get('diagnostics', row.get('error', 'failed')))

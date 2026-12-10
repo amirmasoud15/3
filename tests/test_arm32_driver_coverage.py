@@ -85,6 +85,23 @@ class DriverCoverageTests(unittest.TestCase):
         self.assertEqual(result['missing_active_filenames'], ['hdr10_tmo_alg', 'tb_detect', 'wlan_mt76x8_sdio'])
         self.assertEqual(result['active_filename_build_coverage_percent'], 89.3)
 
+    def test_noop_compat_stub_never_inflates_active_driver_coverage(self):
+        build, live = self.fixture()
+        build['external-probes']['results'].append({
+            'id': 'wifi_stub', 'build_exit_code': 0, 'compiled_ARM32_modules': True,
+            'link_checks_pass': True, 'rebuilt_module_version_checks_pass': True,
+            'noop_compat_stub': True,
+            'modules': [{'path': 'wifi.ko'}],
+            'rebuilt_module_version_checks': [{'module': 'wifi.ko', 'static_crc_checks_pass': True}],
+        })
+        result = coverage(build, live)
+        self.assertEqual(result['matched_active_filename_count'], 1)
+        self.assertEqual(result['counted_probe_families'], ['mali'])
+        self.assertEqual(result['excluded_probe_families'], ['wifi_stub'])
+        self.assertEqual(result['missing_active_filenames'], ['tb_detect', 'wifi'])
+        self.assertEqual(result['noop_compat_stub_families'], ['wifi_stub'])
+        self.assertEqual(result['noop_compat_stub_filenames'], ['wifi'])
+
 
 if __name__ == '__main__':
     unittest.main()

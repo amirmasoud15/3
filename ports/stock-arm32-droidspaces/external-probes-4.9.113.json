@@ -1048,6 +1048,19 @@
         "32bit/tbff_fwalg_20190319.o_shipped"
       ],
       "evidence": "Khadas/Amlogic Pie tb_detect module (wrapper tb_module.c + prebuilt ELF32 EM_ARM 32bit/tbff_fwalg_20190319.o_shipped) matching 4.9.113 native RegisterTB_Function/UnRegisterTB_Function and CONFIG_ARM_UNWIND=y __aeabi_unwind_cpp_pr1 exports. Contains prebuilt binary object; not full open C source and not runtime-tested."
+    },
+    {
+      "id": "hdr10_tmo_alg",
+      "local_dir": "ports/stock-arm32-droidspaces/noop-modules/hdr10_tmo_alg",
+      "noop_compat_stub": true,
+      "stub_scope": "Intentional no-op compatibility stub (user-requested): loads cleanly on insmod, exposes alpha/hdr10_tmo_debug module parameters, performs zero register/VPU/HDR writes, and is excluded from real active driver coverage.",
+      "local_files": {
+        "Makefile": "e1a0a133fb24e0ed38ca817eb63cc64868f9e1447b37e9cdaff6ead5ee923391",
+        "hdr10_tmo_alg.c": "b0c2a9db6ff18f2048952d83bf916acd89a8bc1ceb65a50f807f86ea2ec753b6"
+      },
+      "module_subdir": ".",
+      "make_vars": [],
+      "evidence": "Amlogic hdr10_tmo_alg.ko is closed-source (CoreELEC EXTRA_CLOSED_SOURCE_MODULE_LIST) and 4.9.113-pie lacks tmo_fw_param_get(). This explicit no-op stub satisfies init.amlogic.board.rc insmod without modifying HDR output or claiming functional parity."
     }
   ]
 }

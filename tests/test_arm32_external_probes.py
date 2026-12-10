@@ -216,7 +216,7 @@ int main(void) {
 
     def test_49113_probe_profile_pins_and_hashes_are_explicit(self):
         profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes-4.9.113.json').read_text())
-        self.assertEqual({x['id'] for x in profile['sources']}, {'bluetooth', 'media', 'mali', 'wifi', 'tb_detect'})
+        self.assertEqual({x['id'] for x in profile['sources']}, {'bluetooth', 'media', 'mali', 'wifi', 'tb_detect', 'hdr10_tmo_alg'})
         media = next(x for x in profile['sources'] if x['id'] == 'media')
         self.assertEqual(media['repository'], 'LineageOS/android_hardware_amlogic_kernel-modules_media-pie')
         self.assertEqual(media['commit'], '87c3bf3e7f9fc152d023c4b555874dd38a816c89')
@@ -233,7 +233,16 @@ int main(void) {
         self.assertEqual(tb['tar_sha256'], '98f2a74568390a1d837ef1a6009e037c0e19adcc71360cd8d762f2a11b015eb4')
         self.assertEqual(tb['make_vars'], ['CONFIG_TB_DETECT=m'])
         self.assertEqual(tb['prebuilt_objects'], ['32bit/tbff_fwalg_20190319.o_shipped'])
+        hdr_stub = next(x for x in profile['sources'] if x['id'] == 'hdr10_tmo_alg')
+        self.assertTrue(hdr_stub['noop_compat_stub'])
+        self.assertEqual(hdr_stub['local_dir'], 'ports/stock-arm32-droidspaces/noop-modules/hdr10_tmo_alg')
+        for rel, expected_sha in hdr_stub['local_files'].items():
+            self.assertEqual(hashlib.sha256((ROOT / hdr_stub['local_dir'] / rel).read_bytes()).hexdigest(), expected_sha)
         for source in profile['sources']:
+            if 'local_dir' in source:
+                self.assertTrue(source.get('noop_compat_stub'))
+                self.assertTrue(source.get('local_files'))
+                continue
             self.assertRegex(source['commit'], r'^[0-9a-f]{40}$')
             if 'files' in source:
                 self.assertEqual(len(source['files']), len({x['target'] for x in source['files']}))
@@ -241,6 +250,59 @@ int main(void) {
                     self.assertRegex(row['blob'], r'^[0-9a-f]{40}$')
             else:
                 self.assertRegex(source['tar_sha256'], r'^[0-9a-f]{64}$')
+
+    def test_local_noop_stub_prepare_and_host_c_contract(self):
+        profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes-4.9.113.json').read_text())
+        hdr_stub = next(x for x in profile['sources'] if x['id'] == 'hdr10_tmo_alg')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'prepared'
+            prepare(hdr_stub, root)
+            self.assertTrue((root / 'Makefile').is_file())
+            self.assertTrue((root / 'hdr10_tmo_alg.c').is_file())
+            with self.assertRaisesRegex(ValueError, 'noop_compat_stub'):
+                prepare({**hdr_stub, 'noop_compat_stub': False}, Path(directory) / 'bad_flag')
+            with self.assertRaisesRegex(ValueError, 'noop-modules'):
+                prepare({**hdr_stub, 'local_dir': 'tools'}, Path(directory) / 'bad_dir')
+            with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
+                prepare({**hdr_stub, 'local_files': {**hdr_stub['local_files'], 'Makefile': '0' * 64}},
+                        Path(directory) / 'bad_sha')
+        compiler = shutil.which('cc')
+        if not compiler:
+            self.skipTest('Host C compiler unavailable')
+        with tempfile.TemporaryDirectory() as directory:
+            inc = Path(directory) / 'include/linux'
+            inc.mkdir(parents=True)
+            (inc / 'init.h').write_text('#define __init\n#define __exit\n')
+            (inc / 'kernel.h').write_text('#include <stdio.h>\n#define pr_info(...) ((void)0)\n')
+            (inc / 'module.h').write_text(
+                '#include <assert.h>\n'
+                '#define module_param(name, type, perm) static const char *_parm_##name = #name ":" #type\n'
+                '#define MODULE_PARM_DESC(name, desc)\n'
+                '#define MODULE_DESCRIPTION(x)\n'
+                '#define MODULE_AUTHOR(x)\n'
+                '#define MODULE_LICENSE(x)\n'
+                '#define MODULE_VERSION(x)\n'
+                'typedef int (*initfn_t)(void); typedef void (*exitfn_t)(void);\n'
+                'static initfn_t _reg_init; static exitfn_t _reg_exit;\n'
+                '#define module_init(fn) __attribute__((constructor)) static void _set_i(void){_reg_init=fn;}\n'
+                '#define module_exit(fn) __attribute__((constructor)) static void _set_e(void){_reg_exit=fn;}\n'
+            )
+            driver = Path(directory) / 'harness.c'
+            src_c = (ROOT / hdr_stub['local_dir'] / 'hdr10_tmo_alg.c').read_text()
+            driver.write_text(
+                src_c + '\nint main(void) {\n'
+                '    (void)_parm_alpha; (void)_parm_hdr10_tmo_debug;\n'
+                '    assert(alpha == 0 && hdr10_tmo_debug == 0);\n'
+                '    assert(_reg_init && _reg_init() == 0);\n'
+                '    assert(_reg_exit); _reg_exit();\n'
+                '    return 0;\n'
+                '}\n'
+            )
+            bin_path = Path(directory) / 'stub_check'
+            subprocess.run([compiler, '-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror',
+                            '-I', str(Path(directory) / 'include'), str(driver), '-o', str(bin_path)],
+                           check=True, capture_output=True)
+            subprocess.run([str(bin_path)], check=True, capture_output=True)
 
 
 if __name__ == '__main__':unittest.main()
