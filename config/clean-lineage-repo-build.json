@@ -1,0 +1,84 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48771076821",
+  "release_tag": "lineage-4.9.113-gxlx2-48771076821-1",
+  "branch": "lineage-4.9-gxlx2",
+  "history_mode": "clean-base",
+  "upstream_repository": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
+  "upstream_commit": "01f2925df36b70f0c250f9636ad811ee2d1e8bac",
+  "base_commit": "dc78c4f5f72aebf23e2344deff537c7fa4b89371",
+  "head_commit": "9e5e770d3e624d62a8b9b5b3d298474ddadeeb41",
+  "commits": [
+    {
+      "step": 1,
+      "sha": "b65f63c2be71a451bba6f11a85f46cff17f20b39",
+      "subject": "arm: droidspaces: apply ARM32 build, GCC 8-14, USBNET, and cgroup/qtaguid fixes"
+    },
+    {
+      "step": 2,
+      "sha": "8da6fd1d4d59b9b02593ca4a5fa6a00bffab7644",
+      "subject": "arm: meson: add GXLX2 (S905L2/P291) SoC, HDMITX, media, and stock pinctrl support"
+    },
+    {
+      "step": 3,
+      "sha": "1c94e75e6e2f8f431631fee4d4b53f26f75fa100",
+      "subject": "arm: meson: backport Pie/Q UVM, video_composer, videotunnel, tunnel_sync, and video_sink updates"
+    },
+    {
+      "step": 4,
+      "sha": "185b30e7a3ff2d783a59aca2a3ecec6e30925247",
+      "subject": "arm: configs: add gxlx2_p291_droidspaces_defconfig, build script, and README.md"
+    },
+    {
+      "step": 5,
+      "sha": "9e5e770d3e624d62a8b9b5b3d298474ddadeeb41",
+      "subject": "drivers: external-modules: add patched 4.9.113 media, wifi, bluetooth, mali, tb_detect, and hdr10_tmo_alg"
+    }
+  ],
+  "verified_kernel_files": 129,
+  "defconfig": {
+    "ok": true,
+    "defconfig_bytes": 17056,
+    "defconfig_sha256": "e2a9c7bd92cd95eb5b87d900351f0bd99d71e706ec69b43fa36d591eb8eb01df",
+    "verified_target_symbols": 4545,
+    "redacted_defaults_preserved": [
+      "CONFIG_CMDLINE",
+      "CONFIG_CROSS_COMPILE",
+      "CONFIG_DEBUG_LL_INCLUDE",
+      "CONFIG_DEFAULT_SECURITY",
+      "CONFIG_DEFCONFIG_LIST",
+      "CONFIG_EXFAT_DEFAULT_IOCHARSET",
+      "CONFIG_EXTRA_FIRMWARE",
+      "CONFIG_FAT_DEFAULT_IOCHARSET",
+      "CONFIG_INITRAMFS_SOURCE",
+      "CONFIG_MAC80211_RC_DEFAULT",
+      "CONFIG_NLS_DEFAULT",
+      "CONFIG_RTC_HCTOSYS_DEVICE",
+      "CONFIG_RTC_SYSTOHC_DEVICE",
+      "CONFIG_UEVENT_HELPER_PATH",
+      "CONFIG_UNCOMPRESS_INCLUDE"
+    ]
+  },
+  "external_modules_tracked_files": 696,
+  "external_modules_verified_manifest_files": 25,
+  "git_fsck_strict_passed": true,
+  "bare_push_fsck_verified": true,
+  "bundle_bytes": 175884483,
+  "bundle_sha256": "92bdc02834bc59bcc9139485e435ec13449473fdba91ffd3da1f35339932a32c",
+  "archive_bytes": 103833688,
+  "archive_sha256": "12c694fb0d818cdfdfa02eda6c7ab199140080be1d2b93acd279ed686584b656",
+  "clean_room_build_verification": {
+    "clean_room_bundle_cloned": true,
+    "bare_repo_receive_fsck_push_ok": true,
+    "git_status_clean_after_build": true,
+    "kernel_release": "4.9.113",
+    "zimage_bytes": 9278144,
+    "zimage_sha256": "ca67f2a3d8f18cf26942338ee9c0fefd4135c35078ff04da2d8dc14c5470f2f7",
+    "matches_49113_deliverable_zimage_sha256": false,
+    "staged_module_count": 38,
+    "staged_modules_match_deliverables": true,
+    "boot_fit_readback_verified": true,
+    "boot_used_padded_bytes": 13025280,
+    "boot_spare_bytes": 3751936
+  },
+  "ready_for_flash": false
+}
