@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48727001056",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48728943281",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "d10f4966d6c363e9dab8e2b542e694348fe15ba0",
+  "source_recipe_commit": "ee1bd9cd1414ac91f7dcd454aef66d60eb21bfba",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
@@ -908,7 +908,7 @@
     "overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
     "ok": true,
     "counts": {
-      "applied": 135,
+      "applied": 141,
       "obsolete_on_base": 2
     },
     "blocking": [],
@@ -971,7 +971,7 @@
       {
         "file": "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h",
         "old_sha256": "38a26427f0037da9b7a219cf0c8860cfeea0bf332b32b1dac7e145af2817d1f4",
-        "new_sha256": "b7359863de24dc1905144bf73e20f0f01970efadec5f1df9345b74756f4d723a"
+        "new_sha256": "008b034c5bbb239acecc677f558ff7c82e19ee10b38d4cf9fc4f52c99574805d"
       },
       {
         "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c",
@@ -1136,7 +1136,7 @@
       {
         "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
         "old_sha256": "160d809c863e0048882dbd2679c63700558950f0ff45e91b133e9619d776e2dd",
-        "new_sha256": "96de33abb872a1d18e2c4a3dbfad877b71ed40e3acc4d6d66665ed563a29a85e"
+        "new_sha256": "b7853106126b1597f9347d0b2289c530bba9bc9142b186b6abc1ed56686e6655"
       },
       {
         "file": "drivers/amlogic/media/common/ge2d/ge2d_dmabuf.h",
@@ -2412,6 +2412,60 @@
         "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
         "status": "applied",
         "reason": "Register aml_wdt_stop_panic with set_aml_wdt_stop_func() at end of aml_wdt_probe()."
+      },
+      {
+        "index": 137,
+        "file": "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h",
+        "old_sha256": "87f118e51989d8361019a46c17c7cecd5c9d4bb7f1c8938aca8ca8536dfdc8cd",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Support stock /sys/class/amhdmitx/amhdmitx0/hdmi_used attribute added in hdmi_tx_main.c"
+      },
+      {
+        "index": 138,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+        "old_sha256": "aaf681538ebba2e70b60121e44a77f7d5681d06f6d048fae3e93fed8b22f0918",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Keep hdmitx already_used accurate on resume HPD high"
+      },
+      {
+        "index": 139,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+        "old_sha256": "ebb3713f703e2ebf91b26d93e80caf539b812a4bf2be624ecfa0226eac7caeac",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Record HDMI plugin occurrence for hdmi_used sysfs node"
+      },
+      {
+        "index": 140,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+        "old_sha256": "db524f5dedd20a2da717f967f63f4449e1f741af8d900d3ab6b490f54fcb0126",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Record HDMI connected state during hdmitx init"
+      },
+      {
+        "index": 141,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+        "old_sha256": "5f86daaf3fb94dba2488bb0bd75f4dbaf9244f4058510c319e357a1a17b5a1f3",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Record HDMI connected state during probe"
+      },
+      {
+        "index": 142,
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+        "old_sha256": "634a401f07962a0ba242512ad6ea8c0b0c0a3beb96952b1b4c6551179b1286d9",
+        "expected_count": 1,
+        "spec": "ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json",
+        "status": "applied",
+        "reason": "Clean up dev_attr_hdmi_used created during probe"
       }
     ],
     "tree_modified": true
@@ -2955,7 +3009,7 @@
         "sha256": "64c620e40e8b88025846a9b68a1635f28bc2c3e71dd05bc44cc1bdf44b1ae151"
       }
     ],
-    "source_edit_count": 35,
+    "source_edit_count": 36,
     "source_edits": [
       {
         "file": "drivers/amlogic/media/video_processor/videotunnel/videotunnel_priv.h",
@@ -3166,6 +3220,12 @@
         "reason": "Implement and export get_hdr_process_name() on Pie amcsc_pip.c for backported video.c.",
         "old_sha256": "410161a3e925664666b51a358506bfcc7c3f05d44d7dd01416a247e01289e921",
         "new_sha256": "9dbb8d0d5104bcc0bb02df9390f4d88622822187374a69a97a0e742271478eb1"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/video.c",
+        "reason": "ik amvecm/vlock.c provides 1-arg vlock_process(struct vframe_s *vf) matching ik amvecm.h",
+        "old_sha256": "037f9763ad77c6634a11a210e3d71422ce3e29bd1556f1dc401b3bd6c767efb7",
+        "new_sha256": "7a55fa799dfea24926727cd5e8ba76c8a77e4e0795e0f9a7789c3f1d0315bf1e"
       }
     ]
   },
