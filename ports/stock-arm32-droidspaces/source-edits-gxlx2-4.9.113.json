@@ -796,5 +796,53 @@
     "new": "\tdev_info(wdev->dev, \"AML Watchdog Timer probed done\\n\");\n\tset_aml_wdt_stop_func(aml_wdt_stop_panic, wdev);",
     "count": 1,
     "reason": "Register aml_wdt_stop_panic with set_aml_wdt_stop_func() at end of aml_wdt_probe()."
+  },
+  {
+    "file": "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h",
+    "description": "Add stock already_used flag to struct hdmitx_dev for /sys/class/amhdmitx/amhdmitx0/hdmi_used",
+    "old": "\tunsigned int sspll;\n\t/* configure for I2S: 8ch in, 2ch out */",
+    "new": "\tunsigned int sspll;\n\t/* if HDMI plugin even once time, then set 1 */\n\t/* if never hdmi plugin, then keep as 0 */\n\tunsigned int already_used;\n\t/* configure for I2S: 8ch in, 2ch out */",
+    "count": 1,
+    "reason": "Support stock /sys/class/amhdmitx/amhdmitx0/hdmi_used attribute added in hdmi_tx_main.c"
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+    "description": "Mark hdmitx_device.already_used when HPD is detected on resume",
+    "old": "\thdmitx_device.hpd_state = !!(hdmitx_device.hwop.cntlmisc(&hdmitx_device,\n\t\tMISC_HPD_GPI_ST, 0));\n\n\tpr_info(\"hdmitx hpd state: %d\\n\", hdmitx_device.hpd_state);",
+    "new": "\thdmitx_device.hpd_state = !!(hdmitx_device.hwop.cntlmisc(&hdmitx_device,\n\t\tMISC_HPD_GPI_ST, 0));\n\tif (hdmitx_device.hpd_state)\n\t\thdmitx_device.already_used = 1;\n\n\tpr_info(\"hdmitx hpd state: %d\\n\", hdmitx_device.hpd_state);",
+    "count": 1,
+    "reason": "Keep hdmitx already_used accurate on resume HPD high"
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+    "description": "Mark hdev->already_used in HPD plugin work handler",
+    "old": "\tstruct hdmitx_dev *hdev = container_of((struct delayed_work *)work,\n\t\tstruct hdmitx_dev, work_hpd_plugin);\n\n\tif (!(hdev->hdmitx_event & (HDMI_TX_HPD_PLUGIN)))",
+    "new": "\tstruct hdmitx_dev *hdev = container_of((struct delayed_work *)work,\n\t\tstruct hdmitx_dev, work_hpd_plugin);\n\n\thdev->already_used = 1;\n\tif (!(hdev->hdmitx_event & (HDMI_TX_HPD_PLUGIN)))",
+    "count": 1,
+    "reason": "Record HDMI plugin occurrence for hdmi_used sysfs node"
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+    "description": "Mark hdmitx_device->already_used in hdmitx_init_parameters when HPD is high",
+    "old": "\tif (hdmitx_device->hwop.cntlmisc(hdmitx_device, MISC_HPD_GPI_ST, 0))\n\t\thdmitx_device->hwop.cntlmisc(hdmitx_device,\n\t\t\tMISC_TRIGGER_HPD, 0);",
+    "new": "\tif (hdmitx_device->hwop.cntlmisc(hdmitx_device, MISC_HPD_GPI_ST, 0)) {\n\t\thdmitx_device->hwop.cntlmisc(hdmitx_device,\n\t\t\tMISC_TRIGGER_HPD, 0);\n\t\thdmitx_device->already_used = 1;\n\t}",
+    "count": 1,
+    "reason": "Record HDMI connected state during hdmitx init"
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+    "description": "Mark hdmitx_device.already_used in amhdmitx_probe when HPD is high",
+    "old": "\thdmitx_device.hpd_state = !!(hdmitx_device.hwop.cntlmisc(\n\t\t&hdmitx_device, MISC_HPD_GPI_ST, 0));\n\n\n\tvout_register_server(&hdmitx_vout_server);",
+    "new": "\thdmitx_device.hpd_state = !!(hdmitx_device.hwop.cntlmisc(\n\t\t&hdmitx_device, MISC_HPD_GPI_ST, 0));\n\tif (hdmitx_device.hpd_state)\n\t\thdmitx_device.already_used = 1;\n\n\tvout_register_server(&hdmitx_vout_server);",
+    "count": 1,
+    "reason": "Record HDMI connected state during probe"
+  },
+  {
+    "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+    "description": "Remove hdmi_used sysfs attribute on driver remove",
+    "old": "\tdevice_remove_file(dev, &dev_attr_contenttype_mode);\n\tdevice_remove_file(dev, &dev_attr_hpd_state);",
+    "new": "\tdevice_remove_file(dev, &dev_attr_contenttype_mode);\n\tdevice_remove_file(dev, &dev_attr_hpd_state);\n\tdevice_remove_file(dev, &dev_attr_hdmi_used);",
+    "count": 1,
+    "reason": "Clean up dev_attr_hdmi_used created during probe"
   }
 ]

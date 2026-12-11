@@ -718,6 +718,13 @@
       "new": "\telse\n\t\tpr_csc(8, \"am_vecm: hdr module=%s, process=%s\\n\",\n\t\t\tmodule_str[module_sel],\n\t\t\tprocess_str[hdr_process_select]);\n}\n\nvoid get_hdr_process_name(int id, char *name, char *output_fmt)\n{\n\tint index;\n\tint out;\n\n\tif (id < 0 || id >= VD_PATH_MAX)\n\t\treturn;\n\tindex = cur_hdr_process_id[id];\n\tif (index < 0 || index >= ARRAY_SIZE(process_str))\n\t\tindex = 0;\n\tout = target_format[id];\n\tif (out < 0 || out >= ARRAY_SIZE(output_str))\n\t\tout = 0;\n\tmemcpy(name, process_str[index], strlen(process_str[index]) + 1);\n\tmemcpy(output_fmt, output_str[out], strlen(output_str[out]) + 1);\n}\nEXPORT_SYMBOL(get_hdr_process_name);",
       "count": 1,
       "reason": "Implement and export get_hdr_process_name() on Pie amcsc_pip.c for backported video.c."
+    },
+    {
+      "file": "drivers/amlogic/media/video_sink/video.c",
+      "old": "\tvlock_process(vf, cur_frame_par);/*need call every vsync*/",
+      "new": "\tvlock_process(vf);/*need call every vsync*/",
+      "count": 1,
+      "reason": "ik amvecm/vlock.c provides 1-arg vlock_process(struct vframe_s *vf) matching ik amvecm.h"
     }
   ]
 }
