@@ -181,6 +181,22 @@ jobs:
           }
           cat .cache/a10/logs/05-boot.log
 
+      - name: Audit ELF64 HAL overlays against slim system.img DT_NEEDED
+        run: |
+          set -euo pipefail
+          python3 tools/build_vendor_arm64.py \
+            --audit-overlays-only \
+            --hal-overlay-dir .cache/a10/hal_out/vendor_overlay \
+            --optional-media-overlay .cache/a10/hal_out/optional_media_overlay \
+            --system .cache/a10/inputs/system.img \
+            --output-dir .cache/a10/out \
+            > .cache/a10/logs/05b-hal-audit.log 2>&1 || {
+            python3 -c "from pathlib import Path; s='\n'.join(Path('.cache/a10/logs/05b-hal-audit.log').read_text(errors='replace').splitlines()[-60:]); print('::error title=05b-hal-audit::'+s.replace('%','%25').replace('\n','%0A'))"
+            cat .cache/a10/logs/05b-hal-audit.log
+            exit 1
+          }
+          tail -n 40 .cache/a10/logs/05b-hal-audit.log
+
       - name: Acquire stock vendor.img (when private secrets or dispatch input provided)
         id: acquire_vendor
         env:
@@ -254,16 +270,33 @@ jobs:
           (cd .cache/a10/out && sha256sum * > SHA256SUMS.tmp && mv SHA256SUMS.tmp SHA256SUMS)
           ls -lh .cache/a10/out
           python3 - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           b = json.loads(Path('.cache/a10/out/boot-arm64-android10-report.json').read_text())
           h = json.loads(Path('.cache/a10/out/hal-build-manifest.json').read_text())
+          a = json.loads(Path('.cache/a10/out/hal-system-audit.json').read_text())
+          sums = Path('.cache/a10/out/SHA256SUMS').read_text().strip()
           summary = (
               f"boot_used={b['boot_image']['used_padded_bytes']}/{b['boot_image']['total_bytes']} "
               f"ramdisk_elf32={b['ramdisk']['elf32_count']} ramdisk_elf64={b['ramdisk']['elf64_count']} "
-              f"kos={b['ramdisk']['staged_ko_count']} hal_core={h['core_count']} hal_opt={h['optional_media_count']}"
+              f"kos={b['ramdisk']['staged_ko_count']} hal_core={h['core_count']} hal_opt={h['optional_media_count']} "
+              f"sys_lib64={a['system_lib64_count']} opt_dt_ok={len(a['optional_media_accepted'])} "
+              f"opt_dt_skip={len(a['optional_media_skipped_dt_needed'])}"
           )
           print('::notice title=ARM64 Boot & HALs Built::' + summary)
+          mali_needed = a['core_elf64_needed'].get('lib64/egl/libGLES_mali.so', [])
+          skipped_str = '; '.join(f"{k}:{v}" for k, v in sorted(a['optional_media_skipped_dt_needed'].items()))
+          dt_msg = f"mali_needed={mali_needed} | opt_accepted={len(a['optional_media_accepted'])} | opt_skipped={skipped_str[:1200]}"
+          print('::notice title=HAL DT_NEEDED Audit::' + dt_msg.replace('%', '%25').replace('\n', '%0A'))
+          print('::notice title=SHA256SUMS::' + sums.replace('%', '%25').replace('\n', '%0A'))
+          ss = os.environ.get('GITHUB_STEP_SUMMARY')
+          if ss:
+              with open(ss, 'a') as fh:
+                  fh.write('## Android 10 ARM64 Experimental Stack\n\n')
+                  fh.write(f'- `{summary}`\n- Mali DT_NEEDED: `{mali_needed}`\n')
+                  fh.write(f'- Optional accepted ({len(a["optional_media_accepted"])}): `{a["optional_media_accepted"]}`\n')
+                  fh.write(f'- Optional skipped ({len(a["optional_media_skipped_dt_needed"])}): `{a["optional_media_skipped_dt_needed"]}`\n\n')
+                  fh.write('```text\n' + sums + '\n```\n')
           PY
 
       - name: Upload build logs (always)

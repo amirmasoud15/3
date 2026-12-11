@@ -490,6 +490,48 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
             self.assertIn('lib64/libpie_child.so', opt_res['skipped_unresolved_dt_needed'])
             self.assertEqual(report['details']['audit']['missing_dt_needed_elf64'], {})
 
+    def test_audit_overlays_against_real_ext4_system(self):
+        mke2fs = shutil.which('mke2fs') or '/sbin/mke2fs'
+        debugfs = shutil.which('debugfs') or '/sbin/debugfs'
+        if not (Path(mke2fs).is_file() and Path(debugfs).is_file()):
+            self.skipTest('mke2fs/debugfs unavailable')
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            _, ovl = self._create_synthetic_vendor_and_overlay(td)
+            opt = td / 'opt'
+            (opt / 'lib64').mkdir(parents=True)
+            (opt / 'lib64' / 'libok.so').write_bytes(
+                make_minimal_elf(bits=64, e_type=3, e_machine=183, pt_types=(1, 2), needed=('libc.so', 'libvndk_extra.so'))
+            )
+            (opt / 'lib64' / 'libbad.so').write_bytes(
+                make_minimal_elf(bits=64, e_type=3, e_machine=183, pt_types=(1, 2), needed=('libabsent.so',))
+            )
+
+            sys_tree = td / 'sys_tree'
+            (sys_tree / 'lib64' / 'vndk-29').mkdir(parents=True)
+            (sys_tree / 'apex' / 'com.android.runtime.release' / 'lib64' / 'bionic').mkdir(parents=True)
+            for lib in ('libdl.so', 'liblog.so', 'libc++.so'):
+                (sys_tree / 'lib64' / lib).write_bytes(b'x')
+            (sys_tree / 'apex' / 'com.android.runtime.release' / 'lib64' / 'bionic' / 'libc.so').write_bytes(b'x')
+            (sys_tree / 'lib64' / 'vndk-29' / 'libvndk_extra.so').write_bytes(b'x')
+            sys_img = td / 'sys.img'
+            subprocess.run(
+                [mke2fs, '-t', 'ext4', '-d', str(sys_tree), str(sys_img), '4M'],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+
+            out_dir = td / 'audit_out'
+            rep = vbuild.audit_overlays_against_system(
+                hal_overlay_dir=ovl,
+                optional_media_overlay=opt,
+                system_image_path=sys_img,
+                output_dir=out_dir,
+            )
+            self.assertEqual(rep['core_missing_dt_needed'], {})
+            self.assertEqual(rep['optional_media_accepted'], ['lib64/libok.so'])
+            self.assertIn('lib64/libbad.so', rep['optional_media_skipped_dt_needed'])
+            self.assertTrue((out_dir / 'hal-system-audit.json').is_file())
+
 
 if __name__ == '__main__':
     unittest.main()

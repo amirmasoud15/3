@@ -320,25 +320,38 @@ def apply_strict_arm64_pruning(vendor_root):
 
 
 def extract_system_lib64_set(system_image_path):
-    """Extract real /system/lib64 + vndk-28/29 library names from slim system.img via debugfs."""
+    """Extract real /system/lib64 + vndk-28/29 + bootstrap/bionic library names from system.img via debugfs."""
     if system_image_path is None:
         return set(DEFAULT_Q_SYSTEM_LIB64)
-    libs = set(DEFAULT_Q_SYSTEM_LIB64)
+    debugfs_bin = shutil.which('debugfs') or '/sbin/debugfs'
+    libs = set()
+    subdirs = (
+        'lib64',
+        'lib64/bootstrap',
+        'lib64/vndk-29',
+        'lib64/vndk-sp-29',
+        'lib64/vndk-28',
+        'lib64/vndk-sp-28',
+        'apex/com.android.runtime.release/lib64/bionic',
+        'apex/com.android.runtime/lib64/bionic',
+    )
     for prefix in ('', '/system'):
-        for subdir in (f'{prefix}/lib64', f'{prefix}/lib64/vndk-29', f'{prefix}/lib64/vndk-sp-29',
-                       f'{prefix}/lib64/vndk-28', f'{prefix}/lib64/vndk-sp-28'):
+        for sub in subdirs:
+            subdir = f'{prefix}/{sub}'
             res = subprocess.run(
-                ['debugfs', '-R', f'ls -p {subdir}', str(system_image_path)],
+                [debugfs_bin, '-R', f'ls -p {subdir}', str(system_image_path)],
                 capture_output=True, text=True, check=False,
             )
             if res.returncode != 0:
                 continue
             for line in res.stdout.splitlines():
                 parts = line.strip('/').split('/')
-                if len(parts) >= 6:
-                    name = parts[5]
+                if len(parts) >= 5 and not parts[1].startswith('04'):
+                    name = parts[4]
                     if name.endswith('.so'):
                         libs.add(name)
+    if not libs:
+        raise ValueError(f'No 64-bit shared libraries discovered in {system_image_path}')
     return libs
 
 
@@ -710,6 +723,54 @@ def build_vendor_arm64(
     return report
 
 
+def audit_overlays_against_system(
+    hal_overlay_dir,
+    optional_media_overlay=None,
+    system_image_path=None,
+    output_dir=None,
+):
+    """Audit core ELF64 HALs and optional media prebuilts against real system.img without requiring vendor.img."""
+    system_lib64_set = extract_system_lib64_set(system_image_path)
+    with tempfile.TemporaryDirectory() as td:
+        stage_root = Path(td)
+        copied_core = apply_overlay(stage_root, hal_overlay_dir)
+        core_audit = audit_vendor_tree(stage_root, 'overlay-only', system_lib64_set)
+        if core_audit['missing_required_arm64_hals']:
+            raise ValueError(
+                'Missing required ARM64 HALs in overlay: '
+                + str(core_audit['missing_required_arm64_hals'])
+            )
+        opt_res = apply_optional_overlay_if_space(
+            stage_root,
+            optional_media_overlay,
+            reserve_bytes=0,
+            system_lib64_set=system_lib64_set,
+        )
+        final_audit = audit_vendor_tree(stage_root, 'overlay-with-optional', system_lib64_set)
+
+    report = {
+        'stage': 'android10-arm64-hal-system-audit',
+        'system_lib64_count': len(system_lib64_set),
+        'core_overlay_files': copied_core,
+        'core_elf64_count': core_audit['elf64_count'],
+        'core_missing_dt_needed': core_audit['missing_dt_needed_elf64'],
+        'core_elf64_needed': {
+            e['path']: e['needed'] for e in core_audit['elf64_files']
+        },
+        'optional_media_accepted': opt_res['applied'],
+        'optional_media_skipped_dt_needed': opt_res.get('skipped_unresolved_dt_needed', {}),
+        'optional_media_skipped_reason': opt_res.get('skipped_reason'),
+        'final_missing_dt_needed': final_audit['missing_dt_needed_elf64'],
+        'ready_for_flash': False,
+        'device_tested': False,
+    }
+    if output_dir is not None:
+        out_path = Path(output_dir) / 'hal-system-audit.json'
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stock-vendor', type=Path)
@@ -720,7 +781,20 @@ def main():
     parser.add_argument('--system', type=Path)
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--vendor-mode', choices=('dual-abi', 'strict-arm64'), default='dual-abi')
+    parser.add_argument('--audit-overlays-only', action='store_true')
     args = parser.parse_args()
+
+    if args.audit_overlays_only:
+        if args.hal_overlay_dir is None:
+            parser.error('--audit-overlays-only requires --hal-overlay-dir')
+        report = audit_overlays_against_system(
+            hal_overlay_dir=args.hal_overlay_dir,
+            optional_media_overlay=args.optional_media_overlay,
+            system_image_path=args.system,
+            output_dir=args.output_dir,
+        )
+        print(json.dumps(report, indent=2))
+        return 0
 
     if args.stock_vendor is None and args.synthetic_vendor_dir is None:
         parser.error('Provide either --stock-vendor or --synthetic-vendor-dir')
