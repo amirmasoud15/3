@@ -84,6 +84,20 @@ git remote set-url origin https://github.com/amirmasoud15/<NEW_EMPTY_REPO>.git
 git push -u origin lineage-4.9-gxlx2
 ```
 
+### کرنل بومی ۶۴بیتی ARM64 (`AArch64`) ۴.۹.۱۱۳ + مخزن مستقل و Release (برای Linux ۶۴بیتی / Android 10 ARM64)
+
+- ورک‌فلو `.github/workflows/build-stock-arm64-4.9.113.yml` (اجرای موفق `48806519647`، `ready_for_flash=false`, `device_tested=false`):
+  - **خروجی‌های عمومی در ریپو (`deliverables/stock-arm64-4.9.113/`):** `kernel-ARM64-EXPERIMENTAL.Image.gz` (`11,201,227` بایت، gzip خام بدون هدر `uImage`، `TEXT_OFFSET=0x01080000`)، `modules-ARM64-stripped.tar.gz` (**۳۹ ماژول ELF64 `EM_AARCH64`** شامل هر ۳۸ معادل درایور استوک + `efivarfs.ko` با پوشش **۲۸/۲۸ = ۱۰۰٪** نام ماژول‌های فعال و تطابق CRC کامل با `Module.symvers`)، `gxlx2_p291_droidspaces_arm64_defconfig` (`17,291` بایت، `4,227 / 4,267` نماد مشترک همسان با استوک + `CONFIG_COMPAT=y` و `ANDROID_BINDER_IPC` ۶۴بیتی)، و fit کامل در پارتیشن ۱۶ MiB (`14,981,120 / 16,777,216` بایت).
+  - **مخزن مستقل و GitHub Release (`arm64-4.9.113-gxlx2-48806519647-1`):** کرنل غیرفشرده `Image` (`32,999,936` B)، `Image.gz`، `dtbs-amlogic-arm64.tar.gz`، `modules-ARM64-stripped.tar.gz`، باندل ۰ تا ۱۰۰ `android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle` (برنچ `lineage-4.9-gxlx2-arm64` با ۵ کامیت و ۶۹۶ فایل درایور خارجی پچ‌شده شامل فیکس ۶۴بیتی `mt7668` Wi-Fi و `btmtksdio` `.compat_ioctl` و `tbff_fwalg` ELF64) و آرشیو `.tar.xz`.
+  - **بازسازی اختیاری پارتیشن `boot` از روی `git` (فقط پایتون استاندارد؛ `CONFIG_COMPAT` تجربی است و HALهای ۳۲بیتی Android 9 را تأیید نمی‌کند):**
+
+```bash
+python3 tools/build_ddbr_arm64_boot_from_git.py \
+  --backup /ddbr/BACKUP-arm-64-emmc.img.gz \
+  --boot-output /ddbr/boot-ARM64-4.9.113.img \
+  --output /ddbr/BACKUP-arm-64-emmc-4.9.113-ARM64-EXPERIMENTAL.img.gz
+```
+
 ## Offline tests
 
 ```bash
