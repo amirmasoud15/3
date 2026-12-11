@@ -725,6 +725,13 @@
       "new": "\tvlock_process(vf);/*need call every vsync*/",
       "count": 1,
       "reason": "ik amvecm/vlock.c provides 1-arg vlock_process(struct vframe_s *vf) matching ik amvecm.h"
+    },
+    {
+      "file": "drivers/amlogic/media/video_sink/video.c",
+      "old": "static u32 omx_cur_session = 0xffffffff;",
+      "new": "u32 omx_cur_session = 0xffffffff;",
+      "count": 1,
+      "reason": "ik ppmgr_vpp.h declares extern u32 omx_cur_session used in ppmgr_vpp.c"
     }
   ]
 }
