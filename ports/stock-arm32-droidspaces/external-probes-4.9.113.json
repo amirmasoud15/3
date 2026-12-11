@@ -152,6 +152,13 @@
           "new": "u32 get_discontinue_counter(void)\n{\n\treturn discontinued_counter;\n}\n\nstatic ssize_t show_discontinue_counter(struct class *class,\n\t\tstruct class_attribute *attr, char *buf)\n{\n\treturn sprintf(buf, \"%d\\n\", discontinued_counter);\n}",
           "count": 1,
           "reason": "Define get_discontinue_counter() returning discontinued_counter for AMSTREAM_IOC_GET_AVINFO."
+        },
+        {
+          "file": "drivers/frame_provider/decoder/utils/vdec.c",
+          "old": "static unsigned int debug = 2;",
+          "new": "u32 debug = 2;",
+          "count": 1,
+          "reason": "Expose vdec debug mask to vdec_sync.c (extern u32 debug) inside decoder_common.ko."
         }
       ]
     },
