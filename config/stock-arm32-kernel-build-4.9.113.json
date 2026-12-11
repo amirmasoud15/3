@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48730577723",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48733897570",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "7ebb64aa881fe8d5d540be0f56d1069c288fe2eb",
+  "source_recipe_commit": "24e8e53f8ed9f2a9a99d6460f6f774dc31cba774",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
@@ -3009,7 +3009,7 @@
         "sha256": "64c620e40e8b88025846a9b68a1635f28bc2c3e71dd05bc44cc1bdf44b1ae151"
       }
     ],
-    "source_edit_count": 37,
+    "source_edit_count": 38,
     "source_edits": [
       {
         "file": "drivers/amlogic/media/video_processor/videotunnel/videotunnel_priv.h",
@@ -3232,6 +3232,12 @@
         "reason": "ik ppmgr_vpp.h declares extern u32 omx_cur_session used in ppmgr_vpp.c",
         "old_sha256": "7a55fa799dfea24926727cd5e8ba76c8a77e4e0795e0f9a7789c3f1d0315bf1e",
         "new_sha256": "01272a81b86d516b2526e91a8f9e81ab16b56d2ab8c1be0a39e18a0931b379d9"
+      },
+      {
+        "file": "include/linux/amlogic/media/utils/amstream.h",
+        "reason": "Match stock 92-byte struct av_info_t (dec_video_bps at offset 88) for AMSTREAM_IOC_GET_AVINFO in stream_input.ko",
+        "old_sha256": "1fcbfedb6e9578f6ce12e6b5f1ed26c2dc8a7b900746042a87c1dcd154534bab",
+        "new_sha256": "adc504b187c72f016d28afc0557c1d6f134e7e0fe135f6417bb18fb5b7d22899"
       }
     ]
   },
@@ -3257,7 +3263,7 @@
     "stock_multidtb_preserved": true,
     "stock_load_addresses_preserved": true,
     "kernel_payload_readback_verified": true,
-    "boot_sha256": "42754fce91458824ccf54e1dcf7fb9c4da05c9b0e25c8806b434e22b159d888b",
+    "boot_sha256": "2191d4d7f552faa59799aefd5e2278f4bc8bedaea9974ddffddb87282484f50f",
     "board_boot_tested": false,
     "module_compatibility_verified": false,
     "droidspaces_runtime_tested": false,
@@ -3455,7 +3461,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "4c5689a7cb20208eec71d2cbec472e8d57a6901fa293d35d92e0c51eff06e49f"
+    "archive_sha256": "f77a3adbba38f1d010df9724b5c8ea6efa287052a06b994a3eb9ac54470e2b9f"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes for the 4.9.113 Android Pie base. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -3520,7 +3526,7 @@
         "id": "media",
         "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media-pie",
         "commit": "87c3bf3e7f9fc152d023c4b555874dd38a816c89",
-        "build_exit_code": 2,
+        "build_exit_code": 0,
         "source_edits": [
           {
             "file": "drivers/frame_provider/decoder/utils/Makefile",
@@ -3566,19 +3572,673 @@
           }
         ],
         "diagnostics": [
-          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2696:40: error: \u2018struct av_info_t\u2019 has no member named \u2018dec_video_bps\u2019",
-          "make[3]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.o] Error 1",
-          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:650: /home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input] Error 2",
-          "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1639: _module_/home/runner/work/3/3/.cache/a32/external/media/drivers] Error 2",
-          "make: *** [Makefile:152: sub-make] Error 2"
+          "WARNING: \"debug\" [/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/decoder_common.ko] undefined!"
         ],
         "runtime_tested": false,
         "ready_for_flash": false,
-        "distinct_compiler_error_count": 1,
-        "distinct_compiler_errors": [
-          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2696:40: error: \u2018struct av_info_t\u2019 has no member named \u2018dec_video_bps\u2019"
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "drivers/amvdec_ports/amvdec_ports.ko",
+            "bytes": 3579408,
+            "sha256": "7628761d9cd55863afe5e3bfbfaabccbb58c60790e22d900b67711d4cd8aad0b",
+            "modinfo": {
+              "license": [
+                "GPL v2"
+              ],
+              "depends": [
+                "decoder_common,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/common/firmware/firmware.ko",
+            "bytes": 189236,
+            "sha256": "f5363d816b5ad1e92ad5f37db36949197a451469ef5f06e21cc7b37169067846",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/common/media_clock/media_clock.ko",
+            "bytes": 392292,
+            "sha256": "c154d90afa03d370554a667671eff33f2e2974c14977fa515d53544445838134",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/avs/amvdec_avs.ko",
+            "bytes": 226588,
+            "sha256": "eaada9ea3a94f3e1021e91095fcabf86a35f99e8edb9bf145c73c7fb3d5a01d4",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/avs2/amvdec_avs2.ko",
+            "bytes": 539764,
+            "sha256": "45efe2f047f92360f1c61b2cb95ed402b4d75dc099bdd8c740de1b4804a323a4",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/avs_multi/amvdec_mavs.ko",
+            "bytes": 320716,
+            "sha256": "8eebc57d304b32830eb4cc56e7a117cdb7a3f501de495b23fe138d57e93ca8e3",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/h264/amvdec_h264.ko",
+            "bytes": 339984,
+            "sha256": "4ddfd3e7e30d778f4b2c996c0ff0c960f6e78f8087d6e8f5c20fd9abb47a471b",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/h264/amvdec_h264mvc.ko",
+            "bytes": 224936,
+            "sha256": "2f9ee31704efaa7f78612250f8b9cb468364d1fc6e5f50ed489903ddeb2c39c7",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/h264_multi/amvdec_mh264.ko",
+            "bytes": 865116,
+            "sha256": "ec4156fb7dc0a2068391324b676ee9d13be9e843585ba146e4b1808c2f72fa36",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/h265/amvdec_h265.ko",
+            "bytes": 674328,
+            "sha256": "03493a9b4d6c4d673ba9117afdf47697496fc5cc3713a2c590b490baa0231987",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mjpeg/amvdec_mjpeg.ko",
+            "bytes": 187212,
+            "sha256": "286ff129cd2219eadffdab771da72c6649fe9727794ffa8d0b200f7cc3420058",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mjpeg/amvdec_mmjpeg.ko",
+            "bytes": 279428,
+            "sha256": "b1cd0545eedc284ac45ec163cccdc65860c8cd11d5d905c16931b217d356e661",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mpeg12/amvdec_mmpeg12.ko",
+            "bytes": 343784,
+            "sha256": "f955595e2e454bf04961261036d42b3217b8e2ece7574422354339af62c12397",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mpeg12/amvdec_mpeg12.ko",
+            "bytes": 229712,
+            "sha256": "07fcd0a1e5d4d8b48f73f0bf9e0f73159d4d2f0a162daf9372423e65ce720c6b",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mpeg4/amvdec_mmpeg4.ko",
+            "bytes": 317292,
+            "sha256": "519b679389d50805f3c14cb404927b603df30071a42e61d47f9b3f682a2972e3",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mpeg4/amvdec_mpeg4.ko",
+            "bytes": 199996,
+            "sha256": "784495fe4344829a84ce658bd83d9aea3768542f5459a8953daf1c85eadebf01",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/real/amvdec_real.ko",
+            "bytes": 196732,
+            "sha256": "365e7dfcf6c4db07f1cd47bf220f22cbfa9c37a99380767ebfb9b050cd177a71",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/utils/decoder_common.ko",
+            "bytes": 1794896,
+            "sha256": "2dcb97b1243f1231fcc8a155e628d6fd45b60c8f3c3d7bc34550fcb0628cf48c",
+            "modinfo": {
+              "license": [
+                "GPL",
+                "GPL"
+              ],
+              "depends": [
+                "media_clock,firmware"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/vc1/amvdec_vc1.ko",
+            "bytes": 195952,
+            "sha256": "2d6cd2760b507c342b32aee6a9be805b3389ca2806aa9f7cf4257587075c4e2a",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/vp9/amvdec_vp9.ko",
+            "bytes": 588444,
+            "sha256": "d5e568c5e6c9d2c843bc8d4d756eab9f961710c83ac75bf171da4c2c616dd28b",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_sink/encoder/h264/encoder.ko",
+            "bytes": 335800,
+            "sha256": "b26b47bebb968c2ba593a3a6bd4bda48e263d192b04e45774e5c3ee4a75e6ca0",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,media_clock,firmware"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_sink/encoder/h265/vpu.ko",
+            "bytes": 276736,
+            "sha256": "7e08cf13971b671364e51d46b452f7bbef162c5f73cf74f04c9fd5da02c5fecf",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/stream_input/parser/demux/aml_swdmx.ko",
+            "bytes": 1573828,
+            "sha256": "8fc67d17c2c06cd99971b92838eca5aeef3ac158ba48c50954389353817c7160",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "stream_input,decoder_common"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/stream_input/parser/dvb_ci/ci.ko",
+            "bytes": 1130608,
+            "sha256": "1f8b507cfc6d4937aa207f605a868157c833edc49e8232466db769b6dbb0627b",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "cimax-usb,aml_swdmx"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/stream_input/parser/dvb_ci/cimax-usb.ko",
+            "bytes": 493364,
+            "sha256": "dc2787b63ac925c68b2203ba8879d7d1e3b282431981eaeb3aa7bbfaddbbf0c7",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/stream_input/parser/hw_demux/aml_hardware_dmx.ko",
+            "bytes": 830460,
+            "sha256": "02e8c5e697002ecb4e0b313fb57c5dd8830a733eeed72e8cdb01bb087f373672",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/stream_input/stream_input.ko",
+            "bytes": 1725664,
+            "sha256": "d92ff54eae62d816e318cb08e58749481b5507c8904d8cbc87bc9f9c908be6ea",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,media_clock"
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
         ],
-        "distinct_compiler_errors_omitted": 0
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "drivers/amvdec_ports/amvdec_ports.ko",
+            "versioned_symbol_count": 180,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 180,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/common/firmware/firmware.ko",
+            "versioned_symbol_count": 42,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 42,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/common/media_clock/media_clock.ko",
+            "versioned_symbol_count": 27,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 27,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/avs/amvdec_avs.ko",
+            "versioned_symbol_count": 64,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 64,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/avs2/amvdec_avs2.ko",
+            "versioned_symbol_count": 110,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 110,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/avs_multi/amvdec_mavs.ko",
+            "versioned_symbol_count": 92,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 92,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/h264/amvdec_h264.ko",
+            "versioned_symbol_count": 97,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 97,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/h264/amvdec_h264mvc.ko",
+            "versioned_symbol_count": 65,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 65,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/h264_multi/amvdec_mh264.ko",
+            "versioned_symbol_count": 134,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 134,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/h265/amvdec_h265.ko",
+            "versioned_symbol_count": 135,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 135,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mjpeg/amvdec_mjpeg.ko",
+            "versioned_symbol_count": 55,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 55,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mjpeg/amvdec_mmjpeg.ko",
+            "versioned_symbol_count": 68,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 68,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mpeg12/amvdec_mmpeg12.ko",
+            "versioned_symbol_count": 89,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 89,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mpeg12/amvdec_mpeg12.ko",
+            "versioned_symbol_count": 67,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 67,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mpeg4/amvdec_mmpeg4.ko",
+            "versioned_symbol_count": 79,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 79,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mpeg4/amvdec_mpeg4.ko",
+            "versioned_symbol_count": 57,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 57,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/real/amvdec_real.ko",
+            "versioned_symbol_count": 56,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 56,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/utils/decoder_common.ko",
+            "versioned_symbol_count": 193,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 193,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/vc1/amvdec_vc1.ko",
+            "versioned_symbol_count": 52,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 52,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/vp9/amvdec_vp9.ko",
+            "versioned_symbol_count": 114,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 114,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_sink/encoder/h264/encoder.ko",
+            "versioned_symbol_count": 100,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 100,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_sink/encoder/h265/vpu.ko",
+            "versioned_symbol_count": 74,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 74,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/stream_input/parser/demux/aml_swdmx.ko",
+            "versioned_symbol_count": 113,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 113,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/stream_input/parser/dvb_ci/ci.ko",
+            "versioned_symbol_count": 106,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 106,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/stream_input/parser/dvb_ci/cimax-usb.ko",
+            "versioned_symbol_count": 60,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 60,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/stream_input/parser/hw_demux/aml_hardware_dmx.ko",
+            "versioned_symbol_count": 102,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 102,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/stream_input/stream_input.ko",
+            "versioned_symbol_count": 193,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 193,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 1,
+        "unresolved_link_diagnostics": [
+          "WARNING: \"debug\" [/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/decoder_common.ko] undefined!"
+        ],
+        "link_checks_pass": false
       },
       {
         "id": "mali",
@@ -3596,13 +4256,13 @@
           {
             "path": "mali.ko",
             "bytes": 401680,
-            "sha256": "d673120f60f89197c9dd4c9f66281db6245b75d883892f834147a63e5fb0bd8f",
+            "sha256": "3f4f3be041a02e94047d24a75f783775d93461638e6096c79a99cf55e3aa3833",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "CCCD71E4A852A555057263C"
+                "EE3441A948AD755A53BEED4"
               ],
               "depends": [
                 ""
