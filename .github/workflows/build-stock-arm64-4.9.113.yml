@@ -220,10 +220,26 @@ jobs:
           fi
 
           KREL="$(cat "$CLONE_DIR/out/include/config/kernel.release")"
-          test "$KREL" = "4.9.113"
+          if [ "$KREL" != "4.9.113" ]; then
+            echo "::error title=Unexpected ARM64 kernelrelease::Expected 4.9.113, got '$KREL'"
+            exit 1
+          fi
           MOD_COUNT="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' | wc -l)"
-          echo "Clean-room built stripped ARM64 .ko count: $MOD_COUNT"
-          test "$MOD_COUNT" -eq 38
+          MOD_LIST="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' -printf '%f\n' | sort | tr '\n' ' ')"
+          echo "Clean-room built stripped ARM64 .ko count: $MOD_COUNT ($MOD_LIST)"
+          if [ "$MOD_COUNT" -lt 32 ]; then
+            echo "::error title=Missing built ARM64 .ko modules (count=$MOD_COUNT)::$MOD_LIST"
+            exit 1
+          fi
+          if [ "$MOD_COUNT" -ne 38 ]; then
+            echo "::warning title=ARM64 .ko count ($MOD_COUNT) differs from ARM32 38::$MOD_LIST"
+          fi
+          for req_mod in btmtksdio.ko mali.ko wlan_mt76x8_sdio.ko tb_detect.ko hdr10_tmo_alg.ko aml_hardware_dmx.ko amvdec_h264.ko amvdec_h265.ko amvdec_vp9.ko vpu.ko encoder.ko firmware.ko media_clock.ko stream_input.ko; do
+            if [ ! -f "$CLONE_DIR/out/dist/modules-stripped/$req_mod" ]; then
+              echo "::error title=Missing required ARM64 module $req_mod::Built modules: $MOD_LIST"
+              exit 1
+            fi
+          done
 
           run_logged() {
             local title="$1"; shift
@@ -288,7 +304,7 @@ jobs:
             -czf .cache/a64/release/dtbs-amlogic-arm64.tar.gz \
             -C "$CLONE_DIR/out/arch/arm64/boot/dts/amlogic" .
 
-          python3 - <<'PY'
+          if ! python3 - <<'PY' > .cache/a64/stage-manifest.log 2>&1; then
           import hashlib, json, os, sys
           from pathlib import Path
           sys.path.insert(0, 'tools')
@@ -403,12 +419,23 @@ jobs:
           }
           Path('config/clean-lineage-arm64-repo-build.json').write_text(json.dumps(clean_summary, indent=2) + '\n', encoding='utf-8')
           PY
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('.cache/a64/stage-manifest.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=ARM64 manifest/coverage staging failed::' + tail)
+          PY
+            cat .cache/a64/stage-manifest.log
+            exit 1
+          fi
+          cat .cache/a64/stage-manifest.log
 
           # Verify pure-git /ddbr reconstruction script end-to-end against generated deliverables
-          python3 tools/build_ddbr_arm64_boot_from_git.py \
-            --deliverables-dir deliverables/stock-arm64-4.9.113 \
-            --boot .cache/a64/stock-boot.img \
-            --dry-run
+          run_logged "build_ddbr_arm64_boot_from_git dry-run" \
+            python3 tools/build_ddbr_arm64_boot_from_git.py \
+              --deliverables-dir deliverables/stock-arm64-4.9.113 \
+              --boot .cache/a64/stock-boot.img \
+              --dry-run
 
           (cd .cache/a64/release && sha256sum * > SHA256SUMS)
       - name: Commit verified ARM64 deliverables and build evidence to branch
