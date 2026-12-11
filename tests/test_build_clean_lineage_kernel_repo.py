@@ -113,6 +113,7 @@ class BuildCleanLineageKernelRepoTests(unittest.TestCase):
             self.assertIn('external-modules/tb_detect/32bit/tbff_fwalg_20190319.o_shipped', tracked_ext)
             self.assertTrue((repo_dir / 'arch/arm/configs/gxlx2_p291_droidspaces_defconfig').is_file())
             self.assertTrue((repo_dir / 'build_gxlx2_49113.sh').is_file())
+            self.assertIn('LOCALVERSION="$LOCALVERSION"', (repo_dir / 'build_gxlx2_49113.sh').read_text(encoding='utf-8'))
             self.assertTrue((repo_dir / 'README.md').is_file())
 
             # Verify cloning from the .bundle reproduces identical HEAD and clean status

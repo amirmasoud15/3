@@ -420,6 +420,7 @@ CROSS_COMPILE="${CROSS_COMPILE:-arm-linux-gnueabi-}"
 
 export ARCH=arm
 export CROSS_COMPILE
+export LOCALVERSION="${LOCALVERSION-}"
 export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-arena}"
 export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-stock-arm32}"
 export KBUILD_BUILD_TIMESTAMP="${KBUILD_BUILD_TIMESTAMP:-Sun Dec 6 00:00:00 UTC 2026}"
@@ -430,11 +431,11 @@ mkdir -p "$OUT_DIR/dist/modules" "$OUT_DIR/dist/modules-stripped"
 
 echo "==> [1/3] Configuring gxlx2_p291_droidspaces_defconfig"
 make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
-  HOSTCFLAGS=-fcommon gxlx2_p291_droidspaces_defconfig
+  LOCALVERSION="$LOCALVERSION" HOSTCFLAGS=-fcommon gxlx2_p291_droidspaces_defconfig
 
 echo "==> [2/3] Building ARM32 zImage and in-tree modules"
 make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
-  HOSTCFLAGS=-fcommon -j"$JOBS" zImage modules
+  LOCALVERSION="$LOCALVERSION" HOSTCFLAGS=-fcommon -j"$JOBS" zImage modules
 '''
     if include_external_modules:
         script += '''
@@ -585,10 +586,11 @@ Outputs are collected cleanly under `out/dist/`:
 ```bash
 export ARCH=arm
 export CROSS_COMPILE=arm-linux-gnueabi-
+export LOCALVERSION=
 export KCFLAGS="-Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion"
 
-make O=out HOSTCFLAGS=-fcommon gxlx2_p291_droidspaces_defconfig
-make O=out HOSTCFLAGS=-fcommon -j"$(nproc)" zImage modules
+make O=out LOCALVERSION= HOSTCFLAGS=-fcommon gxlx2_p291_droidspaces_defconfig
+make O=out LOCALVERSION= HOSTCFLAGS=-fcommon -j"$(nproc)" zImage modules
 ```
 '''
 
