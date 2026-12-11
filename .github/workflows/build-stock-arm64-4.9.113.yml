@@ -90,46 +90,68 @@ jobs:
       - name: Derive ARM64 4.9.113 GXLX2 + Droidspaces defconfig and verify alignment
         run: |
           set -euo pipefail
+          run_logged() {
+            local title="$1"; shift
+            if ! "$@" > .cache/a64/step.log 2>&1; then
+              python3 - "$title" <<'PY'
+          import sys
+          from pathlib import Path
+          lines = Path('.cache/a64/step.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print(f'::error title={sys.argv[1]}::' + tail)
+          PY
+              cat .cache/a64/step.log
+              return 1
+            fi
+            cat .cache/a64/step.log
+          }
+
           # Prepare a temporary patched kernel tree first to run savedefconfig cleanly against GXLX2/backport Kconfig symbols.
           cp -a .cache/a64/upstream-src .cache/a64/cfg-kernel
-          python3 tools/apply_arm64_kernel_edits.py --source .cache/a64/cfg-kernel > reports/stock-arm64/release-suffix-edit.json
-          python3 tools/port_kernel_edits.py \
-            --source .cache/a64/cfg-kernel \
-            --expect-version 4.9.113 \
-            --edits ports/stock-arm64-droidspaces/source-edits-base.json \
-            --edits ports/stock-arm32-droidspaces/source-edits-4.9.113.json \
-            --edits ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json \
-            --output reports/stock-arm64/ARM64-source-edits.json
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          import sys
-          sys.path.insert(0, 'tools')
-          import gxlx_pinctrl_port as gxlx_pinctrl
-          tables = json.loads((gxlx_pinctrl.BOARD / 'stock-tables.json').read_text(encoding='utf-8'))
-          gxlx_pinctrl.prepare(Path('.cache/a64/cfg-kernel'), Path('.cache/a64/stock-boot.img'), tables)
-          PY
-          python3 tools/port_kernel_backports.py \
-            --source .cache/a64/cfg-kernel \
-            --expect-version 4.9.113 \
-            --manifest ports/stock-arm32-droidspaces/backports-4.9.113.json \
-            --output reports/stock-arm64/ARM64-backports.json
-          python3 tools/stock_arm64_kernel.py config \
-            --kernel .cache/a64/cfg-kernel \
-            --stock-config .cache/a64/stock.config \
-            --fragment ports/stock-arm32-droidspaces/container.config \
-            --fragment ports/stock-arm64-droidspaces/arm64-additions.config \
-            --out-config .cache/a64/target-arm64.config \
-            --out-defconfig ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
-            --out-public-config deliverables/stock-arm64-4.9.113/TARGET-ARM64-REDACTED.config \
-            --report reports/stock-arm64/config-result.json
+          run_logged "apply_arm64_kernel_edits" \
+            python3 tools/apply_arm64_kernel_edits.py --source .cache/a64/cfg-kernel
+          mv .cache/a64/step.log reports/stock-arm64/release-suffix-edit.json
+
+          run_logged "port_kernel_edits" \
+            python3 tools/port_kernel_edits.py \
+              --source .cache/a64/cfg-kernel \
+              --expect-version 4.9.113 \
+              --edits ports/stock-arm64-droidspaces/source-edits-base.json \
+              --edits ports/stock-arm32-droidspaces/source-edits-4.9.113.json \
+              --edits ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json \
+              --output reports/stock-arm64/ARM64-source-edits.json
+
+          run_logged "gxlx_pinctrl_port" \
+            python3 tools/gxlx_pinctrl_port.py \
+              --stock-boot .cache/a64/stock-boot.img \
+              --kernel .cache/a64/cfg-kernel \
+              --output reports/stock-arm64/stock-gxlx-pinctrl-recovery.json
+
+          run_logged "port_kernel_backports" \
+            python3 tools/port_kernel_backports.py \
+              --source .cache/a64/cfg-kernel \
+              --expect-version 4.9.113 \
+              --manifest ports/stock-arm32-droidspaces/backports-4.9.113.json \
+              --output reports/stock-arm64/ARM64-backports.json
+
+          run_logged "stock_arm64_kernel config" \
+            python3 tools/stock_arm64_kernel.py config \
+              --kernel .cache/a64/cfg-kernel \
+              --stock-config .cache/a64/stock.config \
+              --fragment ports/stock-arm32-droidspaces/container.config \
+              --fragment ports/stock-arm64-droidspaces/arm64-additions.config \
+              --out-config .cache/a64/target-arm64.config \
+              --out-defconfig ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
+              --out-public-config deliverables/stock-arm64-4.9.113/TARGET-ARM64-REDACTED.config \
+              --report reports/stock-arm64/config-result.json
+
           cp ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
             deliverables/stock-arm64-4.9.113/gxlx2_p291_droidspaces_arm64_defconfig
           rm -rf .cache/a64/cfg-kernel
       - name: Build standalone LineageOS-style ARM64 kernel repository and .bundle
         run: |
           set -euo pipefail
-          python3 tools/build_clean_lineage_kernel_repo.py \
+          if ! python3 tools/build_clean_lineage_kernel_repo.py \
             --arch arm64 \
             --repo-dir .cache/a64/android_kernel_amlogic_linux-4.9-gxlx2-arm64 \
             --branch lineage-4.9-gxlx2-arm64 \
@@ -141,7 +163,17 @@ jobs:
             --verify-bare-push \
             --bundle-output .cache/a64/release/android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle \
             --archive-output .cache/a64/release/android_kernel_amlogic_linux-4.9-gxlx2-arm64-src.tar.xz \
-            --report .cache/a64/release/clean-repo-manifest.json
+            --report .cache/a64/release/clean-repo-manifest.json > .cache/a64/repo-build.log 2>&1; then
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('.cache/a64/repo-build.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=build_clean_lineage_kernel_repo arm64 failed::' + tail)
+          PY
+            cat .cache/a64/repo-build.log
+            exit 1
+          fi
+          cat .cache/a64/repo-build.log
           cp ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
             .cache/a64/release/gxlx2_p291_droidspaces_arm64_defconfig
           git -C .cache/a64/android_kernel_amlogic_linux-4.9-gxlx2-arm64 log --stat --oneline -n 8
@@ -193,30 +225,49 @@ jobs:
           echo "Clean-room built stripped ARM64 .ko count: $MOD_COUNT"
           test "$MOD_COUNT" -eq 38
 
+          run_logged() {
+            local title="$1"; shift
+            if ! "$@" > .cache/a64/step.log 2>&1; then
+              python3 - "$title" <<'PY'
+          import sys
+          from pathlib import Path
+          lines = Path('.cache/a64/step.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print(f'::error title={sys.argv[1]}::' + tail)
+          PY
+              cat .cache/a64/step.log
+              return 1
+            fi
+            cat .cache/a64/step.log
+          }
+
           # Verify ELF64 EM_AARCH64, Image magic/offset, Module.symvers CRCs, and clean-room 64-bit external probes
-          python3 tools/arm32_module_inventory.py \
-            --arch arm64 \
-            --root "$CLONE_DIR/out/dist/modules" \
-            --report reports/stock-arm64/built-modules.json \
-            --scope 'All 38 built native ARM64 (AArch64) in-tree + external modules.'
+          run_logged "arm32_module_inventory arm64" \
+            python3 tools/arm32_module_inventory.py \
+              --arch arm64 \
+              --root "$CLONE_DIR/out/dist/modules" \
+              --report reports/stock-arm64/built-modules.json \
+              --scope 'All 38 built native ARM64 (AArch64) in-tree + external modules.'
 
-          python3 tools/probe_arm32_external_drivers.py \
-            --arch arm64 \
-            --kernel "$CLONE_DIR" \
-            --out "$CLONE_DIR/out" \
-            --work .cache/a64/external-probes \
-            --profile ports/stock-arm64-droidspaces/external-probes-4.9.113.json \
-            --report reports/stock-arm64/external-probes.json
+          run_logged "probe_arm32_external_drivers arm64" \
+            python3 tools/probe_arm32_external_drivers.py \
+              --arch arm64 \
+              --kernel "$CLONE_DIR" \
+              --out "$CLONE_DIR/out" \
+              --work .cache/a64/external-probes \
+              --profile ports/stock-arm64-droidspaces/external-probes-4.9.113.json \
+              --report reports/stock-arm64/external-probes.json
 
-          python3 tools/stock_arm64_kernel.py pack \
-            --boot .cache/a64/stock-boot.img \
-            --image-gz "$CLONE_DIR/out/dist/Image.gz" \
-            --vmlinux "$CLONE_DIR/out/vmlinux" \
-            --module-dir "$CLONE_DIR/out/dist/modules" \
-            --strip-tool aarch64-linux-gnu-strip \
-            --utsrelease-header "$CLONE_DIR/out/include/generated/utsrelease.h" \
-            --output .cache/a64/aligned-boot-ARM64.img \
-            --report deliverables/stock-arm64-4.9.113/aligned-boot-report.json
+          run_logged "stock_arm64_kernel pack" \
+            python3 tools/stock_arm64_kernel.py pack \
+              --boot .cache/a64/stock-boot.img \
+              --image-gz "$CLONE_DIR/out/dist/Image.gz" \
+              --vmlinux "$CLONE_DIR/out/vmlinux" \
+              --module-dir "$CLONE_DIR/out/dist/modules" \
+              --strip-tool aarch64-linux-gnu-strip \
+              --utsrelease-header "$CLONE_DIR/out/include/generated/utsrelease.h" \
+              --output .cache/a64/aligned-boot-ARM64.img \
+              --report deliverables/stock-arm64-4.9.113/aligned-boot-report.json
 
           # Stage release & public git deliverables cleanly
           cp "$CLONE_DIR/out/dist/Image" .cache/a64/release/kernel-ARM64-EXPERIMENTAL.Image
