@@ -18,13 +18,14 @@ def module_name(path):
     return name.stem.replace('-', '_')
 
 
-def coverage(build, live):
+def coverage(build, live, arch='arm'):
     probes = build.get('external-probes', {}).get('results')
     if not probes or not build.get('run_url'):
         raise ValueError('No identified external build results; coverage cannot be inferred')
     active = live['loaded_module_names']
     if not active or len(active) != len(set(active)) or live['loaded_module_count'] != len(active):
         raise ValueError('Empty or inconsistent active stock module inventory')
+    compiled_flag = 'compiled_ARM64_modules' if arch == 'arm64' else 'compiled_ARM32_modules'
     built = set()
     accepted_families = []
     excluded_families = []
@@ -36,7 +37,7 @@ def coverage(build, live):
         paths = [module['path'] for module in modules]
         check_paths = [check['module'] for check in checks]
         passed = (probe['build_exit_code'] == 0
-                  and probe.get('compiled_ARM32_modules') is True
+                  and probe.get(compiled_flag) is True
                   and probe.get('link_checks_pass') is True
                   and probe.get('rebuilt_module_version_checks_pass') is True
                   and bool(paths) and len(paths) == len(set(paths))

@@ -151,8 +151,8 @@ def verify_mpt(mpt_bytes, layout, total_decoded):
     return {p['name']: p for p in entries}
 
 
-def parse_and_validate_boot_image(boot_bytes, label='boot.img'):
-    """Validate Android boot v1 + ARM32 uImage + gzipped ramdisk + multi-DTB + SHA-1 ID."""
+def parse_and_validate_boot_image(boot_bytes, label='boot.img', arch='auto'):
+    """Validate Android boot v1 + (ARM32 uImage or ARM64 raw Image.gz) + gzipped ramdisk + multi-DTB + SHA-1 ID."""
     if len(boot_bytes) != BOOT_LIMIT:
         raise ValueError(f'{label}: expected {BOOT_LIMIT} bytes (16 MiB), got {len(boot_bytes)}')
     if boot_bytes[:8] != b'ANDROID!':
@@ -177,19 +177,33 @@ def parse_and_validate_boot_image(boot_bytes, label='boot.img'):
     ramdisk = boot_bytes[ro:ro + rs]
     second = boot_bytes[so:so + ss]
 
-    # Verify uImage header + CRC + ARM32 zImage magic
-    if len(kernel) <= 64:
-        raise ValueError(f'{label}: kernel payload too small for uImage header')
-    fields = list(struct.unpack('>7I4B32s', kernel[:64]))
-    hdr = bytearray(kernel[:64])
-    hdr[4:8] = bytes(4)
-    if fields[0] != UIMAGE_MAGIC or fields[8:11] != [2, 2, 0] or zlib.crc32(hdr) != fields[1]:
-        raise ValueError(f'{label}: invalid ARM32 uImage header or CRC')
-    zimage = kernel[64:]
-    if fields[3] != len(zimage) or zlib.crc32(zimage) != fields[6]:
-        raise ValueError(f'{label}: uImage payload length or CRC mismatch')
-    if len(zimage) < 48 or zimage[36:40] != ZIMAGE_ARM32_MAGIC:
-        raise ValueError(f'{label}: kernel inside uImage is not an ARM32 zImage')
+    if arch in ('auto', 'arm64') and kernel[:2] == b'\x1f\x8b':
+        with gzip.GzipFile(fileobj=io.BytesIO(kernel), mode='rb') as gz:
+            raw_image = gz.read(96 * 1024**2 + 1)
+        if len(raw_image) > 96 * 1024**2 or len(raw_image) < 64 or raw_image[56:60] != b'ARM\x64':
+            raise ValueError(f'{label}: gzip kernel payload is not a valid ARM64 Image')
+        text_offset = struct.unpack_from('<Q', raw_image, 8)[0]
+        if text_offset != 0x01080000:
+            raise ValueError(f'{label}: ARM64 Image has unexpected TEXT_OFFSET={text_offset:#x}')
+        zimage = raw_image
+        kernel_arch = 'arm64'
+    else:
+        if arch == 'arm64':
+            raise ValueError(f'{label}: ARM64 boot image must contain raw gzipped Image.gz, not uImage')
+        # Verify uImage header + CRC + ARM32 zImage magic
+        if len(kernel) <= 64:
+            raise ValueError(f'{label}: kernel payload too small for uImage header')
+        fields = list(struct.unpack('>7I4B32s', kernel[:64]))
+        hdr = bytearray(kernel[:64])
+        hdr[4:8] = bytes(4)
+        if fields[0] != UIMAGE_MAGIC or fields[8:11] != [2, 2, 0] or zlib.crc32(hdr) != fields[1]:
+            raise ValueError(f'{label}: invalid ARM32 uImage header or CRC')
+        zimage = kernel[64:]
+        if fields[3] != len(zimage) or zlib.crc32(zimage) != fields[6]:
+            raise ValueError(f'{label}: uImage payload length or CRC mismatch')
+        if len(zimage) < 48 or zimage[36:40] != ZIMAGE_ARM32_MAGIC:
+            raise ValueError(f'{label}: kernel inside uImage is not an ARM32 zImage')
+        kernel_arch = 'arm'
 
     # Verify gzipped ramdisk inflates cleanly
     if ramdisk[:2] != b'\x1f\x8b':
@@ -210,6 +224,7 @@ def parse_and_validate_boot_image(boot_bytes, label='boot.img'):
 
     cmdline = boot_bytes[64:576].split(b'\0', 1)[0].decode('ascii', 'replace')
     return {
+        'kernel_arch': kernel_arch,
         'kernel_bytes': ks,
         'zimage_bytes': len(zimage),
         'ramdisk_bytes': rs,

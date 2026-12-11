@@ -17,6 +17,7 @@ import urllib.request
 from arm32_module_inventory import collect
 from apply_arm64_kernel_edits import apply
 from audit_stock_module_abi import compare_versions, module_metadata
+from stock_arm64_kernel import module_metadata_arm64
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -188,10 +189,13 @@ def build_environment(environment):
     return {key: value for key, value in environment.items() if key in allowed}
 
 
-def run_probe(source, directory, kernel, out):
+def run_probe(source, directory, kernel, out, arch='arm'):
+    if arch not in ('arm', 'arm64'):
+        raise ValueError('Unsupported probe arch: ' + str(arch))
+    cross = 'aarch64-linux-gnu-' if arch == 'arm64' else 'arm-linux-gnueabi-'
     prepare(source, directory)
     source_edits = apply(directory, source.get('source_edits', []))
-    make = ['make', '--keep-going', 'ARCH=arm', 'CROSS_COMPILE=arm-linux-gnueabi-', '-j4']
+    make = ['make', '--keep-going', f'ARCH={arch}', f'CROSS_COMPILE={cross}', '-j4']
     if source['id'] == 'mali':
         command = make + ['-C', str(directory), 'KDIR=' + str(out)] + source.get('make_vars', [])
     else:
@@ -215,11 +219,11 @@ def run_probe(source, directory, kernel, out):
         row['prebuilt_objects'] = source['prebuilt_objects']
     row.update(distinct_compiler_errors(text))
     if result.returncode == 0:
-        row['modules'] = collect(directory)
+        row['modules'] = collect(directory, readelf=cross + 'readelf', arch=arch)
         if not row['modules']:
-            raise ValueError('Successful make produced no ARM32 module')
+            raise ValueError(f'Successful make produced no {arch.upper()} module')
         # Local check for undefined exports is not hardware/Android ABI approval.
-        row['compiled_ARM32_modules'] = True
+        row['compiled_ARM64_modules' if arch == 'arm64' else 'compiled_ARM32_modules'] = True
         exports = {}
         for symbols in [out / 'Module.symvers'] + sorted(directory.rglob('Module.symvers')):
             for line in symbols.read_text().splitlines():
@@ -227,8 +231,9 @@ def run_probe(source, directory, kernel, out):
                 if len(parts) >= 2:
                     exports[parts[1]] = '0x%08x' % int(parts[0], 16)
         checks = []
+        parse_mod = module_metadata_arm64 if arch == 'arm64' else module_metadata
         for module in row['modules']:
-            parsed = module_metadata((directory / module['path']).read_bytes())
+            parsed = parse_mod((directory / module['path']).read_bytes())
             check = compare_versions(parsed['versioned_symbols'], exports)
             checks.append({'module': module['path'], **check})
         row['rebuilt_module_version_checks'] = checks
@@ -246,6 +251,7 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--work', required=True, type=Path)
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--arch', choices=('arm', 'arm64'), default='arm')
     parser.add_argument('--profile', type=Path,
                         default=ROOT / 'ports/stock-arm32-droidspaces/external-probes.json')
     args = parser.parse_args()
@@ -256,7 +262,7 @@ def main():
     results = []
     for source in profile['sources']:
         try:
-            row = run_probe(source, args.work.resolve() / source['id'], args.kernel.resolve(), args.out.resolve())
+            row = run_probe(source, args.work.resolve() / source['id'], args.kernel.resolve(), args.out.resolve(), arch=args.arch)
         except (ValueError, OSError, subprocess.SubprocessError) as error:
             row = {'id': source['id'], 'repository': source.get('repository', 'local:' + source.get('local_dir', '')),
                    'commit': source.get('commit', 'local-noop-stub' if source.get('noop_compat_stub') else 'local-real-module'), 'build_exit_code': -1,

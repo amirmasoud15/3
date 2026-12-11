@@ -28,18 +28,27 @@ def arm32_header(data):
     return len(data) >= 52 and data[:6] == b'\x7fELF\x01\x01' and struct.unpack_from('<H', data, 16)[0] == 1 and struct.unpack_from('<H', data, 18)[0] == 40
 
 
+def arm64_header(data):
+    return len(data) >= 64 and data[:6] == b'\x7fELF\x02\x01' and struct.unpack_from('<H', data, 16)[0] == 1 and struct.unpack_from('<H', data, 18)[0] == 183
+
+
 def canonical(name):
     return Path(name).stem.replace('-', '_')
 
 
-def collect(root, readelf='arm-linux-gnueabi-readelf'):
+def collect(root, readelf='arm-linux-gnueabi-readelf', arch='arm'):
+    if arch not in ('arm', 'arm64'):
+        raise ValueError('Unsupported module architecture: ' + str(arch))
     rows = []
     for path in sorted(root.rglob('*.ko')):
         if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
             raise ValueError('Module path escapes build root')
         data = path.read_bytes()
-        if not arm32_header(data):
-            raise ValueError('Module is not relocatable ELF32 EM_ARM: ' + str(path.relative_to(root)))
+        if arch == 'arm':
+            if not arm32_header(data):
+                raise ValueError('Module is not relocatable ELF32 EM_ARM: ' + str(path.relative_to(root)))
+        elif not arm64_header(data):
+            raise ValueError('Module is not relocatable ELF64 EM_AARCH64: ' + str(path.relative_to(root)))
         # Some vendor author/license strings are legacy non-UTF8. Preserve
         # their bytes as escapes; do not fail decoding unrelated fields.
         text = subprocess.check_output([readelf, '-p', '.modinfo', str(path)]).decode('utf-8', errors='backslashreplace')
@@ -55,12 +64,14 @@ def main():
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--archive', type=Path)
-    parser.add_argument('--readelf', default='arm-linux-gnueabi-readelf')
+    parser.add_argument('--arch', choices=('arm', 'arm64'), default='arm')
+    parser.add_argument('--readelf', default=None)
     parser.add_argument('--scope', default='New in-tree modules only; not a complete replacement for vendor modules.')
     args = parser.parse_args()
     if not args.root.is_dir():
         raise ValueError('Build output root does not exist')
-    modules = collect(args.root, args.readelf)
+    readelf = args.readelf or ('aarch64-linux-gnu-readelf' if args.arch == 'arm64' else 'arm-linux-gnueabi-readelf')
+    modules = collect(args.root, readelf, arch=args.arch)
     if not modules:
         raise ValueError('No built .ko files found; refusing empty delivery')
     stock = json.loads((ROOT / 'config/stock-hardware-profile.json').read_text())['images']['vendor.img']['evidence']['inventory']['/lib/modules']

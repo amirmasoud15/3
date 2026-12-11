@@ -34,12 +34,15 @@ import port_kernel_backports as pkb  # noqa: E402
 import port_kernel_edits as pke  # noqa: E402
 import prepare_49113_edited_source as p49  # noqa: E402
 import probe_arm32_external_drivers as ext_probe  # noqa: E402
+import stock_arm64_kernel as arm64_k  # noqa: E402
 from stock_arm32_kernel import values as parse_kconfig_values  # noqa: E402
 
 UPSTREAM_REPO_URL = 'https://github.com/LineageOS/android_kernel_amlogic_linux-4.9-pie.git'
 UPSTREAM_COMMIT = '01f2925df36b70f0c250f9636ad811ee2d1e8bac'
 DEFAULT_BRANCH = 'lineage-4.9-gxlx2'
+DEFAULT_BRANCH_ARM64 = 'lineage-4.9-gxlx2-arm64'
 DEFAULT_AUTHOR_NAME = 'GXLX2 ARM32 Droidspaces Maintainers'
+DEFAULT_AUTHOR_NAME_ARM64 = 'GXLX2 ARM64 Droidspaces Maintainers'
 DEFAULT_AUTHOR_EMAIL = 'noreply@users.noreply.github.com'
 DEFAULT_COMMIT_DATE = '2026-12-11T00:00:00Z'
 
@@ -48,6 +51,14 @@ COMMIT1_KERNEL_FILES = (
     'arch/arm/boot/compressed/head.S',
     'arch/arm/boot/compressed/piggy.S',
     'arch/arm/mm/proc-v7.S',
+    'drivers/net/usb/Makefile',
+    'include/linux/workqueue.h',
+    'kernel/cgroup.c',
+    'net/netfilter/xt_qtaguid.c',
+)
+
+COMMIT1_ARM64_KERNEL_FILES = (
+    'Makefile',
     'drivers/net/usb/Makefile',
     'include/linux/workqueue.h',
     'kernel/cgroup.c',
@@ -183,8 +194,9 @@ def _create_orphan_root_commit(repo_dir, tree_sha, branch_name, upstream_commit)
     return root_commit
 
 
-def _commit_staged(repo_dir, message, step_index):
-    env = _git_env(commit_date=f'2026-12-11T00:0{step_index}:00Z')
+def _commit_staged(repo_dir, message, step_index, arch='arm'):
+    author = DEFAULT_AUTHOR_NAME_ARM64 if arch == 'arm64' else DEFAULT_AUTHOR_NAME
+    env = _git_env(author_name=author, commit_date=f'2026-12-11T00:0{step_index}:00Z')
     _run_git(repo_dir, ['add', '-A'])
     status = _run_git(repo_dir, ['status', '--porcelain']).strip()
     if not status:
@@ -204,38 +216,57 @@ def _copy_snapshot_files(snapshot_kernel_dir, repo_dir, rel_paths):
 
 
 def _apply_kernel_commits(repo_dir, snapshot_dir, source_mode='pipeline', stock_boot=None,
-                          backport_caches=None, expect_version='4.9.113'):
+                          backport_caches=None, expect_version='4.9.113', arch='arm'):
+    if arch not in ('arm', 'arm64'):
+        raise ValueError('Unsupported kernel repo arch: ' + str(arch))
     snapshot_dir = Path(snapshot_dir).resolve()
     manifest_path = snapshot_dir / 'SOURCE-MANIFEST.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.is_file() else None
     snapshot_kernel = snapshot_dir / 'kernel'
+    c1_files = COMMIT1_ARM64_KERNEL_FILES if arch == 'arm64' else COMMIT1_KERNEL_FILES
 
     commits = []
 
-    # Commit 1: ARM32 build fixes, GCC 8-14 warnings, USBNET guard, Droidspaces cgroup/qtaguid
+    # Commit 1: Arch build fixes, GCC 8-14 warnings, USBNET guard, Droidspaces cgroup/qtaguid
     if source_mode == 'snapshot':
-        _copy_snapshot_files(snapshot_kernel, repo_dir, COMMIT1_KERNEL_FILES)
+        _copy_snapshot_files(snapshot_kernel, repo_dir, c1_files)
     else:
         arm64_edits = json.loads((ROOT / 'ports/android10-arm64/kernel/source-edits.json').read_text(encoding='utf-8'))
         ake.apply(repo_dir, arm64_edits)
         edits = []
-        for spec_rel in ('ports/stock-arm32-droidspaces/source-edits.json',
-                         'ports/stock-arm32-droidspaces/source-edits-4.9.113.json'):
+        base_spec = (
+            'ports/stock-arm64-droidspaces/source-edits-base.json'
+            if arch == 'arm64'
+            else 'ports/stock-arm32-droidspaces/source-edits.json'
+        )
+        for spec_rel in (base_spec, 'ports/stock-arm32-droidspaces/source-edits-4.9.113.json'):
             for row in json.loads((ROOT / spec_rel).read_text(encoding='utf-8')):
                 edits.append({**row, 'spec': spec_rel})
-        overrides = json.loads((ROOT / 'ports/stock-arm32-droidspaces/port-overrides-4.9.113.json').read_text(encoding='utf-8'))
+        overrides = (
+            None
+            if arch == 'arm64'
+            else json.loads((ROOT / 'ports/stock-arm32-droidspaces/port-overrides-4.9.113.json').read_text(encoding='utf-8'))
+        )
         res = pke.port(repo_dir, edits, overrides)
         if res['blocking']:
             raise ValueError('Commit 1 kernel port blocked: ' + json.dumps(res['blocking']))
 
-    c1_msg = (
-        'arm: droidspaces: apply ARM32 build, GCC 8-14, USBNET, and cgroup/qtaguid fixes\n\n'
-        '- Fix ARM32 ELF section/syntax attributes for modern GNU binutils\n'
-        '- Backport GCC 8-14 cc-disable-warning guards and workqueue enum cast\n'
-        '- Guard GobiNet.o behind CONFIG_USB_USBNET and honor CONFIG_LOCALVERSION\n'
-        '- Adapt Droidspaces cgroup prefix handling and harden xt_qtaguid device tracking\n'
-    )
-    commits.append({'step': 1, 'sha': _commit_staged(repo_dir, c1_msg, 1), 'subject': c1_msg.splitlines()[0]})
+    if arch == 'arm64':
+        c1_msg = (
+            'arm64: droidspaces: apply GCC 8-14, USBNET, LOCALVERSION, and cgroup/qtaguid fixes\n\n'
+            '- Backport GCC 8-14 cc-disable-warning guards and workqueue enum cast\n'
+            '- Guard GobiNet.o behind CONFIG_USB_USBNET and honor CONFIG_LOCALVERSION\n'
+            '- Adapt Droidspaces cgroup prefix handling and harden xt_qtaguid device tracking\n'
+        )
+    else:
+        c1_msg = (
+            'arm: droidspaces: apply ARM32 build, GCC 8-14, USBNET, and cgroup/qtaguid fixes\n\n'
+            '- Fix ARM32 ELF section/syntax attributes for modern GNU binutils\n'
+            '- Backport GCC 8-14 cc-disable-warning guards and workqueue enum cast\n'
+            '- Guard GobiNet.o behind CONFIG_USB_USBNET and honor CONFIG_LOCALVERSION\n'
+            '- Adapt Droidspaces cgroup prefix handling and harden xt_qtaguid device tracking\n'
+        )
+    commits.append({'step': 1, 'sha': _commit_staged(repo_dir, c1_msg, 1, arch=arch), 'subject': c1_msg.splitlines()[0]})
 
     # Commit 2: GXLX2 (S905L2/P291) SoC, HDMITX, media, and stock pinctrl
     gxlx2_spec = ROOT / 'ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json'
@@ -254,11 +285,14 @@ def _apply_kernel_commits(repo_dir, snapshot_dir, source_mode='pipeline', stock_
             tables = json.loads((gxlx_pinctrl.BOARD / 'stock-tables.json').read_text(encoding='utf-8'))
             gxlx_pinctrl.prepare(repo_dir, Path(stock_boot), tables)
         else:
-            if not manifest:
+            fallback_manifest_path = ROOT / 'source/stock-arm32-4.9.113/SOURCE-MANIFEST.json'
+            pinctrl_manifest = manifest or (json.loads(fallback_manifest_path.read_text(encoding='utf-8')) if fallback_manifest_path.is_file() else None)
+            pinctrl_kernel = snapshot_kernel if (snapshot_kernel / 'drivers/amlogic/pinctrl/pinctrl-meson-gxlx.c').is_file() else (ROOT / 'source/stock-arm32-4.9.113/kernel')
+            if not pinctrl_manifest:
                 raise ValueError('Either --stock-boot or source/stock-arm32-4.9.113/SOURCE-MANIFEST.json is required for pinctrl')
-            by_path = {row['path']: row for row in manifest['kernel_files']}
+            by_path = {row['path']: row for row in pinctrl_manifest['kernel_files']}
             for rel in PINCTRL_FILES:
-                src = p49.safe_rel_path(snapshot_kernel, rel)
+                src = p49.safe_rel_path(pinctrl_kernel, rel)
                 data = src.read_bytes()
                 if p49.sha256_bytes(data) != by_path[rel]['sha256']:
                     raise ValueError(f'Snapshot SHA-256 mismatch for {rel}')
@@ -266,35 +300,37 @@ def _apply_kernel_commits(repo_dir, snapshot_dir, source_mode='pipeline', stock_
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 dst.write_bytes(data)
 
+    c2_prefix = 'arm64' if arch == 'arm64' else 'arm'
     c2_msg = (
-        'arm: meson: add GXLX2 (S905L2/P291) SoC, HDMITX, media, and stock pinctrl support\n\n'
+        f'{c2_prefix}: meson: add GXLX2 (S905L2/P291) SoC, HDMITX, media, and stock pinctrl support\n\n'
         '- Add MESON_CPU_MAJOR_ID_GXLX2 (0x2A), is_meson_gxlx2_cpu(), and GXLX clock/DDR/MMC parity\n'
         '- Add ic_type=16 HDMITX MMIO map, HPD/DDC/PHY/HPLL/FE clocks, VDAC, CVBS, and smartcard fixes\n'
         '- Update amvecm, DI, VPP, debug_lockup/ramoops, watchdog, bt_device, and leds-gpio for GXLX2\n'
         '- Add stock-data pinctrl-meson-gxlx driver and Kconfig/Makefile wiring\n'
     )
-    commits.append({'step': 2, 'sha': _commit_staged(repo_dir, c2_msg, 2), 'subject': c2_msg.splitlines()[0]})
+    commits.append({'step': 2, 'sha': _commit_staged(repo_dir, c2_msg, 2, arch=arch), 'subject': c2_msg.splitlines()[0]})
 
     # Commit 3: Pie/Q UVM, video_composer, videotunnel, tunnel_sync, and video_sink backports
     bp_manifest = json.loads((ROOT / 'ports/stock-arm32-droidspaces/backports-4.9.113.json').read_text(encoding='utf-8'))
     if source_mode == 'snapshot':
-        covered = set(COMMIT1_KERNEL_FILES) | (set(gxlx2_files) - SHARED_BACKPORT_OVERRIDDEN_FILES) | set(PINCTRL_FILES)
+        covered = set(c1_files) | (set(gxlx2_files) - SHARED_BACKPORT_OVERRIDDEN_FILES) | set(PINCTRL_FILES)
         remaining = [row['path'] for row in manifest['kernel_files'] if row['path'] not in covered]
         _copy_snapshot_files(snapshot_kernel, repo_dir, remaining)
     else:
         pkb.apply_backports(repo_dir, bp_manifest, local_caches=backport_caches or {})
 
     c3_msg = (
-        'arm: meson: backport Pie/Q UVM, video_composer, videotunnel, tunnel_sync, and video_sink updates\n\n'
+        f'{c2_prefix}: meson: backport Pie/Q UVM, video_composer, videotunnel, tunnel_sync, and video_sink updates\n\n'
         '- Backport meson UVM allocator/core, video_composer, v4lvideo, videotunnel, and video_sink\n'
         '- Add tunnel_sync overlay and am_hdr10_tmo_fw dynamic HDR10 TMO hook\n'
         '- Synchronize vfm, frame_sync, amvecm/amcsc_pip, and DI API exports\n'
     )
-    commits.append({'step': 3, 'sha': _commit_staged(repo_dir, c3_msg, 3), 'subject': c3_msg.splitlines()[0]})
+    commits.append({'step': 3, 'sha': _commit_staged(repo_dir, c3_msg, 3, arch=arch), 'subject': c3_msg.splitlines()[0]})
 
-    # Strict SHA-256 verification against committed 4.9.113 snapshot manifest
+    # Strict SHA-256 verification against committed 4.9.113 snapshot manifest when matching arch
     verified_kernel_files = 0
-    if manifest is not None and pke.kernel_version(repo_dir) == expect_version:
+    manifest_arch = manifest.get('architecture', 'arm') if manifest is not None else None
+    if manifest is not None and manifest_arch == arch and pke.kernel_version(repo_dir) == expect_version:
         expected_map = {row['path']: row for row in manifest['kernel_files']}
         base_sha = commits[0]['sha'] + '~1'
         changed = [
@@ -409,47 +445,60 @@ def generate_defconfig_from_redacted(kernel_dir, target_redacted_config, out_def
             shutil.rmtree(work_dir)
 
 
-def _render_build_script(include_external_modules):
-    script = '''#!/usr/bin/env bash
+def _render_build_script(include_external_modules, arch='arm'):
+    if arch == 'arm64':
+        default_cross = 'aarch64-linux-gnu-'
+        default_host = 'stock-arm64'
+        defconfig_name = 'gxlx2_p291_droidspaces_arm64_defconfig'
+        image_target = 'Image Image.gz dtbs'
+        arch_label = 'ARM64'
+    else:
+        default_cross = 'arm-linux-gnueabi-'
+        default_host = 'stock-arm32'
+        defconfig_name = 'gxlx2_p291_droidspaces_defconfig'
+        image_target = 'zImage'
+        arch_label = 'ARM32'
+
+    script = f'''#!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUT_DIR="${OUT_DIR:-$ROOT_DIR/out}"
-JOBS="${JOBS:-$(nproc)}"
-CROSS_COMPILE="${CROSS_COMPILE:-arm-linux-gnueabi-}"
+ROOT_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)"
+OUT_DIR="${{OUT_DIR:-$ROOT_DIR/out}}"
+JOBS="${{JOBS:-$(nproc)}}"
+CROSS_COMPILE="${{CROSS_COMPILE:-{default_cross}}}"
 
-export ARCH=arm
+export ARCH={arch}
 export CROSS_COMPILE
-export LOCALVERSION="${LOCALVERSION-}"
-export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-arena}"
-export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-stock-arm32}"
-export KBUILD_BUILD_TIMESTAMP="${KBUILD_BUILD_TIMESTAMP:-Sun Dec 6 00:00:00 UTC 2026}"
-export KBUILD_BUILD_VERSION="${KBUILD_BUILD_VERSION:-1}"
-export KCFLAGS="${KCFLAGS:--Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion}"
+export LOCALVERSION="${{LOCALVERSION-}}"
+export KBUILD_BUILD_USER="${{KBUILD_BUILD_USER:-arena}}"
+export KBUILD_BUILD_HOST="${{KBUILD_BUILD_HOST:-{default_host}}}"
+export KBUILD_BUILD_TIMESTAMP="${{KBUILD_BUILD_TIMESTAMP:-Sun Dec 6 00:00:00 UTC 2026}}"
+export KBUILD_BUILD_VERSION="${{KBUILD_BUILD_VERSION:-1}}"
+export KCFLAGS="${{KCFLAGS:--Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion}}"
 
 mkdir -p "$OUT_DIR/dist/modules" "$OUT_DIR/dist/modules-stripped"
 
-echo "==> [1/3] Configuring gxlx2_p291_droidspaces_defconfig"
-make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
-  LOCALVERSION="$LOCALVERSION" HOSTCFLAGS=-fcommon gxlx2_p291_droidspaces_defconfig
+echo "==> [1/3] Configuring {defconfig_name}"
+make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
+  LOCALVERSION="$LOCALVERSION" HOSTCFLAGS=-fcommon {defconfig_name}
 
-echo "==> [2/3] Building ARM32 zImage and in-tree modules"
-make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
-  LOCALVERSION="$LOCALVERSION" HOSTCFLAGS=-fcommon -j"$JOBS" zImage modules
+echo "==> [2/3] Building {arch_label} {image_target} and in-tree modules"
+make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
+  LOCALVERSION="$LOCALVERSION" HOSTCFLAGS=-fcommon -j"$JOBS" {image_target} modules
 '''
     if include_external_modules:
-        script += '''
+        script += f'''
 echo "==> [3/3] Building patched external drivers (external-modules/)"
 EXT_ROOT="$ROOT_DIR/external-modules"
 if [ -d "$EXT_ROOT/bluetooth" ]; then
-  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/bluetooth" \\
     AUTOCONF_H="$OUT_DIR/include/generated/autoconf.h" \\
     -j"$JOBS" modules
 fi
 
 if [ -d "$EXT_ROOT/media/drivers" ]; then
-  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/media/drivers" \\
     EXTRA_CFLAGS="-I$EXT_ROOT/media/drivers/include" \\
     CONFIG_AMLOGIC_MEDIA_VDEC_MPEG12=m \\
@@ -474,7 +523,7 @@ if [ -d "$EXT_ROOT/media/drivers" ]; then
 fi
 
 if [ -d "$EXT_ROOT/mali" ]; then
-  make -C "$EXT_ROOT/mali" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$EXT_ROOT/mali" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     KDIR="$OUT_DIR" \\
     TARGET_PLATFORM=meson_bu \\
     MALI_PLATFORM=meson_bu \\
@@ -491,27 +540,34 @@ if [ -d "$EXT_ROOT/mali" ]; then
 fi
 
 if [ -d "$EXT_ROOT/wifi/drv_wlan/MT6632/wlan" ]; then
-  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/wifi/drv_wlan/MT6632/wlan" \\
     -j"$JOBS" modules
 fi
 
 if [ -d "$EXT_ROOT/tb_detect" ]; then
-  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/tb_detect" \\
     CONFIG_TB_DETECT=m \\
     -j"$JOBS" modules
 fi
 
 if [ -d "$EXT_ROOT/hdr10_tmo_alg" ]; then
-  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/hdr10_tmo_alg" \\
     -j"$JOBS" modules
 fi
 '''
-    script += '''
+    if arch == 'arm64':
+        script += '''
+cp "$OUT_DIR/arch/arm64/boot/Image" "$OUT_DIR/dist/Image"
+cp "$OUT_DIR/arch/arm64/boot/Image.gz" "$OUT_DIR/dist/Image.gz"
+'''
+    else:
+        script += '''
 cp "$OUT_DIR/arch/arm/boot/zImage" "$OUT_DIR/dist/zImage"
-rm -f "$OUT_DIR/dist/modules/"*.ko "$OUT_DIR/dist/modules-stripped/"*.ko
+'''
+    script += '''rm -f "$OUT_DIR/dist/modules/"*.ko "$OUT_DIR/dist/modules-stripped/"*.ko
 find "$OUT_DIR" -path "$OUT_DIR/dist" -prune -o -name '*.ko' -type f -print0 | while IFS= read -r -d '' ko; do
   cp "$ko" "$OUT_DIR/dist/modules/$(basename "$ko")"
 done
@@ -534,14 +590,73 @@ fi
 
 echo "==> Build complete:"
 echo "    kernel release : $(cat "$OUT_DIR/include/config/kernel.release")"
-echo "    zImage         : $OUT_DIR/dist/zImage"
-echo "    modules (.ko)  : $(find "$OUT_DIR/dist/modules" -name '*.ko' | wc -l)"
+'''
+    if arch == 'arm64':
+        script += '''echo "    Image          : $OUT_DIR/dist/Image"
+echo "    Image.gz       : $OUT_DIR/dist/Image.gz"
+'''
+    else:
+        script += '''echo "    zImage         : $OUT_DIR/dist/zImage"
+'''
+    script += '''echo "    modules (.ko)  : $(find "$OUT_DIR/dist/modules" -name '*.ko' | wc -l)"
 echo "    stripped (.ko) : $(find "$OUT_DIR/dist/modules-stripped" -name '*.ko' | wc -l)"
 '''
     return script
 
 
-def _render_repo_readme(upstream_commit, include_external_modules):
+def _render_repo_readme(upstream_commit, include_external_modules, arch='arm'):
+    if arch == 'arm64':
+        ext_section = ''
+        if include_external_modules:
+            ext_section = '''
+### External Out-of-Tree Drivers (`external-modules/`)
+
+All 6 stock-aligned native ARM64 external driver families are included pre-patched in this repository:
+
+- `external-modules/media/` — `LineageOS/android_hardware_amlogic_kernel-modules_media-pie@87c3bf3e` + `vdec_sync.{c,h}` + GXLX2 CPU/AVINFO edits
+- `external-modules/wifi/` — `khadas/android_hardware_wifi_mtk_drivers_mt7668@fd76e104` + GCC/bounds fixes (`wlan_mt76x8_sdio.ko`)
+- `external-modules/bluetooth/` — MediaTek MT76xx SDIO BT driver (`btmtksdio.ko`) with `wakeup_source_register` and `CONFIG_COMPAT` `.compat_ioctl` support
+- `external-modules/mali/` — `khadas/android_vendor_amlogic_gpu@be29f1f2` Utgard Mali (`mali.ko`, `meson_bu`, API 900) + `def_clock`/DVFS/RCU hardening
+- `external-modules/tb_detect/` — `khadas/android_hardware_amlogic_tb_modules@9ad840af` (`tb_detect.ko`, linking `64bit/tbff_fwalg_20190322.o_shipped`)
+- `external-modules/hdr10_tmo_alg/` — GPL dynamic HDR10 TMO module (`hdr10_tmo_alg.ko`)
+'''
+        return f'''# Linux 4.9.113 ARM64 (AArch64) Kernel — Amlogic GXLX2 (S905L2 / P291) + Droidspaces
+
+Complete standalone LineageOS-style 64-bit kernel repository for Amlogic GXLX2 (S905L2 / `p291`) targeting pure AArch64 userspace (Android 10 ARM64 / Armbian / 64-bit Linux + Droidspaces), with standard `CONFIG_COMPAT=y` enabled.
+
+- **Upstream base:** `LineageOS/android_kernel_amlogic_linux-4.9-pie@{upstream_commit}` (`4.9.113`)
+- **Target defconfig:** `arch/arm64/configs/gxlx2_p291_droidspaces_arm64_defconfig` (`ARCH=arm64`, `LOCALVERSION=""`, `kernel.release: 4.9.113`)
+- **Kernel updates layered in clean commits:**
+  1. GCC 8–14 compatibility, `GobiNet` guard, `LOCALVERSION` handling, Droidspaces cgroup prefix fix, and hardened `xt_qtaguid`
+  2. GXLX2 (`0x2A`) SoC ID, `ic_type=16` HDMITX MMIO/clocks, VDAC/CVBS/smartcard/DDR/DI/VPP/amvecm/debug/wdt/bt/sdio/led parity, and stock-data `pinctrl-meson-gxlx`
+  3. Backported UVM, `video_composer`, `v4lvideo`, `videotunnel`, `tunnel_sync`, `video_sink`, `vfm`, and `am_hdr10_tmo_fw`
+  4. Unified `gxlx2_p291_droidspaces_arm64_defconfig` and `./build_gxlx2_arm64_49113.sh`
+{ext_section}
+## Quick Build (Ubuntu 22.04 / 24.04)
+
+```bash
+sudo apt-get update
+sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu make bc bison flex libssl-dev libelf-dev
+./build_gxlx2_arm64_49113.sh
+```
+
+Outputs are collected cleanly under `out/dist/`:
+- `out/dist/Image` and `out/dist/Image.gz` (use raw `Image.gz` in Amlogic ARM64 `boot.img`, never `uImage`)
+- `out/dist/modules/*.ko` (all 38 native ELF64 `EM_AARCH64` in-tree + external kernel modules)
+- `out/dist/modules-stripped/*.ko` (`aarch64-linux-gnu-strip --strip-unneeded`)
+
+## Manual Step-by-Step Build
+
+```bash
+export ARCH=arm64
+export CROSS_COMPILE=aarch64-linux-gnu-
+export LOCALVERSION=
+export KCFLAGS="-Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion"
+
+make O=out LOCALVERSION= HOSTCFLAGS=-fcommon gxlx2_p291_droidspaces_arm64_defconfig
+make O=out LOCALVERSION= HOSTCFLAGS=-fcommon -j"$(nproc)" Image Image.gz dtbs modules
+```
+'''
     ext_section = ''
     if include_external_modules:
         ext_section = '''
@@ -604,11 +719,16 @@ def _collect_ext_tree_entries(ext_root):
     return entries
 
 
-def _populate_external_modules(repo_dir, snapshot_dir, external_cache=None):
+def _populate_external_modules(repo_dir, snapshot_dir, external_cache=None, arch='arm'):
     ext_root = repo_dir / 'external-modules'
     ext_root.mkdir(parents=True, exist_ok=True)
 
-    profile = json.loads((ROOT / 'ports/stock-arm32-droidspaces/external-probes-4.9.113.json').read_text(encoding='utf-8'))
+    probes_path = (
+        ROOT / 'ports/stock-arm64-droidspaces/external-probes-4.9.113.json'
+        if arch == 'arm64'
+        else ROOT / 'ports/stock-arm32-droidspaces/external-probes-4.9.113.json'
+    )
+    profile = json.loads(probes_path.read_text(encoding='utf-8'))
     if external_cache is not None:
         cache_root = Path(external_cache).resolve()
         for src in profile['sources']:
@@ -637,20 +757,21 @@ def _populate_external_modules(repo_dir, snapshot_dir, external_cache=None):
         encoding='utf-8',
     )
 
-    # Verify edited external files against snapshot SOURCE-MANIFEST.json if present
+    # Verify edited external files against snapshot SOURCE-MANIFEST.json if matching arch
     manifest_path = Path(snapshot_dir) / 'SOURCE-MANIFEST.json'
     verified_ext = 0
     if manifest_path.is_file():
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-        for pid, meta in manifest.get('external_modules', {}).items():
-            for row in meta.get('files', []):
-                target = p49.safe_rel_path(ext_root / pid, row['path'])
-                if not target.is_file():
-                    raise ValueError(f'Missing expected external module file: {pid}/{row["path"]}')
-                data = target.read_bytes()
-                if len(data) != row['bytes'] or p49.sha256_bytes(data) != row['sha256']:
-                    raise ValueError(f'External module SHA-256 mismatch: {pid}/{row["path"]}')
-                verified_ext += 1
+        if manifest.get('architecture', 'arm') == arch:
+            for pid, meta in manifest.get('external_modules', {}).items():
+                for row in meta.get('files', []):
+                    target = p49.safe_rel_path(ext_root / pid, row['path'])
+                    if not target.is_file():
+                        raise ValueError(f'Missing expected external module file: {pid}/{row["path"]}')
+                    data = target.read_bytes()
+                    if len(data) != row['bytes'] or p49.sha256_bytes(data) != row['sha256']:
+                        raise ValueError(f'External module SHA-256 mismatch: {pid}/{row["path"]}')
+                    verified_ext += 1
 
     # Stage explicitly with -f on clean unbuilt external-modules/ and assert 100% file coverage
     disk_files = _collect_ext_tree_entries(ext_root)
@@ -669,14 +790,25 @@ def _populate_external_modules(repo_dir, snapshot_dir, external_cache=None):
         extra = sorted(tracked - expected_git_paths)
         raise ValueError(f'Staged external-modules mismatch: missing={missing[:10]}, extra={extra[:10]}')
 
-    env = _git_env(commit_date='2026-12-11T00:05:00Z')
+    author = DEFAULT_AUTHOR_NAME_ARM64 if arch == 'arm64' else DEFAULT_AUTHOR_NAME
+    env = _git_env(author_name=author, commit_date='2026-12-11T00:05:00Z')
+    bt_note = (
+        '- bluetooth: Realme R mt76xx sdio btmtksdio + wakeup_source_register + compat_ioctl fixes\n'
+        if arch == 'arm64'
+        else '- bluetooth: Realme R mt76xx sdio btmtksdio + wakeup_source_register fix\n'
+    )
+    mali_note = (
+        '- mali: khadas utgard r8p0-01rel0@be29f1f2 (meson_bu, API 900) + def_clock/DVFS/RCU hardening\n'
+        if arch == 'arm64'
+        else '- mali: khadas utgard r8p0-01rel0@be29f1f2 (meson_bu, API 900)\n'
+    )
     msg = (
         'drivers: external-modules: add patched 4.9.113 media, wifi, bluetooth, mali, tb_detect, and hdr10_tmo_alg\n\n'
         '- media: LineageOS media-pie@87c3bf3e + vdec_sync + GXLX2 CPU/AMSTREAM_IOC_GET_AVINFO edits\n'
         '- wifi: khadas mt7668@fd76e104 + GCC/bounds/indentation fixes\n'
-        '- bluetooth: Realme R mt76xx sdio btmtksdio + wakeup_source_register fix\n'
-        '- mali: khadas utgard r8p0-01rel0@be29f1f2 (meson_bu, API 900)\n'
-        '- tb_detect: khadas tb_modules@9ad840af\n'
+        + bt_note
+        + mali_note
+        + '- tb_detect: khadas tb_modules@9ad840af\n'
         '- hdr10_tmo_alg: GPL dynamic HDR10 TMO algorithm module\n'
     )
     _run_git(repo_dir, ['commit', '--no-verify', '-q', '-m', msg], env=env)
@@ -690,9 +822,10 @@ def _populate_external_modules(repo_dir, snapshot_dir, external_cache=None):
 
 def build_clean_lineage_repo(
     repo_dir,
-    branch_name=DEFAULT_BRANCH,
+    branch_name=None,
     history_mode='clean-base',
     source_mode='pipeline',
+    arch='arm',
     include_external_modules=True,
     upstream_kernel_dir=None,
     snapshot_dir=ROOT / 'source/stock-arm32-4.9.113',
@@ -707,6 +840,11 @@ def build_clean_lineage_repo(
     report_path=None,
     verify_bare_push=False,
 ):
+    if arch not in ('arm', 'arm64'):
+        raise ValueError('Unsupported clean repo arch: ' + str(arch))
+    if branch_name is None:
+        branch_name = DEFAULT_BRANCH_ARM64 if arch == 'arm64' else DEFAULT_BRANCH
+
     repo_dir = Path(repo_dir).resolve()
     base_commit = _init_base_repo(
         repo_dir=repo_dir,
@@ -721,17 +859,51 @@ def build_clean_lineage_repo(
         source_mode=source_mode,
         stock_boot=stock_boot,
         backport_caches=backport_caches,
+        arch=arch,
     )
 
     # Commit 4: defconfig + .gitignore (/out/) + build script + README.md
-    defcfg_dst = repo_dir / 'arch/arm/configs/gxlx2_p291_droidspaces_defconfig'
+    if arch == 'arm64':
+        defcfg_name = 'gxlx2_p291_droidspaces_arm64_defconfig'
+        defcfg_dst = repo_dir / 'arch/arm64/configs' / defcfg_name
+        default_committed = ROOT / 'ports/stock-arm64-droidspaces' / defcfg_name
+        build_sh_name = 'build_gxlx2_arm64_49113.sh'
+    else:
+        defcfg_name = 'gxlx2_p291_droidspaces_defconfig'
+        defcfg_dst = repo_dir / 'arch/arm/configs' / defcfg_name
+        default_committed = ROOT / 'ports/stock-arm32-droidspaces' / defcfg_name
+        build_sh_name = 'build_gxlx2_49113.sh'
+
     defcfg_info = None
     if generate_defconfig:
-        defcfg_info = generate_defconfig_from_redacted(
-            kernel_dir=repo_dir,
-            target_redacted_config=target_redacted_config,
-            out_defconfig=defcfg_dst,
-        )
+        if arch == 'arm64':
+            stock_cfg_input = Path(target_redacted_config)
+            tmp_cfg_out = repo_dir / '.tmp_arm64_defcfg_gen.config'
+            try:
+                arm64_rep = arm64_k.derive_arm64_config(
+                    kernel_dir=repo_dir,
+                    stock_config_path=stock_cfg_input,
+                    fragment_paths=[
+                        ROOT / 'ports/stock-arm32-droidspaces/container.config',
+                        ROOT / 'ports/stock-arm64-droidspaces/arm64-additions.config',
+                    ],
+                    out_config_path=tmp_cfg_out,
+                    out_defconfig_path=defcfg_dst,
+                )
+                defcfg_info = {
+                    'ok': True,
+                    **arm64_rep['defconfig'],
+                    'resolved_symbol_count': arm64_rep['resolved_symbol_count'],
+                }
+            finally:
+                if tmp_cfg_out.exists():
+                    tmp_cfg_out.unlink()
+        else:
+            defcfg_info = generate_defconfig_from_redacted(
+                kernel_dir=repo_dir,
+                target_redacted_config=target_redacted_config,
+                out_defconfig=defcfg_dst,
+            )
     elif defconfig_path is not None:
         src_cfg = Path(defconfig_path).resolve()
         if not src_cfg.is_file():
@@ -745,7 +917,6 @@ def build_clean_lineage_repo(
             'defconfig_sha256': sha256_file(defcfg_dst),
         }
     else:
-        default_committed = ROOT / 'ports/stock-arm32-droidspaces/gxlx2_p291_droidspaces_defconfig'
         if default_committed.is_file():
             defcfg_dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(default_committed, defcfg_dst)
@@ -755,6 +926,27 @@ def build_clean_lineage_repo(
                 'defconfig_bytes': defcfg_dst.stat().st_size,
                 'defconfig_sha256': sha256_file(defcfg_dst),
             }
+        elif arch == 'arm64':
+            tmp_cfg_out = repo_dir / '.tmp_arm64_defcfg_gen.config'
+            try:
+                arm64_rep = arm64_k.derive_arm64_config(
+                    kernel_dir=repo_dir,
+                    stock_config_path=target_redacted_config,
+                    fragment_paths=[
+                        ROOT / 'ports/stock-arm32-droidspaces/container.config',
+                        ROOT / 'ports/stock-arm64-droidspaces/arm64-additions.config',
+                    ],
+                    out_config_path=tmp_cfg_out,
+                    out_defconfig_path=defcfg_dst,
+                )
+                defcfg_info = {
+                    'ok': True,
+                    **arm64_rep['defconfig'],
+                    'resolved_symbol_count': arm64_rep['resolved_symbol_count'],
+                }
+            finally:
+                if tmp_cfg_out.exists():
+                    tmp_cfg_out.unlink()
         else:
             defcfg_info = generate_defconfig_from_redacted(
                 kernel_dir=repo_dir,
@@ -765,25 +957,27 @@ def build_clean_lineage_repo(
     gitignore = repo_dir / '.gitignore'
     gi_text = gitignore.read_text(encoding='utf-8') if gitignore.exists() else ''
     if '\n/out/\n' not in ('\n' + gi_text + '\n'):
-        gi_text = gi_text.rstrip('\n') + '\n\n# Out-of-tree build directory used by build_gxlx2_49113.sh\n/out/\n'
+        gi_text = gi_text.rstrip('\n') + f'\n\n# Out-of-tree build directory used by {build_sh_name}\n/out/\n'
         gitignore.write_text(gi_text, encoding='utf-8')
 
-    build_sh = repo_dir / 'build_gxlx2_49113.sh'
-    build_sh.write_text(_render_build_script(include_external_modules), encoding='utf-8')
+    build_sh = repo_dir / build_sh_name
+    build_sh.write_text(_render_build_script(include_external_modules, arch=arch), encoding='utf-8')
     build_sh.chmod(build_sh.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
     (repo_dir / 'README.md').write_text(
-        _render_repo_readme(UPSTREAM_COMMIT, include_external_modules),
+        _render_repo_readme(UPSTREAM_COMMIT, include_external_modules, arch=arch),
         encoding='utf-8',
     )
 
+    c4_prefix = 'arm64' if arch == 'arm64' else 'arm'
+    c4_arch_word = 'ARM64 Image/Image.gz' if arch == 'arm64' else 'ARM32 zImage'
     c4_msg = (
-        'arm: configs: add gxlx2_p291_droidspaces_defconfig, build script, and README.md\n\n'
-        '- Add gxlx2_p291_droidspaces_defconfig aligned to stock 4.9.113 + Droidspaces\n'
-        '- Add build_gxlx2_49113.sh one-shot ARM32 zImage and module build wrapper\n'
+        f'{c4_prefix}: configs: add {defcfg_name}, build script, and README.md\n\n'
+        f'- Add {defcfg_name} aligned to stock 4.9.113 + Droidspaces\n'
+        f'- Add {build_sh_name} one-shot {c4_arch_word} and module build wrapper\n'
         '- Ignore /out/ build outputs and document build instructions in README.md\n'
     )
-    commits.append({'step': 4, 'sha': _commit_staged(repo_dir, c4_msg, 4), 'subject': c4_msg.splitlines()[0]})
+    commits.append({'step': 4, 'sha': _commit_staged(repo_dir, c4_msg, 4, arch=arch), 'subject': c4_msg.splitlines()[0]})
 
     ext_summary = None
     if include_external_modules:
@@ -791,6 +985,7 @@ def build_clean_lineage_repo(
             repo_dir=repo_dir,
             snapshot_dir=snapshot_dir,
             external_cache=external_cache,
+            arch=arch,
         )
         commits.append({'step': 5, 'sha': ext_summary['sha'], 'subject': ext_summary['subject']})
 
@@ -846,6 +1041,7 @@ def build_clean_lineage_repo(
 
     result = {
         'ok': True,
+        'arch': arch,
         'repo_dir': str(repo_dir),
         'branch': branch_name,
         'history_mode': history_mode,
@@ -874,7 +1070,8 @@ def build_clean_lineage_repo(
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--repo-dir', type=Path, required=True, help='New directory where the clean Git repo will be built')
-    parser.add_argument('--branch', default=DEFAULT_BRANCH)
+    parser.add_argument('--arch', choices=('arm', 'arm64'), default='arm')
+    parser.add_argument('--branch', default=None)
     parser.add_argument('--history-mode', choices=('clean-base', 'full-history'), default='clean-base')
     parser.add_argument('--source-mode', choices=('pipeline', 'snapshot'), default='pipeline')
     parser.add_argument('--no-external-modules', action='store_true')
@@ -906,6 +1103,7 @@ def main():
         branch_name=args.branch,
         history_mode=args.history_mode,
         source_mode=args.source_mode,
+        arch=args.arch,
         include_external_modules=not args.no_external_modules,
         upstream_kernel_dir=args.upstream_kernel_dir,
         snapshot_dir=args.snapshot_dir,
