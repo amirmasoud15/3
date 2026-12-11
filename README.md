@@ -67,6 +67,23 @@ python3 tools/build_ddbr_boot_from_git.py \
   --output /ddbr/BACKUP-arm-64-emmc-4.9.113-EXPERIMENTAL.img.gz
 ```
 
+### مخزن مستقل و تمیز کرنل ۴.۹.۱۱۳ به سبک LineageOS (۰ تا ۱۰۰ سورس)
+
+- برای داشتن یک ریپازیتوری مستقلِ آمادهٔ بیلد (بدون نیاز به هیچ پچ‌اسکریپت خارجی) شامل سورس کامل کرنل پچ‌شدهٔ `4.9.113` روی پایهٔ تمیز `LineageOS/android_kernel_amlogic_linux-4.9-pie@01f2925df36b`، کانفیگ `arch/arm/configs/gxlx2_p291_droidspaces_defconfig` (`17,056` بایت، تأییدشده برای هر `4,545` نماد هدف)، هر ۶ درایور خارجی در `external-modules/` (`696` فایل ردیابی‌شده شامل `media`, `wifi`, `bluetooth`, `mali`, `tb_detect`, `hdr10_tmo_alg`) و اسکریپت بیلد یکپارچهٔ `./build_gxlx2_49113.sh`:
+  - متادیتای تأییدشده در مخزن: `config/clean-lineage-repo-build.json` و `ports/stock-arm32-droidspaces/gxlx2_p291_droidspaces_defconfig`
+  - بیلد و تست clean-room در CI (`48771076821`): کلون از `.bundle` + `LOCALVERSION=""` -> `kernel.release = 4.9.113`, `zImage` (`9,278,144` بایت), ۳۸ ماژول `.ko` استریپ‌شده مطابق `deliverables/stock-arm32-4.9.113/`، وضعیت کاملاً تمیز گیت و fit داخل ۱۶ MiB (`13,025,280 / 16,777,216` بایت).
+  - ابزار بازساخت محلی: `tools/build_clean_lineage_kernel_repo.py`
+  - **پوش مستقیم ۰ تا ۱۰۰ به یک ریپازیتوری خالی گیت‌هاب با `curl` و `git` خالص (بدون `gh`):**
+
+```bash
+curl -fL -o android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle \
+  "https://github.com/amirmasoud15/3/releases/download/lineage-4.9.113-gxlx2-48771076821-1/android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle"
+git clone android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle android_kernel_amlogic_4.9_gxlx2
+cd android_kernel_amlogic_4.9_gxlx2
+git remote set-url origin https://github.com/amirmasoud15/<NEW_EMPTY_REPO>.git
+git push -u origin lineage-4.9-gxlx2
+```
+
 ## Offline tests
 
 ```bash
