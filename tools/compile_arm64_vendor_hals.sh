@@ -435,6 +435,7 @@ COMMON_CXXFLAGS=(
   "-nostdinc++"
   "-isystem" "$SRC_DIR/external_libcxx/include"
   "-isystem" "$SRC_DIR/external_libcxxabi/include"
+  "-D_LIBCPP_SUPPORT_XLOCALE_POSIX_L_FALLBACK_H"
   "${COMMON_CFLAGS[@]}"
 )
 COMMON_LDFLAGS=(
