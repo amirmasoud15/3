@@ -45,11 +45,12 @@ class BuildCleanLineageKernelRepoTests(unittest.TestCase):
                 dst = pdir / row['path']
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 dst.write_bytes(src.read_bytes())
-        # Add representative dotfiles, .bin firmware, and .o_shipped to verify gitignore overrides
+        # Add representative dotfiles, .bin firmware, non-ASCII UTF-8 files, and .o_shipped
         (cache_dir / 'mali/.version').write_text('r8p0-01rel0\n', encoding='utf-8')
         (cache_dir / 'mali/Makefile').write_text('all:\n', encoding='utf-8')
         (cache_dir / 'wifi/7668_firmware').mkdir(parents=True, exist_ok=True)
         (cache_dir / 'wifi/7668_firmware/WIFI_RAM_CODE_MT7668.bin').write_bytes(b'FWBIN')
+        (cache_dir / 'wifi/说明.txt').write_text('utf8\n', encoding='utf-8')
         (cache_dir / 'tb_detect/32bit').mkdir(parents=True, exist_ok=True)
         (cache_dir / 'tb_detect/32bit/tbff_fwalg_20190319.o_shipped').write_bytes(b'\x7fELF')
 
@@ -102,14 +103,13 @@ class BuildCleanLineageKernelRepoTests(unittest.TestCase):
             self.assertEqual(len(log_lines), 6)
 
             # Verify special files inside external-modules were NOT dropped by root .gitignore
-            tracked_ext = set(
-                subprocess.check_output(
-                    ['git', '-C', str(repo_dir), 'ls-files', '--', 'external-modules'],
-                    text=True,
-                ).splitlines()
+            tracked_raw = subprocess.check_output(
+                ['git', '-C', str(repo_dir), 'ls-files', '-z', '--', 'external-modules']
             )
+            tracked_ext = {item.decode('utf-8') for item in tracked_raw.split(b'\0') if item}
             self.assertIn('external-modules/mali/.version', tracked_ext)
             self.assertIn('external-modules/wifi/7668_firmware/WIFI_RAM_CODE_MT7668.bin', tracked_ext)
+            self.assertIn('external-modules/wifi/说明.txt', tracked_ext)
             self.assertIn('external-modules/tb_detect/32bit/tbff_fwalg_20190319.o_shipped', tracked_ext)
             self.assertTrue((repo_dir / 'arch/arm/configs/gxlx2_p291_droidspaces_defconfig').is_file())
             self.assertTrue((repo_dir / 'build_gxlx2_49113.sh').is_file())

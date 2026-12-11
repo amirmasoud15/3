@@ -138,7 +138,7 @@ def _init_base_repo(repo_dir, branch_name, history_mode, upstream_kernel_dir=Non
             _run_git(repo_dir, ['add', '-A', '-f'])
             env = _git_env('LineageOS Import', 'noreply@lineageos.org', '2024-01-01T00:00:00Z')
             _run_git(repo_dir, [
-                'commit', '-q', '-m',
+                'commit', '--no-verify', '-q', '-m',
                 f'Import LineageOS android_kernel_amlogic_linux-4.9-pie (4.9.113)\n\n'
                 f'Base commit: LineageOS/android_kernel_amlogic_linux-4.9-pie@{upstream_commit}\n',
             ], env=env)
@@ -189,7 +189,7 @@ def _commit_staged(repo_dir, message, step_index):
     status = _run_git(repo_dir, ['status', '--porcelain']).strip()
     if not status:
         raise ValueError(f'Expected changes for commit step {step_index} ({message}), but working tree is clean')
-    _run_git(repo_dir, ['commit', '-q', '-m', message], env=env)
+    _run_git(repo_dir, ['commit', '--no-verify', '-q', '-m', message], env=env)
     return _run_git(repo_dir, ['rev-parse', 'HEAD']).strip()
 
 
@@ -653,11 +653,14 @@ def _populate_external_modules(repo_dir, snapshot_dir, external_cache=None):
     # Stage explicitly with -f on clean unbuilt external-modules/ and assert 100% file coverage
     disk_files = _collect_ext_tree_entries(ext_root)
     _run_git(repo_dir, ['add', '-f', '--', 'external-modules'])
-    tracked = set(
-        line.strip()
-        for line in _run_git(repo_dir, ['ls-files', '--', 'external-modules']).splitlines()
-        if line.strip()
+    ls_raw = subprocess.check_output(
+        ['git', '-C', str(repo_dir), 'ls-files', '-z', '--', 'external-modules']
     )
+    tracked = {
+        item.decode('utf-8', errors='surrogateescape')
+        for item in ls_raw.split(b'\0')
+        if item
+    }
     expected_git_paths = {f'external-modules/{rel}' for rel in disk_files}
     if tracked != expected_git_paths:
         missing = sorted(expected_git_paths - tracked)
@@ -674,7 +677,7 @@ def _populate_external_modules(repo_dir, snapshot_dir, external_cache=None):
         '- tb_detect: khadas tb_modules@9ad840af\n'
         '- hdr10_tmo_alg: GPL dynamic HDR10 TMO algorithm module\n'
     )
-    _run_git(repo_dir, ['commit', '-q', '-m', msg], env=env)
+    _run_git(repo_dir, ['commit', '--no-verify', '-q', '-m', msg], env=env)
     return {
         'sha': _run_git(repo_dir, ['rev-parse', 'HEAD']).strip(),
         'subject': msg.splitlines()[0],
