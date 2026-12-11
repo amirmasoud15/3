@@ -732,6 +732,13 @@
       "new": "u32 omx_cur_session = 0xffffffff;",
       "count": 1,
       "reason": "ik ppmgr_vpp.h declares extern u32 omx_cur_session used in ppmgr_vpp.c"
+    },
+    {
+      "file": "include/linux/amlogic/media/utils/amstream.h",
+      "old": "\tunsigned int dec_drop_frame_count;/*drop frame num*/\n\tint tsync_mode;\n};",
+      "new": "\tunsigned int dec_drop_frame_count;/*drop frame num*/\n\tint tsync_mode;\n\tunsigned int dec_video_bps;/*video bitrate*/\n};",
+      "count": 1,
+      "reason": "Match stock 92-byte struct av_info_t (dec_video_bps at offset 88) for AMSTREAM_IOC_GET_AVINFO in stream_input.ko"
     }
   ]
 }
