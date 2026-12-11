@@ -1,0 +1,242 @@
+name: Build and verify standalone LineageOS-style 4.9.113 GXLX2 repository
+on:
+  push:
+    branches:
+      - "arena/cf209408-3"
+    paths:
+      - .github/workflows/build-clean-lineage-repo-bundle.yml
+      - tools/build_clean_lineage_kernel_repo.py
+      - tests/test_build_clean_lineage_kernel_repo.py
+  workflow_dispatch:
+    inputs:
+      history_mode:
+        description: Git history layout for the standalone kernel repository
+        type: choice
+        default: clean-base
+        options:
+          - clean-base
+          - full-history
+      include_external_modules:
+        description: Include patched external-modules/ (media, wifi, bt, mali, tb_detect, hdr10_tmo_alg)
+        type: boolean
+        default: true
+      publish_release:
+        description: Publish standalone .bundle and source .tar.xz to GitHub Releases
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: build-clean-lineage-repo-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build-lineage-repo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH_REF: ${{ github.ref_name }}
+      HISTORY_MODE: ${{ github.event.inputs.history_mode || 'clean-base' }}
+      INCLUDE_EXTERNAL: ${{ github.event.inputs.include_external_modules || 'true' }}
+      PUBLISH_RELEASE: ${{ github.event.inputs.publish_release || 'true' }}
+      RELEASE_TAG: lineage-4.9.113-gxlx2-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Attach branch, install ARM32 toolchain, and run unit tests
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags origin "$BRANCH_REF"
+          git checkout -B "$BRANCH_REF" FETCH_HEAD
+          python3 -m unittest \
+            tests/test_build_clean_lineage_kernel_repo.py \
+            tests/test_prepare_49113_edited_source.py \
+            tests/test_port_kernel_edits.py \
+            tests/test_port_kernel_backports.py \
+            tests/test_align_arm32_ramdisk_boot.py \
+            -v
+          mkdir -p .cache/clean-repo/release
+      - name: Fetch temporary stock boot authority for pinctrl and fit check
+        run: |
+          set -euo pipefail
+          gh api 'repos/amirmasoud15/2/contents/boot.img?ref=3b1b60e3a8e3cc755685208c300b38e57d9bd5f2' \
+            -H 'Accept: application/vnd.github.raw' > .cache/clean-repo/stock-boot.img
+          echo '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47  .cache/clean-repo/stock-boot.img' | sha256sum -c -
+      - name: Construct standalone LineageOS-style kernel repository and bundle
+        run: |
+          set -euo pipefail
+          EXTRA_FLAGS=()
+          if [ "$INCLUDE_EXTERNAL" != "true" ]; then
+            EXTRA_FLAGS+=(--no-external-modules)
+          fi
+          python3 tools/build_clean_lineage_kernel_repo.py \
+            --repo-dir .cache/clean-repo/android_kernel_amlogic_linux-4.9-gxlx2 \
+            --branch lineage-4.9-gxlx2 \
+            --history-mode "$HISTORY_MODE" \
+            --source-mode pipeline \
+            --stock-boot .cache/clean-repo/stock-boot.img \
+            --generate-defconfig \
+            --verify-bare-push \
+            --bundle-output .cache/clean-repo/release/android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle \
+            --archive-output .cache/clean-repo/release/android_kernel_amlogic_linux-4.9-gxlx2-src.tar.xz \
+            --report .cache/clean-repo/release/clean-repo-manifest.json \
+            "${EXTRA_FLAGS[@]}"
+          cp .cache/clean-repo/android_kernel_amlogic_linux-4.9-gxlx2/arch/arm/configs/gxlx2_p291_droidspaces_defconfig \
+            .cache/clean-repo/release/gxlx2_p291_droidspaces_defconfig
+          cp .cache/clean-repo/android_kernel_amlogic_linux-4.9-gxlx2/arch/arm/configs/gxlx2_p291_droidspaces_defconfig \
+            ports/stock-arm32-droidspaces/gxlx2_p291_droidspaces_defconfig
+          git -C .cache/clean-repo/android_kernel_amlogic_linux-4.9-gxlx2 log --stat --oneline -n 8
+      - name: Clean-room clone from .bundle and end-to-end compile + 16MiB boot fit test
+        run: |
+          set -euo pipefail
+          CLONE_DIR="$PWD/.cache/clean-repo/compile-check"
+          git clone --branch lineage-4.9-gxlx2 \
+            .cache/clean-repo/release/android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle \
+            "$CLONE_DIR"
+
+          # Verify cloned repo pushes cleanly to a strict empty bare repo
+          BARE_DIR="$PWD/.cache/clean-repo/bare-push-check.git"
+          git init --bare -q "$BARE_DIR"
+          git -C "$BARE_DIR" config receive.fsckObjects true
+          git -C "$CLONE_DIR" push -q "$BARE_DIR" lineage-4.9-gxlx2
+          git -C "$BARE_DIR" fsck --full --strict
+
+          # Compile 0-to-100 directly from the clean cloned repository
+          (cd "$CLONE_DIR" && JOBS=4 ./build_gxlx2_49113.sh)
+
+          # Working tree inside the standalone repo must stay spotless after build
+          test -z "$(git -C "$CLONE_DIR" status --porcelain)"
+
+          test "$(cat "$CLONE_DIR/out/include/config/kernel.release")" = "4.9.113"
+          if [ "$INCLUDE_EXTERNAL" = "true" ]; then
+            MOD_COUNT="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' | wc -l)"
+            echo "Clean-room built stripped .ko count: $MOD_COUNT"
+            test "$MOD_COUNT" -eq 38
+
+            python3 tools/align_arm32_ramdisk_boot.py \
+              --boot .cache/clean-repo/stock-boot.img \
+              --zimage "$CLONE_DIR/out/dist/zImage" \
+              --vmlinux "$CLONE_DIR/out/vmlinux" \
+              --module-dir "$CLONE_DIR/out/dist/modules" \
+              --strip-tool arm-linux-gnueabi-strip \
+              --utsrelease-header "$CLONE_DIR/out/include/generated/utsrelease.h" \
+              --output .cache/clean-repo/clean-room-boot.img \
+              --report .cache/clean-repo/clean-room-boot-report.json
+          fi
+
+          python3 - <<'PY'
+          import hashlib, json, os, tarfile
+          from pathlib import Path
+
+          clone = Path('.cache/clean-repo/compile-check')
+          manifest_path = Path('.cache/clean-repo/release/clean-repo-manifest.json')
+          manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+
+          zimage_bytes = (clone / 'out/dist/zImage').read_bytes()
+          zimage_sha = hashlib.sha256(zimage_bytes).hexdigest()
+
+          expected_deliverables_zimage = json.loads(
+              Path('deliverables/stock-arm32-4.9.113/manifest.json').read_text(encoding='utf-8')
+          )['kernel_sha256']
+
+          clean_build = {
+              'clean_room_bundle_cloned': True,
+              'bare_repo_receive_fsck_push_ok': True,
+              'git_status_clean_after_build': True,
+              'kernel_release': (clone / 'out/include/config/kernel.release').read_text().strip(),
+              'zimage_bytes': len(zimage_bytes),
+              'zimage_sha256': zimage_sha,
+              'matches_49113_deliverable_zimage_sha256': zimage_sha == expected_deliverables_zimage,
+          }
+
+          if os.environ.get('INCLUDE_EXTERNAL') == 'true':
+              boot_rep = json.loads(Path('.cache/clean-repo/clean-room-boot-report.json').read_text(encoding='utf-8'))
+              with tarfile.open('deliverables/stock-arm32-4.9.113/modules-ARM32-stripped.tar.gz', 'r:gz') as tf:
+                  expected_names = sorted(Path(m.name).name for m in tf.getmembers() if m.isfile())
+              built_names = sorted(p.name for p in (clone / 'out/dist/modules-stripped').glob('*.ko'))
+              if built_names != expected_names:
+                  raise ValueError(f'Module name set mismatch: built={built_names} vs expected={expected_names}')
+              clean_build['staged_module_count'] = boot_rep['staged_module_count']
+              clean_build['staged_modules_match_deliverables'] = True
+              clean_build['boot_fit_readback_verified'] = boot_rep['readback_verified']
+              clean_build['boot_used_padded_bytes'] = boot_rep['boot_used_padded_bytes']
+              clean_build['boot_spare_bytes'] = boot_rep['boot_spare_bytes']
+
+          manifest['clean_room_build_verification'] = clean_build
+          manifest['release_tag'] = os.environ['RELEASE_TAG']
+          manifest_path.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+
+          # Also commit sanitized tracking summary (no local paths) to config/clean-lineage-repo-build.json
+          public_summary = {
+              'run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'release_tag': os.environ['RELEASE_TAG'],
+              'branch': manifest['branch'],
+              'history_mode': manifest['history_mode'],
+              'upstream_repository': manifest['upstream_repository'],
+              'upstream_commit': manifest['upstream_commit'],
+              'base_commit': manifest['base_commit'],
+              'head_commit': manifest['head_commit'],
+              'commits': manifest['commits'],
+              'verified_kernel_files': manifest['verified_kernel_files'],
+              'defconfig': manifest['defconfig'],
+              'external_modules_tracked_files': (manifest.get('external_modules') or {}).get('tracked_files', 0),
+              'external_modules_verified_manifest_files': (manifest.get('external_modules') or {}).get('verified_manifest_files', 0),
+              'git_fsck_strict_passed': manifest['git_fsck_strict_passed'],
+              'bare_push_fsck_verified': manifest['bare_push_fsck_verified'],
+              'bundle_bytes': manifest['bundle']['bytes'],
+              'bundle_sha256': manifest['bundle']['sha256'],
+              'archive_bytes': manifest['archive']['bytes'],
+              'archive_sha256': manifest['archive']['sha256'],
+              'clean_room_build_verification': clean_build,
+              'ready_for_flash': False,
+          }
+          Path('config/clean-lineage-repo-build.json').write_text(json.dumps(public_summary, indent=2) + '\n', encoding='utf-8')
+          PY
+          (cd .cache/clean-repo/release && sha256sum * > SHA256SUMS)
+      - name: Commit verified defconfig and clean-repo metadata to branch
+        run: |
+          set -euo pipefail
+          git add ports/stock-arm32-droidspaces/gxlx2_p291_droidspaces_defconfig config/clean-lineage-repo-build.json
+          if git diff --cached --quiet; then
+            echo 'No defconfig or metadata changes to commit.'
+          else
+            git commit -m "Record verified standalone 4.9.113 Lineage-style repo and defconfig (run $GITHUB_RUN_ID)"
+            git pull --rebase origin "$BRANCH_REF"
+            git push origin "HEAD:$BRANCH_REF"
+          fi
+      - name: Publish standalone .bundle and source archive as GitHub Release
+        if: ${{ env.PUBLISH_RELEASE == 'true' }}
+        run: |
+          set -euo pipefail
+          TARGET_SHA="$(git rev-parse HEAD)"
+          cat > .cache/clean-repo/release-notes.md <<EOF
+          # Standalone LineageOS-style Linux 4.9.113 GXLX2 + Droidspaces Kernel Repository
+
+          Complete 0-to-100 standalone kernel repository layered cleanly on \`LineageOS/android_kernel_amlogic_linux-4.9-pie@01f2925df36b\` with \`arch/arm/configs/gxlx2_p291_droidspaces_defconfig\`, \`./build_gxlx2_49113.sh\`, and all 6 patched external driver trees under \`external-modules/\`.
+
+          ## Push directly to your own empty GitHub repository
+
+          \`\`\`bash
+          curl -L -o android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle \\
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle"
+
+          git clone --branch lineage-4.9-gxlx2 android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle android_kernel_amlogic_linux-4.9-gxlx2
+          cd android_kernel_amlogic_linux-4.9-gxlx2
+          git remote set-url origin https://github.com/<OWNER>/<NEW-EMPTY-REPO>.git
+          git -c http.postBuffer=524288000 push -u origin lineage-4.9-gxlx2
+          \`\`\`
+          EOF
+          gh release create "$RELEASE_TAG" .cache/clean-repo/release/* \
+            --target "$TARGET_SHA" \
+            --prerelease \
+            --title "Standalone LineageOS-style Linux 4.9.113 GXLX2 Repo ($GITHUB_RUN_ID)" \
+            --notes-file .cache/clean-repo/release-notes.md
+      - name: Clean up temporary build directory and stock boot authority
+        if: always()
+        run: rm -rf -- .cache/clean-repo
