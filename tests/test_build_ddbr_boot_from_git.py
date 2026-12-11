@@ -203,6 +203,33 @@ class BuildDdbrBootFromGitTest(unittest.TestCase):
                     dump_output_path=root / 'same.out',
                 )
 
+    def test_committed_49113_deliverables_and_edited_source_integrity(self):
+        deliv = ROOT / 'deliverables/stock-arm32-4.9.113'
+        src_dir = ROOT / 'source/stock-arm32-4.9.113'
+        with tempfile.TemporaryDirectory() as td:
+            bundle = builder.load_and_verify_deliverables(deliv, Path(td))
+            self.assertEqual(bundle['uts_release'], '4.9.113')
+            self.assertEqual(bundle['vermagic_prefix'], '4.9.y')
+            self.assertEqual(bundle['module_count'], 38)
+            self.assertEqual(
+                bundle['manifest']['expected_aligned_boot_sha256'],
+                'd50e492964291cbebd539a47515167e86d4090f42cf20a7d1585c487e8110631',
+            )
+
+        manifest = json.loads((src_dir / 'SOURCE-MANIFEST.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['kernel_version'], '4.9.113')
+        self.assertEqual(manifest['kernel_edited_file_count'], len(manifest['kernel_files']))
+        self.assertGreater(manifest['kernel_edited_file_count'], 100)
+        for row in manifest['kernel_files']:
+            p = src_dir / 'kernel' / row['path']
+            self.assertTrue(p.is_file(), f'Missing edited kernel file: {row["path"]}')
+            self.assertEqual(_sha256(p.read_bytes()), row['sha256'])
+        for pid, meta in manifest['external_modules'].items():
+            for row in meta['files']:
+                p = src_dir / 'external-modules' / pid / row['path']
+                self.assertTrue(p.is_file(), f'Missing edited external file: {pid}/{row["path"]}')
+                self.assertEqual(_sha256(p.read_bytes()), row['sha256'])
+
 
 if __name__ == '__main__':
     unittest.main()

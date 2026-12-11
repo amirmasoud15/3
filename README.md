@@ -47,10 +47,25 @@ SHA-256 آرشیو `eb2e344d…` و پیکربندی AArch32 روی `arch/arm/co
 ندارد. دانلود و تأیید هش، بیلد ARM32 یا تأیید بوت روی دستگاه محسوب نمی‌شود.
 
 - [دانگرید سورس کرنل به ۴.۹.۱۱۳ و پورت آن](docs/stock-arm32-source-downgrade.fa.md):
-  بیس سورس، روش پورت با حکم هر ویرایش، و آنچه هنوز حل نشده است.
+  بیس سورس، بک‌پورت‌های Pie، پورت کامل GXLX2 (`0x2A`/`ic_type=16`)، ماژول واقعی `hdr10_tmo_alg.ko`، خروجی‌های مستقیم `deliverables/stock-arm32-4.9.113/`، سورس ویرایش‌شده در `source/stock-arm32-4.9.113/` و ساخت `boot.img`/بکاپ `/ddbr` با دستور خالص `git` (`tools/build_ddbr_boot_from_git.py`).
 - [کرنل ۳۲بیتی شبیه استوکِ Drive و بیلد Droidspaces](docs/stock-arm32-alignment.fa.md):
   هش تأییدشدهٔ Drive، هر ۱۷ تفاوت config با دلیل، گیت خودکار هم‌ترازی، و مانع‌هایی که
   با config حل نمی‌شوند (CRC/vermagic ماژول‌های vendor، qtaguid).
+
+### دریافت مستقیم بیلد و سورس ویرایش‌شدهٔ ۴.۹.۱۱۳ با `git` (بدون `gh`)
+
+- خروجی‌های عمومی `4.9.113` (اجرای `48736622102`): `deliverables/stock-arm32-4.9.113/` (`kernel-ARM32-EXPERIMENTAL.zImage` + ۳۸ ماژول استریپ‌شده در `modules-ARM32-stripped.tar.gz`).
+- تمامی فایل‌های تغییریافته و بک‌پورت‌شدهٔ سورس (`129` فایل کرنل + ۲۵ فایل درایور خارجی + کانفیگ‌های redacted): `source/stock-arm32-4.9.113/` (و آرشیو کامل کل سورس پچ‌شده در Release `stock-arm32-4.9.113-48760711466-1`).
+- دستور بازسازی `boot.img` و پچ `/ddbr/BACKUP-arm-64-emmc.img.gz` روی آرمبیان (فقط `git` و `python3` استاندارد):
+
+```bash
+git clone --depth 1 https://github.com/amirmasoud15/3.git /ddbr/3-repo
+cd /ddbr/3-repo
+python3 tools/build_ddbr_boot_from_git.py \
+  --backup /ddbr/BACKUP-arm-64-emmc.img.gz \
+  --boot-output /ddbr/boot-ARM32-4.9.113.img \
+  --output /ddbr/BACKUP-arm-64-emmc-4.9.113-EXPERIMENTAL.img.gz
+```
 
 ## Offline tests
 

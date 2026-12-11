@@ -6,13 +6,28 @@
 Droidspaces روی دستگاه مطرح نمی‌شود (`ready_for_flash=false`, `device_tested=false`).
 
 اجرای مرجع فعلی (بر پایهٔ Android Pie `4.9.113`):
-[48636464090](https://github.com/amirmasoud15/3/actions/runs/48636464090) — کل
-گام‌های بیلد، هم‌ترازی، fit، **پورت کامل SoC/برد GXLX2 (`CPU 0x2A`, `ic_type=16` با ۷۲ ویرایش جدید در `source-edits-gxlx2-4.9.113.json`)**، **هر ۵ probe واقعی خارجی (`bluetooth`, `media`, `mali`, `wifi` روی `wifi-pie@fd76e10404b2` و `tb_detect@9ad840af069d`)**، ماژول سازگاری بدون اثر
-(`no-op compatibility stub`) برای **`hdr10_tmo_alg.ko`**، سخت‌سازی بومی `xt_qtaguid.c`،
-**و هماهنگ‌سازی کامل ramdisk / `init.rc` / `cmdline` استوک Android 9 + بسته‌بندی ۳۸ ماژول strip‌شده در `boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img` (`249a5084…26b0b64`)** سبز شدند (`external_probes_all_compiled=true`،
-پوشش واقعی درایورها بدون تغییر در **۲۷ از ۲۸ = ۹۶٫۴٪** و خروجی در آرتیفکت
-`Aligned-ARM32-boot-image-EXPERIMENTAL-NOT-FOR-FLASH` با `readback_verified=true`).
+[48736622102](https://github.com/amirmasoud15/3/actions/runs/48736622102) (و انتشار مستقیم گیت و Release در [48760711466](https://github.com/amirmasoud15/3/actions/runs/48760711466)) — کل
+گام‌های بیلد، هم‌ترازی (`99.668%` در `4,516` نماد مشترک، `0` نماد غایب)، fit، بک‌پورت‌های Q/Pie (`backports-4.9.113.json`: `76` فایل، `38` ویرایش از جمله `tunnel_sync` و `92B av_info_t`)، **پورت کامل SoC/برد GXLX2 (`CPU 0x2A`, `ic_type=16` با ۱۲۰ ویرایش در `source-edits-gxlx2-4.9.113.json`)**، **هر ۶ probe خارجی سبز (`bluetooth`, `media` با `vdec_sync`, `mali`, `wifi` روی `wifi-pie@fd76e10404b2`, `tb_detect@9ad840af069d` و ماژول واقعی GPL `hdr10_tmo_alg.ko`)** با **پوشش ۱۰۰٪ (۲۸/۲۸) نام ماژول‌های فعال استوک**، سخت‌سازی بومی `xt_qtaguid.c`،
+**و هماهنگ‌سازی کامل ramdisk / `init.rc` / `cmdline` استوک Android 9 + بسته‌بندی ۳۸ ماژول strip‌شده (`5,693,056` B) در `boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img` (`d50e4929…110631`, `13,025,280 / 16,777,216` بایت)** سبز شدند.
+کاربر بوت و عملکرد این نسخه را روی باکس مثبت گزارش کرده (`user_reported_hardware_boot_ok=true`)؛ پرچم ابزارها همچنان `ready_for_flash=false` باقی می‌ماند.
+
+### دریافت با دستور خالص `git` (بدون `gh`) و سورس کامل ویرایش‌شده
+
+- خروجی‌های عمومی `4.9.113`: `deliverables/stock-arm32-4.9.113/` (`zImage` + ۳۸ ماژول استریپ‌شده در `modules-ARM32-stripped.tar.gz` + متادیتا).
+- کل فایل‌های ویرایش‌شده و بک‌پورت‌شدهٔ سورس (`129` فایل کرنل + ۲۵ فایل درایور خارجی + کانفیگ‌های redacted): `source/stock-arm32-4.9.113/`.
+- آرشیو کامل کل درخت سورس پچ‌شده (~۵۸٬۰۰۰ فایل کرنل و ۶ درایور خارجی) در Release عمومی `stock-arm32-4.9.113-48760711466-1`.
+- بازسازی محلی `boot.img` و پچ `/ddbr/BACKUP-arm-64-emmc.img.gz` روی آرمبیان (فقط `git` و `python3` استاندارد):
+
+```bash
+git clone --depth 1 https://github.com/amirmasoud15/3.git /ddbr/3-repo
+cd /ddbr/3-repo
+python3 tools/build_ddbr_boot_from_git.py \
+  --backup /ddbr/BACKUP-arm-64-emmc.img.gz \
+  --boot-output /ddbr/boot-ARM32-4.9.113.img \
+  --output /ddbr/BACKUP-arm-64-emmc-4.9.113-EXPERIMENTAL.img.gz
+```
 اجراهای قبلی همین بیس:
+[48636464090](https://github.com/amirmasoud15/3/actions/runs/48636464090) (پیش از بک‌پورت‌های نهایی `Q/Pie` و ماژول واقعی `hdr10_tmo_alg`),
 [48596351941](https://github.com/amirmasoud15/3/actions/runs/48596351941) (پیش از پورت GXLX2 `0x2A` / `ic_type=16` — به‌صورت fail-fast در `tools/patch_emmc_boot_dump.py` بلاک شده به علت bootloop پیش از `/init` روی `gxlx2_p291_2g`)،
 [48581268399](https://github.com/amirmasoud15/3/actions/runs/48581268399) (پیش از هم‌ترازی ramdisk و بسته‌بندی آرتیفکت `boot.img`)،
 [48563580957](https://github.com/amirmasoud15/3/actions/runs/48563580957) (پیش از ماژول سازگاری `hdr10_tmo_alg.ko`)،
