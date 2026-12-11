@@ -641,6 +641,7 @@ finalize_elf64 "$OVL/bin/hw/android.hardware.power@1.0-service"
 # 3.8 lights.default.so + android.hardware.light@2.0-{impl.so,service}
 echo "[build] lights.default.so + android.hardware.light@2.0"
 "$CC" "${COMMON_CFLAGS[@]}" "${COMMON_INC[@]}" -DLOG_TAG=\"lights\" \
+  -include stdlib.h -Wno-implicit-function-declaration \
   -shared -Wl,-soname,lights.default.so \
   "$SRC_DIR/aml_lights/lights.c" \
   "${COMMON_LDFLAGS[@]}" -llog -lhardware \
@@ -689,6 +690,8 @@ finalize_elf64 "$OVL/bin/hw/android.hardware.ir@1.0-service"
 # 3.10 libge2d.so (Amlogic 2D blitter library)
 echo "[build] libge2d.so"
 "$CC" "${COMMON_CFLAGS[@]}" "${COMMON_INC[@]}" \
+  -Wno-implicit-function-declaration \
+  -I"$SRC_DIR/aml_system/libge2d/v2" \
   -I"$SRC_DIR/aml_system/libge2d/v2/include" \
   -I"$SRC_DIR/aml_system/libge2d/v2/kernel-headers" \
   -shared -Wl,-soname,libge2d.so \
@@ -703,6 +706,7 @@ finalize_elf64 "$OVL/lib64/libge2d.so"
 # 3.11 libdroidaudiospdif.so
 echo "[build] libdroidaudiospdif.so"
 "$CXX" "${COMMON_CXXFLAGS[@]}" "${COMMON_INC[@]}" \
+  -I"$SRC_DIR/aml_system/libdroidaudiospdif" \
   -shared -Wl,-soname,libdroidaudiospdif.so \
   "$SRC_DIR/aml_system/libdroidaudiospdif/BitFieldParser.cpp" \
   "$SRC_DIR/aml_system/libdroidaudiospdif/FrameScanner.cpp" \
