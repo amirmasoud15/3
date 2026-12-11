@@ -37,6 +37,9 @@ HWIF_SHA="02951860e9c95f19384fa07522925537d8c17a18"
 LIBHIDL_REPO="waydroid/android_system_libhidl"
 LIBHIDL_SHA="6f7041ff93a9185fafd1669796487919232beff9"
 
+LIBHWBINDER_REPO="LineageOS/android_system_libhwbinder"
+LIBHWBINDER_SHA="dd80f3ae33f33e970886d13ae3533bb9d52356c1"
+
 TOOLS_HIDL_REPO="LineageOS/android_system_tools_hidl"
 TOOLS_HIDL_SHA="1c96782efb59203b6f4d07b87c8db7716bc60bd7"
 
@@ -96,6 +99,7 @@ if [[ "$PRINT_MANIFEST" == "1" ]]; then
     "libhardware": "${LIBHW_REPO}@${LIBHW_SHA}",
     "hardware_interfaces": "${HWIF_REPO}@${HWIF_SHA}",
     "system_libhidl": "${LIBHIDL_REPO}@${LIBHIDL_SHA}",
+    "system_libhwbinder": "${LIBHWBINDER_REPO}@${LIBHWBINDER_SHA}",
     "tools_hidl": "${TOOLS_HIDL_REPO}@${TOOLS_HIDL_SHA}",
     "frameworks_native": "${FWNATIVE_REPO}@${FWNATIVE_SHA}",
     "system_media": "${SYSMEDIA_REPO}@${SYSMEDIA_SHA}",
@@ -157,6 +161,7 @@ TOOLCHAIN_BIN="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin"
 CC="$TOOLCHAIN_BIN/aarch64-linux-android29-clang"
 CXX="$TOOLCHAIN_BIN/aarch64-linux-android29-clang++"
 STRIP="$TOOLCHAIN_BIN/aarch64-linux-android-strip"
+[[ -x "$STRIP" ]] || STRIP="$TOOLCHAIN_BIN/llvm-strip"
 READELF="$TOOLCHAIN_BIN/llvm-readelf"
 [[ -x "$CXX" ]] || { echo "Missing NDK C++ compiler at $CXX" >&2; exit 1; }
 [[ -x "$STRIP" ]] || STRIP="$TOOLCHAIN_BIN/llvm-strip"
@@ -188,6 +193,7 @@ fetch_repo system_core "$CORE_REPO" "$CORE_SHA"
 fetch_repo libhardware "$LIBHW_REPO" "$LIBHW_SHA"
 fetch_repo hardware_interfaces "$HWIF_REPO" "$HWIF_SHA"
 fetch_repo system_libhidl "$LIBHIDL_REPO" "$LIBHIDL_SHA"
+fetch_repo system_libhwbinder "$LIBHWBINDER_REPO" "$LIBHWBINDER_SHA"
 fetch_repo tools_hidl "$TOOLS_HIDL_REPO" "$TOOLS_HIDL_SHA"
 fetch_repo frameworks_native "$FWNATIVE_REPO" "$FWNATIVE_SHA"
 fetch_repo system_media "$SYSMEDIA_REPO" "$SYSMEDIA_SHA"
@@ -417,6 +423,7 @@ COMMON_INC=(
   "-I$SRC_DIR/system_core/libgrallocusage/include"
   "-I$SRC_DIR/system_libhidl/base/include"
   "-I$SRC_DIR/system_libhidl/transport/include"
+  "-I$SRC_DIR/system_libhwbinder/include"
   "-I$SRC_DIR/frameworks_native/include"
   "-I$SRC_DIR/frameworks_native/libs/nativewindow/include"
   "-I$SRC_DIR/frameworks_native/libs/nativebase/include"
