@@ -227,13 +227,11 @@ jobs:
           MOD_COUNT="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' | wc -l)"
           MOD_LIST="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' -printf '%f\n' | sort | tr '\n' ' ')"
           echo "Clean-room built stripped ARM64 .ko count: $MOD_COUNT ($MOD_LIST)"
-          if [ "$MOD_COUNT" -lt 32 ]; then
+          if [ "$MOD_COUNT" -lt 38 ]; then
             echo "::error title=Missing built ARM64 .ko modules (count=$MOD_COUNT)::$MOD_LIST"
             exit 1
           fi
-          if [ "$MOD_COUNT" -ne 38 ]; then
-            echo "::warning title=ARM64 .ko count ($MOD_COUNT) differs from ARM32 38::$MOD_LIST"
-          fi
+          echo "::notice title=Built ARM64 ELF64 modules ($MOD_COUNT)::$MOD_LIST"
           for req_mod in btmtksdio.ko mali.ko wlan_mt76x8_sdio.ko tb_detect.ko hdr10_tmo_alg.ko aml_hardware_dmx.ko amvdec_h264.ko amvdec_h265.ko amvdec_vp9.ko vpu.ko encoder.ko firmware.ko media_clock.ko stream_input.ko; do
             if [ ! -f "$CLONE_DIR/out/dist/modules-stripped/$req_mod" ]; then
               echo "::error title=Missing required ARM64 module $req_mod::Built modules: $MOD_LIST"
@@ -441,28 +439,41 @@ jobs:
       - name: Commit verified ARM64 deliverables and build evidence to branch
         run: |
           set -euo pipefail
-          git add \
-            deliverables/stock-arm64-4.9.113 \
-            ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
-            config/stock-arm64-kernel-build-4.9.113.json \
-            config/stock-arm64-driver-coverage-4.9.113.json \
-            config/clean-lineage-arm64-repo-build.json
-          if git diff --cached --quiet; then
-            echo 'No ARM64 deliverables or evidence changes to commit.'
-          else
-            git commit -m "Publish verified 4.9.113 ARM64 GXLX2 deliverables and clean-repo evidence (run $GITHUB_RUN_ID)"
-            git pull --rebase origin "$BRANCH_REF"
-            git push origin "HEAD:$BRANCH_REF"
+          if ! {
+            git add -f deliverables/stock-arm64-4.9.113
+            git add \
+              ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
+              config/stock-arm64-kernel-build-4.9.113.json \
+              config/stock-arm64-driver-coverage-4.9.113.json \
+              config/clean-lineage-arm64-repo-build.json
+            if git diff --cached --quiet; then
+              echo 'No ARM64 deliverables or evidence changes to commit.'
+            else
+              git commit -m "Publish verified 4.9.113 ARM64 GXLX2 deliverables and clean-repo evidence (run $GITHUB_RUN_ID)"
+              git pull --rebase origin "$BRANCH_REF"
+              git push origin "HEAD:$BRANCH_REF"
+            fi
+          } > .cache/a64/commit.log 2>&1; then
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('.cache/a64/commit.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=Commit ARM64 deliverables failed::' + tail)
+          PY
+            cat .cache/a64/commit.log
+            exit 1
           fi
+          cat .cache/a64/commit.log
       - name: Publish ARM64 images, modules, and standalone .bundle as GitHub Release
         if: ${{ env.PUBLISH_RELEASE == 'true' }}
         run: |
           set -euo pipefail
           TARGET_SHA="$(git rev-parse HEAD)"
+          MOD_COUNT="$(python3 -c "import json; print(json.load(open('deliverables/stock-arm64-4.9.113/aligned-boot-report.json'))['staged_module_count'])")"
           cat > .cache/a64/release-notes.md <<EOF
           # Linux 4.9.113 ARM64 (AArch64) — GXLX2 (S905L2 / P291) + Droidspaces
 
-          Complete 64-bit kernel (\`Image\`, raw \`Image.gz\`), all 38 native ELF64 \`EM_AARCH64\` \`.ko\` modules, \`dtbs\`, and standalone 0-to-100 LineageOS-style kernel repository bundle for Amlogic GXLX2 (S905L2 / \`p291\`).
+          Complete 64-bit kernel (\`Image\`, raw \`Image.gz\`), all ${MOD_COUNT} native ELF64 \`EM_AARCH64\` \`.ko\` modules (including all 38 stock driver counterparts + \`efivarfs.ko\`), \`dtbs\`, and standalone 0-to-100 LineageOS-style kernel repository bundle for Amlogic GXLX2 (S905L2 / \`p291\`).
 
           - **Targets:** Pure AArch64 userspace (Android 10 ARM64 / Armbian / 64-bit Linux + Droidspaces) with \`CONFIG_COMPAT=y\`
           - **Boot format:** Raw \`Image.gz\` (NO \`uImage\` header) at \`0x01080000\`
@@ -480,10 +491,20 @@ jobs:
           git -c http.postBuffer=524288000 push -u origin lineage-4.9-gxlx2-arm64
           \`\`\`
           EOF
-          gh release create "$RELEASE_TAG" .cache/a64/release/* \
+          if ! gh release create "$RELEASE_TAG" .cache/a64/release/* \
             --target "$TARGET_SHA" \
-            --title "4.9.113 ARM64 GXLX2+Droidspaces kernel, 38 modules, and standalone repo (run $GITHUB_RUN_ID)" \
-            --notes-file .cache/a64/release-notes.md
+            --title "4.9.113 ARM64 GXLX2+Droidspaces kernel, ${MOD_COUNT} modules, and standalone repo (run $GITHUB_RUN_ID)" \
+            --notes-file .cache/a64/release-notes.md > .cache/a64/release.log 2>&1; then
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('.cache/a64/release.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=Publish ARM64 GitHub Release failed::' + tail)
+          PY
+            cat .cache/a64/release.log
+            exit 1
+          fi
+          cat .cache/a64/release.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
