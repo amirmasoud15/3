@@ -108,16 +108,40 @@ jobs:
           git -C "$BARE_DIR" fsck --full --strict
 
           # Compile 0-to-100 directly from the clean cloned repository
-          (cd "$CLONE_DIR" && JOBS=4 ./build_gxlx2_49113.sh)
+          if ! (cd "$CLONE_DIR" && JOBS=4 ./build_gxlx2_49113.sh) > .cache/clean-repo/clean-room-build.log 2>&1; then
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('.cache/clean-repo/clean-room-build.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-50:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=Clean-room build_gxlx2_49113.sh failed::' + tail)
+          PY
+            exit 1
+          fi
 
           # Working tree inside the standalone repo must stay spotless after build
-          test -z "$(git -C "$CLONE_DIR" status --porcelain)"
+          DIRTY_STATUS="$(git -C "$CLONE_DIR" status --porcelain)"
+          if [ -n "$DIRTY_STATUS" ]; then
+            python3 - "$DIRTY_STATUS" <<'PY'
+          import sys
+          msg = sys.argv[1].replace('%', '%25').replace('\n', '%0A')
+          print('::error title=Standalone repo dirty after build::' + msg)
+          PY
+            exit 1
+          fi
 
-          test "$(cat "$CLONE_DIR/out/include/config/kernel.release")" = "4.9.113"
+          KREL="$(cat "$CLONE_DIR/out/include/config/kernel.release")"
+          if [ "$KREL" != "4.9.113" ]; then
+            echo "::error title=Unexpected kernel.release::$KREL"
+            exit 1
+          fi
           if [ "$INCLUDE_EXTERNAL" = "true" ]; then
             MOD_COUNT="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' | wc -l)"
             echo "Clean-room built stripped .ko count: $MOD_COUNT"
-            test "$MOD_COUNT" -eq 38
+            if [ "$MOD_COUNT" -ne 38 ]; then
+              LIST="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' -printf '%f ' | tr '\n' ' ')"
+              echo "::error title=Unexpected module count ($MOD_COUNT != 38)::$LIST"
+              exit 1
+            fi
 
             python3 tools/align_arm32_ramdisk_boot.py \
               --boot .cache/clean-repo/stock-boot.img \
