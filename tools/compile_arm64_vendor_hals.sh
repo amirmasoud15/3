@@ -554,8 +554,8 @@ MAPPER_INC=(
   -shared -Wl,-soname,android.hardware.graphics.mapper@2.0-impl-2.1.so \
   "$SRC_DIR/hardware_interfaces/graphics/mapper/2.1/default/passthrough.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.graphics.mapper@2.0 -landroid.hardware.graphics.mapper@2.1 \
-  -landroid.hardware.graphics.common@1.0 -landroid.hardware.graphics.common@1.1 \
+  -l:android.hardware.graphics.mapper@2.0.so -l:android.hardware.graphics.mapper@2.1.so \
+  -l:android.hardware.graphics.common@1.0.so -l:android.hardware.graphics.common@1.1.so \
   -lbase -lcutils -lhardware -lhidlbase -lhidltransport -llog -lsync -lutils \
   -o "$OVL/lib64/hw/android.hardware.graphics.mapper@2.0-impl-2.1.so"
 finalize_elf64 "$OVL/lib64/hw/android.hardware.graphics.mapper@2.0-impl-2.1.so"
@@ -571,7 +571,7 @@ ALLOC_INC=(
   -shared -Wl,-soname,android.hardware.graphics.allocator@2.0-impl.so \
   "$SRC_DIR/hardware_interfaces/graphics/allocator/2.0/default/passthrough.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.graphics.allocator@2.0 -landroid.hardware.graphics.mapper@2.0 \
+  -l:android.hardware.graphics.allocator@2.0.so -l:android.hardware.graphics.mapper@2.0.so \
   -lbase -lcutils -lhardware -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/lib64/hw/android.hardware.graphics.allocator@2.0-impl.so"
 finalize_elf64 "$OVL/lib64/hw/android.hardware.graphics.allocator@2.0-impl.so"
@@ -579,7 +579,7 @@ finalize_elf64 "$OVL/lib64/hw/android.hardware.graphics.allocator@2.0-impl.so"
 "$CXX" "${COMMON_CXXFLAGS[@]}" "${COMMON_INC[@]}" "${ALLOC_INC[@]}" -DLOG_TAG=\"android.hardware.graphics.allocator@2.0-service\" \
   "$SRC_DIR/hardware_interfaces/graphics/allocator/2.0/default/service.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.graphics.allocator@2.0 -lhidlbase -lhidltransport -lutils -llog \
+  -l:android.hardware.graphics.allocator@2.0.so -lhidlbase -lhidltransport -lutils -llog \
   -o "$OVL/bin/hw/android.hardware.graphics.allocator@2.0-service"
 finalize_elf64 "$OVL/bin/hw/android.hardware.graphics.allocator@2.0-service"
 
@@ -596,14 +596,14 @@ finalize_elf64 "$OVL/lib64/hw/memtrack.amlogic.so"
   -shared -Wl,-soname,android.hardware.memtrack@1.0-impl.so \
   "$SRC_DIR/hardware_interfaces/memtrack/1.0/default/Memtrack.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.memtrack@1.0 -lhardware -lhidlbase -lhidltransport -llog -lutils \
+  -l:android.hardware.memtrack@1.0.so -lhardware -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/lib64/hw/android.hardware.memtrack@1.0-impl.so"
 finalize_elf64 "$OVL/lib64/hw/android.hardware.memtrack@1.0-impl.so"
 
 "$CXX" "${COMMON_CXXFLAGS[@]}" "${COMMON_INC[@]}" -DLOG_TAG=\"android.hardware.memtrack@1.0-service\" \
   "$SRC_DIR/hardware_interfaces/memtrack/1.0/default/service.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.memtrack@1.0 -lhidlbase -lhidltransport -llog -lutils \
+  -l:android.hardware.memtrack@1.0.so -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/bin/hw/android.hardware.memtrack@1.0-service"
 finalize_elf64 "$OVL/bin/hw/android.hardware.memtrack@1.0-service"
 
@@ -620,14 +620,14 @@ finalize_elf64 "$OVL/lib64/hw/power.amlogic.so"
   -shared -Wl,-soname,android.hardware.power@1.0-impl.so \
   "$SRC_DIR/hardware_interfaces/power/1.0/default/Power.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.power@1.0 -lhardware -lhidlbase -lhidltransport -llog -lutils \
+  -l:android.hardware.power@1.0.so -lhardware -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/lib64/hw/android.hardware.power@1.0-impl.so"
 finalize_elf64 "$OVL/lib64/hw/android.hardware.power@1.0-impl.so"
 
 "$CXX" "${COMMON_CXXFLAGS[@]}" "${COMMON_INC[@]}" -DLOG_TAG=\"android.hardware.power@1.0-service\" \
   "$SRC_DIR/hardware_interfaces/power/1.0/default/service.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.power@1.0 -lhidlbase -lhidltransport -llog -lutils \
+  -l:android.hardware.power@1.0.so -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/bin/hw/android.hardware.power@1.0-service"
 finalize_elf64 "$OVL/bin/hw/android.hardware.power@1.0-service"
 
@@ -644,14 +644,14 @@ finalize_elf64 "$OVL/lib64/hw/lights.default.so"
   -shared -Wl,-soname,android.hardware.light@2.0-impl.so \
   "$SRC_DIR/hardware_interfaces/light/2.0/default/Light.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.light@2.0 -lhardware -lhidlbase -lhidltransport -llog -lutils \
+  -l:android.hardware.light@2.0.so -lhardware -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/lib64/hw/android.hardware.light@2.0-impl.so"
 finalize_elf64 "$OVL/lib64/hw/android.hardware.light@2.0-impl.so"
 
 "$CXX" "${COMMON_CXXFLAGS[@]}" "${COMMON_INC[@]}" -DLOG_TAG=\"android.hardware.light@2.0-service\" \
   "$SRC_DIR/hardware_interfaces/light/2.0/default/service.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.light@2.0 -lhidlbase -lhidltransport -llog -lutils \
+  -l:android.hardware.light@2.0.so -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/bin/hw/android.hardware.light@2.0-service"
 finalize_elf64 "$OVL/bin/hw/android.hardware.light@2.0-service"
 
@@ -668,14 +668,14 @@ finalize_elf64 "$OVL/lib64/hw/consumerir.amlogic.so"
   -shared -Wl,-soname,android.hardware.ir@1.0-impl.so \
   "$SRC_DIR/hardware_interfaces/ir/1.0/default/ConsumerIr.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.ir@1.0 -lhardware -lhidlbase -lhidltransport -llog -lutils \
+  -l:android.hardware.ir@1.0.so -lhardware -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/lib64/hw/android.hardware.ir@1.0-impl.so"
 finalize_elf64 "$OVL/lib64/hw/android.hardware.ir@1.0-impl.so"
 
 "$CXX" "${COMMON_CXXFLAGS[@]}" "${COMMON_INC[@]}" -DLOG_TAG=\"android.hardware.ir@1.0-service\" \
   "$SRC_DIR/hardware_interfaces/ir/1.0/default/service.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.ir@1.0 -lhidlbase -lhidltransport -llog -lutils \
+  -l:android.hardware.ir@1.0.so -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/bin/hw/android.hardware.ir@1.0-service"
 finalize_elf64 "$OVL/bin/hw/android.hardware.ir@1.0-service"
 
@@ -739,7 +739,7 @@ EOF
   "$SRC_DIR/hardware_interfaces/configstore/1.1/default/SurfaceFlingerConfigs.cpp" \
   "$BUILD_DIR/configstore_service_main.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
-  -landroid.hardware.configstore@1.0 -landroid.hardware.configstore@1.1 \
+  -l:android.hardware.configstore@1.0.so -l:android.hardware.configstore@1.1.so \
   -lbase -lhidlbase -lhidltransport -llog -lutils \
   -o "$OVL/bin/hw/android.hardware.configstore@1.1-service"
 finalize_elf64 "$OVL/bin/hw/android.hardware.configstore@1.1-service"
@@ -757,7 +757,9 @@ if [[ -f "$SRC_DIR/aml_prebuilt/multiwifi/lib64/libwifi-hal-common-ext.so" ]]; t
   finalize_elf64 "$OVL/lib64/libwifi-hal-common-ext.so"
 fi
 
-for so in "$SRC_DIR/aml_stagefright"/lib64/*.so "$SRC_DIR/aml_libmedia"/lib64/*.so; do
+for so in "$SRC_DIR/aml_stagefright"/lib64/*.so \
+          "$SRC_DIR/aml_libmedia"/codec/lib64/*.so \
+          "$SRC_DIR/aml_libmedia"/libavenhancements/vendor/lib64/*.so; do
   if [[ -f "$so" ]]; then
     bn="$(basename "$so")"
     cp -f "$so" "$OPT_OVL/lib64/$bn"

@@ -324,19 +324,21 @@ def extract_system_lib64_set(system_image_path):
     if system_image_path is None:
         return set(DEFAULT_Q_SYSTEM_LIB64)
     libs = set(DEFAULT_Q_SYSTEM_LIB64)
-    for subdir in ('/lib64', '/lib64/vndk-29', '/lib64/vndk-sp-29', '/lib64/vndk-28', '/lib64/vndk-sp-28'):
-        res = subprocess.run(
-            ['debugfs', '-R', f'ls -p {subdir}', str(system_image_path)],
-            capture_output=True, text=True, check=False,
-        )
-        if res.returncode != 0:
-            continue
-        for line in res.stdout.splitlines():
-            parts = line.strip('/').split('/')
-            if len(parts) >= 6:
-                name = parts[5]
-                if name.endswith('.so'):
-                    libs.add(name)
+    for prefix in ('', '/system'):
+        for subdir in (f'{prefix}/lib64', f'{prefix}/lib64/vndk-29', f'{prefix}/lib64/vndk-sp-29',
+                       f'{prefix}/lib64/vndk-28', f'{prefix}/lib64/vndk-sp-28'):
+            res = subprocess.run(
+                ['debugfs', '-R', f'ls -p {subdir}', str(system_image_path)],
+                capture_output=True, text=True, check=False,
+            )
+            if res.returncode != 0:
+                continue
+            for line in res.stdout.splitlines():
+                parts = line.strip('/').split('/')
+                if len(parts) >= 6:
+                    name = parts[5]
+                    if name.endswith('.so'):
+                        libs.add(name)
     return libs
 
 
@@ -478,18 +480,72 @@ def apply_overlay(vendor_root, hal_overlay_dir):
     return copied
 
 
-def apply_optional_overlay_if_space(vendor_root, optional_overlay_dir, reserve_bytes=4 * 1024 * 1024):
-    """Copy optional 64-bit media/stagefright prebuilts only if vendor ext4 has >= reserve_bytes left."""
+def apply_optional_overlay_if_space(
+    vendor_root,
+    optional_overlay_dir,
+    reserve_bytes=4 * 1024 * 1024,
+    system_lib64_set=None,
+):
+    """Copy compatible optional 64-bit media/stagefright prebuilts only if vendor ext4 has >= reserve_bytes left."""
     if optional_overlay_dir is None:
-        return {'applied': [], 'skipped_reason': 'not_provided'}
+        return {'applied': [], 'skipped_reason': 'not_provided', 'skipped_unresolved_dt_needed': {}}
     optional_overlay_dir = Path(optional_overlay_dir)
     if not optional_overlay_dir.is_dir():
-        return {'applied': [], 'skipped_reason': 'dir_missing'}
+        return {'applied': [], 'skipped_reason': 'dir_missing', 'skipped_unresolved_dt_needed': {}}
 
     opt_files = sorted(p for p in optional_overlay_dir.rglob('*') if p.is_file())
-    needed_bytes = sum(p.stat().st_size for p in opt_files)
+    if not opt_files:
+        return {'applied': [], 'skipped_reason': 'empty', 'skipped_unresolved_dt_needed': {}}
+
+    skipped_dt = {}
+    selected = list(opt_files)
+    if system_lib64_set is not None:
+        vendor_lib64 = set()
+        for p in (vendor_root / 'lib64').rglob('*.so') if (vendor_root / 'lib64').is_dir() else ():
+            if p.is_symlink() or not p.is_file():
+                continue
+            info = parse_elf_full(p)
+            if info and info['bits'] == 64:
+                vendor_lib64.add(info['soname'] or p.name)
+        parsed_opt = {}
+        for p in opt_files:
+            info = parse_elf_full(p)
+            parsed_opt[p] = info
+        accepted = []
+        remaining = list(opt_files)
+        avail = set(system_lib64_set) | vendor_lib64
+        while True:
+            progressed = False
+            next_remaining = []
+            for p in remaining:
+                info = parsed_opt[p]
+                if not info or info['bits'] != 64:
+                    accepted.append(p)
+                    progressed = True
+                else:
+                    missing = [lib for lib in info['needed'] if lib not in avail]
+                    if not missing:
+                        accepted.append(p)
+                        avail.add(info['soname'] or p.name)
+                        progressed = True
+                    else:
+                        next_remaining.append(p)
+            remaining = next_remaining
+            if not progressed:
+                break
+        for p in remaining:
+            info = parsed_opt[p]
+            rel = p.relative_to(optional_overlay_dir).as_posix()
+            skipped_dt[rel] = [lib for lib in info['needed'] if lib not in avail]
+        selected = sorted(accepted)
+
+    needed_bytes = sum(p.stat().st_size for p in selected)
     if needed_bytes == 0:
-        return {'applied': [], 'skipped_reason': 'empty'}
+        return {
+            'applied': [],
+            'skipped_reason': 'no_compatible_files' if skipped_dt else 'empty',
+            'skipped_unresolved_dt_needed': skipped_dt,
+        }
 
     st = os.statvfs(vendor_root)
     free_bytes = st.f_bavail * st.f_frsize
@@ -499,14 +555,24 @@ def apply_optional_overlay_if_space(vendor_root, optional_overlay_dir, reserve_b
             'skipped_reason': 'insufficient_ext4_headroom',
             'free_bytes': free_bytes,
             'needed_bytes': needed_bytes,
+            'skipped_unresolved_dt_needed': skipped_dt,
         }
 
-    copied = apply_overlay(vendor_root, optional_overlay_dir)
+    copied = []
+    for src in selected:
+        rel = src.relative_to(optional_overlay_dir)
+        dst = vendor_root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        os.chmod(dst, 0o755 if rel.parts[0] == 'bin' else 0o644)
+        copied.append(rel.as_posix())
+
     return {
         'applied': copied,
         'skipped_reason': None,
         'free_bytes_before': free_bytes,
         'needed_bytes': needed_bytes,
+        'skipped_unresolved_dt_needed': skipped_dt,
     }
 
 
@@ -559,8 +625,10 @@ def build_vendor_arm64(
         pruned = apply_strict_arm64_pruning(vendor_root) if mode == 'strict-arm64' else {}
         # Step 3: Install core 64-bit HAL overlay + Mali-450 r8p0
         copied_hals = apply_overlay(vendor_root, hal_overlay_dir)
-        # Step 4: Install optional 64-bit media/stagefright prebuilts if free space permits
-        opt_result = apply_optional_overlay_if_space(vendor_root, optional_media_overlay)
+        # Step 4: Install optional 64-bit media/stagefright prebuilts if free space and DT_NEEDED permit
+        opt_result = apply_optional_overlay_if_space(
+            vendor_root, optional_media_overlay, system_lib64_set=system_lib64_set,
+        )
         update_vendor_props(vendor_root, mode)
         ko_rel_paths = [f'lib/modules/{name}' for name in installed_kos]
         labeled = apply_selinux_labels(vendor_root, copied_hals + opt_result['applied'] + ko_rel_paths)
