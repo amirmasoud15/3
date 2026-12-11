@@ -1,0 +1,15 @@
+{
+  "all_requested_container_options_resolved": true,
+  "missing_or_dropped_options": {},
+  "architecture_or_security_errors": {},
+  "build_input": "EXTRACTED STOCK CONFIG, not source defconfig",
+  "source_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "droidspaces_reference_commit": "0fbda4015a33543162269fd229e08634934d2297",
+  "native_ARM32_requested": true,
+  "droidspaces_runtime_tested": false,
+  "full_hardware_parity_verified": false,
+  "upstream_non_GKI_patches_review_pending": false,
+  "cgroup_prefix_patch_adapted": true,
+  "qtaguid_patch_not_applicable_driver_absent": true,
+  "ready_for_flash": false
+}

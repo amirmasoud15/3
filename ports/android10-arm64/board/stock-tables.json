@@ -1,0 +1,4093 @@
+{
+  "aobus": {
+    "name": "aobus-banks",
+    "pins": [
+      {
+        "id": 0,
+        "name": "GPIOAO_0"
+      },
+      {
+        "id": 1,
+        "name": "GPIOAO_1"
+      },
+      {
+        "id": 2,
+        "name": "GPIOAO_2"
+      },
+      {
+        "id": 3,
+        "name": "GPIOAO_3"
+      },
+      {
+        "id": 4,
+        "name": "GPIOAO_4"
+      },
+      {
+        "id": 5,
+        "name": "GPIOAO_5"
+      },
+      {
+        "id": 6,
+        "name": "GPIOAO_6"
+      },
+      {
+        "id": 7,
+        "name": "GPIOAO_7"
+      },
+      {
+        "id": 8,
+        "name": "GPIOAO_8"
+      },
+      {
+        "id": 9,
+        "name": "GPIOAO_9"
+      },
+      {
+        "id": 10,
+        "name": "GPIO_TEST_N"
+      }
+    ],
+    "groups": [
+      {
+        "name": "GPIOAO_0",
+        "pins": [
+          0
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOAO_1",
+        "pins": [
+          1
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOAO_2",
+        "pins": [
+          2
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOAO_3",
+        "pins": [
+          3
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOAO_4",
+        "pins": [
+          4
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOAO_5",
+        "pins": [
+          5
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOAO_6",
+        "pins": [
+          6
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOAO_7",
+        "pins": [
+          7
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOAO_8",
+        "pins": [
+          8
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOAO_9",
+        "pins": [
+          9
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIO_TEST_N",
+        "pins": [
+          10
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "uart_tx_ao_b_1",
+        "pins": [
+          0
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 26
+      },
+      {
+        "name": "uart_rx_ao_b_1",
+        "pins": [
+          1
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 25
+      },
+      {
+        "name": "uart_tx_ao_a_0",
+        "pins": [
+          0
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 12
+      },
+      {
+        "name": "uart_rx_ao_a_0",
+        "pins": [
+          1
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 11
+      },
+      {
+        "name": "uart_cts_ao_a",
+        "pins": [
+          2
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 10
+      },
+      {
+        "name": "uart_rts_ao_a",
+        "pins": [
+          3
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 9
+      },
+      {
+        "name": "uart_cts_ao_b",
+        "pins": [
+          2
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 8
+      },
+      {
+        "name": "uart_rts_ao_b",
+        "pins": [
+          3
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 7
+      },
+      {
+        "name": "i2c_sck_ao",
+        "pins": [
+          4
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 6
+      },
+      {
+        "name": "i2c_sda_ao",
+        "pins": [
+          5
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 5
+      },
+      {
+        "name": "i2c_slave_sck_ao",
+        "pins": [
+          4
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 2
+      },
+      {
+        "name": "i2c_slave_sda_ao",
+        "pins": [
+          5
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 1
+      },
+      {
+        "name": "pwm_ao_a_ao3",
+        "pins": [
+          3
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 22
+      },
+      {
+        "name": "uart_tx_ao_b_0",
+        "pins": [
+          4
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 24
+      },
+      {
+        "name": "uart_rx_ao_b_0",
+        "pins": [
+          5
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 23
+      },
+      {
+        "name": "pwm_ao_b_ao6",
+        "pins": [
+          6
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 18
+      },
+      {
+        "name": "remote_input",
+        "pins": [
+          7
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "ir_out_ao7",
+        "pins": [
+          7
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 21
+      },
+      {
+        "name": "ao_cec",
+        "pins": [
+          8
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 15
+      },
+      {
+        "name": "ee_cec",
+        "pins": [
+          8
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 14
+      },
+      {
+        "name": "i2sout_ch23_ao8",
+        "pins": [
+          8
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 0
+      },
+      {
+        "name": "pwm_ao_a_ao8",
+        "pins": [
+          8
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 17
+      },
+      {
+        "name": "ir_out_ao9",
+        "pins": [
+          9
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 31
+      },
+      {
+        "name": "spdid_out_ao6",
+        "pins": [
+          6
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 16
+      },
+      {
+        "name": "spdid_out_ao9",
+        "pins": [
+          9
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 4
+      },
+      {
+        "name": "i2sout_ch45_ao9",
+        "pins": [
+          9
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 1
+      },
+      {
+        "name": "pwm_ao_b_ao9",
+        "pins": [
+          9
+        ],
+        "is_gpio": false,
+        "reg": 0,
+        "bit": 3
+      },
+      {
+        "name": "i2sout_ch67_tn",
+        "pins": [
+          10
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 2
+      }
+    ],
+    "functions": [
+      {
+        "name": "gpio_aobus",
+        "groups": [
+          "GPIOAO_0",
+          "GPIOAO_1",
+          "GPIOAO_2",
+          "GPIOAO_3",
+          "GPIOAO_4",
+          "GPIOAO_5",
+          "GPIOAO_6",
+          "GPIOAO_7",
+          "GPIOAO_8",
+          "GPIOAO_9",
+          "GPIO_TEST_N"
+        ]
+      },
+      {
+        "name": "uart_ao",
+        "groups": [
+          "uart_tx_ao_a_0",
+          "uart_rx_ao_a_0",
+          "uart_cts_ao_a",
+          "uart_rts_ao_a"
+        ]
+      },
+      {
+        "name": "uart_ao_b",
+        "groups": [
+          "uart_tx_ao_b_0",
+          "uart_rx_ao_b_0",
+          "uart_cts_ao_b",
+          "uart_rts_ao_b",
+          "uart_tx_ao_b_1",
+          "uart_rx_ao_b_1"
+        ]
+      },
+      {
+        "name": "i2c_ao",
+        "groups": [
+          "i2c_sck_ao",
+          "i2c_sda_ao"
+        ]
+      },
+      {
+        "name": "i2c_slave_ao",
+        "groups": [
+          "i2c_slave_sck_ao",
+          "i2c_slave_sda_ao"
+        ]
+      },
+      {
+        "name": "remote",
+        "groups": [
+          "remote_input"
+        ]
+      },
+      {
+        "name": "ir_out_ao",
+        "groups": [
+          "ir_out_ao9",
+          "ir_out_ao7"
+        ]
+      },
+      {
+        "name": "ee_cec",
+        "groups": [
+          "ee_cec"
+        ]
+      },
+      {
+        "name": "ao_cec",
+        "groups": [
+          "ao_cec"
+        ]
+      },
+      {
+        "name": "pwm_ao_a",
+        "groups": [
+          "pwm_ao_a_ao3",
+          "pwm_ao_a_ao8"
+        ]
+      },
+      {
+        "name": "pwm_ao_b",
+        "groups": [
+          "pwm_ao_b_ao6",
+          "pwm_ao_b_ao9"
+        ]
+      },
+      {
+        "name": "i2s_out_ao",
+        "groups": [
+          "i2sout_ch23_ao8",
+          "i2sout_ch45_ao9",
+          "i2sout_ch67_tn"
+        ]
+      },
+      {
+        "name": "spdif_out_ao",
+        "groups": [
+          "spdid_out_ao6",
+          "spdid_out_ao9"
+        ]
+      }
+    ],
+    "banks": [
+      {
+        "name": "AO",
+        "first": 0,
+        "last": 9,
+        "irq": 0,
+        "regs": [
+          0,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "TEST",
+        "first": 10,
+        "last": 10,
+        "irq": -1,
+        "regs": [
+          0,
+          30,
+          0,
+          14,
+          0,
+          14,
+          0,
+          31,
+          1,
+          31
+        ]
+      }
+    ],
+    "inherited_unresolved_function_groups": []
+  },
+  "periphs": {
+    "name": "periphs-banks",
+    "pins": [
+      {
+        "id": 0,
+        "name": "GPIOZ_0"
+      },
+      {
+        "id": 1,
+        "name": "GPIOZ_1"
+      },
+      {
+        "id": 2,
+        "name": "GPIOZ_2"
+      },
+      {
+        "id": 3,
+        "name": "GPIOZ_3"
+      },
+      {
+        "id": 4,
+        "name": "GPIOZ_4"
+      },
+      {
+        "id": 5,
+        "name": "GPIOZ_5"
+      },
+      {
+        "id": 6,
+        "name": "GPIOZ_6"
+      },
+      {
+        "id": 7,
+        "name": "GPIOZ_7"
+      },
+      {
+        "id": 8,
+        "name": "GPIOZ_8"
+      },
+      {
+        "id": 9,
+        "name": "GPIOZ_9"
+      },
+      {
+        "id": 10,
+        "name": "GPIOZ_10"
+      },
+      {
+        "id": 11,
+        "name": "GPIOZ_11"
+      },
+      {
+        "id": 12,
+        "name": "GPIOZ_12"
+      },
+      {
+        "id": 13,
+        "name": "GPIOZ_13"
+      },
+      {
+        "id": 14,
+        "name": "GPIOZ_14"
+      },
+      {
+        "id": 15,
+        "name": "GPIOZ_15"
+      },
+      {
+        "id": 16,
+        "name": "GPIOH_0"
+      },
+      {
+        "id": 17,
+        "name": "GPIOH_1"
+      },
+      {
+        "id": 18,
+        "name": "GPIOH_2"
+      },
+      {
+        "id": 19,
+        "name": "GPIOH_3"
+      },
+      {
+        "id": 20,
+        "name": "GPIOH_4"
+      },
+      {
+        "id": 21,
+        "name": "GPIOH_5"
+      },
+      {
+        "id": 22,
+        "name": "GPIOH_6"
+      },
+      {
+        "id": 23,
+        "name": "GPIOH_7"
+      },
+      {
+        "id": 24,
+        "name": "GPIOH_8"
+      },
+      {
+        "id": 25,
+        "name": "GPIOH_9"
+      },
+      {
+        "id": 26,
+        "name": "GPIOH_10"
+      },
+      {
+        "id": 27,
+        "name": "GPIOH_11"
+      },
+      {
+        "id": 28,
+        "name": "GPIOH_12"
+      },
+      {
+        "id": 29,
+        "name": "BOOT_0"
+      },
+      {
+        "id": 30,
+        "name": "BOOT_1"
+      },
+      {
+        "id": 31,
+        "name": "BOOT_2"
+      },
+      {
+        "id": 32,
+        "name": "BOOT_3"
+      },
+      {
+        "id": 33,
+        "name": "BOOT_4"
+      },
+      {
+        "id": 34,
+        "name": "BOOT_5"
+      },
+      {
+        "id": 35,
+        "name": "BOOT_6"
+      },
+      {
+        "id": 36,
+        "name": "BOOT_7"
+      },
+      {
+        "id": 37,
+        "name": "BOOT_8"
+      },
+      {
+        "id": 38,
+        "name": "BOOT_9"
+      },
+      {
+        "id": 39,
+        "name": "BOOT_10"
+      },
+      {
+        "id": 40,
+        "name": "BOOT_11"
+      },
+      {
+        "id": 41,
+        "name": "BOOT_12"
+      },
+      {
+        "id": 42,
+        "name": "BOOT_13"
+      },
+      {
+        "id": 43,
+        "name": "BOOT_14"
+      },
+      {
+        "id": 44,
+        "name": "BOOT_15"
+      },
+      {
+        "id": 45,
+        "name": "CARD_0"
+      },
+      {
+        "id": 46,
+        "name": "CARD_1"
+      },
+      {
+        "id": 47,
+        "name": "CARD_2"
+      },
+      {
+        "id": 48,
+        "name": "CARD_3"
+      },
+      {
+        "id": 49,
+        "name": "CARD_4"
+      },
+      {
+        "id": 50,
+        "name": "CARD_5"
+      },
+      {
+        "id": 51,
+        "name": "CARD_6"
+      },
+      {
+        "id": 52,
+        "name": "GPIODV_0"
+      },
+      {
+        "id": 53,
+        "name": "GPIODV_1"
+      },
+      {
+        "id": 54,
+        "name": "GPIODV_2"
+      },
+      {
+        "id": 55,
+        "name": "GPIODV_3"
+      },
+      {
+        "id": 56,
+        "name": "GPIODV_4"
+      },
+      {
+        "id": 57,
+        "name": "GPIODV_5"
+      },
+      {
+        "id": 58,
+        "name": "GPIODV_6"
+      },
+      {
+        "id": 59,
+        "name": "GPIODV_7"
+      },
+      {
+        "id": 60,
+        "name": "GPIODV_8"
+      },
+      {
+        "id": 61,
+        "name": "GPIODV_9"
+      },
+      {
+        "id": 62,
+        "name": "GPIODV_10"
+      },
+      {
+        "id": 63,
+        "name": "GPIODV_11"
+      },
+      {
+        "id": 64,
+        "name": "GPIODV_12"
+      },
+      {
+        "id": 65,
+        "name": "GPIODV_13"
+      },
+      {
+        "id": 66,
+        "name": "GPIODV_14"
+      },
+      {
+        "id": 67,
+        "name": "GPIODV_15"
+      },
+      {
+        "id": 68,
+        "name": "GPIODV_16"
+      },
+      {
+        "id": 69,
+        "name": "GPIODV_17"
+      },
+      {
+        "id": 70,
+        "name": "GPIODV_18"
+      },
+      {
+        "id": 71,
+        "name": "GPIODV_19"
+      },
+      {
+        "id": 72,
+        "name": "GPIODV_20"
+      },
+      {
+        "id": 73,
+        "name": "GPIODV_21"
+      },
+      {
+        "id": 74,
+        "name": "GPIODV_22"
+      },
+      {
+        "id": 75,
+        "name": "GPIODV_23"
+      },
+      {
+        "id": 76,
+        "name": "GPIODV_24"
+      },
+      {
+        "id": 77,
+        "name": "GPIODV_25"
+      },
+      {
+        "id": 78,
+        "name": "GPIODV_26"
+      },
+      {
+        "id": 79,
+        "name": "GPIODV_27"
+      },
+      {
+        "id": 80,
+        "name": "GPIODV_28"
+      },
+      {
+        "id": 81,
+        "name": "GPIODV_29"
+      },
+      {
+        "id": 82,
+        "name": "GPIOX_0"
+      },
+      {
+        "id": 83,
+        "name": "GPIOX_1"
+      },
+      {
+        "id": 84,
+        "name": "GPIOX_2"
+      },
+      {
+        "id": 85,
+        "name": "GPIOX_3"
+      },
+      {
+        "id": 86,
+        "name": "GPIOX_4"
+      },
+      {
+        "id": 87,
+        "name": "GPIOX_5"
+      },
+      {
+        "id": 88,
+        "name": "GPIOX_6"
+      },
+      {
+        "id": 89,
+        "name": "GPIOX_7"
+      },
+      {
+        "id": 90,
+        "name": "GPIOX_8"
+      },
+      {
+        "id": 91,
+        "name": "GPIOX_9"
+      },
+      {
+        "id": 92,
+        "name": "GPIOX_10"
+      },
+      {
+        "id": 93,
+        "name": "GPIOX_11"
+      },
+      {
+        "id": 94,
+        "name": "GPIOX_12"
+      },
+      {
+        "id": 95,
+        "name": "GPIOX_13"
+      },
+      {
+        "id": 96,
+        "name": "GPIOX_14"
+      },
+      {
+        "id": 97,
+        "name": "GPIOX_15"
+      },
+      {
+        "id": 98,
+        "name": "GPIOX_16"
+      },
+      {
+        "id": 99,
+        "name": "GPIOX_17"
+      },
+      {
+        "id": 100,
+        "name": "GPIOX_18"
+      },
+      {
+        "id": 101,
+        "name": "GPIOCLK_0"
+      },
+      {
+        "id": 102,
+        "name": "GPIOCLK_1"
+      }
+    ],
+    "groups": [
+      {
+        "name": "GPIOZ_0",
+        "pins": [
+          0
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_1",
+        "pins": [
+          1
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_2",
+        "pins": [
+          2
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_3",
+        "pins": [
+          3
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_4",
+        "pins": [
+          4
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_5",
+        "pins": [
+          5
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_6",
+        "pins": [
+          6
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_7",
+        "pins": [
+          7
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_8",
+        "pins": [
+          8
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_9",
+        "pins": [
+          9
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_10",
+        "pins": [
+          10
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_11",
+        "pins": [
+          11
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_12",
+        "pins": [
+          12
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_13",
+        "pins": [
+          13
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_14",
+        "pins": [
+          14
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOZ_15",
+        "pins": [
+          15
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_0",
+        "pins": [
+          16
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_1",
+        "pins": [
+          17
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_2",
+        "pins": [
+          18
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_3",
+        "pins": [
+          19
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_4",
+        "pins": [
+          20
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_5",
+        "pins": [
+          21
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_6",
+        "pins": [
+          22
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_7",
+        "pins": [
+          23
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_8",
+        "pins": [
+          24
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_9",
+        "pins": [
+          25
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_10",
+        "pins": [
+          26
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_11",
+        "pins": [
+          27
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOH_12",
+        "pins": [
+          28
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_0",
+        "pins": [
+          29
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_1",
+        "pins": [
+          30
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_2",
+        "pins": [
+          31
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_3",
+        "pins": [
+          32
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_4",
+        "pins": [
+          33
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_5",
+        "pins": [
+          34
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_6",
+        "pins": [
+          35
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_7",
+        "pins": [
+          36
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_8",
+        "pins": [
+          37
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_9",
+        "pins": [
+          38
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_10",
+        "pins": [
+          39
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_11",
+        "pins": [
+          40
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_12",
+        "pins": [
+          41
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_13",
+        "pins": [
+          42
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_14",
+        "pins": [
+          43
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "BOOT_15",
+        "pins": [
+          44
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "CARD_0",
+        "pins": [
+          45
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "CARD_1",
+        "pins": [
+          46
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "CARD_2",
+        "pins": [
+          47
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "CARD_3",
+        "pins": [
+          48
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "CARD_4",
+        "pins": [
+          49
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "CARD_5",
+        "pins": [
+          50
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "CARD_6",
+        "pins": [
+          51
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_0",
+        "pins": [
+          52
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_1",
+        "pins": [
+          53
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_2",
+        "pins": [
+          54
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_3",
+        "pins": [
+          55
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_4",
+        "pins": [
+          56
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_5",
+        "pins": [
+          57
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_6",
+        "pins": [
+          58
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_7",
+        "pins": [
+          59
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_8",
+        "pins": [
+          60
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_9",
+        "pins": [
+          61
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_10",
+        "pins": [
+          62
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_11",
+        "pins": [
+          63
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_12",
+        "pins": [
+          64
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_13",
+        "pins": [
+          65
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_14",
+        "pins": [
+          66
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_15",
+        "pins": [
+          67
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_16",
+        "pins": [
+          68
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_17",
+        "pins": [
+          69
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_18",
+        "pins": [
+          70
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_19",
+        "pins": [
+          71
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_20",
+        "pins": [
+          72
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_21",
+        "pins": [
+          73
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_22",
+        "pins": [
+          74
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_23",
+        "pins": [
+          75
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_24",
+        "pins": [
+          76
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_25",
+        "pins": [
+          77
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_26",
+        "pins": [
+          78
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_27",
+        "pins": [
+          79
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_28",
+        "pins": [
+          80
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIODV_29",
+        "pins": [
+          81
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_0",
+        "pins": [
+          82
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_1",
+        "pins": [
+          83
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_2",
+        "pins": [
+          84
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_3",
+        "pins": [
+          85
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_4",
+        "pins": [
+          86
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_5",
+        "pins": [
+          87
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_6",
+        "pins": [
+          88
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_7",
+        "pins": [
+          89
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_8",
+        "pins": [
+          90
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_9",
+        "pins": [
+          91
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_10",
+        "pins": [
+          92
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_11",
+        "pins": [
+          93
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_12",
+        "pins": [
+          94
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_13",
+        "pins": [
+          95
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_14",
+        "pins": [
+          96
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_15",
+        "pins": [
+          97
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_16",
+        "pins": [
+          98
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_17",
+        "pins": [
+          99
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOX_18",
+        "pins": [
+          100
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOCLK_0",
+        "pins": [
+          101
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "GPIOCLK_1",
+        "pins": [
+          102
+        ],
+        "is_gpio": true,
+        "reg": 0,
+        "bit": 0
+      },
+      {
+        "name": "uart_tx_a",
+        "pins": [
+          94
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 19
+      },
+      {
+        "name": "uart_rx_a",
+        "pins": [
+          95
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 18
+      },
+      {
+        "name": "uart_cts_a",
+        "pins": [
+          96
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 17
+      },
+      {
+        "name": "uart_rts_a",
+        "pins": [
+          97
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 16
+      },
+      {
+        "name": "uart_tx_c",
+        "pins": [
+          90
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 13
+      },
+      {
+        "name": "uart_rx_c",
+        "pins": [
+          91
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 12
+      },
+      {
+        "name": "uart_cts_c",
+        "pins": [
+          92
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 11
+      },
+      {
+        "name": "uart_rts_c",
+        "pins": [
+          93
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 10
+      },
+      {
+        "name": "pcm_out_a",
+        "pins": [
+          90
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 23
+      },
+      {
+        "name": "pcm_in_a",
+        "pins": [
+          91
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 22
+      },
+      {
+        "name": "pcm_fs_a",
+        "pins": [
+          92
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 21
+      },
+      {
+        "name": "pcm_clk_a",
+        "pins": [
+          93
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 20
+      },
+      {
+        "name": "pwm_e",
+        "pins": [
+          98
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 15
+      },
+      {
+        "name": "sdio_d0",
+        "pins": [
+          82
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 31
+      },
+      {
+        "name": "sdio_d1",
+        "pins": [
+          83
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 30
+      },
+      {
+        "name": "sdio_d2",
+        "pins": [
+          84
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 29
+      },
+      {
+        "name": "sdio_d3",
+        "pins": [
+          85
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 28
+      },
+      {
+        "name": "sdio_clk",
+        "pins": [
+          86
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 27
+      },
+      {
+        "name": "sdio_cmd",
+        "pins": [
+          87
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 26
+      },
+      {
+        "name": "pwm_a",
+        "pins": [
+          88
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 25
+      },
+      {
+        "name": "sdio_irq",
+        "pins": [
+          89
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 24
+      },
+      {
+        "name": "pwm_f_x7",
+        "pins": [
+          89
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 14
+      },
+      {
+        "name": "tsin_sop_a_x8",
+        "pins": [
+          90
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 23
+      },
+      {
+        "name": "tsin_d_valid_a_x9",
+        "pins": [
+          91
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 22
+      },
+      {
+        "name": "tsin_d0_a_x10",
+        "pins": [
+          92
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 21
+      },
+      {
+        "name": "tsin_clk_a_x11",
+        "pins": [
+          93
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 20
+      },
+      {
+        "name": "i2c_sda_d",
+        "pins": [
+          92
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 5
+      },
+      {
+        "name": "i2c_scl_d",
+        "pins": [
+          93
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 4
+      },
+      {
+        "name": "spi_sclk_1",
+        "pins": [
+          93
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 3
+      },
+      {
+        "name": "spi_miso_1",
+        "pins": [
+          91
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 2
+      },
+      {
+        "name": "spi_ss0_1",
+        "pins": [
+          92
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 1
+      },
+      {
+        "name": "spi_mosi_1",
+        "pins": [
+          90
+        ],
+        "is_gpio": false,
+        "reg": 5,
+        "bit": 0
+      },
+      {
+        "name": "iso7816_clk_x",
+        "pins": [
+          90
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 19
+      },
+      {
+        "name": "iso7816_data_x",
+        "pins": [
+          91
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 18
+      },
+      {
+        "name": "hdmi_hpd",
+        "pins": [
+          16
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 31
+      },
+      {
+        "name": "hdmi_sda",
+        "pins": [
+          17
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 30
+      },
+      {
+        "name": "hdmi_scl",
+        "pins": [
+          18
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 29
+      },
+      {
+        "name": "spdif_out",
+        "pins": [
+          20
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 28
+      },
+      {
+        "name": "spdif_in_h4",
+        "pins": [
+          20
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 27
+      },
+      {
+        "name": "i2s_am_clk",
+        "pins": [
+          22
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 26
+      },
+      {
+        "name": "i2s_ao_clk_out",
+        "pins": [
+          23
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 25
+      },
+      {
+        "name": "i2s_lr_clk_out",
+        "pins": [
+          24
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 24
+      },
+      {
+        "name": "i2sout_ch01",
+        "pins": [
+          25
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 23
+      },
+      {
+        "name": "tsin_clk_b_h6",
+        "pins": [
+          22
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 20
+      },
+      {
+        "name": "tsin_d0_b_h7",
+        "pins": [
+          23
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 19
+      },
+      {
+        "name": "tsin_sop_b_h8",
+        "pins": [
+          24
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 18
+      },
+      {
+        "name": "tsin_d_valid_b_h9",
+        "pins": [
+          25
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 17
+      },
+      {
+        "name": "dtv_if_agc_h10",
+        "pins": [
+          26
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 0
+      },
+      {
+        "name": "dtv_if_agc_h11",
+        "pins": [
+          27
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 2
+      },
+      {
+        "name": "dtv_rf_agc_h10",
+        "pins": [
+          26
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 1
+      },
+      {
+        "name": "dtv_rf_agc_h11",
+        "pins": [
+          27
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 3
+      },
+      {
+        "name": "i2c_scl_d_h",
+        "pins": [
+          27
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 4
+      },
+      {
+        "name": "i2c_sda_d_h",
+        "pins": [
+          28
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 5
+      },
+      {
+        "name": "pwm_a_h",
+        "pins": [
+          28
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 6
+      },
+      {
+        "name": "eth_mdio",
+        "pins": [
+          0
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 23
+      },
+      {
+        "name": "eth_mdc",
+        "pins": [
+          1
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 22
+      },
+      {
+        "name": "eth_clk_rx_clk",
+        "pins": [
+          2
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 21
+      },
+      {
+        "name": "eth_rx_dv",
+        "pins": [
+          3
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 20
+      },
+      {
+        "name": "eth_rxd0",
+        "pins": [
+          4
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 19
+      },
+      {
+        "name": "eth_rxd1",
+        "pins": [
+          5
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 18
+      },
+      {
+        "name": "eth_rxd2",
+        "pins": [
+          6
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 17
+      },
+      {
+        "name": "eth_rxd3",
+        "pins": [
+          7
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 16
+      },
+      {
+        "name": "eth_rgmii_tx_clk",
+        "pins": [
+          8
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 15
+      },
+      {
+        "name": "eth_tx_en",
+        "pins": [
+          9
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 14
+      },
+      {
+        "name": "eth_txd0",
+        "pins": [
+          10
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 13
+      },
+      {
+        "name": "eth_txd1",
+        "pins": [
+          11
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 12
+      },
+      {
+        "name": "eth_txd2",
+        "pins": [
+          12
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 11
+      },
+      {
+        "name": "eth_txd3",
+        "pins": [
+          13
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 10
+      },
+      {
+        "name": "tsin_d_valid_b_z0",
+        "pins": [
+          0
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 19
+      },
+      {
+        "name": "dvp_vs",
+        "pins": [
+          0
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 14
+      },
+      {
+        "name": "tsin_sop_b_z1",
+        "pins": [
+          1
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 18
+      },
+      {
+        "name": "dvp_hs",
+        "pins": [
+          1
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 13
+      },
+      {
+        "name": "i2sin_ch23",
+        "pins": [
+          2
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 29
+      },
+      {
+        "name": "tsin_d0_b_z2",
+        "pins": [
+          2
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 17
+      },
+      {
+        "name": "i2sin_ch45",
+        "pins": [
+          3
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 28
+      },
+      {
+        "name": "tsin_clk_b_z3",
+        "pins": [
+          3
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 16
+      },
+      {
+        "name": "dvp_clk",
+        "pins": [
+          3
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 12
+      },
+      {
+        "name": "i2sin_ch67",
+        "pins": [
+          4
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 27
+      },
+      {
+        "name": "tsin_fail_b_z4",
+        "pins": [
+          4
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 15
+      },
+      {
+        "name": "dvp_d2_9",
+        "pins": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 11
+      },
+      {
+        "name": "i2sout_ch23_z5",
+        "pins": [
+          5
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 26
+      },
+      {
+        "name": "i2sout_ch45_z6",
+        "pins": [
+          6
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 25
+      },
+      {
+        "name": "i2sout_ch67_z7",
+        "pins": [
+          7
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 24
+      },
+      {
+        "name": "spi_sclk_0",
+        "pins": [
+          11
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 4
+      },
+      {
+        "name": "spi_miso_0",
+        "pins": [
+          12
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 3
+      },
+      {
+        "name": "spi_mosi_0",
+        "pins": [
+          13
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 2
+      },
+      {
+        "name": "spdif_in_z14",
+        "pins": [
+          14
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 21
+      },
+      {
+        "name": "eth_link_led",
+        "pins": [
+          14
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 25
+      },
+      {
+        "name": "eth_act_led",
+        "pins": [
+          15
+        ],
+        "is_gpio": false,
+        "reg": 4,
+        "bit": 24
+      },
+      {
+        "name": "pwm_c",
+        "pins": [
+          15
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 20
+      },
+      {
+        "name": "dmic_in_z8",
+        "pins": [
+          8
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 23
+      },
+      {
+        "name": "dmic_clk_z9",
+        "pins": [
+          9
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 22
+      },
+      {
+        "name": "iso7816_data_z",
+        "pins": [
+          15
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 8
+      },
+      {
+        "name": "iso7816_clk_z",
+        "pins": [
+          14
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 9
+      },
+      {
+        "name": "tsin_d0_a_dv0",
+        "pins": [
+          52
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 4
+      },
+      {
+        "name": "tsin_d1_7_a_dv1_7",
+        "pins": [
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 3
+      },
+      {
+        "name": "tsin_clk_a_dv8",
+        "pins": [
+          60
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 2
+      },
+      {
+        "name": "tsin_sop_a_dv9",
+        "pins": [
+          61
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 1
+      },
+      {
+        "name": "tsin_d_valid_a_dv10",
+        "pins": [
+          62
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 0
+      },
+      {
+        "name": "tsin_fail_a_dv11",
+        "pins": [
+          63
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 31
+      },
+      {
+        "name": "tsout_fail",
+        "pins": [
+          64
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 30
+      },
+      {
+        "name": "tsout_d_valid",
+        "pins": [
+          65
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 29
+      },
+      {
+        "name": "tsout_sop",
+        "pins": [
+          66
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 28
+      },
+      {
+        "name": "tsout_clk",
+        "pins": [
+          67
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 27
+      },
+      {
+        "name": "tsout_d0",
+        "pins": [
+          68
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 26
+      },
+      {
+        "name": "tsout_d1_7",
+        "pins": [
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 25
+      },
+      {
+        "name": "lcd_r0_1",
+        "pins": [
+          52,
+          53
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 10
+      },
+      {
+        "name": "lcd_r2_7",
+        "pins": [
+          54,
+          55,
+          56,
+          57,
+          58,
+          59
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 9
+      },
+      {
+        "name": "lcd_g0_1",
+        "pins": [
+          60,
+          61
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 8
+      },
+      {
+        "name": "lcd_g2_7",
+        "pins": [
+          62,
+          63,
+          64,
+          65,
+          66,
+          67
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 7
+      },
+      {
+        "name": "lcd_b0_1",
+        "pins": [
+          68,
+          69
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 6
+      },
+      {
+        "name": "lcd_b2_7",
+        "pins": [
+          70,
+          71,
+          72,
+          73,
+          74,
+          75
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 5
+      },
+      {
+        "name": "lcd_vs",
+        "pins": [
+          76
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 4
+      },
+      {
+        "name": "lcd_hs",
+        "pins": [
+          77
+        ],
+        "is_gpio": false,
+        "reg": 3,
+        "bit": 3
+      },
+      {
+        "name": "tcon_stv1",
+        "pins": [
+          76
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 22
+      },
+      {
+        "name": "tcon_sth1",
+        "pins": [
+          77
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 21
+      },
+      {
+        "name": "tcon_cph",
+        "pins": [
+          78
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 20
+      },
+      {
+        "name": "tcon_vcom",
+        "pins": [
+          79
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 19
+      },
+      {
+        "name": "tcon_oeh",
+        "pins": [
+          79
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 18
+      },
+      {
+        "name": "uart_tx_b",
+        "pins": [
+          76
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 16
+      },
+      {
+        "name": "uart_rx_b",
+        "pins": [
+          77
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 15
+      },
+      {
+        "name": "uart_cts_b",
+        "pins": [
+          78
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 14
+      },
+      {
+        "name": "uart_rts_b",
+        "pins": [
+          79
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 13
+      },
+      {
+        "name": "i2c_sda_a",
+        "pins": [
+          76
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 15
+      },
+      {
+        "name": "i2c_scl_a",
+        "pins": [
+          77
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 14
+      },
+      {
+        "name": "dmic_in_dv24",
+        "pins": [
+          76
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 7
+      },
+      {
+        "name": "dmic_clk_dv25",
+        "pins": [
+          77
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 6
+      },
+      {
+        "name": "i2c_sda_b",
+        "pins": [
+          78
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 13
+      },
+      {
+        "name": "i2c_scl_b",
+        "pins": [
+          79
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 12
+      },
+      {
+        "name": "i2c_sda_c_dv28",
+        "pins": [
+          80
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 11
+      },
+      {
+        "name": "i2c_scl_c_dv29",
+        "pins": [
+          81
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 10
+      },
+      {
+        "name": "i2c_sda_c_dv18",
+        "pins": [
+          70
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 17
+      },
+      {
+        "name": "i2c_scl_c_dv19",
+        "pins": [
+          71
+        ],
+        "is_gpio": false,
+        "reg": 1,
+        "bit": 16
+      },
+      {
+        "name": "pwm_b",
+        "pins": [
+          81
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 11
+      },
+      {
+        "name": "pwm_d",
+        "pins": [
+          80
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 12
+      },
+      {
+        "name": "iso7816_clk_dv",
+        "pins": [
+          74
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 18
+      },
+      {
+        "name": "iso7816_data_dv",
+        "pins": [
+          75
+        ],
+        "is_gpio": false,
+        "reg": 2,
+        "bit": 17
+      },
+      {
+        "name": "emmc_nand_d07",
+        "pins": [
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 31
+      },
+      {
+        "name": "emmc_clk",
+        "pins": [
+          37
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 30
+      },
+      {
+        "name": "emmc_cmd",
+        "pins": [
+          39
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 29
+      },
+      {
+        "name": "emmc_ds",
+        "pins": [
+          44
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 28
+      },
+      {
+        "name": "nor_d",
+        "pins": [
+          40
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 13
+      },
+      {
+        "name": "nor_q",
+        "pins": [
+          41
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 12
+      },
+      {
+        "name": "nor_c",
+        "pins": [
+          42
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 11
+      },
+      {
+        "name": "nor_cs",
+        "pins": [
+          44
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 10
+      },
+      {
+        "name": "nand_ce0",
+        "pins": [
+          37
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 7
+      },
+      {
+        "name": "nand_ce1",
+        "pins": [
+          38
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 6
+      },
+      {
+        "name": "nand_rb0",
+        "pins": [
+          39
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 5
+      },
+      {
+        "name": "nand_ale",
+        "pins": [
+          40
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 4
+      },
+      {
+        "name": "nand_cle",
+        "pins": [
+          41
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 3
+      },
+      {
+        "name": "nand_wen_clk",
+        "pins": [
+          42
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 2
+      },
+      {
+        "name": "nand_ren_wr",
+        "pins": [
+          43
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 1
+      },
+      {
+        "name": "nand_dqs",
+        "pins": [
+          44
+        ],
+        "is_gpio": false,
+        "reg": 7,
+        "bit": 0
+      },
+      {
+        "name": "sdcard_d1",
+        "pins": [
+          45
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 5
+      },
+      {
+        "name": "sdcard_d0",
+        "pins": [
+          46
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 4
+      },
+      {
+        "name": "sdcard_clk",
+        "pins": [
+          47
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 3
+      },
+      {
+        "name": "sdcard_cmd",
+        "pins": [
+          48
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 2
+      },
+      {
+        "name": "sdcard_d3",
+        "pins": [
+          49
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 1
+      },
+      {
+        "name": "sdcard_d2",
+        "pins": [
+          50
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 0
+      },
+      {
+        "name": "uart_tx_ao_a_card4",
+        "pins": [
+          49
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 9
+      },
+      {
+        "name": "uart_rx_ao_a_card5",
+        "pins": [
+          50
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 8
+      },
+      {
+        "name": "uart_rx_ao_a_card4",
+        "pins": [
+          49
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 11
+      },
+      {
+        "name": "uart_tx_ao_a_card5",
+        "pins": [
+          50
+        ],
+        "is_gpio": false,
+        "reg": 6,
+        "bit": 10
+      },
+      {
+        "name": "pwm_f_clk1",
+        "pins": [
+          102
+        ],
+        "is_gpio": false,
+        "reg": 8,
+        "bit": 30
+      }
+    ],
+    "functions": [
+      {
+        "name": "gpio_periphs",
+        "groups": [
+          "GPIOZ_0",
+          "GPIOZ_1",
+          "GPIOZ_2",
+          "GPIOZ_3",
+          "GPIOZ_4",
+          "GPIOZ_5",
+          "GPIOZ_6",
+          "GPIOZ_7",
+          "GPIOZ_8",
+          "GPIOZ_9",
+          "GPIOZ_10",
+          "GPIOZ_11",
+          "GPIOZ_12",
+          "GPIOZ_13",
+          "GPIOZ_14",
+          "GPIOZ_15",
+          "GPIOH_0",
+          "GPIOH_1",
+          "GPIOH_2",
+          "GPIOH_3",
+          "GPIOH_4",
+          "GPIOH_5",
+          "GPIOH_6",
+          "GPIOH_7",
+          "GPIOH_8",
+          "GPIOH_9",
+          "GPIOH_10",
+          "GPIOH_11",
+          "GPIOH_12",
+          "BOOT_0",
+          "BOOT_1",
+          "BOOT_2",
+          "BOOT_3",
+          "BOOT_4",
+          "BOOT_5",
+          "BOOT_6",
+          "BOOT_7",
+          "BOOT_8",
+          "BOOT_9",
+          "BOOT_10",
+          "BOOT_11",
+          "BOOT_12",
+          "BOOT_13",
+          "BOOT_14",
+          "BOOT_15",
+          "CARD_0",
+          "CARD_1",
+          "CARD_2",
+          "CARD_3",
+          "CARD_4",
+          "CARD_5",
+          "CARD_6",
+          "GPIODV_0",
+          "GPIODV_1",
+          "GPIODV_2",
+          "GPIODV_3",
+          "GPIODV_4",
+          "GPIODV_5",
+          "GPIODV_6",
+          "GPIODV_7",
+          "GPIODV_8",
+          "GPIODV_9",
+          "GPIODV_10",
+          "GPIODV_11",
+          "GPIODV_12",
+          "GPIODV_13",
+          "GPIODV_14",
+          "GPIODV_15",
+          "GPIODV_16",
+          "GPIODV_17",
+          "GPIODV_18",
+          "GPIODV_19",
+          "GPIODV_20",
+          "GPIODV_21",
+          "GPIODV_22",
+          "GPIODV_23",
+          "GPIODV_24",
+          "GPIODV_25",
+          "GPIODV_26",
+          "GPIODV_27",
+          "GPIODV_28",
+          "GPIODV_29",
+          "GPIOX_0",
+          "GPIOX_1",
+          "GPIOX_2",
+          "GPIOX_3",
+          "GPIOX_4",
+          "GPIOX_5",
+          "GPIOX_6",
+          "GPIOX_7",
+          "GPIOX_8",
+          "GPIOX_9",
+          "GPIOX_10",
+          "GPIOX_11",
+          "GPIOX_12",
+          "GPIOX_13",
+          "GPIOX_14",
+          "GPIOX_15",
+          "GPIOX_16",
+          "GPIOX_17",
+          "GPIOX_18",
+          "GPIOCLK_0",
+          "GPIOCLK_1"
+        ]
+      },
+      {
+        "name": "emmc",
+        "groups": [
+          "emmc_nand_d07",
+          "emmc_clk",
+          "emmc_cmd",
+          "emmc_ds"
+        ]
+      },
+      {
+        "name": "sdcard",
+        "groups": [
+          "sdcard_d0",
+          "sdcard_d1",
+          "sdcard_d2",
+          "sdcard_d3",
+          "sdcard_cmd",
+          "sdcard_clk"
+        ]
+      },
+      {
+        "name": "uart_a",
+        "groups": [
+          "uart_tx_a",
+          "uart_rx_a",
+          "uart_cts_a",
+          "uart_rts_a"
+        ]
+      },
+      {
+        "name": "uart_b",
+        "groups": [
+          "uart_tx_b",
+          "uart_rx_b",
+          "uart_cts_b",
+          "uart_rts_b"
+        ]
+      },
+      {
+        "name": "uart_c",
+        "groups": [
+          "uart_tx_c",
+          "uart_rx_c",
+          "uart_cts_c",
+          "uart_rts_c"
+        ]
+      },
+      {
+        "name": "iso7816",
+        "groups": [
+          "iso7816_clk_dv",
+          "iso7816_data_dv",
+          "iso7816_clk_x",
+          "iso7816_data_x",
+          "iso7816_clk_z",
+          "iso7816_data_z"
+        ]
+      },
+      {
+        "name": "eth",
+        "groups": [
+          "eth_mdio",
+          "eth_mdc",
+          "eth_clk_rx_clk",
+          "eth_rx_dv",
+          "eth_rxd0",
+          "eth_rxd1",
+          "eth_rxd2",
+          "eth_rxd3",
+          "eth_rgmii_tx_clk",
+          "eth_tx_en",
+          "eth_txd0",
+          "eth_txd1",
+          "eth_txd2",
+          "eth_txd3",
+          "eth_link_led",
+          "eth_act_led"
+        ]
+      },
+      {
+        "name": "jtag",
+        "groups": [
+          "jtag_tdi_0",
+          "jtag_tdo_0",
+          "jtag_clk_0",
+          "jtag_tms_0",
+          "jtag_tdi_1",
+          "jtag_tdo_1",
+          "jtag_clk_1",
+          "jtag_tms_1"
+        ]
+      },
+      {
+        "name": "pwm_a",
+        "groups": [
+          "pwm_a",
+          "pwm_a_h"
+        ]
+      },
+      {
+        "name": "pwm_b",
+        "groups": [
+          "pwm_b"
+        ]
+      },
+      {
+        "name": "pwm_c",
+        "groups": [
+          "pwm_c"
+        ]
+      },
+      {
+        "name": "pwm_d",
+        "groups": [
+          "pwm_d"
+        ]
+      },
+      {
+        "name": "pwm_e",
+        "groups": [
+          "pwm_e"
+        ]
+      },
+      {
+        "name": "pwm_f",
+        "groups": [
+          "pwm_f_clk1",
+          "pwm_f_x7"
+        ]
+      },
+      {
+        "name": "pcm_a",
+        "groups": [
+          "pcm_out_a",
+          "pcm_in_a",
+          "pcm_fs_a",
+          "pcm_clk_a"
+        ]
+      },
+      {
+        "name": "spdif_out",
+        "groups": [
+          "spdif_out"
+        ]
+      },
+      {
+        "name": "spdif_in",
+        "groups": [
+          "spdif_in_h4",
+          "spdif_in_z14"
+        ]
+      },
+      {
+        "name": "i2s",
+        "groups": [
+          "i2s_am_clk",
+          "i2s_ao_clk_out",
+          "i2s_lr_clk_out",
+          "i2sout_ch01",
+          "i2sout_ch23_z5",
+          "i2sout_ch45_z6",
+          "i2sout_ch67_z7",
+          "i2sin_ch23",
+          "i2sin_ch45",
+          "i2sin_ch67"
+        ]
+      },
+      {
+        "name": "pdm",
+        "groups": [
+          "pdm_in",
+          "pdm_clk"
+        ]
+      },
+      {
+        "name": "spi",
+        "groups": [
+          "spi_sclk_0",
+          "spi_miso_0",
+          "spi_mosi_0",
+          "spi_sclk_1",
+          "spi_miso_1",
+          "spi_mosi_1",
+          "spi_ss0_1"
+        ]
+      },
+      {
+        "name": "i2c_a",
+        "groups": [
+          "i2c_sda_a",
+          "i2c_scl_a"
+        ]
+      },
+      {
+        "name": "i2c_b",
+        "groups": [
+          "i2c_sda_b",
+          "i2c_scl_b"
+        ]
+      },
+      {
+        "name": "i2c_c",
+        "groups": [
+          "i2c_sda_c_dv28",
+          "i2c_scl_c_dv29",
+          "i2c_sda_c_dv18",
+          "i2c_scl_c_dv19"
+        ]
+      },
+      {
+        "name": "i2c_d",
+        "groups": [
+          "i2c_sda_d",
+          "i2c_scl_d",
+          "i2c_scl_d_h",
+          "i2c_sda_d_h"
+        ]
+      },
+      {
+        "name": "hdmi_ddc",
+        "groups": [
+          "hdmi_sda",
+          "hdmi_scl"
+        ]
+      },
+      {
+        "name": "hdmi_hpd",
+        "groups": [
+          "hdmi_hpd"
+        ]
+      },
+      {
+        "name": "nand",
+        "groups": [
+          "emmc_nand_d07",
+          "nand_ce0",
+          "nand_ce1",
+          "nand_rb0",
+          "nand_ale",
+          "nand_cle",
+          "nand_wen_clk",
+          "nand_ren_wr",
+          "nand_dqs"
+        ]
+      },
+      {
+        "name": "sdio",
+        "groups": [
+          "sdio_d0",
+          "sdio_d1",
+          "sdio_d2",
+          "sdio_d3",
+          "sdio_clk",
+          "sdio_cmd",
+          "sdio_irq"
+        ]
+      },
+      {
+        "name": "uart_ao_a_card",
+        "groups": [
+          "uart_tx_ao_a_card4",
+          "uart_rx_ao_a_card5",
+          "uart_rx_ao_a_card4",
+          "uart_tx_ao_a_card5"
+        ]
+      },
+      {
+        "name": "tsin_a",
+        "groups": [
+          "tsin_sop_a_x8",
+          "tsin_d_valid_a_x9",
+          "tsin_d0_a_x10",
+          "tsin_clk_a_x11",
+          "tsin_sop_a_dv9",
+          "tsin_d_valid_a_dv10",
+          "tsin_d0_a_dv0",
+          "tsin_clk_a_dv8",
+          "tsin_fail_a_dv11",
+          "tsin_d1_7_a_dv1_7"
+        ]
+      },
+      {
+        "name": "tsin_b",
+        "groups": [
+          "tsin_clk_b_h6",
+          "tsin_d0_b_h7",
+          "tsin_sop_b_h8",
+          "tsin_d_valid_b_h9",
+          "tsin_clk_b_z3",
+          "tsin_d0_b_z2",
+          "tsin_sop_b_z1",
+          "tsin_d_valid_b_z0",
+          "tsin_fail_b_z4"
+        ]
+      },
+      {
+        "name": "tsout_a",
+        "groups": [
+          "tsout_fail",
+          "tsout_d_valid",
+          "tsout_sop",
+          "tsout_clk",
+          "tsout_d0",
+          "tsout_d1_7"
+        ]
+      },
+      {
+        "name": "lcd_ttl",
+        "groups": [
+          "lcd_r0_1",
+          "lcd_r2_7",
+          "lcd_g0_1",
+          "lcd_g2_7",
+          "lcd_b0_1",
+          "lcd_b2_7",
+          "tcon_stv1",
+          "tcon_sth1",
+          "tcon_cph",
+          "tcon_oeh"
+        ]
+      },
+      {
+        "name": "nor",
+        "groups": [
+          "nor_d",
+          "nor_q",
+          "nor_c",
+          "nor_cs"
+        ]
+      },
+      {
+        "name": "dvp",
+        "groups": [
+          "dvp_vs",
+          "dvp_hs",
+          "dvp_clk",
+          "dvp_d2_9"
+        ]
+      },
+      {
+        "name": "dmic",
+        "groups": [
+          "dmic_in_dv24",
+          "dmic_clk_dv25",
+          "dmic_in_z8",
+          "dmic_clk_z9"
+        ]
+      },
+      {
+        "name": "dtv_if_agc",
+        "groups": [
+          "dtv_if_agc_h10",
+          "dtv_if_agc_h11"
+        ]
+      },
+      {
+        "name": "dtv_rf_agc",
+        "groups": [
+          "dtv_rf_agc_h10",
+          "dtv_rf_agc_h11"
+        ]
+      }
+    ],
+    "banks": [
+      {
+        "name": "X",
+        "first": 82,
+        "last": 100,
+        "irq": 89,
+        "regs": [
+          4,
+          0,
+          4,
+          0,
+          12,
+          0,
+          13,
+          0,
+          14,
+          0
+        ]
+      },
+      {
+        "name": "DV",
+        "first": 52,
+        "last": 81,
+        "irq": 59,
+        "regs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          2,
+          0
+        ]
+      },
+      {
+        "name": "H",
+        "first": 16,
+        "last": 25,
+        "irq": 26,
+        "regs": [
+          1,
+          20,
+          1,
+          20,
+          3,
+          20,
+          4,
+          20,
+          5,
+          20
+        ]
+      },
+      {
+        "name": "H2",
+        "first": 26,
+        "last": 27,
+        "irq": 110,
+        "regs": [
+          1,
+          30,
+          1,
+          30,
+          3,
+          30,
+          4,
+          30,
+          5,
+          30
+        ]
+      },
+      {
+        "name": "H3",
+        "first": 28,
+        "last": 28,
+        "irq": 112,
+        "regs": [
+          1,
+          19,
+          1,
+          19,
+          3,
+          19,
+          4,
+          19,
+          5,
+          19
+        ]
+      },
+      {
+        "name": "Z",
+        "first": 0,
+        "last": 15,
+        "irq": 10,
+        "regs": [
+          3,
+          0,
+          3,
+          0,
+          9,
+          0,
+          10,
+          0,
+          11,
+          0
+        ]
+      },
+      {
+        "name": "CARD",
+        "first": 45,
+        "last": 51,
+        "irq": 52,
+        "regs": [
+          2,
+          20,
+          2,
+          20,
+          6,
+          20,
+          7,
+          20,
+          8,
+          20
+        ]
+      },
+      {
+        "name": "BOOT",
+        "first": 29,
+        "last": 44,
+        "irq": 36,
+        "regs": [
+          2,
+          0,
+          2,
+          0,
+          6,
+          0,
+          7,
+          0,
+          8,
+          0
+        ]
+      },
+      {
+        "name": "CLK",
+        "first": 101,
+        "last": 102,
+        "irq": 108,
+        "regs": [
+          3,
+          28,
+          3,
+          28,
+          9,
+          28,
+          10,
+          28,
+          11,
+          28
+        ]
+      }
+    ],
+    "inherited_unresolved_function_groups": [
+      {
+        "function": "jtag",
+        "group": "jtag_tdi_0"
+      },
+      {
+        "function": "jtag",
+        "group": "jtag_tdo_0"
+      },
+      {
+        "function": "jtag",
+        "group": "jtag_clk_0"
+      },
+      {
+        "function": "jtag",
+        "group": "jtag_tms_0"
+      },
+      {
+        "function": "jtag",
+        "group": "jtag_tdi_1"
+      },
+      {
+        "function": "jtag",
+        "group": "jtag_tdo_1"
+      },
+      {
+        "function": "jtag",
+        "group": "jtag_clk_1"
+      },
+      {
+        "function": "jtag",
+        "group": "jtag_tms_1"
+      },
+      {
+        "function": "pdm",
+        "group": "pdm_in"
+      },
+      {
+        "function": "pdm",
+        "group": "pdm_clk"
+      }
+    ]
+  }
+}

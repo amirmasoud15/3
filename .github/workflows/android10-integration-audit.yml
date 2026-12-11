@@ -1,0 +1,45 @@
+name: Audit Android10 stock-boot integration (no flashing)
+on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths: [".github/workflows/android10-integration-audit.yml"]
+  workflow_dispatch:
+    inputs:
+      stock_vendor_id:
+        description: Temporarily public stock vendor ID, optional; never logged or included in reports
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  integration:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install read-only host audit tools
+        run: |
+          python -m pip install -r tools/requirements-firmware.txt
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs
+          PATH="/usr/sbin:$PATH" python -m unittest discover -s tests -v
+      - name: Audit real pinned system, exact stock boot and optional verified vendor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: PATH="/usr/sbin:$PATH" python tools/audit_android10_compat.py --test-hardening
+      - name: Upload structural integration facts, NEVER stock binaries
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android10-integration-facts-NOT-BOOT-APPROVAL
+          path: reports/android10-integration.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove all working system and raw stock images
+        if: always()
+        run: rm -rf -- .cache/android10-integration

@@ -1,0 +1,281 @@
+{
+  "scope": "Stock-derived GXLX2 HDMI HPD/DDC dispatch stage after pinned MMIO stage; NOT full HDMI/board port",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "mmio_profile_sha256": "49543c23328aa06bc125f4a41584278462bab10eadb18243415252be9ea5968d",
+  "input_files_sha256": {
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c": "197787101dff530d689959a21b70adef34fd3970f5586ec4e1e17ad8ab048205",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_gxl.c": "73d87bc6b82ec225b003856c8dd88015a040802c6bd2432abfe6d3adffe8b0b7",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/mach_reg.h": "6a225a883fab63a8ffeb38581c939bc255b9b509e69c58dc3d3d22cd68f1e162",
+    "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h": "0f799bafd04f4dc5088f5d0276b51ac49a9688d37343e4cfa440edb12715df07",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_reg.h": "aee2d07c3499082783f2c84171d6f74e9a50d71a079f4b7b7f0ea28579d08ef3"
+  },
+  "stock_functions": {
+    "hdmitx_hpd_hw_op": {
+      "address": 3231992192,
+      "bytes": 180,
+      "sha256": "6d203eac15e92060fee5c3dc9c15e4c68d1d475e21256abdb2295dc3aecd2380"
+    },
+    "read_hpd_gpio": {
+      "address": 3231992372,
+      "bytes": 148,
+      "sha256": "efc3909c770ac553d5950ae8997ab8a0055ca6036de70ba292f2d22a4a54b0a3"
+    },
+    "hdmitx_ddc_hw_op": {
+      "address": 3231992520,
+      "bytes": 168,
+      "sha256": "b55e81fca3da5d135b34c9465b905b8d4a4f1bbab950d2b74c02b6b16d7584a7"
+    },
+    "hdmitx_hpd_hw_op_gxl": {
+      "address": 3232039824,
+      "bytes": 284,
+      "sha256": "e60270f0219fbff50d45bf870be997e3ca72115274ede34b4cadde525122cb89"
+    },
+    "read_hpd_gpio_gxl": {
+      "address": 3232040108,
+      "bytes": 40,
+      "sha256": "080401d49ea13b9fa5d9ece70476ceefda57669b8ba4e4eaffff3cb58420a8a4"
+    },
+    "hdmitx_ddc_hw_op_gxl": {
+      "address": 3232040148,
+      "bytes": 236,
+      "sha256": "1af6cfa6389d0eac0215e92bc07620f746a64c1908215255265705184deb6633"
+    }
+  },
+  "dispatch": {
+    "hdmitx_hpd_hw_op": {
+      "table_address": 3231992240,
+      "table_entries": 16,
+      "type_bias": 1,
+      "indirect_jump_address": 3231992232,
+      "indirect_jump_word": 2543841539,
+      "table_words": [
+        3231992316,
+        3231992328,
+        3231992340,
+        3231992340,
+        3231992364,
+        3231992352,
+        3231992364,
+        3231992340,
+        3231992364,
+        3231992304,
+        3231992304,
+        3231992304,
+        3231992352,
+        3231992352,
+        3231992364,
+        3231992340
+      ],
+      "gxlx2_id": 16,
+      "gxlx2_entry": 3231992340,
+      "gxlx2_call_instruction": 3231992344,
+      "gxlx2_call_word": 3942657628,
+      "gxlx2_target_address": 3232039824,
+      "reference_target": "hdmitx_hpd_hw_op_gxl"
+    },
+    "read_hpd_gpio": {
+      "table_address": 3231992416,
+      "table_entries": 16,
+      "type_bias": 1,
+      "indirect_jump_address": 3231992408,
+      "indirect_jump_word": 2543841539,
+      "table_words": [
+        3231992504,
+        3231992496,
+        3231992488,
+        3231992488,
+        3231992512,
+        3231992480,
+        3231992512,
+        3231992488,
+        3231992512,
+        3231992480,
+        3231992480,
+        3231992480,
+        3231992480,
+        3231992480,
+        3231992512,
+        3231992488
+      ],
+      "gxlx2_id": 16,
+      "gxlx2_entry": 3231992488,
+      "gxlx2_call_instruction": 3231992488,
+      "gxlx2_call_word": 3942657663,
+      "gxlx2_target_address": 3232040108,
+      "reference_target": "read_hpd_gpio_gxl"
+    },
+    "hdmitx_ddc_hw_op": {
+      "table_address": 3231992568,
+      "table_entries": 16,
+      "type_bias": 1,
+      "indirect_jump_address": 3231992560,
+      "indirect_jump_word": 2543841539,
+      "table_words": [
+        3231992668,
+        3231992656,
+        3231992644,
+        3231992644,
+        3231992680,
+        3231992632,
+        3231992680,
+        3231992644,
+        3231992680,
+        3231992632,
+        3231992632,
+        3231992632,
+        3231992632,
+        3231992632,
+        3231992680,
+        3231992644
+      ],
+      "gxlx2_id": 16,
+      "gxlx2_entry": 3231992644,
+      "gxlx2_call_instruction": 3231992648,
+      "gxlx2_call_word": 3942657633,
+      "gxlx2_target_address": 3232040148,
+      "reference_target": "hdmitx_ddc_hw_op_gxl"
+    }
+  },
+  "feature_config": "AMLOGIC_GXLX2_HDMI_MMIO_PORT",
+  "feature_default": "n",
+  "kernel_release": "4.9.337-arena-gxlx-pinio",
+  "full_hdmi_port_complete": false,
+  "hardware_tested": false,
+  "flash_approved": false,
+  "stock_trace_review": {
+    "hpd": {
+      "0": [
+        [
+          "bits",
+          16777452,
+          0,
+          25,
+          1
+        ]
+      ],
+      "1": [
+        [
+          "txwrite",
+          2,
+          41120
+        ]
+      ],
+      "2": [
+        [
+          "read",
+          16777416
+        ]
+      ],
+      "3": [
+        [
+          "bits",
+          16777276,
+          1,
+          20,
+          1
+        ],
+        [
+          "bits",
+          16777416,
+          1,
+          31,
+          1
+        ]
+      ],
+      "4": [
+        [
+          "bits",
+          16777416,
+          0,
+          31,
+          1
+        ],
+        [
+          "bits",
+          16777276,
+          1,
+          20,
+          1
+        ]
+      ],
+      "5": [
+        [
+          "read",
+          16777284
+        ]
+      ]
+    },
+    "ddc": {
+      "0": [
+        [
+          "bits",
+          16777508,
+          0,
+          23,
+          2
+        ],
+        [
+          "bits",
+          16777452,
+          0,
+          23,
+          2
+        ]
+      ],
+      "1": [
+        [
+          "bits",
+          16777276,
+          3,
+          21,
+          2
+        ],
+        [
+          "bits",
+          16777416,
+          3,
+          29,
+          2
+        ]
+      ],
+      "2": [
+        [
+          "bits",
+          16777276,
+          3,
+          21,
+          2
+        ],
+        [
+          "bits",
+          16777416,
+          0,
+          29,
+          2
+        ]
+      ]
+    },
+    "gpio": [
+      [
+        "read",
+        16777284
+      ]
+    ],
+    "read_return_policy": "HPD cmd2: boolean bit31; HPD cmd5 and read_hpd_gpio: boolean bit20",
+    "scope": "Manually reviewed exact stock instruction operands/calls; host trace tests are not hardware execution."
+  },
+  "stock_control_words": {
+    "0xc0a4499c": 3851432552,
+    "0xc0a449a0": 3796054017,
+    "0xc0a449a4": 3813867535,
+    "0xc0a44a4c": 3851432552,
+    "0xc0a44a50": 3796054017,
+    "0xc0a44a54": 3813867535,
+    "0xc0a44ae4": 3851432552,
+    "0xc0a44ae8": 3796054017,
+    "0xc0a44aec": 3813867535,
+    "0xc0a503d8": 3890219600,
+    "0xc0a50420": 3785363360,
+    "0xc0a504cc": 3890219600
+  }
+}

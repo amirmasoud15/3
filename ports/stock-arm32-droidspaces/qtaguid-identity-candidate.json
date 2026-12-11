@@ -1,0 +1,58 @@
+[
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "static struct iface_stat *get_iface_entry(const char *ifname)\n{\n\tstruct iface_stat *iface_entry;\n\n\t/* Find the entry for tracking the specified tag within the interface */\n\tif (ifname == NULL) {\n\t\tpr_info(\"qtaguid: iface_stat: get() NULL device name\\n\");\n\t\treturn NULL;\n\t}\n\n\t/* Iterate over interfaces */\n\tlist_for_each_entry(iface_entry, &iface_stat_list, list) {\n\t\tif (!strcmp(ifname, iface_entry->ifname))\n\t\t\tgoto done;\n\t}\n\tiface_entry = NULL;\ndone:\n\treturn iface_entry;\n}\n",
+    "new": "/*\n * Look up an interface entry. When a live net_device is supplied we match by\n * device identity so two interfaces that temporarily share a name (rename,\n * namespace reuse) keep distinct rows and counters. Callers without a device\n * (proc/control) still match by name so Android parsers are unaffected.\n */\nstatic struct iface_stat *get_iface_entry(struct net_device *net_dev,\n\t\t\t\t      const char *ifname)\n{\n\tstruct iface_stat *iface_entry;\n\n\tif (net_dev) {\n\t\tlist_for_each_entry(iface_entry, &iface_stat_list, list) {\n\t\t\tif (iface_entry->net_dev == net_dev)\n\t\t\t\treturn iface_entry;\n\t\t}\n\t\treturn NULL;\n\t}\n\tif (ifname == NULL) {\n\t\tpr_info(\"qtaguid: iface_stat: get() NULL device name\\n\");\n\t\treturn NULL;\n\t}\n\n\t/* Iterate over interfaces */\n\tlist_for_each_entry(iface_entry, &iface_stat_list, list) {\n\t\tif (!strcmp(ifname, iface_entry->ifname))\n\t\t\tgoto done;\n\t}\n\tiface_entry = NULL;\ndone:\n\treturn iface_entry;\n}\n",
+    "count": 1,
+    "reason": "get_iface_entry device-keyed lookup"
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "ipaddr = ifa->ifa_local;\n\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(ifname);\n",
+    "new": "ipaddr = ifa->ifa_local;\n\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(net_dev, ifname);\n",
+    "count": 1,
+    "reason": "iface_stat_create device-keyed lookup"
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "addr_type = ipv6_addr_type(&ifa->addr);\n\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(ifname);\n",
+    "new": "addr_type = ipv6_addr_type(&ifa->addr);\n\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(net_dev, ifname);\n",
+    "count": 1,
+    "reason": "iface_stat_create6 device-keyed lookup"
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "\tstats = dev_get_stats(net_dev, &dev_stats);\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(net_dev->name);\n",
+    "new": "\tstats = dev_get_stats(net_dev, &dev_stats);\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(net_dev, net_dev->name);\n",
+    "count": 1,
+    "reason": "iface_stat_update device-keyed lookup"
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(el_dev->name);\n",
+    "new": "\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(el_dev, el_dev->name);\n",
+    "count": 1,
+    "reason": "iface_stat_update_from_skb device-keyed lookup"
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "static void if_tag_stat_update(const char *ifname, uid_t uid,\n\t\t\t       const struct sock *sk, enum ifs_tx_rx direction,\n\t\t\t       int proto, int bytes)\n",
+    "new": "static void if_tag_stat_update(struct net_device *net_dev, const char *ifname,\n\t\t\t       uid_t uid,\n\t\t\t       const struct sock *sk, enum ifs_tx_rx direction,\n\t\t\t       int proto, int bytes)\n",
+    "count": 1,
+    "reason": "if_tag_stat_update takes net_dev"
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "\tspin_lock_bh(&iface_stat_list_lock);\n\tiface_entry = get_iface_entry(ifname);\n",
+    "new": "\tspin_lock_bh(&iface_stat_list_lock);\n\tiface_entry = get_iface_entry(net_dev, ifname);\n",
+    "count": 1,
+    "reason": "if_tag_stat_update body device-keyed lookup"
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "\t\tif_tag_stat_update(el_dev->name, uid,\n",
+    "new": "\t\tif_tag_stat_update(el_dev, el_dev->name, uid,\n",
+    "count": 1,
+    "reason": "account_for_uid threads device to tag stat"
+  }
+]

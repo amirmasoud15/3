@@ -1,0 +1,64 @@
+{
+  "scope": "Isolated candidate extension of the cached-pointer detach repair: mandatory net_device UNREGISTER cleanup must not be bypassed by passive mode. Not integrated, not a full lifetime/accounting fix.",
+  "supersedes_for_passive_control_flow": "config/stock-arm32-qtaguid-detach-candidate.json",
+  "original_source_review": "config/stock-arm32-qtaguid-source-review.json",
+  "edits": "ports/stock-arm32-droidspaces/qtaguid-passive-cleanup-edits.json",
+  "edits_sha256": "58e26a064aa584479dc666b4b0dfbae71b2842bb96dfbb814c0806813549b9a3",
+  "verified_source_changes": [
+    {
+      "file": "net/netfilter/xt_qtaguid.c",
+      "reason": "Candidate narrow detach repair only: match every active cached net_device pointer rather than its mutable/non-unique name; preserve stash/final four-counter semantics; lazily read real stats under the existing seq-reader lock, never for already detached bindings on repeated UNREGISTER. Does not fix name-based create/tag accounting, netns isolation, rename attribution or prove runtime safety.",
+      "old_sha256": "471c104f319e5d8ac9746aea71df01127261682420b2bca5673ba279a7ad5cb0",
+      "new_sha256": "7d2e03efe7e6c2fb42e41c861bf86c5b90d1ab5130325c4f1063c5bed238ab95"
+    },
+    {
+      "file": "net/netfilter/xt_qtaguid.c",
+      "reason": "Candidate mandatory cleanup policy: the real net_device notifier must process UNREGISTER even while passive so cached bindings cannot survive teardown. Preserve suppression of UP/DOWN/other events while passive and all original packet, proc and control permission paths. Requires the preceding idempotent pointer-identity detach edit; not complete runtime or namespace accounting validation.",
+      "old_sha256": "7d2e03efe7e6c2fb42e41c861bf86c5b90d1ab5130325c4f1063c5bed238ab95",
+      "new_sha256": "2e81f9dd9b58ea369670882ad83ff99e56145c5ca50e267a37c495e1e995bc2e"
+    },
+    {
+      "file": "net/netfilter/xt_qtaguid.c",
+      "reason": "Document the candidate passive accounting policy: suppress optional tracking, never mandatory cleanup; preserve the final four real device counters instead of leaving a cached device pointer or silently zeroing counters.",
+      "old_sha256": "2e81f9dd9b58ea369670882ad83ff99e56145c5ca50e267a37c495e1e995bc2e",
+      "new_sha256": "005a86d424530564bfca690cde2a06650b129801768e5aeaa6e9eafe1d18666a"
+    }
+  ],
+  "policy": {
+    "passive_up_down_and_other_events": "Keep suppressed as in original net_device notifier.",
+    "passive_unregister": "Process mandatory final snapshot/detach via existing pointer-identity update and lock, even while passive.",
+    "final_stats": "Sample four real device counters once for active pointer matches and accumulate once before clearing. Do not read already detached/untracked driver stats.",
+    "passive_is_not_a_counter_freeze": "The final device snapshot can include traffic while passive; this candidate deliberately preserves final raw device counters. Full Android accounting semantics still require validation.",
+    "ipv4_ipv6_address_notifiers": "Unchanged. Mandatory device lifetime retirement belongs to the registered net_device notifier, not to optional address notifications.",
+    "proc_packet_control_paths": "Unchanged; this patch does not re-enable proc output or packet/tag tracking while passive."
+  },
+  "reviewed_static_facts": {
+    "original_source_has_root_writable_passive_parameter": true,
+    "normal_iface_initialization_checks_netdevice_notifier_registration": true,
+    "all_other_source_changes_are_inherited_detach_or_policy_comment": true
+  },
+  "host_validation": [
+    "Compile and execute actual notifier and detach replacement bodies with instrumented stats/list/lock stubs.",
+    "DOWN, pause, rename-after-DOWN, UNREGISTER, resume, with two pointer aliases and a distinct same-name device.",
+    "Reject original passive guard and an overbroad guard that resumes optional UP/DOWN events.",
+    "128 duplicate notifications with changing passive values after simulated teardown; no retired-device stats call or double accumulation.",
+    "Passive-from-startup untracked teardown and normal non-passive UP/UNREGISTER.",
+    "Verify exact edit chain, original first edit, and fail-closed repeated application."
+  ],
+  "remaining_integration_gates": [
+    "Kernel notifier/parameter/read concurrency and driver-private resource lifetime stress, including lockdep/KASAN where feasible.",
+    "Name-only create/reactivation, packet/tag attribution and identical interface names across network namespaces.",
+    "Historical alias counter duplication, rename attribution, namespace visibility and Android UID/tag permission/accounting equivalence.",
+    "Initialization failure rollback after notifier registration and later proc/misc/match failures.",
+    "Actual board boot, recovery and Android/Droidspaces functionality."
+  ],
+  "ci_run_url": "https://github.com/amirmasoud15/3/actions/runs/48397773942",
+  "ci_result_at_recording": "success",
+  "kernel_feature_enabled": false,
+  "linked_into_candidate_kernel": false,
+  "lifecycle_fix_validated": false,
+  "runtime_tested": false,
+  "ready_for_flash": false,
+  "compile_probe_passed": true,
+  "immutable_ci_evidence": "config/arm32-probes/48397773942.json"
+}

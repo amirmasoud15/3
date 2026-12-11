@@ -1,0 +1,55 @@
+{
+  "scope": "User-authorized public original stock system archive plus SEPARATE reversible launcher preview. No customized firmware or device test.",
+  "archive_run_id": 48269439910,
+  "archive_run_url": "https://github.com/amirmasoud15/3/actions/runs/48269439910",
+  "archive_run_conclusion": "success",
+  "source_revision": "9da7a098a29c7cd34e20134a24e68ffd671dc04c",
+  "release_url": "https://github.com/amirmasoud15/3/releases/tag/stock-ui-base-48269439910-1",
+  "assets": [
+    {
+      "name": "SHA256SUMS",
+      "bytes": 189,
+      "url": "https://github.com/amirmasoud15/3/releases/download/stock-ui-base-48269439910-1/SHA256SUMS"
+    },
+    {
+      "name": "stock-home-preview-v0.1.apk",
+      "bytes": 16787,
+      "url": "https://github.com/amirmasoud15/3/releases/download/stock-ui-base-48269439910-1/stock-home-preview-v0.1.apk"
+    },
+    {
+      "name": "stock-system-original.img.gz",
+      "bytes": 779147810,
+      "url": "https://github.com/amirmasoud15/3/releases/download/stock-ui-base-48269439910-1/stock-system-original.img.gz"
+    },
+    {
+      "name": "stock-ui-base-inventory.json",
+      "bytes": 22582,
+      "url": "https://github.com/amirmasoud15/3/releases/download/stock-ui-base-48269439910-1/stock-ui-base-inventory.json"
+    }
+  ],
+  "small_assets_publication_run": "https://github.com/amirmasoud15/3/actions/runs/48270124013",
+  "small_assets_publication_revision": "63035be",
+  "original_system_raw_sha256": "b35290109fc577760f1f7f812145b67a2c57d981ffa8c066bdc4a584e06c374d",
+  "original_system_gzip_sha256": "d8925d5383d284ed5aade3bea3b8e78050f2032af3fe483d7e8f1388cf5b046d",
+  "original_system_gzip_bytes": 779147810,
+  "stock_apk_count": 70,
+  "home_preview_apk_sha256": "ce4e0e0250e23443c2d55c0d0e69113235f82444fe1ca112305145a4918a8bb3",
+  "home_preview_apk_bytes": 16787,
+  "compiled_aligned_signature_verified_in_CI": true,
+  "stock_system_modified": false,
+  "preview_integrated_into_system": false,
+  "stock_launcher_removed_or_disabled": false,
+  "preview_requires_privileged_permissions": false,
+  "device_written": false,
+  "device_UI_remote_RAM_performance_tested": false,
+  "hotspot_fixed_by_UI_preview": false,
+  "local_tests": {
+    "dedicated_run": 3,
+    "dedicated_passed": 3,
+    "full_suite_run": 362,
+    "full_suite_passed": 317,
+    "full_suite_skipped": 45,
+    "failures": 0
+  },
+  "ready_for_flash": false
+}

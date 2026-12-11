@@ -1,0 +1,257 @@
+{
+  "scope": "GXLX2 typed stock clock-mode-table source/host/object/full reference link evidence; NOT complete HDMI, board kernel or Android10 boot proof",
+  "source_revision": "b71697da3e78fbe53aae13efeba74b4a771e8f10",
+  "run_id": 47846757977,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47846757977",
+  "job_id": 146724459262,
+  "conclusion": "success",
+  "evidence_transport": "GitHub check-run notices; artifact metadata only, binaries not downloaded",
+  "profile_sha256": "834ada8e7c4c2768deb74fa72fa1a9b93fbb799408ad337a9ce09af7d852b0c4",
+  "source_generator_sha256": "a6cea8fd0db1a64c4952639f6fa85b0898b3a5cda4166989f0882fbdc06175e6",
+  "comparator_sha256": "37e8f3d82827c14c7b4633e15ea242da3fe09bd34023992c657f299c85105dcd",
+  "source_preparation": {
+    "scope": "Stock-derived GXLX2 clock-mode tables and type16-only row selection; NOT full HDMI/board port",
+    "source_before_sha256": "e80a1a0e3295e2a2eb616e2b3dd0531741769f44de2f04bccbbe6940563ec976",
+    "source_after_sha256": "770cbef07141c95febf0b20a28f473520625b30df2468d20c5d4ddb149fcdab9",
+    "header_sha256": "aad11e5cc75d4f8c989db5ed0eaf46b906283ddf47ccc2a7363c29305436e1f0",
+    "rows_recovered": 55,
+    "real_vic_names_stock_reference_matched": 52,
+    "fake_vic_preserved_without_invented_format": 512,
+    "stock_sentinel": 795,
+    "reference_sentinel": 796,
+    "generated_header": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/stock-gxlx2-clock-tables.h",
+    "type16_only_selects_stock_tables": true,
+    "other_chips_keep_reference_tables": true,
+    "all_stock_table_pll_rates_supported_by_native_helper": false,
+    "stock_noop_pll_rates_preserved": [
+      3960000,
+      4640625,
+      4950000,
+      5568750
+    ],
+    "lookup_consumer_rewritten_and_requires_regression_test": true,
+    "full_hdmi_clock_path_verified": false,
+    "full_hdmi_port_complete": false,
+    "kernel_linked": false,
+    "boot_image_created": false,
+    "hardware_tested": false,
+    "flash_approved": false
+  },
+  "host_consumer_regression": {
+    "consumer_cases": 2624000,
+    "stock_type16_cases": 131200,
+    "legacy_and_other_type_cases": 2492800,
+    "pre_port_type16_mismatches": 344,
+    "stock_type16_accepted_cases": 2620,
+    "scope": "Actual old/new clock-consumer C with intercepted clock helpers; stock oracle read independently as raw words. NOT physical clock execution.",
+    "profile_sha256": "834ada8e7c4c2768deb74fa72fa1a9b93fbb799408ad337a9ce09af7d852b0c4",
+    "harness_sha256": "0a2c6615e34b84f5d2fb6319173d234e7aa783f5ea9f09e63d6b3c1ed18e8d77",
+    "candidate_source_sha256": "770cbef07141c95febf0b20a28f473520625b30df2468d20c5d4ddb149fcdab9",
+    "typed_header_sha256": "aad11e5cc75d4f8c989db5ed0eaf46b906283ddf47ccc2a7363c29305436e1f0",
+    "yuv422_depth_override_and_frame_packing_precedence_checked": true,
+    "enci_encp_sspll_call_sequence_checked": true,
+    "all_vics_0_to_1024_checked": true,
+    "unknown_vics_do_not_fall_back_to_reference_for_type16": true,
+    "full_hdmi_clock_path_verified": false,
+    "hardware_tested": false,
+    "boot_image_created": false,
+    "flash_approved": false
+  },
+  "actual_arm64_object_and_linked_kernel": {
+    "object": {
+      "scope": "Real HDMI hw_clk.o numeric-table verification",
+      "elf_sha256": "4339c69fbac7e0d057a74a9bdf17b90771c1474c88d5e8e7b04712057e1b3927",
+      "machine": "EM_AARCH64",
+      "row_bytes": 68,
+      "tables_checked": 4,
+      "rows_checked": 55,
+      "translated_stock_table_bytes_match": true,
+      "kernel_linked": false,
+      "full_hdmi_clock_path_verified": false,
+      "hardware_tested": false,
+      "boot_image_created": false,
+      "flash_approved": false
+    },
+    "linked_kernel": {
+      "scope": "Real HDMI clock driver vmlinux numeric-table verification",
+      "elf_sha256": "8859bde6326660880febf547973ce898dfc158f97e12ab327e6ba95211e124a7",
+      "machine": "EM_AARCH64",
+      "row_bytes": 68,
+      "tables_checked": 4,
+      "rows_checked": 55,
+      "translated_stock_table_bytes_match": true,
+      "kernel_linked": true,
+      "full_hdmi_clock_path_verified": false,
+      "hardware_tested": false,
+      "boot_image_created": false,
+      "flash_approved": false
+    }
+  },
+  "full_reference_kernel_link": {
+    "state": "gxlx-stock-data-port-linked-in-reference-kernel-NOT-FOR-FLASH",
+    "release": "4.9.337-arena-gxlx-modes",
+    "kernel": {
+      "elf_bits": 64,
+      "machine": "EM_AARCH64",
+      "elf_type": "ET_DYN",
+      "relocatable_config": true,
+      "executable_entry_checked": true
+    },
+    "Image": {
+      "sha256": "974255c10b2a3e9d25183c4d8675c0af54fcf136d102bb4e786ec77e2e175018",
+      "size_bytes": 25294856
+    },
+    "kernel_config": {
+      "sha256": "e963f28c6ef6c4bd8ecae05e19b51616e6bc77789b0805ec7f776b1822d5acd9",
+      "size_bytes": 139890
+    },
+    "Module.symvers": {
+      "sha256": "bd25c321bfad3330207ac22d443e65a69243a4ef5071e7987739c96e0b278a05",
+      "size_bytes": 545041
+    },
+    "kernel_export_count": 10026,
+    "gxlx_init_and_tables_present_in_vmlinux": true,
+    "exact_board_config_verified": false,
+    "hardware_tested": false,
+    "boot_image_created": false,
+    "flash_approved": false,
+    "full_stock_parity_verified": false,
+    "external_modules_checked_in_this_step": false
+  },
+  "external_modules_abi_crc": {
+    "stage": "P00-reference-link",
+    "state": "reference-kernel-and-modules-linked-NOT-FOR-FLASH",
+    "kernel_release": "4.9.337-arena-gxlx-modes",
+    "kernel_source_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "kernel_config": {
+      "sha256": "e963f28c6ef6c4bd8ecae05e19b51616e6bc77789b0805ec7f776b1822d5acd9",
+      "size_bytes": 139890
+    },
+    "Image": {
+      "sha256": "974255c10b2a3e9d25183c4d8675c0af54fcf136d102bb4e786ec77e2e175018",
+      "size_bytes": 25294856
+    },
+    "vmlinux": {
+      "sha256": "8859bde6326660880febf547973ce898dfc158f97e12ab327e6ba95211e124a7",
+      "size_bytes": 224679016,
+      "elf_bits": 64,
+      "machine": "EM_AARCH64",
+      "elf_type": "ET_DYN",
+      "relocatable_config": true,
+      "executable_entry_checked": true
+    },
+    "Module.symvers": {
+      "sha256": "bd25c321bfad3330207ac22d443e65a69243a4ef5071e7987739c96e0b278a05",
+      "size_bytes": 545041
+    },
+    "kernel_export_count": 10026,
+    "modules": {
+      "P01": {
+        "sha256": "81a34c14737430192b68adef7666d02060e5b3d07097741cb56d6b0b5a6e8552",
+        "size_bytes": 41098000,
+        "elf_bits": 64,
+        "machine": "EM_AARCH64",
+        "vermagic": "4.9.337-arena-gxlx-modes SMP preempt mod_unload modversions aarch64",
+        "aliases": [
+          "sdio:c*v037Ad7608*",
+          "sdio:c*v037Ad6602*"
+        ],
+        "versioned_symbol_count": 200,
+        "checked_kernel_import_count": 199,
+        "kernel_symbol_crcs_match": true,
+        "board_install_approved": false,
+        "hardware_tested": false
+      },
+      "P02": {
+        "sha256": "0be0e5eccf5eb2e2d2e443481240c5dd65ea819954e42ac9eb6bb2659ccab19c",
+        "size_bytes": 968392,
+        "elf_bits": 64,
+        "machine": "EM_AARCH64",
+        "vermagic": "4.9.337-arena-gxlx-modes SMP preempt mod_unload modversions aarch64",
+        "aliases": [
+          "sdio:c*v037Ad7666*",
+          "sdio:c*v037Ad7668*",
+          "sdio:c*v037Ad6632*",
+          "sdio:c*v037Ad6630*"
+        ],
+        "versioned_symbol_count": 91,
+        "checked_kernel_import_count": 90,
+        "kernel_symbol_crcs_match": true,
+        "board_install_approved": false,
+        "hardware_tested": false
+      },
+      "P06-gpu": {
+        "sha256": "e3c9386cb80eddc3e58003a75f2ca429abc79c296bd28487a2564a5d87fca7d5",
+        "size_bytes": 647816,
+        "elf_bits": 64,
+        "machine": "EM_AARCH64",
+        "vermagic": "4.9.337-arena-gxlx-modes SMP preempt mod_unload modversions aarch64",
+        "aliases": [
+          "of:N*T*Carm,mali-470C*",
+          "of:N*T*Carm,mali-470",
+          "of:N*T*Carm,mali-450C*",
+          "of:N*T*Carm,mali-450",
+          "of:N*T*Carm,mali-400C*",
+          "of:N*T*Carm,mali-400",
+          "of:N*T*Carm,mali-300C*",
+          "of:N*T*Carm,mali-300"
+        ],
+        "versioned_symbol_count": 188,
+        "checked_kernel_import_count": 187,
+        "kernel_symbol_crcs_match": true,
+        "board_install_approved": false,
+        "hardware_tested": false
+      }
+    },
+    "board_dt_verified": false,
+    "android10_runtime_verified": false,
+    "hardware_tested": false,
+    "boot_image_created": false,
+    "flash_approved": false,
+    "new_arm32_build_performed": false,
+    "scope": "All three modules relinked for the new GXLX stock-data reference kernel; NOT a board release",
+    "source_port": "ports/android10-arm64/board/port.json",
+    "external_modules_relinked_for_this_release": true
+  },
+  "report_artifacts": [
+    {
+      "id": 16072837719,
+      "node_id": "MDg6QXJ0aWZhY3QxNjA3MjgzNzcxOQ==",
+      "name": "GXLX2-HDMI-mode-tables-link-reports-NOT-A-BOOT",
+      "size_in_bytes": 143352,
+      "url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16072837719",
+      "archive_download_url": "https://api.github.com/repos/amirmasoud15/3/actions/artifacts/16072837719/zip",
+      "expired": false,
+      "digest": "sha256:d3ebc75c83c1eccf98dd466e65fcd56a0daf93a33a927c6809de02a18277415b",
+      "created_at": "2026-12-07T14:59:29Z",
+      "updated_at": "2026-12-07T14:59:29Z",
+      "expires_at": "2026-12-21T14:59:28Z",
+      "workflow_run": {
+        "id": 47846757977,
+        "repository_id": 1485467496,
+        "head_repository_id": 1485467496,
+        "head_branch": "arena/f2a80eb2-3",
+        "head_sha": "b71697da3e78fbe53aae13efeba74b4a771e8f10"
+      }
+    }
+  ],
+  "warnings": [
+    "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ],
+  "scoped_gates": {
+    "source_semantic_mapping": true,
+    "actual_consumer_host_regression": true,
+    "real_arm64_object_data": true,
+    "full_reference_link_data_and_module_abi": true
+  },
+  "scoped_gates_percent": 100,
+  "hardware_validation_percent": 0,
+  "full_hdmi_clock_path_verified": false,
+  "full_hdmi_port_complete": false,
+  "final_board_config_verified": false,
+  "android10_ramdisk_complete": false,
+  "boot_image_created": false,
+  "dump_created": false,
+  "hardware_tested": false,
+  "flash_approved": false
+}

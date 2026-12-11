@@ -1,0 +1,99 @@
+{
+  "scope": "GXLX2 HDMI register-map/MMIO and SC2-class separation stage; NOT full HDMI/board port",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "reference_files_sha256": {
+    "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h": "5023dabd0e0b47d41781eef603e035a6c3d9f2abd76d35a1dab47751300f259a",
+    "drivers/amlogic/media/vout/hdmitx/Kconfig": "c3e0754c33b7f898d54040ba4b7620c4c79896f088199e13ee22cd746e05d689",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c": "5c65f286b38926f7b4b594192ee366c92e96c615c195c58667732f45d3160a1e",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/mach_reg.h": "6a225a883fab63a8ffeb38581c939bc255b9b509e69c58dc3d3d22cd68f1e162",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c": "f0c98d850c402ea2354f514297745aa6d67783cc24e7f0aa56d9ea79f1dc9806",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c": "328fd4a07c924edf42c9a3059201e77746852d02796baecccc85cc54f4933951",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c": "adef6e04e93d5fff6e0096f4e0bb13eb7b493c4c6794798424179caa6d72e81f",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main_drm.c": "9ef718a2e9ae25bc2c90a59f6dbd9297dd2f9d283a75610297d9e31afbc0c940"
+  },
+  "stock_functions": {
+    "hd_read_reg": {
+      "address": 3232032288,
+      "bytes": 296,
+      "sha256": "0b7523e14bdd5a633da55ef1b4230e561d298be2f96ce61ff51784b000c7c576"
+    },
+    "hd_write_reg": {
+      "address": 3232032584,
+      "bytes": 272,
+      "sha256": "660bf968612dc51d9754d3ce0ac8c960784ec516aa587e4f86f3fb8b662ed4a3"
+    },
+    "hdmitx_rd_reg": {
+      "address": 3232033864,
+      "bytes": 60,
+      "sha256": "a9011b5c54c7bfc95229b789f795e071499bd5aa2996c14401969814d3c6b8c1"
+    },
+    "hdmitx_wr_reg": {
+      "address": 3232034612,
+      "bytes": 68,
+      "sha256": "d34c21b9ee085868ca11abe526e5b4f940313e96835fded755c8561e76aaea38"
+    },
+    "hdmitx_rd_reg_g12a": {
+      "address": 3232033520,
+      "bytes": 344,
+      "sha256": "e9fbea560c58458b15d94d3562416af94a3dee4033dba46dd6435f8597c39320"
+    },
+    "hdmitx_wr_reg_g12a": {
+      "address": 3232034300,
+      "bytes": 312,
+      "sha256": "cca2706bac800efe8e210df3f132022a9f10a8a82fe68b773d1e9b79634892d0"
+    },
+    "hdmitx_rd_reg_normal": {
+      "address": 3232033428,
+      "bytes": 92,
+      "sha256": "69c772f4abcb2010e5f0c4d42f8ffe4eeb26930d9b868d15a4f45246d633a749"
+    },
+    "hdmitx_wr_reg_normal": {
+      "address": 3232034212,
+      "bytes": 88,
+      "sha256": "d43d2928a65c20a95b61113f47d97662452756521e8a389f82bfcf4234bfbdb4"
+    }
+  },
+  "stock_control_words": {
+    "0xc0a4e64c": 3813801990,
+    "0xc0a4e650": 436207624,
+    "0xc0a4e6b4": 3851702272,
+    "0xc0a4e778": 3813867526,
+    "0xc0a4e77c": 436207624,
+    "0xc0a4e7e4": 3850723328,
+    "0xc0a4ec6c": 3813867529,
+    "0xc0a4ec70": 3388997633,
+    "0xc0a4ef60": 3813867529,
+    "0xc0a4ef64": 3388997633,
+    "0xc0a4eb14": 3813867536,
+    "0xc0a4eb20": 167772194,
+    "0xc0a4eb28": 167772192,
+    "0xc0a4eb30": 3808507486,
+    "0xc0a4eb84": 3851829248,
+    "0xc0a4ebf4": 3856023552,
+    "0xc0a4ee40": 3808507486,
+    "0xc0a4ee94": 3850780672,
+    "0xc0a4ef00": 3854974976
+  },
+  "sc2_comparison_counts": {
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c": {
+      "ge": 9,
+      "lt": 3
+    },
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c": {
+      "ge": 14,
+      "lt": 1
+    }
+  },
+  "feature_config": "AMLOGIC_GXLX2_HDMI_MMIO_PORT",
+  "feature_default": "n",
+  "kernel_release": "4.9.337-arena-gxlx-mmio",
+  "stock_semantics_review": [
+    "For ic_type=16, hd_read_reg/hd_write_reg take the ordinary 32-bit MMIO path, not the TXLX-only bus accessor path (type=6).",
+    "Stock hdmitx_rd_reg/wr_reg select the G12A register-access routine for chip IDs greater than 9, including GXLX2=16.",
+    "The G12A routine uses byte access for DWC and TOP offsets 0x2000..0x365e, word access for other TOP offsets, and secure-monitor fallback for encoded regions 0x01/0x11.",
+    "Native reference readl/writel/readb/writeb and arm_smccc_smc helpers are retained; ARM32 instructions and pointers are not copied into ARM64 code."
+  ],
+  "full_hdmi_port_complete": false,
+  "hardware_tested": false,
+  "flash_approved": false
+}

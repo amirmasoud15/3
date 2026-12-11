@@ -1,0 +1,161 @@
+name: Stock firmware intake (read-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      public_file_id:
+        description: "Optional temporarily public Drive file ID; do not supply a private credential"
+        required: false
+        type: string
+      public_image:
+        description: "Image corresponding to the public file ID"
+        required: false
+        default: system.img
+        type: choice
+        options:
+          - system.img
+          - vendor.img
+          - odm.img
+          - product.img
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/stock-firmware-intake.yml"
+      - "tools/firmware_intake.py"
+      - "tools/hardware_probe.py"
+      - "tools/stock_boot_audit.py"
+      - "tests/test_hardware_probe.py"
+      - "tests/test_firmware_intake.py"
+      - "config/stock-firmware.json"
+      - "tools/requirements-firmware.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stock-firmware-intake-${{ github.ref }}-${{ github.event_name }}-${{ inputs.public_image || 'private' }}
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    if: github.event_name != 'workflow_dispatch' || inputs.public_file_id == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out current branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Run offline safety tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Check private Drive configuration
+        id: access
+        env:
+          HAS_ACCOUNT: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON != '' }}
+          HAS_FILE_IDS: ${{ secrets.STOCK_DRIVE_FILE_IDS != '' }}
+        run: |
+          if [ "$HAS_ACCOUNT" = true ] && [ "$HAS_FILE_IDS" = true ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Private Drive access is not configured; firmware download and analysis have NOT run.'
+            {
+              echo '## Setup required — firmware NOT analyzed'
+              echo 'Offline safety tests ran. No firmware was downloaded.'
+              echo 'Configure GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON and STOCK_DRIVE_FILE_IDS as Actions repository secrets.'
+              echo 'Share only the four required images with the service account as Viewer; do not make them public.'
+              echo 'See docs/github-actions-intake.fa.md, then re-run this workflow run.'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Install intake dependencies
+        if: steps.access.outputs.ready == 'true'
+        run: |
+          python -m pip install -r tools/requirements-firmware.txt
+          command -v debugfs >/dev/null || {
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y e2fsprogs
+          }
+          python -m unittest discover -s tests -v
+
+      - name: Download and verify four private images
+        if: steps.access.outputs.ready == 'true'
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+          STOCK_DRIVE_FILE_IDS: ${{ secrets.STOCK_DRIVE_FILE_IDS }}
+        run: python tools/firmware_intake.py download --directory .cache/stock-actions
+
+      - name: Inspect metadata without mounting or executing firmware
+        if: steps.access.outputs.ready == 'true'
+        run: python tools/firmware_intake.py inspect --directory .cache/stock-actions --deep-audit
+
+      # Public repository artifacts are not a private transfer channel. Even the
+      # filtered report requires explicit opt-in; raw images are never uploaded.
+      - name: Upload filtered report (private repo or explicit public opt-in)
+        if: >-
+          steps.access.outputs.ready == 'true' &&
+          (github.event.repository.private || vars.STOCK_ALLOW_PUBLIC_REPORT == 'true')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: stock-firmware-filtered-report
+          path: reports/stock-intake.json
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Remove downloaded firmware and local report
+        if: always()
+        run: rm -rf -- .cache/stock-actions reports/stock-intake.json
+
+  public-intake:
+    if: github.event_name == 'workflow_dispatch' && inputs.public_file_id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out current branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Run offline safety tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Install public-download dependencies
+        run: |
+          python -m pip install -r tools/requirements-firmware.txt
+          command -v debugfs >/dev/null || {
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y e2fsprogs
+          }
+          python -m unittest discover -s tests -v
+
+      # IDs come from the event file, never shell interpolation or checked-in links.
+      - name: Download and verify temporarily public image
+        run: python tools/firmware_intake.py public-download --directory .cache/stock-actions
+
+      - name: Inspect verified image without mounting
+        run: python tools/firmware_intake.py inspect-public --directory .cache/stock-actions --deep-audit
+
+      - name: Upload filtered report (private repo or explicit public opt-in)
+        if: github.event.repository.private || vars.STOCK_ALLOW_PUBLIC_REPORT == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: stock-firmware-filtered-report
+          path: reports/stock-intake.json
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Remove downloaded firmware and local report
+        if: always()
+        run: rm -rf -- .cache/stock-actions reports/stock-intake.json

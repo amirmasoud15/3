@@ -1,0 +1,794 @@
+{
+  "scope": "AO helper source hardening and isolated stock/native simulated-access verification, NOT full VPU power port",
+  "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "target_selection": {
+    "dt_id": "gxlx2_p291_2g",
+    "provenance": "User confirmed P291 and 2GB; no live DT readback"
+  },
+  "source_patch_sha256": "db20e48c1f940935c8247f59efc1eef5a39b8684dc616320571241bd21c56839",
+  "preparation": {
+    "source": "drivers/amlogic/media/common/vpu/vpu_reg.c",
+    "before_sha256": "a6808fcf94cdd9bd39e700a84bc8672de77dbd032c7596802d5641c5edf84897",
+    "after_sha256": "04245f0d54d4cd22452c04789e6e8a47e342b9fbe9feb26d5d05b42be7729e66",
+    "scope": "AO helper input validation and defined 32-bit masking only",
+    "invalid_inputs_make_no_bus_calls": true,
+    "stock_malformed_iso_rows_copied": false,
+    "full_kernel_link_verified": false,
+    "hardware_tested": false,
+    "flash_approved": false
+  },
+  "verification": {
+    "scope": "Real stock AO helper + bus functions on synthetic RAM; actual hardened native helper with bus hooks",
+    "stock_consumer_ao_replays": {
+      "vpu_power_on": [
+        {
+          "arguments": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              1,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              1,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              0,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              0,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            10019,
+            0,
+            1,
+            1
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              10019,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              10019,
+              4,
+              2779077208
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            10019,
+            0,
+            18,
+            1
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              10019,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              10019,
+              4,
+              2778815066
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            10019,
+            0,
+            17,
+            1
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              10019,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              10019,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              1,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              1,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              0,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              0,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              1,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              1,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              0,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              0,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            10019,
+            0,
+            1,
+            1
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              10019,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              10019,
+              4,
+              2779077208
+            ]
+          ],
+          "native_hardened_calls": []
+        }
+      ],
+      "vpu_power_off": [
+        {
+          "arguments": [
+            1,
+            9,
+            1,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              1,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              1,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              0,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              0,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            1,
+            8,
+            1,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              1,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              1,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              0,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              0,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            10019,
+            1,
+            1,
+            1
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              10019,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              10019,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            1,
+            8,
+            1,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              1,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              1,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              0,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              0,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            10019,
+            1,
+            1,
+            1
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              10019,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              10019,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            10019,
+            1,
+            18,
+            1
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              10019,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              10019,
+              4,
+              2779077210
+            ]
+          ],
+          "native_hardened_calls": []
+        },
+        {
+          "arguments": [
+            10019,
+            1,
+            17,
+            1
+          ],
+          "stock_simulated_accesses": [
+            [
+              "read",
+              10019,
+              4,
+              2779077210
+            ],
+            [
+              "write",
+              10019,
+              4,
+              2779208282
+            ]
+          ],
+          "native_hardened_calls": []
+        }
+      ]
+    },
+    "stock_consumer_replays_are_independent_seeded_calls_not_continuous_bus_state": true,
+    "native_elf_sha256": "9bad5811761dc6997d8008f9a5361ab3a67a98763766b8d51c6ebdf9ae054e8e",
+    "native_valid_cases_passed": 2112,
+    "native_invalid_cases_passed": 33,
+    "stock_valid_case_comparisons": [
+      {
+        "arguments": [
+          232,
+          0,
+          8,
+          1
+        ],
+        "seed": 2779077210,
+        "stock_simulated_accesses": [
+          [
+            "read",
+            232,
+            4,
+            2779077210
+          ],
+          [
+            "write",
+            232,
+            4,
+            2779077210
+          ]
+        ],
+        "native_bus_calls": [
+          [
+            "read",
+            232
+          ],
+          [
+            "write",
+            232,
+            2779077210
+          ]
+        ]
+      },
+      {
+        "arguments": [
+          232,
+          1,
+          9,
+          1
+        ],
+        "seed": 2779077210,
+        "stock_simulated_accesses": [
+          [
+            "read",
+            232,
+            4,
+            2779077210
+          ],
+          [
+            "write",
+            232,
+            4,
+            2779077210
+          ]
+        ],
+        "native_bus_calls": [
+          [
+            "read",
+            232
+          ],
+          [
+            "write",
+            232,
+            2779077210
+          ]
+        ]
+      },
+      {
+        "arguments": [
+          232,
+          43981,
+          8,
+          16
+        ],
+        "seed": 2779077210,
+        "stock_simulated_accesses": [
+          [
+            "read",
+            232,
+            4,
+            2779077210
+          ],
+          [
+            "write",
+            232,
+            4,
+            2779499866
+          ]
+        ],
+        "native_bus_calls": [
+          [
+            "read",
+            232
+          ],
+          [
+            "write",
+            232,
+            2779499866
+          ]
+        ]
+      },
+      {
+        "arguments": [
+          0,
+          255,
+          0,
+          8
+        ],
+        "seed": 2779077210,
+        "stock_simulated_accesses": [
+          [
+            "read",
+            0,
+            4,
+            2779077210
+          ],
+          [
+            "write",
+            0,
+            4,
+            2779077375
+          ]
+        ],
+        "native_bus_calls": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0,
+            2779077375
+          ]
+        ]
+      },
+      {
+        "arguments": [
+          232,
+          305419896,
+          0,
+          32
+        ],
+        "seed": 2779077210,
+        "stock_simulated_accesses": [
+          [
+            "read",
+            232,
+            4,
+            2779077210
+          ],
+          [
+            "write",
+            232,
+            4,
+            305419896
+          ]
+        ],
+        "native_bus_calls": [
+          [
+            "read",
+            232
+          ],
+          [
+            "write",
+            232,
+            305419896
+          ]
+        ]
+      }
+    ],
+    "stock_anomalies_not_copied": [
+      {
+        "arguments": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "seed": 2779077210,
+        "stock_simulated_accesses": [
+          [
+            "read",
+            1,
+            4,
+            2779077210
+          ],
+          [
+            "write",
+            1,
+            4,
+            2779077210
+          ]
+        ],
+        "native_hardened_calls": []
+      },
+      {
+        "arguments": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seed": 2779077210,
+        "stock_simulated_accesses": [
+          [
+            "read",
+            0,
+            4,
+            2779077210
+          ],
+          [
+            "write",
+            0,
+            4,
+            2779077210
+          ]
+        ],
+        "native_hardened_calls": []
+      },
+      {
+        "arguments": [
+          10019,
+          1,
+          17,
+          1
+        ],
+        "seed": 2779077210,
+        "stock_simulated_accesses": [
+          [
+            "read",
+            10019,
+            4,
+            2779077210
+          ],
+          [
+            "write",
+            10019,
+            4,
+            2779208282
+          ]
+        ],
+        "native_hardened_calls": []
+      }
+    ],
+    "all_528_valid_32bit_fields_tested_with_four_patterns": true,
+    "full_width_field_native_defined_and_stock_machine_code_sample_equal": true,
+    "stock_aobus_limit_fixture": "DT size minus one, synthetic runtime state, not live readback",
+    "real_mmio_exposed": false,
+    "full_power_iso_parity_proven": false,
+    "full_kernel_link_verified": false,
+    "hardware_tested": false,
+    "flash_approved": false
+  },
+  "compiler": {
+    "distribution": "ziglang 0.13.0 / Clang 18.1.6",
+    "target": "aarch64-linux-musl",
+    "flags": [
+      "-O2",
+      "-fno-lto",
+      "-Wall",
+      "-Werror",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-nostdlib",
+      "-static",
+      "-Wl,-e,vpu_ao_setb",
+      "-Wl,--no-gc-sections"
+    ],
+    "warnings_disabled": false,
+    "probe_source_sha256": "deed0d88d196e2f41e6658bb7b21c85a85068d2b41d40343d3a7b001e5c85fa4"
+  },
+  "tests": {
+    "new_tests_run": 9,
+    "new_tests_passed": 9,
+    "full_suite_run": 310,
+    "full_suite_passed": 292,
+    "full_suite_skipped": 18,
+    "full_suite_failures": 0
+  },
+  "limits": [
+    "Real stock vpu_ao_setb and aml_read/write_aobus instructions execute against synthetic RAM, NOT MMIO",
+    "mcount/printk/debug_io are intercepted; tracing does not model all instrumentation side effects",
+    "AO base and size-1 limit are explicit synthetic runtime fixtures using pinned DT range, not live iomap state",
+    "Each replay starts with the same seed independently; no continuous hardware sequence or register side effects are modeled",
+    "Unaligned synthetic RAM access is allowed by the emulator; actual MMIO may fault or behave differently",
+    "All valid bitfield bounds are tested with four value/seed patterns, not every 32-bit input value",
+    "Reference helper has vpu_ioremap_flag behavior outside this extracted function; no ioremap routing change is claimed",
+    "Invalid-input rejection intentionally does not reproduce malformed stock calls",
+    "The old 1L expression is potentially undefined on ARM32 for full width; sampled compiled stock behavior equals the explicit defined native mask",
+    "Full power sequencing, module numbering, delays, kernel linking, and live boot remain unresolved"
+  ],
+  "full_kernel_link_verified": false,
+  "full_vpu_port_complete": false,
+  "hardware_tested": false,
+  "boot_image_created": false,
+  "dump_created": false,
+  "device_written": false,
+  "working_v1_3_modified": false,
+  "flash_approved": false
+}

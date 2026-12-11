@@ -1,0 +1,60 @@
+name: Publish verified ARM32 build-only candidate
+on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths: [".github/workflows/publish-stock-arm32-candidate.yml"]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful stock-arm32-droidspaces-kernel workflow run
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # Bootstrap delivery is pinned to the first successful build+fit run.
+      RUN_ID: ${{ inputs.run_id || '48349364813' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify provenance and download only the public build report artifact
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess
+          run_id=os.environ['RUN_ID']
+          if not run_id.isdigit():raise ValueError('Numeric Actions run ID required')
+          run=json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+run_id]))
+          if (run['conclusion']!='success' or run['head_branch']!='arena/f2a80eb2-3' or run['path']!='.github/workflows/stock-arm32-droidspaces-kernel.yml'):
+              raise ValueError('Only a successful build/fit on the tracked branch can be published')
+          subprocess.run(['gh','run','download',run_id,'--name','Stock-derived-ARM32-kernel-comparison-NOT-FOR-FLASH','--dir','.cache/arm32-publish'],check=True)
+          from pathlib import Path
+          src=Path('.cache/arm32-publish');out=Path('deliverables/stock-arm32');out.mkdir(parents=True,exist_ok=True)
+          fit=json.loads((src/'boot-fit.json').read_text())
+          config=json.loads((src/'config-result.json').read_text())
+          if (not fit['fits_whole_boot_partition'] or fit['vmlinux_architecture']!='ELF32 EM_ARM' or not config['all_requested_container_options_resolved'] or config['architecture_or_security_errors']):
+              raise ValueError('Build provenance or fit/config checks failed')
+          import hashlib
+          kernel=(src/'kernel-ARM32-EXPERIMENTAL.zImage').read_bytes()
+          if len(kernel)!=fit['kernel_zimage_bytes'] or kernel[36:40]!=bytes.fromhex('18286f01'):
+              raise ValueError('Published kernel does not match build size/ARM zImage format')
+          # Exact allowlist: never copy a boot, ramdisk, DT or private config here.
+          names=['kernel-ARM32-EXPERIMENTAL.zImage','boot-fit.json','config-result.json','extraction.json','stock-vs-source-default.json','stock-vs-source-normalized.json','stock-vs-container-target.json','ARM32-source-edits.json','stock-gxlx-pinctrl-recovery.json','STOCK-REDACTED.config','TARGET-REDACTED.config','Module.symvers','KERNEL-LICENSE','NOT-FOR-FLASH.txt']
+          for name in names:(out/name).write_bytes((src/name).read_bytes())
+          manifest={'run_url':run['html_url'],'source_recipe_commit':run['head_sha'],'kernel_sha256':hashlib.sha256(kernel).hexdigest(),'kernel_bytes':len(kernel),'ready_for_flash':False,'hardware_tested':False,'droidspaces_runtime_tested':False,'stock_module_abi_compatible':False,'warning':'Build/static fit only. No boot image or stock/private ramdisk/DT is published. Not a flash-ready device port.'}
+          (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          PY
+      - name: Publish immutable raw-download candidate and reports on current branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f deliverables/stock-arm32/
+          git commit -m 'Publish native ARM32 kernel with successful whole-boot static fit reports; NOT FLASH READY'
+          gh auth setup-git
+          git pull --rebase origin arena/f2a80eb2-3
+          git push origin arena/f2a80eb2-3

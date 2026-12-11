@@ -1,0 +1,420 @@
+name: Stock-derived ARM32 kernel compare build and 16MiB boot fit
+on:
+  workflow_dispatch:
+    inputs:
+      source_base:
+        description: 'Kernel source base to build from'
+        type: choice
+        default: 'lineage-4.9.337'
+        options:
+          - lineage-4.9.337
+          - amlogic-4.9.113
+  push:
+    branches:
+      - "arena/f2a80eb2-3"
+      - "arena/cf209408-3"
+    paths:
+      - .github/workflows/stock-arm32-droidspaces-kernel.yml
+      - tools/stock_arm32_kernel.py
+      - tools/stock_alignment.py
+      - tests/test_stock_alignment.py
+      - tools/arm32_module_inventory.py
+      - tools/probe_arm32_external_drivers.py
+      - tests/test_arm32_external_probes.py
+      - tools/probe_arm32_qtaguid.py
+      - tests/test_arm32_qtaguid_probe.py
+      - tests/test_qtaguid_detach_candidate.py
+      - tests/test_qtaguid_passive_candidate.py
+      - config/stock-arm32-qtaguid-source-review.json
+      - config/stock-arm32-source-bases.json
+      - tools/port_kernel_edits.py
+      - tests/test_port_kernel_edits.py
+      - tools/port_kernel_backports.py
+      - tests/test_port_kernel_backports.py
+      - tools/align_arm32_ramdisk_boot.py
+      - tests/test_align_arm32_ramdisk_boot.py
+      - ports/stock-arm32-droidspaces/**
+      - tests/test_stock_arm32_kernel.py
+permissions:
+  contents: write
+concurrency:
+  group: stock-arm32-kernel-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      KBUILD_BUILD_USER: arena
+      KBUILD_BUILD_HOST: stock-arm32
+      KBUILD_BUILD_TIMESTAMP: Sun Dec 6 00:00:00 UTC 2026
+      KBUILD_BUILD_VERSION: '1'
+      KCFLAGS: -Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Native ARM32 toolchain and packaging tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi make bc bison flex libssl-dev libelf-dev
+          python3 -m unittest discover -s tests -p test_stock_arm32_kernel.py -v
+          python3 -m unittest discover -s tests -p test_arm32_external_probes.py -v
+          python3 -m unittest discover -s tests -p test_arm32_wifi_validation.py -v
+          python3 -m unittest discover -s tests -p test_arm32_driver_coverage.py -v
+          python3 -m unittest discover -s tests -p test_arm32_qtaguid_probe.py -v
+          python3 -m unittest discover -s tests -p test_qtaguid_detach_candidate.py -v
+          python3 -m unittest discover -s tests -p test_qtaguid_passive_candidate.py -v
+          python3 -m unittest discover -s tests -p test_stock_alignment.py -v
+          python3 -m unittest discover -s tests -p test_port_kernel_edits.py -v
+          python3 -m unittest discover -s tests -p test_port_kernel_backports.py -v
+          python3 -m unittest discover -s tests -p test_qtaguid_49113_edits.py -v
+          python3 -m unittest discover -s tests -p test_gxlx2_49113_edits.py -v
+          python3 -m unittest discover -s tests -p test_align_arm32_ramdisk_boot.py -v
+          mkdir -p .cache/a32 reports/stock-arm32
+      - id: source
+        name: Resolve pinned kernel source base
+        env:
+          SOURCE_BASE: ${{ github.event.inputs.source_base || 'lineage-4.9.337' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          bases = json.loads(Path('config/stock-arm32-source-bases.json').read_text())
+          name = os.environ['SOURCE_BASE']
+          if name not in bases['bases']:
+              raise SystemExit('unknown source base: '+name)
+          base = bases['bases'][name]
+          report = {'base': name}
+          for key in ('repository', 'ref', 'commit', 'kernel_version', 'archive',
+                      'archive_sha256', 'arm32_defconfig', 'qtaguid_native',
+                      'port_overrides', 'external_probes', 'role', 'caveats'):
+              if key in base:
+                  report[key] = base[key]
+          Path('reports/stock-arm32').mkdir(parents=True, exist_ok=True)
+          Path('reports/stock-arm32/source-pin.json').write_text(json.dumps(report, indent=2)+'\n')
+          print('::notice title=Kernel source base::'+json.dumps(report).replace('%', '%25'))
+          outputs = {'qtaguid_native': 'true' if base['qtaguid_native'] else 'false',
+                     'kernel_version': base['kernel_version'],
+                     'commit': base['commit'],
+                     'port_overrides': base['port_overrides'] or ''}
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as handle:
+              for key, value in outputs.items():
+                  handle.write(key+'='+str(value)+'\n')
+          with open(os.environ['GITHUB_ENV'], 'a') as handle:
+              handle.write('SOURCE_ARCHIVE='+base['archive']+'\n')
+              handle.write('SOURCE_SHA256='+base['archive_sha256']+'\n')
+              handle.write('SOURCE_VERSION='+base['kernel_version']+'\n')
+              handle.write('SOURCE_REPO='+base['repository']+'\n')
+              handle.write('SOURCE_COMMIT='+base['commit']+'\n')
+              handle.write('QTAGUID_NATIVE='+outputs['qtaguid_native']+'\n')
+              handle.write('PORT_OVERRIDES='+(base['port_overrides'] or '')+'\n')
+              handle.write('EXTERNAL_PROBES='+(base.get('external_probes') or 'ports/stock-arm32-droidspaces/external-probes.json')+'\n')
+              handle.write('ARM32_DEFCONFIG='+base['arm32_defconfig']+'\n')
+              handle.write('REQUESTED_FRAGMENTS='+' '.join(base['request_fragments'])+'\n')
+              handle.write('SOURCE_EDITS='+' '.join(base['source_edits'])+'\n')
+              handle.write('BACKPORTS_MANIFEST='+(base.get('backports_manifest') or '')+'\n')
+              handle.write('PINCTRL_PROFILE='+(base.get('pinctrl_profile') or '')+'\n')
+          PY
+      - name: Exact stock boot authority and pinned previously examined Amlogic source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api 'repos/amirmasoud15/2/contents/boot.img?ref=3b1b60e3a8e3cc755685208c300b38e57d9bd5f2' -H 'Accept: application/vnd.github.raw' > .cache/a32/stock-boot.img
+          echo '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47  .cache/a32/stock-boot.img' | sha256sum -c -
+          curl --fail --location --retry 3 "$SOURCE_ARCHIVE" -o .cache/a32/source.tar.gz
+          echo "$SOURCE_SHA256  .cache/a32/source.tar.gz" | sha256sum -c -
+          mkdir .cache/a32/kernel
+          tar -xzf .cache/a32/source.tar.gz --strip-components=1 -C .cache/a32/kernel
+          EXTRACTED="$(grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL) *=' .cache/a32/kernel/Makefile | head -3 | awk -F= '{gsub(/ /,"",$2); print $2}' | paste -sd.)"
+          echo "extracted kernel version: $EXTRACTED (pinned $SOURCE_VERSION)"
+          test "$EXTRACTED" = "$SOURCE_VERSION"
+          python3 tools/stock_arm32_kernel.py extract --boot .cache/a32/stock-boot.img --private-config .cache/a32/stock.config --public-config reports/stock-arm32/STOCK-REDACTED.config --report reports/stock-arm32/extraction.json
+          python3 tools/apply_arm64_kernel_edits.py --source .cache/a32/kernel > reports/stock-arm32/release-suffix-source-edit.json
+          PORT_ARGS=(--source .cache/a32/kernel --expect-version "$SOURCE_VERSION"
+                     --output reports/stock-arm32/ARM32-source-edits.json)
+          for spec in $SOURCE_EDITS; do PORT_ARGS+=(--edits "$spec"); done
+          if [ -n "$PORT_OVERRIDES" ]; then PORT_ARGS+=(--overrides "$PORT_OVERRIDES"); fi
+          python3 tools/port_kernel_edits.py "${PORT_ARGS[@]}"
+          if [ -n "$BACKPORTS_MANIFEST" ]; then
+            python3 tools/port_kernel_backports.py --source .cache/a32/kernel --expect-version "$SOURCE_VERSION" --manifest "$BACKPORTS_MANIFEST" --output reports/stock-arm32/ARM32-backports.json
+          fi
+      - id: config
+        name: Compare expanded source default with stock; build configuration FROM extracted stock
+        run: |
+          set -euo pipefail
+          K="$PWD/.cache/a32/kernel"
+          REF="$PWD/.cache/a32/reference"
+          O="$PWD/.cache/a32/out"
+          make -C "$K" O="$REF" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- "$ARM32_DEFCONFIG"
+          python3 tools/stock_arm32_kernel.py compare --stock .cache/a32/stock.config --source "$REF/.config" --report reports/stock-arm32/stock-vs-source-default.json
+          # Reuse architecture-neutral pin tables recovered from the exact stock kernel.
+          # The registered GXLX Kconfig already explicitly supports ARM64_A32 (native ARM32).
+          GXLX_ARGS=()
+          if [ -n "$PINCTRL_PROFILE" ]; then GXLX_ARGS+=(--profile "$PINCTRL_PROFILE"); fi
+          python3 tools/gxlx_pinctrl_port.py --stock-boot .cache/a32/stock-boot.img --kernel "$K" "${GXLX_ARGS[@]}" --output reports/stock-arm32/stock-gxlx-pinctrl-recovery.json
+          mkdir -p "$O"
+          cp .cache/a32/stock.config "$O/.config"
+          make -C "$K" O="$O" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- olddefconfig
+          cp "$O/.config" .cache/a32/stock-normalized.config
+          python3 tools/stock_arm32_kernel.py compare --stock .cache/a32/stock.config --source "$O/.config" --report reports/stock-arm32/stock-vs-source-normalized.json
+          python3 - <<'PY'
+          import os,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from stock_arm32_kernel import values
+          import subprocess
+          source=Path('.cache/a32/kernel');config=Path('.cache/a32/out/.config')
+          fragments=''.join(Path(name).read_text() for name in os.environ['REQUESTED_FRAGMENTS'].split())
+          for key,value in values(fragments).items():
+              subprocess.run([str(source/'scripts/config'),'--file',str(config),'-d' if value=='n' else '-e',key[7:]],check=True)
+          extra=['-d','ANDROID_BINDER_IPC_32BIT','-d','LOCALVERSION_AUTO']
+          if os.environ['SOURCE_VERSION']=='4.9.113':
+              # Stock shipped LOCALVERSION="" with the version 4.9.113, so an
+              # empty local version reproduces the stock vermagic string that
+              # every stock vendor module records.
+              extra+=['--set-str','LOCALVERSION','']
+          else:
+              extra+=['-e','AMLOGIC_RESET_MESON','--set-str','LOCALVERSION','-arena-a32-ds-exp']
+          subprocess.run([str(source/'scripts/config'),'--file',str(config),*extra],check=True)
+          PY
+          make -C "$K" O="$O" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- olddefconfig
+          python3 tools/stock_arm32_kernel.py compare --stock .cache/a32/stock.config --source "$O/.config" --report reports/stock-arm32/stock-vs-container-target.json
+          python3 - <<'PY'
+          import os,sys,json
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from stock_arm32_kernel import values,safe
+          target=values(Path('.cache/a32/out/.config').read_text());requested=values(''.join(Path(name).read_text() for name in os.environ['REQUESTED_FRAGMENTS'].split()))
+          missing={k:{'requested':v,'resolved':target.get(k)} for k,v in requested.items() if target.get(k,'n')!=v}
+          checks={'CONFIG_ARM':'y','CONFIG_ARM64':'n','CONFIG_ARM64_A32':'y','CONFIG_ANDROID_BINDER_IPC':'y','CONFIG_ANDROID_BINDER_IPC_32BIT':'n','CONFIG_SECURITY_SELINUX':'y'}
+          bad={k:target.get(k,'n') for k,v in checks.items() if target.get(k,'n')!=v}
+          result={'all_requested_container_options_resolved':not missing,'missing_or_dropped_options':missing,'architecture_or_security_errors':bad,'build_input':'EXTRACTED STOCK CONFIG, not source defconfig','source_commit':os.environ['SOURCE_COMMIT'],'source_version':os.environ['SOURCE_VERSION'],'source_repo':os.environ['SOURCE_REPO'],'droidspaces_reference_commit':'0fbda4015a33543162269fd229e08634934d2297','native_ARM32_requested':True,'droidspaces_runtime_tested':False,'full_hardware_parity_verified':False,'upstream_non_GKI_patches_review_pending':False,'cgroup_prefix_patch_adapted':True,'qtaguid_patch_not_applicable_driver_absent':os.environ['QTAGUID_NATIVE']!='true','qtaguid_native_in_base':os.environ['QTAGUID_NATIVE']=='true','ready_for_flash':False}
+          Path('reports/stock-arm32/config-result.json').write_text(json.dumps(result,indent=2)+'\n')
+          public=[]
+          for k,v in sorted(target.items()):
+              public.append('# '+k+'=<redacted string>' if isinstance(safe(k,v),dict) else '# '+k+' is not set' if v=='n' else k+'='+v)
+          Path('reports/stock-arm32/TARGET-REDACTED.config').write_text('\n'.join(public)+'\n')
+          print('::notice title=ARM32 effective config::'+json.dumps(result).replace('%','%25'))
+          if missing or bad:raise ValueError('Kconfig dropped a required option; refusing to call this a supported configuration')
+          PY
+      - id: alignment
+        name: Classify every remaining difference from the extracted stock config
+        run: |
+          set -euo pipefail
+          ALIGN_ARGS=(--stock .cache/a32/stock.config
+                      --target .cache/a32/out/.config
+                      --source .cache/a32/kernel
+                      --source-version "$SOURCE_VERSION")
+          if [ "$QTAGUID_NATIVE" = "true" ]; then ALIGN_ARGS+=(--qtaguid-native); fi
+          python3 tools/stock_alignment.py "${ALIGN_ARGS[@]}" --requested ${REQUESTED_FRAGMENTS} \
+            --output reports/stock-arm32/stock-alignment.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path('reports/stock-arm32/stock-alignment.json').read_text())
+          summary = {k: v for k, v in r['class_counts'].items() if v}
+          print('::notice title=Stock alignment::' + json.dumps({
+              'equal_shared_percent': r['equal_shared_percent'],
+              'shared': r['shared_symbols'],
+              'changed': r['changed_shared_symbols'],
+              'stock_only': r['stock_only'],
+              'unexplained_differences': r['unexpected_count'],
+              'classes': summary,
+          }).replace('%', '%25'))
+          if r['unexpected_count']:
+              raise SystemExit('a config difference has no recorded justification; see stock-alignment.json')
+          PY
+      - id: build
+        name: Build complete ARM32 zImage and configured in-tree modules
+        run: |
+          set -euo pipefail
+          # The 4.9.113 vendor scripts/dtc predates GCC 10's -fno-common default
+          # and its flex/bison output defines yylloc in two objects; the host
+          # tools must therefore be built with -fcommon.
+          MAKE_EXTRA=()
+          if [ "$SOURCE_VERSION" = "4.9.113" ]; then MAKE_EXTRA+=(HOSTCFLAGS=-fcommon); fi
+          if ! make -C "$PWD/.cache/a32/kernel" O="$PWD/.cache/a32/out" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- "${MAKE_EXTRA[@]}" -j4 zImage modules > .cache/a32/build.log 2>&1; then
+            # One failed round should not hide the rest: keep going and report
+            # every distinct diagnostic so a base can be fixed in one pass.
+            make -C "$PWD/.cache/a32/kernel" O="$PWD/.cache/a32/out" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- "${MAKE_EXTRA[@]}" -k -j4 zImage modules > .cache/a32/build-keepgoing.log 2>&1 || true
+            python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = ''
+          for name in ('.cache/a32/build.log', '.cache/a32/build-keepgoing.log'):
+              path = Path(name)
+              if path.exists():
+                  text += path.read_text(errors='replace')
+          seen, errors = set(), []
+          for line in text.splitlines():
+              if not any(marker in line for marker in ('error:', 'multiple definition',
+                                                      'undefined reference', 'No rule to make',
+                                                      'fatal error', 'Assembler messages')):
+                  continue
+              key = re.sub(r'\s+', ' ', line).strip()
+              if key in seen:
+                  continue
+              seen.add(key)
+              errors.append(key)
+          symbols = sorted(set(re.findall(r"undefined reference to [`']([^'`]+)", text)))
+          if symbols:
+              print('::error title=ARM32 unresolved symbols::'+', '.join(symbols))
+          print('::error title=ARM32 compile diagnostic::'+'\n'.join(errors[:60]).replace('%', '%25').replace('\n', '%0A'))
+          PY
+            exit 1
+          fi
+      - id: fit
+        name: Verify ELF32 and whole boot fit retaining stock ramdisk, DTB and addresses
+        run: |
+          python3 tools/stock_arm32_kernel.py pack --boot .cache/a32/stock-boot.img --zimage .cache/a32/out/arch/arm/boot/zImage --vmlinux .cache/a32/out/vmlinux --private-output .cache/a32/PRIVATE-boot-UNTESTED.img --report reports/stock-arm32/boot-fit.json
+          cp .cache/a32/out/arch/arm/boot/zImage reports/stock-arm32/kernel-ARM32-EXPERIMENTAL.zImage
+          python3 tools/arm32_module_inventory.py --root .cache/a32/out --report reports/stock-arm32/built-modules.json --archive reports/stock-arm32/in-tree-modules-ARM32-NOT-INSTALLABLE.tar.gz
+          cp .cache/a32/out/Module.symvers reports/stock-arm32/Module.symvers
+          cp .cache/a32/kernel/COPYING reports/stock-arm32/KERNEL-LICENSE
+          printf '%s\n' 'ARM32 BUILD/STATIC FIT ONLY. NOT BOARD-BOOT OR DROIDSPACES RUNTIME VALIDATED. DO NOT FLASH.' "Source: $SOURCE_REPO @ $SOURCE_COMMIT (Linux $SOURCE_VERSION); exact changes and config recipe are in this Actions source commit." > reports/stock-arm32/NOT-FOR-FLASH.txt
+      - id: external
+        name: Compile actual external Bluetooth Mali media and Wi-Fi source probes without installing
+        # Third-party driver sources are evidence, not a build gate: a probe that
+        # does not compile against this base is a recorded fact about that
+        # source, while the kernel, fit and alignment steps above are the gates.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/probe_arm32_external_drivers.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/external --profile "$EXTERNAL_PROBES" --report reports/stock-arm32/external-probes.json
+      - id: package-external
+        if: ${{ always() && !cancelled() && steps.build.outcome == 'success' }}
+        continue-on-error: true
+        name: Package compiled external ARM32 probes (non-installable comparison artifact)
+        run: |
+          if find .cache/a32/external -name '*.ko' -print -quit | grep -q .; then
+            python3 tools/arm32_module_inventory.py --root .cache/a32/external --report reports/stock-arm32/external-modules.json --archive reports/stock-arm32/external-modules-ARM32-NOT-INSTALLABLE.tar.gz --scope 'Compiled external ARM32 probe modules only (non-installable comparison artifact; includes prebuilt .o_shipped where recorded).'
+          fi
+      - id: align-boot
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.fit.outcome == 'success' && steps.external.outcome == 'success' && steps.source.outputs.kernel_version == '4.9.113' }}
+        name: Align stock Android 9 ramdisk, init.rc, cmdline, and stripped modules into experimental 16MiB boot.img
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/a32/aligned-boot
+          KVER="$(cat .cache/a32/out/include/config/kernel.release)"
+          python3 tools/align_arm32_ramdisk_boot.py \
+            --boot .cache/a32/stock-boot.img \
+            --zimage .cache/a32/out/arch/arm/boot/zImage \
+            --vmlinux .cache/a32/out/vmlinux \
+            --module-dir .cache/a32/out \
+            --module-dir .cache/a32/external \
+            --strip-tool arm-linux-gnueabi-strip \
+            --utsrelease-header .cache/a32/out/include/generated/utsrelease.h \
+            --output .cache/a32/aligned-boot/boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img \
+            --report .cache/a32/aligned-boot/aligned-boot-report.json
+          cp .cache/a32/aligned-boot/aligned-boot-report.json reports/stock-arm32/aligned-boot-report.json
+          printf '%s\n' \
+            'EXPERIMENTAL ALIGNED ARM32 BOOT IMAGE (4.9.113 + STOCK ANDROID 9 RAMDISK/INIT + OVERLAY MODULES).' \
+            'NOT BOARD-BOOT OR DROIDSPACES RUNTIME VALIDATED. DO NOT FLASH WITHOUT SERIAL/BACKUP RECOVERY.' \
+            "Source: $SOURCE_REPO @ $SOURCE_COMMIT (Linux $SOURCE_VERSION, kernel.release $KVER)" \
+            > .cache/a32/aligned-boot/NOT-FOR-FLASH.txt
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path('reports/stock-arm32/aligned-boot-report.json').read_text())
+          print('::notice title=Aligned ARM32 boot.img::' + json.dumps({
+              'boot_used_padded_bytes': r['boot_used_padded_bytes'],
+              'boot_spare_bytes': r['boot_spare_bytes'],
+              'staged_module_count': r['staged_module_count'],
+              'staged_modules_stripped_bytes': r['staged_modules_stripped_bytes'],
+              'expected_kernel_release': r.get('expected_kernel_release'),
+              'cmdline_aligned': r['cmdline_aligned'],
+              'readback_verified': r['readback_verified'],
+              'boot_sha256': r['boot_sha256'],
+          }).replace('%', '%25'))
+          PY
+      - id: qtaguid
+        name: Compile isolated QTAGUID passive-cleanup candidate without enabling or linking into kernel
+        if: ${{ always() && !cancelled() && steps.build.outcome == 'success' && steps.fit.outcome == 'success' && steps.source.outputs.qtaguid_native != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/probe_arm32_qtaguid.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/qtaguid --report reports/stock-arm32/qtaguid-probe.json --lifetime-edits ports/stock-arm32-droidspaces/qtaguid-passive-cleanup-edits.json
+      - id: qtaguid-identity
+        name: Compile isolated QTAGUID identity candidate without enabling or linking into kernel
+        if: ${{ always() && !cancelled() && steps.build.outcome == 'success' && steps.fit.outcome == 'success' && steps.source.outputs.qtaguid_native != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f .cache/a32/out/net/netfilter/xt_qtaguid.o .cache/a32/out/net/netfilter/xt_qtaguid_print.o
+          python3 tools/probe_arm32_qtaguid.py --kernel .cache/a32/kernel --out .cache/a32/out --work .cache/a32/qtaguid-identity --report reports/stock-arm32/qtaguid-identity-probe.json --lifetime-edits ports/stock-arm32-droidspaces/qtaguid-identity-candidate.json
+      - name: Record actual comparison and build outcomes, even if compilation failed
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIG_OUTCOME: ${{ steps.config.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          FIT_OUTCOME: ${{ steps.fit.outcome }}
+          EXTERNAL_OUTCOME: ${{ steps.external.outcome }}
+          ALIGN_BOOT_OUTCOME: ${{ steps.align-boot.outcome }}
+          QTAGUID_OUTCOME: ${{ steps.qtaguid.outcome }}
+          QTAGUID_IDENTITY_OUTCOME: ${{ steps.qtaguid-identity.outcome }}
+          ALIGNMENT_OUTCOME: ${{ steps.alignment.outcome }}
+          BRANCH_REF: ${{ github.ref_name }}
+        run: |
+          gh auth setup-git
+          if [ "$SOURCE_VERSION" = "4.9.113" ]; then export EVIDENCE_SUFFIX=-4.9.113; else export EVIDENCE_SUFFIX=; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # checkout leaves a detached HEAD; attach to the branch this run came
+          # from BEFORE writing evidence so local changes are never discarded.
+          git fetch --no-tags origin "$BRANCH_REF"
+          git checkout -B "$BRANCH_REF" FETCH_HEAD
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path('reports/stock-arm32');root.mkdir(parents=True,exist_ok=True)
+          result={'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID'],'source_version':os.environ['SOURCE_VERSION'],'source_base':os.environ['SOURCE_REPO'],'source_recipe_commit':os.environ['GITHUB_SHA'],'qtaguid_probe_outcome':os.environ['QTAGUID_OUTCOME'],'qtaguid_identity_probe_outcome':os.environ['QTAGUID_IDENTITY_OUTCOME'],'config_outcome':os.environ['CONFIG_OUTCOME'],'alignment_outcome':os.environ['ALIGNMENT_OUTCOME'],'build_outcome':os.environ['BUILD_OUTCOME'],'fit_outcome':os.environ['FIT_OUTCOME'],'external_outcome':os.environ['EXTERNAL_OUTCOME'],'align_boot_outcome':os.environ['ALIGN_BOOT_OUTCOME'],'ready_for_flash':False,'device_tested':False}
+          for name in ('source-pin','extraction','stock-vs-source-default','stock-vs-source-normalized','stock-vs-container-target','config-result','stock-alignment','ARM32-source-edits','ARM32-backports','stock-gxlx-pinctrl-recovery','boot-fit','built-modules','external-probes','aligned-boot-report','qtaguid-probe','qtaguid-identity-probe'):
+              path=root/(name+'.json')
+              if path.exists():result[name]=json.loads(path.read_text())
+          probes=result.get('external-probes') or {}
+          if probes:
+              failed=[row.get('id') for row in probes.get('results',[]) if row.get('build_exit_code') or not row.get('link_checks_pass',False)]
+              result['external_probes_all_compiled']=probes.get('all_compile_probes_passed')
+              result['external_probe_failures']=failed
+              if failed:
+                  print('::warning title=External probes that do not compile on this base::'+', '.join(str(name) for name in failed))
+          Path('config/stock-arm32-kernel-build'+os.environ['EVIDENCE_SUFFIX']+'.json').write_text(json.dumps(result,indent=2)+'\n')
+          if result.get('external-probes',{}).get('results'):
+              import sys
+              sys.path.insert(0,'tools')
+              from arm32_driver_coverage import coverage
+              live=json.loads(Path('config/stock-arm32-live-device.json').read_text())
+              Path('config/stock-arm32-driver-coverage'+os.environ['EVIDENCE_SUFFIX']+'.json').write_text(json.dumps(coverage(result,live),indent=2)+'\n')
+          PY
+          for evidence in "config/stock-arm32-kernel-build$EVIDENCE_SUFFIX.json" "config/stock-arm32-driver-coverage$EVIDENCE_SUFFIX.json" config/stock-arm32-qtaguid-identity-probe.json; do
+            if [ -f "$evidence" ]; then git add "$evidence"; fi
+          done
+          if git diff --cached --quiet; then
+            echo 'No evidence change to record.'
+          else
+            git commit -m 'Record actual stock-config alignment and ARM32 build/16MiB fit outcomes'
+            git push origin "HEAD:$BRANCH_REF"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Stock-derived-ARM32-kernel-comparison-NOT-FOR-FLASH
+          path: reports/stock-arm32/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() && steps.align-boot.outcome == 'success' }}
+        with:
+          name: Aligned-ARM32-boot-image-EXPERIMENTAL-NOT-FOR-FLASH
+          path: .cache/a32/aligned-boot/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Delete stock boot, raw DT/ramdisk/config and private candidate
+        if: always()
+        run: rm -rf -- .cache/a32

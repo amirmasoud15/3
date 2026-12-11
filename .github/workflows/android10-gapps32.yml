@@ -1,0 +1,132 @@
+name: Android10 ARM32 GApps and TV Settings assessment
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - .github/workflows/android10-gapps32.yml
+      - tools/inspect_android10_gapps32.py
+      - tools/build_android10_gapps32_base.py
+      - config/android10-gapps32-sources.json
+permissions:
+  contents: write
+concurrency:
+  group: android10-gapps32-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  assess:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install host tools and run tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs android-sdk-libsparse-utils aapt xz-utils
+          python3 -m pip install -r tools/requirements-firmware.txt
+          python3 -m unittest discover -s tests -p 'test_*settings_port.py' -v
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+      - name: Verified original system reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/q32-gapps reports
+          gh release download stock-ui-base-48269439910-1 --pattern stock-system-original.img.gz --dir .cache/q32-gapps
+          python3 - <<'PY'
+          import gzip,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from audit_stock_settings_port import digest,STOCK_SHA,BUDGET
+          p=Path('.cache/q32-gapps');archive=p/'stock-system-original.img.gz'
+          if digest(archive)!='d8925d5383d284ed5aade3bea3b8e78050f2032af3fe483d7e8f1388cf5b046d':raise ValueError('Stock archive hash mismatch')
+          count=0
+          with gzip.open(archive,'rb') as source,(p/'stock.img').open('xb') as target:
+              for data in iter(lambda:source.read(4*1024**2),b''):
+                  count+=len(data)
+                  if count>BUDGET:raise ValueError('Stock expansion exceeds exact size')
+                  target.write(data)
+          if count!=BUDGET or digest(p/'stock.img')!=STOCK_SHA:raise ValueError('Stock raw mismatch')
+          archive.unlink()
+          PY
+      - name: Read-only GApps and Go intake, size and class dependency comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from prepare_lineage17 import decompress_xz
+          from audit_stock_settings_port import digest
+          from inspect_android10_gapps32 import inspect_gapps
+          def report_exception(kind,value,tb):
+              import traceback
+              frames=traceback.extract_tb(tb)
+              error={'exception':kind.__name__,'stage':frames[-1].name if frames else 'unknown','reason':str(value)[:900] if isinstance(value,ValueError) else 'Host/tool error; inspect workflow logs'}
+              print('::error title=GApps build diagnostic::'+json.dumps(error).replace('%','%25').replace('\n','%0A'),flush=True)
+              sys.__excepthook__(kind,value,tb)
+          sys.excepthook=report_exception
+          spec=json.loads(Path('config/android10-gapps32-sources.json').read_text())
+          p=Path('.cache/q32-gapps')
+          catalog=json.loads(subprocess.check_output(['gh','release','view',spec['tag'],'--repo',spec['repository'],'--json','assets']))
+          acquisitions={}
+          prior=Path('config/android10-gapps32-acquisition.json')
+          known=json.loads(prior.read_text()) if prior.exists() else {}
+          for flavor,s in spec['candidates'].items():
+              rows=[a for a in catalog['assets'] if a['name']==s['asset_name']]
+              if len(rows)!=1 or rows[0]['size']!=s['compressed_bytes'] or not rows[0]['apiUrl'].endswith('/'+str(s['asset_id'])):raise ValueError('Release asset differs from observed source')
+              subprocess.run(['gh','release','download',spec['tag'],'--repo',spec['repository'],'--pattern',s['asset_name'],'--dir',str(p)],check=True)
+              compressed=p/s['asset_name']
+              if compressed.stat().st_size!=s['compressed_bytes']:raise ValueError('Compressed size mismatch')
+              sha=digest(compressed)
+              if flavor in known and known[flavor]['download_sha256']!=sha:raise ValueError('Source changed since first recorded acquisition')
+              decoded=p/(flavor+'-decoded.img');raw=p/(flavor+'.img')
+              decompress_xz(compressed,decoded)
+              with decoded.open('rb') as f:magic=f.read(4)
+              if magic==b'\x3a\xff\x26\xed':
+                  subprocess.run(['simg2img',str(decoded),str(raw)],check=True);decoded.unlink()
+              else:decoded.rename(raw)
+              acquisitions[flavor]={**s,'repository':spec['repository'],'tag':spec['tag'],'download_sha256':sha,'raw_sha256':digest(raw),'raw_bytes':raw.stat().st_size,'publisher_signature_verified':False}
+              Path('reports/android10-gapps32-acquisition.json').write_text(json.dumps(acquisitions,indent=2)+'\n')
+              inspect_gapps(p/'stock.img',raw,Path('reports/android10-'+flavor+'32-assessment.json'),Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0/apksigner')
+              if flavor=='gapps':
+                  from build_android10_gapps32_base import build
+                  build(raw,Path('reports/android10-gapps32-assessment.json'),Path('reports/android10-gapps32-acquisition.json'),p/'base-work',Path('candidate-output'))
+              raw.unlink();compressed.unlink()
+          PY
+      - name: Retain intermediate GApps base (NOT a finished Settings/device port)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android10-arm32-gapps-minimal-BASE-UNSIGNED-UNTESTED
+          path: candidate-output/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save filtered comparison evidence to current branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git branch --show-current)" = arena/f2a80eb2-3
+          cp reports/android10-gapps32-acquisition.json reports/android10-gapps32-assessment.json reports/android10-go32-assessment.json config/
+          cp candidate-output/BASE-REPORT.json config/android10-gapps32-base-evidence.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/android10-gapps32-base-evidence.json config/android10-gapps32-acquisition.json config/android10-gapps32-assessment.json config/android10-go32-assessment.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record measured ARM32 GApps donors and TV Settings framework dependencies'
+            gh auth setup-git
+            git push origin arena/f2a80eb2-3
+          fi
+      - name: Save filtered reports if an assessment fails
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android10-gapps32-partial-assessment
+          path: reports/*.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Remove firmware images
+        if: always()
+        run: rm -rf -- .cache/q32-gapps candidate-output

@@ -1,0 +1,111 @@
+name: Publish Android10 remote TV RC and streaming dump patcher
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - .github/workflows/android10-tv-release.yml
+      - apps/tv-home/**
+      - ports/android10-arm32/**
+      - tools/build_tv_home.sh
+      - tools/prepare_android10_tv_release.py
+      - tools/patch_android10_tv_dump.py
+      - tests/test_android10_tv_release.py
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: android10-tv-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Test file patcher and install native Android build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs aapt
+          python3 -m pip install -r tools/requirements-firmware.txt
+          python3 -m unittest discover -s tests -p test_android10_tv_release.py -v
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-29' 'build-tools;35.0.0'
+      - name: Acquire exact integrated system and PUBLIC development signing fixtures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/tv-release/input .cache/tv-release/public-test-key
+          gh run download 48289160230 --name android10-arm32-gapps-TVSETTINGS-TESTKEY-SYSTEM-ONLY-UNTESTED --dir .cache/tv-release/input
+          gh api 'repos/aosp-mirror/platform_build/contents/target/product/security/platform.pk8?ref=android-10.0.0_r41' --jq .content | base64 -d > .cache/tv-release/public-test-key/platform.pk8
+          gh api 'repos/aosp-mirror/platform_build/contents/target/product/security/platform.x509.pem?ref=android-10.0.0_r41' --jq .content | base64 -d > .cache/tv-release/public-test-key/platform.x509.pem
+          python3 - <<'PY'
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from audit_stock_settings_port import digest
+          from prepare_lineage17 import decompress_xz
+          p=Path('.cache/tv-release');s=p/'input/system-android10-arm32-gapps-tvsettings-TESTKEY-UNTESTED.img.xz'
+          r=json.loads(Path('config/android10-tvsettings-system-evidence.json').read_text())
+          if digest(s)!=r['archive']['sha256']:raise ValueError('Wrong integrated system archive')
+          decompress_xz(s,p/'source.img')
+          if digest(p/'source.img')!=r['final_image']['sha256']:raise ValueError('Wrong integrated raw system')
+          PY
+      - name: Compile remote Home and exhaustively test navigation model
+        run: |
+          bash tools/build_tv_home.sh .cache/tv-release/TV-Home.apk .cache/tv-release/public-test-key/platform.pk8 .cache/tv-release/public-test-key/platform.x509.pem
+      - name: Add Home, validate legacy Android10 bootstrap resources, build release and standalone patcher
+        env:
+          TAG: android10-tv-rc1-${{ github.run_id }}-${{ github.run_attempt }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json,os,sys,traceback
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from prepare_android10_tv_release import prepare
+          try:
+              prepare(Path('.cache/tv-release/source.img'),Path('.cache/tv-release/TV-Home.apk'),Path(os.environ['ANDROID_HOME']),Path('.cache/tv-release/build'),Path('release-output'),os.environ['TAG'],os.environ['RUN_URL'])
+          except Exception as e:
+              frames=traceback.extract_tb(e.__traceback__)
+              print('::error title=Remote TV release diagnostic::'+json.dumps({'type':type(e).__name__,'stage':frames[-1].name,'reason':str(e)[:1200] if isinstance(e,ValueError) else 'Host stage failed; see logs'}).replace('%','%25'),flush=True)
+              raise
+          PY
+          python3 release-output/patch-android10-tv-dump.py --help
+          cp docs/android10-tv-release-usage.fa.md release-output/README.fa.md
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path('release-output')
+          def sha(f):
+              h=hashlib.sha256()
+              with f.open('rb') as s:
+                  for b in iter(lambda:s.read(4*1024**2),b''):h.update(b)
+              return h.hexdigest()
+          (p/'SHA256SUMS').write_text(''.join(sha(f)+'  '+f.name+'\n' for f in sorted(p.iterdir()) if f.is_file() and f.name!='SHA256SUMS'))
+          PY
+      - name: Publish explicitly UNTESTED prerelease (never private dumps)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: android10-tv-rc1-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          gh release create "$TAG" release-output/* --target "$GITHUB_SHA" --prerelease --title 'Android10 ARM32 TV RC1 — GApps, original Settings, remote Home — UNTESTED' --notes-file release-output/README.fa.md
+      - name: Record release provenance on the same branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: android10-tv-rc1-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          test "$(git branch --show-current)" = arena/f2a80eb2-3
+          cp release-output/RELEASE-MANIFEST.json config/android10-tv-release.json
+          cp release-output/BUILD-REPORT.json config/android10-tv-release-evidence.json
+          gh release view "$TAG" --json url,tagName,assets > config/android10-tv-release-publication.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/android10-tv-release.json config/android10-tv-release-evidence.json config/android10-tv-release-publication.json
+          git commit -m 'Record published remote-TV release and exact standalone dump-patcher manifest'
+          gh auth setup-git
+          git push origin arena/f2a80eb2-3
+      - name: Remove all working images and public test-key copies
+        if: always()
+        run: rm -rf -- .cache/tv-release release-output

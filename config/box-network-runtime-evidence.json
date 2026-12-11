@@ -1,0 +1,81 @@
+{
+  "scope": "Allowlisted offline observations, not an automatic diagnosis or firmware patch",
+  "active_module": "wlan_mt76x8_sdio",
+  "module_arg_softap_warning_observed": true,
+  "advertised_wifi_modes": "STA+P2P or AP, not simultaneous STA+AP",
+  "sta_ap_concurrency_hardware_impossible": false,
+  "ethernet_link_up_in_snapshot": false,
+  "active_default_transport": "WIFI",
+  "softap_hostapd_setup_failures": 6,
+  "hostapd_crashes": 0,
+  "hostapd_1_0_initialization_observed": true,
+  "stream_stops_during_sta_removal": true,
+  "ap0_ignored_by_tethering_observed": true,
+  "missing_runtime_config_reported": [
+    "/data/vendor/wifi/wifi.cfg",
+    "/data/vendor/wifi/TxPwrLimit_MT76x8.dat"
+  ],
+  "firmware_failure_proven": false,
+  "fix_verified": false,
+  "raw_logs_emitted": false,
+  "buffered_hostapd_wlan0_add_observed": true,
+  "buffered_hostapd_driver_mode_failure_count": 4,
+  "ignored_module_parameters": [
+    "ap",
+    "sta",
+    "p2p"
+  ],
+  "kernel_manufacture_data_load_failure_observed": true,
+  "kernel_bss_index_out_of_bound_observed": true,
+  "hostapd_config_filename_observed": true,
+  "hostapd_stopped_in_snapshot": true,
+  "iw_interface_roles": {
+    "ap0": {
+      "type": "AP",
+      "supported_interface_modes": [
+        "managed",
+        "AP",
+        "P2P-client",
+        "P2P-GO"
+      ]
+    },
+    "p2p0": {
+      "type": "managed",
+      "supported_interface_modes": [
+        "managed",
+        "AP",
+        "P2P-client",
+        "P2P-GO"
+      ]
+    },
+    "wlan0": {
+      "type": "managed",
+      "supported_interface_modes": [
+        "IBSS",
+        "managed"
+      ]
+    }
+  },
+  "desktop_binary_verification": {
+    "wlan_mt76x8_sdio.ko": {
+      "bytes": 2257324,
+      "sha256": "3141c9680ce23c0ef178aa76b031e03057bf9a8df761068c695b8d6cff7c9b0d",
+      "matches_verified_stock_audit": true
+    },
+    "libwifi-hal-common-ext.so": {
+      "bytes": 107868,
+      "sha256": "d21c322df975ff4ee9865f6af1efbd5c002cc9d60c15e3ffebd6cabb4eb2e365",
+      "matches_verified_stock_audit": true
+    },
+    "libwifi-hal.so": {
+      "bytes": 103048,
+      "sha256": "f05b9d3e16a69973c856b6ebb166e49b66dd5d87012ffae389435376c6ffba02",
+      "matches_verified_stock_audit": true
+    },
+    "android.hardware.wifi@1.0-service": {
+      "bytes": 267516,
+      "sha256": "f46e66793fcdfb0c52a645b0275ef20a9704790b1091b265e49ddf26146e76e8",
+      "matches_verified_stock_audit": true
+    }
+  }
+}

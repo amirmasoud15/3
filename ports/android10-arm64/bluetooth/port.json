@@ -1,0 +1,19 @@
+{
+  "stage": "P02",
+  "repository": "feryw/mt7668-bluetooth-mod",
+  "commit": "0b3cfd4b7d7a39ee33b590a5d380f63924a93940",
+  "archive_url": "https://codeload.github.com/feryw/mt7668-bluetooth-mod/tar.gz/0b3cfd4b7d7a39ee33b590a5d380f63924a93940",
+  "archive_sha256": "5ccf31fde3ad21a8c87e6bbbbcef07c12fa75d897e32aa5d443417a85c75f9d7",
+  "prefix": "mt7668-bluetooth-mod-0b3cfd4b7d7a39ee33b590a5d380f63924a93940/",
+  "files": ["btmtk_config.h", "btmtk_define.h", "btmtk_drv.h", "btmtk_main.c", "btmtk_sdio.c", "btmtk_sdio.h", "COPYING", "LICENSE"],
+  "transport": "SDIO",
+  "sdio_mt7668_device_id": "7668",
+  "interface": "vendor character device stpbt; NOT automatically equivalent to upstream hci btmtksdio",
+  "exact_stock_source_match_proven": false,
+  "firmware_or_calibration_replacement_permitted": false,
+  "android_hal_compatibility_verified": false,
+  "woble_parity_verified": false,
+  "source_defaults": {"SUPPORT_ANDROID": 0, "SUPPORT_UNIFY_WOBLE": 0, "SUPPORT_LEGACY_WOBLE": 0, "SUPPORT_EINT": 0},
+  "board_gpio_reset_configuration_verified": false,
+  "loadable_module_ready": false
+}

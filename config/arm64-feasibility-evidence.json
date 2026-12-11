@@ -1,0 +1,176 @@
+{
+  "scope": "Read-only static ARM64 feasibility; no new kernel build, port, flash or hardware test",
+  "baseline": {
+    "release": "1.3-network-experimental",
+    "user_reports_all_previous_problems_resolved": true,
+    "independent_new_hardware_measurements": false,
+    "per_subsystem_success_not_individually_measured": true,
+    "gzip_sha256_user_report": "5d681e56de036db74339676a8e1eaaae082355cffda4027afb30d1aabb125869",
+    "raw_sha256_user_report": "a868712cae5e96917aea79ae4295051af98e793e064a51317e348dab40fe8745",
+    "must_remain_rollback_baseline": true
+  },
+  "conclusion": {
+    "arm64_kernel_hardware_plausibility": "demonstrated by earlier user-reported aarch64 Armbian, not new Android validation",
+    "arm64_android_prototype": "conditional-go",
+    "feature_parity_release": "no-go-until-gates-pass",
+    "recommended_endpoint": "ARM64 kernel + ARM64 Android framework/apps with ARM32 compatibility and selectively retained binderized 32-bit HALs",
+    "pure_mainline_with_internal_wifi_and_full_tv_features": "not established",
+    "flashable_arm64_deliverable_created": false,
+    "existing_dump_modified": false
+  },
+  "hard_gates": [
+    {
+      "id": "G1",
+      "topic": "ARM64 EGL/graphics mapper/gralloc path",
+      "state": "blocked-until-compatible-stack-found-or-built",
+      "reason": "Verified vendor EGL/gralloc are ELF32; no vendor/lib64 in audited root inventory"
+    },
+    {
+      "id": "G2",
+      "topic": "Kernel modules ARM64 incl MT7668 SDIO",
+      "state": "unverified",
+      "reason": "Existing ARM32 modules cannot load in ARM64 kernel; matching source/build/firmware handshake required"
+    },
+    {
+      "id": "G3",
+      "topic": "Boot + exact DT + compat ioctls",
+      "state": "unverified-for-new-android",
+      "reason": "Armbian boot is a separate path; stock boot header, multi-DTB and board revision need mapping"
+    },
+    {
+      "id": "G4",
+      "topic": "Media/audio/display/IR/network parity",
+      "state": "not-tested",
+      "reason": "Source presence or generic SoC support does not verify board integration"
+    },
+    {
+      "id": "G5",
+      "topic": "Partition capacity + resource budget",
+      "state": "not-measured-for-new-build",
+      "reason": "Boot16MiB/system1536MiB/vendor320MiB must fit or use separate external layout"
+    },
+    {
+      "id": "G6",
+      "topic": "Recovery + protected device state",
+      "state": "existing-external-recovery-user-demonstrated-new-boot-route-unverified",
+      "reason": "No bootloader/security partition changes or irreversible provisioning accepted"
+    }
+  ],
+  "limits": [
+    "No fresh source build or compile test performed",
+    "No 64-bit GPU vendor stack acquired/validated",
+    "Exact mainline MT7668 Wi-Fi support not established; Bluetooth support is separate",
+    "GitHub search/API rate limit curtailed further donor discovery; absence of a search hit is not proof of nonexistence"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Linux upstream snapshot",
+      "repository": "torvalds/linux",
+      "commit": "292ac9b693fa0ccb541abb54c60a8507507ce364",
+      "path": "drivers/net/wireless/mediatek/mt76/mt7615/sdio.c",
+      "url": "https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/drivers/net/wireless/mediatek/mt76/mt7615/sdio.c",
+      "downloaded_text_sha256": "fa7e67e27f8702f2e661925e7d6adf47ec1939e8e135b1dec7a031825af3b721",
+      "bounded_finding": "mt7663s SDIO table contains 0x7603; not proof of MT7668 Wi-Fi support"
+    },
+    {
+      "id": "S2",
+      "title": "Linux Bluetooth MT7668",
+      "repository": "torvalds/linux",
+      "commit": "292ac9b693fa0ccb541abb54c60a8507507ce364",
+      "path": "drivers/bluetooth/btmtksdio.c",
+      "url": "https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/drivers/bluetooth/btmtksdio.c",
+      "downloaded_text_sha256": "8d81948950eb0a8b7ad02b1edb980446ad3052a211d628484327836e5991c9bd",
+      "bounded_finding": "Explicit MT7668 Bluetooth entry; does not establish Wi-Fi support"
+    },
+    {
+      "id": "S3",
+      "title": "Linux GXLX reference board",
+      "repository": "torvalds/linux",
+      "commit": "292ac9b693fa0ccb541abb54c60a8507507ce364",
+      "path": "arch/arm64/boot/dts/amlogic/meson-gxlx-s905l-p271.dts",
+      "url": "https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/arch/arm64/boot/dts/amlogic/meson-gxlx-s905l-p271.dts",
+      "downloaded_text_sha256": "adb96d977caa16061499025b924040fe943a85834928967f1a25f2cc9e07bbdf",
+      "bounded_finding": "Related ARM64 P271 DTS, not the exact M302A board"
+    },
+    {
+      "id": "S4",
+      "title": "Ophub board patch snapshot",
+      "repository": "ophub/kernel",
+      "commit": "5472c8d0f1749d785ed97b7546b3846571e22ff0",
+      "path": "kernel-patch/beta/deprecated-patches/6.18.y-302-dts-add-gxl-series-devices.patch",
+      "url": "https://github.com/ophub/kernel/blob/5472c8d0f1749d785ed97b7546b3846571e22ff0/kernel-patch/beta/deprecated-patches/6.18.y-302-dts-add-gxl-series-devices.patch",
+      "downloaded_text_sha256": "e15971bdfbe189630897d1c6b7b8408707b17767db05b2a94df12793d3e00938",
+      "bounded_finding": "M302A DTS inherits S905W/P281; cached in deprecated-patches, not upstream certification"
+    },
+    {
+      "id": "S5",
+      "title": "Related GXL Android tree",
+      "repository": "HighwayStar/android_device_amlogic_gxl-common",
+      "commit": "3d051f030ddf4efab518c56fa734e80d90db4ed5",
+      "path": "BoardConfigCommon.mk",
+      "url": "https://github.com/HighwayStar/android_device_amlogic_gxl-common/blob/3d051f030ddf4efab518c56fa734e80d90db4ed5/BoardConfigCommon.mk",
+      "downloaded_text_sha256": "dfadc1b0571d6c0bdadfe44a99ba0963442fc92ce26734fc8ccdc21ad5aa0898",
+      "bounded_finding": "GXL uses Linux 4.9 plus Utgard and media external modules; not M302A validation"
+    },
+    {
+      "id": "S6",
+      "title": "Amlogic Android common architecture",
+      "repository": "LineageOS/android_device_amlogic_common",
+      "commit": "4acf7e3517da515a2e2e1c383af2149d05cf41b8",
+      "path": "BoardConfigAmlogic.mk",
+      "url": "https://github.com/LineageOS/android_device_amlogic_common/blob/4acf7e3517da515a2e2e1c383af2149d05cf41b8/BoardConfigAmlogic.mk",
+      "downloaded_text_sha256": "4dfcff8baae7d61eea58703578755a445b00d57df6e3a2943d3a9ed7e9363a0d",
+      "bounded_finding": "TARGET_ARCH arm; TARGET_KERNEL_ARCH arm64; kernel64 does not mean Android64"
+    },
+    {
+      "id": "S7",
+      "title": "Reference MT7668 driver source",
+      "repository": "veltlion/MT7668",
+      "commit": "18ca4e624242987334386345ba881304cd7dc4cd",
+      "path": "drv_wlan/MT6632/wlan/Makefile",
+      "url": "https://github.com/veltlion/MT7668/blob/18ca4e624242987334386345ba881304cd7dc4cd/drv_wlan/MT6632/wlan/Makefile",
+      "downloaded_text_sha256": "8b046d4bf70159b93464de13c90cf40c6551e68a7e49195b05e7a0a92c17d7c3",
+      "bounded_finding": "Naming parameters are build controlled; reference source not matched to original binary or built for target"
+    },
+    {
+      "id": "S8",
+      "title": "Linux Lima driver",
+      "repository": "torvalds/linux",
+      "commit": "292ac9b693fa0ccb541abb54c60a8507507ce364",
+      "path": "drivers/gpu/drm/lima/lima_device.c",
+      "url": "https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/drivers/gpu/drm/lima/lima_device.c",
+      "downloaded_text_sha256": "47ee0012c4cfc3223a956c2d0199dfe29e067e19108b482179f163c45a9c6a62",
+      "bounded_finding": "Mali450 support is a kernel-side starting point, not Android graphics integration"
+    },
+    {
+      "id": "S9",
+      "title": "Linux staging Meson decoder",
+      "repository": "torvalds/linux",
+      "commit": "292ac9b693fa0ccb541abb54c60a8507507ce364",
+      "path": "drivers/staging/media/meson/vdec/vdec_platform.c",
+      "url": "https://github.com/torvalds/linux/blob/292ac9b693fa0ccb541abb54c60a8507507ce364/drivers/staging/media/meson/vdec/vdec_platform.c",
+      "downloaded_text_sha256": "483460cf84baf1349559cbbfe2bb27a60fce9b6f4e46e8140811591e774db3f2",
+      "bounded_finding": "GXLX format table includes H264 and MPEG1/2; Android codec parity not established"
+    },
+    {
+      "id": "S10",
+      "title": "Related GXL proprietary inputs",
+      "repository": "HighwayStar/android_device_amlogic_gxl-common",
+      "commit": "3d051f030ddf4efab518c56fa734e80d90db4ed5",
+      "path": "proprietary-files.txt",
+      "url": "https://github.com/HighwayStar/android_device_amlogic_gxl-common/blob/3d051f030ddf4efab518c56fa734e80d90db4ed5/proprietary-files.txt",
+      "downloaded_text_sha256": "111f297831ae4f104d4ab840411aeecdb0d777a795e99d7e3238fca8bcd4f775",
+      "bounded_finding": "Related project still requests vendor/lib GPU binaries; no verified 64-bit GPU replacement"
+    }
+  ],
+  "assessment_validation": {
+    "consistency_tests": 5,
+    "full_host_suite_discovered": 105,
+    "full_host_suite_skipped_optional": 5,
+    "full_host_suite_failed": 0,
+    "new_arm64_kernel_compiled": false,
+    "new_arm64_android_compiled": false,
+    "new_device_test_performed": false
+  }
+}

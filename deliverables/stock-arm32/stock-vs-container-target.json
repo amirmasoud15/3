@@ -1,0 +1,559 @@
+{
+  "stock_symbols": 4516,
+  "source_symbols": 4597,
+  "shared_symbols": 4500,
+  "equal_shared_symbols": 4482,
+  "changed_shared_symbols": 18,
+  "stock_symbols_absent_from_source": 16,
+  "source_symbols_absent_from_stock": 97,
+  "equal_shared_percent": 99.6,
+  "changes": [
+    {
+      "symbol": "CONFIG_AMLOGIC_USER_FAULT",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_BRIDGE_NETFILTER",
+      "stock": "m",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_CFS_BANDWIDTH",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_CGROUP_DEVICE",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_CGROUP_NET_PRIO",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_CGROUP_PIDS",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_FW_LOADER_USER_HELPER_FALLBACK",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_LOCALVERSION",
+      "stock": "\"\"",
+      "source": "\"-arena-a32-ds-exp\""
+    },
+    {
+      "symbol": "CONFIG_LOCALVERSION_AUTO",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_MEMCG",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_NAMESPACES",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_OVERLAY_FS",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_RESET_MESON",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_SYSVIPC",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_VETH",
+      "stock": "n",
+      "source": "y"
+    }
+  ],
+  "stock_only": [
+    {
+      "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_RESET",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_ANON_INODES",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_ARM_UNWIND",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_SPECK",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_SPECK_NEON",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_DM_VERITY_HASH_PREFETCH_MIN_SIZE",
+      "value": "1"
+    },
+    {
+      "symbol": "CONFIG_DM_VERITY_HASH_PREFETCH_MIN_SIZE_128",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_FIQ_DEBUGGER",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_FIQ_WATCHDOG",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_INPUT_KEYCHORD",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KS8851_MLL",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NETFILTER_XT_MATCH_QTAGUID",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_NVM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_R3964",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_RIO500",
+      "value": "n"
+    }
+  ],
+  "source_only": [
+    {
+      "symbol": "CONFIG_AMLOGIC_AUCPU",
+      "value": "m"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_DEBUG_SCRAMBLER_RAMOOPS",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_DVB_DMX",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_DVB_EXTERN",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_LEDS_STATE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_LEDS_TLC59116",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_MEDIA_LUT_DMA",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_MEDIA_MSYNC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_MEDIA_RESMANAGE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_MEDIA_SECURITY",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_SC2",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_PWM_V2",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_RESET_MESON",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_SND_SOC_ES8316",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_SOC_INFO",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_SPICC_SLAVE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_SYNC_20210524",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_USB3PHY_RECONFIGURE_QUIRK",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_VOUT_CLK_SERVE",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_ARCH_WANT_FRAME_POINTERS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_AUGMENT_ARG_LIMIT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_BATTERY_RT5033",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_BPF_UNPRIV_DEFAULT_OFF",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_BUG_ON_DATA_CORRUPTION",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CPU_SPECTRE",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_ADIANTUM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_CHACHA20_NEON",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_NHPOLY1305_NEON",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_ZSTD",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_DM_BOW",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_ENA_ETHERNET",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_FW_LOADER_USER_HELPER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_GENERIC_CPU_VULNERABILITIES",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_GENERIC_IRQ_MIGRATION",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_GOOGLE_DRIVER",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_HARDEN_BRANCH_HISTORY",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_HARDEN_BRANCH_PREDICTOR",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_HAVE_FUTEX_CMPXCHG",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_HID_NINTENDO",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_HID_STEAM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_INET_TABLE_PERTURB_ORDER",
+      "value": "16"
+    },
+    {
+      "symbol": "CONFIG_INITRAMFS_IGNORE_SKIP_FLAG",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_IPC_NS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_HWVER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_MCU",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RED_LED",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RTC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_TCA6408",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_LDISC_AUTOLOAD",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_MEMCG_SWAP",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_MEMCG_SWAP_ENABLED",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_NET_NS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_NFT_COMPAT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_COUNTER",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_CT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_EXTHDR",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_HASH",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_LIMIT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_LOG",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_MASQ",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_META",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_NAT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_NUMGEN",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_QUEUE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_QUOTA",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_REDIR",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_REJECT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_SET_HASH",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_SET_RBTREE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_ARP",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_BRIDGE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_INET",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_IPV4",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_IPV6",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_NETDEV",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_PAGE_COUNTER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_PID_NS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_PSI",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_RANDOM_TRUST_BOOTLOADER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_SEI_RESET_KEY",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SENSOR_DEVICE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SLUB_MEMCG_SYSFS_ON",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SPI_DYNAMIC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SQUASHFS_FILE_CACHE",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_SQUASHFS_FILE_DIRECT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SYSVIPC_SYSCTL",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_TYPEC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_UNIX_SCM",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_UNWINDER_FRAME_POINTER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_ROLE_SWITCH",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USER_NS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_UTS_NS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_VIRT_WIFI",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_WARN_ALL_UNSEEDED_RANDOM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_XFRM_INTERFACE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_ZRAM_MEMORY_TRACKING",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_ZRAM_WRITEBACK",
+      "value": "n"
+    }
+  ],
+  "config_similarity_is_not_source_or_hardware_equivalence": true
+}

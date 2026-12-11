@@ -1,0 +1,71 @@
+{
+  "scope": "Source discovery and lifecycle/accounting review only; not installed into the candidate kernel or compile/runtime validated.",
+  "candidate": {
+    "repository": "aosp-mirror/kernel_common",
+    "commit": "e02de2714d2e48feaa849547079f4dc9d2d1c264",
+    "files": [
+      {
+        "path": "net/netfilter/xt_qtaguid.c",
+        "git_blob": "054021a78691c17645e2cdf62ea647403110dcaa",
+        "bytes": 86082,
+        "sha256": "471c104f319e5d8ac9746aea71df01127261682420b2bca5673ba279a7ad5cb0"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_internal.h",
+        "git_blob": "c7052707a6a40d4889cb54f29c952d344c5d118d",
+        "bytes": 9830,
+        "sha256": "74dd8b5ede13d8c366ee5cce3c998584a3c72878a1327c05082eb086cb0259c5"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.c",
+        "git_blob": "2a7190d285e607cd523cbca4bce417fd12933dd5",
+        "bytes": 14089,
+        "sha256": "8cf82aab4516b47ea659929acf93c8da912d3b20dc6ea0ba2907b3d8c36b9c47"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.h",
+        "git_blob": "b63871a0be5a7a0488cd75fc4531839649da803f",
+        "bytes": 3088,
+        "sha256": "9b643ee803c01a14750e8652a997cc03a58595d0046251cca2473e31181b8ea0"
+      },
+      {
+        "path": "include/linux/netfilter/xt_qtaguid.h",
+        "git_blob": "1c671552ec37f962039695e6a1f4cee008a10f26",
+        "bytes": 439,
+        "sha256": "50225159317facb5b0a8b5a4cf09f6ed0921ea41f20a61638d62d8836464775e"
+      }
+    ],
+    "license": "GPL-2.0 as stated in the source files",
+    "original_kconfig": "bool NETFILTER_XT_MATCH_QTAGUID, depends on NETFILTER_XT_MATCH_SOCKET and NETFILTER_XT_MATCH_OWNER=n",
+    "original_kbuild_objects": [
+      "xt_qtaguid_print.o",
+      "xt_qtaguid.o"
+    ],
+    "unloading_supported_by_original_source": false
+  },
+  "stock_evidence": {
+    "stock_qtaguid_config": "y",
+    "stock_socket_match_config": "y",
+    "target_driver_currently_absent": true
+  },
+  "droidspaces_patch_review": {
+    "reference_commit": "0fbda4015a33543162269fd229e08634934d2297",
+    "git_blob": "1d484fbf25962073a12217b37ffe4d7d91a29994",
+    "sha256": "f71898942e0f872c5cf28ebaef0dcd9b9efe7e02f0dfc8310441efa8772fed7d",
+    "path": "Documentation/resources/kernel-patches/non-GKI/01.fix_kernel_panic_in_xt_qtaguid.patch",
+    "observed_change": "In iface_stat_fmt_proc_show, replace the active-interface dev_get_stats read with no_dev_stats unconditionally. The four live device counters printed by fmt1 would then be zero even for active interfaces.",
+    "blind_application_accepted": false,
+    "reason": "Avoiding a lifecycle fault by silently zeroing live counters is not demonstrated stock-equivalent Android accounting. Need an actual lifetime/namespace analysis and regression tests."
+  },
+  "required_before_integration": [
+    "Review net_device lifetime across notifier/seq_file paths; dev_hold/dev_put alone is not a complete proof that driver-private stats remain callable during unregister.",
+    "Review global interface-name lookup versus same names across network namespaces; interface-name equality alone is not a device identity.",
+    "Preserve UID/tag permission checks, owner match behavior and live plus accumulated counter semantics.",
+    "Build/link against exact target headers with real Kconfig dependencies, not stub socket/proc functions.",
+    "Stress read/tag/untag/interface teardown and container netns churn; compare Android traffic stats to known traffic."
+  ],
+  "source_integrated": false,
+  "compile_tested": false,
+  "runtime_tested": false,
+  "ready_for_flash": false
+}

@@ -1,0 +1,22 @@
+Experimental app-local Android10 compatibility code for original stock TV Settings.
+NOT a replacement Android framework, not a complete firmware port.
+
+InputMethodUtils subset and ScopedAccessContract constants adapted from:
+The Android Open Source Project, Apache License 2.0.
+https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r61/core/java/com/android/internal/inputmethod/InputMethodUtils.java
+https://github.com/aosp-mirror/platform_frameworks_base/blob/android-9.0.0_r61/core/java/android/os/storage/StorageVolume.java
+
+Adaptations: app-local namespace, public-SDK compilation with separately audited
+reflective calls to existing Q methods, read-only enabled-IME subset only.
+No Android framework class or AIDL implementation is bundled. The sole stub is
+compile-only and is explicitly rejected if found in the APK's added DEX.
+
+Q behavior/signature references:
+https://github.com/aosp-mirror/platform_frameworks_base/blob/android-10.0.0_r41/core/java/com/android/internal/widget/LockPatternUtils.java
+https://github.com/aosp-mirror/platform_frameworks_base/blob/android-10.0.0_r41/core/java/android/debug/IAdbManager.aidl
+https://github.com/LineageOS/android_libcore/blob/lineage-17.1/luni/src/main/java/libcore/timezone/TimeZoneFinder.java
+
+These references corroborate APIs, not the exact donor build's source. Exact
+reflection target descriptors are checked against the acquired donor's DEX.
+The prototype does not assert runtime access to hidden APIs or functional
+legacy scoped-storage permissions. See the generated report for blockers.

@@ -1,0 +1,131 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47639402092",
+  "tool_commit": "e32a52342f6123e7c492c250266f6665541ad2db",
+  "conclusion": "success",
+  "evidence_source": "Complete JSON-valued Actions check-run annotations plus jobs/artifacts API; no log-body truncation",
+  "records": {
+    "Lineage candidate created": {
+      "status": "experimental-system-candidate-created",
+      "image_bytes": 1322532864,
+      "image_sha256": "d481c157579518248cb7f9921c24e1d51dcae21cf46cf0153e6d500d59aab7bd",
+      "archive_sha256": "f000baadac48ee86ee7efdaaa24cc69b89c5a1070cd5c00f6c38d1f162680ebc",
+      "archive_bytes": 491937752,
+      "filesystem_modified": false,
+      "upstream_avb_footer_preserved": true,
+      "ready_for_flash": false
+    },
+    "Stock system mount policy": {
+      "system_fstab": {
+        "fstype": "ext4",
+        "mountpoint": "/system",
+        "mount_flags": [
+          "ro",
+          "barrier=1",
+          "inode_readahead_blks=8"
+        ],
+        "fs_mgr_flags": [
+          "wait"
+        ],
+        "verification_requested": false
+      },
+      "mount_policy_source": "vendor has no system entry; all three hash-linked stock boot DTBs agree",
+      "fstab_sha256": "a5c58fd993a73425463d8899df77e27ee431a1a75d98f2d86430ad9704977d08",
+      "manifest_target_level": "3",
+      "stock_vendor_modified": false,
+      "raw_stock_vendor_in_artifact": false
+    },
+    "Lineage Android ABI": {
+      "properties": {
+        "ro.build.version.sdk": "29",
+        "ro.build.version.release": "10",
+        "ro.build.version.security_patch": "2021-08-05",
+        "ro.product.cpu.abilist": "armeabi-v7a,armeabi",
+        "ro.product.cpu.abilist32": "armeabi-v7a,armeabi",
+        "ro.product.cpu.abilist64": "",
+        "ro.lineage.version": "17.1-20210808-UNOFFICIAL-"
+      },
+      "property_paths": [
+        "/build.prop",
+        "/etc/prop.default"
+      ],
+      "layout": "non-SAR A-only",
+      "libbinder": {
+        "elf": {
+          "bits": 32,
+          "machine": 40,
+          "binder_write_read_ioctl_literals": []
+        },
+        "abi": {
+          "status": "static-evidence",
+          "binder_struct_bits": [
+            64
+          ],
+          "meaning": "Compiler constants in stock libbinder; runtime BINDER_VERSION still required"
+        }
+      }
+    },
+    "Lineage source filesystem": {
+      "raw_bytes": 1322532864,
+      "filesystem": {
+        "block_size": 4096,
+        "blocks": 317768,
+        "filesystem_bytes": 1301577728,
+        "shared_blocks": false
+      },
+      "avb_footer": {
+        "version": [
+          1,
+          0
+        ],
+        "original_image_size": 1301577728,
+        "vbmeta_offset": 1322205184,
+        "vbmeta_size": 1536
+      }
+    },
+    "Lineage source verified": {
+      "size": 447756048,
+      "md5": "e51c501b4fea51062457d8be2893fca3",
+      "sha1": "1b17280eaaa731338daea7855fd4b832314bfe7c",
+      "sha256": "ec1fcce0efa94838311aca188b7dd8b200c3d0edaee9376951c064d7bff561ed",
+      "publisher_metadata_compared": [
+        "md5",
+        "sha1",
+        "sha256"
+      ],
+      "publisher_signature_verified": false,
+      "source_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-17.x/lineage-17.1-20210808-UNOFFICIAL-treble_a64_avS.img.xz/download"
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15983662389,
+      "name": "system-lineage17.1-a64-aonly-UNTESTED",
+      "size_in_bytes": 491945594,
+      "expires_at": "2026-12-20T10:45:07Z"
+    },
+    {
+      "id": 15983498366,
+      "name": "lineage17-candidate-compatibility",
+      "size_in_bytes": 2482,
+      "expires_at": "2026-12-20T10:45:06Z"
+    },
+    {
+      "id": 15983122982,
+      "name": "lineage17-public-source-discovery",
+      "size_in_bytes": 771,
+      "expires_at": "2026-12-13T10:37:39Z"
+    }
+  ],
+  "cleanup_step_succeeded": true,
+  "compiled_from_source": false,
+  "ready_for_flash": false,
+  "ready_for_usb_boot": false,
+  "boot_tested": false,
+  "hardware_tested": false,
+  "stock_boot_kernel_logo_bootloader_vendor_modified": false,
+  "superseded_minimized_candidate": {
+    "run_url": "https://github.com/amirmasoud15/3/actions/runs/47638318989",
+    "image_artifact_deleted": true,
+    "reason": "Prefer original source bytes including AVB footer; no resizing is necessary"
+  }
+}

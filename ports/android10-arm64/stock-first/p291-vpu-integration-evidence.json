@@ -1,0 +1,351 @@
+{
+  "scope": "Three combined P291 VPU source stages in real ARM64 driver objects and full REFERENCE vmlinux/Image, NOT board parity or boot.img",
+  "source_revision": "8435127b89427ddc9c8c1a4a9ec9b5cb4fd36127",
+  "run_id": 48047137013,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48047137013",
+  "job_id": 147411088520,
+  "conclusion": "success",
+  "evidence_transport": "GitHub check-run notices + job step results + artifact metadata. Artifact contents and runner logs not downloaded; redirected log host unavailable from workspace.",
+  "manifest_sha256": "0d0c7e63d8768c8ac85959d4ed6ded5d2921873a85129c845e3732fca90728d7",
+  "source_integrator_sha256": "22c12e1c0250b4fddea62d3a28162c303281e1e421f0794f92a47dfd98797478",
+  "workflow_sha256": "45a4e1b42797b003fd9f95a4a815a0092d5d6292c3cdf1175e2944b7d40e1858",
+  "source_plan": {
+    "scope": "Combined three VPU source stages, real kernel object/link gate, NOT a complete P291 kernel",
+    "kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "kernel_archive_sha256": "eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0",
+    "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+    "target_dt_id": "gxlx2_p291_2g",
+    "target_user_confirmed_not_live_readback": true,
+    "unchanged_headers_sha256": {
+      "drivers/amlogic/media/common/vpu/vpu.h": "303c8ac6d95429e879d02e04e38abcdb1a942a4537824d3592905e82af61812c",
+      "drivers/amlogic/media/common/vpu/vpu_reg.h": "4184b05a1895d591ed0c1ecd56283e03c5eb4e7a58b1dfdbb91a4b87a34d1bb8",
+      "drivers/amlogic/media/common/vpu/vpu_ctrl.h": "e6a18cf203155e43ff58a08a5eaceb43a905a09a33a214a9f7a5fd2ec0d0625d",
+      "drivers/amlogic/media/common/vpu/vpu_module.h": "aa4002f0ca1ce22c7dda0d1cfc4bb6f1f42484ee79d5845783446ce527eb10ae",
+      "include/linux/amlogic/media/vpu/vpu.h": "5e930008bb9e55aabd179304f975976352fd2a927f99b27f08c1748a3a8295de"
+    },
+    "patches": [
+      {
+        "patch": "p291-vpu-clock-config.patch",
+        "sha256": "fb82163acd8f432805b9a315ae015eab0fd7b84e569faf70281fdd06d072c879",
+        "files": [
+          {
+            "file": "drivers/amlogic/media/common/vpu/vpu.c",
+            "before_sha256": "28c815aa06568c77eace14fccfa24d996f16d98300f43bd53470f79addffde29",
+            "after_sha256": "63f87b5dd523bfd11a0f33e40e34eac79662c9228da0841a365e35b956ebe398"
+          }
+        ]
+      },
+      {
+        "patch": "p291-vpu-power-tail.patch",
+        "sha256": "3aaf4feef9a19da20e1287e026ce21fd44b3440545aafb40fb48aa75d373d61d",
+        "files": [
+          {
+            "file": "drivers/amlogic/media/common/vpu/vpu_power_init.c",
+            "before_sha256": "75b4538d1d3a209329f11726a03118b9d9c0dbc750444f63fc75e560f8d9c5b0",
+            "after_sha256": "d29803e957c8edb106ecbbe1147fcc6f4ffa8ee08713dce6a56b6eef1cb3167d"
+          },
+          {
+            "file": "drivers/amlogic/media/common/vpu/Kconfig",
+            "before_sha256": "5a2b5c60f441c6d713a556eba488e63cda924bcebf6fa0227bb3e4c96f416cf4",
+            "after_sha256": "63e6563c0da9ef5b22dbb0b4c36f295f77867dba7f20654f89916d962fd227ec"
+          }
+        ]
+      },
+      {
+        "patch": "p291-vpu-ao-hardening.patch",
+        "sha256": "db20e48c1f940935c8247f59efc1eef5a39b8684dc616320571241bd21c56839",
+        "files": [
+          {
+            "file": "drivers/amlogic/media/common/vpu/vpu_reg.c",
+            "before_sha256": "a6808fcf94cdd9bd39e700a84bc8672de77dbd032c7596802d5641c5edf84897",
+            "after_sha256": "04245f0d54d4cd22452c04789e6e8a47e342b9fbe9feb26d5d05b42be7729e66"
+          }
+        ]
+      }
+    ],
+    "required_config": [
+      "CONFIG_64BIT=y",
+      "CONFIG_ARM64=y",
+      "CONFIG_OF=y",
+      "CONFIG_COMPAT=y",
+      "CONFIG_AMLOGIC_VPU=y"
+    ],
+    "objects": {
+      "drivers/amlogic/media/common/vpu/vpu.o": [
+        "vpu_probe"
+      ],
+      "drivers/amlogic/media/common/vpu/vpu_reg.o": [
+        "vpu_ao_setb"
+      ],
+      "drivers/amlogic/media/common/vpu/vpu_power_init.o": [
+        "vpu_power_on",
+        "vpu_power_off"
+      ]
+    },
+    "feature_config": "CONFIG_AMLOGIC_P291_VPU_POWER_PORT",
+    "feature_default": "n",
+    "other_board_ports_included": false,
+    "board_final_config": false,
+    "hardware_tested": false,
+    "flash_approved": false
+  },
+  "object_builds": [
+    {
+      "scope": "Combined three VPU source stages, real kernel object/link gate, NOT a complete P291 kernel",
+      "kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+      "configuration_sha256": "fe252e5211919ac8d7fb153efee91717cc794f552d22ed96bd2faca74f9e9f5a",
+      "feature_enabled": false,
+      "feature_default": "n",
+      "objects": {
+        "drivers/amlogic/media/common/vpu/vpu.o": {
+          "sha256": "a0d1b3f465342c630ba3477a5695107f048d6f0af63e12b22e2401198b1079d9",
+          "bytes": 255184,
+          "machine": "EM_AARCH64",
+          "elf_type": "ET_REL",
+          "defined_functions": 27,
+          "required_functions": {
+            "vpu_probe": 1164
+          }
+        },
+        "drivers/amlogic/media/common/vpu/vpu_reg.o": {
+          "sha256": "18a35984f9beccca8fd9fb9f447342114b56b315d103958dce99af1107d87dda",
+          "bytes": 164456,
+          "machine": "EM_AARCH64",
+          "elf_type": "ET_REL",
+          "defined_functions": 25,
+          "required_functions": {
+            "vpu_ao_setb": 184
+          }
+        },
+        "drivers/amlogic/media/common/vpu/vpu_power_init.o": {
+          "sha256": "ce964e111d85f88459d58d4be03fa79d81f3d569886d3e80d248e4e819e1b7b1",
+          "bytes": 26336,
+          "machine": "EM_AARCH64",
+          "elf_type": "ET_REL",
+          "defined_functions": 6,
+          "required_functions": {
+            "vpu_power_on": 464,
+            "vpu_power_off": 388
+          }
+        }
+      },
+      "real_kernel_headers_used": true,
+      "kernel_configuration": "g12a reference only, NOT final stock-derived P291 board config",
+      "board_final_config": false,
+      "other_board_ports_included": false,
+      "full_kernel_link_verified": false,
+      "full_vpu_port_complete": false,
+      "boot_image_created": false,
+      "hardware_tested": false,
+      "flash_approved": false
+    },
+    {
+      "scope": "Combined three VPU source stages, real kernel object/link gate, NOT a complete P291 kernel",
+      "kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+      "configuration_sha256": "c723484d0606c663b041ad6b8643573f3a82c5047e8ac2dfee00f04723cf2702",
+      "feature_enabled": true,
+      "feature_default": "n",
+      "objects": {
+        "drivers/amlogic/media/common/vpu/vpu.o": {
+          "sha256": "24b0aa93f785d96b283feb64b7e89b9d6086b976a5906aa67c1395cd1bb3c276",
+          "bytes": 255184,
+          "machine": "EM_AARCH64",
+          "elf_type": "ET_REL",
+          "defined_functions": 27,
+          "required_functions": {
+            "vpu_probe": 1164
+          }
+        },
+        "drivers/amlogic/media/common/vpu/vpu_reg.o": {
+          "sha256": "86a7a29d4c8b03232d022190f5b5100cd5aecdbe88a595ae082a258cbcdd80cb",
+          "bytes": 164456,
+          "machine": "EM_AARCH64",
+          "elf_type": "ET_REL",
+          "defined_functions": 25,
+          "required_functions": {
+            "vpu_ao_setb": 184
+          }
+        },
+        "drivers/amlogic/media/common/vpu/vpu_power_init.o": {
+          "sha256": "b92b1fce3dad1997f9df354b50f0e2059b1560f42cbe71105366df3d42c35200",
+          "bytes": 131416,
+          "machine": "EM_AARCH64",
+          "elf_type": "ET_REL",
+          "defined_functions": 6,
+          "required_functions": {
+            "vpu_power_on": 464,
+            "vpu_power_off": 476
+          }
+        }
+      },
+      "real_kernel_headers_used": true,
+      "kernel_configuration": "g12a reference only, NOT final stock-derived P291 board config",
+      "board_final_config": false,
+      "other_board_ports_included": false,
+      "full_kernel_link_verified": false,
+      "full_vpu_port_complete": false,
+      "boot_image_created": false,
+      "hardware_tested": false,
+      "flash_approved": false
+    }
+  ],
+  "linked_reference_kernel": {
+    "scope": "Combined three VPU source stages, real kernel object/link gate, NOT a complete P291 kernel",
+    "kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "configuration_sha256": "c723484d0606c663b041ad6b8643573f3a82c5047e8ac2dfee00f04723cf2702",
+    "feature_enabled": true,
+    "feature_default": "n",
+    "objects": {
+      "drivers/amlogic/media/common/vpu/vpu.o": {
+        "sha256": "24b0aa93f785d96b283feb64b7e89b9d6086b976a5906aa67c1395cd1bb3c276",
+        "bytes": 255184,
+        "machine": "EM_AARCH64",
+        "elf_type": "ET_REL",
+        "defined_functions": 27,
+        "required_functions": {
+          "vpu_probe": 1164
+        }
+      },
+      "drivers/amlogic/media/common/vpu/vpu_reg.o": {
+        "sha256": "86a7a29d4c8b03232d022190f5b5100cd5aecdbe88a595ae082a258cbcdd80cb",
+        "bytes": 164456,
+        "machine": "EM_AARCH64",
+        "elf_type": "ET_REL",
+        "defined_functions": 25,
+        "required_functions": {
+          "vpu_ao_setb": 184
+        }
+      },
+      "drivers/amlogic/media/common/vpu/vpu_power_init.o": {
+        "sha256": "b92b1fce3dad1997f9df354b50f0e2059b1560f42cbe71105366df3d42c35200",
+        "bytes": 131416,
+        "machine": "EM_AARCH64",
+        "elf_type": "ET_REL",
+        "defined_functions": 6,
+        "required_functions": {
+          "vpu_power_on": 464,
+          "vpu_power_off": 476
+        }
+      }
+    },
+    "real_kernel_headers_used": true,
+    "kernel_configuration": "g12a reference only, NOT final stock-derived P291 board config",
+    "board_final_config": false,
+    "other_board_ports_included": false,
+    "full_kernel_link_verified": true,
+    "full_vpu_port_complete": false,
+    "boot_image_created": false,
+    "hardware_tested": false,
+    "flash_approved": false,
+    "vmlinux": {
+      "sha256": "71acce0427a6da09db90772506c61d6c2d5b87daf4632454cef397e654518d7f",
+      "bytes": 224221872,
+      "machine": "EM_AARCH64",
+      "elf_type": "ET_DYN",
+      "defined_functions": 46783,
+      "required_functions": {
+        "vpu_ao_setb": 184,
+        "vpu_power_off": 476,
+        "vpu_power_on": 464,
+        "vpu_probe": 1164
+      }
+    },
+    "Image": {
+      "sha256": "1b866f2b9e0258bc1a466d1e6599c6c2166760c9e77bc3b3c9b05fcbb6f0307d",
+      "bytes": 25212936,
+      "is_boot_img": false
+    }
+  },
+  "ci_steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install real kernel cross-build tools",
+      "conclusion": "success"
+    },
+    {
+      "name": "Acquire pinned stock authority and complete reference kernel",
+      "conclusion": "success"
+    },
+    {
+      "name": "Combine three exact VPU source stages and isolate reference release",
+      "conclusion": "success"
+    },
+    {
+      "name": "Compile actual driver objects with the experimental tail disabled and enabled",
+      "conclusion": "success"
+    },
+    {
+      "name": "Link a complete reference Image with the experimental VPU path compiled in",
+      "conclusion": "success"
+    },
+    {
+      "name": "Preserve bounded source and failure evidence, never package firmware",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "artifact_metadata": {
+    "id": 16162575748,
+    "name": "P291-VPU-reference-kernel-evidence-NOT-FOR-FLASH",
+    "size_in_bytes": 118267,
+    "digest": "sha256:505be11299627438937fd95c2ac646cfa44b2d0f1d27e6ed7b5e0369ea9e0e04",
+    "expired": false
+  },
+  "artifact_contains": "Evidence, source snapshots, configs and build logs ONLY; no vmlinux/Image or boot.img packaged",
+  "tests": {
+    "local_integration_tests_run": 11,
+    "local_integration_tests_passed": 11,
+    "local_full_suite_run": 321,
+    "local_full_suite_passed": 303,
+    "local_full_suite_skipped": 18,
+    "local_full_suite_failures": 0,
+    "ci_initial_integration_test_definitions": 8,
+    "ci_test_step_succeeded": true,
+    "three_elf_unit_tests_added_locally_after_build_revision": true
+  },
+  "raw_Image_partition_check": {
+    "raw_Image_bytes": 25212936,
+    "stock_boot_partition_bytes": 16777216,
+    "raw_Image_alone_fits": false,
+    "compressed_loader_route_verified": false,
+    "this_is_not_a_packaged_boot_size_decision": true
+  },
+  "limits": [
+    "g12a_defconfig with explicit ARM64/COMPAT/VPU gates is a reference compile configuration, not the final stock-derived P291 configuration",
+    "Only these three VPU stages were integrated: clock config fallback/caller check, optional exact-DT clock-off tail, and AO helper hardening",
+    "Earlier HDMI/GXLX pinctrl/clock-measure ports are not part of this particular kernel build",
+    "Disabled and enabled modes both compiled actual driver objects; only enabled mode received a full Image link",
+    "The experimental power-tail Kconfig default remains n; enabling it in this reference link is not deployment approval",
+    "No module ABI/CRC, all-device coverage, power/ISO, timing, init/ramdisk or loader validation is inferred",
+    "Full linked binaries were checked by the runner but are not stored or offered as a firmware download",
+    "Exact GCC release text was not retrieved; workflow toolchain log resides in the evidence artifact"
+  ],
+  "full_reference_kernel_link_verified": true,
+  "full_vpu_port_complete": false,
+  "stock_equivalent_arm64_kernel_complete": false,
+  "board_final_config": false,
+  "hardware_tested": false,
+  "android10_boot_image_created": false,
+  "dump_created": false,
+  "device_written": false,
+  "working_v1_3_modified": false,
+  "flash_approved": false
+}

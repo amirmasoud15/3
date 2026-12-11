@@ -1,0 +1,9 @@
+{
+  "state": "gxlx-source-reconstructed-not-yet-compiled",
+  "stock_tables_recovered_and_matched": true,
+  "driver_sha256": "ae86591040d6b67b183a5b8d2b16c4637450cd9aa9ff2ccd4adde23f49222bfd",
+  "gpio_numbering_replaced_with_gxl": false,
+  "hardware_tested": false,
+  "board_install_approved": false,
+  "dtb_modified": false
+}

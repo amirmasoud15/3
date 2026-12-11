@@ -1,0 +1,27 @@
+{
+  "stage": "P00-GXLX-pinctrl",
+  "reference_kernel_repository": "khadas/linux",
+  "reference_kernel_commit": "76de9b2a7a4124a9fc4ff9f1a23bf0e712c5b3a0",
+  "reference_gxl_source_sha256": "4b63bab4a6f7f280240801091ff0c0c813d7b3e6b5be3950f9c0c95e99090fd2",
+  "stock_tables_sha256": "b7b74a54f51ec27145369681ed44314aa308c2547523311de57cdfc6d845a8fc",
+  "source_edits": [
+    {
+      "file": "drivers/amlogic/pinctrl/Kconfig",
+      "old": "config AMLOGIC_PINCTRL_MESON_AXG\n",
+      "new": "config AMLOGIC_PINCTRL_MESON_GXLX\n\tbool \"Meson GXLX stock-data pinctrl driver (reference port)\"\n\tdepends on ARM64 || ARM64_A32\n\tselect AMLOGIC_PINCTRL_MESON8_PMX\n\tdefault n\n\nconfig AMLOGIC_PINCTRL_MESON_AXG\n",
+      "count": 1
+    },
+    {
+      "file": "drivers/amlogic/pinctrl/Makefile",
+      "old": "obj-$(CONFIG_AMLOGIC_PINCTRL_MESON_GXL) += pinctrl-meson-gxl.o\n",
+      "new": "obj-$(CONFIG_AMLOGIC_PINCTRL_MESON_GXL) += pinctrl-meson-gxl.o\nobj-$(CONFIG_AMLOGIC_PINCTRL_MESON_GXLX) += pinctrl-meson-gxlx.o\n",
+      "count": 1
+    }
+  ],
+  "hardware_tested": false,
+  "board_install_approved": false,
+  "full_stock_parity_verified": false,
+  "reference_kernel_release": "4.9.113",
+  "reference_difference_note": "Reviewed against the 4.9.337 reference: 7 changed lines, all in the AO i2s groups. This tree omits the i2sout_ch67_tn group (GPIO_TEST_N) and uses AO bank index 2 instead of 1 for i2sout_ch23_ao8 and i2sout_ch45_ao9. The GXLX pin, group, function and bank tables this port emits come from the stock boot image, not from this file; only the driver boilerplate is inherited, so the difference cannot move a pin.",
+  "source_edits_verified_on": "khadas/linux@76de9b2a (drivers/amlogic/pinctrl/Kconfig:1 match, Makefile:1 match)"
+}

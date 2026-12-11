@@ -1,0 +1,28 @@
+{
+  "repository": "LineageOS/android_system_core",
+  "commit": "6d27634866be5b646a8cea1f9abeae902fd831e5",
+  "branch_observed": "lineage-17.1",
+  "files": {
+    "init/Android.mk": "f918b2f31eb4da10596718900ba7f7f21c445effd50c28ef1359f5b70dd47e75",
+    "init/Android.bp": "da6e452dd5c1d259cc10bac74e04ddf822525ae86b13a9b66bd46d767810a06f",
+    "init/first_stage_init.cpp": "6431c82fd0aa5bdec517b9872a368ce0b93c76ceca3471c4ac1716be2815e4ff",
+    "init/first_stage_mount.cpp": "6f7733c05f474bb1475b0cd7e76babfb587050d11edff56842d0f3274ce497fa",
+    "init/init.cpp": "1d5606c3421a3cc8cd24a83cd8f440cef86bb1b7e7270441cebdaa3dd0186e1a",
+    "rootdir/init.zygote64_32.rc": "dffaf27b5859fc37d2623bbd65cc7d5b7a7fc81eefc9ffeade1e784bd92cfcc0",
+    "fs_mgr/fs_mgr_fstab.cpp": "9b0f65618fad1bf943b8883e1ea2324a9d4e3596a0e0167bf3fc61bcb513f650"
+  },
+  "contract": {
+    "ramdisk_init_module": "init_first_stage",
+    "ramdisk_init_install_path": "/init",
+    "ramdisk_init_static_required": true,
+    "second_stage_module": "init_second_stage",
+    "second_stage_path": "/system/bin/init",
+    "handoff_argument": "selinux_setup",
+    "target_primary_zygote": "zygote64_32",
+    "dt_fstab_filtered_by_first_stage_mount_flag": false
+  },
+  "source_contract_is_not_binary_build": true,
+  "first_stage_init_built": false,
+  "ramdisk_created": false,
+  "hardware_tested": false
+}

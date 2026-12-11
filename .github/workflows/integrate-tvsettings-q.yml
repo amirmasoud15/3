@@ -1,0 +1,110 @@
+name: Integrate adapted TV Settings in Android10 GApps system candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - .github/workflows/integrate-tvsettings-q.yml
+      - tools/integrate_tvsettings_q.py
+      - tests/test_integrate_tvsettings.py
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: integrate-tvsettings-q-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  integrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Host tools and tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs aapt openssl
+          python3 -m pip install -r tools/requirements-firmware.txt
+          python3 -m unittest discover -s tests -p test_integrate_tvsettings.py -v
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+      - name: Get only the two exact previously-built artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/tvsettings-integrate reports
+          gh run download 48281350343 --name android10-arm32-gapps-minimal-BASE-UNSIGNED-UNTESTED --dir .cache/tvsettings-integrate/base
+          gh run download 48286777092 --name TvSettings-API29-UNSIGNED-PROTOTYPE-NOT-INSTALLABLE --dir .cache/tvsettings-integrate/prototype
+          gh release download v2.12.1 --repo iBotPeaches/Apktool --pattern apktool_2.12.1.jar --dir .cache/tvsettings-integrate
+          python3 - <<'PY'
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from audit_stock_settings_port import digest,BUDGET
+          from prepare_lineage17 import decompress_xz
+          p=Path('.cache/tvsettings-integrate')
+          evidence=json.loads(Path('config/android10-gapps32-base-evidence.json').read_text())
+          source=p/'base/system-android10-arm32-gapps-minimal-BASE-UNSIGNED-UNTESTED.img.xz'
+          if digest(source)!=evidence['archive']['sha256']:raise ValueError('Base archive mismatch')
+          decompress_xz(source,p/'system-base.img')
+          if (p/'system-base.img').stat().st_size!=BUDGET or digest(p/'system-base.img')!=evidence['final_image']['sha256']:raise ValueError('Raw base mismatch')
+          source.unlink()
+          spec=json.loads(Path('config/stock-settings-q-run.json').read_text())
+          if digest(p/'prototype/TvSettings-API29-UNSIGNED-UNTESTED.apk')!=spec['prototype_sha256']:raise ValueError('Prototype mismatch')
+          expected=json.loads(Path('config/stock-settings-q-prototype.json').read_text())['apktool_sha256']
+          if digest(p/'apktool_2.12.1.jar')!=expected:raise ValueError('Apktool mismatch')
+          PY
+      - name: Fetch PUBLIC AOSP development signing key, never a private production credential
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # These are the publicly distributed Android platform TEST fixtures.
+          # They must match the existing donor certificate; no platform rekey.
+          # Keep files in excluded temporary storage, never in outputs or Git.
+          mkdir -p .cache/tvsettings-integrate/public-aosp-test-key
+          gh api 'repos/aosp-mirror/platform_build/contents/target/product/security/platform.pk8?ref=android-10.0.0_r41' --jq .content | base64 -d > .cache/tvsettings-integrate/public-aosp-test-key/platform.pk8
+          gh api 'repos/aosp-mirror/platform_build/contents/target/product/security/platform.x509.pem?ref=android-10.0.0_r41' --jq .content | base64 -d > .cache/tvsettings-integrate/public-aosp-test-key/platform.x509.pem
+      - name: Sign, inspect legacy code paths, and add only new Settings files on a copy
+        run: |
+          python3 - <<'PY'
+          import json,os,sys,traceback
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from integrate_tvsettings_q import integrate
+          p=Path('.cache/tvsettings-integrate')
+          try:
+              r=integrate(p/'system-base.img',p/'prototype/TvSettings-API29-UNSIGNED-UNTESTED.apk',p/'public-aosp-test-key/platform.pk8',p/'public-aosp-test-key/platform.x509.pem',(p/'apktool_2.12.1.jar').resolve(),Path(os.environ['ANDROID_HOME']),p/'work',Path('settings-system-candidate'))
+              print('::notice title=Integrated Settings system candidate::'+json.dumps({k:r[k] for k in ('signed_apk_sha256','final_image','archive','final_free_filesystem_bytes','ready_for_flash')}).replace('%','%25'),flush=True)
+          except Exception as e:
+              frames=traceback.extract_tb(e.__traceback__)
+              message={'type':type(e).__name__,'stage':frames[-1].name,'reason':str(e)[:1000] if isinstance(e,ValueError) else 'Host tool failure; see artifact log'}
+              print('::error title=Settings system integration diagnostic::'+json.dumps(message).replace('%','%25'),flush=True)
+              raise
+          PY
+      - name: Save candidate and filtered review evidence (NO signing key)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android10-arm32-gapps-TVSETTINGS-TESTKEY-SYSTEM-ONLY-UNTESTED
+          path: settings-system-candidate/
+          compression-level: 0
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Record bounded evidence on the same branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git branch --show-current)" = arena/f2a80eb2-3
+          cp settings-system-candidate/SYSTEM-CANDIDATE-REPORT.json config/android10-tvsettings-system-evidence.json
+          cp settings-system-candidate/LEGACY-SCOPED-ACCESS-REVIEW.json config/tvsettings-legacy-scoped-access-review.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/android10-tvsettings-system-evidence.json config/tvsettings-legacy-scoped-access-review.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record signed Settings system integration and legacy storage permission callsites'
+            gh auth setup-git
+            git push origin arena/f2a80eb2-3
+          fi
+      - name: Delete working images and PUBLIC test-key copies
+        if: always()
+        run: rm -rf -- .cache/tvsettings-integrate settings-system-candidate

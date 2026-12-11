@@ -1,0 +1,156 @@
+{
+  "scope": "Config comparison only; NOT source, ABI, module or hardware equivalence. String values are redacted.",
+  "stock_symbols": 4516,
+  "target_symbols": 4560,
+  "shared_symbols": 4516,
+  "equal_shared_symbols": 4501,
+  "changed_shared_symbols": 15,
+  "stock_only": 0,
+  "target_only": 44,
+  "equal_shared_percent": 99.668,
+  "class_counts": {
+    "container_required": 12,
+    "stock_restoration": 0,
+    "build_identity": 1,
+    "security_tradeoff": 1,
+    "driver_variant": 0,
+    "unwinder_choice": 0,
+    "kconfig_default": 1,
+    "off_in_target": 0,
+    "unavailable_in_source": 0,
+    "available_but_off": 0,
+    "unexpected": 0
+  },
+  "changes": [
+    {
+      "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
+      "class": "security_tradeoff",
+      "note": "Android paranoid-network gate disabled so containers created by Droidspaces can open sockets without host AID_INET membership; stock Android had it enabled.",
+      "stock": "y",
+      "target": "n"
+    },
+    {
+      "symbol": "CONFIG_BRIDGE_NETFILTER",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "m",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_CFS_BANDWIDTH",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_CGROUP_DEVICE",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_CGROUP_NET_PRIO",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_CGROUP_PIDS",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_INIT_ENV_ARG_LIMIT",
+      "class": "kconfig_default",
+      "note": "Promptless int in init/Kconfig (default 64 if !UML in this Pie tree vs 32 in stock); not overridable via .config fragment, raises only the init kernel-cmdline argv/env pair ceiling from 32 to 64.",
+      "stock": "32",
+      "target": "64"
+    },
+    {
+      "symbol": "CONFIG_LOCALVERSION_AUTO",
+      "class": "build_identity",
+      "note": "Build naming only; changes vermagic, not behaviour.",
+      "stock": "y",
+      "target": "n"
+    },
+    {
+      "symbol": "CONFIG_MEMCG",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_NAMESPACES",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_OVERLAY_FS",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_SYSVIPC",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    },
+    {
+      "symbol": "CONFIG_VETH",
+      "class": "container_required",
+      "note": "Requested by the container target fragment.",
+      "stock": "n",
+      "target": "y"
+    }
+  ],
+  "stock_only_symbols": [],
+  "target_only_enabled": [
+    "CONFIG_IPC_NS",
+    "CONFIG_KHADAS_FAN",
+    "CONFIG_KHADAS_HWVER",
+    "CONFIG_KHADAS_MCU",
+    "CONFIG_KHADAS_RED_LED",
+    "CONFIG_KHADAS_TCA6408",
+    "CONFIG_MEMCG_SWAP",
+    "CONFIG_MEMCG_SWAP_ENABLED",
+    "CONFIG_NET_NS",
+    "CONFIG_PAGE_COUNTER",
+    "CONFIG_PID_NS",
+    "CONFIG_SYSVIPC_SYSCTL",
+    "CONFIG_USER_NS",
+    "CONFIG_UTS_NS"
+  ],
+  "unexpected_count": 0,
+  "config_alignment_without_source_edit": true,
+  "source_version": "4.9.113",
+  "stock_version": "4.9.113",
+  "hard_gaps_not_fixable_by_config": [
+    "Stock vendor modules were built against 4.9.113 with CONFIG_MODVERSIONS=y. This tree is also 4.9.113, so vermagic can match, but the symbol CRCs are computed from the exact vendor source and its config, not from the version number alone: a different 4.9.113 tree still produces different CRCs. Rebuilding those modules from their own source against this tree is required; force-loading is not an option.",
+    "CONFIG_NETFILTER_XT_MATCH_QTAGUID exists in this base, so Android network accounting is a config choice here; the remaining blocker for stock tethering modules is still the CRC mismatch above."
+  ]
+}

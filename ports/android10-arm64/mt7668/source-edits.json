@@ -1,0 +1,23 @@
+[
+  {
+    "file": "mgmt/swcr.c",
+    "old": "(P_PARAM_NETWORK_ADDRESS) ((UINT_32) prParamNetAddr +",
+    "new": "(P_PARAM_NETWORK_ADDRESS) ((PUINT_8) prParamNetAddr +",
+    "count": 2,
+    "reason": "Byte-wise host pointer arithmetic must not truncate native ARM64 addresses to UINT_32. Includes the legacy disabled IPv6 branch; wire-format integer fields stay unchanged."
+  },
+  {
+    "file": "include/config.h",
+    "old": "#define CFG_DC_WOW_CALLBACK 1",
+    "new": "/* This callback invokes USB-only HIF APIs. SDIO uses mtk_sdio_pm_ops. */\n#if defined(_HIF_USB) && _HIF_USB\n#define CFG_DC_WOW_CALLBACK 1\n#else\n#define CFG_DC_WOW_CALLBACK 0\n#endif",
+    "count": 1,
+    "reason": "Do not compile/register USB-only DC-WoW callback for SDIO. Preserve the existing SDIO PM suspend/resume implementation; wake behavior still requires hardware validation."
+  },
+  {
+    "file": "os/linux/gl_cfg80211.c",
+    "old": "#if KERNEL_VERSION(4, 10, 0) > CFG80211_VERSION_CODE",
+    "new": "#if KERNEL_VERSION(4, 10, 0) > CFG80211_VERSION_CODE && !defined(CONFIG_AMLOGIC_MODIFY)",
+    "count": 2,
+    "reason": "Pinned vendor 4.9 cfg80211_auth_request backports auth_data/auth_data_len under CONFIG_AMLOGIC_MODIFY. Select the actual header ABI, not an invented newer cfg80211 version; retain sae_data for unmodified pre-4.10 kernels."
+  }
+]

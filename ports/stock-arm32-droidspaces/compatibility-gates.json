@@ -1,0 +1,23 @@
+{
+  "goal": "Preserve stock device functionality while adding applicable Droidspaces container support, verified by evidence rather than config similarity.",
+  "complete": false,
+  "ready_for_flash": false,
+  "fork_creation": "GitHub integration returned HTTP 403; no fork was created. Upstream 4.9.337 source is pinned as a submodule and 4.9.113 Android Pie source is pinned by commit and archive SHA-256 in config/stock-arm32-source-bases.json.",
+  "source_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "source_commit_4_9_113": "01f2925df36b70f0c250f9636ad811ee2d1e8bac",
+  "exact_stock_source": "Unavailable publicly. Audited stock Image banner (4.9.113-g209e59b9-dirty, s02@server01-PowerEdge-R730XD, Thu Sep 25 10:08:53 CST 2025, Linaro GCC 6.3-2017.02, /home/s02/work/lb/amlogic/s905l2/code/common/...), Google Drive inventory (17 partition/module files, no kernel source), and public GitHub searches confirm commit 209e59b9-dirty is a private OEM tree. LineageOS/android_kernel_amlogic_linux-4.9-pie@01f2925df36b is the closest verified public 4.9.113 Android tree (4,510/4,516 stock symbols present), still missing 6 OEM Android Q/10 backport symbols (AMLOGIC_ION_DELAY_ALLOC, AMLOGIC_UVM_ALLOCATOR, AMLOGIC_UVM_CORE, AMLOGIC_V4L_VIDEO3, AMLOGIC_VIDEO_COMPOSER, AMLOGIC_VIDEO_TUNNEL) and producing different MODVERSIONS CRCs.",
+  "gates": [
+    {"id": "native-arm32", "status": "passed-both-4.9.337-and-4.9.113", "evidence": "https://github.com/amirmasoud15/3/actions/runs/48535366172 (4.9.337) and https://github.com/amirmasoud15/3/actions/runs/48535364342 (4.9.113)"},
+    {"id": "whole-boot-fit", "status": "passed-both-4.9.337-and-4.9.113", "note": "4.9.113 fit: 10,868,736 / 16,777,216 bytes (5,908,480 free), preserving original stock ramdisk, multi-DTB and load addresses; read back verified, private image deleted in CI."},
+    {"id": "stock-user-fault-diagnostics", "status": "passed-both-4.9.337-and-4.9.113", "note": "Enabled as AMLOGIC_USER_FAULT=y alongside ARM_UNWIND=y and FRAME_POINTER=y (native independent bools on 4.9.113; separated from unwinder choice on 4.9.337)."},
+    {"id": "gxlx-pin-controller", "status": "build-passed-runtime-unverified", "note": "Reconstructed stock GXLX pin tables compiled into both 4.9.337 and 4.9.113 zImages; physical board runtime unverified."},
+    {"id": "reset-controller", "status": "4.9.113-matches-stock-symbol-runtime-unverified", "note": "4.9.113 uses stock CONFIG_RESET_MESON=y (zero driver_variant diffs); 4.9.337 uses AMLOGIC_RESET_MESON=y; register equivalence on live P291 hardware unverified."},
+    {"id": "android-qtaguid-accounting", "status": "native-in-4.9.113-netns-runtime-untested", "note": "4.9.113 builds native CONFIG_NETFILTER_XT_MATCH_QTAGUID=y (xt_qtaguid.c); passive cleanup candidate applies 3/3 cleanly and 6 container/netns lifetime gates in docs/stock-arm32-qtaguid-namespace-plan.md remain unvalidated at runtime. 4.9.337 lacks xt_qtaguid.c."},
+    {"id": "external-module-abi", "status": "26-of-28-rebuilt-and-crc-checked-runtime-untested", "note": "On both 4.9.337 (run 48535366172) and 4.9.113 (run 48535364342), Bluetooth (btmtksdio), Mali (r7p0 meson_bu), Media (media-pie 27 .ko on 4.9.113; media 29 .ko on 4.9.337), and Wi-Fi (wlan_mt76x8_sdio) compiled and passed static CRC/link checks against Module.symvers (92.9% active filename coverage). hdr10_tmo_alg and tb_detect remain unavailable as complete open 4.9 source, and original 28 stock .ko binaries remain CRC-incompatible against any non-OEM source tree."},
+    {"id": "unrelated-board-defaults", "status": "dt-i2c-matching-verified-runtime-untested", "note": "Inspected all five drivers/misc/khadas-{fan,hwver,mcu,red-led,tca6408}.c drivers in LineageOS 4.9-pie: each only registers of_match_table/i2c_device_id matches (fanctl, khadas-hwver, khadas-mcu, khadas-redled, khadas-tca6408) with no unconditional hardware init. P291 active DT verification and runtime testing remain unverified."},
+    {"id": "physical-board-and-dt", "status": "unverified", "note": "User reports S905L3/P291 2GB; active DT and peripheral chips need live evidence."},
+    {"id": "stock-hardware-functionality", "status": "untested", "note": "Boot/recovery, RAM/eMMC, HDMI/audio/GPU/video decode, Ethernet/Wi-Fi/BT/remote, USB, thermal, suspend/resume."},
+    {"id": "droidspaces-runtime", "status": "untested", "note": "Root/SELinux/cgroup mounts, armhf containers, storage and network. nftables core alone is not full nft backend support; new systemd may require backports."},
+    {"id": "rollback-path", "status": "not-validated", "note": "Sideload or SD update entries alone do not establish acceptance of a custom package, SD boot or RAM-only boot."}
+  ]
+}

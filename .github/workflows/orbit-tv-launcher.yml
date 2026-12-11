@@ -1,0 +1,138 @@
+name: Build and test Orbit TV launcher APK
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - apps/orbit-home/**
+      - tools/build_orbit_home.sh
+      - .github/workflows/orbit-tv-launcher.yml
+permissions:
+  contents: write
+concurrency:
+  group: orbit-tv-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  launcher:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: SDK and public Android development signing fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache
+          PACKAGES=('platforms;android-29' 'build-tools;35.0.0' 'system-images;android-28;google_apis;x86_64' 'system-images;android-29;default;x86_64')
+          if [ ! -x "$ANDROID_HOME/emulator/emulator" ]; then PACKAGES+=('emulator'); fi
+          SDK_OK=0
+          for TRY in 1 2 3; do
+            if "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "${PACKAGES[@]}" > .cache/sdk-install.log 2>&1; then SDK_OK=1; break; fi
+            echo "Retry SDK acquisition: $TRY"
+          done
+          if [ "$SDK_OK" != 1 ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          text=Path('.cache/sdk-install.log').read_text(errors='replace')[-4500:]
+          print('::error title=SDK install::'+text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          PY
+            exit 1
+          fi
+          mkdir -p .cache/orbit-signing
+          gh api 'repos/aosp-mirror/platform_build/contents/target/product/security/testkey.pk8?ref=android-10.0.0_r41' --jq .content | base64 -d > .cache/orbit-signing/testkey.pk8
+          gh api 'repos/aosp-mirror/platform_build/contents/target/product/security/testkey.x509.pem?ref=android-10.0.0_r41' --jq .content | base64 -d > .cache/orbit-signing/testkey.x509.pem
+      - name: Compile signed APK, instrumentation and host model tests
+        run: bash tools/build_orbit_home.sh .cache/orbit-build .cache/orbit-signing/testkey.pk8 .cache/orbit-signing/testkey.x509.pem
+      - name: Test real Android 9 and 10 emulators, D-pad, favorites and Persian RTL
+        timeout-minutes: 23
+        run: |
+          set -euo pipefail
+          exec > >(tee -a .cache/orbit-ui.log) 2>&1
+          trap 'python3 tools/orbit_failure_note.py' EXIT
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          mkdir -p release-orbit
+          for API in 28 29; do
+            TARGET=default; if [ "$API" = 28 ]; then TARGET=google_apis; fi
+            echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name "orbit$API" --package "system-images;android-$API;$TARGET;x86_64" --device pixel_2
+            cat >> "$HOME/.android/avd/orbit$API.avd/config.ini" <<'EOF'
+          hw.lcd.width=1920
+          hw.lcd.height=1080
+          hw.lcd.density=240
+          hw.keyboard=yes
+          hw.dPad=yes
+          showDeviceFrame=no
+          EOF
+            emulator -avd "orbit$API" -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -feature -Vulkan -accel on -memory 1536 -cores 2 -camera-back none -camera-front none > ".cache/emulator-$API.log" 2>&1 &
+            EMULATOR_PID=$!
+            BOOTED=0
+            for i in $(seq 1 150); do
+              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then BOOTED=1; break; fi
+              if ! kill -0 "$EMULATOR_PID" 2>/dev/null; then tail -60 ".cache/emulator-$API.log"; exit 1; fi
+              sleep 2
+            done
+            test "$BOOTED" = 1
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
+            adb shell input keyevent 82
+            # Only the clean test emulator: acknowledge the OS fullscreen tutorial, not an app/account wizard.
+            adb shell settings put secure immersive_mode_confirmations confirmed
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+            adb install .cache/orbit-build/Orbit-TV-1.0-rc1.apk
+            adb install .cache/orbit-build/instrumentation.apk
+            adb shell am instrument -w org.arena.orbithome.test/.LauncherSmokeTest | tee "release-orbit/UI-API-$API.txt"
+            if ! grep -q ORBIT_UI_PASS "release-orbit/UI-API-$API.txt"; then
+              adb logcat -d -b crash | tail -100
+              exit 1
+            fi
+            adb pull /sdcard/Android/data/org.arena.orbithome/files/orbit-en.png "release-orbit/Orbit-TV-API-$API-English.png"
+            adb pull /sdcard/Android/data/org.arena.orbithome/files/orbit-fa.png "release-orbit/Orbit-TV-API-$API-Persian.png"
+            adb emu kill
+            wait "$EMULATOR_PID" || true
+            "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" delete avd --name "orbit$API"
+          done
+      - name: Prepare APK release evidence
+        env:
+          TAG: orbit-tv-1.0-rc1-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          cp .cache/orbit-build/Orbit-TV-1.0-rc1.apk .cache/orbit-build/MODEL-TESTS.txt .cache/orbit-build/Orbit-TV-1.0-rc1-signature.txt release-orbit/
+          cp docs/orbit-tv-launcher.fa.md release-orbit/README.fa.md
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          root=Path('release-orbit');apk=root/'Orbit-TV-1.0-rc1.apk'
+          r={'release_tag':os.environ['TAG'],'source_commit':os.environ['GITHUB_SHA'],'apk_bytes':apk.stat().st_size,'apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),
+          'package':'org.arena.orbithome','min_api':28,'target_api':28,'permissions':[],
+          'host_model_checks':int(re.search(r'MODEL_CHECKS=(\d+)',(root/'MODEL-TESTS.txt').read_text())[1]),
+          'android_emulator_api28_passed':True,'android_emulator_api29_passed':True,
+          'physical_tv_box_tested':False,'zero_bugs_guaranteed':False,'hdmi_or_vendor_services_modified':False,'firmware_modified':False,
+          'signing':'PUBLIC AOSP DEVELOPMENT TESTKEY, non-platform, no shared UID; NOT a production-security release',
+          'run_url':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']}
+          (root/'BUILD-REPORT.json').write_text(json.dumps(r,indent=2)+'\n')
+          (root/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(root.iterdir()) if p.is_file() and p.name!='SHA256SUMS'))
+          PY
+      - name: Publish tested standalone launcher, never firmware or private dumps
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: orbit-tv-1.0-rc1-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          gh release create "$TAG" release-orbit/* --target "$GITHUB_SHA" --prerelease --title 'Orbit TV 1.0 RC1 — native remote-first launcher — Android 9/10 tested' --notes-file release-orbit/README.fa.md
+          cp release-orbit/BUILD-REPORT.json config/orbit-tv-launcher-release.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/orbit-tv-launcher-release.json
+          git commit -m 'Record published Orbit TV launcher APK and actual Android emulator test evidence'
+          gh auth setup-git
+          git push origin arena/f2a80eb2-3
+      - name: Clean temporary signing fixtures and emulator processes
+        if: always()
+        run: |
+          "$ANDROID_HOME/platform-tools/adb" emu kill 2>/dev/null || true
+          rm -rf -- .cache/orbit-signing

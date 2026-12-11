@@ -1,0 +1,43 @@
+name: Audit exact stock Wi-Fi firmware (no device changes)
+on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths: [".github/workflows/wifi-firmware-audit.yml"]
+  workflow_dispatch:
+    inputs:
+      stock_vendor_id:
+        description: Temporarily readable vendor reference, masked and never recorded in reports
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  integration:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install host-only audit dependencies and run regression tests
+        run: |
+          python -m pip install -r tools/requirements-firmware.txt
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs
+          PATH="/usr/sbin:$PATH" python -m unittest discover -s tests -v
+      - name: Audit verified vendor with read-only debugfs
+        run: PATH="/usr/sbin:$PATH" python tools/audit_wifi_firmware.py
+      - name: Upload structural facts only, never firmware binaries or private configuration
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wifi-firmware-structural-facts-NOT-A-FIX
+          path: reports/wifi-firmware-audit.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove all working system and raw stock images
+        if: always()
+        run: rm -rf -- .cache/wifi-firmware-audit

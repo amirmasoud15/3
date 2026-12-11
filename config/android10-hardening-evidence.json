@@ -1,0 +1,3741 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47649924073",
+  "tool_commit": "b847e4337fbeaaffc0563c4b9eb6504820248868",
+  "cleanup_succeeded": true,
+  "evidence": {
+    "boot_tested": false,
+    "candidate_apex_commands": {},
+    "candidate_classpath_exports": {
+      "/etc/init/init.treble-environ.rc": {
+        "BOOTCLASSPATH": [
+          "/apex/com.android.runtime/javalib/core-oj.jar",
+          "/apex/com.android.runtime/javalib/core-libart.jar",
+          "/apex/com.android.runtime/javalib/okhttp.jar",
+          "/apex/com.android.runtime/javalib/bouncycastle.jar",
+          "/apex/com.android.runtime/javalib/apache-xml.jar",
+          "/system/framework/framework.jar",
+          "/system/framework/ext.jar",
+          "/system/framework/telephony-common.jar",
+          "/system/framework/voip-common.jar",
+          "/system/framework/ims-common.jar",
+          "/system/framework/android.test.base.jar",
+          "/apex/com.android.conscrypt/javalib/conscrypt.jar",
+          "/apex/com.android.media/javalib/updatable-media.jar"
+        ],
+        "SYSTEMSERVERCLASSPATH": [
+          "/system/framework/org.lineageos.platform.jar",
+          "/system/framework/services.jar",
+          "/system/framework/ethernet-service.jar",
+          "/system/framework/wifi-service.jar",
+          "/system/framework/com.android.location.provider.jar"
+        ]
+      }
+    },
+    "candidate_flattened_apex": {
+      "com.android.apex.cts.shim.apex": [],
+      "com.android.conscrypt": [
+        "apex_manifest.json",
+        "apex_pubkey",
+        "javalib",
+        "lib"
+      ],
+      "com.android.media": [
+        "apex_manifest.json",
+        "apex_pubkey",
+        "etc",
+        "javalib",
+        "lib"
+      ],
+      "com.android.media.swcodec": [
+        "apex_manifest.json",
+        "apex_pubkey",
+        "bin",
+        "etc",
+        "lib"
+      ],
+      "com.android.resolv": [
+        "apex_manifest.json",
+        "apex_pubkey",
+        "lib"
+      ],
+      "com.android.runtime.release": [
+        "apex_manifest.json",
+        "apex_pubkey",
+        "bin",
+        "etc",
+        "javalib",
+        "lib"
+      ],
+      "com.android.tzdata": [
+        "apex_manifest.json",
+        "apex_pubkey",
+        "etc"
+      ]
+    },
+    "candidate_inventory": {
+      "/": [
+        "addon.d",
+        "apex",
+        "app",
+        "bin",
+        "build.prop",
+        "etc",
+        "fonts",
+        "framework",
+        "lib",
+        "lost+found",
+        "media",
+        "ph",
+        "phh",
+        "priv-app",
+        "product",
+        "usr",
+        "vendor",
+        "xbin"
+      ],
+      "/apex": [
+        "com.android.apex.cts.shim.apex",
+        "com.android.conscrypt",
+        "com.android.media",
+        "com.android.media.swcodec",
+        "com.android.resolv",
+        "com.android.runtime.release",
+        "com.android.tzdata"
+      ],
+      "/bin": [
+        "abb",
+        "acpi",
+        "adb_root",
+        "adbd",
+        "am",
+        "apexd",
+        "app_process",
+        "app_process32",
+        "applypatch",
+        "appops",
+        "appwidget",
+        "arping",
+        "art_apex_boot_integrity",
+        "ashmemd",
+        "asus-motor",
+        "atrace",
+        "audioserver",
+        "auditctl",
+        "avbctl",
+        "awk",
+        "base64",
+        "basename",
+        "bc",
+        "bcc",
+        "blank_screen",
+        "blkid",
+        "blockdev",
+        "bmgr",
+        "bootanimation",
+        "bootctl",
+        "bootstat",
+        "bootstrap",
+        "bpfloader",
+        "bu",
+        "bugreport",
+        "bugreportz",
+        "bunzip2",
+        "busybox_phh",
+        "bzcat",
+        "bzip2",
+        "cal",
+        "cameraserver",
+        "cat",
+        "charger",
+        "chcon",
+        "chgrp",
+        "chmod",
+        "chown",
+        "chroot",
+        "chrt",
+        "cksum",
+        "clatd",
+        "clear",
+        "cmd",
+        "cmp",
+        "comm",
+        "content",
+        "cp",
+        "cpio",
+        "cppreopts.sh",
+        "crash_dump32",
+        "curl",
+        "cut",
+        "dalvikvm",
+        "dalvikvm32",
+        "dalvikvm64",
+        "date",
+        "dbclient",
+        "dd",
+        "debuggerd",
+        "defrag.f2fs",
+        "device_config",
+        "devmem",
+        "dex2oat",
+        "dexdiag",
+        "dexdump",
+        "dexlist",
+        "dexoptanalyzer",
+        "df",
+        "diff",
+        "dirname",
+        "dmctl",
+        "dmesg",
+        "dnsmasq",
+        "dos2unix",
+        "dpm",
+        "drmserver",
+        "du",
+        "dumpstate",
+        "dumpsys",
+        "e2fsck",
+        "e2fsdroid",
+        "echo",
+        "egrep",
+        "env",
+        "expand",
+        "expr",
+        "fallocate",
+        "false",
+        "fgrep",
+        "file",
+        "find",
+        "flags_health_check",
+        "flock",
+        "fmt",
+        "free",
+        "fsck.exfat",
+        "fsck.f2fs",
+        "fsck.ntfs",
+        "fsck_msdos",
+        "fsverity_init",
+        "fsync",
+        "gatekeeperd",
+        "gdbserver",
+        "getSPL",
+        "getcap",
+        "getconf",
+        "getenforce",
+        "getevent",
+        "getprop",
+        "gpuservice",
+        "grep",
+        "groups",
+        "gsi_tool",
+        "gsid",
+        "gunzip",
+        "gzip",
+        "head",
+        "healthd",
+        "heapprofd",
+        "hid",
+        "hostname",
+        "hw",
+        "hwclock",
+        "hwservicemanager",
+        "i2cdetect",
+        "i2cdump",
+        "i2cget",
+        "i2cset",
+        "iconv",
+        "id",
+        "idmap",
+        "idmap2",
+        "idmap2d",
+        "ifconfig",
+        "ime",
+        "incident",
+        "incident_helper",
+        "incidentd",
+        "init",
+        "inotifyd",
+        "input",
+        "insmod",
+        "install",
+        "installd",
+        "ionice",
+        "iorapd",
+        "iorenice",
+        "iotop",
+        "ip",
+        "ip-wrapper-1.0",
+        "ip6tables",
+        "ip6tables-restore",
+        "ip6tables-save",
+        "ip6tables-wrapper-1.0",
+        "iptables",
+        "iptables-restore",
+        "iptables-save",
+        "iptables-wrapper-1.0",
+        "iw",
+        "keystore",
+        "keystore_cli_v2",
+        "kill",
+        "killall",
+        "ld.mc",
+        "librank",
+        "lightsctl",
+        "linker",
+        "linker_asan",
+        "llkd",
+        "lmkd",
+        "ln",
+        "load_policy",
+        "locksettings",
+        "log",
+        "logcat",
+        "logcatd",
+        "logd",
+        "logname",
+        "logpersist.start",
+        "logwrapper",
+        "losetup",
+        "lpdump",
+        "lpdumpd",
+        "lptools",
+        "ls",
+        "lshal",
+        "lsmod",
+        "lsof",
+        "lspci",
+        "lsusb",
+        "make_f2fs",
+        "md5sum",
+        "mdnsd",
+        "media",
+        "mediadrmserver",
+        "mediaextractor",
+        "mediametrics",
+        "mediaserver",
+        "microcom",
+        "migrate_legacy_obb_data.sh",
+        "mini-keyctl",
+        "mkdir",
+        "mke2fs",
+        "mkfifo",
+        "mkfs.exfat",
+        "mkfs.ext2",
+        "mkfs.ext3",
+        "mkfs.ext4",
+        "mkfs.ntfs",
+        "mknod",
+        "mkswap",
+        "mktemp",
+        "modinfo",
+        "modprobe",
+        "monkey",
+        "more",
+        "mount",
+        "mount.ntfs",
+        "mountpoint",
+        "mtk-sms-fwk-ready",
+        "mtpd",
+        "mv",
+        "nc",
+        "ndc",
+        "ndc-wrapper-1.0",
+        "netcat",
+        "netd",
+        "netstat",
+        "netutils-wrapper-1.0",
+        "newfs_msdos",
+        "nice",
+        "nl",
+        "nohup",
+        "notify_traceur.sh",
+        "nproc",
+        "nsenter",
+        "oatdump",
+        "od",
+        "oneplus-motor",
+        "ota.sh",
+        "otapreopt",
+        "otapreopt_chroot",
+        "otapreopt_script",
+        "otapreopt_slot",
+        "paste",
+        "patch",
+        "perfetto",
+        "pgrep",
+        "phh-on-boot.sh",
+        "phh-on-data.sh",
+        "phh-prop-handler.sh",
+        "phh-remotectl.sh",
+        "phh-securize.sh",
+        "phh-su",
+        "pidof",
+        "ping",
+        "ping6",
+        "pkill",
+        "pm",
+        "pmap",
+        "pppd",
+        "preloads_copy.sh",
+        "preopt2cachename",
+        "printenv",
+        "printf",
+        "procmem",
+        "procrank",
+        "profman",
+        "ps",
+        "pwd",
+        "racoon",
+        "readlink",
+        "realpath",
+        "reboot",
+        "recovery-persist",
+        "recovery-refresh",
+        "remount",
+        "remove-telephony.sh",
+        "renice",
+        "requestsync",
+        "resize.f2fs",
+        "resize2fs",
+        "restorecon",
+        "rm",
+        "rmdir",
+        "rmmod",
+        "rss_hwm_reset",
+        "run-as",
+        "runcon",
+        "rw-system.sh",
+        "sanitizer-status",
+        "schedtest",
+        "scp",
+        "screencap",
+        "screenrecord",
+        "sdcard",
+        "secdiscard",
+        "secilc",
+        "sed",
+        "sendevent",
+        "sensorservice",
+        "seq",
+        "service",
+        "servicemanager",
+        "setcap",
+        "setenforce",
+        "setprop",
+        "setsid",
+        "settings",
+        "sftp",
+        "sgdisk",
+        "sh",
+        "sha1sum",
+        "sha224sum",
+        "sha256sum",
+        "sha384sum",
+        "sha512sum",
+        "showmap",
+        "simg2img_simple",
+        "simpleperf",
+        "simpleperf_app_runner",
+        "sleep",
+        "sload_f2fs",
+        "sm",
+        "sort",
+        "split",
+        "sqlite3",
+        "ss",
+        "ssh",
+        "ssh-keygen",
+        "sshd",
+        "start",
+        "start-ssh",
+        "stat",
+        "statsd",
+        "stop",
+        "storaged",
+        "strace",
+        "strings",
+        "stty",
+        "surfaceflinger",
+        "svc",
+        "swapoff",
+        "swapon",
+        "sync",
+        "sysctl",
+        "tac",
+        "tail",
+        "tar",
+        "taskset",
+        "tc",
+        "tc-wrapper-1.0",
+        "tcpdump",
+        "tee",
+        "telecom",
+        "time",
+        "timeout",
+        "tinycap",
+        "tinymix",
+        "tinypcminfo",
+        "tinyplay",
+        "tombstoned",
+        "toolbox",
+        "top",
+        "touch",
+        "toybox",
+        "tr",
+        "traced",
+        "traced_probes",
+        "tracepath",
+        "tracepath6",
+        "traceroute6",
+        "trigger_perfetto",
+        "true",
+        "truncate",
+        "tty",
+        "tune2fs",
+        "twrp.sh",
+        "tzdatacheck",
+        "uevent",
+        "ueventd",
+        "uiautomator",
+        "ulimit",
+        "umount",
+        "uname",
+        "uncrypt",
+        "uniq",
+        "unix2dos",
+        "unlink",
+        "unshare",
+        "unwind_info",
+        "unwind_reg_info",
+        "unwind_symbols",
+        "unzip",
+        "update_engine",
+        "update_engine_client",
+        "update_verifier",
+        "uptime",
+        "usbd",
+        "usleep",
+        "uudecode",
+        "uuencode",
+        "uuidgen",
+        "vdc",
+        "viewcompiler",
+        "vintf",
+        "vmstat",
+        "vndk-detect",
+        "vold",
+        "vold_prepare_subdirs",
+        "vr",
+        "vr_hwc",
+        "wait_for_keymaster",
+        "watch",
+        "watchdogd",
+        "wc",
+        "which",
+        "whoami",
+        "wificond",
+        "wm",
+        "xargs",
+        "xiaomi-motor",
+        "xxd",
+        "yes",
+        "zcat"
+      ],
+      "/etc/init": [
+        "adb_root.rc",
+        "adbd.rc",
+        "android.hardware.biometrics.fingerprint@2.1-service.oppo.rc",
+        "android.hidl.allocator@1.0-service.rc",
+        "android.system.suspend@1.0-service.rc",
+        "apex-setup.rc",
+        "apexd.rc",
+        "art_apex_boot_integrity.rc",
+        "ashmemd.rc",
+        "atrace.rc",
+        "atrace_userdebug.rc",
+        "audioserver.rc",
+        "blank_screen.rc",
+        "bootanim.rc",
+        "bootstat-debug.rc",
+        "bootstat.rc",
+        "bpfloader.rc",
+        "cameraserver.rc",
+        "config",
+        "cppreopts.rc",
+        "drmserver.rc",
+        "dumpstate.rc",
+        "flags_health_check.rc",
+        "gatekeeperd.rc",
+        "gpuservice.rc",
+        "gsi",
+        "gsid.rc",
+        "healthd.rc",
+        "heapprofd.rc",
+        "hwservicemanager.rc",
+        "idmap2d.rc",
+        "incidentd.rc",
+        "init-debug.rc",
+        "init.gsi.rc",
+        "init.legacy-gsi.rc",
+        "init.treble-environ.rc",
+        "installd.rc",
+        "iorapd.rc",
+        "keystore.rc",
+        "lineage-adb.rc",
+        "lineage-iosched.rc",
+        "lineage-radio.rc",
+        "lineage-ssh.rc",
+        "lineage-system.rc",
+        "lineage-updates.rc",
+        "llkd-debuggable.rc",
+        "llkd.rc",
+        "lmkd.rc",
+        "logcatd.rc",
+        "logd.rc",
+        "logtagd.rc",
+        "lpdumpd.rc",
+        "mdnsd.rc",
+        "mediadrmserver.rc",
+        "mediaextractor.rc",
+        "mediametrics.rc",
+        "mediaserver.rc",
+        "mediaswcodec-treble.rc",
+        "mtk-sms-fwk-ready.rc",
+        "mtpd.rc",
+        "netd.rc",
+        "otapreopt.rc",
+        "perfetto.rc",
+        "phh-remotectl.rc",
+        "racoon.rc",
+        "recovery-persist.rc",
+        "recovery-refresh.rc",
+        "rss_hwm_reset.rc",
+        "servicemanager.rc",
+        "statsd.rc",
+        "storaged.rc",
+        "su.rc",
+        "surfaceflinger.rc",
+        "tombstoned.rc",
+        "traceur.rc",
+        "twrp.rc",
+        "uncrypt.rc",
+        "update_engine.rc",
+        "update_verifier.rc",
+        "usbd.rc",
+        "vdc.rc",
+        "vndk.rc",
+        "vold.rc",
+        "vr_hwc.rc",
+        "wait_for_keymaster.rc",
+        "wifi-events.rc",
+        "wificond.rc",
+        "zygote"
+      ],
+      "/etc/init/hw": [],
+      "/etc/init/zygote": [
+        "init.zygote32.rc",
+        "init.zygote32_64.rc",
+        "init.zygote64.rc",
+        "init.zygote64_32.rc"
+      ],
+      "/etc/selinux": [
+        "mapping",
+        "plat_file_contexts",
+        "plat_hwservice_contexts",
+        "plat_mac_permissions.xml",
+        "plat_property_contexts",
+        "plat_seapp_contexts",
+        "plat_sepolicy.cil",
+        "plat_sepolicy_and_mapping.sha256",
+        "plat_service_contexts"
+      ],
+      "/etc/selinux/mapping": [
+        "26.0.cil",
+        "27.0.cil",
+        "28.0.cil",
+        "29.0.cil"
+      ],
+      "/etc/vintf": [
+        "compatibility_matrix.1.xml",
+        "compatibility_matrix.2.xml",
+        "compatibility_matrix.3.xml",
+        "compatibility_matrix.4.xml",
+        "compatibility_matrix.device.xml",
+        "compatibility_matrix.legacy.xml",
+        "manifest",
+        "manifest.xml"
+      ],
+      "/framework": [
+        "am.jar",
+        "android.hardware.wifi.hostapd-V1.0-java.jar",
+        "android.hidl.base-V1.0-java.jar",
+        "android.hidl.manager-V1.0-java.jar",
+        "android.test.base.jar",
+        "android.test.mock.jar",
+        "android.test.runner.jar",
+        "apex-android.test.base.vdex",
+        "apex-apache-xml.vdex",
+        "apex-bouncycastle.vdex",
+        "apex-core-libart.vdex",
+        "apex-ext.vdex",
+        "apex-framework.vdex",
+        "apex-ims-common.vdex",
+        "apex-okhttp.vdex",
+        "apex-telephony-common.vdex",
+        "apex-voip-common.vdex",
+        "apex.vdex",
+        "appwidget.jar",
+        "arm",
+        "bmgr.jar",
+        "boot-android.test.base.vdex",
+        "boot-apache-xml.vdex",
+        "boot-bouncycastle.vdex",
+        "boot-core-libart.vdex",
+        "boot-ext.vdex",
+        "boot-framework.vdex",
+        "boot-ims-common.vdex",
+        "boot-okhttp.vdex",
+        "boot-telephony-common.vdex",
+        "boot-voip-common.vdex",
+        "boot.vdex",
+        "bu.jar",
+        "com.android.future.usb.accessory.jar",
+        "com.android.location.provider.jar",
+        "com.android.media.remotedisplay.jar",
+        "com.android.mediadrm.signer.jar",
+        "com.android.nfc_extras.jar",
+        "content.jar",
+        "dpm.jar",
+        "ethernet-service.jar",
+        "ext.jar",
+        "framework-res.apk",
+        "framework.jar",
+        "hid.jar",
+        "ims-common.jar",
+        "input.jar",
+        "javax.obex.jar",
+        "locksettings.jar",
+        "media.jar",
+        "monkey.jar",
+        "oat",
+        "org.apache.http.legacy.jar",
+        "org.apache.http.legacy.jar.prof",
+        "org.lineageos.platform-res.apk",
+        "org.lineageos.platform.jar",
+        "requestsync.jar",
+        "services.jar",
+        "services.jar.prof",
+        "sm.jar",
+        "svc.jar",
+        "telecom.jar",
+        "telephony-common.jar",
+        "uiautomator.jar",
+        "vendor.huawei.hardware.biometrics.fingerprint-V2.1-java.jar",
+        "vendor.huawei.hardware.tp-V1.0-java.jar",
+        "vendor.qti.hardware.radio.am-V1.0-java.jar",
+        "vendor.qti.qcril.am-V1.0-java.jar",
+        "voip-common.jar",
+        "vr.jar",
+        "wifi-service.jar",
+        "wifi-service.jar.prof"
+      ],
+      "/lib/vndk-28": [
+        "android.frameworks.displayservice@1.0.so",
+        "android.frameworks.schedulerservice@1.0.so",
+        "android.frameworks.sensorservice@1.0.so",
+        "android.frameworks.vr.composer@1.0.so",
+        "android.hardware.audio.common-util.so",
+        "android.hardware.audio.common@2.0-util.so",
+        "android.hardware.audio.common@2.0.so",
+        "android.hardware.audio.common@4.0-util.so",
+        "android.hardware.audio.common@4.0.so",
+        "android.hardware.audio.effect@2.0.so",
+        "android.hardware.audio.effect@4.0.so",
+        "android.hardware.audio@2.0.so",
+        "android.hardware.audio@4.0.so",
+        "android.hardware.authsecret@1.0.so",
+        "android.hardware.automotive.audiocontrol@1.0.so",
+        "android.hardware.automotive.evs@1.0.so",
+        "android.hardware.automotive.vehicle@2.0.so",
+        "android.hardware.biometrics.fingerprint@2.1.so",
+        "android.hardware.bluetooth.a2dp@1.0.so",
+        "android.hardware.bluetooth@1.0.so",
+        "android.hardware.boot@1.0.so",
+        "android.hardware.broadcastradio@1.0.so",
+        "android.hardware.broadcastradio@1.1.so",
+        "android.hardware.broadcastradio@2.0.so",
+        "android.hardware.camera.common@1.0.so",
+        "android.hardware.camera.device@1.0.so",
+        "android.hardware.camera.device@3.2.so",
+        "android.hardware.camera.device@3.3.so",
+        "android.hardware.camera.device@3.4.so",
+        "android.hardware.camera.metadata@3.2.so",
+        "android.hardware.camera.metadata@3.3.so",
+        "android.hardware.camera.provider@2.4.so",
+        "android.hardware.cas.native@1.0.so",
+        "android.hardware.cas@1.0.so",
+        "android.hardware.configstore-utils.so",
+        "android.hardware.configstore@1.0.so",
+        "android.hardware.configstore@1.1.so",
+        "android.hardware.confirmationui-support-lib.so",
+        "android.hardware.confirmationui@1.0.so",
+        "android.hardware.contexthub@1.0.so",
+        "android.hardware.drm@1.0.so",
+        "android.hardware.drm@1.1.so",
+        "android.hardware.dumpstate@1.0.so",
+        "android.hardware.gatekeeper@1.0.so",
+        "android.hardware.gnss@1.0.so",
+        "android.hardware.gnss@1.1.so",
+        "android.hardware.graphics.allocator@2.0.so",
+        "android.hardware.graphics.bufferqueue@1.0.so",
+        "android.hardware.graphics.composer@2.1.so",
+        "android.hardware.graphics.composer@2.2.so",
+        "android.hardware.health@1.0.so",
+        "android.hardware.health@2.0.so",
+        "android.hardware.ir@1.0.so",
+        "android.hardware.keymaster@3.0.so",
+        "android.hardware.keymaster@4.0.so",
+        "android.hardware.light@2.0.so",
+        "android.hardware.media.bufferpool@1.0.so",
+        "android.hardware.media.omx@1.0.so",
+        "android.hardware.media@1.0.so",
+        "android.hardware.memtrack@1.0.so",
+        "android.hardware.neuralnetworks@1.0.so",
+        "android.hardware.neuralnetworks@1.1.so",
+        "android.hardware.nfc@1.0.so",
+        "android.hardware.nfc@1.1.so",
+        "android.hardware.oemlock@1.0.so",
+        "android.hardware.power@1.0.so",
+        "android.hardware.power@1.1.so",
+        "android.hardware.power@1.2.so",
+        "android.hardware.radio.config@1.0.so",
+        "android.hardware.radio.deprecated@1.0.so",
+        "android.hardware.radio@1.0.so",
+        "android.hardware.radio@1.1.so",
+        "android.hardware.radio@1.2.so",
+        "android.hardware.secure_element@1.0.so",
+        "android.hardware.sensors@1.0.so",
+        "android.hardware.soundtrigger@2.0-core.so",
+        "android.hardware.soundtrigger@2.0.so",
+        "android.hardware.soundtrigger@2.1.so",
+        "android.hardware.tetheroffload.config@1.0.so",
+        "android.hardware.tetheroffload.control@1.0.so",
+        "android.hardware.thermal@1.0.so",
+        "android.hardware.thermal@1.1.so",
+        "android.hardware.tv.cec@1.0.so",
+        "android.hardware.tv.input@1.0.so",
+        "android.hardware.usb.gadget@1.0.so",
+        "android.hardware.usb@1.0.so",
+        "android.hardware.usb@1.1.so",
+        "android.hardware.vibrator@1.0.so",
+        "android.hardware.vibrator@1.1.so",
+        "android.hardware.vibrator@1.2.so",
+        "android.hardware.vr@1.0.so",
+        "android.hardware.weaver@1.0.so",
+        "android.hardware.wifi.hostapd@1.0.so",
+        "android.hardware.wifi.offload@1.0.so",
+        "android.hardware.wifi.supplicant@1.0.so",
+        "android.hardware.wifi.supplicant@1.1.so",
+        "android.hardware.wifi@1.0.so",
+        "android.hardware.wifi@1.1.so",
+        "android.hardware.wifi@1.2.so",
+        "android.hidl.allocator@1.0.so",
+        "android.hidl.memory.block@1.0.so",
+        "android.hidl.token@1.0-utils.so",
+        "android.hidl.token@1.0.so",
+        "android.system.net.netd@1.0.so",
+        "android.system.net.netd@1.1.so",
+        "android.system.wifi.keystore@1.0.so",
+        "libadf.so",
+        "libandroid.so",
+        "libaudioclient.so",
+        "libaudiomanager.so",
+        "libaudioroute.so",
+        "libaudioutils.so",
+        "libbinder.so",
+        "libbufferhubqueue.so",
+        "libcamera_client.so",
+        "libcamera_metadata.so",
+        "libcap.so",
+        "libclang_rt.ubsan_standalone-arm-android.so",
+        "libcn-cbor.so",
+        "libcrypto.so",
+        "libcrypto_utils.so",
+        "libcurl.so",
+        "libdiskconfig.so",
+        "libdng_sdk.so",
+        "libdumpstateutil.so",
+        "libeffectsconfig.so",
+        "libevent.so",
+        "libexif.so",
+        "libexpat.so",
+        "libfmq.so",
+        "libgatekeeper.so",
+        "libgui.so",
+        "libhardware_legacy.so",
+        "libharfbuzz_ng.so",
+        "libheif.so",
+        "libhidlallocatorutils.so",
+        "libhidlcache.so",
+        "libicui18n.so",
+        "libicuuc.so",
+        "libjpeg.so",
+        "libkeymaster_messages.so",
+        "libkeymaster_portable.so",
+        "libldacBT_abr.so",
+        "libldacBT_enc.so",
+        "liblz4.so",
+        "libmedia.so",
+        "libmedia_helper.so",
+        "libmedia_omx.so",
+        "libmediaextractor.so",
+        "libmediametrics.so",
+        "libmemtrack.so",
+        "libminijail.so",
+        "libminikin.so",
+        "libmkbootimg_abi_check.so",
+        "libnetutils.so",
+        "libnl.so",
+        "libopus.so",
+        "libpagemap.so",
+        "libpcre2.so",
+        "libpdx_default_transport.so",
+        "libpiex.so",
+        "libpng.so",
+        "libpower.so",
+        "libprocinfo.so",
+        "libprotobuf-cpp-full.so",
+        "libprotobuf-cpp-lite.so",
+        "libpuresoftkeymasterdevice.so",
+        "libradio_metadata.so",
+        "libselinux.so",
+        "libsoftkeymasterdevice.so",
+        "libsonivox.so",
+        "libspeexresampler.so",
+        "libsqlite.so",
+        "libssl.so",
+        "libstagefright_amrnb_common.so",
+        "libstagefright_bufferqueue_helper.so",
+        "libstagefright_enc_common.so",
+        "libstagefright_flacdec.so",
+        "libstagefright_foundation.so",
+        "libstagefright_omx.so",
+        "libstagefright_omx_utils.so",
+        "libstagefright_soft_aacdec.so",
+        "libstagefright_soft_aacenc.so",
+        "libstagefright_soft_amrdec.so",
+        "libstagefright_soft_amrnbenc.so",
+        "libstagefright_soft_amrwbenc.so",
+        "libstagefright_soft_avcdec.so",
+        "libstagefright_soft_avcenc.so",
+        "libstagefright_soft_flacdec.so",
+        "libstagefright_soft_flacenc.so",
+        "libstagefright_soft_g711dec.so",
+        "libstagefright_soft_gsmdec.so",
+        "libstagefright_soft_hevcdec.so",
+        "libstagefright_soft_mp3dec.so",
+        "libstagefright_soft_mpeg2dec.so",
+        "libstagefright_soft_mpeg4dec.so",
+        "libstagefright_soft_mpeg4enc.so",
+        "libstagefright_soft_opusdec.so",
+        "libstagefright_soft_rawdec.so",
+        "libstagefright_soft_vorbisdec.so",
+        "libstagefright_soft_vpxdec.so",
+        "libstagefright_soft_vpxenc.so",
+        "libstagefright_xmlparser.so",
+        "libstdc++.so",
+        "libsuspend.so",
+        "libsysutils.so",
+        "libtinyalsa.so",
+        "libtinyxml2.so",
+        "libui.so",
+        "libusbhost.so",
+        "libvixl-arm.so",
+        "libvixl-arm64.so",
+        "libvorbisidec.so",
+        "libwifi-system-iface.so",
+        "libxml2.so",
+        "libyuv.so",
+        "libziparchive.so"
+      ],
+      "/lib/vndk-sp-28": [
+        "android.hardware.graphics.common@1.0.so",
+        "android.hardware.graphics.common@1.1.so",
+        "android.hardware.graphics.mapper@2.0.so",
+        "android.hardware.graphics.mapper@2.1.so",
+        "android.hardware.renderscript@1.0.so",
+        "android.hidl.memory.token@1.0.so",
+        "android.hidl.memory@1.0.so",
+        "hw",
+        "libRSCpuRef.so",
+        "libRSDriver.so",
+        "libRS_internal.so",
+        "libbacktrace.so",
+        "libbase.so",
+        "libbcinfo.so",
+        "libblas.so",
+        "libc++.so",
+        "libcompiler_rt.so",
+        "libcutils.so",
+        "libhardware.so",
+        "libhidlbase.so",
+        "libhidlmemory.so",
+        "libhidltransport.so",
+        "libhwbinder.so",
+        "libhwbinder_noltopgo.so",
+        "libion.so",
+        "liblzma.so",
+        "libunwind.so",
+        "libunwindstack.so",
+        "libutils.so",
+        "libutilscallstack.so",
+        "libz.so"
+      ],
+      "/phh": [
+        "daisy-buttonJack.kl",
+        "daisy-uinput-fpc.kl",
+        "daisy-uinput-goodix.kl",
+        "empty",
+        "google-uinput-fpc.kl",
+        "huawei",
+        "lenovo-synaptics_dsx.kl",
+        "libnfc-nci-huawei.conf",
+        "libnfc-nci-oreo.conf",
+        "mimix3-gpio-keys.kl",
+        "moto-uinput-egis.kl",
+        "nokia-soc_gpio_keys.kl",
+        "nubia-nubia_synaptics_dsx.kl",
+        "oneplus6-synaptics_s3320.kl",
+        "oppo-touchpanel.kl",
+        "samsung-gpio_keys.kl",
+        "samsung-sec_touchkey.kl",
+        "samsung-sec_touchscreen.kl",
+        "zf6-goodixfp.kl",
+        "zf6-googlekey_input.kl"
+      ]
+    },
+    "candidate_probes": {
+      "/bin/apexd": {
+        "elf": {
+          "bits": 32,
+          "interpreter": "/system/bin/bootstrap/linker",
+          "machine": "EM_ARM",
+          "needed": [
+            "apex_aidl_interface-cpp.so",
+            "libbinder.so",
+            "libutils.so",
+            "libbase.so",
+            "libcrypto.so",
+            "libjsoncpp.so",
+            "libprotobuf-cpp-full.so",
+            "libziparchive.so",
+            "libcutils.so",
+            "libselinux.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        },
+        "sha256": "a8739d34ca7b7ca958ecf2c676854ddba5da4db9a1401cb934becad3c5e29376",
+        "size": 317104
+      },
+      "/bin/app_process32": {
+        "elf": {
+          "bits": 32,
+          "interpreter": "/system/bin/linker",
+          "machine": "EM_ARM",
+          "needed": [
+            "libandroid_runtime.so",
+            "libbinder.so",
+            "libcutils.so",
+            "libhidlbase.so",
+            "liblog.so",
+            "libnativeloader.so",
+            "libutils.so",
+            "libwilhelm.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        },
+        "sha256": "53af53f30a55545baeccd4bc2f52a290b850b5031942f73258e949de2d2977e6",
+        "size": 25088
+      },
+      "/bin/checkvintf": {
+        "elf": null,
+        "size": 0
+      },
+      "/bin/hwservicemanager": {
+        "elf": {
+          "bits": 32,
+          "interpreter": "/system/bin/linker",
+          "machine": "EM_ARM",
+          "needed": [
+            "android.hidl.token@1.0.so",
+            "libcrypto.so",
+            "libbase.so",
+            "libhidl-gen-utils.so",
+            "libhwbinder.so",
+            "libselinux.so",
+            "libutils.so",
+            "libvintf.so",
+            "libhidlbase.so",
+            "libhidltransport.so",
+            "liblog.so",
+            "libcutils.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        },
+        "sha256": "aee9381a740a0c08a3e2216f59b8e51addb9250b0040291472da847e6cfed3b5",
+        "size": 76260
+      },
+      "/bin/init": {
+        "elf": {
+          "bits": 32,
+          "interpreter": "/system/bin/bootstrap/linker",
+          "machine": "EM_ARM",
+          "needed": [
+            "libbacktrace.so",
+            "libbase.so",
+            "libbinder.so",
+            "libbootloader_message.so",
+            "libcutils.so",
+            "libcrypto.so",
+            "libext4_utils.so",
+            "libfs_mgr.so",
+            "libfscrypt.so",
+            "libgsi.so",
+            "libhidl-gen-utils.so",
+            "libkeyutils.so",
+            "liblog.so",
+            "liblogwrap.so",
+            "liblp.so",
+            "libprocessgroup.so",
+            "libprocessgroup_setup.so",
+            "libselinux.so",
+            "libutils.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        },
+        "sha256": "4a3e2641abbdb4e6d5efa096edb40d205e7bc0437a2ceaf85f6a74cb6a1e1ff8",
+        "size": 543408
+      },
+      "/bin/linker": {
+        "elf": null,
+        "size": 0
+      },
+      "/bin/servicemanager": {
+        "elf": {
+          "bits": 32,
+          "interpreter": "/system/bin/linker",
+          "machine": "EM_ARM",
+          "needed": [
+            "liblog.so",
+            "libcutils.so",
+            "libselinux.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        },
+        "sha256": "1dcb81fb7738a97c939c7fd2a183521ba01d5085326e2a2579da6f6949e2ca6a",
+        "size": 20164
+      },
+      "/lib/libc.so": {
+        "elf": null,
+        "size": 0
+      }
+    },
+    "candidate_rc": {
+      "/etc/init/adb_root.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "mkdir",
+          "on",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/adb_root",
+            "name": "adb_root"
+          }
+        ],
+        "sha256": "0ca0f17e2066d554aaf42babf2a4f448e38a22dbddf8265a04a73c6bcbc6b8e1"
+      },
+      "/etc/init/adbd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "disabled",
+          "on",
+          "seclabel",
+          "service",
+          "socket",
+          "start"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/adbd",
+            "name": "adbd_system"
+          }
+        ],
+        "sha256": "a36ed2c1424371f9ea7218c99828645382feec9e991731e26da4c11e1475264b"
+      },
+      "/etc/init/android.hardware.biometrics.fingerprint@2.1-service.oppo.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "oneshot",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/hw/android.hardware.biometrics.fingerprint@2.1-service.oppo.compat",
+            "name": "fps_hal.oppo.compat"
+          }
+        ],
+        "sha256": "6a8b119741b79fd97e20756f980a35df7cebe015a9d7da990e41df3846a4a62b"
+      },
+      "/etc/init/android.hidl.allocator@1.0-service.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/hw/android.hidl.allocator@1.0-service",
+            "name": "hidl_memory"
+          }
+        ],
+        "sha256": "a56e76ce0cb3933dcda463c7b401aee5bf15c78d16279edc98db7bda23bf4ec9"
+      },
+      "/etc/init/android.system.suspend@1.0-service.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "group",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/hw/android.system.suspend@1.0-service",
+            "name": "system_suspend"
+          }
+        ],
+        "sha256": "2fc3f3a3e37e6ed7c354cfe1519067d0b991c076f2653ced19b5b7070f176daa"
+      },
+      "/etc/init/apex-setup.rc": {
+        "apex_bootstrap_exec": true,
+        "apex_tmpfs_mount": true,
+        "commands": [
+          "exec",
+          "export",
+          "import",
+          "mkdir",
+          "mount",
+          "on",
+          "restorecon",
+          "symlink"
+        ],
+        "exports": {},
+        "imports": [
+          "/system/etc/init/zygote/init.${ro.zygote}.rc"
+        ],
+        "services": [],
+        "sha256": "35d3e12aea27bc610c00182945f68fb89eca70c563e4a011c18d778d770af1a1"
+      },
+      "/etc/init/apexd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "critical",
+          "disabled",
+          "group",
+          "oneshot",
+          "service",
+          "shutdown",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/apexd",
+            "name": "apexd"
+          },
+          {
+            "executable": "/system/bin/apexd",
+            "name": "apexd-bootstrap"
+          }
+        ],
+        "sha256": "4c3a1493ff698ba54e87b1b5c48b87e4acb08fc3a10b92df3c6102d4a4d9805c"
+      },
+      "/etc/init/art_apex_boot_integrity.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "exec",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "f57734e8ce776711767f118221ea4e420746488c5508e08579b4d76f5ac06e3f"
+      },
+      "/etc/init/ashmemd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/ashmemd",
+            "name": "ashmemd"
+          }
+        ],
+        "sha256": "bcbfcbb7e338ebb68200e7d74bd497a9b1e0d4e49a9972fd2693c43a78df4996"
+      },
+      "/etc/init/atrace.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chmod",
+          "disabled",
+          "on",
+          "oneshot",
+          "service",
+          "start",
+          "write"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/atrace",
+            "name": "boottrace"
+          }
+        ],
+        "sha256": "74b3b16c2eb2b1edb71cb8f4808823e58c10857849850dbed2f4b75c4170ba23"
+      },
+      "/etc/init/atrace_userdebug.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chmod",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "a0e57cec1581be1bcb223e00464cc11618dc4df688f6d284c07568727a707f24"
+      },
+      "/etc/init/audioserver.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "group",
+          "ioprio",
+          "mkdir",
+          "on",
+          "onrestart",
+          "service",
+          "start",
+          "stop",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/audioserver",
+            "name": "audioserver"
+          }
+        ],
+        "sha256": "7074db65cf4d13fe197a359d847605f520ed117ddc9bc260f44f7ba2d69fa4bb"
+      },
+      "/etc/init/blank_screen.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "group",
+          "oneshot",
+          "service",
+          "shutdown",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/blank_screen",
+            "name": "blank_screen"
+          }
+        ],
+        "sha256": "1e4d509471f2f88e46a15c1247bb0e5d8a4732b2dcc066eaa09aa70019e525be"
+      },
+      "/etc/init/bootanim.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "disabled",
+          "group",
+          "ioprio",
+          "oneshot",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/bootanimation",
+            "name": "bootanim"
+          }
+        ],
+        "sha256": "6b6a04b1f306e566ca0012ce3d22f1bbc6ee25e67666c65a904d02f5f419c4a3"
+      },
+      "/etc/init/bootstat-debug.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "on",
+          "setprop"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "18ffe824e55a6caba58f72b7ad6cee05bd4bec5aebf4b6e030a3c24a7ea3f440"
+      },
+      "/etc/init/bootstat.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chown",
+          "exec_background",
+          "mkdir",
+          "on",
+          "setprop"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "20b8bfc02221876fa544defb393f8af14a597f3d64e3c94516a89007a3b4ba1c"
+      },
+      "/etc/init/bpfloader.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "oneshot",
+          "service"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/bpfloader",
+            "name": "bpfloader"
+          }
+        ],
+        "sha256": "4fb17b6145c4e241462ecebb909144707b38136805203412684d866c41e1d584"
+      },
+      "/etc/init/cameraserver.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "ioprio",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/cameraserver",
+            "name": "cameraserver"
+          }
+        ],
+        "sha256": "80ad0a94c9e9a80578db9ec933c27075d96cfad84c97d3712279dd60c74fca0a"
+      },
+      "/etc/init/cppreopts.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "disabled",
+          "exec",
+          "exec_start",
+          "ioprio",
+          "mount_all",
+          "on",
+          "oneshot",
+          "priority",
+          "service",
+          "setprop",
+          "umount_all",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/cppreopts.sh",
+            "name": "cppreopts"
+          }
+        ],
+        "sha256": "3b5c003fcbd9f26b4082d8d451c1638e68379c386871cdad28261e51b55bc2ee"
+      },
+      "/etc/init/drmserver.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/drmserver",
+            "name": "drm"
+          }
+        ],
+        "sha256": "451b25385321fe9350b9ccb0948e5db276a137fd0ea5e5a87fc02fdef3b7cc19"
+      },
+      "/etc/init/dumpstate.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chmod",
+          "chown",
+          "class",
+          "disabled",
+          "on",
+          "oneshot",
+          "service",
+          "socket"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/dumpstate",
+            "name": "dumpstate"
+          },
+          {
+            "executable": "/system/bin/dumpstate",
+            "name": "dumpstatez"
+          },
+          {
+            "executable": "/system/bin/dumpstate",
+            "name": "bugreportd"
+          }
+        ],
+        "sha256": "4c21c674375e424706c281721e078089237b2f2d5c0d84ce97f9f1e0fcfc6364"
+      },
+      "/etc/init/flags_health_check.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "exec",
+          "mkdir",
+          "on",
+          "setprop"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "82ab57484e6aa15b5c76994dec159cd566e2e6508a5374518a6c4898bfeb175e"
+      },
+      "/etc/init/gatekeeperd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/gatekeeperd",
+            "name": "gatekeeperd"
+          }
+        ],
+        "sha256": "59b31eb1590b763c68952251c545f181184ac6afc3173bd0410bad9b15bba547"
+      },
+      "/etc/init/gpuservice.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/gpuservice",
+            "name": "gpu"
+          }
+        ],
+        "sha256": "225d1e72e81e44d654adda9b684aa3a41d9cb649c730a8d55f902787a83bbf8e"
+      },
+      "/etc/init/gsid.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "disabled",
+          "exec_background",
+          "group",
+          "mkdir",
+          "on",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/gsid",
+            "name": "gsid"
+          }
+        ],
+        "sha256": "8708238068e64e89149b4f913a1a22b95d1d45ce63da340ae897aed0dcb98c9d"
+      },
+      "/etc/init/healthd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "critical",
+          "group",
+          "service"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/healthd",
+            "name": "healthd"
+          }
+        ],
+        "sha256": "2235886697cdefe59c779755827902920ba483124efc8c924db2c45089b0b63d"
+      },
+      "/etc/init/heapprofd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "disabled",
+          "group",
+          "on",
+          "onrestart",
+          "service",
+          "socket",
+          "start",
+          "stop",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/heapprofd",
+            "name": "heapprofd"
+          }
+        ],
+        "sha256": "4b7dedfd9c2c59f59e51f119e1283d6f1c2f67bd13f214d636a3b35b98da8aa9"
+      },
+      "/etc/init/hwservicemanager.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "critical",
+          "disabled",
+          "group",
+          "onrestart",
+          "service",
+          "shutdown",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/hwservicemanager",
+            "name": "hwservicemanager"
+          }
+        ],
+        "sha256": "0c33428da6bbd8033b1c5db78aa9bc0ec8420e2c037a0118984737c4bc623284"
+      },
+      "/etc/init/idmap2d.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/idmap2d",
+            "name": "idmap2d"
+          }
+        ],
+        "sha256": "4dc195022f473d4b93770b441997d7086dfa07de82f73a713167bf6d62596779"
+      },
+      "/etc/init/incidentd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "mkdir",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "7f352d52e592a71b5859ad6885edf32ac285f65f51fdf1c768048c7ae64c3704"
+      },
+      "/etc/init/init-debug.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "on",
+          "write"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "1ffd0d1880755f2e4b23294d59c2e1422fb7950fad47b7adbb6f96126d7d0b2a"
+      },
+      "/etc/init/init.gsi.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "245afaa4229777ccc4686e0f093fdadac098a14e5daf27e57c5d7e386a2c7da7"
+      },
+      "/etc/init/init.legacy-gsi.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "import"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "ffef2e03d5fe938c9db216a968eca3a9ecc6190d93e6eca84f0705d284187049"
+      },
+      "/etc/init/init.treble-environ.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "export",
+          "on"
+        ],
+        "exports": {
+          "BOOTCLASSPATH": [
+            "/apex/com.android.runtime/javalib/core-oj.jar",
+            "/apex/com.android.runtime/javalib/core-libart.jar",
+            "/apex/com.android.runtime/javalib/okhttp.jar",
+            "/apex/com.android.runtime/javalib/bouncycastle.jar",
+            "/apex/com.android.runtime/javalib/apache-xml.jar",
+            "/system/framework/framework.jar",
+            "/system/framework/ext.jar",
+            "/system/framework/telephony-common.jar",
+            "/system/framework/voip-common.jar",
+            "/system/framework/ims-common.jar",
+            "/system/framework/android.test.base.jar",
+            "/apex/com.android.conscrypt/javalib/conscrypt.jar",
+            "/apex/com.android.media/javalib/updatable-media.jar"
+          ],
+          "SYSTEMSERVERCLASSPATH": [
+            "/system/framework/org.lineageos.platform.jar",
+            "/system/framework/services.jar",
+            "/system/framework/ethernet-service.jar",
+            "/system/framework/wifi-service.jar",
+            "/system/framework/com.android.location.provider.jar"
+          ]
+        },
+        "imports": [],
+        "services": [],
+        "sha256": "aedf7c9a1a34f0f6e8d0b4927b327dc5b155dda241aa281a32faf7e349c59f08"
+      },
+      "/etc/init/installd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "mkdir",
+          "on",
+          "service"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/installd",
+            "name": "installd"
+          }
+        ],
+        "sha256": "4d81a436ef00b40621ea0b2e4138064e4ef669bd0b27b0cb4ccebdc7720cf91a"
+      },
+      "/etc/init/iorapd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "mkdir",
+          "on",
+          "service",
+          "stop",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/iorapd",
+            "name": "iorapd"
+          }
+        ],
+        "sha256": "1b406e8acdee7292c8d91ec07dbe1f825351cf30abac411a179b5689d89fda3c"
+      },
+      "/etc/init/keystore.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/keystore",
+            "name": "keystore"
+          }
+        ],
+        "sha256": "229b527defae1ef40d7b97436662f3468b366ddc2a2b846256c901b5bf62e643"
+      },
+      "/etc/init/lineage-adb.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "on",
+          "setprop",
+          "start",
+          "stop"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "068ae7d246fc2ebf544626f8a4c511b69bc7450c37ba6c859e827923f9544780"
+      },
+      "/etc/init/lineage-iosched.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chmod",
+          "chown",
+          "mkdir",
+          "mount",
+          "on",
+          "restorecon",
+          "setprop",
+          "write"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "7b4dbcbed6434669ebdf1cc50c326effed9bdb4957c7959087c1ab0252ab00e0"
+      },
+      "/etc/init/lineage-radio.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "on",
+          "setprop",
+          "stop"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "c93c479a3911a1822a5ed2614975dda050bfb12f00f6a3ef01d44943a85bfb3d"
+      },
+      "/etc/init/lineage-ssh.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "mkdir",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "0eea35e3ae267ddf75a17c9f151c078c75423834619251aa8d3f927bbe7663cb"
+      },
+      "/etc/init/lineage-system.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chmod",
+          "chown",
+          "disabled",
+          "export",
+          "keycodes",
+          "mkdir",
+          "on",
+          "oneshot",
+          "service"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/dumpstate",
+            "name": "bugreport"
+          }
+        ],
+        "sha256": "4d228491bf628c32eaae1655dad94fffa35ba85d7442e631b6c19858d2314c7c"
+      },
+      "/etc/init/lineage-updates.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "mkdir",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "33ffa78fe8b63a7aaa322add9c980258805b4d91db37a9ce672cd313a08ac521"
+      },
+      "/etc/init/llkd-debuggable.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "disabled",
+          "file",
+          "group",
+          "on",
+          "service",
+          "setprop",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/llkd",
+            "name": "llkd-1"
+          }
+        ],
+        "sha256": "2ee9ad575a3c14e5244f61452e3dadbe57425d4d11710cd890dea665f8b1d04b"
+      },
+      "/etc/init/llkd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "disabled",
+          "file",
+          "group",
+          "on",
+          "service",
+          "setprop",
+          "start",
+          "user",
+          "write",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/llkd",
+            "name": "llkd-0"
+          }
+        ],
+        "sha256": "cfd35df8d3829dae4c73f94cb026c2d5e30807c5b94370f928f805b6442ae480"
+      },
+      "/etc/init/lmkd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "critical",
+          "service",
+          "socket",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/lmkd",
+            "name": "lmkd"
+          }
+        ],
+        "sha256": "7855ee82f8c8e63dab446fd90c3981002c0f2a3f08a497deefef7d9dc2056723"
+      },
+      "/etc/init/logcatd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "disabled",
+          "exec",
+          "group",
+          "mkdir",
+          "on",
+          "oom_score_adjust",
+          "service",
+          "setprop",
+          "start",
+          "stop",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/logcatd",
+            "name": "logcatd"
+          }
+        ],
+        "sha256": "09974e5d1707e2bde9040260341737c958e5b88504e362afc72a4492c9499126"
+      },
+      "/etc/init/logd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "chmod",
+          "chown",
+          "disabled",
+          "file",
+          "group",
+          "on",
+          "oneshot",
+          "service",
+          "socket",
+          "start",
+          "user",
+          "write",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/logd",
+            "name": "logd"
+          },
+          {
+            "executable": "/system/bin/logd",
+            "name": "logd-reinit"
+          },
+          {
+            "executable": "/system/bin/auditctl",
+            "name": "logd-auditctl"
+          }
+        ],
+        "sha256": "087959fa1991da02cb7d3390ee658b7971757e529ccfc31391fd17bf7ce6ff24"
+      },
+      "/etc/init/logtagd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chmod",
+          "chown",
+          "mkdir",
+          "on",
+          "restorecon",
+          "write"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "5d2eb73e4f7e3bda23b5150f422b227f4b3280445768c23575360825a2f1d19c"
+      },
+      "/etc/init/lpdumpd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "disabled",
+          "file",
+          "group",
+          "on",
+          "oneshot",
+          "service",
+          "start",
+          "stop",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/lpdumpd",
+            "name": "lpdumpd"
+          }
+        ],
+        "sha256": "8bc75276337f68cbf977e1bb732e95cde28d5a928f4d3a96155c52c3f5b73b5a"
+      },
+      "/etc/init/mdnsd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "disabled",
+          "group",
+          "oneshot",
+          "service",
+          "socket",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/mdnsd",
+            "name": "mdnsd"
+          }
+        ],
+        "sha256": "6dcc3f787ed0bb94abb3843504604625c62852072219d8bf15e8628baef2cb95"
+      },
+      "/etc/init/mediadrmserver.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "ioprio",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/mediadrmserver",
+            "name": "mediadrm"
+          }
+        ],
+        "sha256": "641ecb76d79626933d331ec9d7914a1d517829196ee953a088040884ef555402"
+      },
+      "/etc/init/mediaextractor.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "ioprio",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/mediaextractor",
+            "name": "mediaextractor"
+          }
+        ],
+        "sha256": "7c5a7de2e3e8b6b4ee3bc8480d2e956341b812c627886421020092bd617b7cc3"
+      },
+      "/etc/init/mediametrics.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "ioprio",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/mediametrics",
+            "name": "mediametrics"
+          }
+        ],
+        "sha256": "9577f9b48e8672cd85052ed096818864efdac9d2af4a31ba5aaa7db095477d5d"
+      },
+      "/etc/init/mediaserver.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "ioprio",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/mediaserver",
+            "name": "media"
+          }
+        ],
+        "sha256": "72b74027f5aa8b6cefc31d2c91312c1740da814c0233b7967aa423dab31e2b61"
+      },
+      "/etc/init/mediaswcodec-treble.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "ioprio",
+          "override",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/apex/com.android.media.swcodec/bin/mediaswcodec",
+            "name": "media.swcodec"
+          }
+        ],
+        "sha256": "c70fc327004132ee5efa19e8cd0f6b4a35245914b87d2f27b2b87cb0bccd0b5a"
+      },
+      "/etc/init/mtk-sms-fwk-ready.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "exec",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "4d8c3be1836d67942921c0d9703a8f1977ecacd420fe05fc227cf6bf6d037bb1"
+      },
+      "/etc/init/mtpd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "disabled",
+          "group",
+          "oneshot",
+          "service",
+          "socket",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/mtpd",
+            "name": "mtpd"
+          }
+        ],
+        "sha256": "242323dcf2fa1517f0c89e2dd58697aa4f378df1da0c9223270171f7e9e9a380"
+      },
+      "/etc/init/netd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "onrestart",
+          "service",
+          "socket",
+          "updatable"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/netd",
+            "name": "netd"
+          }
+        ],
+        "sha256": "7c0ebda8e3ea7c394f05ab097ae15793b96dbde743f278255466b48c380c9ed1"
+      },
+      "/etc/init/otapreopt.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "exec",
+          "on",
+          "restorecon_recursive"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "2c84bddd8225d9b86ef64ff1dfdf860e95c01c18da06c5f2141d88fb29fca6fd"
+      },
+      "/etc/init/perfetto.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "disabled",
+          "file",
+          "group",
+          "mkdir",
+          "on",
+          "onrestart",
+          "rm",
+          "service",
+          "setprop",
+          "socket",
+          "start",
+          "stop",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/traced",
+            "name": "traced"
+          },
+          {
+            "executable": "/system/bin/traced_probes",
+            "name": "traced_probes"
+          }
+        ],
+        "sha256": "021b7d388bea616873188e6b3eb9d972a195f1cc923672501271de755f8dd525"
+      },
+      "/etc/init/phh-remotectl.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "on",
+          "restart",
+          "seclabel",
+          "service",
+          "setprop",
+          "start",
+          "stop"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/phh-remotectl.sh",
+            "name": "phh-remotectl"
+          }
+        ],
+        "sha256": "73b284ca417a64dc48dc48f150940e88beb3fa534b26a418131b10fc92dad03a"
+      },
+      "/etc/init/racoon.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "disabled",
+          "group",
+          "oneshot",
+          "service",
+          "socket",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/racoon",
+            "name": "racoon"
+          }
+        ],
+        "sha256": "c58b0ffdf22e92b58655464d6a9671c00830f572bd3ca4b8afdbaae6f60f7b91"
+      },
+      "/etc/init/recovery-persist.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "exec_background",
+          "mkdir",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "0c5e3bee4329907791a861067722bbea0d56ad6639cd796fba2526c26bc975fa"
+      },
+      "/etc/init/recovery-refresh.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "exec_background",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "0f6e0fb90d9d9d964fcc29b299f60c292b56882b06676136758e015e849839fa"
+      },
+      "/etc/init/rss_hwm_reset.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "disabled",
+          "group",
+          "on",
+          "oneshot",
+          "service",
+          "setprop",
+          "start",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/rss_hwm_reset",
+            "name": "rss_hwm_reset"
+          }
+        ],
+        "sha256": "5e664b1dbc2de60620861eed1bb82e2bbd7169526798216c142c78a2dc8f9999"
+      },
+      "/etc/init/servicemanager.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "critical",
+          "group",
+          "onrestart",
+          "service",
+          "shutdown",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/servicemanager",
+            "name": "servicemanager"
+          }
+        ],
+        "sha256": "48769fd38dce3feff79a9793219dfb18c752e7dd5f569cfb82c3a2e7e218d4ff"
+      },
+      "/etc/init/statsd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "mkdir",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "bc35fddf4bd7b7dc3b074f921c76ac45d330875da3a9bb2c221d76474df8d31d"
+      },
+      "/etc/init/storaged.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "file",
+          "group",
+          "priority",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/storaged",
+            "name": "storaged"
+          }
+        ],
+        "sha256": "c51225e9f407e23f8099d42dcc7ef956fdcaa29e14d500c84f7fbbe51555af5e"
+      },
+      "/etc/init/su.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "service"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/phh-su",
+            "name": "sudaemon"
+          }
+        ],
+        "sha256": "d67ba493b13461a0d9c22259c3fad88eb83abaf05b39c395e6c52bd647521a7f"
+      },
+      "/etc/init/surfaceflinger.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "onrestart",
+          "service",
+          "socket",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/surfaceflinger",
+            "name": "surfaceflinger"
+          }
+        ],
+        "sha256": "c31a17738008b7171c6639fb6f35d580c95f96b73261684940bdc41558c9111d"
+      },
+      "/etc/init/tombstoned.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "service",
+          "socket",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/tombstoned",
+            "name": "tombstoned"
+          }
+        ],
+        "sha256": "1224a6de9b2708d606d21ad52d61df0b03925252f09d983b5889940456e95f67"
+      },
+      "/etc/init/traceur.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "exec_background",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "48c13314646177d0d5c8dc4337083d0cf49b9ec5d43a556519ab61efe578bd9c"
+      },
+      "/etc/init/twrp.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "exec",
+          "on"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "bf07c51a1cded86132b43ce1c837566364e5fc033bba5adbb6d4872676d4b731"
+      },
+      "/etc/init/uncrypt.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "disabled",
+          "oneshot",
+          "service",
+          "socket"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/uncrypt",
+            "name": "uncrypt"
+          },
+          {
+            "executable": "/system/bin/uncrypt",
+            "name": "setup-bcb"
+          },
+          {
+            "executable": "/system/bin/uncrypt",
+            "name": "clear-bcb"
+          }
+        ],
+        "sha256": "63b33e2a2271d0c598bca842d0e6b03564004ed1e0e2995e8dd8ed5616455e82"
+      },
+      "/etc/init/update_engine.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "disabled",
+          "enable",
+          "group",
+          "on",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/update_engine",
+            "name": "update_engine"
+          }
+        ],
+        "sha256": "5d4e446eb42fd08d0567c3d7fcc272374935cacb1e058b2c55fe185f2cfd9a8f"
+      },
+      "/etc/init/update_verifier.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "group",
+          "ioprio",
+          "priority",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/update_verifier",
+            "name": "update_verifier_nonencrypted"
+          },
+          {
+            "executable": "/system/bin/update_verifier",
+            "name": "update_verifier"
+          }
+        ],
+        "sha256": "6e638383186dcf2f481764618d602ddc9cea588c34ee060872bff399fa75bc35"
+      },
+      "/etc/init/usbd.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "oneshot",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/usbd",
+            "name": "usbd"
+          }
+        ],
+        "sha256": "772b27f3affb6e67d1a6bc83a2b201cbdc053854789326ac9833ab84277ff995"
+      },
+      "/etc/init/vdc.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "exec",
+          "on",
+          "start"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "f5cd9833d92d17e5ca7d871a84f84f78000c68a8f7a8359938dcae7daadc0459"
+      },
+      "/etc/init/vndk.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chown",
+          "disabled",
+          "exec",
+          "export",
+          "mount",
+          "on",
+          "oneshot",
+          "service",
+          "setprop",
+          "start"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/phh-on-boot.sh",
+            "name": "phh_on_boot"
+          }
+        ],
+        "sha256": "3622c479c4e4d8ea843b13f923ecde8c6cfc6575c8ff0c7e1f9ec69331f40913"
+      },
+      "/etc/init/vold.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "ioprio",
+          "service",
+          "shutdown",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/vold",
+            "name": "vold"
+          }
+        ],
+        "sha256": "6bf95e6c8ce33ae4f84cb285f42559e9c6b75268a253da4b76e9b173ea118b89"
+      },
+      "/etc/init/vr_hwc.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "onrestart",
+          "service",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/vr_hwc",
+            "name": "vr_hwc"
+          }
+        ],
+        "sha256": "f7718da0c0f1f4e8f70f9c7e98b7a18ad224406ec38e9c52ba7cab3e8265ebe4"
+      },
+      "/etc/init/wait_for_keymaster.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "group",
+          "ioprio",
+          "priority",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/wait_for_keymaster",
+            "name": "wait_for_keymaster"
+          }
+        ],
+        "sha256": "960326cc4eda9d34347feaaee1e1add9f8d1e299242cf15fbd78f6f159bc47d7"
+      },
+      "/etc/init/wifi-events.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chmod",
+          "chown",
+          "mkdir",
+          "on",
+          "restorecon_recursive",
+          "setprop",
+          "write"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "3ccbfdac0927cb7a90825736e262ddb015d7e3bd301222a90a6d02862614caa3"
+      },
+      "/etc/init/wificond.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "capabilities",
+          "class",
+          "group",
+          "service",
+          "user"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/wificond",
+            "name": "wificond"
+          }
+        ],
+        "sha256": "7ec3ef548e88bcd13577b59239ca88b594454622818e4a9190ad274b1aadee38"
+      },
+      "/etc/init/zygote/init.zygote32.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "onrestart",
+          "priority",
+          "service",
+          "socket",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/app_process",
+            "name": "zygote"
+          }
+        ],
+        "sha256": "2cf81dcb80d8d449b690ca303fe4a014404ae5fc5652f391b8abfea9e40d0704"
+      },
+      "/etc/init/zygote/init.zygote32_64.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "onrestart",
+          "priority",
+          "service",
+          "socket",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/app_process32",
+            "name": "zygote"
+          },
+          {
+            "executable": "/system/bin/app_process64",
+            "name": "zygote_secondary"
+          }
+        ],
+        "sha256": "f9c61407e5746a1b684aca1a3e3c55a78cc031e0082851b83bba8f9c9c312123"
+      },
+      "/etc/init/zygote/init.zygote64.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "onrestart",
+          "priority",
+          "service",
+          "socket",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/app_process64",
+            "name": "zygote"
+          }
+        ],
+        "sha256": "018e2f3c1f2bcfe92e5599a4ea6f7e4ee4a129e4a3743a11ab747288c7034b99"
+      },
+      "/etc/init/zygote/init.zygote64_32.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "onrestart",
+          "priority",
+          "service",
+          "socket",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/app_process64",
+            "name": "zygote"
+          },
+          {
+            "executable": "/system/bin/app_process32",
+            "name": "zygote_secondary"
+          }
+        ],
+        "sha256": "71edaa4fa27da93b6aa8b77086e96e240a0a6674c3a51eeda5ababfb75aab0b5"
+      }
+    },
+    "candidate_vintf_matrices": {
+      "compatibility_matrix.1.xml": {
+        "level": "1",
+        "required_hal_names": [
+          "android.hardware.audio",
+          "android.hardware.audio.effect",
+          "android.hardware.configstore",
+          "android.hardware.drm",
+          "android.hardware.gatekeeper",
+          "android.hardware.graphics.allocator",
+          "android.hardware.graphics.composer",
+          "android.hardware.graphics.mapper",
+          "android.hardware.keymaster",
+          "android.hardware.media.omx"
+        ],
+        "type": "framework"
+      },
+      "compatibility_matrix.2.xml": {
+        "level": "2",
+        "required_hal_names": [
+          "android.hardware.audio",
+          "android.hardware.audio.effect",
+          "android.hardware.configstore",
+          "android.hardware.drm",
+          "android.hardware.gatekeeper",
+          "android.hardware.graphics.allocator",
+          "android.hardware.graphics.composer",
+          "android.hardware.graphics.mapper",
+          "android.hardware.keymaster",
+          "android.hardware.media.omx"
+        ],
+        "type": "framework"
+      },
+      "compatibility_matrix.3.xml": {
+        "level": "3",
+        "required_hal_names": [
+          "android.hardware.audio",
+          "android.hardware.audio.effect",
+          "android.hardware.configstore",
+          "android.hardware.drm",
+          "android.hardware.gatekeeper",
+          "android.hardware.graphics.allocator",
+          "android.hardware.graphics.composer",
+          "android.hardware.graphics.mapper",
+          "android.hardware.health",
+          "android.hardware.keymaster",
+          "android.hardware.media.omx"
+        ],
+        "type": "framework"
+      },
+      "compatibility_matrix.4.xml": {
+        "level": "4",
+        "required_hal_names": [
+          "android.hardware.audio",
+          "android.hardware.audio.effect",
+          "android.hardware.gatekeeper",
+          "android.hardware.graphics.allocator",
+          "android.hardware.graphics.composer",
+          "android.hardware.graphics.mapper",
+          "android.hardware.health",
+          "android.hardware.keymaster"
+        ],
+        "type": "framework"
+      },
+      "compatibility_matrix.device.xml": {
+        "level": null,
+        "required_hal_names": [],
+        "type": "framework"
+      },
+      "compatibility_matrix.legacy.xml": {
+        "level": "legacy",
+        "required_hal_names": [
+          "android.hardware.audio",
+          "android.hardware.audio.effect",
+          "android.hardware.configstore",
+          "android.hardware.drm",
+          "android.hardware.graphics.allocator",
+          "android.hardware.graphics.composer",
+          "android.hardware.graphics.mapper",
+          "android.hardware.keymaster",
+          "android.hardware.media.omx"
+        ],
+        "type": "framework"
+      }
+    },
+    "formal_checkvintf_run": false,
+    "full_linker_namespace_resolution_proven": false,
+    "hardening_test": {
+      "all_other_vendor_bytes_identical": true,
+      "inodes_and_selinux_labels_preserved": true,
+      "patched_vendor_sha256": "1ca46b695f4dc8c5d7fdb931e0e12887f4f239d799053f1dad669a43bd0dac59",
+      "patches": [
+        {
+          "file": "/build.prop",
+          "new_port": -1,
+          "offset_bytes": 163526265,
+          "old_port": 5555,
+          "property": "service.adb.tcp.port",
+          "size_bytes": 4
+        },
+        {
+          "file": "/etc/init/init.proj.rc",
+          "new_port": -1,
+          "offset_bytes": 250991045,
+          "old_port": 5555,
+          "property": "service.adb.tcp.port",
+          "size_bytes": 4
+        }
+      ],
+      "scope": "Disable explicit numeric TCP ADB defaults in scanned vendor props/rc only; not a complete network security audit",
+      "upstream_superuser_removed": false,
+      "usb_adb_authentication_changed": false
+    },
+    "integration_preflight": {
+      "boot_tested": false,
+      "formal_checkvintf_passed": false,
+      "full_linker_compatibility_proven": false,
+      "legacy_init_apex_files_match": true,
+      "optional_tcp_adb_features_not_removed": [
+        {
+          "default_enablement_found_in_scanned_props_rc": false,
+          "path": "/etc/init/phh-remotectl.rc",
+          "requires_explicit_opt_in": "on property:persist.sys.phh.remote=true"
+        }
+      ],
+      "positive_system_tcp_defaults_found": false,
+      "review_run_url": "https://github.com/amirmasoud15/3/actions/runs/47647360148",
+      "selinux28_fcm3_resources_present": true,
+      "usb_adb_requires_separate_security_review": true
+    },
+    "ready_for_flash": false,
+    "scope": "Static integration facts, not a full dependency, init-parser, VINTF, AVB or boot acceptance test",
+    "security_properties": {
+      "system/build.prop": {
+        "ro.adb.secure": "0"
+      },
+      "system/etc/prop.default": {
+        "persist.sys.usb.config": "adb",
+        "ro.adb.secure": "0",
+        "ro.debuggable": "1",
+        "ro.secure": "1"
+      },
+      "vendor/build.prop": {
+        "ro.adb.secure": "0",
+        "service.adb.tcp.port": "5555"
+      },
+      "vendor/default.prop": {
+        "ro.vndk.version": "28",
+        "ro.zygote": "zygote32"
+      }
+    },
+    "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+    "stock_classpaths_missing_in_candidate": {
+      "BOOTCLASSPATH": [
+        "/system/framework/exoplayer.jar",
+        "/system/framework/core-oj.jar",
+        "/system/framework/core-libart.jar",
+        "/system/framework/conscrypt.jar",
+        "/system/framework/okhttp.jar",
+        "/system/framework/bouncycastle.jar",
+        "/system/framework/apache-xml.jar",
+        "/system/framework/framework-oahl-backward-compatibility.jar"
+      ],
+      "SYSTEMSERVERCLASSPATH": []
+    },
+    "stock_init": {
+      "bits": 32,
+      "machine": "EM_ARM",
+      "needed": []
+    },
+    "stock_init_command_literals": {
+      "apexd.status": false,
+      "load_apex_configs": false,
+      "perform_apex_config": false,
+      "updatable": false
+    },
+    "stock_rc": {
+      "/init.environ.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "export",
+          "on"
+        ],
+        "exports": {
+          "BOOTCLASSPATH": [
+            "/system/framework/exoplayer.jar",
+            "/system/framework/core-oj.jar",
+            "/system/framework/core-libart.jar",
+            "/system/framework/conscrypt.jar",
+            "/system/framework/okhttp.jar",
+            "/system/framework/bouncycastle.jar",
+            "/system/framework/apache-xml.jar",
+            "/system/framework/ext.jar",
+            "/system/framework/framework.jar",
+            "/system/framework/telephony-common.jar",
+            "/system/framework/voip-common.jar",
+            "/system/framework/ims-common.jar",
+            "/system/framework/android.hidl.base-V1.0-java.jar",
+            "/system/framework/android.hidl.manager-V1.0-java.jar",
+            "/system/framework/framework-oahl-backward-compatibility.jar",
+            "/system/framework/android.test.base.jar"
+          ],
+          "SYSTEMSERVERCLASSPATH": [
+            "/system/framework/services.jar",
+            "/system/framework/ethernet-service.jar",
+            "/system/framework/wifi-service.jar",
+            "/system/framework/com.android.location.provider.jar"
+          ]
+        },
+        "imports": [],
+        "services": [],
+        "sha256": "1db6eb410e27fe5b5ae118f05a7ca808f58d0e8c19f503fff7ac231a74a531f3"
+      },
+      "/init.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "bootchart",
+          "chmod",
+          "chown",
+          "class",
+          "class_reset",
+          "class_start",
+          "class_stop",
+          "console",
+          "copy",
+          "critical",
+          "disabled",
+          "domainname",
+          "exec",
+          "exec_start",
+          "export",
+          "group",
+          "hostname",
+          "ifup",
+          "import",
+          "installkey",
+          "load_persist_props",
+          "load_system_props",
+          "loglevel",
+          "mkdir",
+          "mount",
+          "on",
+          "oneshot",
+          "restorecon",
+          "restorecon_recursive",
+          "rm",
+          "seclabel",
+          "service",
+          "setenv",
+          "setprop",
+          "setrlimit",
+          "shutdown",
+          "start",
+          "stop",
+          "symlink",
+          "sysclktz",
+          "trigger",
+          "user",
+          "write"
+        ],
+        "exports": {},
+        "imports": [
+          "/init.environ.rc",
+          "/init.usb.rc",
+          "/init.${ro.hardware}.rc",
+          "/vendor/etc/init/hw/init.${ro.hardware}.rc",
+          "/init.usb.configfs.rc",
+          "/init.${ro.zygote}.rc"
+        ],
+        "services": [
+          {
+            "executable": "/sbin/ueventd",
+            "name": "ueventd"
+          },
+          {
+            "executable": "/system/bin/sh",
+            "name": "console"
+          },
+          {
+            "executable": "/system/bin/install-recovery.sh",
+            "name": "flash_recovery"
+          }
+        ],
+        "sha256": "fc857be280c2a003fef500c7254bc580dfb3a18abe0ed13c3e969cebaedaf6f2"
+      },
+      "/init.usb.configfs.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "mkdir",
+          "on",
+          "rm",
+          "rmdir",
+          "setprop",
+          "start",
+          "stop",
+          "symlink",
+          "write"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [],
+        "sha256": "1384154db54fe5a8b3fb62f9c8e9c6732c379066c941364c25d853ac55aa994b"
+      },
+      "/init.usb.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "chmod",
+          "chown",
+          "class",
+          "disabled",
+          "mkdir",
+          "on",
+          "seclabel",
+          "service",
+          "setprop",
+          "socket",
+          "start",
+          "stop",
+          "write"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/adbd",
+            "name": "adbd"
+          }
+        ],
+        "sha256": "3a6299d5e72a9e79cd6bb749b048688fe5de9ebb24fe7d31b4c6765593d08ca5"
+      },
+      "/init.zygote32.rc": {
+        "apex_bootstrap_exec": false,
+        "apex_tmpfs_mount": false,
+        "commands": [
+          "class",
+          "group",
+          "onrestart",
+          "priority",
+          "service",
+          "socket",
+          "user",
+          "writepid"
+        ],
+        "exports": {},
+        "imports": [],
+        "services": [
+          {
+            "executable": "/system/bin/app_process",
+            "name": "zygote"
+          }
+        ],
+        "sha256": "2c49f23834f32566e16e4686b0151a9d60bc1db3a9fb3af0b12560eb6b75a909"
+      }
+    },
+    "vendor_avb_footer_present": false,
+    "vendor_elf_probes": {
+      "/bin/hw/android.hardware.audio@2.0-service": {
+        "direct_needed_name_candidates": {
+          "android.hardware.audio.common@2.0.so": [
+            "system/lib/android.hardware.audio.common@2.0.so",
+            "system/lib/vndk-28/android.hardware.audio.common@2.0.so"
+          ],
+          "android.hardware.audio.common@4.0.so": [
+            "system/lib/android.hardware.audio.common@4.0.so",
+            "system/lib/vndk-28/android.hardware.audio.common@4.0.so"
+          ],
+          "android.hardware.audio.effect@2.0.so": [
+            "system/lib/android.hardware.audio.effect@2.0.so",
+            "system/lib/vndk-28/android.hardware.audio.effect@2.0.so"
+          ],
+          "android.hardware.audio.effect@4.0.so": [
+            "system/lib/android.hardware.audio.effect@4.0.so",
+            "system/lib/vndk-28/android.hardware.audio.effect@4.0.so"
+          ],
+          "android.hardware.audio@2.0.so": [
+            "system/lib/android.hardware.audio@2.0.so",
+            "system/lib/vndk-28/android.hardware.audio@2.0.so"
+          ],
+          "android.hardware.audio@4.0.so": [
+            "system/lib/android.hardware.audio@4.0.so",
+            "system/lib/vndk-28/android.hardware.audio@4.0.so"
+          ],
+          "android.hardware.bluetooth.a2dp@1.0.so": [
+            "system/lib/android.hardware.bluetooth.a2dp@1.0.so",
+            "system/lib/vndk-28/android.hardware.bluetooth.a2dp@1.0.so"
+          ],
+          "android.hardware.soundtrigger@2.0.so": [
+            "system/lib/android.hardware.soundtrigger@2.0.so",
+            "system/lib/vndk-28/android.hardware.soundtrigger@2.0.so"
+          ],
+          "android.hardware.soundtrigger@2.1.so": [
+            "system/lib/android.hardware.soundtrigger@2.1.so",
+            "system/lib/vndk-28/android.hardware.soundtrigger@2.1.so"
+          ],
+          "libbinder.so": [
+            "system/lib/libbinder.so",
+            "system/lib/vndk-28/libbinder.so"
+          ],
+          "libc++.so": [
+            "system/lib/libc++.so",
+            "system/lib/vndk-sp-28/libc++.so"
+          ],
+          "libc.so": [
+            "system/lib/libc.so"
+          ],
+          "libdl.so": [
+            "system/lib/libdl.so"
+          ],
+          "libhardware.so": [
+            "system/lib/libhardware.so",
+            "system/lib/vndk-sp-28/libhardware.so"
+          ],
+          "libhidlbase.so": [
+            "system/lib/libhidlbase.so",
+            "system/lib/vndk-sp-28/libhidlbase.so"
+          ],
+          "libhidltransport.so": [
+            "system/lib/libhidltransport.so",
+            "system/lib/vndk-sp-28/libhidltransport.so"
+          ],
+          "liblog.so": [
+            "system/lib/liblog.so"
+          ],
+          "libm.so": [
+            "system/lib/libm.so"
+          ],
+          "libutils.so": [
+            "system/lib/libutils.so",
+            "system/lib/vndk-sp-28/libutils.so"
+          ]
+        },
+        "elf": {
+          "bits": 32,
+          "interpreter": "/system/bin/linker",
+          "machine": "EM_ARM",
+          "needed": [
+            "libbinder.so",
+            "libhidlbase.so",
+            "libhidltransport.so",
+            "liblog.so",
+            "libutils.so",
+            "libhardware.so",
+            "android.hardware.audio@2.0.so",
+            "android.hardware.audio@4.0.so",
+            "android.hardware.audio.common@2.0.so",
+            "android.hardware.audio.common@4.0.so",
+            "android.hardware.audio.effect@2.0.so",
+            "android.hardware.audio.effect@4.0.so",
+            "android.hardware.bluetooth.a2dp@1.0.so",
+            "android.hardware.soundtrigger@2.0.so",
+            "android.hardware.soundtrigger@2.1.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        }
+      },
+      "/bin/hw/android.hardware.graphics.allocator@2.0-service": {
+        "direct_needed_name_candidates": {
+          "android.hardware.graphics.allocator@2.0.so": [
+            "system/lib/android.hardware.graphics.allocator@2.0.so",
+            "system/lib/vndk-28/android.hardware.graphics.allocator@2.0.so"
+          ],
+          "libc++.so": [
+            "system/lib/libc++.so",
+            "system/lib/vndk-sp-28/libc++.so"
+          ],
+          "libc.so": [
+            "system/lib/libc.so"
+          ],
+          "libdl.so": [
+            "system/lib/libdl.so"
+          ],
+          "libhidlbase.so": [
+            "system/lib/libhidlbase.so",
+            "system/lib/vndk-sp-28/libhidlbase.so"
+          ],
+          "libhidltransport.so": [
+            "system/lib/libhidltransport.so",
+            "system/lib/vndk-sp-28/libhidltransport.so"
+          ],
+          "liblog.so": [
+            "system/lib/liblog.so"
+          ],
+          "libm.so": [
+            "system/lib/libm.so"
+          ],
+          "libutils.so": [
+            "system/lib/libutils.so",
+            "system/lib/vndk-sp-28/libutils.so"
+          ]
+        },
+        "elf": {
+          "bits": 32,
+          "interpreter": "/system/bin/linker",
+          "machine": "EM_ARM",
+          "needed": [
+            "android.hardware.graphics.allocator@2.0.so",
+            "libhidlbase.so",
+            "libhidltransport.so",
+            "liblog.so",
+            "libutils.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        }
+      },
+      "/bin/hw/android.hardware.graphics.composer@2.2-service": {
+        "direct_needed_name_candidates": {
+          "android.hardware.graphics.composer@2.1.so": [
+            "system/lib/android.hardware.graphics.composer@2.1.so",
+            "system/lib/vndk-28/android.hardware.graphics.composer@2.1.so"
+          ],
+          "android.hardware.graphics.composer@2.2.so": [
+            "system/lib/android.hardware.graphics.composer@2.2.so",
+            "system/lib/vndk-28/android.hardware.graphics.composer@2.2.so"
+          ],
+          "android.hardware.graphics.mapper@2.0.so": [
+            "system/lib/android.hardware.graphics.mapper@2.0.so",
+            "system/lib/vndk-sp-28/android.hardware.graphics.mapper@2.0.so"
+          ],
+          "libbase.so": [
+            "system/lib/libbase.so",
+            "system/lib/vndk-sp-28/libbase.so"
+          ],
+          "libbinder.so": [
+            "system/lib/libbinder.so",
+            "system/lib/vndk-28/libbinder.so"
+          ],
+          "libc++.so": [
+            "system/lib/libc++.so",
+            "system/lib/vndk-sp-28/libc++.so"
+          ],
+          "libc.so": [
+            "system/lib/libc.so"
+          ],
+          "libcutils.so": [
+            "system/lib/libcutils.so",
+            "system/lib/vndk-sp-28/libcutils.so"
+          ],
+          "libdl.so": [
+            "system/lib/libdl.so"
+          ],
+          "libfmq.so": [
+            "system/lib/libfmq.so",
+            "system/lib/vndk-28/libfmq.so"
+          ],
+          "libhardware.so": [
+            "system/lib/libhardware.so",
+            "system/lib/vndk-sp-28/libhardware.so"
+          ],
+          "libhidlbase.so": [
+            "system/lib/libhidlbase.so",
+            "system/lib/vndk-sp-28/libhidlbase.so"
+          ],
+          "libhidltransport.so": [
+            "system/lib/libhidltransport.so",
+            "system/lib/vndk-sp-28/libhidltransport.so"
+          ],
+          "libhwc2on1adapter.so": [
+            "vendor/lib/libhwc2on1adapter.so"
+          ],
+          "libhwc2onfbadapter.so": [
+            "vendor/lib/libhwc2onfbadapter.so"
+          ],
+          "liblog.so": [
+            "system/lib/liblog.so"
+          ],
+          "libm.so": [
+            "system/lib/libm.so"
+          ],
+          "libsync.so": [
+            "system/lib/libsync.so"
+          ],
+          "libutils.so": [
+            "system/lib/libutils.so",
+            "system/lib/vndk-sp-28/libutils.so"
+          ]
+        },
+        "elf": {
+          "bits": 32,
+          "interpreter": "/system/bin/linker",
+          "machine": "EM_ARM",
+          "needed": [
+            "android.hardware.graphics.composer@2.1.so",
+            "android.hardware.graphics.composer@2.2.so",
+            "android.hardware.graphics.mapper@2.0.so",
+            "libbase.so",
+            "libbinder.so",
+            "libcutils.so",
+            "libfmq.so",
+            "libhardware.so",
+            "libhidlbase.so",
+            "libhidltransport.so",
+            "libhwc2on1adapter.so",
+            "libhwc2onfbadapter.so",
+            "liblog.so",
+            "libsync.so",
+            "libutils.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        }
+      },
+      "/bin/remotecfg": {
+        "direct_needed_name_candidates": {
+          "libc++.so": [
+            "system/lib/libc++.so",
+            "system/lib/vndk-sp-28/libc++.so"
+          ],
+          "libc.so": [
+            "system/lib/libc.so"
+          ],
+          "libdl.so": [
+            "system/lib/libdl.so"
+          ],
+          "libm.so": [
+            "system/lib/libm.so"
+          ]
+        },
+        "elf": {
+          "bits": 32,
+          "interpreter": "/system/bin/linker",
+          "machine": "EM_ARM",
+          "needed": [
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        }
+      },
+      "/lib/egl/libGLES_mali.so": {
+        "direct_needed_name_candidates": {
+          "libc++.so": [
+            "system/lib/libc++.so",
+            "system/lib/vndk-sp-28/libc++.so"
+          ],
+          "libc.so": [
+            "system/lib/libc.so"
+          ],
+          "libcutils.so": [
+            "system/lib/libcutils.so",
+            "system/lib/vndk-sp-28/libcutils.so"
+          ],
+          "libdl.so": [
+            "system/lib/libdl.so"
+          ],
+          "liblog.so": [
+            "system/lib/liblog.so"
+          ],
+          "libm.so": [
+            "system/lib/libm.so"
+          ]
+        },
+        "elf": {
+          "bits": 32,
+          "machine": "EM_ARM",
+          "needed": [
+            "libc.so",
+            "libdl.so",
+            "libcutils.so",
+            "liblog.so",
+            "libc++.so",
+            "libm.so"
+          ]
+        }
+      },
+      "/lib/hw/gralloc.amlogic.so": {
+        "direct_needed_name_candidates": {
+          "libGLESv1_CM.so": [
+            "system/lib/libGLESv1_CM.so"
+          ],
+          "libc++.so": [
+            "system/lib/libc++.so",
+            "system/lib/vndk-sp-28/libc++.so"
+          ],
+          "libc.so": [
+            "system/lib/libc.so"
+          ],
+          "libcutils.so": [
+            "system/lib/libcutils.so",
+            "system/lib/vndk-sp-28/libcutils.so"
+          ],
+          "libdl.so": [
+            "system/lib/libdl.so"
+          ],
+          "libhardware.so": [
+            "system/lib/libhardware.so",
+            "system/lib/vndk-sp-28/libhardware.so"
+          ],
+          "liblog.so": [
+            "system/lib/liblog.so"
+          ],
+          "libm.so": [
+            "system/lib/libm.so"
+          ],
+          "libsync.so": [
+            "system/lib/libsync.so"
+          ],
+          "libutils.so": [
+            "system/lib/libutils.so",
+            "system/lib/vndk-sp-28/libutils.so"
+          ]
+        },
+        "elf": {
+          "bits": 32,
+          "machine": "EM_ARM",
+          "needed": [
+            "libhardware.so",
+            "liblog.so",
+            "libcutils.so",
+            "libGLESv1_CM.so",
+            "libsync.so",
+            "libutils.so",
+            "libc++.so",
+            "libc.so",
+            "libm.so",
+            "libdl.so"
+          ]
+        }
+      }
+    },
+    "vendor_ir_assets": {
+      "/etc/init/init.hbg.remote.rc": "ff46bd6a7dec9806ed7a19dfd466b0215cb220b5df6f0c6010fe703075ac89f3",
+      "/etc/remote.cfg": "9b7a4a0c50a994caa5ac85fe1d0e89007b15388d6bdd39d54d8e2ca372a7b50f",
+      "/etc/remote.txt": "651ec99c867f0902024262d22ba1865354941b6d72a5dcc9f55d0955002c3c37",
+      "/usr/keylayout/Generic.kl": "93c10f1281e5a9e998256867a641360c9229963a6dc1671affd96b7171781ad3"
+    },
+    "vendor_sepolicy_version": "28.0",
+    "vendor_vintf": {
+      "hal_names": [
+        "android.hardware.audio",
+        "android.hardware.audio.effect",
+        "android.hardware.bluetooth",
+        "android.hardware.camera.provider",
+        "android.hardware.cas",
+        "android.hardware.configstore",
+        "android.hardware.drm",
+        "android.hardware.dumpstate",
+        "android.hardware.gatekeeper",
+        "android.hardware.graphics.allocator",
+        "android.hardware.graphics.composer",
+        "android.hardware.graphics.mapper",
+        "android.hardware.health",
+        "android.hardware.ir",
+        "android.hardware.keymaster",
+        "android.hardware.light",
+        "android.hardware.media.omx",
+        "android.hardware.memtrack",
+        "android.hardware.power",
+        "android.hardware.soundtrigger",
+        "android.hardware.thermal",
+        "android.hardware.tv.cec",
+        "android.hardware.usb",
+        "android.hardware.wifi",
+        "android.hardware.wifi.hostapd",
+        "android.hardware.wifi.supplicant",
+        "vendor.amlogic.hardware.hdmicec",
+        "vendor.amlogic.hardware.miracast_hdcp2",
+        "vendor.amlogic.hardware.remotecontrol",
+        "vendor.amlogic.hardware.subtitleserver",
+        "vendor.amlogic.hardware.systemcontrol"
+      ],
+      "target_level": "3"
+    }
+  }
+}

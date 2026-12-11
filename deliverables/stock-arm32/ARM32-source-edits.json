@@ -1,0 +1,38 @@
+[
+  {
+    "file": "include/linux/workqueue.h",
+    "reason": "Keep complement operand unsigned-long-sized before enum conversion on modern GCC. In the old expression, an int-sized enumerator can promote ~mask to negative signed int; combined with large positive enum values this widens the enum on ARM32. The replacement computes the intended pointer-width mask directly, without silencing pointer truncation diagnostics or changing bit positions.",
+    "old_sha256": "7c844f2fb2b61caf8444ffe853fa3ed0124c42cf2fd4a7b5cb6c41c19d1d0b27",
+    "new_sha256": "ebcc0bae0f9ce2ac7e29b4cfaff48e08bad867cf80bf6844b490779cd295fdd9"
+  },
+  {
+    "file": "arch/arm/mm/proc-v7.S",
+    "reason": "Use the current GNU assembler spelling for an allocatable ELF section. Section name, allocation flag and processor table contents are unchanged; no boot instruction or CPU feature is removed.",
+    "old_sha256": "9f23cd7b240b648a50bfcb0b3bd1db58020d50cde14aa1cf3b1039c4b3bdc4fe",
+    "new_sha256": "6c685c09b2c3c834975b123baf13d5648a6da0a364988f02500466cca3579add"
+  },
+  {
+    "file": "kernel/cgroup.c",
+    "reason": "Adapt Droidspaces non-GKI cgroup prefix fix to this 4.9 layout. Use the real legacy controller name and fail/roll back if alias creation fails; leave normal mounts and CFTYPE_NO_PREFIX unchanged.",
+    "old_sha256": "d4a9e4b3f8c13a2997bb503235f2365a5fd46767be49b6daa1db79216d3cc382",
+    "new_sha256": "12477312ea86475ab938630a73cfb4ae4c64bdad191f2dee9db5b89375f3c54e"
+  },
+  {
+    "file": "kernel/cgroup.c",
+    "reason": "Remove the Droidspaces compatibility alias before its target; avoid stale aliases across controller disable/re-enable and add-file error unwinding.",
+    "old_sha256": "12477312ea86475ab938630a73cfb4ae4c64bdad191f2dee9db5b89375f3c54e",
+    "new_sha256": "b94adb25566fbc608c19bfef3f1d7aee2bbee4885daa57455c3e70416fb7046d"
+  },
+  {
+    "file": "arch/arm/boot/compressed/head.S",
+    "reason": "GNU assembler-compatible ELF allocation/execution flags for the unchanged ARM32 decompressor entry section.",
+    "old_sha256": "9b224c3a420599b51d77cbe29fdc994c46d6b67fa6aed1ae225cc8563f672ca0",
+    "new_sha256": "4d4f158ebd52db7bc8eac98a7d7e40f83ab9e3653cb03cbe09da69bed8936a54"
+  },
+  {
+    "file": "arch/arm/boot/compressed/piggy.S",
+    "reason": "GNU assembler-compatible allocatable flag for the unchanged compressed kernel payload section.",
+    "old_sha256": "18e8344ace0fd672086cae85e369ed30b2c171b7cdc3ff9865854be4e9de8843",
+    "new_sha256": "5699f6b13a722cd66adcd67157d90839bfcf16ba883be4de3c04822985bf4339"
+  }
+]

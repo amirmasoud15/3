@@ -1,0 +1,40 @@
+{
+  "scope": "Read-only size investigation of AOSP alternatives, not a change to the current target or install approval",
+  "stock_system_partition_bytes": 1610612736,
+  "candidates": {
+    "aosp10-v222": {
+      "repository": "phhusson/treble_experimentations",
+      "release_tag": "v222",
+      "asset_id": 23657609,
+      "filename": "system-quack-arm64-aonly-vanilla.img.xz",
+      "download_url": "https://github.com/phhusson/treble_experimentations/releases/download/v222/system-quack-arm64-aonly-vanilla.img.xz",
+      "archive_bytes": 517220100,
+      "expected_release": "10",
+      "expected_api": "29",
+      "expected_archive_sha256": "0dc5fbf2312b4b0964e3078fe82fd4a9303cd216943503e50cbc9320feada6b8",
+      "expected_system_sha256": "a7776c50daaee4d2a900637d1abe712e3b4e9014aa2b7ee11a70c883575e1142",
+      "observed_xz_decoded_bytes": 1738367256,
+      "observed_xz_decoded_is_sparse": true,
+      "observed_raw_system_bytes": 1808105472,
+      "observed_filesystem_bytes": 1779494912,
+      "successful_intake_run_id": 47852371773
+    },
+    "aosp9-v109": {
+      "repository": "phhusson/treble_experimentations",
+      "release_tag": "v109",
+      "asset_id": 10469820,
+      "filename": "system-arm64-aonly-vanilla-nosu.img.xz",
+      "download_url": "https://github.com/phhusson/treble_experimentations/releases/download/v109/system-arm64-aonly-vanilla-nosu.img.xz",
+      "archive_bytes": 442751872,
+      "expected_release": "9",
+      "expected_api": "28",
+      "expected_archive_sha256": "7c7d5b795f911e06ec09fe4290c700e3f84793a67007faf897270e0dbe198c25",
+      "expected_system_sha256": "cdcd4fe6c2b0cee2402bcdb2c0973e59590d702c36f3c9a5e1dcf495df8ec719",
+      "observed_xz_decoded_bytes": 1477062900,
+      "observed_xz_decoded_is_sparse": true,
+      "observed_raw_system_bytes": 2147483648,
+      "observed_filesystem_bytes": 2147483648,
+      "successful_intake_run_id": 47852371773
+    }
+  }
+}

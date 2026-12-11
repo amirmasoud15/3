@@ -1,0 +1,17 @@
+{
+  "source_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "notes": [
+    "Droidspaces generic guide CONFIG_NF_CONNTRACK_NETLINK maps to actual CONFIG_NF_CT_NETLINK in this tree's net/netfilter/Kconfig.",
+    "CONFIG_NETFILTER_XT_TARGET_MASQUERADE is not present in this 4.9 tree. CONFIG_IP_NF_TARGET_MASQUERADE and CONFIG_IP6_NF_TARGET_MASQUERADE select their IPv4/IPv6 NAT masquerade implementations; all four resolved options are required.",
+    "CONFIG_FW_LOADER_USER_HELPER is hidden; select via CONFIG_FW_LOADER_USER_HELPER_FALLBACK rather than pretending scripts/config can override its dependencies.",
+    "GXLX pinctrl is missing upstream. Existing bounded stock table recovery registers an architecture-neutral C driver with explicit ARM64_A32 Kconfig support; ARM32 compilation is newly required and hardware testing is still missing.",
+    "CONFIG_AMLOGIC_RESET_MESON is the available vendor reset driver; enabling it is NOT proof of equivalence to original CONFIG_AMLOGIC_RESET/CONFIG_RESET_MESON.",
+    "Stock qtaguid option is absent from this source; accounting compatibility remains a gate. Upstream Droidspaces non-GKI patches are not blindly applied to missing/different code.",
+    "Firmware compressed-loading option from newer generic guide is not claimed as implemented by this 4.9 feature fragment. Boot/container runtime checks remain required.",
+    "Stock enables both EABI unwind and frame pointers with function-graph tracing. This source prohibits the EABI/graph combination; select its frame-pointer unwinder to retain function-graph tracing and the real unwind_frame implementation. This is an explicit semantic adaptation, not exact stock config parity.",
+    "AMLOGIC_VOUT_CLK_SERVE is the real provider of analog/video-clock register helpers used by retained VDAC/VOUT; enable it to satisfy their dependencies.",
+    "Droidspaces non-GKI qtaguid panic patch is inapplicable: the entire xt_qtaguid driver is absent in this pinned tree. Android network accounting parity remains unverified.",
+    "Droidspaces non-GKI cgroup prefix patch is adapted to kernel/cgroup.c, with checked alias creation/rollback, legacy controller names and mirrored dynamic removal. Neither cgroup mount nor container runtime behavior is hardware-tested."
+  ],
+  "ready_for_flash": false
+}

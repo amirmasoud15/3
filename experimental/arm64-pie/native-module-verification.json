@@ -1,0 +1,58 @@
+{
+  "wlan_mt76x8_sdio.ko": {
+    "sha256": "5c2f7db580c56a9d4a74503b0ee2d739e098673b0f3058c9487214d7773062fd",
+    "size_bytes": 2510848,
+    "elf_bits": 64,
+    "machine": "EM_AARCH64",
+    "vermagic": "4.9.337-arena-gxlx-ref SMP preempt mod_unload modversions aarch64",
+    "aliases": [
+      "sdio:c*v037Ad7608*",
+      "sdio:c*v037Ad6602*"
+    ],
+    "versioned_symbol_count": 200,
+    "checked_kernel_import_count": 199,
+    "kernel_symbol_crcs_match": true,
+    "board_install_approved": false,
+    "hardware_tested": false
+  },
+  "btmtksdio.ko": {
+    "sha256": "6064b684cd3d539540afff73dba6fbb28acf6b148f44f7d7f53da29c93160de4",
+    "size_bytes": 100984,
+    "elf_bits": 64,
+    "machine": "EM_AARCH64",
+    "vermagic": "4.9.337-arena-gxlx-ref SMP preempt mod_unload modversions aarch64",
+    "aliases": [
+      "sdio:c*v037Ad7666*",
+      "sdio:c*v037Ad7668*",
+      "sdio:c*v037Ad6632*",
+      "sdio:c*v037Ad6630*"
+    ],
+    "versioned_symbol_count": 91,
+    "checked_kernel_import_count": 90,
+    "kernel_symbol_crcs_match": true,
+    "board_install_approved": false,
+    "hardware_tested": false
+  },
+  "mali.ko": {
+    "sha256": "0f6f4d4cfb2408560ad2edc3f3649278e4e03e6d71e16f1a6bbe4e1c87776d95",
+    "size_bytes": 569872,
+    "elf_bits": 64,
+    "machine": "EM_AARCH64",
+    "vermagic": "4.9.337-arena-gxlx-ref SMP preempt mod_unload modversions aarch64",
+    "aliases": [
+      "of:N*T*Carm,mali-470C*",
+      "of:N*T*Carm,mali-470",
+      "of:N*T*Carm,mali-450C*",
+      "of:N*T*Carm,mali-450",
+      "of:N*T*Carm,mali-400C*",
+      "of:N*T*Carm,mali-400",
+      "of:N*T*Carm,mali-300C*",
+      "of:N*T*Carm,mali-300"
+    ],
+    "versioned_symbol_count": 188,
+    "checked_kernel_import_count": 187,
+    "kernel_symbol_crcs_match": true,
+    "board_install_approved": false,
+    "hardware_tested": false
+  }
+}

@@ -1,0 +1,32 @@
+name: Android10 ARM64 preparation safety tests (NO DUMP)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - ".github/workflows/android10-preparation-tests.yml"
+      - "tools/prepare_android10_arm64.py"
+      - "tests/test_prepare_android10_arm64.py"
+      - "ports/android10-arm64/userspace/base.json"
+      - "ports/android10-arm64/userspace/intake-evidence.json"
+      - "ports/android10-arm64/stock-first/target.json"
+permissions:
+  contents: read
+jobs:
+  offline-safety:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Offline default, exclusive files, protected paths, redirects and safe archive tests
+        run: python3 -m unittest discover -s tests -p test_prepare_android10_arm64.py -v
+      - name: Verify blocked default exit code (not a successful dump build)
+        shell: bash
+        run: |
+          set +e
+          python3 tools/prepare_android10_arm64.py
+          status=$?
+          set -e
+          test "$status" -eq 2

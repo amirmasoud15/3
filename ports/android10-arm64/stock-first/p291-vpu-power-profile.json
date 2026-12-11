@@ -1,0 +1,37 @@
+{
+  "scope": "Isolated VPU power consumer traces and default-disabled P291 clock-off tail, NOT full VPU power parity",
+  "reference_kernel_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+  "stock_functions": {
+    "vpu_power_on": {
+      "address": 3231554104,
+      "bytes": 536,
+      "sha256": "945e07458e643c846c6555c48d2f14349a40cf9df1b53860602b013c6b3e3254"
+    },
+    "vpu_power_off": {
+      "address": 3231554640,
+      "bytes": 464,
+      "sha256": "74bb1149d13f8a7fb5828d9cbacf5d364a0ea57e9606181c30bf5de5096af5d6"
+    }
+  },
+  "stock_hooks": {
+    "__gnu_mcount_nc": 3223399240,
+    "printk": 3224637364,
+    "vpu_ao_setb": 3231553552,
+    "vpu_hiu_setb": 3231553008,
+    "vpu_cbus_clr_mask": 3231553800,
+    "vpu_cbus_set_mask": 3231553752
+  },
+  "stock_vpu_conf_address": 3247627476,
+  "stock_debug_flag_address": 3247627468,
+  "stock_delay_pointer_address": 3242717720,
+  "stock_data_symbol": "vpu_data_gxl",
+  "reference_files_sha256": {
+    "drivers/amlogic/media/common/vpu/vpu_power_init.c": "75b4538d1d3a209329f11726a03118b9d9c0dbc750444f63fc75e560f8d9c5b0",
+    "drivers/amlogic/media/common/vpu/Kconfig": "5a2b5c60f441c6d713a556eba488e63cda924bcebf6fa0227bb3e4c96f416cf4"
+  },
+  "target_dt_id": "gxlx2_p291_2g",
+  "feature_config": "AMLOGIC_P291_VPU_POWER_PORT",
+  "feature_default": "n",
+  "hardware_tested": false,
+  "flash_approved": false
+}

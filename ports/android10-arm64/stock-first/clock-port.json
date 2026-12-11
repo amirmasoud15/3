@@ -1,0 +1,131 @@
+{
+  "scope": "Stock-derived GXLX2 HDMI PLL dispatch, PHY initialization and FE clock operand stage; NOT full HDMI/board parity",
+  "kernel_release": "4.9.337-arena-gxlx-clk",
+  "pinio_profile_sha256": "50c56e4fcbf5993e14fcb0874a1012df4041de4fd3c9db57368bd019989bae80",
+  "input_files_sha256": {
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c": "5b46bcf101cee52526620d39ddfafa8c6b575fbd8b40a120c96f9a01cd61abc0",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c": "83e8183086a88d68b88d818c5eb99685c327ea2003dc8230d1dbe6229a5a486c",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_gxl.c": "73d87bc6b82ec225b003856c8dd88015a040802c6bd2432abfe6d3adffe8b0b7",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/mach_reg.h": "6a225a883fab63a8ffeb38581c939bc255b9b509e69c58dc3d3d22cd68f1e162",
+    "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_sc2.h": "34ba08e23e0a15a3c1e1d541fc605ce0aa775433bf137b06a42f869ec7593fcb",
+    "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h": "0f799bafd04f4dc5088f5d0276b51ac49a9688d37343e4cfa440edb12715df07",
+    "include/linux/amlogic/media/vout/hdmi_tx/hdmi_common.h": "5dacf3ee6ed58ecb9326aa2f79ee5370d7999592a69fd51cc42e0fd37bc34082"
+  },
+  "stock_functions": {
+    "hdmitx_set_clk": {
+      "address": 3232050980,
+      "bytes": 8484,
+      "sha256": "2b1d53d965ab0ee01e43e5398f7b617f06026cbf5988eecde56ef540c9cbfda1"
+    },
+    "set_gxl_hpll_clk_out": {
+      "address": 3232040384,
+      "bytes": 8476,
+      "sha256": "106a5f63230d4a56f80164e4a0f1b59bad242ef03b84da2290874568c65c88bd"
+    },
+    "set_hpll_sspll_gxl": {
+      "address": 3232048860,
+      "bytes": 212,
+      "sha256": "3dd4e7bbe79539c1ae7c618a6908393093eff5fdb2b9406d3f47b56e8f08c8f8"
+    },
+    "set_hpll_od1_gxl": {
+      "address": 3232049072,
+      "bytes": 156,
+      "sha256": "99e8f62ad0e21cf04260916992aa72adf4e8f888aef36501d9941c5ff654c167"
+    },
+    "set_hpll_od2_gxl": {
+      "address": 3232049228,
+      "bytes": 156,
+      "sha256": "b6a825e674622244f9d8ff882798432ed85c37027e2501696a83be2d33b0d057"
+    },
+    "set_hpll_od3_gxl": {
+      "address": 3232049384,
+      "bytes": 304,
+      "sha256": "9ed5bb38d80fd3bf239d3c524e7573a02fbe95f7111fd90901812ae684944b06"
+    },
+    "set_phy_by_mode": {
+      "address": 3231994892,
+      "bytes": 796,
+      "sha256": "4bfbd23634292f454c0e3107df1da329ea718f0446797b0c8100a73408c3e258"
+    },
+    "hdmi_phy_suspend": {
+      "address": 3231994644,
+      "bytes": 72,
+      "sha256": "ea938fc52cbb314cc351ed8150ebdeeb1d59102488f783c486382b931f640107"
+    },
+    "hdmitx_set_phy": {
+      "address": 3232004280,
+      "bytes": 836,
+      "sha256": "8f61e1f1c1193632d2830e405955c137a37b97231d1bfa5d31a9cf9d36d107a0"
+    }
+  },
+  "stock_control_words": {
+    "0xc0a531d4": 3852087912,
+    "0xc0a531d8": 3796054017,
+    "0xc0a531dc": 3813867535,
+    "0xc0a531e0": 2543841539,
+    "0xc0a53d30": 3851432552,
+    "0xc0a53d34": 3796054019,
+    "0xc0a53d38": 3813867533,
+    "0xc0a53d3c": 2543841539,
+    "0xc0a53248": 3813867533,
+    "0xc0a5324c": 3657433099,
+    "0xc0a53250": 3818926081,
+    "0xc0a53254": 3818917733,
+    "0xc0a53258": 3785363459,
+    "0xc0a5325c": 3812623360,
+    "0xc0a53260": 3818921993,
+    "0xc0a53264": 3959418235,
+    "0xc0a53268": 3818917747,
+    "0xc0a5326c": 3818926084,
+    "0xc0a53270": 3812623360,
+    "0xc0a53274": 3818922004,
+    "0xc0a53278": 3818917888,
+    "0xc0a5327c": 3959418229,
+    "0xc0a47910": 3818917865,
+    "0xc0a47914": 3818926081,
+    "0xc0a47918": 3812623360,
+    "0xc0a4791c": 3818922001,
+    "0xc0a47920": 3818917888,
+    "0xc0a47928": 3942652874
+  },
+  "dispatch_proofs": {
+    "hpll": {
+      "table": 3232051688,
+      "bias": 1,
+      "type16_entry": 3232051752,
+      "call": 3232051760,
+      "call_word": 3959420130,
+      "target": 3232040384
+    },
+    "sspll": {
+      "table": 3232054596,
+      "bias": 3,
+      "type16_entry": 3232054664,
+      "call": 3232054668,
+      "call_word": 3959421522,
+      "target": 3232048860
+    }
+  },
+  "emulation_hooks": {
+    "mcount": 3223399240,
+    "printk": 3224637364,
+    "read": 3232032288,
+    "write": 3232032584,
+    "bits": 3232032856,
+    "get_device": 3231914436,
+    "msleep": 3224050872
+  },
+  "delay_pointer_address": 3242717720,
+  "stock_phy_init_stop": 3232004668,
+  "full_hdmi_port_complete": false,
+  "hardware_tested": false,
+  "flash_approved": false,
+  "review": [
+    "Stock type16 selects GXL HPLL and spread-spectrum helpers explicitly, not G12A helpers or no-op defaults.",
+    "Stock OD1/2/3 defaults select GXL helpers for16; native reference defaults already do so.",
+    "Stock mode selection for16 uses GXL-compatible per-mode PHY register values; reference default already selects that helper.",
+    "Stock PHY init clears bit17 directly; reference sets then clears it for16. Remove only the intermediate set for16.",
+    "Stock FE block runs for type>13 including16 and writes HHI VID_CLK_CNTL2 bit9=1 and HDMI_CLK_CNTL bits20..23=0, with no register read. Preserve TM2B-class eligibility but restore this type16 sequence.",
+    "Emulation and host C use intercepted register functions only, not real hardware. PLL lock is simulated; elapsed time and physical lock not verified."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "scope": "Static userspace candidate only, NOT integrated, executed, or redistributed",
+  "repository": "khadas/android_hardware_arm_gpu",
+  "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
+  "path": "lib/mali450_ion/libGLES_mali_default_8a_64-o-r8p0gralloc1.so",
+  "target_family": "Mali450 Utgard r8p0 / Android O / gralloc1 candidate, NOT a Mali-T/G/Bifrost driver",
+  "size_bytes": 1387800,
+  "sha256": "1145e5edd41fe57c0d2c68d1823eb87797640a3d403bd49022bda3d6c1b2e79e",
+  "elf_bits": 64,
+  "machine": "EM_AARCH64",
+  "exported_gl_egl_symbol_count": 391,
+  "needed_sonames": [
+    "libc.so",
+    "libdl.so",
+    "libcutils.so",
+    "liblog.so",
+    "libc++.so",
+    "libm.so"
+  ],
+  "licence_path": "lib/END_USER_LICENCE_AGREEMENT.txt",
+  "licence_sha256": "385c535370393d3964e7e3977395d7f9a68e855f2c747f033ff5dfed18e732f9",
+  "licence_identifier_in_document": "LES-PRE-20769 / SP-Version 1.0 / 25 November 2015",
+  "redistribution_or_licence_clearance_claimed": false,
+  "android10_vndk_symbol_resolution_checked": false,
+  "gralloc_hwc_ion_abi_verified": false,
+  "egl64_runtime_verified": false,
+  "hardware_tested": false,
+  "binary_published_in_git_or_artifact": false,
+  "gralloc_source_candidate": {
+    "repository": "khadas/android_hardware_amlogic_gralloc",
+    "commit": "b7d0431328cded32b1d43e65aa3aa4e0b8a7d70d",
+    "status": "source located, not built or integrated"
+  }
+}

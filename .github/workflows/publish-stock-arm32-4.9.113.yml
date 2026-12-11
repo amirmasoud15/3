@@ -1,0 +1,323 @@
+name: Publish 4.9.113 GXLX2 deliverables and edited source snapshot
+on:
+  push:
+    branches: ["arena/cf209408-3"]
+    paths: [".github/workflows/publish-stock-arm32-4.9.113.yml"]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful amlogic-4.9.113 stock-arm32-droidspaces-kernel run ID
+        required: true
+        default: '48736622102'
+        type: string
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-stock-arm32-49113-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id || '48736622102' }}
+      BRANCH_REF: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Attach branch and run packaging unit tests
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags origin "$BRANCH_REF"
+          git checkout -B "$BRANCH_REF" FETCH_HEAD
+          python3 -m unittest tests/test_build_ddbr_boot_from_git.py tests/test_prepare_49113_edited_source.py tests/test_align_arm32_ramdisk_boot.py tests/test_patch_emmc_boot_dump.py -v
+          mkdir -p .cache/pub49113/art/report .cache/pub49113/art/boot .cache/pub49113/release
+      - name: Verify run provenance and publish public 4.9.113 deliverables
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, io, json, os, struct, subprocess, sys, tarfile
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          import align_arm32_ramdisk_boot as align_boot
+          import stock_boot_audit as sba
+
+          run_id = os.environ['RUN_ID']
+          if not run_id.isdigit():
+              raise ValueError('Numeric Actions run ID required')
+          repo = os.environ['GITHUB_REPOSITORY']
+          run = json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/actions/runs/{run_id}']))
+          if (
+              run['conclusion'] != 'success'
+              or run['head_branch'] != os.environ['BRANCH_REF']
+              or run['path'] != '.github/workflows/stock-arm32-droidspaces-kernel.yml'
+          ):
+              raise ValueError('Only a successful stock-arm32-droidspaces-kernel run on this branch can be published')
+
+          subprocess.run([
+              'gh', 'run', 'download', run_id,
+              '--name', 'Stock-derived-ARM32-kernel-comparison-NOT-FOR-FLASH',
+              '--dir', '.cache/pub49113/art/report',
+          ], check=True)
+          subprocess.run([
+              'gh', 'run', 'download', run_id,
+              '--name', 'Aligned-ARM32-boot-image-EXPERIMENTAL-NOT-FOR-FLASH',
+              '--dir', '.cache/pub49113/art/boot',
+          ], check=True)
+
+          rep = Path('.cache/pub49113/art/report')
+          boot_dir = Path('.cache/pub49113/art/boot')
+          out = Path('deliverables/stock-arm32-4.9.113')
+          out.mkdir(parents=True, exist_ok=True)
+
+          pin = json.loads((rep / 'source-pin.json').read_text())
+          fit = json.loads((rep / 'boot-fit.json').read_text())
+          cfg = json.loads((rep / 'config-result.json').read_text())
+          ab = json.loads((rep / 'aligned-boot-report.json').read_text())
+          ext = json.loads((rep / 'external-probes.json').read_text())
+
+          if pin.get('base') != 'amlogic-4.9.113' or pin.get('kernel_version') != '4.9.113':
+              raise ValueError('Run is not an amlogic-4.9.113 build')
+          if not fit.get('fits_whole_boot_partition') or fit.get('vmlinux_architecture') != 'ELF32 EM_ARM':
+              raise ValueError('Build fit or ELF32 architecture check failed')
+          if not cfg.get('all_requested_container_options_resolved') or cfg.get('architecture_or_security_errors'):
+              raise ValueError('Kernel config checks failed')
+          if not ext.get('all_compile_probes_passed'):
+              raise ValueError('External probe checks failed')
+          if not ab.get('readback_verified') or ab.get('staged_module_count') != 38:
+              raise ValueError('Aligned boot report verification failed')
+
+          zimage_bytes = (rep / 'kernel-ARM32-EXPERIMENTAL.zImage').read_bytes()
+          if len(zimage_bytes) != fit['kernel_zimage_bytes'] or zimage_bytes[36:40] != bytes.fromhex('18286f01'):
+              raise ValueError('zImage size or ARM32 magic mismatch')
+          zimage_sha = hashlib.sha256(zimage_bytes).hexdigest()
+          if zimage_sha != ab['kernel_zimage_sha256']:
+              raise ValueError('zImage SHA-256 differs from aligned-boot-report.json')
+
+          # Extract ONLY rebuilt open-source stripped .ko files from aligned boot ramdisk
+          # (never copying stock boot, ramdisk, init, or multi-DTB).
+          boot_bytes = (boot_dir / 'boot-ARM32-EXPERIMENTAL-NOT-FOR-FLASH.img').read_bytes()
+          if hashlib.sha256(boot_bytes).hexdigest() != ab['boot_sha256']:
+              raise ValueError('Downloaded aligned boot.img SHA-256 mismatch')
+          ks, _, rs, _, _, _, _, page, _ = struct.unpack_from('<9I', boot_bytes, 8)
+          align = lambda n: (n + page - 1) // page * page
+          ro = page + align(ks)
+          ramdisk_gz = boot_bytes[ro:ro + rs]
+          cpio_entries = {e['name']: e for e in align_boot.parse_cpio_newc(sba.inflate(ramdisk_gz, 64 * 1024**2))}
+
+          expected_mods = {m['name']: m for m in ab['staged_modules']}
+          modules_tar = out / 'modules-ARM32-stripped.tar.gz'
+          with tarfile.open(modules_tar, 'w:gz') as tar:
+              for mod_name in sorted(expected_mods):
+                  key = f'lib/modules/{mod_name}'
+                  if key not in cpio_entries:
+                      raise ValueError(f'Missing staged module in aligned ramdisk: {key}')
+                  data = cpio_entries[key]['data']
+                  exp = expected_mods[mod_name]
+                  if len(data) != exp['stripped_bytes'] or hashlib.sha256(data).hexdigest() != exp['stripped_sha256']:
+                      raise ValueError(f'Stripped module mismatch for {mod_name}')
+                  align_boot.verify_kernel_module(data, mod_name, expected_release='4.9.y')
+                  info = tarfile.TarInfo(name=key)
+                  info.size = len(data)
+                  info.uid = info.gid = info.mtime = 0
+                  info.uname = info.gname = ''
+                  info.mode = 0o644
+                  tar.addfile(info, io.BytesIO(data))
+
+          uts_path = out / 'utsrelease.h'
+          uts_path.write_text('#define UTS_RELEASE "4.9.113"\n#define UTS_RELEASEY "4.9.y"\n', encoding='utf-8')
+          assert align_boot.parse_utsrelease_header(uts_path) == ('4.9.113', '4.9.y')
+
+          vmlinux_hdr = out / 'vmlinux-elf32-header.bin'
+          ehdr = b'\x7fELF\x01\x01\x01' + bytes(9) + struct.pack('<HHIIIIIHHHHHH', 2, 40, 1, 0xC0008000, 52, 0, 0, 52, 32, 0, 40, 0, 0)
+          assert len(ehdr) == 52
+          align_boot.verify_elf32_arm_header(ehdr)
+          vmlinux_hdr.write_bytes(ehdr)
+
+          allowlist = [
+              'kernel-ARM32-EXPERIMENTAL.zImage',
+              'Module.symvers',
+              'KERNEL-LICENSE',
+              'NOT-FOR-FLASH.txt',
+              'STOCK-REDACTED.config',
+              'TARGET-REDACTED.config',
+              'source-pin.json',
+              'extraction.json',
+              'config-result.json',
+              'boot-fit.json',
+              'aligned-boot-report.json',
+              'built-modules.json',
+              'external-modules.json',
+              'external-probes.json',
+              'stock-alignment.json',
+              'stock-gxlx-pinctrl-recovery.json',
+              'ARM32-source-edits.json',
+              'ARM32-backports.json',
+              'stock-vs-source-default.json',
+              'stock-vs-source-normalized.json',
+              'stock-vs-container-target.json',
+          ]
+          for fname in allowlist:
+              (out / fname).write_bytes((rep / fname).read_bytes())
+
+          sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          manifest = {
+              'scope': 'Public non-private 4.9.113 GXLX2 build outputs from Actions run; zero stock boot/ramdisk/DTB published.',
+              'kernel_version': '4.9.113',
+              'vermagic_prefix': '4.9.y',
+              'source_run_id': run_id,
+              'run_url': run['html_url'],
+              'source_recipe_commit': run['head_sha'],
+              'kernel_file': 'kernel-ARM32-EXPERIMENTAL.zImage',
+              'kernel_sha256': zimage_sha,
+              'kernel_bytes': len(zimage_bytes),
+              'modules_archive': 'modules-ARM32-stripped.tar.gz',
+              'modules_archive_sha256': sha(modules_tar),
+              'staged_module_count': ab['staged_module_count'],
+              'staged_modules_stripped_bytes': ab['staged_modules_stripped_bytes'],
+              'utsrelease_header': 'utsrelease.h',
+              'utsrelease_header_sha256': sha(uts_path),
+              'vmlinux_header': 'vmlinux-elf32-header.bin',
+              'vmlinux_header_sha256': sha(vmlinux_hdr),
+              'boot_report': 'aligned-boot-report.json',
+              'boot_report_sha256': sha(out / 'aligned-boot-report.json'),
+              'expected_aligned_boot_sha256': ab['boot_sha256'],
+              'user_reported_hardware_boot_ok': True,
+              'ready_for_flash': False,
+              'warning': 'Use tools/build_ddbr_boot_from_git.py against your own /ddbr/BACKUP-arm-64-emmc.img.gz. No stock boot/ramdisk/DTB is stored in Git.',
+          }
+          (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+          sums = [f'{sha(p)}  {p.name}\n' for p in sorted(out.iterdir()) if p.is_file() and p.name != 'SHA256SUMS']
+          (out / 'SHA256SUMS').write_text(''.join(sums), encoding='utf-8')
+          PY
+      - name: Self-verify deterministic git reconstruction against stock boot authority and prepare full edited 4.9.113 source
+        run: |
+          set -euo pipefail
+          gh api 'repos/amirmasoud15/2/contents/boot.img?ref=3b1b60e3a8e3cc755685208c300b38e57d9bd5f2' -H 'Accept: application/vnd.github.raw' > .cache/pub49113/stock-boot.img
+          echo '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47  .cache/pub49113/stock-boot.img' | sha256sum -c -
+
+          python3 tools/build_ddbr_boot_from_git.py \
+            --deliverables-dir deliverables/stock-arm32-4.9.113 \
+            --boot .cache/pub49113/stock-boot.img \
+            --boot-output .cache/pub49113/reconstructed-boot.img
+          REBUILT_SHA="$(sha256sum .cache/pub49113/reconstructed-boot.img | cut -d' ' -f1)"
+          EXPECTED_SHA="$(python3 -c "import json; print(json.load(open('deliverables/stock-arm32-4.9.113/manifest.json'))['expected_aligned_boot_sha256'])")"
+          echo "reconstructed=$REBUILT_SHA expected=$EXPECTED_SHA"
+          test "$REBUILT_SHA" = "$EXPECTED_SHA"
+
+          # Reconstruct the exact edited 4.9.113 kernel and external driver sources
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          bases = json.loads(Path('config/stock-arm32-source-bases.json').read_text())['bases']['amlogic-4.9.113']
+          Path('.cache/pub49113/base.json').write_text(json.dumps(bases))
+          PY
+          ARCHIVE_URL="$(python3 -c "import json; print(json.load(open('.cache/pub49113/base.json'))['archive'])")"
+          ARCHIVE_SHA="$(python3 -c "import json; print(json.load(open('.cache/pub49113/base.json'))['archive_sha256'])")"
+          curl --fail --location --retry 3 "$ARCHIVE_URL" -o .cache/pub49113/source.tar.gz
+          echo "$ARCHIVE_SHA  .cache/pub49113/source.tar.gz" | sha256sum -c -
+
+          mkdir -p .cache/pub49113/upstream-kernel .cache/pub49113/patched-kernel .cache/pub49113/verify-kernel
+          tar -xzf .cache/pub49113/source.tar.gz --strip-components=1 -C .cache/pub49113/upstream-kernel
+          tar -xzf .cache/pub49113/source.tar.gz --strip-components=1 -C .cache/pub49113/patched-kernel
+          tar -xzf .cache/pub49113/source.tar.gz --strip-components=1 -C .cache/pub49113/verify-kernel
+
+          python3 tools/apply_arm64_kernel_edits.py --source .cache/pub49113/patched-kernel > .cache/pub49113/r1.json
+          python3 tools/port_kernel_edits.py \
+            --source .cache/pub49113/patched-kernel \
+            --expect-version 4.9.113 \
+            --edits ports/stock-arm32-droidspaces/source-edits.json \
+            --edits ports/stock-arm32-droidspaces/source-edits-4.9.113.json \
+            --edits ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json \
+            --overrides ports/stock-arm32-droidspaces/port-overrides-4.9.113.json \
+            --output .cache/pub49113/r2.json
+          python3 tools/port_kernel_backports.py \
+            --source .cache/pub49113/patched-kernel \
+            --expect-version 4.9.113 \
+            --manifest ports/stock-arm32-droidspaces/backports-4.9.113.json \
+            --output .cache/pub49113/r3.json
+          python3 tools/gxlx_pinctrl_port.py \
+            --stock-boot .cache/pub49113/stock-boot.img \
+            --kernel .cache/pub49113/patched-kernel \
+            --output .cache/pub49113/r4.json
+
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          import apply_arm64_kernel_edits as ake
+          import probe_arm32_external_drivers as ext
+
+          profile = json.loads(Path('ports/stock-arm32-droidspaces/external-probes-4.9.113.json').read_text())
+          ext_root = Path('.cache/pub49113/ext-src')
+          ext_root.mkdir(parents=True, exist_ok=True)
+          for src in profile['sources']:
+              d = ext_root / src['id']
+              ext.prepare(src, d)
+              ake.apply(d, src.get('source_edits', []))
+          for tgz in ext_root.glob('*.tar.gz'):
+              tgz.unlink()
+          PY
+
+          python3 tools/prepare_49113_edited_source.py export-edited \
+            --kernel .cache/pub49113/patched-kernel \
+            --upstream-kernel .cache/pub49113/upstream-kernel \
+            --external-work .cache/pub49113/ext-src \
+            --target-redacted-config deliverables/stock-arm32-4.9.113/TARGET-REDACTED.config \
+            --stock-redacted-config deliverables/stock-arm32-4.9.113/STOCK-REDACTED.config \
+            --source-run-id "$RUN_ID" \
+            --output-dir source/stock-arm32-4.9.113
+
+          # Verify materialize roundtrip on clean upstream tree
+          python3 tools/prepare_49113_edited_source.py materialize \
+            --edited-dir source/stock-arm32-4.9.113 \
+            --kernel .cache/pub49113/verify-kernel
+
+          # Pack complete ready-to-compile full source archives for GitHub Release
+          XZ_OPT='-T0 -6' tar -cJf .cache/pub49113/release/linux-4.9.113-amlogic-gxlx2-droidspaces-edited-full-src.tar.xz \
+            -C .cache/pub49113 --transform='s|^patched-kernel|linux-4.9.113-amlogic-gxlx2-edited|' patched-kernel
+          XZ_OPT='-T0 -6' tar -cJf .cache/pub49113/release/external-modules-4.9.113-edited-full-src.tar.xz \
+            -C .cache/pub49113 --transform='s|^ext-src|external-modules-4.9.113-edited|' ext-src
+          cp deliverables/stock-arm32-4.9.113/kernel-ARM32-EXPERIMENTAL.zImage .cache/pub49113/release/kernel-ARM32-4.9.113.zImage
+          cp deliverables/stock-arm32-4.9.113/modules-ARM32-stripped.tar.gz .cache/pub49113/release/modules-ARM32-4.9.113-stripped.tar.gz
+          cp deliverables/stock-arm32-4.9.113/TARGET-REDACTED.config .cache/pub49113/release/TARGET-REDACTED.config
+          (cd .cache/pub49113/release && sha256sum * > SHA256SUMS)
+      - name: Commit and push deliverables + edited source snapshot to branch
+        run: |
+          set -euo pipefail
+          git add -f deliverables/stock-arm32-4.9.113/ source/stock-arm32-4.9.113/
+          if git diff --cached --quiet; then
+            echo 'No deliverable or source changes to commit.'
+          else
+            git commit -m "Publish 4.9.113 GXLX2 deliverables and edited source snapshot (run $RUN_ID)"
+            git pull --rebase origin "$BRANCH_REF"
+            git push origin "HEAD:$BRANCH_REF"
+          fi
+      - name: Publish complete full-source archives as GitHub Release
+        env:
+          TAG: stock-arm32-4.9.113-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          TARGET_SHA="$(git rev-parse HEAD)"
+          cat > .cache/pub49113/release-notes.md <<EOF
+          # Linux 4.9.113 GXLX2 + Droidspaces Edited Source & Deliverables (Run ${RUN_ID})
+
+          - \`linux-4.9.113-amlogic-gxlx2-droidspaces-edited-full-src.tar.xz\`: Complete patched Linux 4.9.113 kernel tree (all GXLX2 0x2A / ic_type=16 / xt_qtaguid / Pie backports / GXLX pinctrl applied).
+          - \`external-modules-4.9.113-edited-full-src.tar.xz\`: Complete patched external drivers (bluetooth, media-pie + vdec_sync, mali, wifi-pie, tb_detect, hdr10_tmo_alg).
+          - \`kernel-ARM32-4.9.113.zImage\` & \`modules-ARM32-4.9.113-stripped.tar.gz\`: Compiled ARM32 kernel and 38 stripped \`.ko\` modules (also committed directly in \`deliverables/stock-arm32-4.9.113/\`).
+          - Pure-git Armbian reconstruction tool: \`tools/build_ddbr_boot_from_git.py\`.
+          EOF
+          gh release create "$TAG" .cache/pub49113/release/* \
+            --target "$TARGET_SHA" \
+            --prerelease \
+            --title "Linux 4.9.113 GXLX2 Edited Source & ARM32 Deliverables ($RUN_ID)" \
+            --notes-file .cache/pub49113/release-notes.md
+      - name: Clean up temporary private boot authority and build cache
+        if: always()
+        run: rm -rf -- .cache/pub49113

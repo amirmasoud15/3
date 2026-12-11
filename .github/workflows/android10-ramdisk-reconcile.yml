@@ -1,0 +1,62 @@
+name: Android10 stock ramdisk RC reconciliation (PARTIAL NOT FOR FLASH)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - "tools/reconcile_android10_ramdisk.py"
+      - "tests/test_android10_ramdisk_reconcile.py"
+      - ".github/workflows/android10-ramdisk-reconcile.yml"
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install host tools and test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs
+          python3 -m pip install pyelftools==0.32
+          python3 -m unittest discover -s tests -p test_android10_ramdisk_reconcile.py -v
+      - name: Download and verify exact stock boot and AOSP10 source system
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/q-ramdisk
+          PYTHONPATH=tools python3 - <<'PY'
+          from pathlib import Path
+          import prepare_android10_arm64 as p
+          from inspect_aosp_alternatives import acquire
+          work = Path('.cache/q-ramdisk')
+          p.download('https://api.github.com/repos/amirmasoud15/2/contents/boot.img?ref='+p.STOCK_COMMIT,
+                     work/'stock-boot.img', p.STOCK_SHA, 16777216,
+                     ('api.github.com','raw.githubusercontent.com','objects.githubusercontent.com'),
+                     {'Accept':'application/vnd.github.raw'})
+          acquire('aosp10-v222', work/'upstream', Path('reports/q-ramdisk-intake'))
+          PY
+      - name: Stage RC fixes against actual firmware (exit 2 means partial, not boot)
+        run: |
+          set +e
+          python3 tools/reconcile_android10_ramdisk.py \
+            --stock-boot .cache/q-ramdisk/stock-boot.img \
+            --system .cache/q-ramdisk/upstream/system.img \
+            --output .cache/q-ramdisk/staged
+          status=$?
+          set -e
+          if [ "$status" -ne 2 ]; then exit 1; fi
+          test -f .cache/q-ramdisk/staged/report.json
+          mkdir -p reports/q-ramdisk
+          cp .cache/q-ramdisk/staged/* reports/q-ramdisk/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Android10-ramdisk-RC-PARTIAL-NOT-FOR-FLASH
+          path: reports/
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error

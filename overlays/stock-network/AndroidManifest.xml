@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.arena.boxnetwork.overlay" android:versionCode="1" android:versionName="0.3-stock-policy-preserved">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
+    <overlay android:targetPackage="android" android:isStatic="true" android:priority="999" />
+    <application android:hasCode="false" android:label="MT7668 Network Configuration" />
+</manifest>

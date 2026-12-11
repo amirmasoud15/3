@@ -1,0 +1,55 @@
+name: Publish small stock UI preview assets to current branch
+on:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths: [".github/workflows/publish-stock-ui-preview.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: arena/f2a80eb2-3
+          persist-credentials: false
+      - name: Fetch small preview and inventory from successful stock UI Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/ui-small deliverables/stock-ui
+          gh release download stock-ui-base-48269439910-1 --pattern stock-home-preview-v0.1.apk --pattern stock-ui-base-inventory.json --pattern SHA256SUMS --dir .cache/ui-small
+          (cd .cache/ui-small && sha256sum --check --ignore-missing SHA256SUMS)
+          python3 - <<'PY'
+          import hashlib,json,shutil
+          from pathlib import Path
+          root=Path('.cache/ui-small')
+          r=json.loads((root/'stock-ui-base-inventory.json').read_text())
+          assert r['input_bytes']==1610612736
+          assert r['input_md5']=='2823e2be84407dd6e48419cea1b2ad5e'
+          assert r['input_sha256']=='b35290109fc577760f1f7f812145b67a2c57d981ffa8c066bdc4a584e06c374d'
+          assert r['stock_system_customized'] is False
+          apk=root/'stock-home-preview-v0.1.apk'
+          assert apk.stat().st_size==16787
+          shutil.copyfile(apk,'deliverables/stock-ui/stock-home-preview-v0.1.apk')
+          shutil.copyfile(root/'SHA256SUMS','deliverables/stock-ui/SHA256SUMS')
+          shutil.copyfile(root/'stock-ui-base-inventory.json','config/stock-ui-base-inventory.json')
+          print('::notice title=Home preview SHA256::'+hashlib.sha256(apk.read_bytes()).hexdigest())
+          PY
+      - name: Commit only small requested deliverables, never raw firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git branch --show-current)" = arena/f2a80eb2-3
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/stock-ui-base-inventory.json
+          git add -f deliverables/stock-ui/stock-home-preview-v0.1.apk deliverables/stock-ui/SHA256SUMS
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish verified reversible stock Home preview APK and original-system inventory'
+            gh auth setup-git
+            git push origin arena/f2a80eb2-3
+          fi

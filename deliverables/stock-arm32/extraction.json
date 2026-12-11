@@ -1,0 +1,9 @@
+{
+  "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+  "stock_kernel_version": "4.9.113-g209e59b9-dirty",
+  "stock_embedded_config_sha256": "9cd48d72920143b14b4a1812851d2b31c17252105ad36c59887f355c796d473f",
+  "stock_config_symbols": 4516,
+  "architecture": "ARM32",
+  "stock_boot_partition_bytes": 16777216,
+  "raw_boot_and_dt_not_published": true
+}

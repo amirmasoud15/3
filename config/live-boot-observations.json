@@ -1,0 +1,35 @@
+{
+  "provenance": "User-provided read-only Armbian command output; not a direct connection to the device",
+  "observed_on": "2026-12-06",
+  "running_environment": {
+    "uname_machine": "aarch64",
+    "uname_release": "6.18.63-ophub",
+    "root_source": "/dev/mmcblk2p2",
+    "root_fstype": "ext4",
+    "boot_source": "/dev/mmcblk2p1",
+    "boot_fstype": "vfat",
+    "emmc_size_displayed": "14.6G",
+    "emmc_boot_devices_present": ["mmcblk2boot0", "mmcblk2boot1"],
+    "usb_block_devices_visible_in_supplied_lsblk": false
+  },
+  "relevant_boot_files_present": [
+    "boot.cmd", "boot.ini", "boot.scr", "uEnv.txt", "extlinux",
+    "emmc_autoscript", "emmc_autoscript.cmd", "u-boot.sd", "u-boot.usb",
+    "zImage", "uInitrd", "dtb", "boot.bmp"
+  ],
+  "interpretation": {
+    "current_armbian_root_is_internal_emmc": true,
+    "current_armbian_kernel_is_the_stock_android_kernel": false,
+    "usb_boot_demonstrated_by_this_output": false,
+    "active_bootloader_identified": false,
+    "active_dtb_identified": false,
+    "stock_android_boot_route_identified": false,
+    "notes": [
+      "No visible USB block device does not prove that no USB device is physically attached.",
+      "Several U-Boot binary files on the boot filesystem do not identify the active bootloader.",
+      "Stock Android may be available by another route or by restoring a backup; that route needs clarification.",
+      "Do not replace the required ARM32 4.9 stock kernel or its vendor DTB with the active ARM64 6.18 Armbian kernel/DTB."
+    ]
+  },
+  "next_action": "Read boot.cmd, boot.ini, uEnv.txt, extlinux/extlinux.conf and emmc_autoscript.cmd without executing or modifying them"
+}

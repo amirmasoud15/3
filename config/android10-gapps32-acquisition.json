@@ -1,0 +1,24 @@
+{
+  "gapps": {
+    "asset_name": "system-quack-arm32_binder64-aonly-gapps.img.xz",
+    "asset_id": 23657728,
+    "compressed_bytes": 595098416,
+    "repository": "phhusson/treble_experimentations",
+    "tag": "v222",
+    "download_sha256": "934a6cc2f65a430b91efd2c6bec48905ec6e04bc3efaa6f7b52ac3328cbffa73",
+    "raw_sha256": "42164423d5b98553f282ed26c816cbf39f01df5545341d5d6144adf0dacb4048",
+    "raw_bytes": 1673367552,
+    "publisher_signature_verified": false
+  },
+  "go": {
+    "asset_name": "system-quack-arm32_binder64-aonly-go.img.xz",
+    "asset_id": 23657746,
+    "compressed_bytes": 533600464,
+    "repository": "phhusson/treble_experimentations",
+    "tag": "v222",
+    "download_sha256": "e7a14cbc8f507b159ef70a56dcea72aa3277c9e083fa88ec39486426f28af5f0",
+    "raw_sha256": "7179e49ca6994a3c5ea935b70e1d92cb06937c2a6a5a2f685201a34b0b8ab442",
+    "raw_bytes": 1489510400,
+    "publisher_signature_verified": false
+  }
+}

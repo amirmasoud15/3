@@ -1,0 +1,125 @@
+{
+  "goal": "Use stock appearance/device Settings as reference on a lean Android10 ARM32 base, not another launcher-only stock modification",
+  "status": "Signed adapted original Settings integrated into lean GApps system-only candidate; boot/vendor/TV HOME/hardware validation NOT complete",
+  "source_reference": {
+    "system_sha256": "b35290109fc577760f1f7f812145b67a2c57d981ffa8c066bdc4a584e06c374d",
+    "release": "stock-ui-base-48269439910-1",
+    "required_settings_package": "com.android.tv.settings",
+    "required_settings_activity": "com.android.tv.settings.MainSettings",
+    "required_settings_apk_sha256": "a7f45098886eefd2fadd7d233b8a7a2064872be3619a0ee40962116c370e818c"
+  },
+  "donor": {
+    "repository": "phhusson/treble_experimentations",
+    "tag": "v222",
+    "asset_name": "system-quack-arm32_binder64-aonly-vanilla.img.xz",
+    "asset_id": 23657601,
+    "compressed_bytes": 370085296,
+    "android_api_required": 29,
+    "ELF_bits_required": 32,
+    "binder_struct_bits_required": 64,
+    "layout_required": "non-SAR A-only",
+    "publisher_signature_verified": false,
+    "compiled_from_source_here": false,
+    "legacy_security_base_not_current_security_upgrade": true,
+    "expected_download_sha256": "39a9a2b70c93d558f8f8721883e18e3fa1bcd481b9274a15039af998d90d600d",
+    "expected_raw_sha256": "a9570df1ce6ac94806af73f8880fd5c93cc5d5100f5f7b5edea6e093512c631f",
+    "role": "Historical Vanilla baseline for initial measurements; not the current GApps target"
+  },
+  "budgets": {
+    "system_partition_bytes": 1610612736,
+    "system_partition_MiB": 1536,
+    "partition_resizing_authorized": false,
+    "compressed_size_is_not_flash_size": true,
+    "minimum_free_headroom_must_be_measured_after_Settings_integration": true
+  },
+  "preserve": [
+    "ARM32 kernel",
+    "bootloader",
+    "DTB",
+    "partition layout",
+    "stock vendor hardware services subject to individual compatibility review"
+  ],
+  "minimality_policy": {
+    "no_bulk_copy_of_stock_apps": true,
+    "no_blind_low_ram_CPU_or_build_prop_tweaks": true,
+    "retain_required_webview_packageinstaller_network_and_media_components": true,
+    "global_smallest_possible_image_proven": false,
+    "runtime_RAM_boot_time_performance_measured": false,
+    "GApps_required": true
+  },
+  "integration_gates": [
+    "platform signature/shared UID compatibility",
+    "Settings resource and hidden API dependencies",
+    "Amlogic Java/JNI/HAL compatibility",
+    "Android10 init/APEX and linker compatibility",
+    "SELinux and privileged permissions",
+    "physical system fit after integration",
+    "device hardware acceptance tests",
+    "minimal GApps package provenance/API29 ARM32 compatibility and privileged permissions",
+    "Google account sign-in and Play Store operation on device",
+    "remeasure final system including Settings and GApps against 1536 MiB budget"
+  ],
+  "ready_for_flash": false,
+  "google_apps_target": {
+    "required": true,
+    "scope": "Minimal functional Google services and Play Store; not a full Google app suite",
+    "required_capabilities": [
+      "Google account sign-in",
+      "Google Play services",
+      "Google Play Store"
+    ],
+    "optional_apps_not_added_by_default": [
+      "Gmail",
+      "Maps",
+      "Photos"
+    ],
+    "integration_status": "Google core preserved and lean intermediate system base built; original Settings/TV/device integration pending; sign-in/Store untested",
+    "distribution_selection": "v222 full ARM32 Binder64 A-only GApps donor, with two package-verified optional app removals; licensing and runtime/certification not independently verified",
+    "reuse_stock_google_APKs_blindly": false,
+    "google_certification_or_DRM_guaranteed": false,
+    "youtube_compatibility_guaranteed": false,
+    "final_raw_partition_fit_remeasurement_required": true
+  },
+  "active_gapps_base": {
+    "source_spec": "config/android10-gapps32-sources.json",
+    "flavor": "gapps",
+    "evidence": "config/android10-gapps32-base-evidence.json",
+    "run_evidence": "config/android10-gapps32-build-run.json",
+    "final_raw_bytes": 1610612736,
+    "final_free_filesystem_bytes": 210026496,
+    "stock_settings_integrated": false,
+    "TV_UI_integrated": false,
+    "ready_for_flash": false,
+    "role": "Unmodified baseline input for the integrated system candidate"
+  },
+  "settings_port_prototype": {
+    "report": "config/stock-settings-q-prototype.json",
+    "run_evidence": "config/stock-settings-q-run.json",
+    "source_directory": "apps/tvsettings-compat",
+    "missing_member_reference_counts_after_build": {
+      "classes": 0,
+      "methods": 0,
+      "fields": 0
+    },
+    "legacy_scoped_access_provider_available": false,
+    "signed": false,
+    "system_integrated": false,
+    "hardware_functions_tested": false,
+    "ready_for_flash": false,
+    "role": "Historical unsigned APK source prototype; see integrated_system_candidate for current image"
+  },
+  "integrated_system_candidate": {
+    "report": "config/android10-tvsettings-system-evidence.json",
+    "run_evidence": "config/android10-tvsettings-system-run.json",
+    "system_image_bytes": 1610612736,
+    "free_filesystem_bytes": 196059136,
+    "stock_settings_adaptation_integrated": true,
+    "signed_using_public_AOSP_development_key": true,
+    "Google_core_payloads_preserved": true,
+    "legacy_scoped_access_semantics_resolved": false,
+    "TV_HOME_integrated": false,
+    "boot_vendor_integration_verified": false,
+    "hardware_functions_tested": false,
+    "ready_for_flash": false
+  }
+}

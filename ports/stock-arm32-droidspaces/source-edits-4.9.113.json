@@ -1,0 +1,107 @@
+[
+  {
+    "file": "drivers/net/usb/Makefile",
+    "old": "obj-y += GobiNet.o\nGobiNet-objs := GobiUSBNet.o QMIDevice.o QMI.o",
+    "new": "obj-$(CONFIG_USB_USBNET) += GobiNet.o\nGobiNet-objs := GobiUSBNet.o QMIDevice.o QMI.o",
+    "count": 1,
+    "reason": "GobiUSBNet calls usbnet_probe, usbnet_disconnect, usbnet_suspend, usbnet_resume, usbnet_start_xmit, usbnet_tx_timeout and usbnet_skb_return from usbnet.c, which only compiles when CONFIG_USB_USBNET is enabled. Guard GobiNet.o with CONFIG_USB_USBNET so configs matching stock (# CONFIG_USB_USBNET is not set) link cleanly while keeping GobiNet enabled whenever USBNET is enabled."
+  },
+  {
+    "file": "Makefile",
+    "old": "# disable pointer signed / unsigned warnings in gcc 4.0\nKBUILD_CFLAGS += $(call cc-disable-warning, pointer-sign)",
+    "new": "# disable pointer signed / unsigned warnings in gcc 4.0\nKBUILD_CFLAGS += $(call cc-disable-warning, pointer-sign)\n\n# Backported from upstream Linux 4.9.337 Makefile for GCC 8-14 host toolchains\n# (stock 4.9.113 was compiled with Linaro GCC 6.3). Does not suppress -Werror,\n# implicit-function-declaration, incompatible-pointer-types, address, or\n# stringop-overread checks.\nKBUILD_CFLAGS += $(call cc-disable-warning, stringop-truncation)\nKBUILD_CFLAGS += $(call cc-disable-warning, zero-length-bounds)\nKBUILD_CFLAGS += $(call cc-disable-warning, array-bounds)\nKBUILD_CFLAGS += $(call cc-disable-warning, stringop-overflow)\nKBUILD_CFLAGS += $(call cc-disable-warning, restrict)\nKBUILD_CFLAGS += $(call cc-disable-warning, maybe-uninitialized)",
+    "count": 1,
+    "reason": "Upstream Linux 4.9 stable added these cc-disable-warning guards after -Wall so GCC 8-14 toolchains build 4.9-era code (including thread_info.h copy_from_user and modules built with -Werror) equivalently to GCC 6.3 without disabling -Werror or pointer/prototype diagnostics."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": " *  - the iface stats handling will not act on notifications.",
+    "new": " *  - new iface tracking and DOWN snapshots are paused; device unregister\n *    still retires existing bindings and folds their final device counters.",
+    "count": 1,
+    "reason": "Document QTAGUID passive cleanup policy on 4.9.113: suppress optional tracking, never mandatory device unregister cleanup."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "static struct iface_stat *get_iface_entry(const char *ifname)\n{\n\tstruct iface_stat *iface_entry;\n\n\t/* Find the entry for tracking the specified tag within the interface */\n\tif (ifname == NULL) {\n\t\tpr_info(\"qtaguid: iface_stat: get() NULL device name\\n\");\n\t\treturn NULL;\n\t}\n\n\t/* Iterate over interfaces */\n\tlist_for_each_entry(iface_entry, &iface_stat_list, list) {\n\t\tif (!strcmp(ifname, iface_entry->ifname))\n\t\t\tgoto done;\n\t}\n\tiface_entry = NULL;\ndone:\n\treturn iface_entry;\n}\n",
+    "new": "/*\n * Look up an interface entry. When a live net_device is supplied we match by\n * device identity so two interfaces that temporarily share a name (rename,\n * namespace reuse) keep distinct rows and counters. Callers without a device\n * (proc/control) still match by name so Android parsers are unaffected.\n */\nstatic struct iface_stat *get_iface_entry(const struct net_device *net_dev,\n\t\t\t\t\t  const char *ifname)\n{\n\tstruct iface_stat *iface_entry;\n\n\tif (net_dev) {\n\t\tlist_for_each_entry(iface_entry, &iface_stat_list, list) {\n\t\t\tif (iface_entry->net_dev == net_dev)\n\t\t\t\treturn iface_entry;\n\t\t}\n\t\treturn NULL;\n\t}\n\tif (ifname == NULL) {\n\t\tpr_info(\"qtaguid: iface_stat: get() NULL device name\\n\");\n\t\treturn NULL;\n\t}\n\n\t/* Iterate over interfaces */\n\tlist_for_each_entry(iface_entry, &iface_stat_list, list) {\n\t\tif (!strcmp(ifname, iface_entry->ifname))\n\t\t\tgoto done;\n\t}\n\tiface_entry = NULL;\ndone:\n\treturn iface_entry;\n}\n",
+    "count": 1,
+    "reason": "Key live xt_qtaguid lookups by const net_device pointer so distinct interfaces sharing a name across netns (e.g. host and Droidspaces container eth0) keep separate rows without -Wdiscarded-qualifiers warnings."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "\tspin_lock_init(&new_iface->tag_stat_list_lock);\n\tnew_iface->tag_stat_tree = RB_ROOT;\n\t_iface_stat_set_active(new_iface, net_dev, true);\n\n\t/*\n\t * ipv6 notifier chains are atomic :(\n\t * No create_proc_read_entry() for you!\n\t */\n\tisw = kmalloc(sizeof(*isw), GFP_ATOMIC);\n\tif (!isw) {\n\t\tpr_err(\"qtaguid: iface_stat: create(%s): \"\n\t\t       \"work alloc failed\\n\", new_iface->ifname);\n\t\t_iface_stat_set_active(new_iface, net_dev, false);\n\t\tkfree(new_iface->ifname);\n\t\tkfree(new_iface);\n\t\treturn NULL;\n\t}\n\tisw->iface_entry = new_iface;\n\tINIT_WORK(&isw->iface_work, iface_create_proc_worker);\n\tschedule_work(&isw->iface_work);",
+    "new": "\tspin_lock_init(&new_iface->tag_stat_list_lock);\n\tnew_iface->tag_stat_tree = RB_ROOT;\n\t_iface_stat_set_active(new_iface, net_dev, true);\n\n\t/*\n\t * ipv6 notifier chains are atomic :(\n\t * No create_proc_read_entry() for you!\n\t * Hold at most one iface_stat/<ifname> proc directory per name so\n\t * same-name devices across namespaces do not trigger proc_mkdir WARN.\n\t */\n\tif (get_iface_entry(NULL, net_dev->name) == NULL) {\n\t\tisw = kmalloc(sizeof(*isw), GFP_ATOMIC);\n\t\tif (!isw) {\n\t\t\tpr_err(\"qtaguid: iface_stat: create(%s): \"\n\t\t\t       \"work alloc failed\\n\", new_iface->ifname);\n\t\t\t_iface_stat_set_active(new_iface, net_dev, false);\n\t\t\tkfree(new_iface->ifname);\n\t\t\tkfree(new_iface);\n\t\t\treturn NULL;\n\t\t}\n\t\tisw->iface_entry = new_iface;\n\t\tINIT_WORK(&isw->iface_work, iface_create_proc_worker);\n\t\tschedule_work(&isw->iface_work);\n\t}",
+    "count": 1,
+    "reason": "Prevent duplicate proc_mkdir(\"eth0\", iface_stat_procdir) WARN(1) in fs/proc/generic.c when host and container both allocate same-named iface_stat entries, while keeping both rows tracked in iface_stat_list."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "ipaddr = ifa->ifa_local;\n\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(ifname);",
+    "new": "ipaddr = ifa->ifa_local;\n\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(net_dev, ifname);",
+    "count": 1,
+    "reason": "Use device identity in iface_stat_create rather than rebinding another same-name interface."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "addr_type = ipv6_addr_type(&ifa->addr);\n\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(ifname);",
+    "new": "addr_type = ipv6_addr_type(&ifa->addr);\n\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(net_dev, ifname);",
+    "count": 1,
+    "reason": "Use device identity in iface_stat_create_ipv6 rather than rebinding another same-name interface."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "static void iface_stat_update(struct net_device *net_dev, bool stash_only)\n{\n\tstruct rtnl_link_stats64 dev_stats, *stats;\n\tstruct iface_stat *entry;\n\n\tstats = dev_get_stats(net_dev, &dev_stats);\n\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(net_dev->name);\n\tif (entry == NULL) {\n\t\tIF_DEBUG(\"qtaguid: iface_stat: update(%s): not tracked\\n\",\n\t\t\t net_dev->name);\n\t\tspin_unlock_bh(&iface_stat_list_lock);\n\t\treturn;\n\t}\n\n\tIF_DEBUG(\"qtaguid: %s(%s): entry=%p\\n\", __func__,\n\t\t net_dev->name, entry);\n\tif (!entry->active) {\n\t\tIF_DEBUG(\"qtaguid: %s(%s): already disabled\\n\", __func__,\n\t\t\t net_dev->name);\n\t\tspin_unlock_bh(&iface_stat_list_lock);\n\t\treturn;\n\t}\n\n\tif (stash_only) {\n\t\tentry->last_known[IFS_TX].bytes = stats->tx_bytes;\n\t\tentry->last_known[IFS_TX].packets = stats->tx_packets;\n\t\tentry->last_known[IFS_RX].bytes = stats->rx_bytes;\n\t\tentry->last_known[IFS_RX].packets = stats->rx_packets;\n\t\tentry->last_known_valid = true;\n\t\tIF_DEBUG(\"qtaguid: %s(%s): \"\n\t\t\t \"dev stats stashed rx/tx=%llu/%llu\\n\", __func__,\n\t\t\t net_dev->name, stats->rx_bytes, stats->tx_bytes);\n\t\tspin_unlock_bh(&iface_stat_list_lock);\n\t\treturn;\n\t}\n\tentry->totals_via_dev[IFS_TX].bytes += stats->tx_bytes;\n\tentry->totals_via_dev[IFS_TX].packets += stats->tx_packets;\n\tentry->totals_via_dev[IFS_RX].bytes += stats->rx_bytes;\n\tentry->totals_via_dev[IFS_RX].packets += stats->rx_packets;\n\t/* We don't need the last_known[] anymore */\n\tentry->last_known_valid = false;\n\t_iface_stat_set_active(entry, net_dev, false);\n\tIF_DEBUG(\"qtaguid: %s(%s): \"\n\t\t \"disable tracking. rx/tx=%llu/%llu\\n\", __func__,\n\t\t net_dev->name, stats->rx_bytes, stats->tx_bytes);\n\tspin_unlock_bh(&iface_stat_list_lock);\n}\n",
+    "new": "static void iface_stat_update(struct net_device *net_dev, bool stash_only)\n{\n\tstruct rtnl_link_stats64 dev_stats, *stats = NULL;\n\tstruct iface_stat *entry;\n\n\tspin_lock_bh(&iface_stat_list_lock);\n\t/*\n\t * Names can change or collide across netns. Retire every active binding\n\t * to this device, including historical names left by a rename.\n\t * The same lock serializes fmt1 live reads with this detach.\n\t */\n\tlist_for_each_entry(entry, &iface_stat_list, list) {\n\t\tif (!entry->active || entry->net_dev != net_dev)\n\t\t\tcontinue;\n\n\t\t/*\n\t\t * UNREGISTER can be rebroadcast after ndo_uninit. Do not call\n\t\t * driver stats for an untracked/already detached device. Read\n\t\t * once for all matching entries while still holding the lock.\n\t\t */\n\t\tif (!stats)\n\t\t\tstats = dev_get_stats(net_dev, &dev_stats);\n\n\t\tif (stash_only) {\n\t\t\tentry->last_known[IFS_TX].bytes = stats->tx_bytes;\n\t\t\tentry->last_known[IFS_TX].packets = stats->tx_packets;\n\t\t\tentry->last_known[IFS_RX].bytes = stats->rx_bytes;\n\t\t\tentry->last_known[IFS_RX].packets = stats->rx_packets;\n\t\t\tentry->last_known_valid = true;\n\t\t\tcontinue;\n\t\t}\n\t\tentry->totals_via_dev[IFS_TX].bytes += stats->tx_bytes;\n\t\tentry->totals_via_dev[IFS_TX].packets += stats->tx_packets;\n\t\tentry->totals_via_dev[IFS_RX].bytes += stats->rx_bytes;\n\t\tentry->totals_via_dev[IFS_RX].packets += stats->rx_packets;\n\t\tentry->last_known_valid = false;\n\t\t_iface_stat_set_active(entry, net_dev, false);\n\t}\n\tspin_unlock_bh(&iface_stat_list_lock);\n}\n",
+    "count": 1,
+    "reason": "Retire all active bindings matching net_dev pointer (handling rename and cross-netns name reuse) while reading dev_get_stats lazily under iface_stat_list_lock."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(el_dev->name);",
+    "new": "\tspin_lock_bh(&iface_stat_list_lock);\n\tentry = get_iface_entry(el_dev, el_dev->name);",
+    "count": 1,
+    "reason": "Key iface_stat_update_from_skb by el_dev pointer identity."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "static void if_tag_stat_update(const char *ifname, uid_t uid,\n\t\t\t       const struct sock *sk, enum ifs_tx_rx direction,\n\t\t\t       int proto, int bytes)",
+    "new": "static void if_tag_stat_update(const struct net_device *net_dev,\n\t\t\t       const char *ifname, uid_t uid,\n\t\t\t       const struct sock *sk, enum ifs_tx_rx direction,\n\t\t\t       int proto, int bytes)",
+    "count": 1,
+    "reason": "Pass const net_device identity into if_tag_stat_update without discarding const from el_dev."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "\tspin_lock_bh(&iface_stat_list_lock);\n\tiface_entry = get_iface_entry(ifname);",
+    "new": "\tspin_lock_bh(&iface_stat_list_lock);\n\tiface_entry = get_iface_entry(net_dev, ifname);",
+    "count": 1,
+    "reason": "Key per-UID tag tree accounting by net_dev identity in if_tag_stat_update."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "static int iface_netdev_event_handler(struct notifier_block *nb,\n\t\t\t\t      unsigned long event, void *ptr) {\n\tstruct net_device *dev = netdev_notifier_info_to_dev(ptr);\n\n\tif (unlikely(module_passive))\n\t\treturn NOTIFY_DONE;",
+    "new": "static int iface_netdev_event_handler(struct notifier_block *nb,\n\t\t\t\t      unsigned long event, void *ptr) {\n\tstruct net_device *dev = netdev_notifier_info_to_dev(ptr);\n\n\t/* Passive suppresses accounting work, never mandatory device detach. */\n\tif (unlikely(module_passive) && event != NETDEV_UNREGISTER)\n\t\treturn NOTIFY_DONE;",
+    "count": 1,
+    "reason": "Ensure NETDEV_UNREGISTER still detaches net_dev bindings when module_passive is enabled."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "static int iface_inet6addr_event_handler(struct notifier_block *nb,\n\t\t\t\t\t unsigned long event, void *ptr)\n{\n\tstruct inet6_ifaddr *ifa = ptr;\n\tstruct net_device *dev;\n\n\tif (unlikely(module_passive))\n\t\treturn NOTIFY_DONE;",
+    "new": "static int iface_inet6addr_event_handler(struct notifier_block *nb,\n\t\t\t\t\t unsigned long event, void *ptr)\n{\n\tstruct inet6_ifaddr *ifa = ptr;\n\tstruct net_device *dev;\n\n\tif (unlikely(module_passive) && event != NETDEV_UNREGISTER)\n\t\treturn NOTIFY_DONE;",
+    "count": 1,
+    "reason": "Consistent mandatory NETDEV_UNREGISTER handling while passive in IPv6 notifier."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "static int iface_inetaddr_event_handler(struct notifier_block *nb,\n\t\t\t\t\tunsigned long event, void *ptr)\n{\n\tstruct in_ifaddr *ifa = ptr;\n\tstruct net_device *dev;\n\n\tif (unlikely(module_passive))\n\t\treturn NOTIFY_DONE;",
+    "new": "static int iface_inetaddr_event_handler(struct notifier_block *nb,\n\t\t\t\t\tunsigned long event, void *ptr)\n{\n\tstruct in_ifaddr *ifa = ptr;\n\tstruct net_device *dev;\n\n\tif (unlikely(module_passive) && event != NETDEV_UNREGISTER)\n\t\treturn NOTIFY_DONE;",
+    "count": 1,
+    "reason": "Consistent mandatory NETDEV_UNREGISTER handling while passive in IPv4 notifier."
+  },
+  {
+    "file": "net/netfilter/xt_qtaguid.c",
+    "old": "\tif_tag_stat_update(el_dev->name, uid,",
+    "new": "\tif_tag_stat_update(el_dev, el_dev->name, uid,",
+    "count": 1,
+    "reason": "Thread el_dev identity from account_for_uid into if_tag_stat_update."
+  }
+]

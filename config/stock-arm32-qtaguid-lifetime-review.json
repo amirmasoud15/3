@@ -1,0 +1,36 @@
+{
+  "scope": "Pinned-source static lifetime review; counterexample model, not an observed board panic or a runtime-validated fix.",
+  "qtaguid_source": {
+    "repository": "aosp-mirror/kernel_common",
+    "commit": "e02de2714d2e48feaa849547079f4dc9d2d1c264",
+    "git_blob": "054021a78691c17645e2cdf62ea647403110dcaa",
+    "sha256": "471c104f319e5d8ac9746aea71df01127261682420b2bca5673ba279a7ad5cb0"
+  },
+  "verified_source_facts": {
+    "entry_lookup_uses_interface_name": true,
+    "down_event_passes_stash_only_true": true,
+    "stash_only_returns_without_deactivating": true,
+    "unregister_looks_up_current_device_name": true,
+    "notifier_has_no_rename_case": true,
+    "formatter_reads_cached_device_for_active_entry": true
+  },
+  "target_core_source": {
+    "repository": "LineageOS/android_kernel_amlogic_linux-4.9",
+    "commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "path": "net/core/dev.c",
+    "git_blob": "47468fc5d0c9d2457bc3d03c0126c098e4554fff",
+    "sha256": "c837efdb79e2e109d2faccfa8306ca2e0145cebf06f2b8cad5dd93a398a6ed06",
+    "rename_requires_interface_down": true
+  },
+  "counterexample_to_review": [
+    "Bring an addressed interface up; QTAGUID caches its current name and net_device pointer as active.",
+    "Bring it down: the reviewed NETDEV_DOWN path stashes counters but leaves that entry active.",
+    "Rename the DOWN interface: target dev_change_name permits this and emits NETDEV_CHANGENAME; the reviewed QTAGUID notifier has no rename case.",
+    "Unregister under the new name: name-only lookup can miss the old cached entry, leaving its active pointer uncleared.",
+    "A later stats read can attempt to use that old pointer. Real callback timing, other notifier effects and device teardown must still be tested."
+  ],
+  "additional_identity_risk": "A single global interface-name lookup also needs review for identical names in different network namespaces; a name is not a net_device identity.",
+  "fix_applied": false,
+  "runtime_reproduced": false,
+  "ready_for_flash": false
+}

@@ -1,0 +1,342 @@
+{
+  "stock_symbols": 4516,
+  "source_symbols": 4560,
+  "shared_symbols": 4498,
+  "equal_shared_symbols": 4497,
+  "changed_shared_symbols": 1,
+  "stock_symbols_absent_from_source": 18,
+  "source_symbols_absent_from_stock": 62,
+  "equal_shared_percent": 99.978,
+  "changes": [
+    {
+      "symbol": "CONFIG_RESET_MESON",
+      "stock": "y",
+      "source": "n"
+    }
+  ],
+  "stock_only": [
+    {
+      "symbol": "CONFIG_AMLOGIC_LCD_SPI",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_RESET",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_ANON_INODES",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_ARM_UNWIND",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_SPECK",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_SPECK_NEON",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_DM_VERITY_HASH_PREFETCH_MIN_SIZE",
+      "value": "1"
+    },
+    {
+      "symbol": "CONFIG_DM_VERITY_HASH_PREFETCH_MIN_SIZE_128",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_FIQ_DEBUGGER",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_FIQ_WATCHDOG",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_FRAME_POINTER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_INPUT_KEYCHORD",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KS8851_MLL",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NETFILTER_XT_MATCH_QTAGUID",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_NVM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_OLD_MCOUNT",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_R3964",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_RIO500",
+      "value": "n"
+    }
+  ],
+  "source_only": [
+    {
+      "symbol": "CONFIG_AMLOGIC_AUCPU",
+      "value": "m"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_DEBUG_SCRAMBLER_RAMOOPS",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_DVB_DMX",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_DVB_EXTERN",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_LEDS_STATE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_LEDS_TLC59116",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_MEDIA_LUT_DMA",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_MEDIA_MSYNC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_MEDIA_RESMANAGE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_MEDIA_SECURITY",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_SC2",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_PWM_V2",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_RESET_MESON",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_SND_SOC_ES8316",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_SOC_INFO",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_SPICC_SLAVE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_SYNC_20210524",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_USB3PHY_RECONFIGURE_QUIRK",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_VOUT_CLK_SERVE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AUGMENT_ARG_LIMIT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_BATTERY_RT5033",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_BPF_UNPRIV_DEFAULT_OFF",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_BUG_ON_DATA_CORRUPTION",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CPU_SPECTRE",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_ADIANTUM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_CHACHA20_NEON",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_NHPOLY1305_NEON",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CRYPTO_ZSTD",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_DM_BOW",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_ENA_ETHERNET",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_GENERIC_CPU_VULNERABILITIES",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_GENERIC_IRQ_MIGRATION",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_GOOGLE_DRIVER",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_HARDEN_BRANCH_HISTORY",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_HARDEN_BRANCH_PREDICTOR",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_HAVE_FUTEX_CMPXCHG",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_HID_NINTENDO",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_HID_STEAM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_INET_TABLE_PERTURB_ORDER",
+      "value": "16"
+    },
+    {
+      "symbol": "CONFIG_INITRAMFS_IGNORE_SKIP_FLAG",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_HWVER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_MCU",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RED_LED",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RTC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_TCA6408",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_LDISC_AUTOLOAD",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_PSI",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_RANDOM_TRUST_BOOTLOADER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_SEI_RESET_KEY",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SENSOR_DEVICE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SPI_DYNAMIC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SQUASHFS_FILE_CACHE",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_SQUASHFS_FILE_DIRECT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_TYPEC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_UNIX_SCM",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_UNWINDER_FRAME_POINTER",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_ROLE_SWITCH",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_VIRT_WIFI",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_WARN_ALL_UNSEEDED_RANDOM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_XFRM_INTERFACE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_ZRAM_MEMORY_TRACKING",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_ZRAM_WRITEBACK",
+      "value": "n"
+    }
+  ],
+  "config_similarity_is_not_source_or_hardware_equivalence": true
+}

@@ -1,0 +1,167 @@
+{
+  "scope": "Experimental Android10 ARM64 size reduction on a NEW working copy only; not stock feature parity or install approval",
+  "candidate": "aosp10-v222",
+  "phase": "slim",
+  "partition_budget_bytes": 1610612736,
+  "remove_directories": [
+    {
+      "path": "/framework/oat",
+      "reason": "Only non-boot framework precompiled cache; all matching JARs must contain valid embedded DEX before removal. Requires runtime dex regeneration; untested."
+    },
+    {
+      "path": "/product/priv-app/Dialer",
+      "reason": "Remove bundled dialer UI; not telephony framework or providers"
+    },
+    {
+      "path": "/product/priv-app/Contacts",
+      "reason": "Remove contacts UI; retain contacts provider"
+    },
+    {
+      "path": "/app/messaging",
+      "reason": "Remove bundled SMS UI"
+    },
+    {
+      "path": "/priv-app/CellBroadcastReceiver",
+      "reason": "Remove cellular broadcast receiver app; cellular alert feature omitted"
+    },
+    {
+      "path": "/product/app/Camera2",
+      "reason": "Remove bundled camera UI; retain media/camera libraries"
+    },
+    {
+      "path": "/app/Traceur",
+      "reason": "Remove system tracing UI"
+    },
+    {
+      "path": "/product/app/Calendar",
+      "reason": "Remove calendar UI; retain providers"
+    },
+    {
+      "path": "/product/app/DeskClock",
+      "reason": "Remove clock/alarm UI"
+    },
+    {
+      "path": "/product/app/Gallery2",
+      "reason": "Remove bundled gallery UI"
+    },
+    {
+      "path": "/product/app/Music",
+      "reason": "Remove bundled music-player UI"
+    },
+    {
+      "path": "/product/app/Email",
+      "reason": "Remove bundled email client"
+    },
+    {
+      "path": "/product/app/ExactCalculator",
+      "reason": "Remove bundled calculator"
+    },
+    {
+      "path": "/product/app/Calculator",
+      "reason": "Remove bundled calculator if present"
+    },
+    {
+      "path": "/product/app/QuickSearchBox",
+      "reason": "Remove bundled search UI"
+    },
+    {
+      "path": "/product/app/BasicDreams",
+      "reason": "Remove screensaver samples"
+    },
+    {
+      "path": "/product/app/LiveWallpapersPicker",
+      "reason": "Remove live-wallpaper selection UI"
+    },
+    {
+      "path": "/product/app/WallpaperPicker",
+      "reason": "Remove wallpaper selection UI if present"
+    },
+    {
+      "path": "/product/priv-app/WallpaperPicker",
+      "reason": "Remove wallpaper selection UI if present"
+    },
+    {
+      "path": "/product/app/PhotoTable",
+      "reason": "Remove photo screensaver app"
+    },
+    {
+      "path": "/app/EasterEgg",
+      "reason": "Remove Android Easter egg"
+    },
+    {
+      "path": "/product/app/EasterEgg",
+      "reason": "Remove Android Easter egg if present"
+    },
+    {
+      "path": "/app/PrintSpooler",
+      "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
+    },
+    {
+      "path": "/priv-app/PrintSpooler",
+      "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
+    },
+    {
+      "path": "/product/app/PrintSpooler",
+      "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
+    },
+    {
+      "path": "/product/priv-app/PrintSpooler",
+      "reason": "Remove optional printing/spooling UI and service on TV-box experiment; printing feature omitted"
+    },
+    {
+      "path": "/app/HTMLViewer",
+      "reason": "Remove standalone local HTML-viewer app; retain WebView engine"
+    },
+    {
+      "path": "/product/app/HTMLViewer",
+      "reason": "Remove standalone local HTML-viewer app; retain WebView engine"
+    },
+    {
+      "path": "/app/BasicDreams",
+      "reason": "Remove sample screensavers"
+    },
+    {
+      "path": "/app/LiveWallpapersPicker",
+      "reason": "Remove live wallpaper picker"
+    },
+    {
+      "path": "/app/PhotoTable",
+      "reason": "Remove photo screensaver app"
+    },
+    {
+      "path": "/app/ExactCalculator",
+      "reason": "Remove bundled calculator UI"
+    },
+    {
+      "path": "/app/Email",
+      "reason": "Remove bundled email client"
+    },
+    {
+      "path": "/app/Browser2",
+      "reason": "Remove bundled browser UI; retain WebView engine"
+    },
+    {
+      "path": "/product/app/Browser2",
+      "reason": "Remove bundled browser UI; retain WebView engine"
+    }
+  ],
+  "preserve": [
+    "framework",
+    "apex",
+    "lib",
+    "lib64",
+    "bin",
+    "etc",
+    "vendor",
+    "build.prop",
+    "/product/app/webview",
+    "/product/app/LatinIME",
+    "/product/priv-app/Settings",
+    "/product/priv-app/SystemUI",
+    "/priv-app/TeleService",
+    "/priv-app/Telecom"
+  ],
+  "avb_policy": "Original image retained and hash checked; working copy becomes an unsigned ext4 research image without upstream AVB metadata. No bootloader, vbmeta policy or signature-check bypass is modified.",
+  "flash_approved": false,
+  "removed_features_are_not_stock_parity": true
+}

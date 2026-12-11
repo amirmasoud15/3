@@ -1,0 +1,60 @@
+name: QTAGUID binding/history design model (host-only, not a kernel patch)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - .github/workflows/qtaguid-identity-model.yml
+      - tools/probe_qtaguid_ledger.py
+      - experimental/qtaguid-ledger/**
+      - tests/qtaguid_ledger_scenarios.c
+      - tests/test_qtaguid_ledger_prototype.py
+      - config/stock-arm32-qtaguid-ledger-prototype.json
+permissions:
+  contents: read
+concurrency:
+  group: qtaguid-identity-model-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  design-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Host compiler for the design prototype
+        run: sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y gcc
+      - name: Compile and run the host-only binding/history model and Python oracle
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/qtaguid-ledger
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow \
+            -I experimental/qtaguid-ledger experimental/qtaguid-ledger/ledger.c \
+            tests/qtaguid_ledger_scenarios.c -o .cache/qtaguid-ledger/scenarios
+          for case in identity history teardown limits generations conservation cross_namespace; do
+            .cache/qtaguid-ledger/scenarios "$case"
+          done
+          python3 -m unittest discover -s tests -p test_qtaguid_ledger_prototype.py -v
+      - name: Regenerate model report and compare with committed report
+        run: |
+          set -euo pipefail
+          mkdir -p reports/stock-arm32
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          import probe_qtaguid_ledger as probe
+          report = probe.probe()
+          out = Path('reports/stock-arm32/qtaguid-ledger-prototype.json')
+          out.write_text(json.dumps(report, indent=2) + '\n')
+          expected = json.loads(Path('config/stock-arm32/qtaguid-ledger-prototype.json').read_text())
+          equal = (report == expected)
+          Path('reports/stock-arm32/qtaguid-ledger-diff.txt').write_text('EQUAL' if equal else 'DIFFERS')
+          for flag in ('prototype_only', 'namespace_fix_integrated', 'kernel_build_performed',
+                       'kernel_feature_enabled', 'actual_linux_netns_tested', 'board_runtime_tested',
+                       'ready_for_flash'):
+              assert report[flag] is False, flag
+          print('HOST-ONLY DESIGN MODEL ONLY. report equals committed:', equal,
+                '; ready_for_flash=false.')
+          PY

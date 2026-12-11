@@ -1,0 +1,1691 @@
+{
+  "scope": "Static feasibility and Settings dependency audit, NOT a ported/boot-tested image",
+  "stock_system_sha256": "b35290109fc577760f1f7f812145b67a2c57d981ffa8c066bdc4a584e06c374d",
+  "donor_sha256": "42164423d5b98553f282ed26c816cbf39f01df5545341d5d6144adf0dacb4048",
+  "system_budget_bytes": 1610612736,
+  "donor_raw_bytes": 1673367552,
+  "donor_filesystem": {
+    "block_size": 4096,
+    "blocks": 402071,
+    "filesystem_bytes": 1646882816,
+    "shared_blocks": false
+  },
+  "donor_avb_footer": {
+    "version": [
+      1,
+      0
+    ],
+    "original_image_size": 1646882816,
+    "vbmeta_offset": 1672982528,
+    "vbmeta_size": 1536
+  },
+  "donor_fits_partition_as_is": false,
+  "gapps_added": false,
+  "stock_settings_transplanted": false,
+  "kernel_vendor_modified": false,
+  "ready_for_flash": false,
+  "device_tested": false,
+  "blockers": [
+    "Donor raw image exceeds system budget; no truncation allowed",
+    "Stock Settings device-specific API/JNI/service dependencies need implementation review",
+    "Android10 init/APEX/SELinux/VINTF integration with stock boot/vendor not verified",
+    "ARM32 kernel Binder version requires runtime confirmation; static evidence is not a boot test",
+    "TV remote, display/audio/video/HDMI/CEC and hotspot acceptance tests not performed"
+  ],
+  "donor_properties": {
+    "ro.build.version.sdk": "29",
+    "ro.build.version.release": "10",
+    "ro.product.cpu.abilist": "armeabi-v7a,armeabi",
+    "ro.product.cpu.abilist32": "armeabi-v7a,armeabi",
+    "ro.product.cpu.abilist64": ""
+  },
+  "donor_system_prefix": "",
+  "donor_linker_path": null,
+  "donor_linker_elf": null,
+  "donor_libbinder_elf": {
+    "bits": 32,
+    "machine": 40,
+    "binder_write_read_ioctl_literals": []
+  },
+  "donor_app_process32_elf": {
+    "bits": 32,
+    "machine": 40,
+    "binder_write_read_ioctl_literals": []
+  },
+  "donor_apex_entries": [
+    "com.android.apex.cts.shim.apex",
+    "com.android.conscrypt",
+    "com.android.media",
+    "com.android.media.swcodec",
+    "com.android.resolv",
+    "com.android.runtime.debug",
+    "com.android.tzdata"
+  ],
+  "donor_binder_abi": {
+    "status": "static-evidence",
+    "binder_struct_bits": [
+      64
+    ],
+    "meaning": "Compiler constants in stock libbinder; runtime BINDER_VERSION still required"
+  },
+  "stock_settings": {
+    "shared_user_id": "android.uid.system",
+    "uses_libraries": [],
+    "permissions": [
+      "android.permission.ACCESS_WIFI_STATE",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.BACKUP",
+      "android.permission.BLUETOOTH",
+      "android.permission.BLUETOOTH_ADMIN",
+      "android.permission.CHANGE_WIFI_STATE",
+      "android.permission.CLEAR_APP_USER_DATA",
+      "android.permission.DELETE_CACHE_FILES",
+      "android.permission.DUMP",
+      "android.permission.FORCE_STOP_PACKAGES",
+      "android.permission.GET_ACCOUNTS_PRIVILEGED",
+      "android.permission.GET_PACKAGE_SIZE",
+      "android.permission.INJECT_EVENTS",
+      "android.permission.INTERNET",
+      "android.permission.MANAGE_ACCOUNTS",
+      "android.permission.MANAGE_SCOPED_ACCESS_DIRECTORY_PERMISSIONS",
+      "android.permission.MANAGE_USERS",
+      "android.permission.NETWORK_SETTINGS",
+      "android.permission.OVERRIDE_WIFI_CONFIG",
+      "android.permission.PEERS_MAC_ADDRESS",
+      "android.permission.READ_CONTACTS",
+      "android.permission.REBOOT",
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.RECEIVE_BOOT_COMPLETED",
+      "android.permission.SET_PREFERRED_APPLICATIONS",
+      "android.permission.SET_TIME",
+      "android.permission.SET_TIME_ZONE",
+      "android.permission.USE_RESERVED_DISK",
+      "android.permission.WRITE_MEDIA_STORAGE",
+      "android.permission.WRITE_SETTINGS",
+      "android.permission.WRITE_SECURE_SETTINGS",
+      "android.permission.REQUEST_DELETE_PACKAGES",
+      "com.google.android.assistant.READ_HOTWORD_STATE",
+      "com.google.android.assistant.WRITE_HOTWORD_STATE",
+      "com.android.setupwizard.permission.SETUP"
+    ],
+    "defined_class_count": 2467,
+    "external_type_count": 833,
+    "vendor_external_class_references": [],
+    "native_libraries": [],
+    "dex_component_action_identifiers": [
+      "android.intent.action.AIRPLANE_MODE",
+      "android.intent.action.BUG_REPORT",
+      "android.intent.action.DEVICE_STORAGE_OK",
+      "android.intent.action.DOCK_EVENT",
+      "android.intent.action.EXTERNAL_APPLICATIONS_AVAILABLE",
+      "android.intent.action.EXTERNAL_APPLICATIONS_UNAVAILABLE",
+      "android.intent.action.FACTORY_RESET",
+      "android.intent.action.GET_RESTRICTION_ENTRIES",
+      "android.intent.action.INPUT_METHOD_CHANGED",
+      "android.intent.action.MAIN",
+      "android.intent.action.MANAGE_APP_PERMISSIONS",
+      "android.intent.action.MEDIA_BUTTON",
+      "android.intent.action.MEDIA_SHARED",
+      "android.intent.action.MEDIA_UNSHARED",
+      "android.intent.action.PACKAGE_ADDED",
+      "android.intent.action.PACKAGE_CHANGED",
+      "android.intent.action.PACKAGE_NEEDS_VERIFICATION",
+      "android.intent.action.PACKAGE_REMOVED",
+      "android.intent.action.PACKAGE_REPLACED",
+      "android.intent.action.PHONE_STATE",
+      "android.intent.action.PROCESS_TEXT",
+      "android.intent.action.QUERY_PACKAGE_RESTART",
+      "android.intent.action.SEARCH",
+      "android.intent.action.TIMEZONE_CHANGED",
+      "android.intent.action.TIME_SET",
+      "android.intent.action.TIME_TICK",
+      "android.intent.action.UNINSTALL_PACKAGE",
+      "android.intent.action.USER_ADDED",
+      "android.intent.action.USER_BACKGROUND",
+      "android.intent.action.USER_REMOVED",
+      "android.intent.action.USER_UNLOCKED",
+      "android.intent.action.VIEW",
+      "com.android.tv.settings.MainSettings.SETTINGS_FRAGMENT",
+      "com.android.tv.settings.accounts.AddAccountWithTypeActivity",
+      "com.android.tv.settings.device.storage.FORMAT_AS_PRIVATE",
+      "com.android.tv.settings.device.storage.FORMAT_AS_PUBLIC",
+      "com.android.tv.settings.device.storage.FormatActivity.formatAsPrivate",
+      "com.android.tv.settings.device.storage.FormatActivity.formatAsPublic",
+      "com.android.tv.settings.device.storage.INTERNAL_BENCH",
+      "com.android.tv.settings.device.storage.MigrateStorageActivity.MIGRATE_HERE",
+      "com.android.tv.settings.device.storage.NewStorageActivity.MISSING_STORAGE",
+      "com.android.tv.settings.device.storage.NewStorageActivity.NEW_STORAGE",
+      "com.android.tv.settings.device.storage.PRIVATE_BENCH",
+      "com.android.tv.settings.device.storage.SUCCESS",
+      "com.android.tv.settings.device.storage.UNMOUNT",
+      "com.android.tv.settings.name.DeviceManager.DEVICE_NAME_UPDATE",
+      "com.android.tv.settings.users.RestrictedProfileActivityLauncherEntry"
+    ],
+    "reflection_and_runtime_dependencies_fully_resolved": false,
+    "resource_manifest_component_identifiers": [
+      "com.android.tv.settings.FRAGMENT_CLASS",
+      "com.android.tv.settings.action.MIGRATE_STORAGE",
+      "com.android.tv.settings.action.MOVE_APP",
+      "com.android.tv.settings.action.NEW_STORAGE",
+      "com.android.tv.settings.action.UNMOUNT_STORAGE",
+      "com.android.tv.settings.inputmethod.KeyboardLayoutPickerFragment",
+      "com.android.tv.settings.name",
+      "com.android.tv.settings.vpn.VpnCreateActivity"
+    ],
+    "apk_sha256": "a7f45098886eefd2fadd7d233b8a7a2064872be3619a0ee40962116c370e818c",
+    "signer_sha256": [
+      "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8"
+    ]
+  },
+  "stock_framework_signer_sha256": [
+    "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8"
+  ],
+  "donor_framework_signer_sha256": [
+    "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8"
+  ],
+  "settings_signer_matches_donor_framework": true,
+  "stock_framework_jars": [
+    "am.jar",
+    "android.hidl.base-V1.0-java.jar",
+    "android.hidl.manager-V1.0-java.jar",
+    "android.test.base.jar",
+    "android.test.mock.jar",
+    "android.test.runner.jar",
+    "apache-xml.jar",
+    "appwidget.jar",
+    "arm",
+    "bmgr.jar",
+    "boot-android.hidl.base-V1.0-java.vdex",
+    "boot-android.hidl.manager-V1.0-java.vdex",
+    "boot-android.test.base.vdex",
+    "boot-apache-xml.vdex",
+    "boot-bouncycastle.vdex",
+    "boot-conscrypt.vdex",
+    "boot-core-libart.vdex",
+    "boot-core-oj.vdex",
+    "boot-ext.vdex",
+    "boot-framework-oahl-backward-compatibility.vdex",
+    "boot-framework.vdex",
+    "boot-ims-common.vdex",
+    "boot-okhttp.vdex",
+    "boot-telephony-common.vdex",
+    "boot-voip-common.vdex",
+    "boot.vdex",
+    "bouncycastle.jar",
+    "bu.jar",
+    "com.android.future.usb.accessory.jar",
+    "com.android.location.provider.jar",
+    "com.android.media.remotedisplay.jar",
+    "com.android.media.tv.remoteprovider.jar",
+    "com.android.mediadrm.signer.jar",
+    "conscrypt.jar",
+    "content.jar",
+    "core-libart.jar",
+    "core-oj.jar",
+    "dpm.jar",
+    "ethernet-service.jar",
+    "exoplayer.jar",
+    "ext.jar",
+    "framework-oahl-backward-compatibility.jar",
+    "framework-res.apk",
+    "framework.jar",
+    "hid.jar",
+    "ims-common.jar",
+    "input.jar",
+    "javax.obex.jar",
+    "locksettings.jar",
+    "media_cmd.jar",
+    "monkey.jar",
+    "oat",
+    "okhttp.jar",
+    "org.apache.http.legacy.boot.jar",
+    "org.apache.http.legacy.boot.jar.prof",
+    "requestsync.jar",
+    "services.jar",
+    "services.jar.prof",
+    "sm.jar",
+    "svc.jar",
+    "telecom.jar",
+    "telephony-common.jar",
+    "uiautomator.jar",
+    "vendor.amlogic.hardware.droidvold-V1.0-java.jar",
+    "voip-common.jar",
+    "wifi-service.jar",
+    "wifi-service.jar.prof"
+  ],
+  "donor_framework_jars": [
+    "am.jar",
+    "android.hardware.wifi.hostapd-V1.0-java.jar",
+    "android.hidl.base-V1.0-java.jar",
+    "android.hidl.manager-V1.0-java.jar",
+    "android.test.base.jar",
+    "android.test.mock.jar",
+    "android.test.runner.jar",
+    "apex-android.test.base.vdex",
+    "apex-apache-xml.vdex",
+    "apex-bouncycastle.vdex",
+    "apex-core-libart.vdex",
+    "apex-ext.vdex",
+    "apex-framework.vdex",
+    "apex-ims-common.vdex",
+    "apex-okhttp.vdex",
+    "apex-telephony-common.vdex",
+    "apex-voip-common.vdex",
+    "apex.vdex",
+    "appwidget.jar",
+    "arm",
+    "bmgr.jar",
+    "boot-android.test.base.vdex",
+    "boot-apache-xml.vdex",
+    "boot-bouncycastle.vdex",
+    "boot-core-libart.vdex",
+    "boot-ext.vdex",
+    "boot-framework.vdex",
+    "boot-ims-common.vdex",
+    "boot-okhttp.vdex",
+    "boot-telephony-common.vdex",
+    "boot-voip-common.vdex",
+    "boot.vdex",
+    "bu.jar",
+    "com.android.future.usb.accessory.jar",
+    "com.android.location.provider.jar",
+    "com.android.media.remotedisplay.jar",
+    "com.android.mediadrm.signer.jar",
+    "com.android.nfc_extras.jar",
+    "content.jar",
+    "dpm.jar",
+    "ethernet-service.jar",
+    "ext.jar",
+    "framework-res.apk",
+    "framework.jar",
+    "hid.jar",
+    "ims-common.jar",
+    "input.jar",
+    "javax.obex.jar",
+    "locksettings.jar",
+    "media.jar",
+    "monkey.jar",
+    "oat",
+    "org.apache.http.legacy.jar",
+    "org.apache.http.legacy.jar.prof",
+    "requestsync.jar",
+    "services.jar",
+    "services.jar.prof",
+    "sm.jar",
+    "svc.jar",
+    "telecom.jar",
+    "telephony-common.jar",
+    "uiautomator.jar",
+    "vendor.huawei.hardware.biometrics.fingerprint-V2.1-java.jar",
+    "vendor.huawei.hardware.tp-V1.0-java.jar",
+    "vendor.qti.hardware.radio.am-V1.0-java.jar",
+    "vendor.qti.qcril.am-V1.0-java.jar",
+    "voip-common.jar",
+    "vr.jar",
+    "wifi-service.jar",
+    "wifi-service.jar.prof"
+  ],
+  "apks": [
+    {
+      "path": "/app/BasicDreams/BasicDreams.apk",
+      "bytes": 58087,
+      "sha256": "67fcca7e9078c240f03d2e661fdf5202df0665582d6c3b13519935b22ed9f2b0",
+      "package": "com.android.dreams.basic",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/Bluetooth/Bluetooth.apk",
+      "bytes": 5047872,
+      "sha256": "26cdf6ab8d713e0330a1191c31e66ae307b5604e6fe7ecc369935bf3c9825f3a",
+      "package": "com.android.bluetooth",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/BluetoothMidiService/BluetoothMidiService.apk",
+      "bytes": 29086,
+      "sha256": "d54ad7b5e659b4955ba12a417d04752386d355bf3979017437f1cfe801846c47",
+      "package": "com.android.bluetoothmidiservice",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/BookmarkProvider/BookmarkProvider.apk",
+      "bytes": 29424,
+      "sha256": "688464e5766a6cc5236199208f785a232fe232ad5f14579f1b10d7f59833b493",
+      "package": "com.android.bookmarkprovider",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/BuiltInPrintService/BuiltInPrintService.apk",
+      "bytes": 443534,
+      "sha256": "ac6a31f0ddf867435294d9909131af60a5f4347bf913999ffeb25b7f43efbf73",
+      "package": "com.android.bips",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/CaptivePortalLogin/CaptivePortalLogin.apk",
+      "bytes": 388300,
+      "sha256": "88e2bf8f67f44b67079bf90252ff74e4b4850d1f211879fce9004bffef6cf870",
+      "package": "com.android.captiveportallogin",
+      "version_name": "2019-09",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/CarrierDefaultApp/CarrierDefaultApp.apk",
+      "bytes": 152311,
+      "sha256": "526997f074c8b28302e715d0c6731c48dd73b0cc3e9dd1f955ec1fb28e316c84",
+      "package": "com.android.carrierdefaultapp",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/CertInstaller/CertInstaller.apk",
+      "bytes": 455569,
+      "sha256": "cd9626533f576518726374dcd2585d876c15bf22d337e64b21fc5dc88ae01888",
+      "package": "com.android.certinstaller",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/CompanionDeviceManager/CompanionDeviceManager.apk",
+      "bytes": 66319,
+      "sha256": "678b864b828303fbf16f7ee9bc904dda4b9b726eb2ebed0c76aa48eff80a73c8",
+      "package": "com.android.companiondevicemanager",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/CtsShimPrebuilt/CtsShimPrebuilt.apk",
+      "bytes": 4837,
+      "sha256": "7511d5fa669e86cdeb02be41009cf788b2c97ec1a39f4b004b9983342f9bdb09",
+      "package": "com.android.cts.ctsshim",
+      "version_name": "9-5374186",
+      "min_sdk": "24",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/app/EasterEgg/EasterEgg.apk",
+      "bytes": 1522259,
+      "sha256": "5e05cc2fd2e2710b4c01455bc54422b1ed06a63e7367f916fd94493ee256cbe8",
+      "package": "com.android.egg",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/GoogleExtShared/GoogleExtShared.apk",
+      "bytes": 12695,
+      "sha256": "f45132ec0509b60e5e155ecc497b46d91bac14b160bb9f5e0b57cefc9f5d6bc1",
+      "package": "com.google.android.ext.shared",
+      "version_name": "1",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/GooglePrintRecommendationService/GooglePrintRecommendationService.apk",
+      "bytes": 89180,
+      "sha256": "a1f470272171aad45f9f73cf6e8c7d322d9327f5a0a56675a7f7ab1b390fbdac",
+      "package": "com.google.android.printservice.recommendation",
+      "version_name": "1.3.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/HTMLViewer/HTMLViewer.apk",
+      "bytes": 29151,
+      "sha256": "e5520ae356d2859474c937b244e5de65e5f31f4560281cda653f15b40ab2b3bf",
+      "package": "com.android.htmlviewer",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/KeyChain/KeyChain.apk",
+      "bytes": 143998,
+      "sha256": "c8ae21669affdd6562fda849c47cc1f8f4b63b1f165fe186c1cc399149c74e39",
+      "package": "com.android.keychain",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/LiveWallpapersPicker/LiveWallpapersPicker.apk",
+      "bytes": 3136251,
+      "sha256": "9c04dfd1f3838958ebdcb7e30daf800c28d15480717dcf90254818f8de176603",
+      "package": "com.android.wallpaper.livepicker",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/NfcNci/NfcNci.apk",
+      "bytes": 2532062,
+      "sha256": "b8ba97d304bb4352965a628de400fa7363822d6070e1347c5c9116da0cb5d1cd",
+      "package": "com.android.nfc",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/NoCutoutOverlay.apk",
+      "bytes": 24926,
+      "sha256": "5799daafe62c577174313d907261cf2f79521c5705f5911359f8a97ae0d2360f",
+      "package": "com.android.internal.display.cutout.emulation.noCutoutGSI",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/OsuLogin/OsuLogin.apk",
+      "bytes": 224139,
+      "sha256": "4b1e4c82ef0c68c05e4c7937ed78b6c7d2208253b9ba59cdbfc197cde565373f",
+      "package": "com.android.hotspot2",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/PacProcessor/PacProcessor.apk",
+      "bytes": 16798,
+      "sha256": "a4c3de979bef01b848caf1583789942b80479b78c244787b7739d10a12c4ba00",
+      "package": "com.android.pacprocessor",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/PartnerBookmarksProvider/PartnerBookmarksProvider.apk",
+      "bytes": 29086,
+      "sha256": "3a3a7eb7c8a8918e8035f16d44c93902738b2dc5bb63d149568ade11c3c19d86",
+      "package": "com.android.providers.partnerbookmarks",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/PresencePolling/PresencePolling.apk",
+      "bytes": 135582,
+      "sha256": "66f820aeefbb45f2bd63be7062ac3337a2abb1399bea43e87a9bc4dc3ca6d4dd",
+      "package": "com.android.service.ims.presence",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/PrintSpooler/PrintSpooler.apk",
+      "bytes": 1082635,
+      "sha256": "794e21a05cc6c070d8bd184818f234c462a18d00182b2183eda3054042d3657d",
+      "package": "com.android.printspooler",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/RcsService/RcsService.apk",
+      "bytes": 111006,
+      "sha256": "47140cd84ea819c307e6f811714b76da66f1a5d50e0f8dffdc702784c177eeb6",
+      "package": "com.android.service.ims",
+      "version_name": "2.4.6",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/SafetyRegulatoryInfo/SafetyRegulatoryInfo.apk",
+      "bytes": 34145,
+      "sha256": "97295367adea44e41021af58fd6e60ff3c546c71d19d45365778935b6433e53b",
+      "package": "com.android.safetyregulatoryinfo",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/app/SecureElement/SecureElement.apk",
+      "bytes": 156062,
+      "sha256": "d442709d0b63da4417a3eddd103e778f7f72c14613efc556856ddc171b85756a",
+      "package": "com.android.se",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/SimAppDialog/SimAppDialog.apk",
+      "bytes": 306708,
+      "sha256": "fcd1afa2266dee9b28562a37d41e40eb95923701d3373c15876fba942c602c78",
+      "package": "com.android.simappdialog",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/Stk/Stk.apk",
+      "bytes": 408807,
+      "sha256": "7e6f6118cc52428627d626abf077d2af51845ddddd5f1c2bc27fc23e99b84dd5",
+      "package": "com.android.stk",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29",
+      "launchable_activity": "com.android.stk.StkMain"
+    },
+    {
+      "path": "/app/WAPPushManager/WAPPushManager.apk",
+      "bytes": 24990,
+      "sha256": "c1eb632796e6f55690969ecba36235f93aee751b33586c3caa0d929699a616a7",
+      "package": "com.android.smspush",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/WallpaperBackup/WallpaperBackup.apk",
+      "bytes": 20894,
+      "sha256": "b067389ba3ca9df7bd359cbc94b5948c905cc655cae6a4bfd505fa459377ee87",
+      "package": "com.android.wallpaperbackup",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/me.phh.superuser/me.phh.superuser.apk",
+      "bytes": 1007563,
+      "sha256": "8350033f83e9029256046b1ca64519e9192f2b4a3e5bb8fdef679bbd8002ca9d",
+      "package": "me.phh.superuser",
+      "version_name": "1.0.3.3",
+      "min_sdk": "14",
+      "target_sdk": "22",
+      "launchable_activity": "com.koushikdutta.superuser.MainActivity"
+    },
+    {
+      "path": "/app/treble-overlay-NavBar/treble-overlay-NavBar.apk",
+      "bytes": 12638,
+      "sha256": "36115f4dfddd557f0acc06b98b94762547faad78ffa9a85e1beabb5fe168d508",
+      "package": "me.phh.treble.overlay.navbar",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/treble-overlay-SystemUI-FalseLocks/treble-overlay-SystemUI-FalseLocks.apk",
+      "bytes": 12638,
+      "sha256": "909594d2eba39fae00d45cb701b0e9cd40df55692beb95732e60e51472ed6e67",
+      "package": "me.phh.treble.overlay.systemui.falselocks",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/treble-overlay-Telephony-LTE/treble-overlay-Telephony-LTE.apk",
+      "bytes": 12638,
+      "sha256": "e429987a1bd7d580d1de7d80661844cd470a6870910ce8515840ce3d6031133b",
+      "package": "me.phh.treble.overlay.telephony.lte",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/treble-overlay-nokia-pnx-8.1-x7-systemui/treble-overlay-nokia-pnx-8.1-x7-systemui.apk",
+      "bytes": 12638,
+      "sha256": "a662c1a448df21d178931f7646ade51569946cba59dc3f318795d150abe59b58",
+      "package": "me.phh.treble.overlay.nokia.pnx_8_1_x7.systemui",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/treble-overlay-oneplus-op6t-systemui/treble-overlay-oneplus-op6t-systemui.apk",
+      "bytes": 12638,
+      "sha256": "4921df45deb16e5b558bb33b96bed35f8b50cb292602e549c9de2d88d2d3a205",
+      "package": "me.phh.treble.overlay.oneplus.op6t.systemui",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/treble-overlay-samsung-s9-systemui/treble-overlay-samsung-s9-systemui.apk",
+      "bytes": 12638,
+      "sha256": "befc750b46d00fb303a8d9506350bf9a0c842e7db946f4695132af5764c977d2",
+      "package": "me.phh.treble.overlay.samsung.s9.systemui",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/treble-overlay-xiaomi-mimix3-systemui/treble-overlay-xiaomi-mimix3-systemui.apk",
+      "bytes": 12638,
+      "sha256": "856b35f5bd7894020e9f9da98f87c26257c009e3d666d6546c9b9b8ca6e1d8df",
+      "package": "me.phh.treble.overlay.xiaomi.mimix3.systemui",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/app/treble-overlay-xiaomi-redminote6pro-systemui/treble-overlay-xiaomi-redminote6pro-systemui.apk",
+      "bytes": 12638,
+      "sha256": "0f20e48fb45a90edf138155906430b1dd56d680a72ecc3278dcc265c61142e02",
+      "package": "me.phh.treble.overlay.xiaomi.redminote6pro.systemui",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/BackupRestoreConfirmation/BackupRestoreConfirmation.apk",
+      "bytes": 262709,
+      "sha256": "071da3cf8d4a64bf00994a9f58d751920c670d984be78198f809d3364a43bf97",
+      "package": "com.android.backupconfirm",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/BlockedNumberProvider/BlockedNumberProvider.apk",
+      "bytes": 323998,
+      "sha256": "6b73295445a9e877cd1cf592231a11e59d390d9faa59946165e7b17d9d8d6afe",
+      "package": "com.android.providers.blockednumber",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/CalendarProvider/CalendarProvider.apk",
+      "bytes": 594742,
+      "sha256": "d2f8539fa0ccaea3f973f574d0b79b711c90d6f71d1354a6359b4bd5efbffc3c",
+      "package": "com.android.providers.calendar",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/CallLogBackup/CallLogBackup.apk",
+      "bytes": 37536,
+      "sha256": "8f07fa5ced42ecd47e7c29fcf6bb658ca33ff67a472806b05a3be109e4410f37",
+      "package": "com.android.calllogbackup",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/CellBroadcastReceiver/CellBroadcastReceiver.apk",
+      "bytes": 10239991,
+      "sha256": "d51be12f167c17fb096b4b49c05a983c3cd63808263c6892ad4562bf28cdbada",
+      "package": "com.android.cellbroadcastreceiver",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/ContactsProvider/ContactsProvider.apk",
+      "bytes": 1012643,
+      "sha256": "431c16976d70901b9370de7d6199a07cb46347c4c396257c64567c36576c5ba5",
+      "package": "com.android.providers.contacts",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/CtsShimPrivPrebuilt/CtsShimPrivPrebuilt.apk",
+      "bytes": 82129,
+      "sha256": "06f757354a7c2497264f8ff699942d2e3e26d337c9a47b6d8841d7ff83981b86",
+      "package": "com.android.cts.priv.ctsshim",
+      "version_name": "9-5374186",
+      "min_sdk": "24",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/priv-app/DocumentsUI/DocumentsUI.apk",
+      "bytes": 5118751,
+      "sha256": "a8c6072e131f759d7aa7f711d9201e0151507bc1539dff042df46a88e10be0af",
+      "package": "com.android.documentsui",
+      "version_name": "10",
+      "min_sdk": "28",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/priv-app/DownloadProvider/DownloadProvider.apk",
+      "bytes": 807816,
+      "sha256": "f60243df241a7f5a02f4fc74dc45ba0aea4127f1846716cb15a22a9692014169",
+      "package": "com.android.providers.downloads",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/DownloadProviderUi/DownloadProviderUi.apk",
+      "bytes": 271240,
+      "sha256": "a5cc4557d80f803f2676d65f1a94a375404e0d9915f92311080ace852394dee6",
+      "package": "com.android.providers.downloads.ui",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/DynamicSystemInstallationService/DynamicSystemInstallationService.apk",
+      "bytes": 41467,
+      "sha256": "aeb104bb5697ddafc3c815b1f4af8fd2e8192fbda0b9e24b311d97fb7623692d",
+      "package": "com.android.dynsystem",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/ExtServices/ExtServices.apk",
+      "bytes": 86591,
+      "sha256": "b6be6b3134b044d5c491f8f4388ef9fa338a93d9146d86cbcf6dc9ccc80c25f7",
+      "package": "android.ext.services",
+      "version_name": "2019-09",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/ExternalStorageProvider/ExternalStorageProvider.apk",
+      "bytes": 61854,
+      "sha256": "312886bf50185df43a23476b3ff28690401ba4bb7eb71d7cc5c396063a78b77b",
+      "package": "com.android.externalstorage",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/FusedLocation/FusedLocation.apk",
+      "bytes": 33182,
+      "sha256": "68fad48f05e0d5f1778f5179ae9cbe9dfa3c2eadd76cf927cfc6370e27816642",
+      "package": "com.android.location.fused",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/GooglePackageInstaller/GooglePackageInstaller.apk",
+      "bytes": 1911959,
+      "sha256": "4cfe4bb8632e9d868358a8412cfd017d2dbc463aa7b7abde06c729eedfe00bc3",
+      "package": "com.google.android.packageinstaller",
+      "version_name": "10-6052471",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/InputDevices/InputDevices.apk",
+      "bytes": 265974,
+      "sha256": "98837de231065191a45c01a1e159e776d179bde541a547e0c6fb7fb138deaf96",
+      "package": "com.android.inputdevices",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/LocalTransport/LocalTransport.apk",
+      "bytes": 29086,
+      "sha256": "46d27103651ade0745807b1f9457a4bd3efa3339cddab61901cccca0bc97f9a1",
+      "package": "com.android.localtransport",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/ManagedProvisioning/ManagedProvisioning.apk",
+      "bytes": 8095351,
+      "sha256": "faeae737e813001c74ed085440578b8a66c406923c9096cc5165259696cd11c3",
+      "package": "com.android.managedprovisioning",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/MediaProvider/MediaProvider.apk",
+      "bytes": 464938,
+      "sha256": "784b0e2623d40ba308073269944ca393853cd5283aa0e0ddcc9577ac1a4bde7c",
+      "package": "com.android.providers.media",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/MmsService/MmsService.apk",
+      "bytes": 74210,
+      "sha256": "1be8f0f53ac5442ef4e1a071c013bc73c7bb15f96ba01026c1bf0b93f7542b16",
+      "package": "com.android.mms.service",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/MtpDocumentsProvider/MtpDocumentsProvider.apk",
+      "bytes": 169362,
+      "sha256": "977edee840cf6ff6ad3cb9f9601494874baa02cc9cb5016e2a6e4df2f6701e47",
+      "package": "com.android.mtp",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/MusicFX/MusicFX.apk",
+      "bytes": 115565,
+      "sha256": "231351f4668ae24e51f6cd17b5023fe8866dc46dd8eea719879c3320a6ad27eb",
+      "package": "com.android.musicfx",
+      "version_name": "1.4",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/NetworkPermissionConfig/NetworkPermissionConfig.apk",
+      "bytes": 16798,
+      "sha256": "088b819dc0c97a603329e987986f2e30846d3cb5fc5932da25539ce406e2ee93",
+      "package": "com.android.networkstack.permissionconfig",
+      "version_name": "2019-09",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/NetworkStack/NetworkStack.apk",
+      "bytes": 579578,
+      "sha256": "408e826b9b219ae96359798f511f74f5e6bc6ff3f813ea4b06969d8e1bda373f",
+      "package": "com.android.networkstack",
+      "version_name": "2019-09",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/ONS/ONS.apk",
+      "bytes": 49566,
+      "sha256": "eee1f13da28bc65e60ca6b3aac224c7bea49bf071ebd7fb97e0283a608317422",
+      "package": "com.android.ons",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/PermissionController/PermissionController.apk",
+      "bytes": 6679092,
+      "sha256": "16dc8734618a954a162797953c8c6ac637ca6d640bc1b5ca220eca267d51cd74",
+      "package": "com.android.permissioncontroller",
+      "version_name": "29 system image",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/ProxyHandler/ProxyHandler.apk",
+      "bytes": 24990,
+      "sha256": "6935a10c27a22045666aa9c9792f60e7113031ca7834928a40b940b8cd27e0de",
+      "package": "com.android.proxyhandler",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/SettingsProvider/SettingsProvider.apk",
+      "bytes": 304073,
+      "sha256": "421a42b2049a0ef37efd9bcc6b486dd0cb307d8848d0d535c9d3462b10e29ee8",
+      "package": "com.android.providers.settings",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/SharedStorageBackup/SharedStorageBackup.apk",
+      "bytes": 20894,
+      "sha256": "89aada5ade10ed8d8f94c495540e7f6fbf5670241c5d6e21b3c66a27de7d8d2a",
+      "package": "com.android.sharedstoragebackup",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/Shell/Shell.apk",
+      "bytes": 401585,
+      "sha256": "90d87f5c59ecc503674f036f49813d1433b7449be91491043c2e692afa6556e7",
+      "package": "com.android.shell",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/StatementService/StatementService.apk",
+      "bytes": 65950,
+      "sha256": "150fda991145f9f237c78e6f55f164cea8dcaa4f8e287ec137f35a994da797d7",
+      "package": "com.android.statementservice",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/Tag/Tag.apk",
+      "bytes": 707768,
+      "sha256": "59cd302768f8ba9a671be8ca0b372910e7eff8766cba420bd03a1a31c4d48cb4",
+      "package": "com.android.apps.tag",
+      "version_name": "1.1",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/TeleService/TeleService.apk",
+      "bytes": 12986526,
+      "sha256": "2aabec13aade9542e2cf2c8c5e6c648361951238777f4a5763b4013e69810bd7",
+      "package": "com.android.phone",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/Telecom/Telecom.apk",
+      "bytes": 7641324,
+      "sha256": "cc48af5871d5279dbf0f64ba9beb8927bbbcc6c33801d242d253aa62dcb1324c",
+      "package": "com.android.server.telecom",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/TelephonyProvider/TelephonyProvider.apk",
+      "bytes": 480471,
+      "sha256": "54da17f14b496fda72cdefe2b35905190684984807b30e213de3762ea9bfe27c",
+      "package": "com.android.providers.telephony",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/TimeZoneUpdater/TimeZoneUpdater.apk",
+      "bytes": 49566,
+      "sha256": "d9b1a67aefa526937fb501301e2eff4646695c605a01e85908bea659f3868f34",
+      "package": "com.android.timezone.updater",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/TrebleApp/TrebleApp.apk",
+      "bytes": 5244235,
+      "sha256": "87229d972ad1b6d8a346a453250e8e3d0907c75af182657fdcff4307841537a7",
+      "package": "me.phh.treble.app",
+      "version_name": "1.0",
+      "min_sdk": "27",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/UserDictionaryProvider/UserDictionaryProvider.apk",
+      "bytes": 41374,
+      "sha256": "3b745065d5686589b5987b0c646a41352b45d7b2ecf4a9e8679c9a2314b8be21",
+      "package": "com.android.providers.userdictionary",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/priv-app/VpnDialogs/VpnDialogs.apk",
+      "bytes": 176836,
+      "sha256": "4f42d7d20d7d29def0d6e5b309fddc0f869d53a57c8658982c2c793e3cbdacf1",
+      "package": "com.android.vpndialogs",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/app/Calendar/Calendar.apk",
+      "bytes": 2582733,
+      "sha256": "4b5d0b94bd3e492e9ac1cd3c9cbdaf58372f049080ea11ae57f2a446b1cad337",
+      "package": "com.android.calendar",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "28",
+      "launchable_activity": "com.android.calendar.AllInOneActivity"
+    },
+    {
+      "path": "/product/app/Camera2/Camera2.apk",
+      "bytes": 9759297,
+      "sha256": "6a66cacff704ab1722373e505fe92f53c66df29e66858cd791a6957be0be367d",
+      "package": "com.android.camera2",
+      "version_name": "2.0.002",
+      "min_sdk": "29",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/app/Chrome/Chrome.apk",
+      "bytes": 16722489,
+      "sha256": "46dab3f10116aef4a830a38e596d6ef2fd87586566afe4448c273a92e307a52e",
+      "package": "com.android.chrome",
+      "version_name": "80.0.3987.99",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/app/DeskClock/DeskClock.apk",
+      "bytes": 6194711,
+      "sha256": "03311ecef44234b2a537a5ede110b8c0afce3f6d00392825924ff6a1de96cd80",
+      "package": "com.android.deskclock",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "25",
+      "launchable_activity": "com.android.deskclock.DeskClock"
+    },
+    {
+      "path": "/product/app/GoogleCalendarSyncAdapter/GoogleCalendarSyncAdapter.apk",
+      "bytes": 2613833,
+      "sha256": "8bc31441b4c64fe54dffdc3768a8137918db272811f3a27982d41024ef7432b9",
+      "package": "com.google.android.syncadapters.calendar",
+      "version_name": "6.0.44-267540251-release",
+      "min_sdk": "21",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/app/GoogleContactsSyncAdapter/GoogleContactsSyncAdapter.apk",
+      "bytes": 1489876,
+      "sha256": "cd4e0e33e1ea1d73c1f261e4e0d34fd3ceca333097d4e49c81a381b87d2e6e80",
+      "package": "com.google.android.syncadapters.contacts",
+      "version_name": "10-5771379",
+      "min_sdk": "29",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/app/GoogleLocationHistory/GoogleLocationHistory.apk",
+      "bytes": 45904,
+      "sha256": "883bdabea7146ca5de25dfa2f8a983bf71aa3e61b86dcd37a751651a6897026f",
+      "package": "com.google.android.gms.location.history",
+      "version_name": "1.0",
+      "min_sdk": "28",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/app/GoogleTTS/GoogleTTS.apk",
+      "bytes": 25361485,
+      "sha256": "2f5c12c32689fec5ed150cdef5f7f357a74465e0c908af44abfef8e6127dc2e0",
+      "package": "com.google.android.tts",
+      "version_name": "3.20.6.280280128",
+      "min_sdk": "21",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/app/LatinImeGoogle/LatinImeGoogle.apk",
+      "bytes": 51108045,
+      "sha256": "2f3ada639f03da5f7bdd76b72cb30a61dd3828715ca04aed5b787e2645ad6d4b",
+      "package": "com.google.android.inputmethod.latin",
+      "version_name": "8.8.10.277552084-release-armeabi-v7a",
+      "min_sdk": "21",
+      "target_sdk": "29",
+      "launchable_activity": "com.google.android.apps.inputmethod.libs.framework.core.LauncherActivity"
+    },
+    {
+      "path": "/product/app/Messages/Messages.apk",
+      "bytes": 39055016,
+      "sha256": "31e4bc1e615c6a3a7e157a761fcc56fb66b0ee53874b5b647f9b322446b22304",
+      "package": "com.google.android.apps.messaging",
+      "version_name": "5.4.087 (Roper_RC15_alldpi.armeabi-v7a.phone)",
+      "min_sdk": "21",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/app/ModuleMetadata/ModuleMetadata.apk",
+      "bytes": 16864,
+      "sha256": "8e7200329049eddf5a1962fe82ef4761e44457d834bd0cf045eac0db4035780d",
+      "package": "com.android.modulemetadata",
+      "version_name": "10",
+      "min_sdk": "28",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/app/PhotoTable/PhotoTable.apk",
+      "bytes": 543176,
+      "sha256": "03e58ed0f1a15d8a5d9509d500f13f917d1d71f6c2a8890676a32aa68f5a5899",
+      "package": "com.android.dreams.phototable",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/app/TrichromeLibrary/TrichromeLibrary.apk",
+      "bytes": 58530416,
+      "sha256": "aaf17e64515bd48c5e49c8e961a651e662602f682a097a2daf73455adb68ce97",
+      "package": "com.google.android.trichromelibrary",
+      "version_name": "80.0.3987.99",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/app/WallpaperPicker/WallpaperPicker.apk",
+      "bytes": 354953,
+      "sha256": "c8ec39625708bc656bb01f3bb31551d5eadda289bbbf8045bd02a0d77a77e4e0",
+      "package": "com.android.wallpaperpicker",
+      "version_name": "1.0",
+      "min_sdk": "29",
+      "target_sdk": "23"
+    },
+    {
+      "path": "/product/app/WebViewGoogle/WebViewGoogle.apk",
+      "bytes": 2756638,
+      "sha256": "cb77d6453e2eff8d9dde3dea50b48ce8169745a66aeed93167dfe2e0b4a45da8",
+      "package": "com.google.android.webview",
+      "version_name": "80.0.3987.99",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/app/talkback/talkback.apk",
+      "bytes": 12738496,
+      "sha256": "2727fe4089af42a6661ec54b41487a25be4a0815b4059b70783916f82124fbe1",
+      "package": "com.google.android.marvin.talkback",
+      "version_name": "8.1.0.278818032",
+      "min_sdk": "23",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/priv-app/AndroidAutoStub/AndroidAutoStub.apk",
+      "bytes": 1206502,
+      "sha256": "e4b989febdc9ee4f714aff4b98ae6a64331fb12e41e11e39d63e89a2a6575530",
+      "package": "com.google.android.projection.gearhead",
+      "version_name": "1.0.892210-stub",
+      "min_sdk": "21",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/priv-app/AssistantShell/AssistantShell.apk",
+      "bytes": 1554011,
+      "sha256": "70c807a5bcefd5a4f704488e4faaaa7baa5677b838d504e67a1d4f10b88f6173",
+      "package": "com.google.android.apps.googleassistant",
+      "version_name": "0.1.274286557",
+      "min_sdk": "21",
+      "target_sdk": "28",
+      "launchable_activity": "com.google.android.apps.googleassistant.AssistantActivity"
+    },
+    {
+      "path": "/product/priv-app/CarrierConfig/CarrierConfig.apk",
+      "bytes": 144143,
+      "sha256": "e26b840a2dbfbee7e1a0356a6a966782350fcb05d127b04ae9d6225920b0ae58",
+      "package": "com.android.carrierconfig",
+      "version_name": "1.0.0",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/CarrierServices/CarrierServices.apk",
+      "bytes": 13070571,
+      "sha256": "be0aaf82cbeaf6ff760eacab6bd0387d23216ecb17a200f87127d14cfb3a7bc0",
+      "package": "com.google.android.ims",
+      "version_name": "34.0.293191639-carrierservices_V34R_RC05",
+      "min_sdk": "23",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/ConfigUpdater/ConfigUpdater.apk",
+      "bytes": 5395748,
+      "sha256": "bba7f585c0a873a521146ef45c7f55a1edc522cd562161482084b2192f6369e6",
+      "package": "com.google.android.configupdater",
+      "version_name": "10-5771379",
+      "min_sdk": "29",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/priv-app/Contacts/Contacts.apk",
+      "bytes": 10449922,
+      "sha256": "4de1b3cd8e3f583686c0b432c81c7ceee5b73781088788c1559fd44ebabc7096",
+      "package": "com.android.contacts",
+      "version_name": "1.7.31",
+      "min_sdk": "21",
+      "target_sdk": "28",
+      "launchable_activity": "com.android.contacts.activities.PeopleActivity"
+    },
+    {
+      "path": "/product/priv-app/EmergencyInfo/EmergencyInfo.apk",
+      "bytes": 7271132,
+      "sha256": "f4f507acab4a5c73566940ed04c9b6e4a6fad33d475ed65825edf9f0a7503939",
+      "package": "com.android.emergency",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/GmsCore/GmsCore.apk",
+      "bytes": 84793082,
+      "sha256": "a0dae9fb3c0044a070d3b71c84f12f338ebefd19e8aab13d019f3a212c49c272",
+      "package": "com.google.android.gms",
+      "version_name": "20.04.14 (120300-294335909)",
+      "min_sdk": "29",
+      "target_sdk": "29",
+      "launchable_activity": "com.google.android.gms.bugreport.BugreportActivity"
+    },
+    {
+      "path": "/product/priv-app/GoogleDialer/GoogleDialer.apk",
+      "bytes": 29504362,
+      "sha256": "52f3da67696df38653950bc193721c17446cf9b2ac8e7efd9390ee424d26de1e",
+      "package": "com.google.android.dialer",
+      "version_name": "42.0.284275632",
+      "min_sdk": "24",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/priv-app/GoogleFeedback/GoogleFeedback.apk",
+      "bytes": 699514,
+      "sha256": "26cac31e16f398c033aeb3a046eb36404e7f82447a9b1e9ed753d3b857ddd94f",
+      "package": "com.google.android.feedback",
+      "version_name": "10-5771379",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/GoogleOneTimeInitializer/GoogleOneTimeInitializer.apk",
+      "bytes": 163696,
+      "sha256": "0df32a1ce51e2338f605ebc70780c59276d30cfaa1bdb8807f970a5feec4acbb",
+      "package": "com.google.android.onetimeinitializer",
+      "version_name": "10-5771379",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/GooglePartnerSetup/GooglePartnerSetup.apk",
+      "bytes": 1205507,
+      "sha256": "dcf66dce354e75089431280a4a4dace841728735a0d8e68fa55a6cc68ab050c9",
+      "package": "com.google.android.partnersetup",
+      "version_name": "10-6019755",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/GoogleRestore/GoogleRestore.apk",
+      "bytes": 5108206,
+      "sha256": "e768608061e488cd82c608868b80d8d7df35efc8c5391ca4c039920daee90fe0",
+      "package": "com.google.android.apps.restore",
+      "version_name": "1.0.290634092",
+      "min_sdk": "28",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk",
+      "bytes": 4296499,
+      "sha256": "b4ac1f66fd3295113e1cc7f2efcb7918aa805b73fcc2830c22989639e6a531d4",
+      "package": "com.google.android.gsf",
+      "version_name": "10-5771379",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/Phonesky/Phonesky.apk",
+      "bytes": 35349829,
+      "sha256": "a3c1b478556f39e833bdfab158afa103f936e188a5e0aa253907d4e7624492a0",
+      "package": "com.android.vending",
+      "version_name": "18.8.16-all [0] [PR] 294806574",
+      "min_sdk": "16",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/priv-app/SearchLauncherQRef/SearchLauncherQRef.apk",
+      "bytes": 9266028,
+      "sha256": "3e1fe52df5ae978a99eca9f6540ef6187e7c4b6332ad86808f1057d146d1527e",
+      "package": "com.android.launcher3",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "28"
+    },
+    {
+      "path": "/product/priv-app/Settings/Settings.apk",
+      "bytes": 52131100,
+      "sha256": "3dd57ecb18e3bf7891f15c7dcdf240144126456c5d7b0ed0587296f3b4c97ee9",
+      "package": "com.android.settings",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/SettingsIntelligence/SettingsIntelligence.apk",
+      "bytes": 2199545,
+      "sha256": "85de86a3eaf3284ed3078dff46f25deb4f647d4225a725f497f87ce077d65421",
+      "package": "com.android.settings.intelligence",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/SetupWizard/SetupWizard.apk",
+      "bytes": 5515511,
+      "sha256": "fe1928c35ad6219b90206bf32be46f8fb332a07ff3601449066e6de8dfafdcc5",
+      "package": "com.google.android.setupwizard",
+      "version_name": "229.294135555",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/StorageManager/StorageManager.apk",
+      "bytes": 6867506,
+      "sha256": "25d7ff64a0bab45aea1e6c9df122a4f80481453a5e0c86d3d81f78fc8186a56b",
+      "package": "com.android.storagemanager",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/SystemUI/SystemUI.apk",
+      "bytes": 20831562,
+      "sha256": "defbee195c3590cfc458fb26d5cbbe9fa78e146b9b4ae7e51fabfb67b17ddf75",
+      "package": "com.android.systemui",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    },
+    {
+      "path": "/product/priv-app/Velvet/Velvet.apk",
+      "bytes": 138288969,
+      "sha256": "e88202b7f606f3dd8bcf2484de73b097d2d11812b8a099afe636c9d05bdf07db",
+      "package": "com.google.android.googlequicksearchbox",
+      "version_name": "10.97.8.21.arm",
+      "min_sdk": "21",
+      "target_sdk": "28",
+      "launchable_activity": "com.google.android.googlequicksearchbox.VoiceSearchActivity"
+    },
+    {
+      "path": "/product/priv-app/WallpaperCropper/WallpaperCropper.apk",
+      "bytes": 131938,
+      "sha256": "b30e318bab2b5c3266e02de06a8b4ddd88844b974b077a4c2c91a6cea04374c7",
+      "package": "com.android.wallpapercropper",
+      "version_name": "10",
+      "min_sdk": "29",
+      "target_sdk": "29"
+    }
+  ],
+  "google_core_packages": {
+    "com.android.vending": true,
+    "com.google.android.gms": true,
+    "com.google.android.gsf": true
+  },
+  "google_core_present": true,
+  "gapps_already_in_donor": true,
+  "gapps_operation_device_tested": false,
+  "settings_framework_class_check": {
+    "inspected_containers": [
+      {
+        "path": "/apex/com.android.conscrypt/javalib/conscrypt.jar",
+        "defined_class_count": 313
+      },
+      {
+        "path": "/apex/com.android.media/javalib/updatable-media.jar",
+        "defined_class_count": 57
+      },
+      {
+        "path": "/apex/com.android.runtime.debug/javalib/apache-xml.jar",
+        "defined_class_count": 658
+      },
+      {
+        "path": "/apex/com.android.runtime.debug/javalib/bouncycastle.jar",
+        "defined_class_count": 1064
+      },
+      {
+        "path": "/apex/com.android.runtime.debug/javalib/core-libart.jar",
+        "defined_class_count": 1946
+      },
+      {
+        "path": "/apex/com.android.runtime.debug/javalib/core-oj.jar",
+        "defined_class_count": 3575
+      },
+      {
+        "path": "/apex/com.android.runtime.debug/javalib/okhttp.jar",
+        "defined_class_count": 241
+      },
+      {
+        "path": "/framework/am.jar",
+        "defined_class_count": 14
+      },
+      {
+        "path": "/framework/android.hardware.wifi.hostapd-V1.0-java.jar",
+        "defined_class_count": 221
+      },
+      {
+        "path": "/framework/android.hidl.base-V1.0-java.jar",
+        "defined_class_count": 5
+      },
+      {
+        "path": "/framework/android.hidl.manager-V1.0-java.jar",
+        "defined_class_count": 14
+      },
+      {
+        "path": "/framework/android.test.base.jar",
+        "defined_class_count": 29
+      },
+      {
+        "path": "/framework/android.test.mock.jar",
+        "defined_class_count": 15
+      },
+      {
+        "path": "/framework/android.test.runner.jar",
+        "defined_class_count": 64
+      },
+      {
+        "path": "/framework/appwidget.jar",
+        "defined_class_count": 4
+      },
+      {
+        "path": "/framework/bmgr.jar",
+        "defined_class_count": 10
+      },
+      {
+        "path": "/framework/bu.jar",
+        "defined_class_count": 1
+      },
+      {
+        "path": "/framework/com.android.future.usb.accessory.jar",
+        "defined_class_count": 2
+      },
+      {
+        "path": "/framework/com.android.location.provider.jar",
+        "defined_class_count": 21
+      },
+      {
+        "path": "/framework/com.android.media.remotedisplay.jar",
+        "defined_class_count": 4
+      },
+      {
+        "path": "/framework/com.android.mediadrm.signer.jar",
+        "defined_class_count": 3
+      },
+      {
+        "path": "/framework/com.android.nfc_extras.jar",
+        "defined_class_count": 9
+      },
+      {
+        "path": "/framework/content.jar",
+        "defined_class_count": 12
+      },
+      {
+        "path": "/framework/dpm.jar",
+        "defined_class_count": 1
+      },
+      {
+        "path": "/framework/ethernet-service.jar",
+        "defined_class_count": 27
+      },
+      {
+        "path": "/framework/ext.jar",
+        "defined_class_count": 622
+      },
+      {
+        "path": "/framework/framework.jar",
+        "defined_class_count": 16712
+      },
+      {
+        "path": "/framework/hid.jar",
+        "defined_class_count": 8
+      },
+      {
+        "path": "/framework/ims-common.jar",
+        "defined_class_count": 62
+      },
+      {
+        "path": "/framework/input.jar",
+        "defined_class_count": 11
+      },
+      {
+        "path": "/framework/javax.obex.jar",
+        "defined_class_count": 25
+      },
+      {
+        "path": "/framework/locksettings.jar",
+        "defined_class_count": 2
+      },
+      {
+        "path": "/framework/media.jar",
+        "defined_class_count": 5
+      },
+      {
+        "path": "/framework/monkey.jar",
+        "defined_class_count": 84
+      },
+      {
+        "path": "/framework/org.apache.http.legacy.jar",
+        "defined_class_count": 451
+      },
+      {
+        "path": "/framework/requestsync.jar",
+        "defined_class_count": 6
+      },
+      {
+        "path": "/framework/services.jar",
+        "defined_class_count": 6179
+      },
+      {
+        "path": "/framework/sm.jar",
+        "defined_class_count": 3
+      },
+      {
+        "path": "/framework/svc.jar",
+        "defined_class_count": 10
+      },
+      {
+        "path": "/framework/telecom.jar",
+        "defined_class_count": 1
+      },
+      {
+        "path": "/framework/telephony-common.jar",
+        "defined_class_count": 1324
+      },
+      {
+        "path": "/framework/uiautomator.jar",
+        "defined_class_count": 383
+      },
+      {
+        "path": "/framework/vendor.huawei.hardware.biometrics.fingerprint-V2.1-java.jar",
+        "defined_class_count": 26
+      },
+      {
+        "path": "/framework/vendor.huawei.hardware.tp-V1.0-java.jar",
+        "defined_class_count": 20
+      },
+      {
+        "path": "/framework/vendor.qti.hardware.radio.am-V1.0-java.jar",
+        "defined_class_count": 11
+      },
+      {
+        "path": "/framework/vendor.qti.qcril.am-V1.0-java.jar",
+        "defined_class_count": 11
+      },
+      {
+        "path": "/framework/voip-common.jar",
+        "defined_class_count": 79
+      },
+      {
+        "path": "/framework/vr.jar",
+        "defined_class_count": 1
+      },
+      {
+        "path": "/framework/wifi-service.jar",
+        "defined_class_count": 2034
+      }
+    ],
+    "referenced_external_classes": 842,
+    "available_donor_classes": 35997,
+    "unresolved_class_descriptors": [
+      "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;",
+      "Lcom/android/internal/inputmethod/InputMethodUtils$InputMethodSettings;",
+      "Lcom/android/internal/inputmethod/InputMethodUtils;",
+      "Llibcore/util/TimeZoneFinder;"
+    ],
+    "missing_class_member_references": [
+      {
+        "kind": "field",
+        "class": "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;",
+        "name": "TABLE_PACKAGES_COLUMNS",
+        "type": "[Ljava/lang/String;"
+      },
+      {
+        "kind": "field",
+        "class": "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;",
+        "name": "TABLE_PERMISSIONS_COLUMNS",
+        "type": "[Ljava/lang/String;"
+      },
+      {
+        "kind": "field",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "SUBTYPE_MODE_ANY",
+        "type": "Ljava/lang/String;"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils$InputMethodSettings;",
+        "name": "<init>",
+        "descriptor": "(Landroid/content/res/Resources;Landroid/content/ContentResolver;Ljava/util/HashMap;Ljava/util/ArrayList;IZ)V"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils$InputMethodSettings;",
+        "name": "getEnabledInputMethodListLocked",
+        "descriptor": "()Ljava/util/ArrayList;"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "containsSubtypeOf",
+        "descriptor": "(Landroid/view/inputmethod/InputMethodInfo;Ljava/util/Locale;ZLjava/lang/String;)Z"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "getLanguageFromLocaleString",
+        "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "isSystemIme",
+        "descriptor": "(Landroid/view/inputmethod/InputMethodInfo;)Z"
+      },
+      {
+        "kind": "method",
+        "class": "Lcom/android/internal/inputmethod/InputMethodUtils;",
+        "name": "isSystemImeThatHasSubtypeOf",
+        "descriptor": "(Landroid/view/inputmethod/InputMethodInfo;Landroid/content/Context;ZLjava/util/Locale;ZLjava/lang/String;)Z"
+      },
+      {
+        "kind": "method",
+        "class": "Llibcore/util/TimeZoneFinder;",
+        "name": "getInstance",
+        "descriptor": "()Llibcore/util/TimeZoneFinder;"
+      },
+      {
+        "kind": "method",
+        "class": "Llibcore/util/TimeZoneFinder;",
+        "name": "lookupTimeZoneIdsByCountry",
+        "descriptor": "(Ljava/lang/String;)Ljava/util/List;"
+      }
+    ],
+    "member_signatures_checked": false,
+    "reflection_resources_and_vendor_services_checked": false,
+    "missing_class_list_is_conservative_including_compile_only_annotations": true
+  },
+  "runtime_apex_linker_candidates": [
+    {
+      "path": "/apex/com.android.runtime.debug/bin/linker",
+      "elf": {
+        "bits": 32,
+        "machine": 40,
+        "binder_write_read_ioctl_literals": []
+      }
+    }
+  ],
+  "donor_free_filesystem_bytes": 64212992,
+  "donor_unchanged_during_audit": true
+}

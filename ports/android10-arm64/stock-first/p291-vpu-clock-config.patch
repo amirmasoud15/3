@@ -1,0 +1,58 @@
+--- a/drivers/amlogic/media/common/vpu/vpu.c
++++ b/drivers/amlogic/media/common/vpu/vpu.c
+@@ -1319,27 +1319,35 @@
+ 	unsigned int val;
+ 	struct device_node *vpu_np;
+ 
++	/* Validate defaults before using either a DT level or the fallback. */
++	if (!vpu_conf.data || !vpu_conf.data->clk_level_max ||
++	    vpu_conf.data->clk_level_max > ARRAY_SIZE(vpu_clk_table) ||
++	    vpu_conf.data->clk_level_dft >= vpu_conf.data->clk_level_max)
++		return -EINVAL;
++
+ 	vpu_np = pdev->dev.of_node;
+ 	if (!vpu_np) {
+ 		VPUERR("don't find vpu node\n");
+ 		return -1;
+ 	}
+ 
++	val = vpu_conf.data->clk_level_dft;
+ 	ret = of_property_read_u32(vpu_np, "clk_level", &val);
+ 	if (ret) {
++		/* Do not depend on an erroring property reader preserving val. */
++		val = vpu_conf.data->clk_level_dft;
+ 		VPUPR("don't find clk_level, use default setting\n");
+-	} else {
+-		if (val >= vpu_conf.data->clk_level_max) {
+-			VPUERR("clk_level is out of support, set to default\n");
+-			val = vpu_conf.data->clk_level_dft;
+-		}
+-
+-		vpu_conf.clk_level = val;
+-	}
++	} else if (val >= vpu_conf.data->clk_level_max) {
++		VPUERR("clk_level is out of support, set to default\n");
++		val = vpu_conf.data->clk_level_dft;
++	}
++
++	vpu_conf.clk_level = val;
+ 	VPUPR("load vpu_clk: %uHz(%u)\n",
+ 		vpu_clk_table[val].freq, vpu_conf.clk_level);
+ 
+-	return ret;
++	/* A missing/malformed property is recovered using the validated default. */
++	return 0;
+ }
+ 
+ static void vpu_clktree_init(struct device *dev)
+@@ -2010,7 +2018,9 @@
+ 	spin_lock_init(&vpu_mem_lock);
+ 	spin_lock_init(&vpu_clk_gate_lock);
+ 
+-	get_vpu_config(pdev);
++	ret = get_vpu_config(pdev);
++	if (ret)
++		return ret;
+ 
+ 	ret = vpu_power_init_check();
+ 	vpu_clktree_init(&pdev->dev);

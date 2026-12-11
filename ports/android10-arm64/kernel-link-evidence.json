@@ -1,0 +1,188 @@
+{
+  "scope": "Complete reference kernel/module link; NOT an M302A flashable Android10 release",
+  "run_id": 47795644077,
+  "job_id": 146548612400,
+  "conclusion": "success",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47795644077",
+  "commit": "37a75a7209aacd8475aa00bd84cb617b38c0ff72",
+  "reference_profile": {
+    "stage": "P00-reference-link",
+    "repository": "LineageOS/android_kernel_amlogic_linux-4.9",
+    "commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "archive_sha256": "eb2e344d533892434a0f6571d494856083d11a6f0da83bdd4294699dde7cf3c0",
+    "architecture": "arm64",
+    "defconfig": "g12a_defconfig",
+    "localversion": "-arena-arm64-ref",
+    "required_config": [
+      "CONFIG_64BIT=y",
+      "CONFIG_COMPAT=y",
+      "CONFIG_MODULES=y",
+      "CONFIG_MODVERSIONS=y",
+      "CONFIG_CFG80211=y",
+      "CONFIG_ANDROID_BINDER_IPC=y",
+      "CONFIG_ANDROID_BINDER_DEVICES=\"binder,hwbinder,vndbinder\""
+    ],
+    "forbidden_config": [
+      "CONFIG_ANDROID_BINDER_IPC_32BIT=y"
+    ],
+    "external_modules": [
+      {
+        "stage": "P01",
+        "filename": "wlan_mt76x8_sdio.ko",
+        "aliases": [
+          "sdio:c*v037Ad7608*",
+          "sdio:c*v037Ad6602*"
+        ]
+      },
+      {
+        "stage": "P02",
+        "filename": "btmtksdio.ko",
+        "aliases": [
+          "sdio:c*v037Ad7668*"
+        ]
+      }
+    ],
+    "exact_board_configuration_verified": false,
+    "dtb_built_or_verified": false,
+    "boot_image_packaged": false,
+    "flash_approved": false,
+    "arm32_build_verified": false,
+    "safety": "Reference link experiment only. No device operations or changes to working images; a raw Image is not a board-compatible boot.img."
+  },
+  "kernel_source_edits": [
+    {
+      "file": "Makefile",
+      "old": "define filechk_kernel.release\n\techo \"$(KERNELVERSION)\"\nendef",
+      "new": "define filechk_kernel.release\n\techo \"$(KERNELVERSION)$$($(CONFIG_SHELL) $(srctree)/scripts/setlocalversion $(srctree))\"\nendef",
+      "count": 1,
+      "reason": "Vendor tree splits kernel.release (bare version) from kernel.release_full (LOCALVERSION). Include the configured local suffix in the real UTS_RELEASE/module vermagic so reference modules cannot be mistaken for a stock build. No CRC or kernel loader checks are bypassed."
+    }
+  ],
+  "source_edit_application_verified_locally": [
+    {
+      "file": "Makefile",
+      "reason": "Vendor tree splits kernel.release (bare version) from kernel.release_full (LOCALVERSION). Include the configured local suffix in the real UTS_RELEASE/module vermagic so reference modules cannot be mistaken for a stock build. No CRC or kernel loader checks are bypassed.",
+      "old_sha256": "8b7165223580692a9efe87c9a408998fea04dd276dcd8e702f750c23f4c80840",
+      "new_sha256": "a04b6c6a8006c2bb62f2f6c9520a3fb23a255b2a322b5fb54774e3ee707834eb"
+    }
+  ],
+  "verification": {
+    "stage": "P00-reference-link",
+    "state": "reference-kernel-and-modules-linked-NOT-FOR-FLASH",
+    "kernel_release": "4.9.337-arena-arm64-ref",
+    "kernel_source_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "kernel_config": {
+      "sha256": "97abc1a216bffdca7eff7ef9fc2a12e71872df33c5898cf5feef2a4b4adda6a7",
+      "size_bytes": 139815
+    },
+    "Image": {
+      "sha256": "d75823fc62e2443a67fba03758de07ec2647a2591149804e6632c4f4314566c8",
+      "size_bytes": 25212936
+    },
+    "vmlinux": {
+      "sha256": "cf42eb650b286f4a8d3ca52976d845378334f619ec488f90a0b07d72f4f1f378",
+      "size_bytes": 224541640,
+      "elf_bits": 64,
+      "machine": "EM_AARCH64",
+      "elf_type": "ET_DYN",
+      "relocatable_config": true,
+      "executable_entry_checked": true
+    },
+    "Module.symvers": {
+      "sha256": "bd25c321bfad3330207ac22d443e65a69243a4ef5071e7987739c96e0b278a05",
+      "size_bytes": 545041
+    },
+    "kernel_export_count": 10026,
+    "modules": {
+      "P01": {
+        "sha256": "5752ad8f338f947de4524bf6b892124dd3827e39b0973723daa4927c12e889a9",
+        "size_bytes": 41106472,
+        "elf_bits": 64,
+        "machine": "EM_AARCH64",
+        "vermagic": "4.9.337-arena-arm64-ref SMP preempt mod_unload modversions aarch64",
+        "aliases": [
+          "sdio:c*v037Ad7608*",
+          "sdio:c*v037Ad6602*"
+        ],
+        "versioned_symbol_count": 200,
+        "checked_kernel_import_count": 199,
+        "kernel_symbol_crcs_match": true,
+        "board_install_approved": false,
+        "hardware_tested": false
+      },
+      "P02": {
+        "sha256": "17142b73b1bf32d809a96bfd09e26c299cc062b77d30c2f480cf83ecc3ef8860",
+        "size_bytes": 968656,
+        "elf_bits": 64,
+        "machine": "EM_AARCH64",
+        "vermagic": "4.9.337-arena-arm64-ref SMP preempt mod_unload modversions aarch64",
+        "aliases": [
+          "sdio:c*v037Ad7666*",
+          "sdio:c*v037Ad7668*",
+          "sdio:c*v037Ad6632*",
+          "sdio:c*v037Ad6630*"
+        ],
+        "versioned_symbol_count": 91,
+        "checked_kernel_import_count": 90,
+        "kernel_symbol_crcs_match": true,
+        "board_install_approved": false,
+        "hardware_tested": false
+      }
+    },
+    "board_dt_verified": false,
+    "android10_runtime_verified": false,
+    "hardware_tested": false,
+    "boot_image_created": false,
+    "flash_approved": false,
+    "new_arm32_build_performed": false
+  },
+  "artifacts": [
+    {
+      "id": 16049980853,
+      "name": "ARM64-reference-kernel-modules-NOT-FOR-FLASH",
+      "size_bytes": 24197060,
+      "expires_at": "2026-12-21T10:10:37Z",
+      "github_url": "https://github.com/amirmasoud15/3/actions/runs/47795644077/artifacts/16049980853",
+      "github_artifact_digest": "sha256:51afce572ed0c58483c1a85bd20d5dbd22922a4731c076f1d04f766e318ea8ab"
+    }
+  ],
+  "package_contents": [
+    "raw ARM64 Image",
+    "System.map",
+    "Module.symvers",
+    "kernel-config",
+    "modules/wlan_mt76x8_sdio.ko",
+    "modules/btmtksdio.ko",
+    "verification report",
+    "source commits, preparation tools, patches and licenses"
+  ],
+  "not_included": [
+    "board-specific verified DTB",
+    "Android boot.img",
+    "firmware/calibration",
+    "Android HAL or userspace",
+    "userdata or stock binary backup"
+  ],
+  "stock_boot_partition_size_bytes": 16777216,
+  "raw_image_exceeds_stock_boot_partition": true,
+  "compression_and_boot_packaging_verified": false,
+  "warning_review_complete": false,
+  "board_install_approved": false,
+  "working_dump_modified": false,
+  "host_tests": {
+    "count": 130,
+    "failures": 0,
+    "skips": 5,
+    "not_hardware_tests": true
+  },
+  "previous_attempts": [
+    {
+      "run_id": 47792795257,
+      "result": "kernel and both module link steps passed; verifier failed, original exception not captured"
+    },
+    {
+      "run_id": 47794300966,
+      "result": "kernel and both module link steps passed; verifier rejected missing reference suffix in real kernel.release"
+    }
+  ]
+}

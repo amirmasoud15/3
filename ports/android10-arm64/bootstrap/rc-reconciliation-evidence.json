@@ -1,0 +1,35 @@
+{
+  "scope": "Two scoped RC collision fixes, NOT complete Android10 ramdisk or boot",
+  "implementation_revision": "40411a8fb441a049e5ad9489a8f3d8a4dc0fe467",
+  "workflow": ".github/workflows/android10-ramdisk-reconcile.yml",
+  "run_id": 47869378244,
+  "job_id": 146804354735,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47869378244",
+  "conclusion": "success",
+  "inputs": {
+    "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+    "actual_ci_system_sha256": "a7776c50daaee4d2a900637d1abe712e3b4e9014aa2b7ee11a70c883575e1142",
+    "actual_ci_system_is_original_pinned_aosp10_not_slim": true,
+    "slim_system_accepted_by_tool_but_not_exercised_in_this_run": true
+  },
+  "staged_changes": [
+    "Remove import /init.${ro.zygote}.rc from stock root init.rc after checking one system-owned Q zygote import and both ABI service commands",
+    "Remove legacy BOOTCLASSPATH and SYSTEMSERVERCLASSPATH exports from stock init.environ.rc after checking Q system-owned classpath exports and APEX path presence"
+  ],
+  "validation_limits": [
+    "Textual guards are not an exhaustive RC import/trigger graph or init parser execution",
+    "No static ARM64 first-stage init has been built or substituted",
+    "Full Q root rc, property precedence, SELinux and mount namespace migration remains incomplete",
+    "CI staged files and patch into an artifact; artifact binary download is blocked in the agent sandbox, so no output hashes are claimed here",
+    "No cpio, boot image, dump, emulator run or physical hardware boot was produced"
+  ],
+  "tests": {"local_total": 265, "local_passed": 264, "local_skipped": 1, "new_tests_passed": 8},
+  "static_first_stage_init_built": false,
+  "complete_root_rc_migration": false,
+  "ramdisk_created": false,
+  "android10_boot_image_created": false,
+  "dump_created": false,
+  "device_written": false,
+  "hardware_tested": false,
+  "flash_approved": false
+}

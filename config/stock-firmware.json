@@ -1,0 +1,18 @@
+{
+  "system.img": {
+    "size": 1610612736,
+    "md5": "2823e2be84407dd6e48419cea1b2ad5e"
+  },
+  "vendor.img": {
+    "size": 335544320,
+    "md5": "42a5ef9a81c1882be3e71fa7eff12d72"
+  },
+  "odm.img": {
+    "size": 134217728,
+    "md5": "93d208d625d645dc5657957fac2bcc9f"
+  },
+  "product.img": {
+    "size": 134217728,
+    "md5": "1fa4950b999c86b0f344cf031558cdbf"
+  }
+}

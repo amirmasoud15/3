@@ -1,0 +1,45 @@
+{
+  "scope": "Actual ARM64 standalone HDMI data probe only; NOT integrated board kernel or boot",
+  "run_id": 47832199988,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47832199988",
+  "job_id": 146673705576,
+  "conclusion": "success",
+  "source_revision": "f30d8f3071a9466aa51a5f2ea4b1da96bf3c3837",
+  "object_verification": {
+    "scope": "ARM64 compiled numeric-data probe, NOT linked HDMI driver or kernel",
+    "machine": "EM_AARCH64",
+    "elf_bits": 64,
+    "struct_entry_bytes": 16,
+    "stock_slots_checked": 9,
+    "stock_values_match_arm64_object": true,
+    "object_sha256": "55448d13325e2c277d5451a6d4d13123d72b5a1d537017bb6a157e8aacb50681",
+    "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+    "new_reference_sentinel_verified": true,
+    "driver_selector_integrated": false,
+    "hdmi_driver_behavior_ported": false,
+    "kernel_linked_with_this_data": false,
+    "boot_image_created": false,
+    "hardware_tested": false,
+    "flash_approved": false
+  },
+  "host_tests": {
+    "command": "PATH=/usr/sbin:/sbin:$PATH PYTHONPATH=.cache/probe-python python3 -m unittest discover -s tests -q",
+    "total": 198,
+    "passed": 196,
+    "skipped": 2,
+    "failed": 0
+  },
+  "artifacts": [
+    {
+      "id": 16064214208,
+      "name": "Stock-first-GXLX2-data-audit-NOT-A-BOOT",
+      "size_in_bytes": 5333,
+      "digest": "sha256:d0b1d83995db56391b9b647b3d8d043f22d0cafee3dc7062ebc15e0a49328d0b",
+      "expired": false
+    }
+  ],
+  "stock_equivalent_arm64_kernel_complete": false,
+  "android10_boot_image_created": false,
+  "hardware_tested": false,
+  "flash_approved": false
+}

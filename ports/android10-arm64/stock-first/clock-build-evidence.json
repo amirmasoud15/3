@@ -1,0 +1,300 @@
+{
+  "scope": "Four stock-derived clock/PHY corrections in a full ARM64 REFERENCE link; NOT full clock-mode/HDMI/board parity or Android10 boot",
+  "run_id": 47842321582,
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47842321582",
+  "job_id": 146708922722,
+  "conclusion": "success",
+  "source_revision": "0c07dd38fdd937920738e9db8f9911fcbe0c85d0",
+  "source_profile_sha256": "575576cfb29d5e56aca47278514a0e7f9a859ef1b9eb19ff56abafd9ed014c23",
+  "source_generator_sha256": "49329dd404b010ad3b5e42d2260573a1bb9bd77a00c3b902536d8c0c740602be",
+  "stock_trace_emulator_sha256": "09e7bdbdc138f64e8174cfff4339e632cd6caeae2298a1ae9094806d813d50a9",
+  "native_c_comparator_sha256": "b715204d25f146b4d5eb3af2c67bb6b4ef3c28dbfa25d477d7759961b801693a",
+  "source_preparation_stage": {
+    "scope": "Stock-derived GXLX2 HDMI PLL dispatch, PHY initialization and FE clock operand stage; NOT full HDMI/board parity",
+    "changes": [
+      {
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+        "before_sha256": "83e8183086a88d68b88d818c5eb99685c327ea2003dc8230d1dbe6229a5a486c",
+        "after_sha256": "e80a1a0e3295e2a2eb616e2b3dd0531741769f44de2f04bccbbe6940563ec976"
+      },
+      {
+        "file": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+        "before_sha256": "5b46bcf101cee52526620d39ddfafa8c6b575fbd8b40a120c96f9a01cd61abc0",
+        "after_sha256": "5360a46386297ef073f40d06290cf817f9c00e5bc468b8280739de8c076e9d56"
+      }
+    ],
+    "missing_hpll_sspll_dispatch_cases_added": 2,
+    "gxlx2_phy_bit17_intermediate_set_removed": true,
+    "gxlx2_fe_clock_stock_fixed_divider_restored": true,
+    "legacy_ids_0_through_15_source_paths_preserved": true,
+    "whole_chip_alias_added": false,
+    "mmio_and_pinio_default_off_gate_retained": true,
+    "phy_clock_hardware_parity_verified": false,
+    "full_hdmi_port_complete": false,
+    "kernel_linked": false,
+    "boot_image_created": false,
+    "hardware_tested": false,
+    "flash_approved": false
+  },
+  "stock_vs_native_c_trace_comparison": {
+    "scope": "Bounded stock ARM helper emulation vs transformed native C register-call traces; NOT hardware PLL/PHY validation",
+    "profile_sha256": "575576cfb29d5e56aca47278514a0e7f9a859ef1b9eb19ff56abafd9ed014c23",
+    "stock_corpus_sha256": "6733a2bd4eb9b308167840ed08f788bcd1660d0a52fa6d17de1cd21297ecd087",
+    "stock_comparison_cases": 432,
+    "pre_port_mismatch_cases": 266,
+    "pre_port_mismatch_operations": [
+      0,
+      1,
+      7,
+      8
+    ],
+    "old_id_differential_cases": 144,
+    "simulated_lock_policies": [
+      "immediate",
+      "after_two_reads",
+      "never_within_ten_polls"
+    ],
+    "all_stock_register_call_traces_match": true,
+    "delays_counted_not_timed": true,
+    "stock_functions_emulated_in_bounded_interpreter_only": true,
+    "stock_arm32_code_installed_in_arm64_kernel": false,
+    "phy_mode_selection_from_vic_and_full_clock_mode_tables_verified": false,
+    "hardware_tested": false,
+    "full_hdmi_port_complete": false,
+    "boot_image_created": false,
+    "flash_approved": false
+  },
+  "trace_method_details": {
+    "bounded_stock_helper_emulation_cases": 425,
+    "fe_cases_compared_to_reviewed_pinned_instruction_block": 7,
+    "emulator": "unicorn==2.1.4",
+    "per_case_instruction_limit": 50000,
+    "per_case_emulator_timeout_microseconds": 1000000,
+    "delays": "Only call count/order is compared; actual timing and PLL lock are not measured.",
+    "native_c_source": "Exact pinned register macros, unchanged GXL helpers, transformed dispatch/PHY prefix and FE helper; unrelated generation-specific helpers use named recording stubs."
+  },
+  "object_and_linked_kernel_verification": {
+    "object": {
+      "machine": "EM_AARCH64",
+      "elf_bits": 64,
+      "struct_entry_bytes": 16,
+      "stock_slots_checked": 9,
+      "stock_values_match_arm64_object": true,
+      "object_sha256": "a29ea97492e722304586703018166a74284ba5c25caee36056d7a996e266c454",
+      "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+      "new_reference_sentinel_verified": true,
+      "scope": "Actual kernel HDMI reg_ops.o numeric-map verification, not full driver behavior"
+    },
+    "linked_kernel": {
+      "scope": "Actual full kernel link with GXLX2 MMIO-stage source; NOT full board/HDMI parity",
+      "kernel_elf": {
+        "elf_bits": 64,
+        "machine": "EM_AARCH64",
+        "elf_type": "ET_DYN",
+        "relocatable_config": true,
+        "executable_entry_checked": true
+      },
+      "vmlinux_sha256": "b5bbb7f949df86e763e7847d6bcb801761840b96ada403c8144e5991d43f3ed8",
+      "stock_values_match_linked_kernel": true,
+      "register_functions_linked": [
+        "init_reg_map",
+        "hd_read_reg",
+        "hd_write_reg",
+        "hdmitx_rd_reg",
+        "hdmitx_wr_reg"
+      ],
+      "kernel_linked_with_this_data": true,
+      "hdmi_driver_behavior_fully_ported": false,
+      "phy_pll_vpu_parity_verified": false,
+      "boot_image_created": false,
+      "hardware_tested": false,
+      "flash_approved": false
+    }
+  },
+  "full_reference_link": {
+    "state": "gxlx-stock-data-port-linked-in-reference-kernel-NOT-FOR-FLASH",
+    "release": "4.9.337-arena-gxlx-clk",
+    "kernel": {
+      "elf_bits": 64,
+      "machine": "EM_AARCH64",
+      "elf_type": "ET_DYN",
+      "relocatable_config": true,
+      "executable_entry_checked": true
+    },
+    "Image": {
+      "sha256": "b38dbf6f5ab34ada7a07647e6933a7def202b6c476b3748883a2ca06506c38d6",
+      "size_bytes": 25290760
+    },
+    "kernel_config": {
+      "sha256": "2f0475ab31806e50f23bbdaa463c91554116dc4b39f7269e8e521d9c8a1b880b",
+      "size_bytes": 139888
+    },
+    "Module.symvers": {
+      "sha256": "bd25c321bfad3330207ac22d443e65a69243a4ef5071e7987739c96e0b278a05",
+      "size_bytes": 545041
+    },
+    "kernel_export_count": 10026,
+    "gxlx_init_and_tables_present_in_vmlinux": true,
+    "exact_board_config_verified": false,
+    "hardware_tested": false,
+    "boot_image_created": false,
+    "flash_approved": false,
+    "full_stock_parity_verified": false,
+    "external_modules_checked_in_this_step": false
+  },
+  "external_module_verification": {
+    "stage": "P00-reference-link",
+    "state": "reference-kernel-and-modules-linked-NOT-FOR-FLASH",
+    "kernel_release": "4.9.337-arena-gxlx-clk",
+    "kernel_source_commit": "f90a00481e81b9ac4ebeabb8e706a87e25249890",
+    "kernel_config": {
+      "sha256": "2f0475ab31806e50f23bbdaa463c91554116dc4b39f7269e8e521d9c8a1b880b",
+      "size_bytes": 139888
+    },
+    "Image": {
+      "sha256": "b38dbf6f5ab34ada7a07647e6933a7def202b6c476b3748883a2ca06506c38d6",
+      "size_bytes": 25290760
+    },
+    "vmlinux": {
+      "sha256": "b5bbb7f949df86e763e7847d6bcb801761840b96ada403c8144e5991d43f3ed8",
+      "size_bytes": 224675192,
+      "elf_bits": 64,
+      "machine": "EM_AARCH64",
+      "elf_type": "ET_DYN",
+      "relocatable_config": true,
+      "executable_entry_checked": true
+    },
+    "Module.symvers": {
+      "sha256": "bd25c321bfad3330207ac22d443e65a69243a4ef5071e7987739c96e0b278a05",
+      "size_bytes": 545041
+    },
+    "kernel_export_count": 10026,
+    "modules": {
+      "P01": {
+        "sha256": "c70882ea4899c5de31d7550e83acbdba4c66d72cb70d8202dff8927451a3d0de",
+        "size_bytes": 41098000,
+        "elf_bits": 64,
+        "machine": "EM_AARCH64",
+        "vermagic": "4.9.337-arena-gxlx-clk SMP preempt mod_unload modversions aarch64",
+        "aliases": [
+          "sdio:c*v037Ad7608*",
+          "sdio:c*v037Ad6602*"
+        ],
+        "versioned_symbol_count": 200,
+        "checked_kernel_import_count": 199,
+        "kernel_symbol_crcs_match": true,
+        "board_install_approved": false,
+        "hardware_tested": false
+      },
+      "P02": {
+        "sha256": "bac7a2b8892cef4e798b23e3c026c4a67848c80502ccf2f9429dcfebd237c5fa",
+        "size_bytes": 968392,
+        "elf_bits": 64,
+        "machine": "EM_AARCH64",
+        "vermagic": "4.9.337-arena-gxlx-clk SMP preempt mod_unload modversions aarch64",
+        "aliases": [
+          "sdio:c*v037Ad7666*",
+          "sdio:c*v037Ad7668*",
+          "sdio:c*v037Ad6632*",
+          "sdio:c*v037Ad6630*"
+        ],
+        "versioned_symbol_count": 91,
+        "checked_kernel_import_count": 90,
+        "kernel_symbol_crcs_match": true,
+        "board_install_approved": false,
+        "hardware_tested": false
+      },
+      "P06-gpu": {
+        "sha256": "f7b77b451a6cf3422b590940688210d01192e2ab4808f45acaf4eb72760d817c",
+        "size_bytes": 647816,
+        "elf_bits": 64,
+        "machine": "EM_AARCH64",
+        "vermagic": "4.9.337-arena-gxlx-clk SMP preempt mod_unload modversions aarch64",
+        "aliases": [
+          "of:N*T*Carm,mali-470C*",
+          "of:N*T*Carm,mali-470",
+          "of:N*T*Carm,mali-450C*",
+          "of:N*T*Carm,mali-450",
+          "of:N*T*Carm,mali-400C*",
+          "of:N*T*Carm,mali-400",
+          "of:N*T*Carm,mali-300C*",
+          "of:N*T*Carm,mali-300"
+        ],
+        "versioned_symbol_count": 188,
+        "checked_kernel_import_count": 187,
+        "kernel_symbol_crcs_match": true,
+        "board_install_approved": false,
+        "hardware_tested": false
+      }
+    },
+    "board_dt_verified": false,
+    "android10_runtime_verified": false,
+    "hardware_tested": false,
+    "boot_image_created": false,
+    "flash_approved": false,
+    "new_arm32_build_performed": false,
+    "scope": "All three modules relinked for the new GXLX stock-data reference kernel; NOT a board release",
+    "source_port": "ports/android10-arm64/board/port.json",
+    "external_modules_relinked_for_this_release": true
+  },
+  "prior_hpd_ddc_host_trace_regression": {
+    "scope": "Host execution of actual pinned C dispatch/GXL GPIO helpers with recording stubs; NOT physical HPD/DDC test",
+    "source_profile_sha256": "50c56e4fcbf5993e14fcb0874a1012df4041de4fd3c9db57368bd019989bae80",
+    "host_c_harness_sha256": "bcb61995a6a904357415b4299c2eaf3f0e617df3f299bcd95a40a2cf7cb1511e",
+    "cases_checked": 2508,
+    "stock_gxlx2_gpio_operand_traces_match": true,
+    "other_reference_dispatch_ids_preserved": true,
+    "unknown_commands_and_both_signal_levels_checked": true,
+    "hardware_tested": false,
+    "full_hdmi_port_complete": false,
+    "boot_image_created": false,
+    "flash_approved": false
+  },
+  "host_tests": {
+    "command": "PATH=/usr/sbin:/sbin:$PATH PYTHONPATH=.cache/probe-python python3 -m unittest discover -s tests -q",
+    "total": 218,
+    "passed": 217,
+    "skipped": 1,
+    "failed": 0,
+    "skip_count_note": "Installing Unicorn also enabled one previously skipped test.",
+    "hardware_test_substitute": false
+  },
+  "artifacts": [
+    {
+      "id": 16071022214,
+      "name": "GXLX2-HDMI-clock-PHY-link-reports-NOT-A-BOOT",
+      "size_in_bytes": 139624,
+      "digest": "sha256:c5ea21f1a15fd05f7855cc0570084d25b923dcac01a450c38d744fafd8111a75",
+      "expired": false
+    }
+  ],
+  "verification_limits": [
+    "Generic g12a reference build, not the final board-specific configuration.",
+    "All helper HPLL rates tested, but not the complete VIC-to-clock/PHY selection path or all mode tables.",
+    "Known mode-table blocker recorded separately in clock-table-audit.json, including a 1024x600 HPLL-rate mismatch.",
+    "No physical PLL lock, timing, EDID, hotplug, image output, VPU/media or Android10 runtime testing.",
+    "Normal HDMI main path built; DRM early-probe gate remains source/test-reviewed rather than a separate DRM build.",
+    "Report artifacts are source/reports only; no boot.img or installable Image/modules published."
+  ],
+  "next_clock_mode_table_audit": "ports/android10-arm64/stock-first/clock-table-audit.json",
+  "progress": {
+    "four_corrections_source_trace_link_gates_passed": 4,
+    "four_corrections_source_trace_link_gates_total": 4,
+    "four_corrections_source_trace_link_percent": 100,
+    "gates": [
+      "Pinned stock dispatch and operand evidence",
+      "Bounded stock vs native C trace regression with negative pre-port detection",
+      "Full AArch64 reference kernel link retaining stock MMIO and HPD/DDC stages",
+      "All three external modules relinked with ABI/CRC match"
+    ],
+    "entire_hdmi_clock_port_complete": false,
+    "hardware_validation_percent": 0,
+    "overall_stock_parity_percent": null
+  },
+  "stock_equivalent_arm64_kernel_complete": false,
+  "android10_boot_image_created": false,
+  "hardware_tested": false,
+  "device_written": false,
+  "working_v1_3_modified": false,
+  "flash_approved": false
+}

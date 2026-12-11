@@ -1,0 +1,58 @@
+[
+  {
+    "file": "include/linux/workqueue.h",
+    "old": "WORK_STRUCT_WQ_DATA_MASK = ~WORK_STRUCT_FLAG_MASK,",
+    "new": "WORK_STRUCT_WQ_DATA_MASK = ~((1UL << WORK_STRUCT_FLAG_BITS) - 1),",
+    "count": 1,
+    "reason": "Keep complement operand unsigned-long-sized before enum conversion on modern GCC. In the old expression, an int-sized enumerator can promote ~mask to negative signed int; combined with large positive enum values this widens the enum on ARM32. The replacement computes the intended pointer-width mask directly, without silencing pointer truncation diagnostics or changing bit positions."
+  },
+  {
+    "file": "arch/arm/mm/proc-v7.S",
+    "old": ".section \".proc.info.init\", #alloc",
+    "new": ".section \".proc.info.init\", \"a\"",
+    "count": 1,
+    "reason": "Use the current GNU assembler spelling for an allocatable ELF section. Section name, allocation flag and processor table contents are unchanged; no boot instruction or CPU feature is removed."
+  },
+  {
+    "file": "kernel/cgroup.c",
+    "old": "\tif (cft->file_offset) {\n\t\tstruct cgroup_file *cfile = (void *)css + cft->file_offset;",
+    "new": "\t/* Droidspaces/LXC also opens prefixed names on legacy noprefix mounts. */\n\tif (cft->ss && (cgrp->root->flags & CGRP_ROOT_NOPREFIX) &&\n\t    !(cft->flags & CFTYPE_NO_PREFIX)) {\n\t\tstruct kernfs_node *alias;\n\n\t\tsnprintf(name, CGROUP_FILE_NAME_MAX, \"%s.%s\",\n\t\t\t cft->ss->legacy_name, cft->name);\n\t\talias = kernfs_create_link(cgrp->kn, name, kn);\n\t\tif (IS_ERR(alias)) {\n\t\t\tkernfs_remove(kn);\n\t\t\treturn PTR_ERR(alias);\n\t\t}\n\t}\n\n\tif (cft->file_offset) {\n\t\tstruct cgroup_file *cfile = (void *)css + cft->file_offset;",
+    "count": 1,
+    "reason": "Adapt Droidspaces non-GKI cgroup prefix fix to this 4.9 layout. Use the real legacy controller name and fail/roll back if alias creation fails; leave normal mounts and CFTYPE_NO_PREFIX unchanged."
+  },
+  {
+    "file": "kernel/cgroup.c",
+    "old": "\tkernfs_remove_by_name(cgrp->kn, cgroup_file_name(cgrp, cft, name));\n}",
+    "new": "\t/* Mirror alias creation when controls are removed dynamically. */\n\tif (cft->ss && (cgrp->root->flags & CGRP_ROOT_NOPREFIX) &&\n\t    !(cft->flags & CFTYPE_NO_PREFIX)) {\n\t\tsnprintf(name, CGROUP_FILE_NAME_MAX, \"%s.%s\",\n\t\t\t cft->ss->legacy_name, cft->name);\n\t\tkernfs_remove_by_name(cgrp->kn, name);\n\t}\n\n\tkernfs_remove_by_name(cgrp->kn, cgroup_file_name(cgrp, cft, name));\n}",
+    "count": 1,
+    "reason": "Remove the Droidspaces compatibility alias before its target; avoid stale aliases across controller disable/re-enable and add-file error unwinding."
+  },
+  {
+    "file": "arch/arm/boot/compressed/head.S",
+    "old": ".section \".start\", #alloc, #execinstr",
+    "new": ".section \".start\", \"ax\"",
+    "count": 1,
+    "reason": "GNU assembler-compatible ELF allocation/execution flags for the unchanged ARM32 decompressor entry section."
+  },
+  {
+    "file": "arch/arm/boot/compressed/piggy.S",
+    "old": ".section .piggydata,#alloc",
+    "new": ".section .piggydata,\"a\"",
+    "count": 1,
+    "reason": "GNU assembler-compatible allocatable flag for the unchanged compressed kernel payload section."
+  },
+  {
+    "file": "arch/arm/Kconfig.debug",
+    "old": "config AMLOGIC_USER_FAULT\n\tbool \"Amlogic user fault helper\"\n\thelp\n\t  show more information when catch user fault. Including:\n\t  memory around all registers\n\t  maps with pc/lr\n\t  pfn for all virtual address of regirsters\n\n",
+    "new": "",
+    "count": 1,
+    "reason": "Remove the independent vendor userspace fault diagnostic from the mutually exclusive unwinder choice; it is not an unwinder."
+  },
+  {
+    "file": "arch/arm/Kconfig.debug",
+    "old": "choice\n\tprompt \"Choose kernel unwinder\"",
+    "new": "config AMLOGIC_USER_FAULT\n\tbool \"Amlogic user fault helper\"\n\thelp\n\t  show more information when catch user fault. Including:\n\t  memory around all registers\n\t  maps with pc/lr\n\t  pfn for all virtual address of regirsters\n\nchoice\n\tprompt \"Choose kernel unwinder\"",
+    "count": 1,
+    "reason": "Restore the stock AMLOGIC_USER_FAULT diagnostic as an independent option without disabling the real frame-pointer unwinder or function-graph tracing."
+  }
+]

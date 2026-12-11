@@ -1,0 +1,37 @@
+[
+  {
+    "file": "platform/meson_bu/mali_clock.c",
+    "old": "\tret = of_property_read_u32(gpu_dn,\"def_clk\",\n\t\t\t&mpdata->def_clock);\n\tif (ret) {",
+    "new": "\tret = of_property_read_u32(gpu_dn,\"def_clk\",\n\t\t\t&mpdata->def_clock);\n\t/* Older GX vendor DTs use def_clock; preserve def_clk precedence. */\n\tif (ret)\n\t\tret = of_property_read_u32(gpu_dn, \"def_clock\",\n\t\t\t\t&mpdata->def_clock);\n\tif (ret) {",
+    "count": 2,
+    "reason": "Stock three DTBs use def_clock, not def_clk; use the stock index instead of silently defaulting."
+  },
+  {
+    "file": "platform/meson_bu/mali_clock.c",
+    "old": "\tof_get_property(gpu_dn, \"tbl\", &length);\n\n\tlength = length /sizeof(u32);",
+    "new": "\tif (!of_get_property(gpu_dn, \"tbl\", &length) ||\n\t    length < 2 * sizeof(u32) || length % sizeof(u32)) {\n\t\tdev_err(&pdev->dev, \"missing or invalid GPU DVFS table\\n\");\n\t\treturn -EINVAL;\n\t}\n\n\tlength = length /sizeof(u32);",
+    "count": 2,
+    "reason": "Reject absent, one-entry or misaligned tables before defaults size-2 and array access; not a full DT semantic validator."
+  },
+  {
+    "file": "platform/meson_bu/platform_gx.c",
+    "old": "int mali_meson_init_start(struct platform_device* ptr_plt_dev)\n{\n    dev_set_drvdata(&ptr_plt_dev->dev, &mali_plat_data);\n    mali_dt_info(ptr_plt_dev, &mali_plat_data);\n    mali_clock_init_clk_tree(ptr_plt_dev);\n    return 0;\n}",
+    "new": "int mali_meson_init_start(struct platform_device* ptr_plt_dev)\n{\n    int ret;\n\n    dev_set_drvdata(&ptr_plt_dev->dev, &mali_plat_data);\n    ret = mali_dt_info(ptr_plt_dev, &mali_plat_data);\n    if (ret)\n        return ret;\n    return mali_clock_init_clk_tree(ptr_plt_dev);\n}",
+    "count": 1,
+    "reason": "Propagate DT/clock setup errors rather than continuing with missing platform data."
+  },
+  {
+    "file": "platform/meson_bu/meson_main2.c",
+    "old": "\terr = mali_meson_init_start(device);\n\tif (0 != err) printk(\"mali init failed\\n\");\n\terr = mali_meson_get_gpu_data(&mali_gpu_data);\n\tif (0 != err) printk(\"mali get gpu data failed\\n\");",
+    "new": "\terr = mali_meson_init_start(device);\n\tif (err) {\n\t\tdev_err(&device->dev, \"mali init failed: %d\\n\", err);\n\t\treturn err;\n\t}\n\terr = mali_meson_get_gpu_data(&mali_gpu_data);\n\tif (err) {\n\t\tdev_err(&device->dev, \"mali get gpu data failed: %d\\n\", err);\n\t\treturn err;\n\t}",
+    "count": 1,
+    "reason": "Do not overwrite platform initialization failure with platform_device_add_data success."
+  },
+  {
+    "file": "common/mali_session.c",
+    "old": "\t\tttask = pid_task(find_vpid(session->pid), PIDTYPE_PID);\n\t\tif (ttask)\n\t\t\tstrncpy(task_comm, ttask->comm, sizeof(ttask->comm));\n\t\telse\n\t\t\tstrncpy(task_comm, task_default, sizeof(task_default));",
+    "new": "\t\t/* Protect the PID lookup and task lifetime; copy a terminated name. */\n\t\trcu_read_lock();\n\t\tttask = pid_task(find_vpid(session->pid), PIDTYPE_PID);\n\t\tif (ttask)\n\t\t\tget_task_comm(task_comm, ttask);\n\t\telse\n\t\t\tstrlcpy(task_comm, task_default, sizeof(task_comm));\n\t\trcu_read_unlock();",
+    "count": 1,
+    "reason": "Fix observed sizeof-source strncpy warning, use bounded terminated task name copy and hold RCU over task lookup/use."
+  }
+]

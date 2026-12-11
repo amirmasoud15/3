@@ -1,0 +1,18 @@
+{
+  "all_requested_container_options_resolved": true,
+  "missing_or_dropped_options": {},
+  "architecture_or_security_errors": {},
+  "build_input": "EXTRACTED STOCK CONFIG, not source defconfig",
+  "source_commit": "01f2925df36b70f0c250f9636ad811ee2d1e8bac",
+  "source_version": "4.9.113",
+  "source_repo": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
+  "droidspaces_reference_commit": "0fbda4015a33543162269fd229e08634934d2297",
+  "native_ARM32_requested": true,
+  "droidspaces_runtime_tested": false,
+  "full_hardware_parity_verified": false,
+  "upstream_non_GKI_patches_review_pending": false,
+  "cgroup_prefix_patch_adapted": true,
+  "qtaguid_patch_not_applicable_driver_absent": false,
+  "qtaguid_native_in_base": true,
+  "ready_for_flash": false
+}

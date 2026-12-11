@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Q Settings.readDefaultPreferredActivitiesLPw queries the real match set.
+     No guessed resolver set, root first-boot command or disabled fallback app. -->
+<preferred-activities>
+  <item name="org.arena.tvhome/.HomeActivity" match="100000" always="true" set="0">
+    <filter>
+      <action name="android.intent.action.MAIN" />
+      <cat name="android.intent.category.HOME" />
+      <cat name="android.intent.category.DEFAULT" />
+    </filter>
+  </item>
+</preferred-activities>

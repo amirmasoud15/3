@@ -1,0 +1,2398 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/47677835415",
+  "tool_commit": "a46cf11ef912a1c37487be6907ce5f49b3e7ccc3",
+  "cleanup_succeeded": true,
+  "evidence": {
+    "firmware_inventory": [
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/43458",
+        "type": "directory"
+      },
+      {
+        "bytes": 108,
+        "path": "/etc/wifi/43458/config.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 493449,
+        "path": "/etc/wifi/43458/fw_bcm43455c0_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 493449,
+        "path": "/etc/wifi/43458/fw_bcm43455c0_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 493449,
+        "path": "/etc/wifi/43458/fw_bcm43455c0_ag_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 1601,
+        "path": "/etc/wifi/43458/nvram_43458.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/4354",
+        "type": "directory"
+      },
+      {
+        "bytes": 108,
+        "path": "/etc/wifi/4354/config.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 628932,
+        "path": "/etc/wifi/4354/fw_bcm4354a1_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 628932,
+        "path": "/etc/wifi/4354/fw_bcm4354a1_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 628932,
+        "path": "/etc/wifi/4354/fw_bcm4354a1_ag_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 3341,
+        "path": "/etc/wifi/4354/nvram_ap6354.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/4356",
+        "type": "directory"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/4356/config.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 592051,
+        "path": "/etc/wifi/4356/fw_bcm4356a2_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 592051,
+        "path": "/etc/wifi/4356/fw_bcm4356a2_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 592051,
+        "path": "/etc/wifi/4356/fw_bcm4356a2_ag_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 2584,
+        "path": "/etc/wifi/4356/nvram_ap6356.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/43569",
+        "type": "directory"
+      },
+      {
+        "bytes": 663552,
+        "path": "/etc/wifi/43569/fw_bcm43569a2_ag.bin.trx",
+        "type": "regular"
+      },
+      {
+        "bytes": 663552,
+        "path": "/etc/wifi/43569/fw_bcm4358u_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 663552,
+        "path": "/etc/wifi/43569/fw_bcm4358u_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 663552,
+        "path": "/etc/wifi/43569/fw_bcm4358u_ag_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 2764,
+        "path": "/etc/wifi/43569/nvram_ap6269a2.nvm",
+        "type": "regular"
+      },
+      {
+        "bytes": 2764,
+        "path": "/etc/wifi/43569/nvram_ap62x8.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/4358",
+        "type": "directory"
+      },
+      {
+        "bytes": 94,
+        "path": "/etc/wifi/4358/config.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 556789,
+        "path": "/etc/wifi/4358/fw_bcm4358_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 556789,
+        "path": "/etc/wifi/4358/fw_bcm4358_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 556789,
+        "path": "/etc/wifi/4358/fw_bcm4358_ag_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 6336,
+        "path": "/etc/wifi/4358/nvram_4358.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/4359",
+        "type": "directory"
+      },
+      {
+        "bytes": 637347,
+        "path": "/etc/wifi/4359/fw_bcm4359c0_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 637347,
+        "path": "/etc/wifi/4359/fw_bcm4359c0_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 637347,
+        "path": "/etc/wifi/4359/fw_bcm4359c0_ag_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 5861,
+        "path": "/etc/wifi/4359/nvram_ap6398s.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/6212",
+        "type": "directory"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/6212/config.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 421861,
+        "path": "/etc/wifi/6212/fw_bcm43436b0.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 421861,
+        "path": "/etc/wifi/6212/fw_bcm43436b0_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 326074,
+        "path": "/etc/wifi/6212/fw_bcm43438a0.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 309352,
+        "path": "/etc/wifi/6212/fw_bcm43438a0_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 326074,
+        "path": "/etc/wifi/6212/fw_bcm43438a0_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 956,
+        "path": "/etc/wifi/6212/nvram.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 1212,
+        "path": "/etc/wifi/6212/nvram_ap6236.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/6255",
+        "type": "directory"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/6255/config.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 617600,
+        "path": "/etc/wifi/6255/fw_bcm43455c0_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 617600,
+        "path": "/etc/wifi/6255/fw_bcm43455c0_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 617600,
+        "path": "/etc/wifi/6255/fw_bcm43455c0_ag_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 575445,
+        "path": "/etc/wifi/6255/fw_bcm43456c5_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 575445,
+        "path": "/etc/wifi/6255/fw_bcm43456c5_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 1644,
+        "path": "/etc/wifi/6255/nvram_ap6255.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 2099,
+        "path": "/etc/wifi/6255/nvram_ap6256.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/62x2",
+        "type": "directory"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/62x2/config.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 400662,
+        "path": "/etc/wifi/62x2/fw_bcm43241b4_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 400662,
+        "path": "/etc/wifi/62x2/fw_bcm43241b4_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 400662,
+        "path": "/etc/wifi/62x2/fw_bcm43241b4_ag_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 2691,
+        "path": "/etc/wifi/62x2/nvram.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/6335",
+        "type": "directory"
+      },
+      {
+        "bytes": 47,
+        "path": "/etc/wifi/6335/config.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 567196,
+        "path": "/etc/wifi/6335/fw_bcm4339a0_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 567196,
+        "path": "/etc/wifi/6335/fw_bcm4339a0_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 567196,
+        "path": "/etc/wifi/6335/fw_bcm4339a0_ag_p2p.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 2373,
+        "path": "/etc/wifi/6335/nvram_ap6335.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/AP6271",
+        "type": "directory"
+      },
+      {
+        "bytes": 19164,
+        "path": "/etc/wifi/AP6271/clm_bcm43751a1_ag.blob",
+        "type": "regular"
+      },
+      {
+        "bytes": 824590,
+        "path": "/etc/wifi/AP6271/fw_bcm43751a1_ag.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 824590,
+        "path": "/etc/wifi/AP6271/fw_bcm43751a1_ag_apsta.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 7399,
+        "path": "/etc/wifi/AP6271/nvram_ap6271s.txt",
+        "type": "regular"
+      },
+      {
+        "bytes": 1541,
+        "path": "/etc/wifi/MT7601USTA.dat",
+        "type": "regular"
+      },
+      {
+        "bytes": 1477,
+        "path": "/etc/wifi/RT2870STA_7603.dat",
+        "type": "regular"
+      },
+      {
+        "bytes": 83,
+        "path": "/etc/wifi/bcm_supplicant.conf",
+        "type": "regular"
+      },
+      {
+        "bytes": 83,
+        "path": "/etc/wifi/bcm_supplicant_overlay.conf",
+        "type": "regular"
+      },
+      {
+        "bytes": 149,
+        "path": "/etc/wifi/icomm_supplicant_overlay.conf",
+        "type": "regular"
+      },
+      {
+        "bytes": 82,
+        "path": "/etc/wifi/p2p_supplicant.conf",
+        "type": "regular"
+      },
+      {
+        "bytes": 23,
+        "path": "/etc/wifi/p2p_supplicant_overlay.conf",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/qca6174",
+        "type": "directory"
+      },
+      {
+        "bytes": 568824,
+        "path": "/etc/wifi/qca6174/athwlan.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 8124,
+        "path": "/etc/wifi/qca6174/bdwlan30.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 25057,
+        "path": "/etc/wifi/qca6174/otp30.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 519928,
+        "path": "/etc/wifi/qca6174/qwlan30.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 331220,
+        "path": "/etc/wifi/qca6174/utf30.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/qca6174/wlan",
+        "type": "directory"
+      },
+      {
+        "bytes": 10234,
+        "path": "/etc/wifi/qca6174/wlan/cfg.dat",
+        "type": "regular"
+      },
+      {
+        "bytes": 16293,
+        "path": "/etc/wifi/qca6174/wlan/qcom_cfg.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 16293,
+        "path": "/etc/wifi/qca6174/wlan/qcom_cfg.ini.ok",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/qca9377",
+        "type": "directory"
+      },
+      {
+        "bytes": 8124,
+        "path": "/etc/wifi/qca9377/bdwlan30.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 25061,
+        "path": "/etc/wifi/qca9377/otp30.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 617152,
+        "path": "/etc/wifi/qca9377/qwlan30.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 367288,
+        "path": "/etc/wifi/qca9377/utf30.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/qca9377/wlan",
+        "type": "directory"
+      },
+      {
+        "bytes": 10234,
+        "path": "/etc/wifi/qca9377/wlan/cfg.dat",
+        "type": "regular"
+      },
+      {
+        "bytes": 12057,
+        "path": "/etc/wifi/qca9377/wlan/qcom_cfg.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 29776,
+        "path": "/etc/wifi/qca9377/wlan/qcom_wlan_nv.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/qca9379",
+        "type": "directory"
+      },
+      {
+        "bytes": 599904,
+        "path": "/etc/wifi/qca9379/athwlan.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 8124,
+        "path": "/etc/wifi/qca9379/fakeboar.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 25057,
+        "path": "/etc/wifi/qca9379/otp.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 354284,
+        "path": "/etc/wifi/qca9379/utf.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/qca9379/wlan",
+        "type": "directory"
+      },
+      {
+        "bytes": 10234,
+        "path": "/etc/wifi/qca9379/wlan/cfg.dat",
+        "type": "regular"
+      },
+      {
+        "bytes": 10119,
+        "path": "/etc/wifi/qca9379/wlan/qcom_cfg.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/ssv6051",
+        "type": "directory"
+      },
+      {
+        "bytes": 81200,
+        "path": "/etc/wifi/ssv6051/ssv6051-sw.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 2707,
+        "path": "/etc/wifi/ssv6051/ssv6051-wifi.cfg",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/ssv6x5x",
+        "type": "directory"
+      },
+      {
+        "bytes": 39808,
+        "path": "/etc/wifi/ssv6x5x/ssv6x5x-sw.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 2871,
+        "path": "/etc/wifi/ssv6x5x/ssv6x5x-wifi.cfg",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/etc/wifi/uwe5621",
+        "type": "directory"
+      },
+      {
+        "bytes": 6717,
+        "path": "/etc/wifi/uwe5621/wifi_23550001_2ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 6717,
+        "path": "/etc/wifi/uwe5621/wifi_23550001_3ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 6750,
+        "path": "/etc/wifi/uwe5621/wifi_23550002_2ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 6750,
+        "path": "/etc/wifi/uwe5621/wifi_23550002_3ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 6743,
+        "path": "/etc/wifi/uwe5621/wifi_23550003_2ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 6743,
+        "path": "/etc/wifi/uwe5621/wifi_23550003_3ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 6848,
+        "path": "/etc/wifi/uwe5621/wifi_56630000_2ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 6848,
+        "path": "/etc/wifi/uwe5621/wifi_56630000_3ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 6848,
+        "path": "/etc/wifi/uwe5621/wifi_56630001_2ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 6848,
+        "path": "/etc/wifi/uwe5621/wifi_56630001_3ant.ini",
+        "type": "regular"
+      },
+      {
+        "bytes": 82,
+        "path": "/etc/wifi/wpa_supplicant.conf",
+        "type": "regular"
+      },
+      {
+        "bytes": 38,
+        "path": "/etc/wifi/wpa_supplicant_overlay.conf",
+        "type": "regular"
+      },
+      {
+        "bytes": 1536,
+        "path": "/firmware/EEPROM_MT7663.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 1024,
+        "path": "/firmware/EEPROM_MT7668.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 19064,
+        "path": "/firmware/TxPwrLimit_MT76x8.dat",
+        "type": "regular"
+      },
+      {
+        "bytes": 51816,
+        "path": "/firmware/WIFI_RAM_CODE2_SDIO_MT7668.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 55880,
+        "path": "/firmware/WIFI_RAM_CODE2_USB_MT7668.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 440460,
+        "path": "/firmware/WIFI_RAM_CODE_MT7663.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 463080,
+        "path": "/firmware/WIFI_RAM_CODE_MT7668.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 1019,
+        "path": "/firmware/bt.cfg",
+        "type": "regular"
+      },
+      {
+        "bytes": 163872,
+        "path": "/firmware/fw_usb.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 191630,
+        "path": "/firmware/mt7663_patch_e2_hdr.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 152302,
+        "path": "/firmware/mt7668_patch_e1_hdr.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 178782,
+        "path": "/firmware/mt7668_patch_e2_hdr.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/firmware/qca9379",
+        "type": "directory"
+      },
+      {
+        "bytes": 0,
+        "path": "/firmware/qca9379/ar3k",
+        "type": "directory"
+      },
+      {
+        "bytes": 2247,
+        "path": "/firmware/qca9379/ar3k/nvm_tlv_usb_npl_1.0.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 35504,
+        "path": "/firmware/qca9379/ar3k/rampatch_tlv_usb_npl_1.0.tlv",
+        "type": "regular"
+      },
+      {
+        "bytes": 33,
+        "path": "/firmware/rtl8723b_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 46740,
+        "path": "/firmware/rtl8723b_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 106,
+        "path": "/firmware/rtl8723bs_VQ0_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 46236,
+        "path": "/firmware/rtl8723bs_VQ0_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 94,
+        "path": "/firmware/rtl8723bs_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 46104,
+        "path": "/firmware/rtl8723bs_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 67,
+        "path": "/firmware/rtl8723bu_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 56,
+        "path": "/firmware/rtl8723d_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 52840,
+        "path": "/firmware/rtl8723d_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 75,
+        "path": "/firmware/rtl8723ds_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 54548,
+        "path": "/firmware/rtl8723ds_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 94,
+        "path": "/firmware/rtl8761a_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 66740,
+        "path": "/firmware/rtl8761a_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 98,
+        "path": "/firmware/rtl8761at_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 67044,
+        "path": "/firmware/rtl8761at_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 68620,
+        "path": "/firmware/rtl8761au8192ee_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 70708,
+        "path": "/firmware/rtl8761au8812ae_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 69044,
+        "path": "/firmware/rtl8761au_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 81,
+        "path": "/firmware/rtl8761aw8192eu_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 71964,
+        "path": "/firmware/rtl8761aw8192eu_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 62,
+        "path": "/firmware/rtl8761b_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 32988,
+        "path": "/firmware/rtl8761b_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 81,
+        "path": "/firmware/rtl8761bt_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 33424,
+        "path": "/firmware/rtl8761bt_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 67,
+        "path": "/firmware/rtl8821a_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 41184,
+        "path": "/firmware/rtl8821a_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 90,
+        "path": "/firmware/rtl8821as_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 40744,
+        "path": "/firmware/rtl8821as_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 56,
+        "path": "/firmware/rtl8821c_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 43332,
+        "path": "/firmware/rtl8821c_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 75,
+        "path": "/firmware/rtl8821cs_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 45344,
+        "path": "/firmware/rtl8821cs_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 56,
+        "path": "/firmware/rtl8822b_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 54220,
+        "path": "/firmware/rtl8822b_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 75,
+        "path": "/firmware/rtl8822bs_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 45280,
+        "path": "/firmware/rtl8822bs_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 54,
+        "path": "/firmware/rtl8822c_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 59784,
+        "path": "/firmware/rtl8822c_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 73,
+        "path": "/firmware/rtl8822cs_config",
+        "type": "regular"
+      },
+      {
+        "bytes": 74664,
+        "path": "/firmware/rtl8822cs_fw",
+        "type": "regular"
+      },
+      {
+        "bytes": 889,
+        "path": "/firmware/wifi.cfg",
+        "type": "regular"
+      },
+      {
+        "bytes": 1264,
+        "path": "/firmware/woble_setting.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 1675,
+        "path": "/firmware/woble_setting_7663.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 0,
+        "path": "/lib/firmware/video",
+        "type": "directory"
+      },
+      {
+        "bytes": 76288,
+        "path": "/lib/firmware/video/h264_enc.bin",
+        "type": "regular"
+      },
+      {
+        "bytes": 1698816,
+        "path": "/lib/firmware/video/video_ucode.bin",
+        "type": "regular"
+      }
+    ],
+    "hotspot_failure_cause_proven": false,
+    "init_files": {
+      "/etc/init/android.hardware.wifi@1.0-service.rc": {
+        "bytes": 173,
+        "sha256": "51e16c30b99057e14de3aaabe5a90d56c4b65042e2b84f289a111c40b25d62d7",
+        "startup": [
+          {
+            "context": "service vendor.wifi_hal_legacy /vendor/bin/hw/android.hardware.wifi@1.0-service",
+            "statement": "service vendor.wifi_hal_legacy /vendor/bin/hw/android.hardware.wifi@1.0-service"
+          },
+          {
+            "context": "service vendor.wifi_hal_legacy /vendor/bin/hw/android.hardware.wifi@1.0-service",
+            "statement": "class hal"
+          },
+          {
+            "context": "service vendor.wifi_hal_legacy /vendor/bin/hw/android.hardware.wifi@1.0-service",
+            "statement": "user wifi"
+          },
+          {
+            "context": "service vendor.wifi_hal_legacy /vendor/bin/hw/android.hardware.wifi@1.0-service",
+            "statement": "group wifi gps"
+          }
+        ]
+      },
+      "/etc/init/hostapd.android.rc": {
+        "bytes": 599,
+        "sha256": "55768d655d9072056ee0b0e58cdb165118a165b4cf0cb501ce072f8063606442",
+        "startup": [
+          {
+            "context": "on post-fs-data",
+            "statement": "mkdir /data/vendor/wifi 0770 wifi wifi"
+          },
+          {
+            "context": "on post-fs-data",
+            "statement": "mkdir /data/vendor/wifi/hostapd 0770 wifi wifi"
+          },
+          {
+            "context": "on post-fs-data",
+            "statement": "mkdir /data/vendor/wifi/hostapd/sockets 0770 wifi wifi"
+          },
+          {
+            "context": "service hostapd /vendor/bin/hw/hostapd",
+            "statement": "service hostapd /vendor/bin/hw/hostapd"
+          },
+          {
+            "context": "service hostapd /vendor/bin/hw/hostapd",
+            "statement": "interface android.hardware.wifi.hostapd@1.0::IHostapd default"
+          },
+          {
+            "context": "service hostapd /vendor/bin/hw/hostapd",
+            "statement": "class main"
+          },
+          {
+            "context": "service hostapd /vendor/bin/hw/hostapd",
+            "statement": "user wifi"
+          },
+          {
+            "context": "service hostapd /vendor/bin/hw/hostapd",
+            "statement": "group wifi net_raw net_admin"
+          },
+          {
+            "context": "service hostapd /vendor/bin/hw/hostapd",
+            "statement": "disabled"
+          },
+          {
+            "context": "service hostapd /vendor/bin/hw/hostapd",
+            "statement": "oneshot"
+          }
+        ]
+      },
+      "/etc/init/hw/init.amlogic.board.rc": {
+        "bytes": 2109,
+        "sha256": "33f56911cf18b66533d6648f8563f909e5e2dad9ed21318911ecfc9c3bbc983c",
+        "startup": [
+          {
+            "context": "on early-boot",
+            "statement": "insmod /vendor/lib/modules/cfg80211.ko"
+          },
+          {
+            "context": "on property:persist.vendor.wifi_name=*",
+            "statement": "setprop ro.product.wifichiptype ${persist.vendor.wifi_name}"
+          }
+        ]
+      },
+      "/etc/init/hw/init.amlogic.media.rc": {
+        "bytes": 1270,
+        "sha256": "5aaf1d01d652dcff703b8da2e177fbf26a7a945b0eb14562cd248c4417ea6d61",
+        "startup": [
+          {
+            "context": "service tee_preload_fw /vendor/bin/tee_preload_fw",
+            "statement": "service tee_preload_fw /vendor/bin/tee_preload_fw"
+          },
+          {
+            "context": "service tee_preload_fw /vendor/bin/tee_preload_fw",
+            "statement": "class core"
+          },
+          {
+            "context": "service tee_preload_fw /vendor/bin/tee_preload_fw",
+            "statement": "user root"
+          },
+          {
+            "context": "service tee_preload_fw /vendor/bin/tee_preload_fw",
+            "statement": "group system"
+          },
+          {
+            "context": "service tee_preload_fw /vendor/bin/tee_preload_fw",
+            "statement": "oneshot"
+          }
+        ]
+      },
+      "/etc/init/hw/init.amlogic.rc": {
+        "bytes": 23110,
+        "sha256": "296f85edbee9677940bee88315892efa2468cf2ed840e3641f2c5082b7f807d8",
+        "startup": [
+          {
+            "context": "",
+            "statement": "import /vendor/etc/init/hw/init.amlogic.wifi.rc"
+          },
+          {
+            "context": "on boot",
+            "statement": "chown system wifi /dev/wifi_power"
+          },
+          {
+            "context": "on boot",
+            "statement": "chmod 0660 /dev/wifi_power"
+          },
+          {
+            "context": "on post-fs-data",
+            "statement": "mkdir /data/vendor/wifi 0770 wifi wifi"
+          },
+          {
+            "context": "on post-fs-data",
+            "statement": "mkdir /data/vendor/wifi/wpa 0770 wifi wifi"
+          },
+          {
+            "context": "on boot",
+            "statement": "chmod 0660 /dev/wifi_power"
+          }
+        ]
+      },
+      "/etc/init/hw/init.amlogic.wifi.rc": {
+        "bytes": 1373,
+        "sha256": "d3fbbd9d452af93217c2b9d50874c24c89f5da6e5d04c884e180f1e6ad141827",
+        "startup": [
+          {
+            "context": "service wpa_supplicant /vendor/bin/hw/wpa_supplicant \\",
+            "statement": "interface android.hardware.wifi.supplicant@1.0::ISupplicant default"
+          },
+          {
+            "context": "service wpa_supplicant /vendor/bin/hw/wpa_supplicant \\",
+            "statement": "interface android.hardware.wifi.supplicant@1.1::ISupplicant default"
+          },
+          {
+            "context": "service wpa_supplicant /vendor/bin/hw/wpa_supplicant \\",
+            "statement": "class main"
+          },
+          {
+            "context": "service wpa_supplicant /vendor/bin/hw/wpa_supplicant \\",
+            "statement": "socket wpa_wlan0 dgram 660 wifi wifi"
+          },
+          {
+            "context": "service wpa_supplicant /vendor/bin/hw/wpa_supplicant \\",
+            "statement": "disabled"
+          },
+          {
+            "context": "service wpa_supplicant /vendor/bin/hw/wpa_supplicant \\",
+            "statement": "oneshot"
+          },
+          {
+            "context": "service bcmdl /vendor/xbin/bcmdl -n /vendor/etc/wifi/43569/nvram_ap62x8.txt /vendor/etc/wifi/43569/fw_bcm4358u_ag.bin",
+            "statement": "service bcmdl /vendor/xbin/bcmdl -n /vendor/etc/wifi/43569/nvram_ap62x8.txt /vendor/etc/wifi/43569/fw_bcm4358u_ag.bin"
+          },
+          {
+            "context": "service bcmdl /vendor/xbin/bcmdl -n /vendor/etc/wifi/43569/nvram_ap62x8.txt /vendor/etc/wifi/43569/fw_bcm4358u_ag.bin",
+            "statement": "class main"
+          },
+          {
+            "context": "service bcmdl /vendor/xbin/bcmdl -n /vendor/etc/wifi/43569/nvram_ap62x8.txt /vendor/etc/wifi/43569/fw_bcm4358u_ag.bin",
+            "statement": "oneshot"
+          },
+          {
+            "context": "service bcmdl /vendor/xbin/bcmdl -n /vendor/etc/wifi/43569/nvram_ap62x8.txt /vendor/etc/wifi/43569/fw_bcm4358u_ag.bin",
+            "statement": "disabled"
+          },
+          {
+            "context": "on property:wlan.driver.status=ok",
+            "statement": "chown system wifi /sys/module/dhd/parameters/firmware_path"
+          },
+          {
+            "context": "on property:wlan.driver.status=ok",
+            "statement": "chmod 0660 /sys/module/dhd/parameters/firmware_path"
+          },
+          {
+            "context": "on property:wlan.driver.status=ok",
+            "statement": "chown system wifi /sys/module/bcmdhd/parameters/firmware_path"
+          },
+          {
+            "context": "on property:wlan.driver.status=ok",
+            "statement": "chmod 0660 /sys/module/bcmdhd/parameters/firmware_path"
+          },
+          {
+            "context": "on property:wlan.driver.status=ok",
+            "statement": "setprop wifi.direct.interface p2p-dev-wlan0"
+          }
+        ]
+      },
+      "/etc/init/wifi_preload.rc": {
+        "bytes": 127,
+        "sha256": "249489a76f8059a226788029111bd62e4baa73365332fc613fe4ccc7157e5b44",
+        "startup": [
+          {
+            "context": "service wifi_preload /vendor/bin/wifi_preload",
+            "statement": "service wifi_preload /vendor/bin/wifi_preload"
+          },
+          {
+            "context": "service wifi_preload /vendor/bin/wifi_preload",
+            "statement": "class main"
+          },
+          {
+            "context": "service wifi_preload /vendor/bin/wifi_preload",
+            "statement": "user root"
+          },
+          {
+            "context": "service wifi_preload /vendor/bin/wifi_preload",
+            "statement": "group system wifi net_raw net_admin"
+          },
+          {
+            "context": "service wifi_preload /vendor/bin/wifi_preload",
+            "statement": "oneshot"
+          }
+        ]
+      }
+    },
+    "modules": {
+      "/lib/modules/8188eu.ko": {
+        "bits": 32,
+        "bytes": 2228844,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8188eu.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "9008e6f1952b1d167af49b56131920cac0f55c6a95c866fbdf8f47ba8d18671f"
+      },
+      "/lib/modules/8189es.ko": {
+        "bits": 32,
+        "bytes": 2276520,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8189e.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "6d73c537dc67ff12cacffc8e5d2e5e92f789e3c612281f815b364c95547fb9a6"
+      },
+      "/lib/modules/8189fs.ko": {
+        "bits": 32,
+        "bytes": 2343676,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8189fs.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "1dba2bf1d88529ef41c0ce06cf22d8ffc6a4ae10484ff4304775dc88ead016b2"
+      },
+      "/lib/modules/8723bs.ko": {
+        "bits": 32,
+        "bytes": 2588160,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8723bs.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "56ee58291230316f26dc4c4cf05b745fee554028fb66a27869e584674f76b354"
+      },
+      "/lib/modules/8723bu.ko": {
+        "bits": 32,
+        "bytes": 2537800,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8723bu.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "2398074e911f47b4eba349a6433bc62b11b4ba9bc965732128912a4e17cc37b1"
+      },
+      "/lib/modules/8723ds.ko": {
+        "bits": 32,
+        "bytes": 2555936,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8723ds.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "3d55406b2c94065dc4fcb4fc589042cd274bb317847ce0eba7358ac810985945"
+      },
+      "/lib/modules/8723du.ko": {
+        "bits": 32,
+        "bytes": 2551420,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8723du.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "a457ac8b24f0a90f05d34d5a43952cc3296fde10d168f0d375b1a34189f36eb5"
+      },
+      "/lib/modules/8821au.ko": {
+        "bits": 32,
+        "bytes": 3187212,
+        "literal_paths": [
+          "/vendor/etc/wifi/wifi_efuse_8821au.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "f8486bc48912abee6188d6bddf76ede6dc1b092d899fc514ec204aee34e8acb7"
+      },
+      "/lib/modules/8821cs.ko": {
+        "bits": 32,
+        "bytes": 3213408,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8821cs.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "d8ac48f74f4d0aa323455d58a70642d401b5e9d25c90d94e202e673e40a22421"
+      },
+      "/lib/modules/8821cu.ko": {
+        "bits": 32,
+        "bytes": 3445664,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8821cu.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "20c0e4ba9847cbcb0ed0d0a716474803a3473d2e9fda1e2b6c6cdc9b3acdf248"
+      },
+      "/lib/modules/8822bs.ko": {
+        "bits": 32,
+        "bytes": 4423592,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_88x2bs.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "e6893723f1168ce6ec1705cc1b8d645252b29949d564812e989de1dce71b240c"
+      },
+      "/lib/modules/8822bu.ko": {
+        "bits": 32,
+        "bytes": 4017252,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8822bu.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "e854914d6b69f2499b227d0a9fcb6086f8c544cee799c336148c2c9b8001c280"
+      },
+      "/lib/modules/8822cs.ko": {
+        "bits": 32,
+        "bytes": 3839600,
+        "literal_paths": [
+          "/system/etc/wifi/wifi_efuse_8822cs.map"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "b144424dd3f1587f7b3a565b891c388ab80ff4e43af041f33c153d715a2b592a"
+      },
+      "/lib/modules/bcmdhd.ko": {
+        "bits": 32,
+        "bytes": 1982744,
+        "literal_paths": [
+          "/vendor/misc/wifi/",
+          "/vendor/misc/wifi/.memdump.info",
+          "/vendor/misc/wifi/debug_dump_FORUSER",
+          "/vendor/misc/wifi/debug_dump_FORUSER_disconnected",
+          "/vendor/misc/wifi/debug_dump_FORUSER_unwanted"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "34ba4df423f2ba0c7dd23092bada359eca73b1bbb1f4051cd94794ef49e0456f"
+      },
+      "/lib/modules/dhd.ko": {
+        "bits": 32,
+        "bytes": 2170908,
+        "literal_paths": [
+          "/vendor/misc/wifi/",
+          "/vendor/misc/wifi/.memdump.info",
+          "/vendor/misc/wifi/debug_dump_FORUSER",
+          "/vendor/misc/wifi/debug_dump_FORUSER_disconnected",
+          "/vendor/misc/wifi/debug_dump_FORUSER_unwanted"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "e85518e8ce64b0abf911964ab2d6d269d6bb5ebd309b77e8e96ad8a8e358062d"
+      },
+      "/lib/modules/mt7601usta.ko": {
+        "bits": 32,
+        "bytes": 2410896,
+        "literal_paths": [
+          "/vendor/etc/wifi/MT7601USTA.dat"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            "mtprealloc"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "d2bb1f515c70ba67d27033ee39ebe21f72bc10a6d8eeb5b0bd3773387fb177ef"
+      },
+      "/lib/modules/mt7603usta.ko": {
+        "bits": 32,
+        "bytes": 2334592,
+        "literal_paths": [
+          "/vendor/etc/wifi/RT2870STA_7603.dat"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            "mtprealloc"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "32caf3239f8c879999f8d82bc2c63e9320d767adbe71832bca759ce32cee2b80"
+      },
+      "/lib/modules/mtprealloc.ko": {
+        "bits": 32,
+        "bytes": 282008,
+        "literal_paths": [],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "f5bc86c8bca9d1cdcfa6e6deccb67d4a42b381b9d3af4d2cafe849ed735a844c"
+      },
+      "/lib/modules/sprdwl_ng.ko": {
+        "bits": 32,
+        "bytes": 7724300,
+        "literal_paths": [
+          "/data/misc/wifi/wifi_dbg.ini",
+          "/data/misc/wifi/wifimac.txt",
+          "/vendor/etc/wifi/uwe5621/",
+          "/vendor/etc/wifi/wifi_dbg.ini"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "27e218dc64b01fcaa8568b0a72524f751edda5cd60a5ada06a69b96f877b5414"
+      },
+      "/lib/modules/ssv6051.ko": {
+        "bits": 32,
+        "bytes": 5196612,
+        "literal_paths": [
+          "/system/etc/wifi/ssv6051/flash.bin",
+          "/system/etc/wifi/ssv6051/ssv6051-wifi.cfg"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "20e9716b6ec649e8cbe38584fe0b5b3563d8d396ce89cc195408a33db39ceda7"
+      },
+      "/lib/modules/ssv6x5x.ko": {
+        "bits": 32,
+        "bytes": 8048272,
+        "literal_paths": [
+          "/system/etc/wifi/ssv6x5x/flash.bin",
+          "/vendor/etc/wifi/ssv6x5x/ssv6x5x-wifi.cfg"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "7ce8b9aca68aa674b73bcc389bdd7e95b9d110f585da6862399f6d6d66562864"
+      },
+      "/lib/modules/ssv_hwif_ctrl.ko": {
+        "bits": 32,
+        "bytes": 197896,
+        "literal_paths": [],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            "ssv6x5x,ssv6051"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "9b2bcaad1ab988aec82dfd8c90be8e96c663bd66af613acafe7c9b68a8f8fc26"
+      },
+      "/lib/modules/uwe5621_bsp_sdio.ko": {
+        "bits": 32,
+        "bytes": 4495664,
+        "literal_paths": [
+          "/system/etc/firmware/",
+          "/vendor/etc/firmware/",
+          "/vendor/etc/wifi/unisoc_cp2log_config.txt",
+          "/vendor/firmware/"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "cbec08abac9843a23c5c0fd3486797acb5190a91b0984109571b67ae16de9dc9"
+      },
+      "/lib/modules/wlan_6174.ko": {
+        "bits": 32,
+        "bytes": 5763060,
+        "literal_paths": [
+          "/vendor/etc/wifi/qca6174/"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "938ab2ada373ba745e98ed7072ebf73dc4efeed6cc9f9ba1557816b3667d4288"
+      },
+      "/lib/modules/wlan_9377.ko": {
+        "bits": 32,
+        "bytes": 5558872,
+        "literal_paths": [
+          "/vendor/etc/wifi/qca9377"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "8d2c4743b3abd6d3ee894f78d4898f0314ff6f6752fc4aaa21d29a1b3950ef13"
+      },
+      "/lib/modules/wlan_9379.ko": {
+        "bits": 32,
+        "bytes": 5564676,
+        "literal_paths": [
+          "/vendor/etc/wifi/qca9379"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "44ec94a508c8a9b7a7f8085a72674363e7e3b88ae2c1ea82148fdda526171b0d"
+      },
+      "/lib/modules/wlan_mt7663_sdio.ko": {
+        "bits": 32,
+        "bytes": 2882876,
+        "literal_paths": [
+          "/data/misc/wifi/wifi.cfg"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "fb1e09577ee2f1e22fb610569cd0e7366274a91bbd30d0c3a48cad8492a93597"
+      },
+      "/lib/modules/wlan_mt76x8_sdio.ko": {
+        "bits": 32,
+        "bytes": 2257324,
+        "literal_paths": [
+          "/data/misc/wifi/TxPwrLimit_MT76x8.dat",
+          "/data/misc/wifi/wifi.cfg"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "3141c9680ce23c0ef178aa76b031e03057bf9a8df761068c695b8d6cff7c9b0d"
+      },
+      "/lib/modules/wlan_mt76x8_usb.ko": {
+        "bits": 32,
+        "bytes": 2202416,
+        "literal_paths": [
+          "/data/misc/wifi/TxPwrLimit_MT76x8.dat",
+          "/data/misc/wifi/wifi.cfg"
+        ],
+        "machine": "EM_ARM",
+        "modinfo": {
+          "depends": [
+            ""
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        },
+        "sha256": "6854465012d8c12bc3235176af92bbf55258fb98569f4d8c04f09999f2609043"
+      }
+    },
+    "referenced_vendor_path_presence": {
+      "/vendor/etc/firmware/": false,
+      "/vendor/etc/wifi/40181/fw_bcm40181a2": false,
+      "/vendor/etc/wifi/40181/fw_bcm40181a2.bin": false,
+      "/vendor/etc/wifi/40181/nvram.txt": false,
+      "/vendor/etc/wifi/4336/fw_bcm4336_ag": false,
+      "/vendor/etc/wifi/4336/fw_bcm4336_ag.bin": false,
+      "/vendor/etc/wifi/4336/nvram.txt": false,
+      "/vendor/etc/wifi/43458/fw_bcm43455c0_ag": false,
+      "/vendor/etc/wifi/43458/fw_bcm43455c0_ag.bin": true,
+      "/vendor/etc/wifi/43458/nvram_43458.txt": true,
+      "/vendor/etc/wifi/4354/fw_bcm4354a1_ag": false,
+      "/vendor/etc/wifi/4354/fw_bcm4354a1_ag.bin": true,
+      "/vendor/etc/wifi/4354/nvram_ap6354.txt": true,
+      "/vendor/etc/wifi/4356/fw_bcm4356a2_ag": false,
+      "/vendor/etc/wifi/4356/fw_bcm4356a2_ag.bin": true,
+      "/vendor/etc/wifi/4356/nvram_ap6356.txt": true,
+      "/vendor/etc/wifi/43569/fw_bcm4358u_ag": false,
+      "/vendor/etc/wifi/43569/fw_bcm4358u_ag.bin": true,
+      "/vendor/etc/wifi/43569/nvram_ap62x8.txt": true,
+      "/vendor/etc/wifi/4358/fw_bcm4358_ag": false,
+      "/vendor/etc/wifi/4358/fw_bcm4358_ag.bin": true,
+      "/vendor/etc/wifi/4358/nvram_4358.txt": true,
+      "/vendor/etc/wifi/4359/fw_bcm4359c0_ag": false,
+      "/vendor/etc/wifi/4359/fw_bcm4359c0_ag.bin": true,
+      "/vendor/etc/wifi/4359/nvram.txt": false,
+      "/vendor/etc/wifi/43751/fw_bcm43751_ag": false,
+      "/vendor/etc/wifi/43751/fw_bcm43751_ag.bin": false,
+      "/vendor/etc/wifi/43751/nvram.txt": false,
+      "/vendor/etc/wifi/43752a2/fw_bcm43752a2_ag": false,
+      "/vendor/etc/wifi/43752a2/fw_bcm43752a2_ag.bin": false,
+      "/vendor/etc/wifi/43752a2/fw_bcm43752a2_pcie_ag": false,
+      "/vendor/etc/wifi/43752a2/fw_bcm43752a2_pcie_ag.bin": false,
+      "/vendor/etc/wifi/43752a2/fw_bcm4375b4_pcie_ag": false,
+      "/vendor/etc/wifi/43752a2/fw_bcm4375b4_pcie_ag.bin": false,
+      "/vendor/etc/wifi/43752a2/nvram_ap6275hh3.txt": false,
+      "/vendor/etc/wifi/43752a2/nvram_ap6275p.txt": false,
+      "/vendor/etc/wifi/43752a2/nvram_ap6275s.txt": false,
+      "/vendor/etc/wifi/6212/fw_bcm43438a0": false,
+      "/vendor/etc/wifi/6212/fw_bcm43438a0.bin": true,
+      "/vendor/etc/wifi/6212/nvram.txt": true,
+      "/vendor/etc/wifi/6234/fw_bcm43341b0_ag": false,
+      "/vendor/etc/wifi/6234/fw_bcm43341b0_ag.bin": false,
+      "/vendor/etc/wifi/6234/nvram.txt": false,
+      "/vendor/etc/wifi/6255/fw_bcm43455c0_ag": false,
+      "/vendor/etc/wifi/6255/fw_bcm43455c0_ag.bin": true,
+      "/vendor/etc/wifi/6255/nvram.txt": false,
+      "/vendor/etc/wifi/6335/fw_bcm4339a0_ag": false,
+      "/vendor/etc/wifi/6335/fw_bcm4339a0_ag.bin": true,
+      "/vendor/etc/wifi/6335/nvram.txt": false,
+      "/vendor/etc/wifi/AP6271/fw_bcm43751a1_ag": false,
+      "/vendor/etc/wifi/AP6271/fw_bcm43751a1_ag.bin": true,
+      "/vendor/etc/wifi/AP6271/nvram_ap6271s.txt": true,
+      "/vendor/etc/wifi/MT7601USTA.dat": true,
+      "/vendor/etc/wifi/RT2870STA_7603.dat": true,
+      "/vendor/etc/wifi/p2p_supplicant_overlay.conf": true,
+      "/vendor/etc/wifi/qca6174/": true,
+      "/vendor/etc/wifi/qca9377": true,
+      "/vendor/etc/wifi/qca9379": true,
+      "/vendor/etc/wifi/ssv6051/ssv6051-wifi.cfg": true,
+      "/vendor/etc/wifi/ssv6x5x/ssv6x5x-wifi.cfg": true,
+      "/vendor/etc/wifi/unisoc_cp2log_config.txt": false,
+      "/vendor/etc/wifi/uwe5621/": true,
+      "/vendor/etc/wifi/wifi_dbg.ini": false,
+      "/vendor/etc/wifi/wifi_efuse_8821au.map": false,
+      "/vendor/etc/wifi/wpa_supplicant.conf": true,
+      "/vendor/etc/wifi/wpa_supplicant_overlay.conf": true,
+      "/vendor/firmware/": true,
+      "/vendor/lib/modules/8188eu.ko": true,
+      "/vendor/lib/modules/8188fu.ko": false,
+      "/vendor/lib/modules/8188gtvu.ko": false,
+      "/vendor/lib/modules/8189es.ko": true,
+      "/vendor/lib/modules/8189fs.ko": true,
+      "/vendor/lib/modules/8192es.ko": false,
+      "/vendor/lib/modules/8192eu.ko": false,
+      "/vendor/lib/modules/8723bs.ko": true,
+      "/vendor/lib/modules/8723bu.ko": true,
+      "/vendor/lib/modules/8723cs.ko": false,
+      "/vendor/lib/modules/8723ds.ko": true,
+      "/vendor/lib/modules/8723du.ko": true,
+      "/vendor/lib/modules/8733bu.ko": false,
+      "/vendor/lib/modules/8812au.ko": false,
+      "/vendor/lib/modules/8821au.ko": true,
+      "/vendor/lib/modules/8821cs.ko": true,
+      "/vendor/lib/modules/8821cu.ko": true,
+      "/vendor/lib/modules/8822bs.ko": true,
+      "/vendor/lib/modules/8822bu.ko": true,
+      "/vendor/lib/modules/8822cs.ko": true,
+      "/vendor/lib/modules/8852ae.ko": false,
+      "/vendor/lib/modules/8852au.ko": false,
+      "/vendor/lib/modules/88x2cu.ko": false,
+      "/vendor/lib/modules/atbm602x_usb.ko": false,
+      "/vendor/lib/modules/bcmdhd.ko": true,
+      "/vendor/lib/modules/dhd.ko": true,
+      "/vendor/lib/modules/dhdpci.ko": false,
+      "/vendor/lib/modules/mt7601usta.ko": true,
+      "/vendor/lib/modules/mt7603usta.ko": true,
+      "/vendor/lib/modules/mt7662u_sta.ko": false,
+      "/vendor/lib/modules/sprdwl_ng.ko": true,
+      "/vendor/lib/modules/ssv6051.ko": true,
+      "/vendor/lib/modules/ssv6x5x.ko": true,
+      "/vendor/lib/modules/ssv_hwif_ctrl.ko": true,
+      "/vendor/lib/modules/vlsicomm.ko": false,
+      "/vendor/lib/modules/wlan_206x.ko": false,
+      "/vendor/lib/modules/wlan_6174.ko": true,
+      "/vendor/lib/modules/wlan_6391.ko": false,
+      "/vendor/lib/modules/wlan_9377.ko": true,
+      "/vendor/lib/modules/wlan_9379.ko": true,
+      "/vendor/lib/modules/wlan_mt7663_sdio.ko": true,
+      "/vendor/lib/modules/wlan_mt76x8_sdio.ko": true,
+      "/vendor/lib/modules/wlan_mt76x8_usb.ko": true,
+      "/vendor/misc/wifi/": false,
+      "/vendor/misc/wifi/.memdump.info": false,
+      "/vendor/misc/wifi/debug_dump_FORUSER": false,
+      "/vendor/misc/wifi/debug_dump_FORUSER_disconnected": false,
+      "/vendor/misc/wifi/debug_dump_FORUSER_unwanted": false,
+      "/vendor/tombstones/wifi/": false,
+      "/vendor/wifi/wid_fp": false
+    },
+    "runtime_chipset_identified": false,
+    "scope": "Static stock-vendor firmware, module and init references. Active chipset and hotspot failure are NOT determined.",
+    "selected_firmware_digests": {
+      "/etc/wifi/43458/config.txt": {
+        "bytes": 108,
+        "sha256": "f55ea19e63773353ac77dd9e247913bcab1ea69e3ddd2b2859bc46d4d532893a"
+      },
+      "/etc/wifi/43458/fw_bcm43455c0_ag.bin": {
+        "bytes": 493449,
+        "sha256": "12d8b2cf6800a58e33f4de77b7470052a92af69b3ba5fa71f110ef7bff784f4f"
+      },
+      "/etc/wifi/43458/fw_bcm43455c0_ag_apsta.bin": {
+        "bytes": 493449,
+        "sha256": "12d8b2cf6800a58e33f4de77b7470052a92af69b3ba5fa71f110ef7bff784f4f"
+      },
+      "/etc/wifi/43458/fw_bcm43455c0_ag_p2p.bin": {
+        "bytes": 493449,
+        "sha256": "12d8b2cf6800a58e33f4de77b7470052a92af69b3ba5fa71f110ef7bff784f4f"
+      },
+      "/etc/wifi/43458/nvram_43458.txt": {
+        "bytes": 1601,
+        "sha256": "452d07e4058f93c7368b6b36210438d89246512abb2c6fe4e38bb13d52bcd11b"
+      },
+      "/etc/wifi/4354/config.txt": {
+        "bytes": 108,
+        "sha256": "f55ea19e63773353ac77dd9e247913bcab1ea69e3ddd2b2859bc46d4d532893a"
+      },
+      "/etc/wifi/4354/fw_bcm4354a1_ag.bin": {
+        "bytes": 628932,
+        "sha256": "0c0e108b24ef9c4c0e580f614bae9f301c96aca15c95450cbbfdce5b58a62521"
+      },
+      "/etc/wifi/4354/fw_bcm4354a1_ag_apsta.bin": {
+        "bytes": 628932,
+        "sha256": "0c0e108b24ef9c4c0e580f614bae9f301c96aca15c95450cbbfdce5b58a62521"
+      },
+      "/etc/wifi/4354/fw_bcm4354a1_ag_p2p.bin": {
+        "bytes": 628932,
+        "sha256": "0c0e108b24ef9c4c0e580f614bae9f301c96aca15c95450cbbfdce5b58a62521"
+      },
+      "/etc/wifi/4354/nvram_ap6354.txt": {
+        "bytes": 3341,
+        "sha256": "ff16a70b056274b12215f0fe674232ffdbb89118525fc03fce10a669e382c14a"
+      },
+      "/etc/wifi/4356/config.txt": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "/etc/wifi/4356/fw_bcm4356a2_ag.bin": {
+        "bytes": 592051,
+        "sha256": "f0d93e78d291ff8c54e9050ad814436594996c71cf639f11658943531d42bca4"
+      },
+      "/etc/wifi/4356/fw_bcm4356a2_ag_apsta.bin": {
+        "bytes": 592051,
+        "sha256": "f0d93e78d291ff8c54e9050ad814436594996c71cf639f11658943531d42bca4"
+      },
+      "/etc/wifi/4356/fw_bcm4356a2_ag_p2p.bin": {
+        "bytes": 592051,
+        "sha256": "f0d93e78d291ff8c54e9050ad814436594996c71cf639f11658943531d42bca4"
+      },
+      "/etc/wifi/4356/nvram_ap6356.txt": {
+        "bytes": 2584,
+        "sha256": "776b9016f4105a39dda357dfd933f2524885ad6bc7d8226afb95740d74139edb"
+      },
+      "/etc/wifi/43569/fw_bcm43569a2_ag.bin.trx": {
+        "bytes": 663552,
+        "sha256": "0439fcdec367410d3218f46fd265c74a7931fc452ab135f23d7d493a86345694"
+      },
+      "/etc/wifi/43569/fw_bcm4358u_ag.bin": {
+        "bytes": 663552,
+        "sha256": "0439fcdec367410d3218f46fd265c74a7931fc452ab135f23d7d493a86345694"
+      },
+      "/etc/wifi/43569/fw_bcm4358u_ag_apsta.bin": {
+        "bytes": 663552,
+        "sha256": "0439fcdec367410d3218f46fd265c74a7931fc452ab135f23d7d493a86345694"
+      },
+      "/etc/wifi/43569/fw_bcm4358u_ag_p2p.bin": {
+        "bytes": 663552,
+        "sha256": "0439fcdec367410d3218f46fd265c74a7931fc452ab135f23d7d493a86345694"
+      },
+      "/etc/wifi/43569/nvram_ap6269a2.nvm": {
+        "bytes": 2764,
+        "sha256": "af43a22bfe2aa7a8a48de5830d8973c5e65b5586bdead39e6c788a8180db61a1"
+      },
+      "/etc/wifi/43569/nvram_ap62x8.txt": {
+        "bytes": 2764,
+        "sha256": "af43a22bfe2aa7a8a48de5830d8973c5e65b5586bdead39e6c788a8180db61a1"
+      },
+      "/etc/wifi/4358/config.txt": {
+        "bytes": 94,
+        "sha256": "111b9cda9050255a5755462557ade32fa4633ab8e4223074d63ac72123e5ff34"
+      },
+      "/etc/wifi/4358/fw_bcm4358_ag.bin": {
+        "bytes": 556789,
+        "sha256": "4a2731a43d397678f0e733835b847fffda4aeea41e3ba3baf2f9adc81e479710"
+      },
+      "/etc/wifi/4358/fw_bcm4358_ag_apsta.bin": {
+        "bytes": 556789,
+        "sha256": "4a2731a43d397678f0e733835b847fffda4aeea41e3ba3baf2f9adc81e479710"
+      },
+      "/etc/wifi/4358/fw_bcm4358_ag_p2p.bin": {
+        "bytes": 556789,
+        "sha256": "4a2731a43d397678f0e733835b847fffda4aeea41e3ba3baf2f9adc81e479710"
+      },
+      "/etc/wifi/4358/nvram_4358.txt": {
+        "bytes": 6336,
+        "sha256": "b02b620870f80b3a568a3a735a689233de59930400ec2e1fb349174b9ddb6b28"
+      },
+      "/etc/wifi/4359/fw_bcm4359c0_ag.bin": {
+        "bytes": 637347,
+        "sha256": "b4fea16916528ac0337e969a73267f1bf49c13d35d4d3cf5b038065a19c6d186"
+      },
+      "/etc/wifi/4359/fw_bcm4359c0_ag_apsta.bin": {
+        "bytes": 637347,
+        "sha256": "b4fea16916528ac0337e969a73267f1bf49c13d35d4d3cf5b038065a19c6d186"
+      },
+      "/etc/wifi/4359/fw_bcm4359c0_ag_p2p.bin": {
+        "bytes": 637347,
+        "sha256": "b4fea16916528ac0337e969a73267f1bf49c13d35d4d3cf5b038065a19c6d186"
+      },
+      "/etc/wifi/4359/nvram_ap6398s.txt": {
+        "bytes": 5861,
+        "sha256": "92d89e67df52b9ffebde9ae852bb54f3fa10d5e3f8b4b777c9ff2fc5dd5fbf29"
+      },
+      "/etc/wifi/6212/config.txt": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "/etc/wifi/6212/fw_bcm43436b0.bin": {
+        "bytes": 421861,
+        "sha256": "d44b587b0f79293d9b301eece17f2b8b44ba30b95f13431e440c139d204b2348"
+      },
+      "/etc/wifi/6212/fw_bcm43436b0_apsta.bin": {
+        "bytes": 421861,
+        "sha256": "d44b587b0f79293d9b301eece17f2b8b44ba30b95f13431e440c139d204b2348"
+      },
+      "/etc/wifi/6212/fw_bcm43438a0.bin": {
+        "bytes": 326074,
+        "sha256": "6f96677d24289fcb31287c693a2f1084e6f0794250445c53314979349b24271d"
+      },
+      "/etc/wifi/6212/fw_bcm43438a0_apsta.bin": {
+        "bytes": 309352,
+        "sha256": "faa0dbe0ca74728e562e312ae3a691e496d915162a0be0a80cd31cdf0ec68911"
+      },
+      "/etc/wifi/6212/fw_bcm43438a0_p2p.bin": {
+        "bytes": 326074,
+        "sha256": "6f96677d24289fcb31287c693a2f1084e6f0794250445c53314979349b24271d"
+      },
+      "/etc/wifi/6212/nvram.txt": {
+        "bytes": 956,
+        "sha256": "29dd1ebb2f9691ae10acd1227e243528ebe32b95d6af4831a6f63ab5dafa47cd"
+      },
+      "/etc/wifi/6212/nvram_ap6236.txt": {
+        "bytes": 1212,
+        "sha256": "213bebf0914dbd21cf0486eecce47d900c08e00c9e34d10c0e92d0fe36404c2f"
+      },
+      "/etc/wifi/6255/config.txt": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "/etc/wifi/6255/fw_bcm43455c0_ag.bin": {
+        "bytes": 617600,
+        "sha256": "4c824e28b96810ec6dadaff6178388a5bfd0a055d2b1890644a398edf4a8afe7"
+      },
+      "/etc/wifi/6255/fw_bcm43455c0_ag_apsta.bin": {
+        "bytes": 617600,
+        "sha256": "4c824e28b96810ec6dadaff6178388a5bfd0a055d2b1890644a398edf4a8afe7"
+      },
+      "/etc/wifi/6255/fw_bcm43455c0_ag_p2p.bin": {
+        "bytes": 617600,
+        "sha256": "4c824e28b96810ec6dadaff6178388a5bfd0a055d2b1890644a398edf4a8afe7"
+      },
+      "/etc/wifi/6255/fw_bcm43456c5_ag.bin": {
+        "bytes": 575445,
+        "sha256": "451c82931d72f8b57a88deca49b12a5b3df01c14bb08b4313f091fb306dc2479"
+      },
+      "/etc/wifi/6255/fw_bcm43456c5_ag_apsta.bin": {
+        "bytes": 575445,
+        "sha256": "451c82931d72f8b57a88deca49b12a5b3df01c14bb08b4313f091fb306dc2479"
+      },
+      "/etc/wifi/6255/nvram_ap6255.txt": {
+        "bytes": 1644,
+        "sha256": "f434c3d64ceea0261459774c05093c374c4289e8c9be5f7013d4f9d1e47fd0cb"
+      },
+      "/etc/wifi/6255/nvram_ap6256.txt": {
+        "bytes": 2099,
+        "sha256": "66c71eb53b47c49d42386b66735134578640b0946f3f46e44f384fef5aacfd9e"
+      },
+      "/etc/wifi/62x2/config.txt": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "/etc/wifi/62x2/fw_bcm43241b4_ag.bin": {
+        "bytes": 400662,
+        "sha256": "2c89b33ce1b5a24be382956ecfb30603c34f2770ea798af86e706e9f95ebfe58"
+      },
+      "/etc/wifi/62x2/fw_bcm43241b4_ag_apsta.bin": {
+        "bytes": 400662,
+        "sha256": "2c89b33ce1b5a24be382956ecfb30603c34f2770ea798af86e706e9f95ebfe58"
+      },
+      "/etc/wifi/62x2/fw_bcm43241b4_ag_p2p.bin": {
+        "bytes": 400662,
+        "sha256": "2c89b33ce1b5a24be382956ecfb30603c34f2770ea798af86e706e9f95ebfe58"
+      },
+      "/etc/wifi/62x2/nvram.txt": {
+        "bytes": 2691,
+        "sha256": "f109d326e8c14aa519f2a92a956721eeb9461a2fe2d9bd5632d30fed3822fd1d"
+      },
+      "/etc/wifi/6335/config.txt": {
+        "bytes": 47,
+        "sha256": "7ad2043619e7c3b3c510ba3edbf3644c5caa17dbfce82ef8c03771c5fce6dfbe"
+      },
+      "/etc/wifi/6335/fw_bcm4339a0_ag.bin": {
+        "bytes": 567196,
+        "sha256": "e722892236d5c164a3cc4134c6946d9cb46c9389f8433feb23839af0fc1b6776"
+      },
+      "/etc/wifi/6335/fw_bcm4339a0_ag_apsta.bin": {
+        "bytes": 567196,
+        "sha256": "e722892236d5c164a3cc4134c6946d9cb46c9389f8433feb23839af0fc1b6776"
+      },
+      "/etc/wifi/6335/fw_bcm4339a0_ag_p2p.bin": {
+        "bytes": 567196,
+        "sha256": "e722892236d5c164a3cc4134c6946d9cb46c9389f8433feb23839af0fc1b6776"
+      },
+      "/etc/wifi/6335/nvram_ap6335.txt": {
+        "bytes": 2373,
+        "sha256": "faa46d92a3df86843e3ced55cfc064b1008f6f653837633c725505d3a341cc54"
+      },
+      "/etc/wifi/AP6271/clm_bcm43751a1_ag.blob": {
+        "bytes": 19164,
+        "sha256": "2772587721cb538353591ac2fb7716bb737ec86ec1ef6be6ac7ef38347788c79"
+      },
+      "/etc/wifi/AP6271/fw_bcm43751a1_ag.bin": {
+        "bytes": 824590,
+        "sha256": "b382730941d3cad1a5baf983be970501177b1b1bd00cd5703bd83fc89ffab237"
+      },
+      "/etc/wifi/AP6271/fw_bcm43751a1_ag_apsta.bin": {
+        "bytes": 824590,
+        "sha256": "b382730941d3cad1a5baf983be970501177b1b1bd00cd5703bd83fc89ffab237"
+      },
+      "/etc/wifi/AP6271/nvram_ap6271s.txt": {
+        "bytes": 7399,
+        "sha256": "45373fa9f34eace5f470905d1cce93bd0340d1b9b5059b4384534ebfc23a98e4"
+      },
+      "/etc/wifi/MT7601USTA.dat": {
+        "bytes": 1541,
+        "sha256": "223320d01ca59a71841c0ac766bc217557bdff1d1ac7f734c8d28fadc873f6cf"
+      },
+      "/etc/wifi/RT2870STA_7603.dat": {
+        "bytes": 1477,
+        "sha256": "3b33f607d2f3f52ccb528273a16ee00b7d9036f3389199ef10a02befb750ff34"
+      },
+      "/etc/wifi/qca6174/athwlan.bin": {
+        "bytes": 568824,
+        "sha256": "bc348ae829184bde281c970a1b070e75d725a80f2993f9fd8ad056c77f6c4dc8"
+      },
+      "/etc/wifi/qca6174/bdwlan30.bin": {
+        "bytes": 8124,
+        "sha256": "3907e56de9282f46171aa5fa657212afe92e70d78630b7b875d795fcea59881a"
+      }
+    },
+    "stock_files_modified": false,
+    "userspace_probes": {
+      "/bin/hostapd_cli": {
+        "bytes": 46732,
+        "literal_paths": [
+          "/data/vendor/wifi/hostapd",
+          "/data/vendor/wifi/hostapd/ctrl",
+          "/data/vendor/wifi/hostapd/sockets",
+          "/data/vendor/wifi/hostapd/sockets/wpa_ctrl_"
+        ],
+        "sha256": "1f5e0d02fac45cae9ac909a3e0fac184a6dcf04923132fbe52cc8ea8227af788"
+      },
+      "/bin/hw/android.hardware.wifi@1.0-service": {
+        "bytes": 267516,
+        "literal_paths": [
+          "/vendor/tombstones/wifi/"
+        ],
+        "sha256": "f46e66793fcdfb0c52a645b0275ef20a9704790b1091b265e49ddf26146e76e8"
+      },
+      "/bin/hw/hostapd": {
+        "bytes": 497876,
+        "literal_paths": [
+          "/data/vendor/wifi/hostapd/ctrl",
+          "/data/vendor/wifi/hostapd/hostapd_"
+        ],
+        "sha256": "bc5b7a9e0aa01742e128113981bbf88b7a36c289af1f4913f3dd9c2d33dc8f2f"
+      },
+      "/bin/hw/wpa_supplicant": {
+        "bytes": 1485240,
+        "literal_paths": [
+          "/data/misc/wifi/p2p_supplicant.conf",
+          "/data/misc/wifi/wpa_supplicant.conf",
+          "/data/vendor/wifi/wpa/p2p_supplicant.conf",
+          "/data/vendor/wifi/wpa/wpa_supplicant.conf",
+          "/system/etc/wifi/wpa_supplicant.conf",
+          "/vendor/etc/wifi/p2p_supplicant_overlay.conf",
+          "/vendor/etc/wifi/wpa_supplicant.conf",
+          "/vendor/etc/wifi/wpa_supplicant_overlay.conf"
+        ],
+        "sha256": "11bb145e6ce39a59bafe00bd5c640641ac5c5b248fd1f61be512d452cc5e20ea"
+      },
+      "/bin/wifi_preload": {
+        "bytes": 19948,
+        "literal_paths": [],
+        "sha256": "3cda87575b9c6f4a0394fa4dc89cc17dcb8ebd13cacaa7c9ec92b0bc25880fd2"
+      },
+      "/lib/libkeystore-engine-wifi-hidl.so": {
+        "bytes": 24544,
+        "literal_paths": [],
+        "sha256": "e5c187381a8a6c885d2f99241f789a7b82c120d31e98e0f9dc772634e602e4a8"
+      },
+      "/lib/libkeystore-wifi-hidl.so": {
+        "bytes": 6832,
+        "literal_paths": [],
+        "sha256": "4d958524881d3c68e67ccbf3fbf48b29df6fc5862eaa6d12573234f36cdb3041"
+      },
+      "/lib/libwifi-hal-common-ext.so": {
+        "bytes": 107868,
+        "literal_paths": [
+          "/data/vendor/wifi/wifi_module",
+          "/vendor/etc/wifi/40181/fw_bcm40181a2",
+          "/vendor/etc/wifi/40181/fw_bcm40181a2.bin",
+          "/vendor/etc/wifi/40181/nvram.txt",
+          "/vendor/etc/wifi/4336/fw_bcm4336_ag",
+          "/vendor/etc/wifi/4336/fw_bcm4336_ag.bin",
+          "/vendor/etc/wifi/4336/nvram.txt",
+          "/vendor/etc/wifi/43458/fw_bcm43455c0_ag",
+          "/vendor/etc/wifi/43458/fw_bcm43455c0_ag.bin",
+          "/vendor/etc/wifi/43458/nvram_43458.txt",
+          "/vendor/etc/wifi/4354/fw_bcm4354a1_ag",
+          "/vendor/etc/wifi/4354/fw_bcm4354a1_ag.bin",
+          "/vendor/etc/wifi/4354/nvram_ap6354.txt",
+          "/vendor/etc/wifi/4356/fw_bcm4356a2_ag",
+          "/vendor/etc/wifi/4356/fw_bcm4356a2_ag.bin",
+          "/vendor/etc/wifi/4356/nvram_ap6356.txt",
+          "/vendor/etc/wifi/43569/fw_bcm4358u_ag",
+          "/vendor/etc/wifi/43569/fw_bcm4358u_ag.bin",
+          "/vendor/etc/wifi/43569/nvram_ap62x8.txt",
+          "/vendor/etc/wifi/4358/fw_bcm4358_ag",
+          "/vendor/etc/wifi/4358/fw_bcm4358_ag.bin",
+          "/vendor/etc/wifi/4358/nvram_4358.txt",
+          "/vendor/etc/wifi/4359/fw_bcm4359c0_ag",
+          "/vendor/etc/wifi/4359/fw_bcm4359c0_ag.bin",
+          "/vendor/etc/wifi/4359/nvram.txt",
+          "/vendor/etc/wifi/43751/fw_bcm43751_ag",
+          "/vendor/etc/wifi/43751/fw_bcm43751_ag.bin",
+          "/vendor/etc/wifi/43751/nvram.txt",
+          "/vendor/etc/wifi/43752a2/fw_bcm43752a2_ag",
+          "/vendor/etc/wifi/43752a2/fw_bcm43752a2_ag.bin",
+          "/vendor/etc/wifi/43752a2/fw_bcm43752a2_pcie_ag",
+          "/vendor/etc/wifi/43752a2/fw_bcm43752a2_pcie_ag.bin",
+          "/vendor/etc/wifi/43752a2/fw_bcm4375b4_pcie_ag",
+          "/vendor/etc/wifi/43752a2/fw_bcm4375b4_pcie_ag.bin",
+          "/vendor/etc/wifi/43752a2/nvram_ap6275hh3.txt",
+          "/vendor/etc/wifi/43752a2/nvram_ap6275p.txt",
+          "/vendor/etc/wifi/43752a2/nvram_ap6275s.txt",
+          "/vendor/etc/wifi/6212/fw_bcm43438a0",
+          "/vendor/etc/wifi/6212/fw_bcm43438a0.bin",
+          "/vendor/etc/wifi/6212/nvram.txt",
+          "/vendor/etc/wifi/6234/fw_bcm43341b0_ag",
+          "/vendor/etc/wifi/6234/fw_bcm43341b0_ag.bin",
+          "/vendor/etc/wifi/6234/nvram.txt",
+          "/vendor/etc/wifi/6255/fw_bcm43455c0_ag",
+          "/vendor/etc/wifi/6255/fw_bcm43455c0_ag.bin",
+          "/vendor/etc/wifi/6255/nvram.txt",
+          "/vendor/etc/wifi/6335/fw_bcm4339a0_ag",
+          "/vendor/etc/wifi/6335/fw_bcm4339a0_ag.bin",
+          "/vendor/etc/wifi/6335/nvram.txt",
+          "/vendor/etc/wifi/AP6271/fw_bcm43751a1_ag",
+          "/vendor/etc/wifi/AP6271/fw_bcm43751a1_ag.bin",
+          "/vendor/etc/wifi/AP6271/nvram_ap6271s.txt",
+          "/vendor/etc/wifi/ssv6051/ssv6051-wifi.cfg",
+          "/vendor/etc/wifi/ssv6x5x/ssv6x5x-wifi.cfg",
+          "/vendor/lib/modules/8188eu.ko",
+          "/vendor/lib/modules/8188fu.ko",
+          "/vendor/lib/modules/8188gtvu.ko",
+          "/vendor/lib/modules/8189es.ko",
+          "/vendor/lib/modules/8189fs.ko",
+          "/vendor/lib/modules/8192es.ko",
+          "/vendor/lib/modules/8192eu.ko",
+          "/vendor/lib/modules/8723bs.ko",
+          "/vendor/lib/modules/8723bu.ko",
+          "/vendor/lib/modules/8723cs.ko",
+          "/vendor/lib/modules/8723ds.ko",
+          "/vendor/lib/modules/8723du.ko",
+          "/vendor/lib/modules/8733bu.ko",
+          "/vendor/lib/modules/8812au.ko",
+          "/vendor/lib/modules/8821au.ko",
+          "/vendor/lib/modules/8821cs.ko",
+          "/vendor/lib/modules/8821cu.ko",
+          "/vendor/lib/modules/8822bs.ko",
+          "/vendor/lib/modules/8822bu.ko",
+          "/vendor/lib/modules/8822cs.ko",
+          "/vendor/lib/modules/8852ae.ko",
+          "/vendor/lib/modules/8852au.ko",
+          "/vendor/lib/modules/88x2cu.ko",
+          "/vendor/lib/modules/atbm602x_usb.ko",
+          "/vendor/lib/modules/bcmdhd.ko",
+          "/vendor/lib/modules/dhd.ko",
+          "/vendor/lib/modules/dhdpci.ko",
+          "/vendor/lib/modules/mt7601usta.ko",
+          "/vendor/lib/modules/mt7603usta.ko",
+          "/vendor/lib/modules/mt7662u_sta.ko",
+          "/vendor/lib/modules/sprdwl_ng.ko",
+          "/vendor/lib/modules/ssv6051.ko",
+          "/vendor/lib/modules/ssv6x5x.ko",
+          "/vendor/lib/modules/ssv_hwif_ctrl.ko",
+          "/vendor/lib/modules/vlsicomm.ko",
+          "/vendor/lib/modules/wlan_206x.ko",
+          "/vendor/lib/modules/wlan_6174.ko",
+          "/vendor/lib/modules/wlan_6391.ko",
+          "/vendor/lib/modules/wlan_9377.ko",
+          "/vendor/lib/modules/wlan_9379.ko",
+          "/vendor/lib/modules/wlan_mt7663_sdio.ko",
+          "/vendor/lib/modules/wlan_mt76x8_sdio.ko",
+          "/vendor/lib/modules/wlan_mt76x8_usb.ko",
+          "/vendor/wifi/wid_fp"
+        ],
+        "sha256": "d21c322df975ff4ee9865f6af1efbd5c002cc9d60c15e3ffebd6cabb4eb2e365"
+      },
+      "/lib/libwifi-hal.so": {
+        "bytes": 103048,
+        "literal_paths": [
+          "/data/vendor/wifi/wid_fp",
+          "/sys/module/dhd/parameters/firmware_path"
+        ],
+        "sha256": "f05b9d3e16a69973c856b6ebb166e49b66dd5d87012ffae389435376c6ffba02"
+      }
+    },
+    "verified_input": {
+      "md5": "42a5ef9a81c1882be3e71fa7eff12d72",
+      "sha256": "fb80ba461bf2a2b114187a5d6f149964f9c6efa0621d9138dc5516f283b07cbc",
+      "size": 335544320
+    },
+    "wifi_config_facts": {
+      "/etc/wifi/bcm_supplicant.conf": {
+        "allowlisted_values": {
+          "ctrl_interface": [
+            "wlan0"
+          ],
+          "update_config": [
+            "1"
+          ]
+        },
+        "bytes": 83,
+        "sha256": "900090ccbc3d0b1659b68a9fecde5971791ce174862b3410ca16ca655e70e3ee"
+      },
+      "/etc/wifi/bcm_supplicant_overlay.conf": {
+        "allowlisted_values": {
+          "wowlan_triggers": [
+            "any"
+          ]
+        },
+        "bytes": 83,
+        "sha256": "54ed763be8d51177f5267e3cbd6f19baa5d2492161bf928f50e1f10a6453c9fe"
+      },
+      "/etc/wifi/icomm_supplicant_overlay.conf": {
+        "allowlisted_values": {
+          "p2p_no_group_iface": [
+            "1"
+          ],
+          "wowlan_triggers": [
+            "any"
+          ]
+        },
+        "bytes": 149,
+        "sha256": "070650746a3181a5becbcb3742199a0f1a6446791f13969b49c992caf04fc417"
+      },
+      "/etc/wifi/p2p_supplicant.conf": {
+        "allowlisted_values": {
+          "ap_scan": [
+            "1"
+          ],
+          "update_config": [
+            "1"
+          ],
+          "wowlan_triggers": [
+            "any"
+          ]
+        },
+        "bytes": 82,
+        "sha256": "5ec05980a18681a3567f7cb15f415bec9dcc680d997bb168a3260501fd7dce92"
+      },
+      "/etc/wifi/p2p_supplicant_overlay.conf": {
+        "allowlisted_values": {},
+        "bytes": 23,
+        "sha256": "621564704ba0c12412bd7741335194cea342cd2b5cb7f658591d01b18f66d765"
+      },
+      "/etc/wifi/qca6174/wlan/qcom_cfg.ini": {
+        "allowlisted_values": {},
+        "bytes": 16293,
+        "sha256": "f37a5a4b3b57da8872c446afcb3678796db664599461f66d3c516c38740cd742"
+      },
+      "/etc/wifi/qca9377/wlan/qcom_cfg.ini": {
+        "allowlisted_values": {},
+        "bytes": 12057,
+        "sha256": "87cb1139f0acb900f8b7c96441d84c85ce8c7ccb64d112e4f10344a761711d93"
+      },
+      "/etc/wifi/qca9379/wlan/qcom_cfg.ini": {
+        "allowlisted_values": {},
+        "bytes": 10119,
+        "sha256": "c02cf19aa3199c62aa6fe4966fa3e60f6179d94dbb170d0f3cc3542a13a6da8f"
+      },
+      "/etc/wifi/ssv6051/ssv6051-wifi.cfg": {
+        "allowlisted_values": {},
+        "bytes": 2707,
+        "sha256": "9b24d7db4936a96a74dae341fdb1a15cd9173ad766a6f70e88fbcc2ee875f209"
+      },
+      "/etc/wifi/ssv6x5x/ssv6x5x-wifi.cfg": {
+        "allowlisted_values": {},
+        "bytes": 2871,
+        "sha256": "0a0aa844be149bad2d56b00168f26768002c41d8cfa749545be00362a9b952cb"
+      },
+      "/etc/wifi/uwe5621/wifi_23550001_2ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6717,
+        "sha256": "772890bb9ddc37ba5db423a70c917479fdc2a9c7e43af3285e4912365cd8ca27"
+      },
+      "/etc/wifi/uwe5621/wifi_23550001_3ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6717,
+        "sha256": "6dd5317c68ac0ec571a6344ee62be87c1d785f5a1bb0e2ea67751bc7beddba74"
+      },
+      "/etc/wifi/uwe5621/wifi_23550002_2ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6750,
+        "sha256": "6f6da8a6e42ae00844c3572954dbe8c48343e78d7fad3259d68de7c29137e3ea"
+      },
+      "/etc/wifi/uwe5621/wifi_23550002_3ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6750,
+        "sha256": "b7899827c535daee554253c1d99c1bc0ce527056315dcb58ec24214d4315a8f0"
+      },
+      "/etc/wifi/uwe5621/wifi_23550003_2ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6743,
+        "sha256": "717ee971d34d1dcc1e50fb729242612dc698610f19c70038a4ef60da36c9d1bb"
+      },
+      "/etc/wifi/uwe5621/wifi_23550003_3ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6743,
+        "sha256": "0a21af2e098e9c1ebb8005c6643ad87bd1754d011f1faeb241e5312208e3879a"
+      },
+      "/etc/wifi/uwe5621/wifi_56630000_2ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6848,
+        "sha256": "b517d56d8f53c0984042241d97ce4f1517d3ddcf0cbf8e43b53bae51dee81d20"
+      },
+      "/etc/wifi/uwe5621/wifi_56630000_3ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6848,
+        "sha256": "66650cf7682c767a10399020e5294b74da233cdffee20310cdb005ae43b79b9f"
+      },
+      "/etc/wifi/uwe5621/wifi_56630001_2ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6848,
+        "sha256": "b517d56d8f53c0984042241d97ce4f1517d3ddcf0cbf8e43b53bae51dee81d20"
+      },
+      "/etc/wifi/uwe5621/wifi_56630001_3ant.ini": {
+        "allowlisted_values": {},
+        "bytes": 6848,
+        "sha256": "66650cf7682c767a10399020e5294b74da233cdffee20310cdb005ae43b79b9f"
+      },
+      "/etc/wifi/wpa_supplicant.conf": {
+        "allowlisted_values": {
+          "ap_scan": [
+            "1"
+          ],
+          "update_config": [
+            "1"
+          ],
+          "wowlan_triggers": [
+            "any"
+          ]
+        },
+        "bytes": 82,
+        "sha256": "5ec05980a18681a3567f7cb15f415bec9dcc680d997bb168a3260501fd7dce92"
+      },
+      "/etc/wifi/wpa_supplicant_overlay.conf": {
+        "allowlisted_values": {
+          "p2p_disabled": [
+            "1"
+          ]
+        },
+        "bytes": 38,
+        "sha256": "62c02542b2827db26908dc5149221ece9becdd5134b997c920b2bd05dc675c39"
+      },
+      "/firmware/bt.cfg": {
+        "allowlisted_values": {},
+        "bytes": 1019,
+        "sha256": "300bb7b95e3c0f0ac97e530ea907c1afd67c788bf30d4677d66e77e58d85e1d4"
+      },
+      "/firmware/wifi.cfg": {
+        "allowlisted_values": {},
+        "bytes": 889,
+        "sha256": "828d7d18607c78513a71719f919340a7c91ee8ef68080ad7270a65dd661abbbd"
+      }
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "app_class_count": 2471,
+  "framework_class_count": 26682,
+  "missing_classes": [],
+  "missing_methods": [],
+  "missing_fields": [],
+  "scope": "UNSIGNED adapted Settings APK prototype; NOT integrated into system or device-tested",
+  "reference_existence_is_not_runtime_reachability": true,
+  "access_flags_and_hidden_api_policy_checked": false,
+  "member_resolution_is_not_runtime_test": true,
+  "stock_apk_sha256": "a7f45098886eefd2fadd7d233b8a7a2064872be3619a0ee40962116c370e818c",
+  "prototype_sha256": "f1f09a9679eefcdbd8063873838d807751be5dc68524d6cd5eceb11346ae11f5",
+  "prototype_bytes": 13890347,
+  "apktool_sha256": "66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa",
+  "patch_summary": {
+    "methods": {
+      "Landroid/app/AppOpsManager$OpEntry;->getDuration()I": 1,
+      "Landroid/content/pm/IPackageManager;->installExistingPackageAsUser(Ljava/lang/String;III)I": 1,
+      "Lcom/android/internal/widget/ILockSettings;->checkCredential(Ljava/lang/String;IILcom/android/internal/widget/ICheckCredentialProgressCallback;)Lcom/android/internal/widget/VerifyCredentialResponse;": 1,
+      "Lcom/android/internal/widget/LockPatternUtils;->clearLock(Ljava/lang/String;I)V": 1,
+      "Lcom/android/internal/widget/LockPatternUtils;->saveLockPassword(Ljava/lang/String;Ljava/lang/String;II)V": 1,
+      "Landroid/hardware/usb/IUsbManager;->clearUsbDebuggingKeys()V": 1,
+      "Landroid/net/ConnectivityManager;->setAlwaysOnVpnPackageForUser(ILjava/lang/String;Z)Z": 1
+    },
+    "types": {
+      "Llibcore/util/TimeZoneFinder;": 3,
+      "Lcom/android/internal/inputmethod/InputMethodUtils": 24,
+      "Landroid/os/storage/StorageVolume$ScopedAccessProviderContract;": 2
+    },
+    "model_field_reads": 10,
+    "resource_constants": {
+      "0x10804fc->0x108053f": 1,
+      "0x10804fd->0x1080540": 1,
+      "0x10804fe->0x1080541": 1,
+      "0x10804ff->0x1080542": 1,
+      "0x1080500->0x1080543": 1,
+      "0x104012e->0x1040168": 1,
+      "0x1040122->0x1040151": 1,
+      "0x107002c->0x1070046": 1,
+      "0x1080806->0x108084d": 1,
+      "0x11200e8->0x0": 1,
+      "0x112004d->0x1110060": 1,
+      "0x112004c->0x111005f": 1,
+      "0x112004b->0x111005e": 1,
+      "0x10e0025->0x10e002b": 1,
+      "0x10406f8->0x10407c3": 2,
+      "0x1060156->0x106001c": 2,
+      "0x1040159->0x1040196": 1,
+      "0x10406dd->0x10407a8": 2,
+      "0x10900f2->0x10900ff": 2,
+      "0x10203a0->0x10203d5": 1,
+      "0x1020216->0x1020236": 1,
+      "0x1120079->0x111008f": 1
+    },
+    "files_changed": 36,
+    "bluetooth_profile_reads": {
+      "mUsePbapPce": 1,
+      "mUseMapClient": 1
+    }
+  },
+  "reflection_targets": [
+    {
+      "class": "Landroid/bluetooth/BluetoothAdapter;",
+      "name": "getSupportedProfiles",
+      "descriptor": "()Ljava/util/List;",
+      "exists": true
+    },
+    {
+      "class": "Landroid/app/AppOpsManager$OpEntry;",
+      "name": "getDuration",
+      "descriptor": "()J",
+      "exists": true
+    },
+    {
+      "class": "Landroid/content/pm/IPackageManager;",
+      "name": "installExistingPackageAsUser",
+      "descriptor": "(Ljava/lang/String;IIILjava/util/List;)I",
+      "exists": true
+    },
+    {
+      "class": "Landroid/os/ServiceManager;",
+      "name": "getService",
+      "descriptor": "(Ljava/lang/String;)Landroid/os/IBinder;",
+      "exists": true
+    },
+    {
+      "class": "Landroid/debug/IAdbManager$Stub;",
+      "name": "asInterface",
+      "descriptor": "(Landroid/os/IBinder;)Landroid/debug/IAdbManager;",
+      "exists": true
+    },
+    {
+      "class": "Landroid/debug/IAdbManager;",
+      "name": "clearDebuggingKeys",
+      "descriptor": "()V",
+      "exists": true
+    },
+    {
+      "class": "Landroid/net/ConnectivityManager;",
+      "name": "setAlwaysOnVpnPackageForUser",
+      "descriptor": "(ILjava/lang/String;ZLjava/util/List;)Z",
+      "exists": true
+    },
+    {
+      "class": "Lcom/android/internal/widget/ILockSettings;",
+      "name": "checkCredential",
+      "descriptor": "([BIILcom/android/internal/widget/ICheckCredentialProgressCallback;)Lcom/android/internal/widget/VerifyCredentialResponse;",
+      "exists": true
+    },
+    {
+      "class": "Lcom/android/internal/widget/LockPatternUtils;",
+      "name": "clearLock",
+      "descriptor": "([BI)Z",
+      "exists": true
+    },
+    {
+      "class": "Lcom/android/internal/widget/LockPatternUtils;",
+      "name": "saveLockPassword",
+      "descriptor": "(Ljava/lang/String;Ljava/lang/String;II)Z",
+      "exists": true
+    },
+    {
+      "class": "Landroid/provider/Settings$Secure;",
+      "name": "getStringForUser",
+      "descriptor": "(Landroid/content/ContentResolver;Ljava/lang/String;I)Ljava/lang/String;",
+      "exists": true
+    },
+    {
+      "class": "Landroid/view/inputmethod/InputMethodInfo;",
+      "name": "isVrOnly",
+      "descriptor": "()Z",
+      "exists": true
+    },
+    {
+      "class": "Landroid/view/inputmethod/InputMethodInfo;",
+      "name": "isDefault",
+      "descriptor": "(Landroid/content/Context;)Z",
+      "exists": true
+    },
+    {
+      "class": "Landroid/view/inputmethod/InputMethodSubtype;",
+      "name": "getLocaleObject",
+      "descriptor": "()Ljava/util/Locale;",
+      "exists": true
+    }
+  ],
+  "reflection_fields": [
+    {
+      "class": "Landroid/bluetooth/BluetoothProfile;",
+      "name": "PBAP_CLIENT",
+      "descriptor": "I",
+      "exists": true
+    },
+    {
+      "class": "Landroid/bluetooth/BluetoothProfile;",
+      "name": "MAP_CLIENT",
+      "descriptor": "I",
+      "exists": true
+    }
+  ],
+  "legacy_scoped_access_provider_declared": false,
+  "compile_only_stubs_packaged": false,
+  "original_system_and_base_modified": false,
+  "required_package": "com.android.tv.settings",
+  "required_activity": "com.android.tv.settings.MainSettings",
+  "signed": false,
+  "shared_UID_installation_verified": false,
+  "ready_for_flash": false,
+  "hardware_tested": false,
+  "private_framework_resources_rebuilt_against_API29": true,
+  "resource_inflation_runtime_tested": false,
+  "hidden_API_access_runtime_tested": false,
+  "blockers": [
+    "Device boot/vendor/APEX/SELinux integration not tested",
+    "Unsigned prototype cannot be installed as shared system UID app",
+    "Resources, hardware options and Google sign-in not runtime tested",
+    "Legacy scoped storage permission provider removed in Q; legacy menu path needs semantic migration or proven unreachability"
+  ]
+}

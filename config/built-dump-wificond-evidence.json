@@ -1,0 +1,88 @@
+{
+  "scope": "Experimental offline wificond-only patch of one exact already-built stock candidate gzip; NOT device-tested or a complete tethering fix",
+  "tool_version": "built-stock-wificond-iface-phy-1-experimental",
+  "original_binary_sha256": "ebd62722f86d8098a95c275b547e5a014d0eca385c5c9851ac4d0b05e53e76c8",
+  "patched_binary_sha256": "0471bce87994fdbe03b648e009ab6618e9aba48dd3b14bc6eaf3e61487fb7f11",
+  "binary_bytes": 319884,
+  "callsite": "0x21ed0",
+  "original_call_target": "0x23174",
+  "helper_offset": "0x44ee0",
+  "helper_bytes": 237,
+  "helper_sha256": "c3e0cb7ed90d0ce49ecb684c6e7385a65d51b8a649f5537f369d04ddc5b31418",
+  "reference_zip_github_blob": "9fb8f5434d60b14e5ace9283d9c90ec4b718fd66",
+  "reference_zip_sha256": "d841d500766be719f22db691b970a5cc71cbc61eda76632a0d62beb89edbead5",
+  "reference_source_revision": "9962203c711969947f6ac41e9923ed1157d67878",
+  "reference_source_repo": "LineageOS/android_system_connectivity_wificond",
+  "binary_symbol_and_instruction_review_performed": true,
+  "runtime_observation": {
+    "wificond_selected_phy": 27,
+    "wificond_cached_interfaces": [
+      "wlan0"
+    ],
+    "requested_AP_iface": "ap0",
+    "requested_AP_phy": 29,
+    "failure": "No usable interface found"
+  },
+  "implementation": "Read requested iface phy80211 symlink using existing readlink PLT; parse dynamic /phyN; fail closed on errors. Only SetupInterface callsite redirected. Other global wiphy state still needs runtime review.",
+  "input_gzip_sha256": "84da0edfa8a95a8bb82a6798b2afff6fd4e5f6359b5526a4f2ac75ca11863ceb",
+  "input_raw_sha256": "070653eea825db94f2acc52f087cb32d95fa0f3d1f9464446e8527c1f16197f8",
+  "source_tool_sha256": "1fdfee9259c52efd79942f82ab2609e7c0b294a06db6d8a8106ffc4557a1dd8d",
+  "test_results": {
+    "targeted_tests_run": 7,
+    "targeted_tests_passed": 7,
+    "full_suite_run": 359,
+    "full_suite_passed": 324,
+    "full_suite_skipped": 35,
+    "failures": 0,
+    "real_binary_used_for_ext4_and_helper_tests": true,
+    "ARM_execution_emulated_not_device": true
+  },
+  "sysfs_link_access_under_wificond_SELinux_verified": false,
+  "secure_boot_and_loader_runtime_verified": false,
+  "full_user_dump_available_here": false,
+  "full_user_dump_patched_here": false,
+  "device_written": false,
+  "STA_AP_concurrency_verified": false,
+  "hotspot_or_client_internet_verified": false,
+  "ready_for_flash": false,
+  "ci": {
+    "run_id": 48144768653,
+    "url": "https://github.com/amirmasoud15/3/actions/runs/48144768653",
+    "conclusion": "success",
+    "source_revision": "8c0ce9107bdc47c44e883990cb539f327db9d4dd",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install host-only tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Fetch exact user-uploaded reference executable, never a dump",
+        "conclusion": "success"
+      },
+      {
+        "name": "Reassemble helper and verify embedded bytes",
+        "conclusion": "success"
+      },
+      {
+        "name": "Exact binary, ARM emulation, real ext4 and streaming gzip tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  }
+}

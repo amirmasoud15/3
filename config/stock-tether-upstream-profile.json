@@ -1,0 +1,88 @@
+{
+  "scope": "Preserve all stock API28 upstream resources/order/qualifiers; reference sources are NOT proof of stock Java equivalence or STA+AP support",
+  "sources": {
+    "framework_config_28": {
+      "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/00d9027e38e8337b2358a06aa7e14840d6a1dfe9/core/res/res/values/config.xml",
+      "sha256": "922fd350f04b4c06ef1343d650c4251f093a9f4ea5c552e2bb572803482553dc",
+      "commit": "00d9027e38e8337b2358a06aa7e14840d6a1dfe9"
+    },
+    "upstream_normalization_28": {
+      "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/00d9027e38e8337b2358a06aa7e14840d6a1dfe9/services/core/java/com/android/server/connectivity/tethering/TetheringConfiguration.java",
+      "sha256": "7079291c0978378920f76a520a3008e58ef9defe61c706500d043468b19a970a",
+      "commit": "00d9027e38e8337b2358a06aa7e14840d6a1dfe9"
+    },
+    "tethering_selection_28": {
+      "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/00d9027e38e8337b2358a06aa7e14840d6a1dfe9/services/core/java/com/android/server/connectivity/Tethering.java",
+      "sha256": "d982b013444e803bccf4e31382cc028acf71b00fed26d5b91161e86b077959e1",
+      "commit": "00d9027e38e8337b2358a06aa7e14840d6a1dfe9"
+    },
+    "connectivity_types_28": {
+      "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/00d9027e38e8337b2358a06aa7e14840d6a1dfe9/core/java/android/net/ConnectivityManager.java",
+      "sha256": "62d4d3dd1238a26e7879c848aae962d36b621da68cad185242160f2c30c354df",
+      "commit": "00d9027e38e8337b2358a06aa7e14840d6a1dfe9"
+    },
+    "framework_config_29_comparison_only": {
+      "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/37a24f52e6be75e7f7db461e3bee465152318c99/core/res/res/values/config.xml",
+      "sha256": "4a4d18729dfc3ed161a122fa4ae7d7268f0e534005c5f32c0a0667eb4f6e99f6",
+      "commit": "37a24f52e6be75e7f7db461e3bee465152318c99"
+    },
+    "HAL_combinations_reference_not_stock": {
+      "url": "https://github.com/LineageOS/android_frameworks_opt_net_wifi/blob/934ca88f867996977ed25366f8abdc25584e46bb/service/java/com/android/server/wifi/HalDeviceManager.java",
+      "sha256": "7950f3244742ccedeb6c7816254aaec386604ada100696ba35b06ced6fec6608",
+      "commit": "934ca88f867996977ed25366f8abdc25584e46bb"
+    }
+  },
+  "type_names": {
+    "9": "Ethernet",
+    "1": "Wi-Fi",
+    "7": "Bluetooth PAN",
+    "0": "Mobile",
+    "5": "Mobile HIPRI",
+    "6": "WiMAX"
+  },
+  "reference_API28_default_array": [
+    1,
+    7,
+    0
+  ],
+  "reference_API28_already_allows_WiFi_upstream": true,
+  "reference_API28_uses_ordered_selection_and_DUN_normalization": true,
+  "DUN_added_unconditionally": false,
+  "stock_DUN_or_unknown_types_block_generic_override": true,
+  "API29_automatic_bool_not_falsely_injected_into_API28": true,
+  "HAL_combo_configuration_patched": false,
+  "STA_AP_capability_faked": false,
+  "runtime_internet_forwarding_verified": false,
+  "stock_framework_implementation_equivalence_proven": false,
+  "ready_for_flash": false,
+  "superseded_candidate_upstream_types": [
+    9,
+    1,
+    7,
+    0,
+    5,
+    6
+  ],
+  "upstream_override_removed": true,
+  "upstream_mode": "preserve-stock-resources",
+  "stock_DUN_and_unknown_types_preserved_without_reinterpretation": true,
+  "user_reported_stock_resource_evidence": {
+    "aapt_dump_sha256": "144c03b76ffab248499153fed11a168895804b3c9aa1a2cd8d00922d7d894cb8",
+    "aapt_version": "Android Asset Packaging Tool, v0.2-debian",
+    "upstream_value_entry_count": 10,
+    "observed_array_containing_OEM_type18": [
+      1,
+      18,
+      9
+    ],
+    "observed_carrier_arrays": [
+      1,
+      4,
+      7,
+      9
+    ],
+    "type18_semantics_verified": false,
+    "full_stock_framework_dump_available_here": false,
+    "config_labels_in_diagnostic_incomplete": true
+  }
+}

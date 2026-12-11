@@ -1,0 +1,1115 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48391365563",
+  "source_recipe_commit": "3d429aaa84f941327c3bb2381a4bf60977084ff7",
+  "build_outcome": "success",
+  "fit_outcome": "success",
+  "external_outcome": "success",
+  "qtaguid_probe_outcome": "success",
+  "external-probes": {
+    "scope": "Compile-only external driver probes. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
+    "results": [
+      {
+        "id": "bluetooth",
+        "repository": "realme-kernel-opensource/realme_C3_C3i_6i_7i__Narzo_10_10A_20_30A__AndroidR-kernel-source",
+        "commit": "6a343b86c6dcfb882c4b19d3335f4e39fac09a55",
+        "build_exit_code": 0,
+        "source_edits": [
+          {
+            "file": "Makefile",
+            "reason": "The real target kernel exports one-argument wakeup_source_register. The forced Realme-only flag selects a two-argument backport; make this flag conditional on the actual target kernel config rather than removing wakeup support.",
+            "old_sha256": "7afdff36ac428530272fd58d9be855c5b39508eb437178ab8c25857fbf712255",
+            "new_sha256": "4479c7f1ad73e459f9f371135cb09801fc642ff296c26966173b6dd198f5707e"
+          }
+        ],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "btmtksdio.ko",
+            "bytes": 908856,
+            "sha256": "3150eb4129bf307be690dea7a24d7157edc8f0f68ae0411f510c7b80661a5450",
+            "modinfo": {
+              "license": [
+                "GPL v2"
+              ],
+              "srcversion": [
+                "CD52109202AC50F9673A28D"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "btmtksdio.ko",
+            "versioned_symbol_count": 120,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 120,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "media",
+        "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media",
+        "commit": "1b00543d58963a80b7bd76c5892cbb4c0243a968",
+        "build_exit_code": 0,
+        "source_edits": [],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "drivers/amvdec_ports/amvdec_ports.ko",
+            "bytes": 2644200,
+            "sha256": "d87096ac5ddb5cc334c6f5b234604b07a790029ba4cad18edd8ec0413f104425",
+            "modinfo": {
+              "license": [
+                "GPL v2"
+              ],
+              "depends": [
+                "decoder_common,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/common/firmware/firmware.ko",
+            "bytes": 183336,
+            "sha256": "6cf91eec83ab68b6f765563cee0fba5bd9fb655dc914a0e6f4fc5c68e241a280",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/common/media_clock/media_clock.ko",
+            "bytes": 375280,
+            "sha256": "eb94601b281564cd1e3fe8e57b15281a199722bb190f34c2d0c6e7ade435716e",
+            "modinfo": {
+              "license": [
+                "GPL",
+                "GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/fake_video_out/fake_video.ko",
+            "bytes": 146500,
+            "sha256": "42a9326249aee5da0ba045debfb33b8f39b1bccd3c3434bd10f03843f5c2073c",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/avs/amvdec_avs.ko",
+            "bytes": 227612,
+            "sha256": "9ec2000df1d6eb5e524a04c2d3073d6d27ec3a87885c01ed75d49c6430c3cbce",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/avs2/amvdec_avs2.ko",
+            "bytes": 545448,
+            "sha256": "bc9b9ce8e0cf77e4b43cb46bb5ee5d4078d87daa88c81aac04422d1246e5f489",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/avs_multi/amvdec_mavs.ko",
+            "bytes": 331992,
+            "sha256": "f56220e0d11f2025dc716a8b49ca526be4578053bdeba7b6c0cbd20230b51633",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/h264/amvdec_h264.ko",
+            "bytes": 339420,
+            "sha256": "0448ca9b1a72aed1daef40da420eab6a19c0c71a408057c54be641a0398433b0",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/h264/amvdec_h264mvc.ko",
+            "bytes": 224956,
+            "sha256": "8978aaeb43c159e01af53196eeafee2f154282cf1724295b6122f242da9c75a3",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/h264_multi/amvdec_mh264.ko",
+            "bytes": 909608,
+            "sha256": "2e8f23d4d5074a2a80c8e8c3d342d41f3923912975f1d2e85af46539dca2a48c",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/h265/amvdec_h265.ko",
+            "bytes": 722100,
+            "sha256": "644c26cf08315bef645ff88c68b48e161f168122200893714b2d78fa96fcd3c2",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mjpeg/amvdec_mjpeg.ko",
+            "bytes": 186940,
+            "sha256": "d1a963ea3d3575eeb34fba42d81bb3680f75d9a4ab5635c0d80e34c09fc1c284",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mjpeg/amvdec_mmjpeg.ko",
+            "bytes": 290816,
+            "sha256": "aa3315d7feb9e872b9d303db19b96a4ca7a41854e1a0c9307fa51d468f302238",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mpeg12/amvdec_mmpeg12.ko",
+            "bytes": 373720,
+            "sha256": "95a77608b0172bf206446360bf153a8a99873ecec18bcd31de0875d4405141da",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mpeg12/amvdec_mpeg12.ko",
+            "bytes": 229120,
+            "sha256": "046d1a1c26553e30ece6f5f6dae16e38b8ef3ee78c1d3328d959cca141ebd9b1",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mpeg4/amvdec_mmpeg4.ko",
+            "bytes": 333932,
+            "sha256": "b8ed47285f7e9ed0b9bc08d9f7631080229b15b96e4a6956aaf2019c7cd8796f",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/mpeg4/amvdec_mpeg4.ko",
+            "bytes": 201320,
+            "sha256": "2b9100b30bebfa76e2be4158b8ccbc372232ca0dc11d32e9dc4fcaf51b9e70da",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/real/amvdec_real.ko",
+            "bytes": 195900,
+            "sha256": "3d5b566429dadad78754e7fcfabe6d7528e24d95512adf77ee017096e7bc4a64",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/utils/decoder_common.ko",
+            "bytes": 1928432,
+            "sha256": "cd0eb8c090ed83063cdcf7c33cd88a0cc29aa34fcf41127bff6ebbeaa324454a",
+            "modinfo": {
+              "license": [
+                "GPL",
+                "GPL"
+              ],
+              "depends": [
+                "media_clock,firmware,video_framerate_adapter"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/vc1/amvdec_vc1.ko",
+            "bytes": 200028,
+            "sha256": "c11a3ef720faeade4287d99d7fd32dd0d2769271d362a8a9f0275a3dfe451ccd",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_provider/decoder/vp9/amvdec_vp9.ko",
+            "bytes": 607384,
+            "sha256": "e0e09dffc8ff50e1743285410a5bf1a70ebd171e59ba9b27db36daa69127c1ce",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_sink/encoder/h264/encoder.ko",
+            "bytes": 337616,
+            "sha256": "9457ecede5cc00027b111cd78e326e78f59c66593ed93ae217b0078445fe5221",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/frame_sink/encoder/h265/vpu.ko",
+            "bytes": 281700,
+            "sha256": "8b6e23c48785fce0b9e2d02e453173fe6e531e65346e949f28ca2150d4cc8ef0",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/framerate_adapter/video_framerate_adapter.ko",
+            "bytes": 111524,
+            "sha256": "b3028a25fee7830c86474fdd36e4d5c99735c2c521858fd93b4ce5c2b08c7580",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/media_sync/media_sync.ko",
+            "bytes": 155796,
+            "sha256": "150301ccf769336bdebff3e4ced6325b6ac6f5d1822f46d9398349d002a251ac",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/stream_input/parser/dvb_ci/ci.ko",
+            "bytes": 1088660,
+            "sha256": "ee584ac61833e81f58504ead3a9717f97850ac8632a2c65dc98eace9f153f509",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "cimax-usb,aml_hardware_dmx"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/stream_input/parser/dvb_ci/cimax-usb.ko",
+            "bytes": 480364,
+            "sha256": "c6ec0fc5607545fb27f2b8e8864455745c4759d0c54e23126134b8eb15573c94",
+            "modinfo": {
+              "license": [
+                "GPL",
+                "GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/stream_input/parser/hw_demux/aml_hardware_dmx.ko",
+            "bytes": 851204,
+            "sha256": "decfbda47ac820b8898772a525706666df42c2131bb5c5984ff0edb827fcaf10",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "stream_input,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          },
+          {
+            "path": "drivers/stream_input/stream_input.ko",
+            "bytes": 1903980,
+            "sha256": "6c7e6720262b8df635ec4afe48df7b8b155d7e823b9571b6a38d86c5eca77851",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                "decoder_common,firmware,media_clock"
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "drivers/amvdec_ports/amvdec_ports.ko",
+            "versioned_symbol_count": 172,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 172,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/common/firmware/firmware.ko",
+            "versioned_symbol_count": 41,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 41,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/common/media_clock/media_clock.ko",
+            "versioned_symbol_count": 24,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 24,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/fake_video_out/fake_video.ko",
+            "versioned_symbol_count": 29,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 29,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/avs/amvdec_avs.ko",
+            "versioned_symbol_count": 64,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 64,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/avs2/amvdec_avs2.ko",
+            "versioned_symbol_count": 110,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 110,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/avs_multi/amvdec_mavs.ko",
+            "versioned_symbol_count": 93,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 93,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/h264/amvdec_h264.ko",
+            "versioned_symbol_count": 96,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 96,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/h264/amvdec_h264mvc.ko",
+            "versioned_symbol_count": 64,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 64,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/h264_multi/amvdec_mh264.ko",
+            "versioned_symbol_count": 150,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 150,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/h265/amvdec_h265.ko",
+            "versioned_symbol_count": 150,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 150,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mjpeg/amvdec_mjpeg.ko",
+            "versioned_symbol_count": 54,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 54,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mjpeg/amvdec_mmjpeg.ko",
+            "versioned_symbol_count": 71,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 71,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mpeg12/amvdec_mmpeg12.ko",
+            "versioned_symbol_count": 100,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 100,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mpeg12/amvdec_mpeg12.ko",
+            "versioned_symbol_count": 66,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 66,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mpeg4/amvdec_mmpeg4.ko",
+            "versioned_symbol_count": 85,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 85,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/mpeg4/amvdec_mpeg4.ko",
+            "versioned_symbol_count": 56,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 56,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/real/amvdec_real.ko",
+            "versioned_symbol_count": 55,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 55,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/utils/decoder_common.ko",
+            "versioned_symbol_count": 203,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 203,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/vc1/amvdec_vc1.ko",
+            "versioned_symbol_count": 52,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 52,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_provider/decoder/vp9/amvdec_vp9.ko",
+            "versioned_symbol_count": 120,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 120,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_sink/encoder/h264/encoder.ko",
+            "versioned_symbol_count": 105,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 105,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/frame_sink/encoder/h265/vpu.ko",
+            "versioned_symbol_count": 82,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 82,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/framerate_adapter/video_framerate_adapter.ko",
+            "versioned_symbol_count": 18,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 18,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/media_sync/media_sync.ko",
+            "versioned_symbol_count": 17,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 17,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/stream_input/parser/dvb_ci/ci.ko",
+            "versioned_symbol_count": 105,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 105,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/stream_input/parser/dvb_ci/cimax-usb.ko",
+            "versioned_symbol_count": 59,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 59,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/stream_input/parser/hw_demux/aml_hardware_dmx.ko",
+            "versioned_symbol_count": 90,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 90,
+            "static_crc_checks_pass": true
+          },
+          {
+            "module": "drivers/stream_input/stream_input.ko",
+            "versioned_symbol_count": 197,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 197,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "mali",
+        "repository": "khadas/android_vendor_amlogic_gpu",
+        "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
+        "build_exit_code": 0,
+        "source_edits": [],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "mali.ko",
+            "bytes": 6485472,
+            "sha256": "de8495eb9e6b431617c4f59f2d3b6e7c831426212aa77443b347c43901ef4fb9",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "srcversion": [
+                "5196C621CCF803C17A9C186"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "mali.ko",
+            "versioned_symbol_count": 189,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 189,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "wifi",
+        "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
+        "commit": "43357a9d8d9bc2f44b89a0ef5775f5e6f122d766",
+        "build_exit_code": 0,
+        "source_edits": [
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+            "reason": "Copy the 24 bytes of caller-supplied PFMU array, not bytes starting at the local pointer variable. Array parameter decays to UINT_16*. Same bug produced actual ARM32 stringop-overread failure in preceding candidate; verified present in this pinned source.",
+            "old_sha256": "a6253f74d65cbe304fdd7e57e56bf849f86ae088b612a96ea2fef6bfc1284997",
+            "new_sha256": "ebdeef55587388405ec29bb5ea49ba8e92ed6dd8c144358dfde8d0dd0fe823dd"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+            "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement.",
+            "old_sha256": "ebdeef55587388405ec29bb5ea49ba8e92ed6dd8c144358dfde8d0dd0fe823dd",
+            "new_sha256": "7592ccc1029ba8349414a8db85ee04e0ecd58ee4dd71884917ef0d5b399b4297"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+            "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks.",
+            "old_sha256": "d5da98d5ee03a3dcc208fbfe612cd7cd9beb36eb951be2a142a3819e704f6231",
+            "new_sha256": "fc86b8c3838dc082c793365d12d45498f24d2b547aebf7e6f36d86f28b6d60b6"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+            "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks.",
+            "old_sha256": "fc86b8c3838dc082c793365d12d45498f24d2b547aebf7e6f36d86f28b6d60b6",
+            "new_sha256": "81b262943024d6876a56c7701fe0b8e5f984424d9df323f62923c43c1db36061"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/include/gl_os.h",
+            "reason": "Actual run 48381117231 found pre-4.7 band constants and pre-4.8 bool scan_done API in Android driver. Use real renamed band enums and real cfg80211_scan_info, preserving aborted status and zero-initializing unavailable TSF data. No dummy scan completion or pointer casts.",
+            "old_sha256": "9bad2c280cb572d607f44a0917dca04851fc46ad415fef6eda958a0a8bd05f71",
+            "new_sha256": "5fcd83c8240721582c3a08dc3ad050ad6494f3e28dccba3c1201d2e5f86d7004"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_init.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "2281a12b31bdec655a03f29a4046ef66f4aba31169499f8bd856645936414145",
+            "new_sha256": "bb5cf03262620e1774d1bc2a098b28f3c30cad40ae08467c432cc84c29626772"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_kal.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "c1f203d646c78adcb8cb9a7564ed83fd409d7c3ceacc84a268cd6156ebfa1e40",
+            "new_sha256": "1a9b0ac736feb3a37dd1c2db2a5ac271772652cdec750309c986236ca9e7debe"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "57527b5458d7a6bc0f7aef55417cfb1186560650f8ab6ed5049b1d9db565a894",
+            "new_sha256": "95218e7258654a78d0731450d0eeb2077d85737c919c8dd04b738fb503f3fda8"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_cfg80211.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "b5ca74d57c07e0a306fbea3ee497cd4b12741ceff3f9717d5926fe8435002b7c",
+            "new_sha256": "cea7a7729344df0170c6970957ebfb9e34bde582044fb7412440dc33ada08fe8"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_p2p_kal.c",
+            "reason": "Route every STA/P2P normal and aborted scan completion through the real kernel-version adapter; do not drop notifications or force aborted=false.",
+            "old_sha256": "a9a0888dbbfff2b470479cc0571783aa6d536c37954ab5d0a22d561c98e0349e",
+            "new_sha256": "f012d7e0b025dde292cb278fb22c7f2150b6a78f025d7a6e4a77e87c7ff55c9a"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_bow.c",
+            "reason": "Real GCC -Werror=address in run 48381117231. Remove impossible address-of-embedded-object NULL check after the actual checked kfifo_alloc call, preserving failure cleanup and allocation behavior.",
+            "old_sha256": "4df9d143103212b0bfb856a2746291847f45ce8fcb2425f64b9d19e5cd7b6a8c",
+            "new_sha256": "35780cdd4daf86764ab06646b125ea7b77863d9ff9e1f5139b0596cc4a2672aa"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+            "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM PARAM path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics.",
+            "old_sha256": "4384c5865248237186bc9b912058da118079389f34e39b12f39602f1b9bc83b6",
+            "new_sha256": "8e7f7549193058d0535452fcaf21614dcba4901911b4db78d9f59acd6492101b"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+            "reason": "Actual GCC misleading-indentation error in mqmProcessScanResult WMM INFO path, run 48383170419. Whitespace-only fix places assignments outside the preceding if/break visually as they already are in C; retain length rejection, WMM and UAPSD semantics.",
+            "old_sha256": "8e7f7549193058d0535452fcaf21614dcba4901911b4db78d9f59acd6492101b",
+            "new_sha256": "b7e17c7e1cde22974cf0e4649758792a4f6676600960b9b15ebbd14f06823fca"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+            "reason": "Actual -Werror=address from run 48385890747 exposed an invalid embedded-array NULL test and missing payload validation. Reject NULL/negative/truncated testmode input before reading the six-byte MAC; accept complete payloads without demanding C tail padding.",
+            "old_sha256": "653366d53aba4c23dd5e3312b19894da2286379b753b016ef568d77bca37bdc9",
+            "new_sha256": "bfcd0a400e3c297a1d3415dca4f78f39357c682e287847e31aa30d35322a1c51"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+            "reason": "Actual -Werror=address: keep the real match_sets pointer check. Within the existing i < n_match_sets loop, the address of an existing array element is not independently nullable; preserve NULL-array handling and SSID copying.",
+            "old_sha256": "bfcd0a400e3c297a1d3415dca4f78f39357c682e287847e31aa30d35322a1c51",
+            "new_sha256": "fbc4c640982b9f9fd01ad9aa43f4d17149ba11acf6a36e35ce71ac6dd4649020"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Audit of the actual array warnings found unvalidated peer-update/rate lengths. Report UPDATE size, reject truncated objects and rate counts above the embedded 50-byte array before any peer mutation. Existing cfg80211 callers pass sizeof(CMD_PEER_UPDATE_T).",
+            "old_sha256": "c45f378c6e7215bddc8424030890812ea8b9e4cc08f31067838410ee28f8f8f1",
+            "new_sha256": "ef804680d5d1c0ae24873a9cc7168c3bb33a4f571d3238ba90a074d2b051e1e5"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Actual -Werror=address: remove only the always-true embedded-array guard, preserving its scope and existing valid-input computations. Real payload/rate-length checks are added before reads.",
+            "old_sha256": "ef804680d5d1c0ae24873a9cc7168c3bb33a4f571d3238ba90a074d2b051e1e5",
+            "new_sha256": "e63cf9413bbbeca34298f187795ea781cba748f3bd29fa9ef88bd2b69b900f7f"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Actual -Werror=address at both band paths. Remove an always-true array test without changing HT flags for valid inputs. This preserves existing behavior; it does not claim to fix or validate peer capability negotiation.",
+            "old_sha256": "e63cf9413bbbeca34298f187795ea781cba748f3bd29fa9ef88bd2b69b900f7f",
+            "new_sha256": "1cac254330bc44450c8be0672da613b64d5af72d6f6ac1c4de7dba6be7a85726"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Actual -Werror=address: preserve the already-unconditional HT capability update scope rather than inventing a new capability predicate without firmware/runtime evidence.",
+            "old_sha256": "1cac254330bc44450c8be0672da613b64d5af72d6f6ac1c4de7dba6be7a85726",
+            "new_sha256": "55aec7f8a36f7275a19c2a1161787824276a1d18765341645156a74f04ee18ac"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+            "reason": "Actual -Werror=address: embedded source MAC is always present. Remove only the impossible NULL test; retain kalP2PCmpBlackList and its rejection/return path, never disable hotspot access checks.",
+            "old_sha256": "ebb24859a2288958a2d6df5217a7084a4e22c4498f41ede11aba12b445d4f27d",
+            "new_sha256": "25a4c3ee66cce06dcf1b64546e6a8a9d2d86d0dd6318cc568f5a2f0418ea7d3b"
+          }
+        ],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "bytes": 1941436,
+            "sha256": "0dcd32d36ed9c3603c96110ec0fdb97ca345871a0e9ed1254a5d1414bdefa49c",
+            "modinfo": {
+              "license": [
+                "Dual BSD/GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.337-arena-a32-ds-exp SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "versioned_symbol_count": 182,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 182,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      }
+    ],
+    "all_compile_probes_passed": true,
+    "stock_hardware_equivalence_verified": false,
+    "ready_for_flash": false
+  },
+  "qtaguid-probe": {
+    "scope": "Isolated real QTAGUID built-in object compile probe; NOT enabled or linked into the kernel image.",
+    "repository": "aosp-mirror/kernel_common",
+    "commit": "e02de2714d2e48feaa849547079f4dc9d2d1c264",
+    "enabled_in_candidate_kernel": false,
+    "linked_into_candidate_kernel": false,
+    "lifecycle_fix_applied": false,
+    "runtime_tested": false,
+    "ready_for_flash": false,
+    "baseline_before_sha256": {
+      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
+      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+    },
+    "verified_source_files": [
+      {
+        "path": "net/netfilter/xt_qtaguid.c",
+        "git_blob": "054021a78691c17645e2cdf62ea647403110dcaa",
+        "bytes": 86082,
+        "sha256": "471c104f319e5d8ac9746aea71df01127261682420b2bca5673ba279a7ad5cb0"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_internal.h",
+        "git_blob": "c7052707a6a40d4889cb54f29c952d344c5d118d",
+        "bytes": 9830,
+        "sha256": "74dd8b5ede13d8c366ee5cce3c998584a3c72878a1327c05082eb086cb0259c5"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.c",
+        "git_blob": "2a7190d285e607cd523cbca4bce417fd12933dd5",
+        "bytes": 14089,
+        "sha256": "8cf82aab4516b47ea659929acf93c8da912d3b20dc6ea0ba2907b3d8c36b9c47"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.h",
+        "git_blob": "b63871a0be5a7a0488cd75fc4531839649da803f",
+        "bytes": 3088,
+        "sha256": "9b643ee803c01a14750e8652a997cc03a58595d0046251cca2473e31181b8ea0"
+      },
+      {
+        "path": "include/linux/netfilter/xt_qtaguid.h",
+        "git_blob": "1c671552ec37f962039695e6a1f4cee008a10f26",
+        "bytes": 439,
+        "sha256": "50225159317facb5b0a8b5a4cf09f6ed0921ea41f20a61638d62d8836464775e"
+      }
+    ],
+    "compile_exit_code": 0,
+    "diagnostics": [],
+    "distinct_compiler_error_count": 0,
+    "distinct_compiler_errors": [],
+    "distinct_compiler_errors_omitted": 0,
+    "objects": [
+      {
+        "path": "net/netfilter/xt_qtaguid.o",
+        "architecture": "ELF32 EM_ARM",
+        "bytes": 384892,
+        "sha256": "b753834a8a8cf54c3d6ef131ccbba63293a2b564d18b5fd94412a33f46fa0a92"
+      },
+      {
+        "path": "net/netfilter/xt_qtaguid_print.o",
+        "architecture": "ELF32 EM_ARM",
+        "bytes": 234764,
+        "sha256": "a8fd2bdc62530c6f5a1e9d76f2da3fbf671aaed1f996cb809cc819ee3db1b1f0"
+      }
+    ],
+    "relocatable_link_exit_code": 0,
+    "combined_object_sha256": "b3ee040a45ab2e49b9a4ab1b7cd42238bcc32f600b6850de48aa455e4b808220",
+    "compiled_ARM32_builtin_objects": true,
+    "undefined_combined_object_import_count": 72,
+    "imports_missing_from_actual_vmlinux": [],
+    "static_symbol_name_resolution_pass": true,
+    "static_symbol_check_limit": "Name availability for a prospective built-in link, not module CRCs, full vmlinux integration or runtime semantics.",
+    "baseline_after_sha256": {
+      ".config": "f973d1ba3c2621d59fbf28e076a4932bd3e86c1d4c6a4ae8ab72cfa0fe876384",
+      "vmlinux": "6e3694ffb75590b918da32b28e64b787df4738924cfe12a6f4615037304a3fe5",
+      "Module.symvers": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+      "arch/arm/boot/zImage": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196"
+    },
+    "baseline_build_files_unchanged": true,
+    "staged_source_files_removed": true,
+    "object_probe_passed": true
+  },
+  "boot-fit": {
+    "kernel_zimage_bytes": 9970624,
+    "kernel_wrapped_bytes": 9970688,
+    "ramdisk_bytes": 1486460,
+    "multidtb_bytes": 180224,
+    "boot_partition_bytes": 16777216,
+    "boot_used_padded_bytes": 11640832,
+    "boot_spare_bytes": 5136384,
+    "fits_whole_boot_partition": true,
+    "stock_ramdisk_preserved": true,
+    "stock_multidtb_preserved": true,
+    "stock_load_addresses_preserved": true,
+    "kernel_payload_readback_verified": true,
+    "boot_sha256": "741e360c4637f834aa94dbd62c3f2cf06b715e03843b3a4162955621c61ed517",
+    "board_boot_tested": false,
+    "module_compatibility_verified": false,
+    "droidspaces_runtime_tested": false,
+    "ready_for_flash": false,
+    "vmlinux_architecture": "ELF32 EM_ARM"
+  },
+  "overall_run_conclusion": "success",
+  "metadata_record_commit": "fef40bdbc2d924e366632dd8e502f351e64e3abd",
+  "scope": "Curated immutable build and isolated QTAGUID probe metadata; no binaries or private stock configuration."
+}

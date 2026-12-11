@@ -1,0 +1,16 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48281350343",
+  "tool_commit": "bc60d96",
+  "conclusion": "success",
+  "artifact_id": 16273097823,
+  "artifact_name": "android10-arm32-gapps-minimal-BASE-UNSIGNED-UNTESTED",
+  "artifact_zip_bytes": 536012354,
+  "retention_days": 14,
+  "artifact_expired_when_checked": false,
+  "archive_sha256": "a6a13787ddef0cd373b81a5b98faa51ef62e0723d746e5e7ef4063bb0e62ec4c",
+  "raw_image_sha256": "11382606b543a0b8fb722f436d94a361811abe441f1249189eb0976481228d0e",
+  "report": "config/android10-gapps32-base-evidence.json",
+  "scope": "Intermediate system-only base with Google core retained, NOT completed Settings/TV/device port",
+  "device_tested": false,
+  "ready_for_flash": false
+}

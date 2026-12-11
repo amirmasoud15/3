@@ -1,0 +1,84 @@
+name: Android10 ARM32 stock Settings port assessment
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - .github/workflows/android10-stock-settings.yml
+      - tools/audit_stock_settings_port.py
+      - tests/test_stock_settings_port.py
+      - config/android10-stock-settings-target.json
+permissions:
+  contents: write
+jobs:
+  assess:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Host tools and read-only audit tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs android-sdk-libsparse-utils aapt xz-utils
+          python3 -m pip install -r tools/requirements-firmware.txt
+          python3 -m unittest discover -s tests -p test_stock_settings_port.py -v
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+      - name: Get verified stock reference and explicit ARM32 Binder64 A-only vanilla donor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/q32-settings reports
+          gh release download stock-ui-base-48269439910-1 --pattern stock-system-original.img.gz --dir .cache/q32-settings
+          gh release download v222 --repo phhusson/treble_experimentations --pattern system-quack-arm32_binder64-aonly-vanilla.img.xz --dir .cache/q32-settings
+          python3 - <<'PY'
+          import gzip,hashlib,json,shutil,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from prepare_lineage17 import decompress_xz
+          p=Path('.cache/q32-settings')
+          def sha(path):
+              h=hashlib.sha256()
+              with path.open('rb') as f:
+                  for b in iter(lambda:f.read(4*1024**2),b''):h.update(b)
+              return h.hexdigest()
+          stock=p/'stock-system-original.img.gz'
+          assert sha(stock)=='d8925d5383d284ed5aade3bea3b8e78050f2032af3fe483d7e8f1388cf5b046d'
+          with gzip.open(stock,'rb') as source,(p/'stock.img').open('xb') as out:shutil.copyfileobj(source,out)
+          donor=p/'system-quack-arm32_binder64-aonly-vanilla.img.xz'
+          assert donor.stat().st_size==370085296
+          assert sha(donor)==json.loads(Path('config/android10-stock-settings-target.json').read_text())['donor']['expected_download_sha256']
+          report={'source_repo':'phhusson/treble_experimentations','tag':'v222','asset_name':donor.name,'asset_id':23657601,'bytes':donor.stat().st_size,'download_sha256':sha(donor),'publisher_signature_verified':False}
+          Path('reports/android10-arm32-acquisition.json').write_text(json.dumps(report,indent=2)+'\n')
+          decompress_xz(donor,p/'decoded.img')
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          p=Path('.cache/q32-settings');f=p/'decoded.img'
+          with f.open('rb') as s:magic=s.read(4)
+          if magic==b'\x3a\xff\x26\xed':subprocess.run(['simg2img',str(f),str(p/'donor.img')],check=True)
+          else:f.rename(p/'donor.img')
+          PY
+      - name: Assess actual ELF Binder ABI, size, stock Settings DEX/manifest and signers
+        run: |
+          python3 tools/audit_stock_settings_port.py --stock .cache/q32-settings/stock.img --donor .cache/q32-settings/donor.img --apksigner "$ANDROID_HOME/build-tools/35.0.0/apksigner" --output reports/android10-stock-settings-assessment.json
+      - name: Save only filtered facts to same branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git branch --show-current)" = arena/f2a80eb2-3
+          cp reports/android10-stock-settings-assessment.json config/android10-stock-settings-assessment.json
+          cp reports/android10-arm32-acquisition.json config/android10-arm32-acquisition.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/android10-stock-settings-assessment.json config/android10-arm32-acquisition.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record Android10 ARM32 vanilla sizing and stock Settings port dependency assessment'
+            gh auth setup-git
+            git push origin arena/f2a80eb2-3
+          fi
+      - name: Remove all reference images
+        if: always()
+        run: rm -rf -- .cache/q32-settings

@@ -1,0 +1,9 @@
+[
+  {
+    "file": "Makefile",
+    "old": "define filechk_kernel.release\n\techo \"$(KERNELVERSION)\"\nendef",
+    "new": "define filechk_kernel.release\n\techo \"$(KERNELVERSION)$$($(CONFIG_SHELL) $(srctree)/scripts/setlocalversion $(srctree))\"\nendef",
+    "count": 1,
+    "reason": "Vendor tree splits kernel.release (bare version) from kernel.release_full (LOCALVERSION). Include the configured local suffix in the real UTS_RELEASE/module vermagic so reference modules cannot be mistaken for a stock build. No CRC or kernel loader checks are bypassed."
+  }
+]

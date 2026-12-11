@@ -1,0 +1,61 @@
+name: QTAGUID source-bound host identity audit (not kernel runtime)
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/f2a80eb2-3"]
+    paths:
+      - .github/workflows/qtaguid-namespace-audit.yml
+      - tools/audit_qtaguid_namespace.py
+      - tests/test_qtaguid_namespace_audit.py
+      - tests/fixtures/qtaguid-namespace-original.c
+      - config/stock-arm32-qtaguid-namespace-audit.json
+permissions:
+  contents: read
+concurrency:
+  group: qtaguid-host-identity-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-bound-host-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Offline QTAGUID regressions, real C function harnesses and isolation gates
+        run: python3 -m unittest discover -s tests -p 'test_*qtaguid*.py' -v
+      - name: Fetch only the five reviewed public original blobs and verify identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from probe_arm32_external_drivers import prepare
+          candidate=json.loads(Path('config/stock-arm32-qtaguid-source-review.json').read_text())['candidate']
+          root=Path('.cache/qtaguid-identity-source').resolve()
+          prepare({'id':'qtaguid','repository':candidate['repository'],'commit':candidate['commit'],
+                   'files':[{'target':row['path'],'blob':row['git_blob']} for row in candidate['files']]},root)
+          for row in candidate['files']:
+              assert hashlib.sha256((root/row['path']).read_bytes()).hexdigest()==row['sha256']
+          PY
+      - name: Execute original and compiled-candidate function counterexamples, not real netns
+        run: |
+          python3 tools/audit_qtaguid_namespace.py --source .cache/qtaguid-identity-source/net/netfilter/xt_qtaguid.c --output reports/qtaguid-namespace-host-audit.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          actual=json.loads(Path('reports/qtaguid-namespace-host-audit.json').read_text())
+          expected=json.loads(Path('config/stock-arm32-qtaguid-namespace-audit.json').read_text())
+          assert actual==expected, 'Source-bound audit differs from recorded report; do not claim reproduced evidence'
+          for name in ('original_source','passive_cleanup_candidate'):
+              print(name+': '+json.dumps(actual[name]['observations'],sort_keys=True))
+          print('HOST CONTRACT COUNTEREXAMPLES ONLY. No namespace fix, kernel activation, runtime validation or flash.')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: QTAGUID-host-identity-counterexamples-NOT-RUNTIME
+          path: reports/qtaguid-namespace-host-audit.json
+          retention-days: 14
+          if-no-files-found: error

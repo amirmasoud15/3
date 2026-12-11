@@ -1,0 +1,40 @@
+{
+  "scope": "Experimental system Release RC with remote Home, adapted original TV Settings, GApps and file-only dump patcher; NOT device-tested firmware",
+  "release_tag": "android10-tv-rc1-48293850589-1",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48293850589",
+  "system": {
+    "size": 1610612736,
+    "md5": "50a66cbec971d24b44e5efc480dd4979",
+    "sha1": "ca29425e47cebce0355869413a2800e52fb37e7a",
+    "sha256": "4d7022b2099428a4924a8bf568486571c72bc9e3d3dff77ded3943c94970d6f9"
+  },
+  "archive": {
+    "size": 542054512,
+    "md5": "f13ad874fb6e944d0da334ce92988280",
+    "sha1": "481921bb37c8307520919a1bff9a955bc231734b",
+    "sha256": "70101ce44db9644253bbf107a7ed94c6218d8d845d422580294fcf72de9d3f35"
+  },
+  "free_filesystem_bytes": 196030464,
+  "TV_Home_APK_bytes": 16787,
+  "TV_Home_APK_sha256": "3e6d424ccc5877898c98782afac1db296946e3aacbdc02b95dacb61e1e169dd3",
+  "TV_Home_requests_permissions": false,
+  "navigation_model_host_checks": 111456,
+  "hardware_remote_tested": false,
+  "default_home_policy": "Q default-preferred-apps XML, real matches queried at package scan; runtime selection untested",
+  "existing_files_and_xattrs_preserved": true,
+  "new_inodes_and_SELinux_labels_verified": true,
+  "original_integrated_system_unchanged": true,
+  "stock_Settings_and_Google_core_preserved": true,
+  "boot_modified": false,
+  "system_partition_bytes": 1610612736,
+  "dump_patcher_default": "preflight only; explicit experimental and data/cache reset flags required",
+  "ready_for_flash": false,
+  "device_tested": false,
+  "remaining_gates": [
+    "Device boot/recovery path and hardware acceptance untested",
+    "Formal VINTF/full linker and AVB acceptance unverified",
+    "Legacy directory access semantics not migrated",
+    "Google certification/sign-in/Store and third-party D-pad usability unverified",
+    "Legacy OS/public development keys are NOT production security"
+  ]
+}

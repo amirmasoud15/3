@@ -1,0 +1,193 @@
+{
+  "scope": "New in-tree modules only; not a complete replacement for vendor modules.",
+  "modules": [
+    {
+      "path": "drivers/amlogic/ddr_tool/ddr_window.ko",
+      "bytes": 132548,
+      "sha256": "c332242129815699e41ae7ffc4f3d4d52288b18af24fc05147d958b1d91da27c",
+      "modinfo": {
+        "license": [
+          "GPL v2"
+        ],
+        "depends": [
+          ""
+        ],
+        "intree": [
+          "Y"
+        ],
+        "vermagic": [
+          "4.9.y SMP preempt mod_unload modversions ARMv7 "
+        ]
+      }
+    },
+    {
+      "path": "drivers/media/usb/gspca/gspca_main.ko",
+      "bytes": 411568,
+      "sha256": "80c8f9072d90d2835d2f53ba36167e1649e62aa53c2b37b002e0eba9135b9bd4",
+      "modinfo": {
+        "license": [
+          "GPL"
+        ],
+        "srcversion": [
+          "3B347441C25CC5199B44097"
+        ],
+        "depends": [
+          ""
+        ],
+        "intree": [
+          "Y"
+        ],
+        "vermagic": [
+          "4.9.y SMP preempt mod_unload modversions ARMv7 "
+        ]
+      }
+    },
+    {
+      "path": "drivers/net/wireless/ath/ath.ko",
+      "bytes": 1151356,
+      "sha256": "6cdc3aa653291d5dfcfe3eb4312ae6b0ce435db3266036cb6f6cc12b7be6de2e",
+      "modinfo": {
+        "license": [
+          "Dual BSD/GPL"
+        ],
+        "depends": [
+          ""
+        ],
+        "intree": [
+          "Y"
+        ],
+        "vermagic": [
+          "4.9.y SMP preempt mod_unload modversions ARMv7 "
+        ]
+      }
+    },
+    {
+      "path": "drivers/net/wireless/ath/ath10k/ath10k_core.ko",
+      "bytes": 6071628,
+      "sha256": "16275d923d35b672be06d12e35869e1eba8b9370dae8229e5c2e54cb62a6cca7",
+      "modinfo": {
+        "license": [
+          "Dual BSD/GPL"
+        ],
+        "depends": [
+          "ath"
+        ],
+        "intree": [
+          "Y"
+        ],
+        "vermagic": [
+          "4.9.y SMP preempt mod_unload modversions ARMv7 "
+        ]
+      }
+    },
+    {
+      "path": "drivers/net/wireless/ath/ath10k/ath10k_pci.ko",
+      "bytes": 782880,
+      "sha256": "1564c5b330d4388beecf639b072903a585b5253ed57cfdbcd818e93bf81ce825",
+      "modinfo": {
+        "license": [
+          "Dual BSD/GPL"
+        ],
+        "depends": [
+          "ath10k_core"
+        ],
+        "intree": [
+          "Y"
+        ],
+        "vermagic": [
+          "4.9.y SMP preempt mod_unload modversions ARMv7 "
+        ]
+      }
+    },
+    {
+      "path": "drivers/video/backlight/lcd.ko",
+      "bytes": 145168,
+      "sha256": "2a4730ad54645cdcabf0380ea93917f5035cfec5c37e2b22a8a1e35b9c257196",
+      "modinfo": {
+        "license": [
+          "GPL"
+        ],
+        "depends": [
+          ""
+        ],
+        "intree": [
+          "Y"
+        ],
+        "vermagic": [
+          "4.9.y SMP preempt mod_unload modversions ARMv7 "
+        ]
+      }
+    }
+  ],
+  "built_module_count": 6,
+  "stock_inventory_module_count": 62,
+  "stock_inventory_names_without_built_counterpart": [
+    "8188eu.ko",
+    "8189es.ko",
+    "8189fs.ko",
+    "8723bs.ko",
+    "8723bu.ko",
+    "8723ds.ko",
+    "8723du.ko",
+    "8821au.ko",
+    "8821cs.ko",
+    "8821cu.ko",
+    "8822bs.ko",
+    "8822bu.ko",
+    "8822cs.ko",
+    "aml_hardware_dmx.ko",
+    "amvdec_avs.ko",
+    "amvdec_avs2.ko",
+    "amvdec_h264.ko",
+    "amvdec_h264mvc.ko",
+    "amvdec_h265.ko",
+    "amvdec_mavs.ko",
+    "amvdec_mh264.ko",
+    "amvdec_mjpeg.ko",
+    "amvdec_mmjpeg.ko",
+    "amvdec_mmpeg12.ko",
+    "amvdec_mmpeg4.ko",
+    "amvdec_mpeg12.ko",
+    "amvdec_mpeg4.ko",
+    "amvdec_real.ko",
+    "amvdec_vc1.ko",
+    "amvdec_vp9.ko",
+    "bcmdhd.ko",
+    "btmtk_usb.ko",
+    "btmtksdio.ko",
+    "btusb.ko",
+    "ci.ko",
+    "cimax-usb.ko",
+    "decoder_common.ko",
+    "dhd.ko",
+    "encoder.ko",
+    "firmware.ko",
+    "hdr10_tmo_alg.ko",
+    "mali.ko",
+    "media_clock.ko",
+    "mt7601usta.ko",
+    "mt7603usta.ko",
+    "mtprealloc.ko",
+    "rtk_btusb.ko",
+    "sprdbt_tty.ko",
+    "sprdwl_ng.ko",
+    "ssv6051.ko",
+    "ssv6x5x.ko",
+    "ssv_hwif_ctrl.ko",
+    "stream_input.ko",
+    "tb_detect.ko",
+    "uwe5621_bsp_sdio.ko",
+    "vpu.ko",
+    "wlan_6174.ko",
+    "wlan_9377.ko",
+    "wlan_9379.ko",
+    "wlan_mt7663_sdio.ko",
+    "wlan_mt76x8_sdio.ko",
+    "wlan_mt76x8_usb.ko"
+  ],
+  "module_abi_verified_against_stock": false,
+  "hardware_tested": false,
+  "ready_for_flash": false,
+  "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
+  "archive_sha256": "f5bfe2b230cec04f37864a2d9cbcf32c2b8ed6f86bdaca1b83fc9bd7c9bafc6a"
+}

@@ -1,0 +1,11 @@
+{
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48349364813",
+  "source_recipe_commit": "ec9d87acea0506ce847468aa0942938dafcd5742",
+  "kernel_sha256": "b8c7c9128576cd69b1456e6bfebe3b33f0e019623be6682d87bc6874f2429741",
+  "kernel_bytes": 9967232,
+  "ready_for_flash": false,
+  "hardware_tested": false,
+  "droidspaces_runtime_tested": false,
+  "stock_module_abi_compatible": false,
+  "warning": "Build/static fit only. No boot image or stock/private ramdisk/DT is published. Not a flash-ready device port."
+}

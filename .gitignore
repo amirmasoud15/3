@@ -1,0 +1,11 @@
+# Firmware binaries, downloads and local analysis artifacts
+.cache/
+google_drive/
+reports/
+candidate-output/
+__pycache__/
+*.pyc
+.venv/
+
+# Generated standalone tools (reproducible from tools/package_local_dump_builder.py)
+deliverables/

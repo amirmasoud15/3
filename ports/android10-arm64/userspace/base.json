@@ -1,0 +1,20 @@
+{
+  "project": "andyyan-gsi",
+  "filename": "lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz",
+  "download_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-17.x/lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz/download",
+  "expected_download_sha256": "636a5d7aed365d909abb00f02aff3fc4c547d98cd338e1781118756b08b550ac",
+  "expected_system_sha256": "6b8988e6207f595bb9d62e327166797cf1687a0a03f6262c297176e7b8fe6439",
+  "first_successful_intake_run": 47822013065,
+  "system_bytes": 2003943424,
+  "filesystem_bytes": 1972240384,
+  "stock_system_partition_bytes": 1610612736,
+  "userspace_elf_bits_required": 64,
+  "machine_required": "EM_AARCH64",
+  "android_api_required": 29,
+  "layout": "non-SAR A-only",
+  "upstream_superuser_variant": true,
+  "publisher_signature_verified": false,
+  "fits_stock_system_partition": false,
+  "ramdisk_first_stage_provided": false,
+  "ready_for_dump_installation": false
+}

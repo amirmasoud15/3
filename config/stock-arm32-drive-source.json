@@ -1,0 +1,32 @@
+{
+  "scope": "Identity record for the stock boot image the user keeps in Google Drive. Verified from Drive API metadata (sha256Checksum), not by downloading the bytes in this workspace.",
+  "drive": {
+    "file_id": "1Vb2bsHP-M2GCtCbLiaq2eKeriZ5nE3DO",
+    "name": "boot.img",
+    "mime_type": "application/octet-stream",
+    "size_bytes": 16777216,
+    "sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+    "md5": "4f2fd038869da8005d0869c9388a2aac",
+    "modified_time": "2026-12-06T08:57:20.000Z",
+    "visibility": "private to the owner account; not link-shared",
+    "verified_at": "2026-12-10"
+  },
+  "repo_pinned_authority": {
+    "stock_boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+    "stock_embedded_config_sha256": "9cd48d72920143b14b4a1812851d2b31c17252105ad36c59887f355c796d473f",
+    "source": "ports/android10-arm64/stock-first/target.json, config/stock-arm32-kernel-build.json"
+  },
+  "equivalence": {
+    "drive_file_equals_pinned_stock_boot": true,
+    "method": "Drive API sha256Checksum equals the pinned stock_boot_sha256 byte-for-byte"
+  },
+  "ci_download_path": {
+    "why_not_drive": "The Drive file is private to its owner and the build runner has no Drive credential for it, so CI fetches the same image from the public mirror and re-verifies the identical SHA-256 before use.",
+    "mirror": "repos/amirmasoud15/2/contents/boot.img @ 3b1b60e3a8e3cc755685208c300b38e57d9bd5f2",
+    "verification": "echo '<sha256>  .cache/a32/stock-boot.img' | sha256sum -c -"
+  },
+  "limitations": [
+    "A matching boot hash proves which stock image is used as the reference; it does not prove any rebuilt kernel matches stock behaviour.",
+    "The embedded stock config hash is recorded, but the config itself is extracted only inside CI and is not published."
+  ]
+}

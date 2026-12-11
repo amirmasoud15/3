@@ -1,0 +1,19 @@
+{
+  "base": "4.9.113",
+  "source": "LineageOS/android_kernel_amlogic_linux-4.9-pie@01f2925df36b70f0c250f9636ad811ee2d1e8bac (also applies to khadas/linux@76de9b2a)",
+  "why": "On the 4.9.113 vendor bases the ARM unwinder is not a Kconfig choice: FRAME_POINTER and ARM_UNWIND are independent bools, exactly like the stock kernel, and AMLOGIC_USER_FAULT already sits outside any choice. Both 4.9.337 workaround edits therefore describe a defect this base does not have, and blindly applying them would delete AMLOGIC_USER_FAULT from a tree that ships it the stock way.",
+  "edits": [
+    {
+      "file": "arch/arm/Kconfig.debug",
+      "old_sha256": "ff6fa6ed7fdda068dff7dbb99e0c7ca759f01c377258f94a42d1dafb5509ef33",
+      "status": "obsolete_on_base",
+      "reason": "Removing AMLOGIC_USER_FAULT from the unwinder choice was needed only on 4.9.337. On 4.9.113 the symbol already lives outside any choice, directly before FRAME_POINTER and ARM_UNWIND, so this edit would delete a stock Kconfig option."
+    },
+    {
+      "file": "arch/arm/Kconfig.debug",
+      "old_sha256": "fa8d7138e44fc2f480cc08a8b09f0c2da721b098c4028ce727e371ea7d2a3e35",
+      "status": "obsolete_on_base",
+      "reason": "Re-inserting AMLOGIC_USER_FAULT before the unwinder choice was needed only on 4.9.337. This base has no unwinder choice at all, so the anchor does not exist and no insertion is required."
+    }
+  ]
+}

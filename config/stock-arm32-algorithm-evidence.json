@@ -1,0 +1,58 @@
+{
+  "scope": "Read-only public candidate object preflight, not a module rebuild or runtime test. Private stock module bytes are not included.",
+  "tb_detect": {
+    "repository": "khadas/android_hardware_amlogic_tb_modules",
+    "commit": "9ad840af069d3dbce694152a6993add95e37332a",
+    "verified_files": [
+      {
+        "path": "32bit/tbff_fwalg_20190319.o_shipped",
+        "git_blob": "576f1ced468311d5b5fc2aed5fe6ae73ad4bf31d",
+        "bytes": 20196,
+        "sha256": "1490d3592145678383a22fa4531fd6b55d82f94733412133b0b92ff4beee86f6"
+      },
+      {
+        "path": "Makefile",
+        "git_blob": "290fe6e6a7e21e2be9eab8b436d97a97bd626771",
+        "bytes": 679,
+        "sha256": "9b4fb14bb115e1c2a9157cd4a0b4f488246f6867153ce2d229376d7a8d3e6679"
+      },
+      {
+        "path": "tb_module.c",
+        "git_blob": "af3dbf80e2f4142f22f82023ada1f68f7fbec2ee",
+        "bytes": 5079,
+        "sha256": "ea931d77c85e5fb63be10ec9bf28209ac573fc0b1ff05740ff42fcf8e2417654"
+      },
+      {
+        "path": "tbff_internal.h",
+        "git_blob": "45b1be1dfda1ea131a601529e879a7218865b168",
+        "bytes": 1534,
+        "sha256": "67c1c02889d86f29efc0f5442637430cf8c1b4fe27a76438dd95a0c2c549b142"
+      }
+    ],
+    "algorithm_object_architecture": "ELF32 EM_ARM",
+    "algorithm_implementation_source_available_in_tree": false,
+    "undefined_object_imports": [
+      "__aeabi_unwind_cpp_pr1",
+      "__gnu_mcount_nc",
+      "printk"
+    ],
+    "reference_kernel": {
+      "run_url": "https://github.com/amirmasoud15/3/actions/runs/48357927694",
+      "source_recipe_commit": "e92657a983cc901d07fb5629f19474cf3151433e",
+      "kernel_sha256": "10fe2592e0969d298e41c808de4e055bbb6aab5499cd12b5a59648fad0e8d196",
+      "symvers_sha256": "a097ef767b7537f102476a7cddfa3dcf098ababd002d0438bd10f9d021584f30",
+      "ready_for_flash": false,
+      "metadata_only": true
+    },
+    "imports_missing_from_reference_exports": [
+      "__aeabi_unwind_cpp_pr1"
+    ],
+    "conclusion": "Public ARM32 algorithm object needs __aeabi_unwind_cpp_pr1, absent from this exact frame-pointer kernel export table. Wrapper source alone is insufficient. No dummy unwinder, symbol stripping or binary modification is accepted as a fix."
+  },
+  "hdr10_tmo_alg": {
+    "implementation_source_resolved": false,
+    "builtin_target_tonemapper_is_proven_stock_equivalent": false
+  },
+  "runtime_tested": false,
+  "ready_for_flash": false
+}
