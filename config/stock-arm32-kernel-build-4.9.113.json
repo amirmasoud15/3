@@ -1,8 +1,8 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48672208747",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48727001056",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "eee36418bab0c34317621d22b4061ee10b487dbf",
+  "source_recipe_commit": "d10f4966d6c363e9dab8e2b542e694348fe15ba0",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
@@ -2415,6 +2415,759 @@
       }
     ],
     "tree_modified": true
+  },
+  "ARM32-backports": {
+    "source": ".cache/a32/kernel",
+    "kernel_version": "4.9.113",
+    "manifest": "ports/stock-arm32-droidspaces/backports-4.9.113.json",
+    "ok": true,
+    "copied_count": 76,
+    "copied": [
+      {
+        "kind": "local_overlay",
+        "source": "tunnel_sync.c",
+        "target": "drivers/amlogic/media/video_processor/videosync/tunnel_sync.c",
+        "sha256": "e29de7eead3cbd5d4a182b602a3e9458a6b4fe178ce858b36b783863b13f0aac"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/uvm/Kconfig",
+        "target": "drivers/amlogic/media/common/uvm/Kconfig",
+        "blob": "b12a8e1bead4898992db72759c4e9034e640908d",
+        "sha256": "7f64673fe0d123d86dafa2c5bce8b0360f3bd0b9c187778c89a969b80ce11848"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/uvm/Makefile",
+        "target": "drivers/amlogic/media/common/uvm/Makefile",
+        "blob": "c50f24417190c2a46a70e33dbe4d60d30ac69dad",
+        "sha256": "9a9d420bbcf1d5a09625f3a10ebeca9eb27187202a54083b3238e264d83bb79a"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/uvm/meson_ion_delay_alloc.c",
+        "target": "drivers/amlogic/media/common/uvm/meson_ion_delay_alloc.c",
+        "blob": "1571366ce1425ede0fd84fb51e347ffdb968dd83",
+        "sha256": "58397ea4457697f49fda474c449490ce22a27d84a1f11405877a2de15d810737"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/uvm/meson_ion_delay_alloc.h",
+        "target": "drivers/amlogic/media/common/uvm/meson_ion_delay_alloc.h",
+        "blob": "ca0619422d1c3f7a70f6a9679106459cbe9c0b67",
+        "sha256": "a4cc9d8d944e93b5ebf17db11fd7653dcc9f7f59f9d64e1d5210ac7d6f656b94"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/uvm/meson_uvm_allocator.c",
+        "target": "drivers/amlogic/media/common/uvm/meson_uvm_allocator.c",
+        "blob": "3cda84c6dbb317d06f7ce30de97dd06e696b908a",
+        "sha256": "a47bea8c370bb2beeb2c1b748b5003339dcf8330325b601b1bede0de4cf1a052"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/uvm/meson_uvm_allocator.h",
+        "target": "drivers/amlogic/media/common/uvm/meson_uvm_allocator.h",
+        "blob": "818b9c123dc170306a90a3ed6b1b12e78d787e4b",
+        "sha256": "442361ad4c6be61be6add821ec46502374b553d1be040eb1262fafb60f0a57e7"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/uvm/meson_uvm_conf.c",
+        "target": "drivers/amlogic/media/common/uvm/meson_uvm_conf.c",
+        "blob": "3adc770835be451140810aa092664f53802bf66a",
+        "sha256": "2d61f54b2692e85aa83ac20b698c17e9b4a094cbf018a89fdcda472aa7699e39"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/uvm/meson_uvm_conf.h",
+        "target": "drivers/amlogic/media/common/uvm/meson_uvm_conf.h",
+        "blob": "e0fe19cd6443e07543ecda12f8e2d24805b31be0",
+        "sha256": "7a4a3be31827a13e9364b198cec530dd669b56da5fecb831f8e168cf11f008ec"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/uvm/meson_uvm_core.c",
+        "target": "drivers/amlogic/media/common/uvm/meson_uvm_core.c",
+        "blob": "1bdc4d2e604e917f7743f3e41eadcd2fd233d060",
+        "sha256": "0d6e310feae31381bfd3d8bc15204eda6a18ae5a450946a35a9cd104cae4f77f"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/video_composer/Kconfig",
+        "target": "drivers/amlogic/media/video_processor/video_composer/Kconfig",
+        "blob": "83a91805e1ff548f82195305fccf78af4c471c6b",
+        "sha256": "676bd5b7a52e0d12f49828cf52666928751d4acd0574c39546866c51bbbb78bc"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/video_composer/Makefile",
+        "target": "drivers/amlogic/media/video_processor/video_composer/Makefile",
+        "blob": "786b2d1d13f90067dd5b619fefd4400846059398",
+        "sha256": "73a34690d11d955cb9e8cbfe3e722070fee959510fb6415f1a6ca69395d0bafe"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/video_composer/vfq.h",
+        "target": "drivers/amlogic/media/video_processor/video_composer/vfq.h",
+        "blob": "02423afe4df206d177f17d4c7d138ecb1550c677",
+        "sha256": "916c0b26b8e7190712bec074f80715b12c1f7f4c2e8b1de08d168c027ec41d55"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/video_composer/vframe_ge2d_composer.c",
+        "target": "drivers/amlogic/media/video_processor/video_composer/vframe_ge2d_composer.c",
+        "blob": "8ea1af9206f0e0cfbcbad54d51a4b9d28a9c3837",
+        "sha256": "4d7396a83633533f67d3c583ee95d6cc1cc713e8c714c043c3010b6ee91d848f"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/video_composer/vframe_ge2d_composer.h",
+        "target": "drivers/amlogic/media/video_processor/video_composer/vframe_ge2d_composer.h",
+        "blob": "de8ece82887a80f9708b1821c73ac22d08db4627",
+        "sha256": "fd4ea8b8aea47765c8d85884b44c40a82b7dba51125eef033f837433da6e7f21"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/video_composer/video_composer.c",
+        "target": "drivers/amlogic/media/video_processor/video_composer/video_composer.c",
+        "blob": "9df2779eda82b1713fb9fe88c3276d8649e9c267",
+        "sha256": "de780fab5807a8fb2542a11c5814b1d067d11e73789a3ae2a98801ba2c25f258"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/video_composer/video_composer.h",
+        "target": "drivers/amlogic/media/video_processor/video_composer/video_composer.h",
+        "blob": "b7481f2d02220f5191f7bf97c44068f3c85edbbd",
+        "sha256": "26f5edd958f6b550c84e59b4dd9e3e42f0c833966662a6ed59910320c3300d47"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/v4lvideo/Kconfig",
+        "target": "drivers/amlogic/media/video_processor/v4lvideo/Kconfig",
+        "blob": "032b8c6046581ae3f04ab8c92c02e578cd5edaf4",
+        "sha256": "4fc70f76a3735c386587386ac1b3e4f7984908d69f2715809cb31e834a01ebdf"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/v4lvideo/Makefile",
+        "target": "drivers/amlogic/media/video_processor/v4lvideo/Makefile",
+        "blob": "6bfa22367878896edab68c7cadb778b38d750603",
+        "sha256": "afd40079e24b44dbb8cb956aeb4e0032a2fe275cfc3be1378c806ce6cf8868f4"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/v4lvideo/amlogic_fbc_hook.c",
+        "target": "drivers/amlogic/media/video_processor/v4lvideo/amlogic_fbc_hook.c",
+        "blob": "278c146df8c30b80be7862c459fd70e58ce50f22",
+        "sha256": "d2912d7ac168a1fc969c646124e2de2e00a9e5037bc4e9e5f8e7f4d086843792"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+        "target": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+        "blob": "28e78e61a877d6045483227172a215bf7dc75714",
+        "sha256": "b34cea7ce420006e0fcba2a8fcfce850b87877bb0a98f7b5ccf057e597ac34df"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.h",
+        "target": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.h",
+        "blob": "b3ca1875f404a9e5bebb6c5c8986dce119c2c350",
+        "sha256": "99012aa985f558bdd3c3966eb210021d77b0f4cc0bce7fc87cdd4f6c31cec74e"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/Kconfig",
+        "target": "drivers/amlogic/media/video_sink/Kconfig",
+        "blob": "68c8f4ba516a9604cd2ad64b4365717340f26533",
+        "sha256": "64ad22ab418e95355e67260636c15488bad212237a3cd1a008ed1b7c19b6bab6"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/Makefile",
+        "target": "drivers/amlogic/media/video_sink/Makefile",
+        "blob": "ef80720616af5382c95edeb546719c47492f8c32",
+        "sha256": "8d7a56445bc6c4da0b99aa395e3bf47a84815ef13cf8f81f51b912082fa902eb"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/amvideocap_priv.h",
+        "target": "drivers/amlogic/media/video_sink/amvideocap_priv.h",
+        "blob": "40b2fb28bdf1aa0ae3176cd5c36aab54ee810295",
+        "sha256": "7f9a16c421d95b9fe7b7303385b70e7cc4bd3ba1dd1630e70e33bec7b6a03346"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video.c",
+        "target": "drivers/amlogic/media/video_sink/video.c",
+        "blob": "a04bc7e0fbd03961503097ed9ebec6623072dd99",
+        "sha256": "4275b17ea347b022539104a52b960a39702a28414a957130bf123031b711a191"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video_hw.c",
+        "target": "drivers/amlogic/media/video_sink/video_hw.c",
+        "blob": "c97b8610e736ad0769e69fe30d23bafdbc56a575",
+        "sha256": "bda025fd01bc81bc2ac55f03b38affc707dfda18533dd74d0e9559014c34941f"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video_keeper.c",
+        "target": "drivers/amlogic/media/video_sink/video_keeper.c",
+        "blob": "dd2f0787efe8d7f83e6d12ad324f02e1d9201051",
+        "sha256": "e3c3374977742180ed1123ac560d72c2c3af1b55f486774b88a75aebbf7a4e59"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video_priv.h",
+        "target": "drivers/amlogic/media/video_sink/video_priv.h",
+        "blob": "003853a5c8827cbb652e6a05270620dd2b656011",
+        "sha256": "ad45b58c75e11e4c6a138acd1b09130c26a820e5c4f9d852b590c79ae511cd53"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video_receiver.c",
+        "target": "drivers/amlogic/media/video_sink/video_receiver.c",
+        "blob": "07cf14ddfa49c24d12b77aa9224973199c87d1fc",
+        "sha256": "c6f209e434c34a671a3e213da1375658357399201af016d7f773f0cad0b204fe"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video_receiver.h",
+        "target": "drivers/amlogic/media/video_sink/video_receiver.h",
+        "blob": "1aee98a90c85b04f7daf5533253af3008cb62869",
+        "sha256": "92e59d87558167e707da4c8d844635f19d8544bfb87e2d2eb212ae246dbfa279"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video_reg.c",
+        "target": "drivers/amlogic/media/video_sink/video_reg.c",
+        "blob": "a096002f5f327024c503edd59d4ee4e1470847c3",
+        "sha256": "74bf19d69d05be7ae8f70a957ed6592034cf6acd7069b4c72d1fee86e17195b9"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video_reg.h",
+        "target": "drivers/amlogic/media/video_sink/video_reg.h",
+        "blob": "b0a6df7a936869802e5ba36b8f8bcd617a6ae396",
+        "sha256": "d7f4169b8cc6918eda29343c4af2139365755cc0a844a8ab70e8fd0e5f61c79d"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video_signal_notify.c",
+        "target": "drivers/amlogic/media/video_sink/video_signal_notify.c",
+        "blob": "4085cd03e8cfbaa8f87b06fb9512ed0f1e02b502",
+        "sha256": "95b2fdb5a066fb4280c479e7450192b85c101d76028979bffa38c5c938cf568d"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/video_trace.h",
+        "target": "drivers/amlogic/media/video_sink/video_trace.h",
+        "blob": "afae48fe9d70b29fa43897002d727333488bfc3b",
+        "sha256": "15f045ff26220d8a0a67429105a90a351d25d17c0636507240d0e2e826c3ab66"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/videolog.h",
+        "target": "drivers/amlogic/media/video_sink/videolog.h",
+        "blob": "5f00714cb84e4b48a9ca58be091b01e8bee6bf69",
+        "sha256": "9469de1026fb15ac0aac373ae34330a4351abb4fb18f81b4163f2247369b82cf"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/video_sink/vpp.c",
+        "target": "drivers/amlogic/media/video_sink/vpp.c",
+        "blob": "7582cbb016aeebff600eee429c94f577d181ce97",
+        "sha256": "0603596fc2e191f229689d8a4b7ee28316a5d7b1c989ce5174efbea950a606bc"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/vfm/vfm.c",
+        "target": "drivers/amlogic/media/common/vfm/vfm.c",
+        "blob": "a061de5f75239c261e4799fd3e18ae43be890bbe",
+        "sha256": "6245b3f113219c25b60655b465e4179f267ecd3650a7f815690ec17e1029f85a"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/vfm/vframe_provider.c",
+        "target": "drivers/amlogic/media/common/vfm/vframe_provider.c",
+        "blob": "2e61bcd04fdd24ad1032d824bde43d51a7b07ad2",
+        "sha256": "03b0b136fa77fda04ffafd316af744a062b7e0a156a4e6fa0b157035574b2ce4"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/common/vfm/vframe_receiver.c",
+        "target": "drivers/amlogic/media/common/vfm/vframe_receiver.c",
+        "blob": "cf5174f39e3ff5fdbe2a1f90f4d86ebc879d8a35",
+        "sha256": "c24ac6f3e3afdbcc5ec876ccc7be94f50db5fa1cadafca01ba922bed361ee367"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/debug/debug_ftrace_ramoops.c",
+        "target": "drivers/amlogic/debug/debug_ftrace_ramoops.c",
+        "blob": "8441d9497329fad36873ef29b993101abb7e5fbd",
+        "sha256": "6d75e99aa3bc7b017c9a9d32e4acccc61839f9fa9aa82f6b169503856bb7dbe4"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/major.h",
+        "target": "include/linux/amlogic/major.h",
+        "blob": "ec69734e5965000d76045f5d424fe20b51aee504",
+        "sha256": "94b9630a6b14af79eac9719d7d5bfef9f2abb97a2ca38a5f641c431a0e95d4db"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/meson_uvm_core.h",
+        "target": "include/linux/amlogic/meson_uvm_core.h",
+        "blob": "030e425ee8ce04903e53c898e6e7a53946d26c82",
+        "sha256": "c11a2c1fbce069525756c0163f6e301b02712c847a577fa359093c15a5b612c7"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/debug_ftrace_ramoops.h",
+        "target": "include/linux/amlogic/debug_ftrace_ramoops.h",
+        "blob": "e421ef15fbce00480ff9d993d7577ae477d2fedb",
+        "sha256": "daba7d200ef9688c7fe30d3b449c1c73883d83f8cf1a2d5bc89d6632ace32613"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/vfm/vframe.h",
+        "target": "include/linux/amlogic/media/vfm/vframe.h",
+        "blob": "7b63fd57d95cb2c396823d1576825eac889fa124",
+        "sha256": "054ed917ffcbc14879b09ef8c81d7c78f3ec0a084753d0d96225a1324a1e159e"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/vfm/vframe_provider.h",
+        "target": "include/linux/amlogic/media/vfm/vframe_provider.h",
+        "blob": "519c723fa24a93cc0c3389ba2d14db1afdb05dfd",
+        "sha256": "2b92e803bf710b49d2f5587d449e5a907a1f1efbd60349eca51c30004ed5042b"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/vfm/vframe_receiver.h",
+        "target": "include/linux/amlogic/media/vfm/vframe_receiver.h",
+        "blob": "74ed8487f5548291e01f9ba1e151f1f5b3435540",
+        "sha256": "9f041cc16dc27e9737ed33211d88c191ec0075e5cde4b6c11a5741b7d29eaec7"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/vfm/amlogic_fbc_hook_v1.h",
+        "target": "include/linux/amlogic/media/vfm/amlogic_fbc_hook_v1.h",
+        "blob": "8c03d160ab9e59efa40d25b98a29fffa8c2806a1",
+        "sha256": "8a6a19b3a0633ac528cfdf1cf98e42bf6eba0e81e0c300eee19f1b939aefb21d"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/video_sink/video.h",
+        "target": "include/linux/amlogic/media/video_sink/video.h",
+        "blob": "ff39971a395c35f453f61335c79c7a5b5962b67d",
+        "sha256": "e3c84c3a7aa194f110c48cb303f94077b7eafb7329dfb4d81c401d346ebad459"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/video_sink/vpp.h",
+        "target": "include/linux/amlogic/media/video_sink/vpp.h",
+        "blob": "31fa82d9a792640506fd59bcf3285a2de9de6640",
+        "sha256": "e624b41fb2484518a985d1e43271759f623450f0a74c9778eb74a873e2952b36"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/video_sink/v4lvideo_ext.h",
+        "target": "include/linux/amlogic/media/video_sink/v4lvideo_ext.h",
+        "blob": "fc3ad61f22a28b33211510f020235c87e4ada2f1",
+        "sha256": "a50643c695483bf8251950f02631ad09f21ea7493c5403ceed9b95ac26812613"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/video_sink/video_signal_notify.h",
+        "target": "include/linux/amlogic/media/video_sink/video_signal_notify.h",
+        "blob": "7d34d413ecb6f992f7d51238c6ec151b1b2627db",
+        "sha256": "e4e8fe0c258c8e3e5350a9583498f774a88975f50d221eeab4ac0c1beb70866c"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/video_processor/video_composer_ext.h",
+        "target": "include/linux/amlogic/media/video_processor/video_composer_ext.h",
+        "blob": "57ef9e1bce29939264b43e8683b1922f505e5489",
+        "sha256": "eba4c385678493c229523927d45cd1a46952befa56d51daacd51f5fc8eaf0c0c"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/di/di.h",
+        "target": "include/linux/amlogic/media/di/di.h",
+        "blob": "6f6187fdb582bfcda59ac68ba8ad2c719cb0d6a7",
+        "sha256": "9826347d36b1150780cddc535bafa5725a2ba2aa4ae6a3b603e9262f91d7dda2"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/lut_dma/lut_dma.h",
+        "target": "include/linux/amlogic/media/lut_dma/lut_dma.h",
+        "blob": "f926e4de5f57a0fbead0e23e3ecace7a8c5d652e",
+        "sha256": "e066a6ace54ec66163e521bd20cf03002413dec7bdb084ac08ddf70486310085"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/vpu_secure/vpu_secure.h",
+        "target": "include/linux/amlogic/media/vpu_secure/vpu_secure.h",
+        "blob": "14dc365797a52dba18fa78f49e7885093af6d6bc",
+        "sha256": "4b3602bcdcfa3d126c291744da1078ed6a0fc04e565fab2d88f8738372a7794e"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/vpu/vpu.h",
+        "target": "include/linux/amlogic/media/vpu/vpu.h",
+        "blob": "048819516039a389d3ceac0b33a6b85dd5d00ed8",
+        "sha256": "5e930008bb9e55aabd179304f975976352fd2a927f99b27f08c1748a3a8295de"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/frame_sync/tsync.h",
+        "target": "include/linux/amlogic/media/frame_sync/tsync.h",
+        "blob": "80772096d1e1414982ec11cfe9ccc0144b5b8aec",
+        "sha256": "9f8dfb3e87652f57ad0c9e7d4b388c6e843804426a07dd954e006b7270c63de6"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/frame_sync/ptsserv.c",
+        "target": "drivers/amlogic/media/frame_sync/ptsserv.c",
+        "blob": "63690e206016d0145723761870bb50ed3ae42bc3",
+        "sha256": "5890ae184ed578efc5bd5e87a61e9fc0efb0c64b5bbdd432096c8259da360c10"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/frame_sync/timestamp.c",
+        "target": "drivers/amlogic/media/frame_sync/timestamp.c",
+        "blob": "c23c2fdad3413f6c488e35944ffaffc58968639f",
+        "sha256": "29c698771ebe378725101d7f86433c28e00b3e3ef4492ec33a8fd8d96cd53dd2"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/frame_sync/tsync.c",
+        "target": "drivers/amlogic/media/frame_sync/tsync.c",
+        "blob": "2416312594168a803d0671aafa0e69e1e7c53468",
+        "sha256": "157eecfdadf4282219658803178a377c9184b12c86fd49ded95ab9a54d8b004f"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "drivers/amlogic/media/frame_sync/tsync_pcr.c",
+        "target": "drivers/amlogic/media/frame_sync/tsync_pcr.c",
+        "blob": "7f4c623c59734925060a85b157ef2bde58eda672",
+        "sha256": "3fd5f9360f39a9b853994573fb4afd8316e0a93d327d6d21ec23952a2b658765"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/frame_sync/ptsserv.h",
+        "target": "include/linux/amlogic/media/frame_sync/ptsserv.h",
+        "blob": "3e1a5077e06b01569c3de96b8c9932780a16a343",
+        "sha256": "b6a810c3df525a3d20ba40ecc16e2de89bb03e6d08894097359c85738b85f133"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/frame_sync/timestamp.h",
+        "target": "include/linux/amlogic/media/frame_sync/timestamp.h",
+        "blob": "d791709888b585b31f9e2c9e4755af128bc07576",
+        "sha256": "629d7953528b2271f8ed553bd37357179ac418b3862547774a51e9c6735f1dc3"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/frame_sync/tsync_pcr.h",
+        "target": "include/linux/amlogic/media/frame_sync/tsync_pcr.h",
+        "blob": "5f78122746c476e8278872fe736b8a3e313d89e7",
+        "sha256": "8caee4fc6a9f27e8c7842b3b19f28f3c234f2b832dcb72665a98ec322c4a8b52"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/registers/regs/viu_regs.h",
+        "target": "include/linux/amlogic/media/registers/regs/viu_regs.h",
+        "blob": "97dfd3ff9468ff36bd27bfba69b180a8e5ff777a",
+        "sha256": "9fdbee2fd53e92c77ac5bd30e082746c159fdd6f438649e00f620dd28ecb378e"
+      },
+      {
+        "kind": "lineage-4.9-q",
+        "source": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+        "target": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+        "blob": "6e377a8e55546bd27dd2471802a75c828a117100",
+        "sha256": "8542d7eee935880c08296c87459a04b7d6aea5465ca380229ebaf2094b2f9782"
+      },
+      {
+        "kind": "thirdreality-amlogic",
+        "source": "sources/kernel/drivers/amlogic/media/video_processor/videotunnel/Kconfig",
+        "target": "drivers/amlogic/media/video_processor/videotunnel/Kconfig",
+        "blob": "6525d1207380a49d98191d9fd187912ed728132f",
+        "sha256": "0f25c34c731896764ba69c97c153e91781c106bcaac269963c44558ad492cc40"
+      },
+      {
+        "kind": "thirdreality-amlogic",
+        "source": "sources/kernel/drivers/amlogic/media/video_processor/videotunnel/Makefile",
+        "target": "drivers/amlogic/media/video_processor/videotunnel/Makefile",
+        "blob": "adf9cbe16b669f759cc4ce079108e82baf606b99",
+        "sha256": "f6966112666175a591ea2c838cb24b7d6ccc47024549b2a7618be96a6772eaf0"
+      },
+      {
+        "kind": "thirdreality-amlogic",
+        "source": "sources/kernel/drivers/amlogic/media/video_processor/videotunnel/videotunnel.c",
+        "target": "drivers/amlogic/media/video_processor/videotunnel/videotunnel.c",
+        "blob": "c50f83910eb70f15ca31d8778afce806e1ff5cf3",
+        "sha256": "1ef5c2178ed1f0c6d3f8c51dfd0b3a41ac89f31b01a653dc4a29df4de756412f"
+      },
+      {
+        "kind": "thirdreality-amlogic",
+        "source": "sources/kernel/drivers/amlogic/media/video_processor/videotunnel/videotunnel.h",
+        "target": "drivers/amlogic/media/video_processor/videotunnel/videotunnel.h",
+        "blob": "b24427af632d77ee42c3b0747aec787ae157f973",
+        "sha256": "510fb3e6e9de6da91fc04839a07b59e41dc008c4c887b7512f429a8f8e63dace"
+      },
+      {
+        "kind": "thirdreality-amlogic",
+        "source": "sources/kernel/drivers/amlogic/media/video_processor/videotunnel/videotunnel_priv.h",
+        "target": "drivers/amlogic/media/video_processor/videotunnel/videotunnel_priv.h",
+        "blob": "c354ac35421ad73376e8003ad0a4bd0dd6af95c7",
+        "sha256": "c65c89e175401213dacdba8532bab6cc0d57cdab3eaaf41b98847ad8a1e20f02"
+      },
+      {
+        "kind": "thirdreality-amlogic",
+        "source": "sources/kernel/drivers/amlogic/media/video_processor/videotunnel/uapi/videotunnel.h",
+        "target": "drivers/amlogic/media/video_processor/videotunnel/uapi/videotunnel.h",
+        "blob": "756a3dd7a6294abac3e4178bc67c34c5b2e843f4",
+        "sha256": "6479ea171302f45312ee35356d48a35e4364a75bfe25fc1e0a1a3000869514f8"
+      },
+      {
+        "kind": "thirdreality-amlogic",
+        "source": "sources/kernel/drivers/amlogic/media/enhancement/amvecm/hdr/am_hdr10_tmo_fw.c",
+        "target": "drivers/amlogic/media/enhancement/amvecm/hdr/am_hdr10_tmo_fw.c",
+        "blob": "c6634aaeb46104c04b97a4b319d2536db7e1ae2c",
+        "sha256": "f1118af8df07ecf1f028159b5114b6dd5ca1c15d9ce11b9a276dfdab5048be6e"
+      },
+      {
+        "kind": "thirdreality-amlogic",
+        "source": "sources/kernel/drivers/amlogic/media/enhancement/amvecm/hdr/am_hdr10_tmo_fw.h",
+        "target": "drivers/amlogic/media/enhancement/amvecm/hdr/am_hdr10_tmo_fw.h",
+        "blob": "30e1c6412708556e278deac7f97c3c382bae351e",
+        "sha256": "8c3b154ee9a8ba6ed827b2093eb49e20779a10d3bdcacee1f71269e548b9437c"
+      },
+      {
+        "kind": "thirdreality-amlogic",
+        "source": "sources/kernel/include/linux/amlogic/media/amvecm/hdr10_tmo_alg.h",
+        "target": "include/linux/amlogic/media/amvecm/hdr10_tmo_alg.h",
+        "blob": "2688c4e6be993da55dbf84a53bab314b9d14dc03",
+        "sha256": "64c620e40e8b88025846a9b68a1635f28bc2c3e71dd05bc44cc1bdf44b1ae151"
+      }
+    ],
+    "source_edit_count": 35,
+    "source_edits": [
+      {
+        "file": "drivers/amlogic/media/video_processor/videotunnel/videotunnel_priv.h",
+        "reason": "Use Linux 4.9 <linux/fence.h> instead of 4.10+ <linux/dma-fence.h>.",
+        "old_sha256": "c65c89e175401213dacdba8532bab6cc0d57cdab3eaaf41b98847ad8a1e20f02",
+        "new_sha256": "ad536bad50007ac1908fb6e4b688783ed5ab2d27b7aa27a1bbdcea3fa8ab8dec"
+      },
+      {
+        "file": "drivers/amlogic/media/video_processor/videotunnel/videotunnel.c",
+        "reason": "Use Linux 4.9 <linux/sched.h> instead of split 4.11+ sched headers.",
+        "old_sha256": "1ef5c2178ed1f0c6d3f8c51dfd0b3a41ac89f31b01a653dc4a29df4de756412f",
+        "new_sha256": "f511088fca4c71b7b94eabe28bdf6f48b624c199861c18a565132f2ace77e2d0"
+      },
+      {
+        "file": "drivers/amlogic/media/video_processor/videotunnel/videotunnel.c",
+        "reason": "Use Linux 4.9 kref.refcount atomic_t directly instead of refcount_t.refs.",
+        "old_sha256": "f511088fca4c71b7b94eabe28bdf6f48b624c199861c18a565132f2ace77e2d0",
+        "new_sha256": "aa6aae5988ee0502ca1d46581230007b87836415b82eb89ec85b80176b6f8f9c"
+      },
+      {
+        "file": "drivers/amlogic/media/video_processor/videotunnel/videotunnel.c",
+        "reason": "Use Linux 4.9 poll() return type unsigned int instead of __poll_t.",
+        "old_sha256": "aa6aae5988ee0502ca1d46581230007b87836415b82eb89ec85b80176b6f8f9c",
+        "new_sha256": "23f143ba112bca487acc9b88e019cc35086933096a514b263dbbb6f7e296b7be"
+      },
+      {
+        "file": "include/linux/amlogic/media/vfm/vframe.h",
+        "reason": "Provide VFRAME_FLAG_KEEPED used by v4lvideo_keep_vf() on 4.9.113.",
+        "old_sha256": "054ed917ffcbc14879b09ef8c81d7c78f3ec0a084753d0d96225a1324a1e159e",
+        "new_sha256": "ed7ed19045e359e53c62552af3040fe0412a77bd6e2e3d8910b1752a921cebc8"
+      },
+      {
+        "file": "include/linux/amlogic/media/video_sink/v4lvideo_ext.h",
+        "reason": "Declare v4lvideo_alloc_file and v4lvideo_keep_vf for tunnel_sync.",
+        "old_sha256": "a50643c695483bf8251950f02631ad09f21ea7493c5403ceed9b95ac26812613",
+        "new_sha256": "223383803798ac0b385b480dc7c0801c8521b26823f65abef3db2b40e490606f"
+      },
+      {
+        "file": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+        "reason": "Guard di_multi helper behind CONFIG_AMLOGIC_MEDIA_DEINTERLACE_MULTI when using classic deinterlace.",
+        "old_sha256": "b34cea7ce420006e0fcba2a8fcfce850b87877bb0a98f7b5ccf057e597ac34df",
+        "new_sha256": "42b70d554965e61257e4091f07488506d4eb8cda08df7d0b8e3e9abe872c0169"
+      },
+      {
+        "file": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+        "reason": "Guard di_multi helper behind CONFIG_AMLOGIC_MEDIA_DEINTERLACE_MULTI in vf_free_force.",
+        "old_sha256": "42b70d554965e61257e4091f07488506d4eb8cda08df7d0b8e3e9abe872c0169",
+        "new_sha256": "12f80d984e348656b4f7fa866092a120ef1a15cabc1f3a21bb53c06b76628824"
+      },
+      {
+        "file": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+        "reason": "Provide v4lvideo_alloc_file() and v4lvideo_keep_vf() required by stock tunnel_sync.",
+        "old_sha256": "12f80d984e348656b4f7fa866092a120ef1a15cabc1f3a21bb53c06b76628824",
+        "new_sha256": "c2f535bf64b81b3bd90eb11fbfe30f175ce317b2f3c14eeb1392acc0856b8037"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/video.c",
+        "reason": "Disable parse_sei_and_meta_ext path absent from 4.9.113 Pie amdolby_vision.",
+        "old_sha256": "4275b17ea347b022539104a52b960a39702a28414a957130bf123031b711a191",
+        "new_sha256": "4909c0a0bc6241ff418e797f6e042578068cc122bfbf796a0cfa9d474f64e57f"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/video.c",
+        "reason": "Guard dolby_vision_update_src_format absent from stock Image and Pie amdolby_vision.",
+        "old_sha256": "4909c0a0bc6241ff418e797f6e042578068cc122bfbf796a0cfa9d474f64e57f",
+        "new_sha256": "24a57c6be409999798f9668595417249431276d162b2f07ee01ad61f3d8a9371"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/video.c",
+        "reason": "Guard di_multi release helper in video.c when using classic deinterlace.",
+        "old_sha256": "24a57c6be409999798f9668595417249431276d162b2f07ee01ad61f3d8a9371",
+        "new_sha256": "e90d6c276f86bddc156a4287bf2edc2ae4a98ac1f728b929be41ec53fc64daeb"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/video.c",
+        "reason": "Guard di_multi release helper in video_recycle_flush when using classic deinterlace.",
+        "old_sha256": "e90d6c276f86bddc156a4287bf2edc2ae4a98ac1f728b929be41ec53fc64daeb",
+        "new_sha256": "037f9763ad77c6634a11a210e3d71422ce3e29bd1556f1dc401b3bd6c767efb7"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/video_hw.c",
+        "reason": "Guard LUT_DMA calls behind CONFIG_AMLOGIC_MEDIA_LUT_DMA (disabled on gxlx2).",
+        "old_sha256": "bda025fd01bc81bc2ac55f03b38affc707dfda18533dd74d0e9559014c34941f",
+        "new_sha256": "d33827e09eb57c09efdcfdacdae199e7094e085a0380606cacf4ab886ae9ea59"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/hdr/am_hdr10_tmo_fw.c",
+        "reason": "Drop unused am_hdr10_tm.h include when integrating into 4.9.113 amvecm.",
+        "old_sha256": "f1118af8df07ecf1f028159b5114b6dd5ca1c15d9ce11b9a276dfdab5048be6e",
+        "new_sha256": "0073b6a57e9d1240bbd77fe14863098b2e14283d40b79fe00378cb993afb101d"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/hdr/am_hdr10_tmo_fw.c",
+        "reason": "Explicitly cast u32 hdr_hist[15] to int* under -Werror=incompatible-pointer-types.",
+        "old_sha256": "0073b6a57e9d1240bbd77fe14863098b2e14283d40b79fe00378cb993afb101d",
+        "new_sha256": "0d263dfc24f7f53a9cbe14dc91652a6b9b15fdabd35bbfe014ce0cf6872641a8"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/vpp.c",
+        "reason": "Keep GXLX2 (0x2A) inside VPP_VE_ENABLE_CTRL datapath selection.",
+        "old_sha256": "0603596fc2e191f229689d8a4b7ee28316a5d7b1c989ce5174efbea950a606bc",
+        "new_sha256": "47a526d4e4d877cd690388c8096dfa6584e863b1c8c35f86830aa766e5be1d5d"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/vpp.c",
+        "reason": "Select GXLX super-scaler CORE1 paths for GXLX2 (0x2A) in vpp.c (stock Image parity).",
+        "old_sha256": "47a526d4e4d877cd690388c8096dfa6584e863b1c8c35f86830aa766e5be1d5d",
+        "new_sha256": "3b2ecb6c4b8325084464162957076c3a3bf0e7c5a0e4c26c0180350302da0902"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/video_hw.c",
+        "reason": "Keep GXLX2 (0x2A) on GXLX ONLY_CORE1 super-scaler path in backported video_hw.c.",
+        "old_sha256": "d33827e09eb57c09efdcfdacdae199e7094e085a0380606cacf4ab886ae9ea59",
+        "new_sha256": "277a4ee406f35356df8532e249d5980acfe7f0d0de8487845953503e59008c95"
+      },
+      {
+        "file": "drivers/amlogic/media/video_processor/videotunnel/Makefile",
+        "reason": "Build videotunnel.o in-tree when video_processor/Makefile descends into videotunnel/.",
+        "old_sha256": "f6966112666175a591ea2c838cb24b7d6ccc47024549b2a7618be96a6772eaf0",
+        "new_sha256": "90066829efd2cfc837a731c8fea6b85e85814fa4dfcac2f32b30ba5f2cd1335f"
+      },
+      {
+        "file": "include/linux/amlogic/media/vfm/vframe.h",
+        "reason": "Retain struct vframe_s.mem_sec needed by Pie ge2d_wq.c and ppmgr_vpp.c.",
+        "old_sha256": "ed7ed19045e359e53c62552af3040fe0412a77bd6e2e3d8910b1752a921cebc8",
+        "new_sha256": "fd4cf1a6e95bbae2e8fb868ed2f1126c979675ee31ae3b62572c8fc2e0503017"
+      },
+      {
+        "file": "include/linux/amlogic/media/video_sink/v4lvideo_ext.h",
+        "reason": "Retain legacy v4l_dev_handle and v4l_inst_handle fields alongside Q fields for Pie media module headers.",
+        "old_sha256": "223383803798ac0b385b480dc7c0801c8521b26823f65abef3db2b40e490606f",
+        "new_sha256": "0abc33a09cae6ac1d465c4d3cf9a227beffc4f03ca8d2a4ed58517c1820e9e49"
+      },
+      {
+        "file": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+        "reason": "Guard di_multi policy call behind CONFIG_AMLOGIC_MEDIA_DEINTERLACE_MULTI in v4lvideo_dec_count_increase.",
+        "old_sha256": "c2f535bf64b81b3bd90eb11fbfe30f175ce317b2f3c14eeb1392acc0856b8037",
+        "new_sha256": "024b547a7c4f407187bf32fd7bf4a4a792a46fb94e834e32fd93e2242fb4947c"
+      },
+      {
+        "file": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+        "reason": "Guard di_multi policy call behind CONFIG_AMLOGIC_MEDIA_DEINTERLACE_MULTI in v4lvideo_dec_count_decrease.",
+        "old_sha256": "024b547a7c4f407187bf32fd7bf4a4a792a46fb94e834e32fd93e2242fb4947c",
+        "new_sha256": "6689faf2168ecbb6e82921fcb59f0b6da350b02eb52e5885f79c5db1d3953662"
+      },
+      {
+        "file": "include/linux/amlogic/media/vpu_secure/vpu_secure.h",
+        "reason": "Provide static inline stubs when CONFIG_AMLOGIC_MEDIA_SECURITY is disabled on 4.9.113 Pie.",
+        "old_sha256": "4b3602bcdcfa3d126c291744da1078ed6a0fc04e565fab2d88f8738372a7794e",
+        "new_sha256": "699e03e7bdb76549bd86daffebc7412289fdfda413f5504c829654e540b0631e"
+      },
+      {
+        "file": "include/linux/amlogic/cpu_version.h",
+        "reason": "Define MESON_CPU_MAJOR_ID_SC2 referenced by backported tsync.c.",
+        "old_sha256": "236c1e9a8304ca7668fd18a4cf04f903282b339072a662f2bb71262da51586ef",
+        "new_sha256": "313ececdaf89acdd376c8feebe55b65ebab1c27db4bb2d11d9b715b6c433f51e"
+      },
+      {
+        "file": "fs/pstore/internal.h",
+        "reason": "Add in_irq bitfield to pstore_ftrace_record needed by backported debug_ftrace_ramoops.c.",
+        "old_sha256": "281dfe54e87b49d1cd9e6750f70d688a36e0d53da7a1c0c3c951ded282201d22",
+        "new_sha256": "ff1086af79a49c6f3f3f677247af99ec1e10155d1ce22c2d665939657e75d7e8"
+      },
+      {
+        "file": "fs/pstore/ram.c",
+        "reason": "Declare pstore_ftrace_dump_old() in fs/pstore/ram.c under -Werror=implicit-function-declaration.",
+        "old_sha256": "18b2bf47307b95c32a0abc22c27dac95b0f29a2164711bc34e64751de1e410dc",
+        "new_sha256": "f404621853219324697b19b13dcbfabeff259feda0fda325955cbc43f6e6d2ad"
+      },
+      {
+        "file": "fs/pstore/ram.c",
+        "reason": "Call pstore_ftrace_dump_old() from ramoops_probe matching backported debug_ftrace_ramoops.c.",
+        "old_sha256": "f404621853219324697b19b13dcbfabeff259feda0fda325955cbc43f6e6d2ad",
+        "new_sha256": "21e96833f389aace8dff83ffb9502c4fbc3e56dc2fd93c75ffe8e7f3b4f05068"
+      },
+      {
+        "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+        "reason": "Include di.h for di_api_get_instance_id and di_api_post_disable prototypes.",
+        "old_sha256": "1026b63c604be213336c1a5c0f3f4c9cc38d83a7d203601d9b9cc4c7a854ebc5",
+        "new_sha256": "561150b0598937e42ab6b6bbb98ef4bf598ebf5e7d41bf74baf3e4c84365d2ed"
+      },
+      {
+        "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+        "reason": "Implement and export di_api_get_instance_id and di_api_post_disable on Pie classic deinterlace for backported video_sink.",
+        "old_sha256": "561150b0598937e42ab6b6bbb98ef4bf598ebf5e7d41bf74baf3e4c84365d2ed",
+        "new_sha256": "bc07ee0a446329528c28626b0b4bcbb3e1a9bbd6b7f29f2ddbda0e4070a7ffcb"
+      },
+      {
+        "file": "include/linux/amlogic/media/amvecm/amvecm.h",
+        "reason": "Declare get_hdr_process_name() for backported video.c.",
+        "old_sha256": "a43594e80d3a2f80b2f3209cc0ab09f4f933b962a3d24153d15545e342110ea8",
+        "new_sha256": "c40f45e44343a3d5eb382fa91153d456b7681962fccaa8c37d4046f374db9612"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+        "reason": "Track per-path active HDR process ID in amcsc_pip.c for get_hdr_process_name().",
+        "old_sha256": "5a114c10ddc38462a0d3a8d70cab08fb35516bb0ce120eefec54c08532d51b7f",
+        "new_sha256": "6bba0730a671a4b8ad973e4ba4301ecca4e4c70956e08bf92281a9f06287784b"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+        "reason": "Record active VD1/VD2 HDR process index inside hdr_proc().",
+        "old_sha256": "6bba0730a671a4b8ad973e4ba4301ecca4e4c70956e08bf92281a9f06287784b",
+        "new_sha256": "410161a3e925664666b51a358506bfcc7c3f05d44d7dd01416a247e01289e921"
+      },
+      {
+        "file": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+        "reason": "Implement and export get_hdr_process_name() on Pie amcsc_pip.c for backported video.c.",
+        "old_sha256": "410161a3e925664666b51a358506bfcc7c3f05d44d7dd01416a247e01289e921",
+        "new_sha256": "9dbb8d0d5104bcc0bb02df9390f4d88622822187374a69a97a0e742271478eb1"
+      }
+    ]
   },
   "stock-gxlx-pinctrl-recovery": {
     "state": "gxlx-source-reconstructed-not-yet-compiled",
