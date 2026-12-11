@@ -248,42 +248,6 @@
           "sha256": "c24ac6f3e3afdbcc5ec876ccc7be94f50db5fa1cadafca01ba922bed361ee367"
         },
         {
-          "source": "drivers/amlogic/media/deinterlace/deinterlace.c",
-          "target": "drivers/amlogic/media/deinterlace/deinterlace.c",
-          "blob": "4008c32253eb310cd606f7e9102d9d341e52f3a9",
-          "sha256": "7cfdb62e8a14f3357552ee4e840dea17a5552b068b29ddfcbb273b041b0576af"
-        },
-        {
-          "source": "drivers/amlogic/media/deinterlace/deinterlace.h",
-          "target": "drivers/amlogic/media/deinterlace/deinterlace.h",
-          "blob": "af45663616f8a2b964ff4094aa911009b8c5e05b",
-          "sha256": "e01c9c21b77b606db110f772193b590d8743fad35ca2368beac8f21649d17578"
-        },
-        {
-          "source": "drivers/amlogic/media/vout/cvbs/cvbs_out.c",
-          "target": "drivers/amlogic/media/vout/cvbs/cvbs_out.c",
-          "blob": "ab0bb2d15a8884e50f739298980d87c0d23bd80f",
-          "sha256": "74cb8bf5f587ba159d71ad35f137f1d90c59b0bb5e32549ed67fb2381e83fd7b"
-        },
-        {
-          "source": "drivers/amlogic/media/vout/cvbs/cvbs_out_reg.c",
-          "target": "drivers/amlogic/media/vout/cvbs/cvbs_out_reg.c",
-          "blob": "d70f95cfef3bcb591b4070620266c9756600ef91",
-          "sha256": "99472b94fd739a1689cd8ce29544ac4392ee055c8cd36ef9420c1f243cd477ee"
-        },
-        {
-          "source": "drivers/amlogic/media/vout/cvbs/cvbs_out_reg.h",
-          "target": "drivers/amlogic/media/vout/cvbs/cvbs_out_reg.h",
-          "blob": "9fc200a4663d0e34496f72116759334218caa8dd",
-          "sha256": "256a531b4007efefefe36131f8c25d7018a32767c814d3cdea6617dad57ebb87"
-        },
-        {
-          "source": "drivers/amlogic/usb/phy/phy-aml-new-usb2-v2.c",
-          "target": "drivers/amlogic/usb/phy/phy-aml-new-usb2-v2.c",
-          "blob": "2f13620af828d45a82a32451530f5ee084610c2d",
-          "sha256": "ba904dae7609898a9a9682df5910b67aa1c1cf727dfcb3cc11bc72b6246e0511"
-        },
-        {
           "source": "drivers/amlogic/debug/debug_ftrace_ramoops.c",
           "target": "drivers/amlogic/debug/debug_ftrace_ramoops.c",
           "blob": "8441d9497329fad36873ef29b993101abb7e5fbd",
@@ -390,6 +354,60 @@
           "target": "include/linux/amlogic/media/frame_sync/tsync.h",
           "blob": "80772096d1e1414982ec11cfe9ccc0144b5b8aec",
           "sha256": "9f8dfb3e87652f57ad0c9e7d4b388c6e843804426a07dd954e006b7270c63de6"
+        },
+        {
+          "source": "drivers/amlogic/media/frame_sync/ptsserv.c",
+          "target": "drivers/amlogic/media/frame_sync/ptsserv.c",
+          "blob": "63690e206016d0145723761870bb50ed3ae42bc3",
+          "sha256": "5890ae184ed578efc5bd5e87a61e9fc0efb0c64b5bbdd432096c8259da360c10"
+        },
+        {
+          "source": "drivers/amlogic/media/frame_sync/timestamp.c",
+          "target": "drivers/amlogic/media/frame_sync/timestamp.c",
+          "blob": "c23c2fdad3413f6c488e35944ffaffc58968639f",
+          "sha256": "29c698771ebe378725101d7f86433c28e00b3e3ef4492ec33a8fd8d96cd53dd2"
+        },
+        {
+          "source": "drivers/amlogic/media/frame_sync/tsync.c",
+          "target": "drivers/amlogic/media/frame_sync/tsync.c",
+          "blob": "2416312594168a803d0671aafa0e69e1e7c53468",
+          "sha256": "157eecfdadf4282219658803178a377c9184b12c86fd49ded95ab9a54d8b004f"
+        },
+        {
+          "source": "drivers/amlogic/media/frame_sync/tsync_pcr.c",
+          "target": "drivers/amlogic/media/frame_sync/tsync_pcr.c",
+          "blob": "7f4c623c59734925060a85b157ef2bde58eda672",
+          "sha256": "3fd5f9360f39a9b853994573fb4afd8316e0a93d327d6d21ec23952a2b658765"
+        },
+        {
+          "source": "include/linux/amlogic/media/frame_sync/ptsserv.h",
+          "target": "include/linux/amlogic/media/frame_sync/ptsserv.h",
+          "blob": "3e1a5077e06b01569c3de96b8c9932780a16a343",
+          "sha256": "b6a810c3df525a3d20ba40ecc16e2de89bb03e6d08894097359c85738b85f133"
+        },
+        {
+          "source": "include/linux/amlogic/media/frame_sync/timestamp.h",
+          "target": "include/linux/amlogic/media/frame_sync/timestamp.h",
+          "blob": "d791709888b585b31f9e2c9e4755af128bc07576",
+          "sha256": "629d7953528b2271f8ed553bd37357179ac418b3862547774a51e9c6735f1dc3"
+        },
+        {
+          "source": "include/linux/amlogic/media/frame_sync/tsync_pcr.h",
+          "target": "include/linux/amlogic/media/frame_sync/tsync_pcr.h",
+          "blob": "5f78122746c476e8278872fe736b8a3e313d89e7",
+          "sha256": "8caee4fc6a9f27e8c7842b3b19f28f3c234f2b832dcb72665a98ec322c4a8b52"
+        },
+        {
+          "source": "include/linux/amlogic/media/registers/regs/viu_regs.h",
+          "target": "include/linux/amlogic/media/registers/regs/viu_regs.h",
+          "blob": "97dfd3ff9468ff36bd27bfba69b180a8e5ff777a",
+          "sha256": "9fdbee2fd53e92c77ac5bd30e082746c159fdd6f438649e00f620dd28ecb378e"
+        },
+        {
+          "source": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+          "target": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+          "blob": "6e377a8e55546bd27dd2471802a75c828a117100",
+          "sha256": "8542d7eee935880c08296c87459a04b7d6aea5465ca380229ebaf2094b2f9782"
         }
       ]
     },
@@ -569,48 +587,6 @@
       "reason": "Explicitly cast u32 hdr_hist[15] to int* under -Werror=incompatible-pointer-types."
     },
     {
-      "file": "drivers/amlogic/media/vout/cvbs/cvbs_out.c",
-      "old": "\t{\n\t\t.compatible = \"amlogic, cvbsout-gxl\",\n\t\t.data\t\t= &meson_gxl_cvbsout_data,\n\t},",
-      "new": "\t{\n\t\t.compatible = \"amlogic, cvbsout-gxl\",\n\t\t.data\t\t= &meson_gxl_cvbsout_data,\n\t}, {\n\t\t.compatible = \"amlogic, cvbsout-gxlx\",\n\t\t.data\t\t= &meson_gxl_cvbsout_data,\n\t},",
-      "count": 1,
-      "reason": "Bind DTB 2 /cvbsout compatible \"amlogic, cvbsout-gxlx\" to meson_gxl_cvbsout_data (cntl0_val=0xb0001)."
-    },
-    {
-      "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
-      "old": "is_meson_gxlx_cpu()",
-      "new": "(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())",
-      "count": 8,
-      "reason": "Include GXLX2 (0x2A) alongside GXLX across deinterlace.c hardware/buffer/irq paths (stock Image parity)."
-    },
-    {
-      "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
-      "old": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {\n\t\tdi_get_vpu_clkb(&pdev->dev, di_devp);\n\t\t#ifdef CLK_TREE_SUPPORT\n\t\tclk_prepare_enable(di_devp->vpu_clkb);\n\t\tpr_info(\"DI:enable vpu clkb.\\n\");\n\t\t#else\n\t\taml_write_hiubus(HHI_VPU_CLKB_CNTL, 0x1000100);\n\t\t#endif\n\t}",
-      "new": "\tif ((is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())) {\n\t\taml_write_hiubus(HHI_VPU_CLKB_CNTL, 0x1000101);\n\t} else if (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL)) {\n\t\tdi_get_vpu_clkb(&pdev->dev, di_devp);\n\t\t#ifdef CLK_TREE_SUPPORT\n\t\tclk_prepare_enable(di_devp->vpu_clkb);\n\t\tpr_info(\"DI:enable vpu clkb.\\n\");\n\t\t#else\n\t\taml_write_hiubus(HHI_VPU_CLKB_CNTL, 0x1000100);\n\t\t#endif\n\t}",
-      "count": 1,
-      "reason": "Skip missing DT vpu_clkb lookup on GXLX/GXLX2 and initialize HHI_VPU_CLKB_CNTL=0x1000101 directly (verified in stock di_probe)."
-    },
-    {
-      "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
-      "old": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX))\n\t\tclk_disable_unprepare(di_devp->vpu_clkb);",
-      "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXLX) &&\n\t    !(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu()))\n\t\tclk_disable_unprepare(di_devp->vpu_clkb);",
-      "count": 1,
-      "reason": "Skip vpu_clkb clk_disable_unprepare on GXLX/GXLX2 in di_remove (verified in stock di_remove)."
-    },
-    {
-      "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
-      "old": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD))\n\t\tclk_disable_unprepare(di_devp->vpu_clkb);",
-      "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXHD) &&\n\t    !(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu()))\n\t\tclk_disable_unprepare(di_devp->vpu_clkb);",
-      "count": 1,
-      "reason": "Match stock di_suspend vpu_clkb guard explicitly."
-    },
-    {
-      "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
-      "old": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL))\n\t\tclk_prepare_enable(di_devp->vpu_clkb);",
-      "new": "\tif (cpu_after_eq(MESON_CPU_MAJOR_ID_TXL) &&\n\t    !(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu()))\n\t\tclk_prepare_enable(di_devp->vpu_clkb);",
-      "count": 1,
-      "reason": "Skip vpu_clkb clk_prepare_enable on GXLX/GXLX2 in di_resume (verified in stock di_resume)."
-    },
-    {
       "file": "drivers/amlogic/media/video_sink/vpp.c",
       "old": "\tif (get_cpu_type() <= MESON_CPU_MAJOR_ID_TXHD) {",
       "new": "\tif (!cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {",
@@ -630,6 +606,118 @@
       "new": "(is_meson_gxlx_cpu() || is_meson_gxlx2_cpu())",
       "count": 2,
       "reason": "Keep GXLX2 (0x2A) on GXLX ONLY_CORE1 super-scaler path in backported video_hw.c."
+    },
+    {
+      "file": "drivers/amlogic/media/video_processor/videotunnel/Makefile",
+      "old": "$(MEDIA_MODULE_NAME)-$(CONFIG_AMLOGIC_VIDEO_TUNNEL) += video_processor/videotunnel/videotunnel.o",
+      "new": "obj-$(CONFIG_AMLOGIC_VIDEO_TUNNEL) += videotunnel.o",
+      "count": 1,
+      "reason": "Build videotunnel.o in-tree when video_processor/Makefile descends into videotunnel/."
+    },
+    {
+      "file": "include/linux/amlogic/media/vfm/vframe.h",
+      "old": "\tvoid *mem_handle;\n\t/*for MMU H265/VP9 compress header*/",
+      "new": "\tvoid *mem_handle;\n\tint mem_sec;\n\t/*for MMU H265/VP9 compress header*/",
+      "count": 1,
+      "reason": "Retain struct vframe_s.mem_sec needed by Pie ge2d_wq.c and ppmgr_vpp.c."
+    },
+    {
+      "file": "include/linux/amlogic/media/video_sink/v4lvideo_ext.h",
+      "old": "\tstruct file *cnt_file;\n};",
+      "new": "\tstruct file *cnt_file;\n\tulong v4l_dev_handle;\n\tulong v4l_inst_handle;\n};",
+      "count": 1,
+      "reason": "Retain legacy v4l_dev_handle and v4l_inst_handle fields alongside Q fields for Pie media module headers."
+    },
+    {
+      "file": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+      "old": "\tif (dec_count > DI_NR_COUNT && !di_bypass_p) {\n\t\tdim_polic_cfg(K_DIM_BYPASS_ALL_P, 1);\n\t\tdi_bypass_p = true;",
+      "new": "\tif (dec_count > DI_NR_COUNT && !di_bypass_p) {\n#ifdef CONFIG_AMLOGIC_MEDIA_DEINTERLACE_MULTI\n\t\tdim_polic_cfg(K_DIM_BYPASS_ALL_P, 1);\n#endif\n\t\tdi_bypass_p = true;",
+      "count": 1,
+      "reason": "Guard di_multi policy call behind CONFIG_AMLOGIC_MEDIA_DEINTERLACE_MULTI in v4lvideo_dec_count_increase."
+    },
+    {
+      "file": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+      "old": "\tif (dec_count <= DI_NR_COUNT && di_bypass_p) {\n\t\tdim_polic_cfg(K_DIM_BYPASS_ALL_P, 0);\n\t\tdi_bypass_p = false;",
+      "new": "\tif (dec_count <= DI_NR_COUNT && di_bypass_p) {\n#ifdef CONFIG_AMLOGIC_MEDIA_DEINTERLACE_MULTI\n\t\tdim_polic_cfg(K_DIM_BYPASS_ALL_P, 0);\n#endif\n\t\tdi_bypass_p = false;",
+      "count": 1,
+      "reason": "Guard di_multi policy call behind CONFIG_AMLOGIC_MEDIA_DEINTERLACE_MULTI in v4lvideo_dec_count_decrease."
+    },
+    {
+      "file": "include/linux/amlogic/media/vpu_secure/vpu_secure.h",
+      "old": "int secure_register(enum secure_module_e module,\n\t\t    int config_delay,\n\t\t    void *reg_op,\n\t\t    void *cb);\nint secure_unregister(enum secure_module_e module);\nint secure_config(enum secure_module_e module, int secure_src);\nbool get_secure_state(enum module_port_e port);",
+      "new": "#ifdef CONFIG_AMLOGIC_MEDIA_SECURITY\nint secure_register(enum secure_module_e module,\n\t\t    int config_delay,\n\t\t    void *reg_op,\n\t\t    void *cb);\nint secure_unregister(enum secure_module_e module);\nint secure_config(enum secure_module_e module, int secure_src);\nbool get_secure_state(enum module_port_e port);\n#else\nstatic inline int secure_register(enum secure_module_e module,\n\t\t\t\t  int config_delay,\n\t\t\t\t  void *reg_op,\n\t\t\t\t  void *cb)\n{\n\treturn 0;\n}\nstatic inline int secure_unregister(enum secure_module_e module)\n{\n\treturn 0;\n}\nstatic inline int secure_config(enum secure_module_e module, int secure_src)\n{\n\treturn 0;\n}\nstatic inline bool get_secure_state(enum module_port_e port)\n{\n\treturn false;\n}\n#endif",
+      "count": 1,
+      "reason": "Provide static inline stubs when CONFIG_AMLOGIC_MEDIA_SECURITY is disabled on 4.9.113 Pie."
+    },
+    {
+      "file": "include/linux/amlogic/cpu_version.h",
+      "old": "#define MESON_CPU_MAJOR_ID_TL1\t\t0x2E\n#define MESON_CPU_MAJOR_ID_TM2\t\t0x2F",
+      "new": "#define MESON_CPU_MAJOR_ID_TL1\t\t0x2E\n#define MESON_CPU_MAJOR_ID_TM2\t\t0x2F\n#define MESON_CPU_MAJOR_ID_SC2\t\t0x32",
+      "count": 1,
+      "reason": "Define MESON_CPU_MAJOR_ID_SC2 referenced by backported tsync.c."
+    },
+    {
+      "file": "fs/pstore/internal.h",
+      "old": "\tunsigned char comm[8];\n\tunsigned int flag;\n#endif",
+      "new": "\tunsigned char comm[8];\n\tstruct {\n\t\tunsigned int flag:31;\n\t\tunsigned int in_irq:1;\n\t};\n#endif",
+      "count": 1,
+      "reason": "Add in_irq bitfield to pstore_ftrace_record needed by backported debug_ftrace_ramoops.c."
+    },
+    {
+      "file": "fs/pstore/ram.c",
+      "old": "#include <linux/pstore_ram.h>",
+      "new": "#include <linux/pstore_ram.h>\n#include <linux/amlogic/debug_ftrace_ramoops.h>",
+      "count": 1,
+      "reason": "Declare pstore_ftrace_dump_old() in fs/pstore/ram.c under -Werror=implicit-function-declaration."
+    },
+    {
+      "file": "fs/pstore/ram.c",
+      "old": "\t\tcxt->fprz ? (unsigned long)persistent_ram_old_size(cxt->fprz)\n\t\t: 0, ramoops_ftrace_size);\n#endif",
+      "new": "\t\tcxt->fprz ? (unsigned long)persistent_ram_old_size(cxt->fprz)\n\t\t: 0, ramoops_ftrace_size);\n\n\tpstore_ftrace_dump_old(cxt->fprz);\n#endif",
+      "count": 1,
+      "reason": "Call pstore_ftrace_dump_old() from ramoops_probe matching backported debug_ftrace_ramoops.c."
+    },
+    {
+      "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "old": "#include <linux/amlogic/media/video_sink/video.h>",
+      "new": "#include <linux/amlogic/media/video_sink/video.h>\n#include <linux/amlogic/media/di/di.h>",
+      "count": 1,
+      "reason": "Include di.h for di_api_get_instance_id and di_api_post_disable prototypes."
+    },
+    {
+      "file": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "old": "EXPORT_SYMBOL(di_api_mov_sel);",
+      "new": "EXPORT_SYMBOL(di_api_mov_sel);\n\nu32 di_api_get_instance_id(void)\n{\n\treturn 0;\n}\nEXPORT_SYMBOL(di_api_get_instance_id);\n\nvoid di_api_post_disable(void)\n{\n\tdi_print(\"%s:\\n\", __func__);\n\tdisable_post_deinterlace_2();\n}\nEXPORT_SYMBOL(di_api_post_disable);",
+      "count": 1,
+      "reason": "Implement and export di_api_get_instance_id and di_api_post_disable on Pie classic deinterlace for backported video_sink."
+    },
+    {
+      "file": "include/linux/amlogic/media/amvecm/amvecm.h",
+      "old": "void set_cur_hdr_policy(uint policy);\n#endif /* AMVECM_H */",
+      "new": "void set_cur_hdr_policy(uint policy);\nvoid get_hdr_process_name(int id, char *name, char *output_fmt);\n#endif /* AMVECM_H */",
+      "count": 1,
+      "reason": "Declare get_hdr_process_name() for backported video.c."
+    },
+    {
+      "file": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+      "old": "static enum output_format_e output_format;",
+      "new": "static enum output_format_e output_format;\nstatic int cur_hdr_process_id[VD_PATH_MAX];",
+      "count": 1,
+      "reason": "Track per-path active HDR process ID in amcsc_pip.c for get_hdr_process_name()."
+    },
+    {
+      "file": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+      "old": "\tcur_hdr_process = hdr_func(\n\t\tmodule_sel, hdr_process_select, vinfo);\n\tif (cur_hdr_process != hdr_process_select)",
+      "new": "\tcur_hdr_process = hdr_func(\n\t\tmodule_sel, hdr_process_select, vinfo);\n\tif (module_sel == VD1_HDR)\n\t\tcur_hdr_process_id[VD1_PATH] = cur_hdr_process;\n\telse if (module_sel == VD2_HDR)\n\t\tcur_hdr_process_id[VD2_PATH] = cur_hdr_process;\n\tif (cur_hdr_process != hdr_process_select)",
+      "count": 1,
+      "reason": "Record active VD1/VD2 HDR process index inside hdr_proc()."
+    },
+    {
+      "file": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+      "old": "\telse\n\t\tpr_csc(8, \"am_vecm: hdr module=%s, process=%s\\n\",\n\t\t\tmodule_str[module_sel],\n\t\t\tprocess_str[hdr_process_select]);\n}",
+      "new": "\telse\n\t\tpr_csc(8, \"am_vecm: hdr module=%s, process=%s\\n\",\n\t\t\tmodule_str[module_sel],\n\t\t\tprocess_str[hdr_process_select]);\n}\n\nvoid get_hdr_process_name(int id, char *name, char *output_fmt)\n{\n\tint index;\n\tint out;\n\n\tif (id < 0 || id >= VD_PATH_MAX)\n\t\treturn;\n\tindex = cur_hdr_process_id[id];\n\tif (index < 0 || index >= ARRAY_SIZE(process_str))\n\t\tindex = 0;\n\tout = target_format[id];\n\tif (out < 0 || out >= ARRAY_SIZE(output_str))\n\t\tout = 0;\n\tmemcpy(name, process_str[index], strlen(process_str[index]) + 1);\n\tmemcpy(output_fmt, output_str[out], strlen(output_str[out]) + 1);\n}\nEXPORT_SYMBOL(get_hdr_process_name);",
+      "count": 1,
+      "reason": "Implement and export get_hdr_process_name() on Pie amcsc_pip.c for backported video.c."
     }
   ]
 }

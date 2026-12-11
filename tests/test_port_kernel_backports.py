@@ -105,12 +105,18 @@ class PortKernelBackportsTests(unittest.TestCase):
                 self.manifest,
                 local_caches={'lineage-4.9-q': l18, 'thirdreality-amlogic': tr},
             )
-            self.assertEqual(res_bk['copied_count'], 73)
+            self.assertEqual(res_bk['copied_count'], 76)
             self.assertEqual(res_bk['source_edit_count'], len(self.manifest['source_edits']))
             self.assertTrue((tmp / 'drivers/amlogic/media/video_processor/videosync/tunnel_sync.c').is_file())
             self.assertTrue((tmp / 'drivers/amlogic/media/common/uvm/meson_uvm_core.c').is_file())
             self.assertTrue((tmp / 'drivers/amlogic/media/video_processor/videotunnel/videotunnel.c').is_file())
             self.assertTrue((tmp / 'drivers/amlogic/media/enhancement/amvecm/hdr/am_hdr10_tmo_fw.c').is_file())
+            self.assertTrue((tmp / 'drivers/amlogic/media/frame_sync/tsync.c').is_file())
+            self.assertTrue((tmp / 'drivers/amlogic/media/frame_sync/ptsserv.c').is_file())
+            self.assertTrue((tmp / 'drivers/amlogic/media/frame_sync/timestamp.c').is_file())
+            self.assertTrue((tmp / 'drivers/amlogic/media/frame_sync/tsync_pcr.c').is_file())
+            self.assertTrue((tmp / 'include/linux/amlogic/media/registers/regs/viu_regs.h').is_file())
+            self.assertTrue((tmp / 'include/linux/amlogic/media/registers/regs/vpp_regs.h').is_file())
 
 
 if __name__ == '__main__':

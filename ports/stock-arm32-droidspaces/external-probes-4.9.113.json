@@ -138,6 +138,20 @@
           "new": "\t\t\t} else {\n\t\t\t\t/*Vdec didn't produce item,wait for 10 ms to avoid user application\n\t\t\t      infinitely calling*/\n\t\t\t\t//msleep(10); let user app handle it.\n\t\t\t}\n\t\t}\n\t\tbreak;\n\tcase AMSTREAM_IOC_GET_AVINFO:\n\t\t{\n\t\t\tstruct av_param_info_t __user *uarg = (void *)arg;\n\t\t\tstruct av_info_t av_info = {0};\n\t\t\tint delay;\n\t\t\tu32 avgbps;\n\t\t\tif (this->type & PORT_TYPE_VIDEO) {\n\t\t\t\tav_info.first_pic_coming = get_first_pic_coming();\n\t\t\t\tav_info.current_fps = -1;\n\t\t\t\tav_info.vpts = timestamp_vpts_get();\n\t\t\t\tav_info.vpts_err = tsync_get_vpts_error_num();\n\t\t\t\tav_info.apts = timestamp_apts_get();\n\t\t\t\tav_info.apts_err = tsync_get_apts_error_num();\n\t\t\t\tav_info.ts_error = get_discontinue_counter();\n\t\t\t\tav_info.first_vpts = timestamp_firstvpts_get();\n\t\t\t\tav_info.toggle_frame_count = get_toggle_frame_count();\n\t\t\t\tdelay = calculation_stream_delayed_ms(PTS_TYPE_VIDEO, NULL, &avgbps);\n\t\t\t\tav_info.dec_video_bps = (delay >= 0) ? avgbps : 0;\n\t\t\t}\n\t\t\tif (copy_to_user((void *)&uarg->av_info, (void *)&av_info,\n\t\t\t\t\t sizeof(struct av_info_t)))\n\t\t\t\tr = -EFAULT;\n\t\t}\n\t\tbreak;\n\tdefault:\n\t\tr = -ENOIOCTLCMD;\n\t\tbreak;\n\t}\n\n\treturn r;\n}\n\nstatic long amstream_do_ioctl_old",
           "count": 1,
           "reason": "Implement AMSTREAM_IOC_GET_AVINFO ioctl matching stock stream_input.ko."
+        },
+        {
+          "file": "drivers/stream_input/parser/tsdemux.h",
+          "old": "void tsdemux_tsync_func_init(void);",
+          "new": "void tsdemux_tsync_func_init(void);\nu32 get_discontinue_counter(void);",
+          "count": 1,
+          "reason": "Declare get_discontinue_counter() used by AMSTREAM_IOC_GET_AVINFO in amstream.c."
+        },
+        {
+          "file": "drivers/stream_input/parser/tsdemux.c",
+          "old": "static ssize_t show_discontinue_counter(struct class *class,\n\t\tstruct class_attribute *attr, char *buf)\n{\n\treturn sprintf(buf, \"%d\\n\", discontinued_counter);\n}",
+          "new": "u32 get_discontinue_counter(void)\n{\n\treturn discontinued_counter;\n}\n\nstatic ssize_t show_discontinue_counter(struct class *class,\n\t\tstruct class_attribute *attr, char *buf)\n{\n\treturn sprintf(buf, \"%d\\n\", discontinued_counter);\n}",
+          "count": 1,
+          "reason": "Define get_discontinue_counter() returning discontinued_counter for AMSTREAM_IOC_GET_AVINFO."
         }
       ]
     },
