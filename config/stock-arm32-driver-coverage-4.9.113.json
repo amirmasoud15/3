@@ -1,20 +1,27 @@
 {
   "scope": "Active stock module FILENAME coverage from recorded ARM32 compile/CRC/link checks only; not hardware functionality or project completion.",
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48636464090",
-  "source_recipe_commit": "eaa2942923d7d8fddaf9fe3c1248b579123d2a32",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48730577723",
+  "source_recipe_commit": "7ebb64aa881fe8d5d540be0f56d1069c288fe2eb",
   "counted_probe_families": [
     "bluetooth",
-    "media",
     "mali",
     "wifi",
-    "tb_detect"
-  ],
-  "excluded_probe_families": [
+    "tb_detect",
     "hdr10_tmo_alg"
   ],
+  "excluded_probe_families": [
+    "media"
+  ],
   "active_stock_module_count": 28,
-  "matched_active_filename_count": 27,
+  "matched_active_filename_count": 5,
   "matched_active_filenames": [
+    "btmtksdio",
+    "hdr10_tmo_alg",
+    "mali",
+    "tb_detect",
+    "wlan_mt76x8_sdio"
+  ],
+  "missing_active_filenames": [
     "aml_hardware_dmx",
     "amvdec_avs",
     "amvdec_avs2",
@@ -32,29 +39,16 @@
     "amvdec_real",
     "amvdec_vc1",
     "amvdec_vp9",
-    "btmtksdio",
     "decoder_common",
     "encoder",
     "firmware",
-    "mali",
     "media_clock",
     "stream_input",
-    "tb_detect",
-    "vpu",
-    "wlan_mt76x8_sdio"
+    "vpu"
   ],
-  "missing_active_filenames": [
-    "hdr10_tmo_alg"
-  ],
-  "active_filename_build_coverage_percent": 96.4,
+  "active_filename_build_coverage_percent": 17.9,
   "hardware_functionality_percent": null,
   "project_completion_percent": null,
   "hardware_equivalence_verified": false,
-  "ready_for_flash": false,
-  "noop_compat_stub_families": [
-    "hdr10_tmo_alg"
-  ],
-  "noop_compat_stub_filenames": [
-    "hdr10_tmo_alg"
-  ]
+  "ready_for_flash": false
 }

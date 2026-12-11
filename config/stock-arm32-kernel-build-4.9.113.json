@@ -1,15 +1,15 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48728943281",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48730577723",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "ee1bd9cd1414ac91f7dcd454aef66d60eb21bfba",
+  "source_recipe_commit": "7ebb64aa881fe8d5d540be0f56d1069c288fe2eb",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
   "alignment_outcome": "success",
-  "build_outcome": "failure",
-  "fit_outcome": "skipped",
-  "external_outcome": "skipped",
+  "build_outcome": "success",
+  "fit_outcome": "success",
+  "external_outcome": "failure",
   "align_boot_outcome": "skipped",
   "ready_for_flash": false,
   "device_tested": false,
@@ -3009,7 +3009,7 @@
         "sha256": "64c620e40e8b88025846a9b68a1635f28bc2c3e71dd05bc44cc1bdf44b1ae151"
       }
     ],
-    "source_edit_count": 36,
+    "source_edit_count": 37,
     "source_edits": [
       {
         "file": "drivers/amlogic/media/video_processor/videotunnel/videotunnel_priv.h",
@@ -3226,6 +3226,12 @@
         "reason": "ik amvecm/vlock.c provides 1-arg vlock_process(struct vframe_s *vf) matching ik amvecm.h",
         "old_sha256": "037f9763ad77c6634a11a210e3d71422ce3e29bd1556f1dc401b3bd6c767efb7",
         "new_sha256": "7a55fa799dfea24926727cd5e8ba76c8a77e4e0795e0f9a7789c3f1d0315bf1e"
+      },
+      {
+        "file": "drivers/amlogic/media/video_sink/video.c",
+        "reason": "ik ppmgr_vpp.h declares extern u32 omx_cur_session used in ppmgr_vpp.c",
+        "old_sha256": "7a55fa799dfea24926727cd5e8ba76c8a77e4e0795e0f9a7789c3f1d0315bf1e",
+        "new_sha256": "01272a81b86d516b2526e91a8f9e81ab16b56d2ab8c1be0a39e18a0931b379d9"
       }
     ]
   },
@@ -3237,5 +3243,589 @@
     "hardware_tested": false,
     "board_install_approved": false,
     "dtb_modified": false
-  }
+  },
+  "boot-fit": {
+    "kernel_zimage_bytes": 9278144,
+    "kernel_wrapped_bytes": 9278208,
+    "ramdisk_bytes": 1486460,
+    "multidtb_bytes": 180224,
+    "boot_partition_bytes": 16777216,
+    "boot_used_padded_bytes": 10948608,
+    "boot_spare_bytes": 5828608,
+    "fits_whole_boot_partition": true,
+    "stock_ramdisk_preserved": true,
+    "stock_multidtb_preserved": true,
+    "stock_load_addresses_preserved": true,
+    "kernel_payload_readback_verified": true,
+    "boot_sha256": "42754fce91458824ccf54e1dcf7fb9c4da05c9b0e25c8806b434e22b159d888b",
+    "board_boot_tested": false,
+    "module_compatibility_verified": false,
+    "droidspaces_runtime_tested": false,
+    "ready_for_flash": false,
+    "vmlinux_architecture": "ELF32 EM_ARM"
+  },
+  "built-modules": {
+    "scope": "New in-tree modules only; not a complete replacement for vendor modules.",
+    "modules": [
+      {
+        "path": "drivers/amlogic/ddr_tool/ddr_window.ko",
+        "bytes": 132548,
+        "sha256": "c332242129815699e41ae7ffc4f3d4d52288b18af24fc05147d958b1d91da27c",
+        "modinfo": {
+          "license": [
+            "GPL v2"
+          ],
+          "depends": [
+            ""
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/media/usb/gspca/gspca_main.ko",
+        "bytes": 411568,
+        "sha256": "80c8f9072d90d2835d2f53ba36167e1649e62aa53c2b37b002e0eba9135b9bd4",
+        "modinfo": {
+          "license": [
+            "GPL"
+          ],
+          "srcversion": [
+            "3B347441C25CC5199B44097"
+          ],
+          "depends": [
+            ""
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/net/wireless/ath/ath.ko",
+        "bytes": 1151356,
+        "sha256": "6cdc3aa653291d5dfcfe3eb4312ae6b0ce435db3266036cb6f6cc12b7be6de2e",
+        "modinfo": {
+          "license": [
+            "Dual BSD/GPL"
+          ],
+          "depends": [
+            ""
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/net/wireless/ath/ath10k/ath10k_core.ko",
+        "bytes": 6071628,
+        "sha256": "16275d923d35b672be06d12e35869e1eba8b9370dae8229e5c2e54cb62a6cca7",
+        "modinfo": {
+          "license": [
+            "Dual BSD/GPL"
+          ],
+          "depends": [
+            "ath"
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/net/wireless/ath/ath10k/ath10k_pci.ko",
+        "bytes": 782880,
+        "sha256": "1564c5b330d4388beecf639b072903a585b5253ed57cfdbcd818e93bf81ce825",
+        "modinfo": {
+          "license": [
+            "Dual BSD/GPL"
+          ],
+          "depends": [
+            "ath10k_core"
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      },
+      {
+        "path": "drivers/video/backlight/lcd.ko",
+        "bytes": 145168,
+        "sha256": "2a4730ad54645cdcabf0380ea93917f5035cfec5c37e2b22a8a1e35b9c257196",
+        "modinfo": {
+          "license": [
+            "GPL"
+          ],
+          "depends": [
+            ""
+          ],
+          "intree": [
+            "Y"
+          ],
+          "vermagic": [
+            "4.9.y SMP preempt mod_unload modversions ARMv7 "
+          ]
+        }
+      }
+    ],
+    "built_module_count": 6,
+    "stock_inventory_module_count": 62,
+    "stock_inventory_names_without_built_counterpart": [
+      "8188eu.ko",
+      "8189es.ko",
+      "8189fs.ko",
+      "8723bs.ko",
+      "8723bu.ko",
+      "8723ds.ko",
+      "8723du.ko",
+      "8821au.ko",
+      "8821cs.ko",
+      "8821cu.ko",
+      "8822bs.ko",
+      "8822bu.ko",
+      "8822cs.ko",
+      "aml_hardware_dmx.ko",
+      "amvdec_avs.ko",
+      "amvdec_avs2.ko",
+      "amvdec_h264.ko",
+      "amvdec_h264mvc.ko",
+      "amvdec_h265.ko",
+      "amvdec_mavs.ko",
+      "amvdec_mh264.ko",
+      "amvdec_mjpeg.ko",
+      "amvdec_mmjpeg.ko",
+      "amvdec_mmpeg12.ko",
+      "amvdec_mmpeg4.ko",
+      "amvdec_mpeg12.ko",
+      "amvdec_mpeg4.ko",
+      "amvdec_real.ko",
+      "amvdec_vc1.ko",
+      "amvdec_vp9.ko",
+      "bcmdhd.ko",
+      "btmtk_usb.ko",
+      "btmtksdio.ko",
+      "btusb.ko",
+      "ci.ko",
+      "cimax-usb.ko",
+      "decoder_common.ko",
+      "dhd.ko",
+      "encoder.ko",
+      "firmware.ko",
+      "hdr10_tmo_alg.ko",
+      "mali.ko",
+      "media_clock.ko",
+      "mt7601usta.ko",
+      "mt7603usta.ko",
+      "mtprealloc.ko",
+      "rtk_btusb.ko",
+      "sprdbt_tty.ko",
+      "sprdwl_ng.ko",
+      "ssv6051.ko",
+      "ssv6x5x.ko",
+      "ssv_hwif_ctrl.ko",
+      "stream_input.ko",
+      "tb_detect.ko",
+      "uwe5621_bsp_sdio.ko",
+      "vpu.ko",
+      "wlan_6174.ko",
+      "wlan_9377.ko",
+      "wlan_9379.ko",
+      "wlan_mt7663_sdio.ko",
+      "wlan_mt76x8_sdio.ko",
+      "wlan_mt76x8_usb.ko"
+    ],
+    "module_abi_verified_against_stock": false,
+    "hardware_tested": false,
+    "ready_for_flash": false,
+    "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
+    "archive_sha256": "4c5689a7cb20208eec71d2cbec472e8d57a6901fa293d35d92e0c51eff06e49f"
+  },
+  "external-probes": {
+    "scope": "Compile-only external driver probes for the 4.9.113 Android Pie base. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
+    "results": [
+      {
+        "id": "bluetooth",
+        "repository": "realme-kernel-opensource/realme_C3_C3i_6i_7i__Narzo_10_10A_20_30A__AndroidR-kernel-source",
+        "commit": "6a343b86c6dcfb882c4b19d3335f4e39fac09a55",
+        "build_exit_code": 0,
+        "source_edits": [
+          {
+            "file": "Makefile",
+            "reason": "The real target kernel exports one-argument wakeup_source_register. The forced Realme-only flag selects a two-argument backport; make this flag conditional on the actual target kernel config rather than removing wakeup support.",
+            "old_sha256": "7afdff36ac428530272fd58d9be855c5b39508eb437178ab8c25857fbf712255",
+            "new_sha256": "4479c7f1ad73e459f9f371135cb09801fc642ff296c26966173b6dd198f5707e"
+          }
+        ],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "btmtksdio.ko",
+            "bytes": 912232,
+            "sha256": "41d8b1cc572efba3efcca826232b848d452c1650287fbe69ee06b5022b2fc1e8",
+            "modinfo": {
+              "license": [
+                "GPL v2"
+              ],
+              "srcversion": [
+                "CD52109202AC50F9673A28D"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "btmtksdio.ko",
+            "versioned_symbol_count": 121,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 121,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "media",
+        "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media-pie",
+        "commit": "87c3bf3e7f9fc152d023c4b555874dd38a816c89",
+        "build_exit_code": 2,
+        "source_edits": [
+          {
+            "file": "drivers/frame_provider/decoder/utils/Makefile",
+            "reason": "Compile and export vdec_fence_*/vdec_timeline_* in decoder_common.ko matching stock.",
+            "old_sha256": "56407492c7110fd617dfc9d0174d7fae619a1a6e4f2bf0fc8871a15936534162",
+            "new_sha256": "b46364db2de3021ebf11f7249d6798d351c5d8b71ecbafdc51f74a384f489a01"
+          },
+          {
+            "file": "drivers/common/chips/chips.c",
+            "reason": "Register gxlx and gxlx2 in get_cpu_type_name() table.",
+            "old_sha256": "8cd96edb51519be5deeb089bbc89d3be8d3764dea636d17e950e812b31bd3983",
+            "new_sha256": "dab6350c877f34c406ee2a5273d31618295e83c3ba9d6b19aefe52ec028a2c1d"
+          },
+          {
+            "file": "drivers/common/chips/decoder_cpu_ver_info.c",
+            "reason": "Recognize amlogic,cpu-major-id-gxlx and gxlx2 DT compatibles in media chips driver.",
+            "old_sha256": "a9c1839006cc1b667088b5c8acc3c9659d83c3be78dd121221b8014c1b85cd64",
+            "new_sha256": "988621c88196d81f9118f225018340a42c4feb972bd71be71931a22b64711de8"
+          },
+          {
+            "file": "drivers/stream_input/amports/amstream.c",
+            "reason": "Declare get_first_pic_coming() and get_toggle_frame_count() for AMSTREAM_IOC_GET_AVINFO.",
+            "old_sha256": "21ce5d176120ea3f4f53c1cdd8f87f810f85665b85bff95f50e37a5edd5a533c",
+            "new_sha256": "23b5c54cdfe9d3d6cf1fa270a4e54906a4225720b15a0678cbf240a28f2e8050"
+          },
+          {
+            "file": "drivers/stream_input/amports/amstream.c",
+            "reason": "Implement AMSTREAM_IOC_GET_AVINFO ioctl matching stock stream_input.ko.",
+            "old_sha256": "23b5c54cdfe9d3d6cf1fa270a4e54906a4225720b15a0678cbf240a28f2e8050",
+            "new_sha256": "40a633f53bf852409bf930e1091f3bd7772c56e7e4f742bd20a326900e449356"
+          },
+          {
+            "file": "drivers/stream_input/parser/tsdemux.h",
+            "reason": "Declare get_discontinue_counter() used by AMSTREAM_IOC_GET_AVINFO in amstream.c.",
+            "old_sha256": "6f0ffafaad472336447359cdca299e3a409c70b1c633b7de862b38d403be858c",
+            "new_sha256": "f3621b27252c29c21d01f5aad404cc7d85f38382278519aca96acb4382598632"
+          },
+          {
+            "file": "drivers/stream_input/parser/tsdemux.c",
+            "reason": "Define get_discontinue_counter() returning discontinued_counter for AMSTREAM_IOC_GET_AVINFO.",
+            "old_sha256": "c5355479fe31aed24f9db0e54c5617780bdb1af152de1f0a7d30158c13e9115c",
+            "new_sha256": "a84735aba1dbb9ebe017122c79539ed0cef86a304c8a129246fb8c76441b2eae"
+          }
+        ],
+        "diagnostics": [
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2696:40: error: \u2018struct av_info_t\u2019 has no member named \u2018dec_video_bps\u2019",
+          "make[3]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:336: /home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.o] Error 1",
+          "make[2]: *** [/home/runner/work/3/3/.cache/a32/kernel/scripts/Makefile.build:650: /home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input] Error 2",
+          "make[1]: *** [/home/runner/work/3/3/.cache/a32/kernel/Makefile:1639: _module_/home/runner/work/3/3/.cache/a32/external/media/drivers] Error 2",
+          "make: *** [Makefile:152: sub-make] Error 2"
+        ],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 1,
+        "distinct_compiler_errors": [
+          "/home/runner/work/3/3/.cache/a32/external/media/drivers/stream_input/amports/amstream.c:2696:40: error: \u2018struct av_info_t\u2019 has no member named \u2018dec_video_bps\u2019"
+        ],
+        "distinct_compiler_errors_omitted": 0
+      },
+      {
+        "id": "mali",
+        "repository": "khadas/android_vendor_amlogic_gpu",
+        "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
+        "build_exit_code": 0,
+        "source_edits": [],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "mali.ko",
+            "bytes": 401680,
+            "sha256": "d673120f60f89197c9dd4c9f66281db6245b75d883892f834147a63e5fb0bd8f",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "srcversion": [
+                "CCCD71E4A852A555057263C"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "mali.ko",
+            "versioned_symbol_count": 207,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 207,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "wifi",
+        "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
+        "commit": "fd76e10404b220c552fc7951f5a359b56d599e3b",
+        "build_exit_code": 0,
+        "source_edits": [
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+            "reason": "Copy the 24 bytes of caller-supplied PFMU array, not bytes starting at the local pointer variable. Array parameter decays to UINT_16*. Same bug produced actual ARM32 stringop-overread failure in preceding candidate; verified present in this pinned source.",
+            "old_sha256": "3c29d01626391ac75ac216dd91c14d823a38465fd221e9c0aa0982e451688613",
+            "new_sha256": "267bc3518232ac953cd51301052fad84e2edbca0be302296cd5e26d2b6dc6424"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+            "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement.",
+            "old_sha256": "267bc3518232ac953cd51301052fad84e2edbca0be302296cd5e26d2b6dc6424",
+            "new_sha256": "51b4f6f8798eb1ebb75e75500c2caebe8181885df2f001613d7ddc406fc1257e"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+            "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks.",
+            "old_sha256": "8e9ea8af3340c291ffddf6280fd23b55ccdacb50838eb50cd391b2ad97066925",
+            "new_sha256": "d23b720c6f186bfc159315745b955955945754a4556695df8df60f357fdb39b9"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+            "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks.",
+            "old_sha256": "d23b720c6f186bfc159315745b955955945754a4556695df8df60f357fdb39b9",
+            "new_sha256": "1b40e8068ca06757618e496abbb98824240396a0a99f901655f4fc5fec240b14"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_bow.c",
+            "reason": "Real GCC -Werror=address in run 48381117231. Remove impossible address-of-embedded-object NULL check after the actual checked kfifo_alloc call, preserving failure cleanup and allocation behavior.",
+            "old_sha256": "4df9d143103212b0bfb856a2746291847f45ce8fcb2425f64b9d19e5cd7b6a8c",
+            "new_sha256": "35780cdd4daf86764ab06646b125ea7b77863d9ff9e1f5139b0596cc4a2672aa"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+            "reason": "Actual -Werror=address from run 48385890747 exposed an invalid embedded-array NULL test and missing payload validation. Reject NULL/negative/truncated testmode input before reading the six-byte MAC; accept complete payloads without demanding C tail padding.",
+            "old_sha256": "705bf275e149da5dd115a4e0284d2d5b82249d1a18cd5e03d44c2ef52e466546",
+            "new_sha256": "3fed5f370659f4e001dc4ded4d25acea60df2f1dd28606e69603a6f41c285319"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+            "reason": "Actual -Werror=address: keep the real match_sets pointer check. Within the existing i < n_match_sets loop, the address of an existing array element is not independently nullable; preserve NULL-array handling and SSID copying.",
+            "old_sha256": "3fed5f370659f4e001dc4ded4d25acea60df2f1dd28606e69603a6f41c285319",
+            "new_sha256": "544553608e67311f29dd24eaea23f964fbafd4f46a7b42ef28223aab5e94a4ed"
+          },
+          {
+            "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+            "reason": "Audit of the actual array warnings found unvalidated peer-update/rate lengths. Report UPDATE size, reject truncated objects and rate counts above the embedded 50-byte array before any peer mutation. Existing cfg80211 callers pass sizeof(CMD_PEER_UPDATE_T).",
+            "old_sha256": "7b5ad4309db03b32d311f20730389a6d70459dbe2c8784081f33f8eaba2315e0",
+            "new_sha256": "da4dd0ee1a8ff973d97774f5c27b0c7bcdaedb2e6947c28b7ca5843e551bd41a"
+          }
+        ],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "bytes": 26730608,
+            "sha256": "d47e2f3db20554fc9bd85822a16d28ce1471892a4dc9e10bf6d25c48a864d023",
+            "modinfo": {
+              "license": [
+                "Dual BSD/GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "drv_wlan/MT6632/wlan/wlan_mt76x8_sdio.ko",
+            "versioned_symbol_count": 200,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 200,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "tb_detect",
+        "repository": "khadas/android_hardware_amlogic_tb_modules",
+        "commit": "9ad840af069d3dbce694152a6993add95e37332a",
+        "build_exit_code": 0,
+        "source_edits": [],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "prebuilt_objects": [
+          "32bit/tbff_fwalg_20190319.o_shipped"
+        ],
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "tb_detect.ko",
+            "bytes": 51136,
+            "sha256": "6643a324c35751ab6608a82414a9f8a6bb70c8e148b996909fed4cbe65bf55b2",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "tb_detect.ko",
+            "versioned_symbol_count": 8,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 8,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      },
+      {
+        "id": "hdr10_tmo_alg",
+        "repository": "local:ports/stock-arm32-droidspaces/real-modules/hdr10_tmo_alg",
+        "commit": "local-real-module",
+        "build_exit_code": 0,
+        "source_edits": [],
+        "diagnostics": [],
+        "runtime_tested": false,
+        "ready_for_flash": false,
+        "distinct_compiler_error_count": 0,
+        "distinct_compiler_errors": [],
+        "distinct_compiler_errors_omitted": 0,
+        "modules": [
+          {
+            "path": "hdr10_tmo_alg.ko",
+            "bytes": 120200,
+            "sha256": "e1f60d237ccd9fb0e0ca526f1703bb38d0592b3dbbc489077ceedde4b9a72940",
+            "modinfo": {
+              "license": [
+                "GPL"
+              ],
+              "depends": [
+                ""
+              ],
+              "vermagic": [
+                "4.9.y SMP preempt mod_unload modversions ARMv7 "
+              ]
+            }
+          }
+        ],
+        "compiled_ARM32_modules": true,
+        "rebuilt_module_version_checks": [
+          {
+            "module": "hdr10_tmo_alg.ko",
+            "versioned_symbol_count": 10,
+            "missing_exports": [],
+            "crc_mismatches": [],
+            "matching_crc_count": 10,
+            "static_crc_checks_pass": true
+          }
+        ],
+        "rebuilt_module_version_checks_pass": true,
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
+      }
+    ],
+    "all_compile_probes_passed": false,
+    "stock_hardware_equivalence_verified": false,
+    "ready_for_flash": false
+  },
+  "external_probes_all_compiled": false,
+  "external_probe_failures": [
+    "media"
+  ]
 }
