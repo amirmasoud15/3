@@ -1,0 +1,964 @@
+{
+  "scope": "Complete edited/backported Linux 4.9.113 GXLX2/Droidspaces source files and external module edits.",
+  "kernel_version": "4.9.113",
+  "upstream_repository": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
+  "upstream_commit": "01f2925df36b70f0c250f9636ad811ee2d1e8bac",
+  "source_run_id": "48736622102",
+  "kernel_edited_file_count": 129,
+  "kernel_files": [
+    {
+      "path": "Makefile",
+      "change": "modified",
+      "bytes": 64847,
+      "sha256": "35a5a8277d51e47d62f4ce329a541f5092277b0aa6799d9ca8d00b80537470b4"
+    },
+    {
+      "path": "arch/arm/boot/compressed/head.S",
+      "change": "modified",
+      "bytes": 35836,
+      "sha256": "7389cbb8bbb0b8e0438a665906d8483d866994ce3e7ec7216ac4f5816e711ad0"
+    },
+    {
+      "path": "arch/arm/boot/compressed/piggy.S",
+      "change": "modified",
+      "bytes": 142,
+      "sha256": "5699f6b13a722cd66adcd67157d90839bfcf16ba883be4de3c04822985bf4339"
+    },
+    {
+      "path": "arch/arm/mm/proc-v7.S",
+      "change": "modified",
+      "bytes": 21236,
+      "sha256": "e0ccd7895d7101f4b15de9fbddbbeaf40fe3cf29dcba611914c7a6dc0ee8bc24"
+    },
+    {
+      "path": "drivers/amlogic/bluetooth/bt_device.c",
+      "change": "modified",
+      "bytes": 12307,
+      "sha256": "299c06bf8f3b6ba14829207321c2ed0e16556ab95778050356bc4336685fe159"
+    },
+    {
+      "path": "drivers/amlogic/clk/clk_measure.c",
+      "change": "modified",
+      "bytes": 59293,
+      "sha256": "ddd61e010d0b22b801f972d2874422a76aaa7fde4b5f5b43c6aa76d6ac3cf4df"
+    },
+    {
+      "path": "drivers/amlogic/ddr_tool/ddr_bandwidth.c",
+      "change": "modified",
+      "bytes": 21985,
+      "sha256": "ffb00db14369a71980bb28f5ed797f9a41fb70b84209939e8fa207aec8b45cd3"
+    },
+    {
+      "path": "drivers/amlogic/ddr_tool/ddr_port_desc.c",
+      "change": "modified",
+      "bytes": 26601,
+      "sha256": "e1a908df1904373052565df2e2c3acb33b8bb5492d2fe2a98f1dcf8dab5e4c15"
+    },
+    {
+      "path": "drivers/amlogic/ddr_tool/dmc_monitor.c",
+      "change": "modified",
+      "bytes": 10647,
+      "sha256": "4ea155182a24eab035ffe15f37301dd4b20b29ca38a711b260eb6a42bba296ee"
+    },
+    {
+      "path": "drivers/amlogic/debug/debug_ftrace_ramoops.c",
+      "change": "modified",
+      "bytes": 6451,
+      "sha256": "6d75e99aa3bc7b017c9a9d32e4acccc61839f9fa9aa82f6b169503856bb7dbe4"
+    },
+    {
+      "path": "drivers/amlogic/debug/debug_lockup.c",
+      "change": "modified",
+      "bytes": 11027,
+      "sha256": "cddc2443d312d7fb4920907346d9fcab0142e8a75d2ed9e7e47dd392f29aecea"
+    },
+    {
+      "path": "drivers/amlogic/media/common/Kconfig",
+      "change": "modified",
+      "bytes": 503,
+      "sha256": "2a3182ec59b67c406496ed71b498b23833e2ffd1047e5cd76c50402d12e3f596"
+    },
+    {
+      "path": "drivers/amlogic/media/common/Makefile",
+      "change": "modified",
+      "bytes": 491,
+      "sha256": "9eae8cf31432fd205c0d69fb468f4104cf44d37e1e3bbebca08ad60b28da3b5d"
+    },
+    {
+      "path": "drivers/amlogic/media/common/arch/registers/register_ops.c",
+      "change": "modified",
+      "bytes": 4764,
+      "sha256": "c624e92a73ec2d6dbe2d4180c76657e2b800b55544894f906af11a9d91f233ad"
+    },
+    {
+      "path": "drivers/amlogic/media/common/arch/registers/register_ops_m8.c",
+      "change": "modified",
+      "bytes": 4135,
+      "sha256": "032343f0bd1a697ee9c45ad63419c79619db1c6ecef584aa0c1a308b0daa53e7"
+    },
+    {
+      "path": "drivers/amlogic/media/common/ge2d/ge2d_dmabuf.c",
+      "change": "modified",
+      "bytes": 17131,
+      "sha256": "1fa97c01d132caaa9850ad21ea8fc0aed5e9efea15f04bcb247c797410887eae"
+    },
+    {
+      "path": "drivers/amlogic/media/common/ge2d/ge2d_dmabuf.h",
+      "change": "modified",
+      "bytes": 2580,
+      "sha256": "e558b0cc53fad2541adfe778cd925c6f8cd95b07022038aa2c60408b2bed580a"
+    },
+    {
+      "path": "drivers/amlogic/media/common/uvm/Kconfig",
+      "change": "added",
+      "bytes": 673,
+      "sha256": "7f64673fe0d123d86dafa2c5bce8b0360f3bd0b9c187778c89a969b80ce11848"
+    },
+    {
+      "path": "drivers/amlogic/media/common/uvm/Makefile",
+      "change": "added",
+      "bytes": 287,
+      "sha256": "9a9d420bbcf1d5a09625f3a10ebeca9eb27187202a54083b3238e264d83bb79a"
+    },
+    {
+      "path": "drivers/amlogic/media/common/uvm/meson_ion_delay_alloc.c",
+      "change": "added",
+      "bytes": 14658,
+      "sha256": "58397ea4457697f49fda474c449490ce22a27d84a1f11405877a2de15d810737"
+    },
+    {
+      "path": "drivers/amlogic/media/common/uvm/meson_ion_delay_alloc.h",
+      "change": "added",
+      "bytes": 2285,
+      "sha256": "a4cc9d8d944e93b5ebf17db11fd7653dcc9f7f59f9d64e1d5210ac7d6f656b94"
+    },
+    {
+      "path": "drivers/amlogic/media/common/uvm/meson_uvm_allocator.c",
+      "change": "added",
+      "bytes": 12137,
+      "sha256": "a47bea8c370bb2beeb2c1b748b5003339dcf8330325b601b1bede0de4cf1a052"
+    },
+    {
+      "path": "drivers/amlogic/media/common/uvm/meson_uvm_allocator.h",
+      "change": "added",
+      "bytes": 2518,
+      "sha256": "442361ad4c6be61be6add821ec46502374b553d1be040eb1262fafb60f0a57e7"
+    },
+    {
+      "path": "drivers/amlogic/media/common/uvm/meson_uvm_conf.c",
+      "change": "added",
+      "bytes": 923,
+      "sha256": "2d61f54b2692e85aa83ac20b698c17e9b4a094cbf018a89fdcda472aa7699e39"
+    },
+    {
+      "path": "drivers/amlogic/media/common/uvm/meson_uvm_conf.h",
+      "change": "added",
+      "bytes": 675,
+      "sha256": "7a4a3be31827a13e9364b198cec530dd669b56da5fecb831f8e168cf11f008ec"
+    },
+    {
+      "path": "drivers/amlogic/media/common/uvm/meson_uvm_core.c",
+      "change": "added",
+      "bytes": 15459,
+      "sha256": "0d6e310feae31381bfd3d8bc15204eda6a18ae5a450946a35a9cd104cae4f77f"
+    },
+    {
+      "path": "drivers/amlogic/media/common/vfm/vfm.c",
+      "change": "modified",
+      "bytes": 22202,
+      "sha256": "6245b3f113219c25b60655b465e4179f267ecd3650a7f815690ec17e1029f85a"
+    },
+    {
+      "path": "drivers/amlogic/media/common/vfm/vframe_provider.c",
+      "change": "modified",
+      "bytes": 13570,
+      "sha256": "03b0b136fa77fda04ffafd316af744a062b7e0a156a4e6fa0b157035574b2ce4"
+    },
+    {
+      "path": "drivers/amlogic/media/common/vfm/vframe_receiver.c",
+      "change": "modified",
+      "bytes": 4619,
+      "sha256": "c24ac6f3e3afdbcc5ec876ccc7be94f50db5fa1cadafca01ba922bed361ee367"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/deinterlace.c",
+      "change": "modified",
+      "bytes": 249862,
+      "sha256": "bc07ee0a446329528c28626b0b4bcbb3e1a9bbd6b7f29f2ddbda0e4070a7ffcb"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/deinterlace_hw.c",
+      "change": "modified",
+      "bytes": 119246,
+      "sha256": "1564dadc4fe0a85b48e253fdaf97ec0222c9e79eb4f04d3584283b4dbd7d642d"
+    },
+    {
+      "path": "drivers/amlogic/media/deinterlace/nr_drv.c",
+      "change": "modified",
+      "bytes": 41198,
+      "sha256": "972ad48b0d639efe83beafe8e1d01b9176638441a1ff49382bd373de84e09181"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/Makefile",
+      "change": "modified",
+      "bytes": 590,
+      "sha256": "91df0eda65b89ace8d2ed0786580079cacda4dac538d2e576c39538378b6a3b7"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcm.c",
+      "change": "modified",
+      "bytes": 19504,
+      "sha256": "ecf25c56f7e74c4aed89bd8be65806d3f2e1946714d7f379c5ca5cf7d5638396"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc.c",
+      "change": "modified",
+      "bytes": 246274,
+      "sha256": "2e39580cd2579fb5e93b48a6732d4b8e779c0e301e4ae549e56e22e6e882962d"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amcsc_pip.c",
+      "change": "modified",
+      "bytes": 35493,
+      "sha256": "9dbb8d0d5104bcc0bb02df9390f4d88622822187374a69a97a0e742271478eb1"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amve.c",
+      "change": "modified",
+      "bytes": 53247,
+      "sha256": "33308cd71356808f3d8eca1b8495cf1eec6312579f2c074a585c7bbf6c4e3f57"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/amvecm.c",
+      "change": "modified",
+      "bytes": 213733,
+      "sha256": "fb67d344f8fee4b11dea7a8dd7201137f6749107483630b2aba3542cc5596179"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/hdr/am_hdr10_tmo_fw.c",
+      "change": "added",
+      "bytes": 20564,
+      "sha256": "0d263dfc24f7f53a9cbe14dc91652a6b9b15fdabd35bbfe014ce0cf6872641a8"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/hdr/am_hdr10_tmo_fw.h",
+      "change": "added",
+      "bytes": 385,
+      "sha256": "8c3b154ee9a8ba6ed827b2093eb49e20779a10d3bdcacee1f71269e548b9437c"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/local_contrast.c",
+      "change": "modified",
+      "bytes": 47657,
+      "sha256": "386b2dbe92042983b130868c4ffbd92659f025a87d4e49a5f0eb92701ca13c36"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.c",
+      "change": "modified",
+      "bytes": 109115,
+      "sha256": "d4dfe3c6d4f27ba1062c47202bf31e298bac79a8b1ea1f7290cdcecdd6444f56"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/set_hdr2_v0.h",
+      "change": "modified",
+      "bytes": 5411,
+      "sha256": "339d48ea7446bd75693725f7f347b9de570e29cd09671ef58982dd3c31ed0613"
+    },
+    {
+      "path": "drivers/amlogic/media/enhancement/amvecm/vlock.c",
+      "change": "modified",
+      "bytes": 79445,
+      "sha256": "467fd3c02bd6c43f0599b3592cbbde744f7f897d580c418f1c6e53e962982044"
+    },
+    {
+      "path": "drivers/amlogic/media/frame_sync/ptsserv.c",
+      "change": "modified",
+      "bytes": 40088,
+      "sha256": "5890ae184ed578efc5bd5e87a61e9fc0efb0c64b5bbdd432096c8259da360c10"
+    },
+    {
+      "path": "drivers/amlogic/media/frame_sync/timestamp.c",
+      "change": "modified",
+      "bytes": 10168,
+      "sha256": "29c698771ebe378725101d7f86433c28e00b3e3ef4492ec33a8fd8d96cd53dd2"
+    },
+    {
+      "path": "drivers/amlogic/media/frame_sync/tsync.c",
+      "change": "modified",
+      "bytes": 73375,
+      "sha256": "157eecfdadf4282219658803178a377c9184b12c86fd49ded95ab9a54d8b004f"
+    },
+    {
+      "path": "drivers/amlogic/media/frame_sync/tsync_pcr.c",
+      "change": "modified",
+      "bytes": 67696,
+      "sha256": "3fd5f9360f39a9b853994573fb4afd8316e0a93d327d6d21ec23952a2b658765"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/Kconfig",
+      "change": "modified",
+      "bytes": 859,
+      "sha256": "638ad762d7648a1b4353d38b68d22be5ec75e20f534cbde870948d693de1f7ef"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/Makefile",
+      "change": "modified",
+      "bytes": 384,
+      "sha256": "7ecb2ca24a57a5d191bf59bf5557b6c920a166b3b978897c81ae46aa65318803"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/v4lvideo/Kconfig",
+      "change": "added",
+      "bytes": 369,
+      "sha256": "4fc70f76a3735c386587386ac1b3e4f7984908d69f2715809cb31e834a01ebdf"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/v4lvideo/Makefile",
+      "change": "added",
+      "bytes": 150,
+      "sha256": "afd40079e24b44dbb8cb956aeb4e0032a2fe275cfc3be1378c806ce6cf8868f4"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/v4lvideo/amlogic_fbc_hook.c",
+      "change": "added",
+      "bytes": 2462,
+      "sha256": "d2912d7ac168a1fc969c646124e2de2e00a9e5037bc4e9e5f8e7f4d086843792"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.c",
+      "change": "added",
+      "bytes": 66251,
+      "sha256": "6689faf2168ecbb6e82921fcb59f0b6da350b02eb52e5885f79c5db1d3953662"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/v4lvideo/v4lvideo.h",
+      "change": "added",
+      "bytes": 5749,
+      "sha256": "99012aa985f558bdd3c3966eb210021d77b0f4cc0bce7fc87cdd4f6c31cec74e"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/video_composer/Kconfig",
+      "change": "added",
+      "bytes": 279,
+      "sha256": "676bd5b7a52e0d12f49828cf52666928751d4acd0574c39546866c51bbbb78bc"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/video_composer/Makefile",
+      "change": "added",
+      "bytes": 200,
+      "sha256": "73a34690d11d955cb9e8cbfe3e722070fee959510fb6415f1a6ca69395d0bafe"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/video_composer/vfq.h",
+      "change": "added",
+      "bytes": 2025,
+      "sha256": "916c0b26b8e7190712bec074f80715b12c1f7f4c2e8b1de08d168c027ec41d55"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/video_composer/vframe_ge2d_composer.c",
+      "change": "added",
+      "bytes": 19404,
+      "sha256": "4d7396a83633533f67d3c583ee95d6cc1cc713e8c714c043c3010b6ee91d848f"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/video_composer/vframe_ge2d_composer.h",
+      "change": "added",
+      "bytes": 2384,
+      "sha256": "fd4ea8b8aea47765c8d85884b44c40a82b7dba51125eef033f837433da6e7f21"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/video_composer/video_composer.c",
+      "change": "added",
+      "bytes": 70563,
+      "sha256": "de780fab5807a8fb2542a11c5814b1d067d11e73789a3ae2a98801ba2c25f258"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/video_composer/video_composer.h",
+      "change": "added",
+      "bytes": 5834,
+      "sha256": "26f5edd958f6b550c84e59b4dd9e3e42f0c833966662a6ed59910320c3300d47"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/videosync/Makefile",
+      "change": "modified",
+      "bytes": 227,
+      "sha256": "7538ea8cb76a58b3c20f2c42fc3d8f268156e26cde98e34cee001ea9faa951e9"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/videosync/tunnel_sync.c",
+      "change": "added",
+      "bytes": 20281,
+      "sha256": "e29de7eead3cbd5d4a182b602a3e9458a6b4fe178ce858b36b783863b13f0aac"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/videotunnel/Kconfig",
+      "change": "added",
+      "bytes": 244,
+      "sha256": "0f25c34c731896764ba69c97c153e91781c106bcaac269963c44558ad492cc40"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/videotunnel/Makefile",
+      "change": "added",
+      "bytes": 96,
+      "sha256": "90066829efd2cfc837a731c8fea6b85e85814fa4dfcac2f32b30ba5f2cd1335f"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/videotunnel/uapi/videotunnel.h",
+      "change": "added",
+      "bytes": 3987,
+      "sha256": "6479ea171302f45312ee35356d48a35e4364a75bfe25fc1e0a1a3000869514f8"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/videotunnel/videotunnel.c",
+      "change": "added",
+      "bytes": 54280,
+      "sha256": "23f143ba112bca487acc9b88e019cc35086933096a514b263dbbb6f7e296b7be"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/videotunnel/videotunnel.h",
+      "change": "added",
+      "bytes": 3121,
+      "sha256": "510fb3e6e9de6da91fc04839a07b59e41dc008c4c887b7512f429a8f8e63dace"
+    },
+    {
+      "path": "drivers/amlogic/media/video_processor/videotunnel/videotunnel_priv.h",
+      "change": "added",
+      "bytes": 6091,
+      "sha256": "ad536bad50007ac1908fb6e4b688783ed5ab2d27b7aa27a1bbdcea3fa8ab8dec"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/Makefile",
+      "change": "modified",
+      "bytes": 153,
+      "sha256": "8d7a56445bc6c4da0b99aa395e3bf47a84815ef13cf8f81f51b912082fa902eb"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video.c",
+      "change": "modified",
+      "bytes": 318117,
+      "sha256": "01272a81b86d516b2526e91a8f9e81ab16b56d2ab8c1be0a39e18a0931b379d9"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_hw.c",
+      "change": "modified",
+      "bytes": 174405,
+      "sha256": "277a4ee406f35356df8532e249d5980acfe7f0d0de8487845953503e59008c95"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_keeper.c",
+      "change": "modified",
+      "bytes": 36328,
+      "sha256": "e3c3374977742180ed1123ac560d72c2c3af1b55f486774b88a75aebbf7a4e59"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_priv.h",
+      "change": "modified",
+      "bytes": 13020,
+      "sha256": "ad45b58c75e11e4c6a138acd1b09130c26a820e5c4f9d852b590c79ae511cd53"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_receiver.c",
+      "change": "added",
+      "bytes": 14809,
+      "sha256": "c6f209e434c34a671a3e213da1375658357399201af016d7f773f0cad0b204fe"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_receiver.h",
+      "change": "added",
+      "bytes": 1795,
+      "sha256": "92e59d87558167e707da4c8d844635f19d8544bfb87e2d2eb212ae246dbfa279"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_reg.c",
+      "change": "added",
+      "bytes": 7254,
+      "sha256": "74bf19d69d05be7ae8f70a957ed6592034cf6acd7069b4c72d1fee86e17195b9"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_reg.h",
+      "change": "added",
+      "bytes": 3522,
+      "sha256": "d7f4169b8cc6918eda29343c4af2139365755cc0a844a8ab70e8fd0e5f61c79d"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_signal_notify.c",
+      "change": "added",
+      "bytes": 1280,
+      "sha256": "95b2fdb5a066fb4280c479e7450192b85c101d76028979bffa38c5c938cf568d"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/video_trace.h",
+      "change": "added",
+      "bytes": 1626,
+      "sha256": "15f045ff26220d8a0a67429105a90a351d25d17c0636507240d0e2e826c3ab66"
+    },
+    {
+      "path": "drivers/amlogic/media/video_sink/vpp.c",
+      "change": "modified",
+      "bytes": 118633,
+      "sha256": "3b2ecb6c4b8325084464162957076c3a3bf0e7c5a0e4c26c0180350302da0902"
+    },
+    {
+      "path": "drivers/amlogic/media/vout/cvbs/cvbs_out.c",
+      "change": "modified",
+      "bytes": 42315,
+      "sha256": "aa4791e88cfa3c6850652f5bc002a6d5f140adb0881512952ed00f1c3c4cac60"
+    },
+    {
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hdmi_tx_main.c",
+      "change": "modified",
+      "bytes": 171960,
+      "sha256": "b7853106126b1597f9347d0b2289c530bba9bc9142b186b6abc1ed56686e6655"
+    },
+    {
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hdmi_tx_hw.c",
+      "change": "modified",
+      "bytes": 175729,
+      "sha256": "74afba20edc7bc18aad05c28afe56ef37c4732337f43a4a580664691c4386f37"
+    },
+    {
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/hw_clk.c",
+      "change": "modified",
+      "bytes": 33415,
+      "sha256": "9f37516f4d5cc888c256f82bb522e2f2d207ea776757d39b73f3cebe4ba34cea"
+    },
+    {
+      "path": "drivers/amlogic/media/vout/hdmitx/hdmi_tx_20/hw/reg_ops.c",
+      "change": "modified",
+      "bytes": 13575,
+      "sha256": "c9b1d4c73af6b134c37109ba9731ca1109f75a1029415c342e7149b7281c37fa"
+    },
+    {
+      "path": "drivers/amlogic/media/vout/vdac/vdac_config.c",
+      "change": "modified",
+      "bytes": 4969,
+      "sha256": "fdc8be00828526942795886b3dd90c947b463d6912af38550f6cb756bfc817d1"
+    },
+    {
+      "path": "drivers/amlogic/media/vout/vdac/vdac_dev.c",
+      "change": "modified",
+      "bytes": 21120,
+      "sha256": "159b5352f0fd43a88d6eddca26d6db3889a616f999ad708bfce293eb8c3ef2e3"
+    },
+    {
+      "path": "drivers/amlogic/mmc/aml_sd_emmc.c",
+      "change": "modified",
+      "bytes": 106525,
+      "sha256": "3ba4131895897e0bb21d03ef94de84ef872420c4cec2c397a584708d4edd7efb"
+    },
+    {
+      "path": "drivers/amlogic/pinctrl/Kconfig",
+      "change": "modified",
+      "bytes": 1803,
+      "sha256": "285d13e43e7b9c0c36f5af5a4a041f299c7e71b50a04ed143bad11207b1e5a31"
+    },
+    {
+      "path": "drivers/amlogic/pinctrl/Makefile",
+      "change": "modified",
+      "bytes": 856,
+      "sha256": "e394b0020b1eb066a5c3e2e94e580f83169eb7899038ad66ea5506f8a08c27a9"
+    },
+    {
+      "path": "drivers/amlogic/pinctrl/pinctrl-meson-gxlx.c",
+      "change": "added",
+      "bytes": 62148,
+      "sha256": "ae86591040d6b67b183a5b8d2b16c4637450cd9aa9ff2ccd4adde23f49222bfd"
+    },
+    {
+      "path": "drivers/amlogic/smartcard/smartcard.c",
+      "change": "modified",
+      "bytes": 62395,
+      "sha256": "fc51f1888b835f4f0d18cea145ff35ddc8179a810ad75c1993d6529a1c23872b"
+    },
+    {
+      "path": "drivers/amlogic/watchdog/meson_wdt.c",
+      "change": "modified",
+      "bytes": 11499,
+      "sha256": "f193c9038bac5e4a58cdd7d6e17f85b0a764e267d4676279ab8c1d275f80475b"
+    },
+    {
+      "path": "drivers/leds/leds-gpio.c",
+      "change": "modified",
+      "bytes": 8306,
+      "sha256": "29e7be57ebfb3d17d6c399a480d41d2b32f394bafe629c80e835a1d27162c162"
+    },
+    {
+      "path": "drivers/net/usb/Makefile",
+      "change": "modified",
+      "bytes": 1714,
+      "sha256": "2b151246ecf73fd1f4f84f3238eb29ada443568e750717c565549b4f21ce1542"
+    },
+    {
+      "path": "fs/pstore/internal.h",
+      "change": "modified",
+      "bytes": 2007,
+      "sha256": "ff1086af79a49c6f3f3f677247af99ec1e10155d1ce22c2d665939657e75d7e8"
+    },
+    {
+      "path": "fs/pstore/ram.c",
+      "change": "modified",
+      "bytes": 20970,
+      "sha256": "21e96833f389aace8dff83ffb9502c4fbc3e56dc2fd93c75ffe8e7f3b4f05068"
+    },
+    {
+      "path": "include/linux/amlogic/cpu_version.h",
+      "change": "modified",
+      "bytes": 5708,
+      "sha256": "313ececdaf89acdd376c8feebe55b65ebab1c27db4bb2d11d9b715b6c433f51e"
+    },
+    {
+      "path": "include/linux/amlogic/debug_ftrace_ramoops.h",
+      "change": "modified",
+      "bytes": 2419,
+      "sha256": "daba7d200ef9688c7fe30d3b449c1c73883d83f8cf1a2d5bc89d6632ace32613"
+    },
+    {
+      "path": "include/linux/amlogic/major.h",
+      "change": "modified",
+      "bytes": 1730,
+      "sha256": "94b9630a6b14af79eac9719d7d5bfef9f2abb97a2ca38a5f641c431a0e95d4db"
+    },
+    {
+      "path": "include/linux/amlogic/media/amdolbyvision/dolby_vision.h",
+      "change": "modified",
+      "bytes": 4052,
+      "sha256": "b9f7fa8246c9bda23591dba6854dd465a997a2aa16f07e0872e0c09c58aae560"
+    },
+    {
+      "path": "include/linux/amlogic/media/amvecm/amvecm.h",
+      "change": "modified",
+      "bytes": 15742,
+      "sha256": "c40f45e44343a3d5eb382fa91153d456b7681962fccaa8c37d4046f374db9612"
+    },
+    {
+      "path": "include/linux/amlogic/media/amvecm/hdr10_tmo_alg.h",
+      "change": "added",
+      "bytes": 3022,
+      "sha256": "64c620e40e8b88025846a9b68a1635f28bc2c3e71dd05bc44cc1bdf44b1ae151"
+    },
+    {
+      "path": "include/linux/amlogic/media/di/di.h",
+      "change": "added",
+      "bytes": 1375,
+      "sha256": "9826347d36b1150780cddc535bafa5725a2ba2aa4ae6a3b603e9262f91d7dda2"
+    },
+    {
+      "path": "include/linux/amlogic/media/frame_sync/ptsserv.h",
+      "change": "modified",
+      "bytes": 2205,
+      "sha256": "b6a810c3df525a3d20ba40ecc16e2de89bb03e6d08894097359c85738b85f133"
+    },
+    {
+      "path": "include/linux/amlogic/media/frame_sync/timestamp.h",
+      "change": "modified",
+      "bytes": 2231,
+      "sha256": "629d7953528b2271f8ed553bd37357179ac418b3862547774a51e9c6735f1dc3"
+    },
+    {
+      "path": "include/linux/amlogic/media/frame_sync/tsync.h",
+      "change": "modified",
+      "bytes": 7030,
+      "sha256": "9f8dfb3e87652f57ad0c9e7d4b388c6e843804426a07dd954e006b7270c63de6"
+    },
+    {
+      "path": "include/linux/amlogic/media/lut_dma/lut_dma.h",
+      "change": "added",
+      "bytes": 1480,
+      "sha256": "e066a6ace54ec66163e521bd20cf03002413dec7bdb084ac08ddf70486310085"
+    },
+    {
+      "path": "include/linux/amlogic/media/registers/regs/viu_regs.h",
+      "change": "modified",
+      "bytes": 17181,
+      "sha256": "9fdbee2fd53e92c77ac5bd30e082746c159fdd6f438649e00f620dd28ecb378e"
+    },
+    {
+      "path": "include/linux/amlogic/media/registers/regs/vpp_regs.h",
+      "change": "modified",
+      "bytes": 13836,
+      "sha256": "8542d7eee935880c08296c87459a04b7d6aea5465ca380229ebaf2094b2f9782"
+    },
+    {
+      "path": "include/linux/amlogic/media/utils/amstream.h",
+      "change": "modified",
+      "bytes": 27302,
+      "sha256": "adc504b187c72f016d28afc0557c1d6f134e7e0fe135f6417bb18fb5b7d22899"
+    },
+    {
+      "path": "include/linux/amlogic/media/vfm/amlogic_fbc_hook_v1.h",
+      "change": "added",
+      "bytes": 1412,
+      "sha256": "8a6a19b3a0633ac528cfdf1cf98e42bf6eba0e81e0c300eee19f1b939aefb21d"
+    },
+    {
+      "path": "include/linux/amlogic/media/vfm/vframe.h",
+      "change": "modified",
+      "bytes": 15441,
+      "sha256": "fd4cf1a6e95bbae2e8fb868ed2f1126c979675ee31ae3b62572c8fc2e0503017"
+    },
+    {
+      "path": "include/linux/amlogic/media/vfm/vframe_provider.h",
+      "change": "modified",
+      "bytes": 4319,
+      "sha256": "2b92e803bf710b49d2f5587d449e5a907a1f1efbd60349eca51c30004ed5042b"
+    },
+    {
+      "path": "include/linux/amlogic/media/video_processor/video_composer_ext.h",
+      "change": "added",
+      "bytes": 951,
+      "sha256": "eba4c385678493c229523927d45cd1a46952befa56d51daacd51f5fc8eaf0c0c"
+    },
+    {
+      "path": "include/linux/amlogic/media/video_sink/v4lvideo_ext.h",
+      "change": "modified",
+      "bytes": 1917,
+      "sha256": "0abc33a09cae6ac1d465c4d3cf9a227beffc4f03ca8d2a4ed58517c1820e9e49"
+    },
+    {
+      "path": "include/linux/amlogic/media/video_sink/video.h",
+      "change": "modified",
+      "bytes": 11303,
+      "sha256": "e3c84c3a7aa194f110c48cb303f94077b7eafb7329dfb4d81c401d346ebad459"
+    },
+    {
+      "path": "include/linux/amlogic/media/video_sink/video_signal_notify.h",
+      "change": "added",
+      "bytes": 1341,
+      "sha256": "e4e8fe0c258c8e3e5350a9583498f774a88975f50d221eeab4ac0c1beb70866c"
+    },
+    {
+      "path": "include/linux/amlogic/media/video_sink/vpp.h",
+      "change": "modified",
+      "bytes": 8245,
+      "sha256": "e624b41fb2484518a985d1e43271759f623450f0a74c9778eb74a873e2952b36"
+    },
+    {
+      "path": "include/linux/amlogic/media/vout/hdmi_tx/hdmi_tx_module.h",
+      "change": "modified",
+      "bytes": 28135,
+      "sha256": "008b034c5bbb239acecc677f558ff7c82e19ee10b38d4cf9fc4f52c99574805d"
+    },
+    {
+      "path": "include/linux/amlogic/media/vpu/vpu.h",
+      "change": "modified",
+      "bytes": 5295,
+      "sha256": "5e930008bb9e55aabd179304f975976352fd2a927f99b27f08c1748a3a8295de"
+    },
+    {
+      "path": "include/linux/amlogic/media/vpu_secure/vpu_secure.h",
+      "change": "added",
+      "bytes": 2029,
+      "sha256": "699e03e7bdb76549bd86daffebc7412289fdfda413f5504c829654e540b0631e"
+    },
+    {
+      "path": "include/linux/amlogic/meson_uvm_core.h",
+      "change": "added",
+      "bytes": 4901,
+      "sha256": "c11a2c1fbce069525756c0163f6e301b02712c847a577fa359093c15a5b612c7"
+    },
+    {
+      "path": "include/linux/workqueue.h",
+      "change": "modified",
+      "bytes": 21255,
+      "sha256": "4b7833c1aac5b9d89f363ad227688d244799370c047d1e79e9ae38392cc922ee"
+    },
+    {
+      "path": "kernel/cgroup.c",
+      "change": "modified",
+      "bytes": 182175,
+      "sha256": "f52aa948274eb4b297b1305b6f4d8b1a2cfe3f28c7defadda265713d7d37467d"
+    },
+    {
+      "path": "kernel/trace/trace.c",
+      "change": "modified",
+      "bytes": 193486,
+      "sha256": "100184bc2b0000f5cfc935e03df0d80dc2c655a85d68a6a85e1b9c195e70f237"
+    },
+    {
+      "path": "net/netfilter/xt_qtaguid.c",
+      "change": "modified",
+      "bytes": 86664,
+      "sha256": "976070cd8f1e64874ba24d2071875462d426ea90b95996d85bd215ea2c1e66c6"
+    }
+  ],
+  "config_files": [
+    {
+      "path": "kernel-config/TARGET-REDACTED.config",
+      "bytes": 140245,
+      "sha256": "35a7afe25aed061589f79baa00dd6d2ba1bb2bc5136131578fb6882bb850477e"
+    },
+    {
+      "path": "kernel-config/STOCK-REDACTED.config",
+      "bytes": 139599,
+      "sha256": "2a77f387484d4767fc00f63bb9dc023eb494a8c8ceadaeabb8972f433783171d"
+    }
+  ],
+  "external_modules": {
+    "bluetooth": {
+      "repository": "realme-kernel-opensource/realme_C3_C3i_6i_7i__Narzo_10_10A_20_30A__AndroidR-kernel-source",
+      "commit": "6a343b86c6dcfb882c4b19d3335f4e39fac09a55",
+      "exported_file_count": 9,
+      "files": [
+        {
+          "path": "Android.mk",
+          "bytes": 3049,
+          "sha256": "6e597d5738691306131272e059707e4d555d07c73b5d4b1f123a7e1f8e6efc1f"
+        },
+        {
+          "path": "Makefile",
+          "bytes": 659,
+          "sha256": "4479c7f1ad73e459f9f371135cb09801fc642ff296c26966173b6dd198f5707e"
+        },
+        {
+          "path": "btmtk_config.h",
+          "bytes": 1604,
+          "sha256": "b819c502be8ee17e498dc9450c33712d84ecb838748c0cfc0d24a2fc3f2199e9"
+        },
+        {
+          "path": "btmtk_define.h",
+          "bytes": 5183,
+          "sha256": "e9e07505faa8645542984c8c48a803862dbcdbf6f2a713954bfab54bd5c28554"
+        },
+        {
+          "path": "btmtk_drv.h",
+          "bytes": 6030,
+          "sha256": "378d2ccda063aa3efb2b6961a703066d487a888b53f8eeb6a8436bfc27f65a21"
+        },
+        {
+          "path": "btmtk_main.c",
+          "bytes": 8127,
+          "sha256": "4015d64679a0602aeee700c605cff2aef967fa8d50dc44b345e6bc98dab92c56"
+        },
+        {
+          "path": "btmtk_sdio.c",
+          "bytes": 203142,
+          "sha256": "daabdb4c38a9068d8f60828270c971dbd7096fbdb0b541f96ed993f13c14a05d"
+        },
+        {
+          "path": "btmtk_sdio.h",
+          "bytes": 13179,
+          "sha256": "c4c93730b9f79bf9bb7e4d8f912cf502b239e9f5eb022a25485fa7e39fe67146"
+        },
+        {
+          "path": "init.btmtksdio.rc",
+          "bytes": 67,
+          "sha256": "a69a286a8a820da30a32dce7d14ea7cb854139ca6facdb136a77e91db344afdc"
+        }
+      ]
+    },
+    "media": {
+      "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media-pie",
+      "commit": "87c3bf3e7f9fc152d023c4b555874dd38a816c89",
+      "exported_file_count": 9,
+      "files": [
+        {
+          "path": "drivers/common/chips/chips.c",
+          "bytes": 4684,
+          "sha256": "dab6350c877f34c406ee2a5273d31618295e83c3ba9d6b19aefe52ec028a2c1d"
+        },
+        {
+          "path": "drivers/common/chips/decoder_cpu_ver_info.c",
+          "bytes": 4668,
+          "sha256": "988621c88196d81f9118f225018340a42c4feb972bd71be71931a22b64711de8"
+        },
+        {
+          "path": "drivers/frame_provider/decoder/utils/Makefile",
+          "bytes": 391,
+          "sha256": "b46364db2de3021ebf11f7249d6798d351c5d8b71ecbafdc51f74a384f489a01"
+        },
+        {
+          "path": "drivers/frame_provider/decoder/utils/vdec.c",
+          "bytes": 135910,
+          "sha256": "10c7cb0ba722ea6205b696840f924f5f29678062c7c2bb491b038c5adb72028f"
+        },
+        {
+          "path": "drivers/frame_provider/decoder/utils/vdec_sync.c",
+          "bytes": 10508,
+          "sha256": "ccd5174b8c5be9466d353e7aa2bf681603326b4af44c73c207ac89e77d5bf302"
+        },
+        {
+          "path": "drivers/frame_provider/decoder/utils/vdec_sync.h",
+          "bytes": 2304,
+          "sha256": "05602642ca4a20b5fb2f8974f23f5da84f7e92c04b91d0e17cd4fb8e8bd07357"
+        },
+        {
+          "path": "drivers/stream_input/amports/amstream.c",
+          "bytes": 109104,
+          "sha256": "40a633f53bf852409bf930e1091f3bd7772c56e7e4f742bd20a326900e449356"
+        },
+        {
+          "path": "drivers/stream_input/parser/tsdemux.c",
+          "bytes": 29340,
+          "sha256": "a84735aba1dbb9ebe017122c79539ed0cef86a304c8a129246fb8c76441b2eae"
+        },
+        {
+          "path": "drivers/stream_input/parser/tsdemux.h",
+          "bytes": 3225,
+          "sha256": "f3621b27252c29c21d01f5aad404cc7d85f38382278519aca96acb4382598632"
+        }
+      ]
+    },
+    "mali": {
+      "repository": "khadas/android_vendor_amlogic_gpu",
+      "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
+      "exported_file_count": 0,
+      "files": []
+    },
+    "wifi": {
+      "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
+      "commit": "fd76e10404b220c552fc7951f5a359b56d599e3b",
+      "exported_file_count": 5,
+      "files": [
+        {
+          "path": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+          "bytes": 49520,
+          "sha256": "da4dd0ee1a8ff973d97774f5c27b0c7bcdaedb2e6947c28b7ca5843e551bd41a"
+        },
+        {
+          "path": "drv_wlan/MT6632/wlan/nic/nic.c",
+          "bytes": 117280,
+          "sha256": "1b40e8068ca06757618e496abbb98824240396a0a99f901655f4fc5fec240b14"
+        },
+        {
+          "path": "drv_wlan/MT6632/wlan/os/linux/gl_bow.c",
+          "bytes": 35789,
+          "sha256": "35780cdd4daf86764ab06646b125ea7b77863d9ff9e1f5139b0596cc4a2672aa"
+        },
+        {
+          "path": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+          "bytes": 108622,
+          "sha256": "544553608e67311f29dd24eaea23f964fbafd4f46a7b42ef28223aab5e94a4ed"
+        },
+        {
+          "path": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+          "bytes": 115151,
+          "sha256": "51b4f6f8798eb1ebb75e75500c2caebe8181885df2f001613d7ddc406fc1257e"
+        }
+      ]
+    },
+    "tb_detect": {
+      "repository": "khadas/android_hardware_amlogic_tb_modules",
+      "commit": "9ad840af069d3dbce694152a6993add95e37332a",
+      "exported_file_count": 0,
+      "files": []
+    },
+    "hdr10_tmo_alg": {
+      "repository": "local:ports/stock-arm32-droidspaces/real-modules/hdr10_tmo_alg",
+      "commit": "local-real-module",
+      "exported_file_count": 2,
+      "files": [
+        {
+          "path": "Makefile",
+          "bytes": 44,
+          "sha256": "4e952b084d1642c1ee517f200fe5f476e981e8206538b3d7ececafd1a263be15"
+        },
+        {
+          "path": "hdr10_tmo_alg.c",
+          "bytes": 9424,
+          "sha256": "de86fbc334bdd09f919dea3d6dbe42cc11f4c4cbebf37e9c5c7f63ba7e84137f"
+        }
+      ]
+    }
+  },
+  "ready_for_flash": false
+}

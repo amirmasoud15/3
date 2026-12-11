@@ -1,0 +1,267 @@
+{
+  "stock_symbols": 4516,
+  "source_symbols": 4560,
+  "shared_symbols": 4516,
+  "equal_shared_symbols": 4501,
+  "changed_shared_symbols": 15,
+  "stock_symbols_absent_from_source": 0,
+  "source_symbols_absent_from_stock": 44,
+  "equal_shared_percent": 99.668,
+  "changes": [
+    {
+      "symbol": "CONFIG_ANDROID_PARANOID_NETWORK",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_BRIDGE_NETFILTER",
+      "stock": "m",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_CFS_BANDWIDTH",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_CGROUP_DEVICE",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_CGROUP_NET_PRIO",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_CGROUP_PIDS",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_INIT_ENV_ARG_LIMIT",
+      "stock": "32",
+      "source": "64"
+    },
+    {
+      "symbol": "CONFIG_LOCALVERSION_AUTO",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_MEMCG",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_NAMESPACES",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_OVERLAY_FS",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_SYSVIPC",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_VETH",
+      "stock": "n",
+      "source": "y"
+    }
+  ],
+  "stock_only": [],
+  "source_only": [
+    {
+      "symbol": "CONFIG_AMLOGIC_SND_SOC_ES8316",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_BATTERY_CW2015",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CHARGER_BQ25700",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_INITRAMFS_IGNORE_SKIP_FLAG",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_IPC_NS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_FAN",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_HWVER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_MCU",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RED_LED",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RTC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_TCA6408",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_LEDS_TRIGGER_OFF",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_MEMCG_SWAP",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_MEMCG_SWAP_ENABLED",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_NET_NS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_NFT_COMPAT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_COUNTER",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_CT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_EXTHDR",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_HASH",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_LIMIT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_LOG",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_MASQ",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_META",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_NAT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_NUMGEN",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_QUEUE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_QUOTA",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_REDIR",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_REJECT",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_SET_HASH",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NFT_SET_RBTREE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_ARP",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_BRIDGE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_INET",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_IPV4",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_IPV6",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_NF_TABLES_NETDEV",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_PAGE_COUNTER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_PID_NS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_SENSOR_DEVICE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SYSVIPC_SYSCTL",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USER_NS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_UTS_NS",
+      "value": "y"
+    }
+  ],
+  "config_similarity_is_not_source_or_hardware_equivalence": true
+}

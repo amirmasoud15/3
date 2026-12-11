@@ -1,0 +1,2 @@
+ARM32 BUILD/STATIC FIT ONLY. NOT BOARD-BOOT OR DROIDSPACES RUNTIME VALIDATED. DO NOT FLASH.
+Source: LineageOS/android_kernel_amlogic_linux-4.9-pie @ 01f2925df36b70f0c250f9636ad811ee2d1e8bac (Linux 4.9.113); exact changes and config recipe are in this Actions source commit.

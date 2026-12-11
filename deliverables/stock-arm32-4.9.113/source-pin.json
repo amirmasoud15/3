@@ -1,0 +1,18 @@
+{
+  "base": "amlogic-4.9.113",
+  "repository": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
+  "ref": "lineage-22.1",
+  "commit": "01f2925df36b70f0c250f9636ad811ee2d1e8bac",
+  "kernel_version": "4.9.113",
+  "archive": "https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9-pie/tar.gz/01f2925df36b70f0c250f9636ad811ee2d1e8bac",
+  "archive_sha256": "54dda035600a207081803ad0f6a20aee61e7999939292e62aa55366d2f03da05",
+  "arm32_defconfig": "meson64_a32_defconfig",
+  "qtaguid_native": true,
+  "port_overrides": "ports/stock-arm32-droidspaces/port-overrides-4.9.113.json",
+  "external_probes": "ports/stock-arm32-droidspaces/external-probes-4.9.113.json",
+  "role": "Downgraded Android Pie 4.9.113 base: LineageOS/android_kernel_amlogic_linux-4.9-pie, the closest verified public 4.9.113 tree to the extracted stock config.",
+  "caveats": [
+    "Same release number is NOT the exact OEM private -dirty tree (4.9.113-g209e59b9-dirty built Thu Sep 25 10:08:53 CST 2025 on s02@server01-PowerEdge-R730XD). CONFIG_MODVERSIONS=y CRCs still differ from stock .ko binaries, so external modules must be rebuilt against this kernel.",
+    "No hardware, boot, Droidspaces runtime or vendor module load has been tested on this base."
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "stock_symbols": 4516,
+  "source_symbols": 4568,
+  "shared_symbols": 4514,
+  "equal_shared_symbols": 4493,
+  "changed_shared_symbols": 21,
+  "stock_symbols_absent_from_source": 2,
+  "source_symbols_absent_from_stock": 54,
+  "equal_shared_percent": 99.535,
+  "changes": [
+    {
+      "symbol": "CONFIG_AMLKARAOKE",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_ATV_DEMOD",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_AVIN_DETECT",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_ION_DELAY_ALLOC",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_TOUCHSCREEN",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_UVM_ALLOCATOR",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_UVM_CORE",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_V4L_VIDEO3",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_VIDEO_COMPOSER",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_VIDEO_TUNNEL",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_ANDROID_LOW_MEMORY_KILLER",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_BLK_DEV_LOOP_MIN_COUNT",
+      "stock": "8",
+      "source": "16"
+    },
+    {
+      "symbol": "CONFIG_DM_VERITY_AVB",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_HID_A4TECH",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_HID_MICROSOFT",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_HID_MULTITOUCH",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_I2C_GPIO",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_INIT_ENV_ARG_LIMIT",
+      "stock": "32",
+      "source": "64"
+    },
+    {
+      "symbol": "CONFIG_MEMCG",
+      "stock": "n",
+      "source": "y"
+    },
+    {
+      "symbol": "CONFIG_SND_ALOOP",
+      "stock": "y",
+      "source": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_USBNET",
+      "stock": "n",
+      "source": "y"
+    }
+  ],
+  "stock_only": [
+    {
+      "symbol": "CONFIG_AMLOGIC_PINCTRL_MESON_GXLX",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_ANDROID_LOW_MEMORY_KILLER_AUTODETECT_OOM_ADJ_VALUES",
+      "value": "y"
+    }
+  ],
+  "source_only": [
+    {
+      "symbol": "CONFIG_AMLOGIC_SND_SOC_ES8316",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_SND_USB_CAPTURE_DATA",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_TOUCHSCREEN_FTS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_TOUCHSCREEN_GT1X",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_TOUCHSCREEN_GT9XX",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_AMLOGIC_TOUCHSCREEN_HYN_CST2XX",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_BATTERY_CW2015",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CHARGER_BQ25700",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_INITRAMFS_IGNORE_SKIP_FLAG",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_FAN",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_HWVER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_MCU",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RED_LED",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RTC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_TCA6408",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_LEDS_TRIGGER_OFF",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_MEMCG_SWAP",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_MEMCG_SWAP_ENABLED",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_PAGE_COUNTER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_SENSOR_DEVICE",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_ALI_M5632",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_AN2720",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_ARMLINUX",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_BELKIN",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_CDC_PHONET",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_EPSON2888",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_KC2190",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_AX88179_178A",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_AX8817X",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_CDCETHER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_CDC_EEM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_CDC_MBIM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_CDC_NCM",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_CDC_SUBSET",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_CDC_SUBSET_ENABLE",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_CH9200",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_CX82310_ETH",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_DM9601",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_GL620A",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_HUAWEI_CDC_NCM",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_INT51X1",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_KALMIA",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_MCS7830",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_NET1080",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_PLUSB",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_QMI_WWAN",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_RNDIS_HOST",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_SMSC75XX",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_SMSC95XX",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_SR9700",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_SR9800",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_NET_ZAURUS",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_USB_SIERRA_NET",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_USB_VL600",
+      "value": "n"
+    }
+  ],
+  "config_similarity_is_not_source_or_hardware_equivalence": true
+}

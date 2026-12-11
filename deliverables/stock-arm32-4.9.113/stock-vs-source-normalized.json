@@ -1,0 +1,69 @@
+{
+  "stock_symbols": 4516,
+  "source_symbols": 4528,
+  "shared_symbols": 4516,
+  "equal_shared_symbols": 4515,
+  "changed_shared_symbols": 1,
+  "stock_symbols_absent_from_source": 0,
+  "source_symbols_absent_from_stock": 12,
+  "equal_shared_percent": 99.978,
+  "changes": [
+    {
+      "symbol": "CONFIG_INIT_ENV_ARG_LIMIT",
+      "stock": "32",
+      "source": "64"
+    }
+  ],
+  "stock_only": [],
+  "source_only": [
+    {
+      "symbol": "CONFIG_AMLOGIC_SND_SOC_ES8316",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_BATTERY_CW2015",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_CHARGER_BQ25700",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_INITRAMFS_IGNORE_SKIP_FLAG",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_FAN",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_HWVER",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_MCU",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RED_LED",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_RTC",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_KHADAS_TCA6408",
+      "value": "y"
+    },
+    {
+      "symbol": "CONFIG_LEDS_TRIGGER_OFF",
+      "value": "n"
+    },
+    {
+      "symbol": "CONFIG_SENSOR_DEVICE",
+      "value": "n"
+    }
+  ],
+  "config_similarity_is_not_source_or_hardware_equivalence": true
+}
