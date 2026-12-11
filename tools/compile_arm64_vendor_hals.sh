@@ -770,22 +770,35 @@ if [[ -f "$SRC_DIR/aml_prebuilt/multiwifi/lib64/libwifi-hal-common-ext.so" ]]; t
   finalize_elf64 "$OVL/lib64/libwifi-hal-common-ext.so"
 fi
 
+stage_optional_elf64() {
+  local src="$1"
+  local bn hdr
+  bn="$(basename "$src")"
+  if [[ ! -f "$src" || ! -s "$src" ]]; then
+    echo "[skip-opt] empty/missing: $bn"
+    return 0
+  fi
+  hdr="$("$READELF" -h "$src" 2>/dev/null || true)"
+  if ! echo "$hdr" | grep -q "ELF64" || ! echo "$hdr" | grep -q "AArch64"; then
+    echo "[skip-opt] non-ELF64 in upstream lib64: $bn"
+    return 0
+  fi
+  cp -f "$src" "$OPT_OVL/lib64/$bn"
+  finalize_elf64 "$OPT_OVL/lib64/$bn"
+}
+
 for so in "$SRC_DIR/aml_stagefright"/lib64/*.so \
           "$SRC_DIR/aml_libmedia"/codec/lib64/*.so \
           "$SRC_DIR/aml_libmedia"/libavenhancements/vendor/lib64/*.so; do
-  if [[ -f "$so" ]]; then
-    bn="$(basename "$so")"
-    cp -f "$so" "$OPT_OVL/lib64/$bn"
-    finalize_elf64 "$OPT_OVL/lib64/$bn"
+  if [[ -e "$so" ]]; then
+    stage_optional_elf64 "$so"
   fi
 done
 for extra_so in \
   "$SRC_DIR/aml_audio/bt_voice/nano/64/libnano.so" \
   "$SRC_DIR/aml_audio/bt_voice/hbg/lib64/libhbgdecode.so"; do
-  if [[ -f "$extra_so" ]]; then
-    bn="$(basename "$extra_so")"
-    cp -f "$extra_so" "$OPT_OVL/lib64/$bn"
-    finalize_elf64 "$OPT_OVL/lib64/$bn"
+  if [[ -e "$extra_so" ]]; then
+    stage_optional_elf64 "$extra_so"
   fi
 done
 
