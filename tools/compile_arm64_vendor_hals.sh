@@ -228,13 +228,26 @@ if old in s:
 PY
 
   # Bison 3.8+ compatibility for hidl-gen_y.yy (matches LineageOS 18.1 parser directives)
-  python3 - "$SRC_DIR/tools_hidl/hidl-gen_y.yy" "$HIDL_HOST_BUILD/gen/hidl-gen_y.yy" <<'PY'
+  # and explicit YYSTYPE/YYLTYPE aliases for flex %option bison-bridge/bison-locations
+  python3 - "$SRC_DIR/tools_hidl/hidl-gen_y.yy" "$HIDL_HOST_BUILD/gen/hidl-gen_y.yy" \
+            "$SRC_DIR/tools_hidl/hidl-gen_l.ll" "$HIDL_HOST_BUILD/gen/hidl-gen_l.ll" <<'PY'
 import sys
 from pathlib import Path
-s = Path(sys.argv[1]).read_text(encoding='utf-8')
-s = s.replace('%pure-parser\n', '')
-s = s.replace('%error-verbose\n', '%define parse.error verbose\n%locations\n')
-Path(sys.argv[2]).write_text(s, encoding='utf-8')
+y_src = Path(sys.argv[1]).read_text(encoding='utf-8')
+y_src = y_src.replace('%pure-parser\n', '')
+y_src = y_src.replace('%error-verbose\n', '%define parse.error verbose\n%locations\n')
+Path(sys.argv[2]).write_text(y_src, encoding='utf-8')
+
+l_src = Path(sys.argv[3]).read_text(encoding='utf-8')
+inc = '#include "hidl-gen_y.h"\n'
+if inc in l_src and 'using YYSTYPE' not in l_src:
+    l_src = l_src.replace(
+        inc,
+        inc + 'using YYSTYPE = yy::parser::semantic_type;\n'
+              'using YYLTYPE = yy::parser::location_type;\n',
+        1,
+    )
+Path(sys.argv[4]).write_text(l_src, encoding='utf-8')
 PY
 
   bison -d --defines="$HIDL_HOST_BUILD/gen/hidl-gen_y.h" \
@@ -242,7 +255,7 @@ PY
     "$HIDL_HOST_BUILD/gen/hidl-gen_y.yy"
   flex --header-file="$HIDL_HOST_BUILD/gen/hidl-gen_l.h" \
     -o "$HIDL_HOST_BUILD/gen/hidl-gen_l.cpp" \
-    "$SRC_DIR/tools_hidl/hidl-gen_l.ll"
+    "$HIDL_HOST_BUILD/gen/hidl-gen_l.ll"
 
   # Minimal host liblog shim so libbase logging builds standalone on Ubuntu glibc
   cat > "$HIDL_HOST_BUILD/host_liblog_shim.c" <<'EOF'
@@ -285,6 +298,7 @@ EOF
   gcc -O2 -c "$HIDL_HOST_BUILD/host_liblog_shim.c" -o "$HIDL_HOST_BUILD/obj/host_log.o"
 
   HOST_SRCS=(
+    "$SRC_DIR/system_core/base/errors_unix.cpp"
     "$SRC_DIR/system_core/base/file.cpp"
     "$SRC_DIR/system_core/base/logging.cpp"
     "$SRC_DIR/system_core/base/stringprintf.cpp"
