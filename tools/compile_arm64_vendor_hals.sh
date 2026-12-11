@@ -429,6 +429,7 @@ COMMON_CFLAGS=(
   "-O2" "-fPIC" "-DANDROID" "-D__ANDROID_VNDK__"
   "-DPAGE_SIZE=4096" "-DPAGE_SHIFT=12"
   "-Wno-unused-parameter" "-Wno-deprecated-declarations" "-Wno-macro-redefined" "-Wno-c++11-narrowing"
+  "-Wno-inconsistent-missing-override" "-Wno-unused-function" "-Wno-sign-compare"
 )
 # Critical: compile with AOSP 10 platform libc++ headers (std::__1) instead of NDK std::__ndk1
 COMMON_CXXFLAGS=(

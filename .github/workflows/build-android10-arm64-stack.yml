@@ -107,7 +107,7 @@ jobs:
             --work-dir "$PWD/.cache/a10/hal_work" \
             --output-dir "$PWD/.cache/a10/hal_out" \
             > .cache/a10/logs/03-hals.log 2>&1 || {
-            python3 -c "from pathlib import Path; s='\n'.join(Path('.cache/a10/logs/03-hals.log').read_text(errors='replace').splitlines()[-80:]); print('::error title=03-hals::'+s.replace('%','%25').replace('\n','%0A'))"
+            python3 -c "from pathlib import Path; lines=Path('.cache/a10/logs/03-hals.log').read_text(errors='replace').splitlines(); hits=[l for l in lines if any(k in l for k in ('[build]','[ok]','[stage]','error:','FAIL','undefined','ld.lld'))]; s='\n'.join((hits or lines)[-40:])[-3500:]; print('::error title=03-hals::'+s.replace('%','%25').replace('\n','%0A'))"
             tail -n 120 .cache/a10/logs/03-hals.log
             exit 1
           }
