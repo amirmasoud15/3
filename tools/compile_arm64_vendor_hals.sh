@@ -215,6 +215,18 @@ if [[ ! -x "$HIDL_GEN_BIN" ]]; then
   echo "[host] Building hidl-gen..."
   mkdir -p "$HIDL_HOST_BUILD/gen" "$HIDL_HOST_BUILD/obj"
 
+  # GCC host compatibility: guard Clang-only diagnose_if attribute in libbase logging.h
+  python3 - "$SRC_DIR/system_core/base/include/android-base/logging.h" <<'PY'
+import sys
+from pathlib import Path
+p = Path(sys.argv[1])
+s = p.read_text(encoding='utf-8')
+old = '#define OSTREAM_STRING_POINTER_USAGE_WARNING \\\n    __attribute__((diagnose_if(true, "Unexpected logging of string pointer", "warning")))'
+new = '#ifdef __clang__\n#define OSTREAM_STRING_POINTER_USAGE_WARNING \\\n    __attribute__((diagnose_if(true, "Unexpected logging of string pointer", "warning")))\n#else\n#define OSTREAM_STRING_POINTER_USAGE_WARNING\n#endif'
+if old in s:
+    p.write_text(s.replace(old, new), encoding='utf-8')
+PY
+
   # Bison 3.8+ compatibility for hidl-gen_y.yy (matches LineageOS 18.1 parser directives)
   python3 - "$SRC_DIR/tools_hidl/hidl-gen_y.yy" "$HIDL_HOST_BUILD/gen/hidl-gen_y.yy" <<'PY'
 import sys
@@ -228,7 +240,8 @@ PY
   bison -d --defines="$HIDL_HOST_BUILD/gen/hidl-gen_y.h" \
     -o "$HIDL_HOST_BUILD/gen/hidl-gen_y.cpp" \
     "$HIDL_HOST_BUILD/gen/hidl-gen_y.yy"
-  flex -o "$HIDL_HOST_BUILD/gen/hidl-gen_l.cpp" \
+  flex --header-file="$HIDL_HOST_BUILD/gen/hidl-gen_l.h" \
+    -o "$HIDL_HOST_BUILD/gen/hidl-gen_l.cpp" \
     "$SRC_DIR/tools_hidl/hidl-gen_l.ll"
 
   # Minimal host liblog shim so libbase logging builds standalone on Ubuntu glibc
@@ -263,6 +276,7 @@ EOF
     "-I$SRC_DIR/tools_hidl/utils/include/hidl-util"
     "-I$SRC_DIR/tools_hidl/hashing/include"
     "-I$SRC_DIR/tools_hidl/host_utils/include"
+    "-I$SRC_DIR/tools_hidl/host_utils/include/hidl-util"
     "-I$SRC_DIR/system_core/base/include"
     "-I$SRC_DIR/system_core/liblog/include"
     "-I$SRC_DIR/system_core/include"
@@ -322,7 +336,8 @@ EOF
   for src in "${HOST_SRCS[@]}"; do
     obj="$HIDL_HOST_BUILD/obj/s_${idx}.o"
     g++ -std=c++17 -O2 -D__STDC_LIMIT_MACROS -D__STDC_CONSTANT_MACROS \
-      -Wno-deprecated-declarations -Wno-unused-result \
+      -include cstring -include cstdint \
+      -Wno-deprecated-declarations -Wno-unused-result -Wno-attributes \
       "${HOST_INC[@]}" -c "$src" -o "$obj"
     HOST_OBJS+=("$obj")
     idx=$((idx + 1))
@@ -382,9 +397,10 @@ COMMON_INC=(
   "-I$SRC_DIR/system_core/libsystem/include"
   "-I$SRC_DIR/system_core/liblog/include"
   "-I$SRC_DIR/system_core/libsync/include"
+  "-I$SRC_DIR/system_core/libion"
   "-I$SRC_DIR/system_core/libion/include"
   "-I$SRC_DIR/system_core/libion/kernel-headers"
-  "-I$SRC_DIR/system_core/libion/kernel-headers/linux"
+  "-I$SRC_DIR/system_core/libgrallocusage/include"
   "-I$SRC_DIR/system_libhidl/base/include"
   "-I$SRC_DIR/system_libhidl/transport/include"
   "-I$SRC_DIR/frameworks_native/include"
