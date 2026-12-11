@@ -1,16 +1,16 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48733897570",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48736622102",
   "source_version": "4.9.113",
   "source_base": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
-  "source_recipe_commit": "24e8e53f8ed9f2a9a99d6460f6f774dc31cba774",
+  "source_recipe_commit": "7b3658e43276437665e6e634f0e1ab6e72664dc9",
   "qtaguid_probe_outcome": "skipped",
   "qtaguid_identity_probe_outcome": "skipped",
   "config_outcome": "success",
   "alignment_outcome": "success",
   "build_outcome": "success",
   "fit_outcome": "success",
-  "external_outcome": "failure",
-  "align_boot_outcome": "skipped",
+  "external_outcome": "success",
+  "align_boot_outcome": "success",
   "ready_for_flash": false,
   "device_tested": false,
   "source-pin": {
@@ -3461,7 +3461,7 @@
     "hardware_tested": false,
     "ready_for_flash": false,
     "warning": "Name match is NOT an ABI/behavior match. Do not overwrite vendor modules or force-load stock modules. Active hardware driver inventory is still required.",
-    "archive_sha256": "f77a3adbba38f1d010df9724b5c8ea6efa287052a06b994a3eb9ac54470e2b9f"
+    "archive_sha256": "f5bfe2b230cec04f37864a2d9cbcf32c2b8ed6f86bdaca1b83fc9bd7c9bafc6a"
   },
   "external-probes": {
     "scope": "Compile-only external driver probes for the 4.9.113 Android Pie base. Not stock-equivalent, not installable, no CRC/vermagic editing or stub symbols.",
@@ -3569,11 +3569,15 @@
             "reason": "Define get_discontinue_counter() returning discontinued_counter for AMSTREAM_IOC_GET_AVINFO.",
             "old_sha256": "c5355479fe31aed24f9db0e54c5617780bdb1af152de1f0a7d30158c13e9115c",
             "new_sha256": "a84735aba1dbb9ebe017122c79539ed0cef86a304c8a129246fb8c76441b2eae"
+          },
+          {
+            "file": "drivers/frame_provider/decoder/utils/vdec.c",
+            "reason": "Expose vdec debug mask to vdec_sync.c (extern u32 debug) inside decoder_common.ko.",
+            "old_sha256": "21e33abd6057e08d892911ab3c2b1ef01a753aa73b24d2d961788820ed6f0b05",
+            "new_sha256": "10c7cb0ba722ea6205b696840f924f5f29678062c7c2bb491b038c5adb72028f"
           }
         ],
-        "diagnostics": [
-          "WARNING: \"debug\" [/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/decoder_common.ko] undefined!"
-        ],
+        "diagnostics": [],
         "runtime_tested": false,
         "ready_for_flash": false,
         "distinct_compiler_error_count": 0,
@@ -3854,8 +3858,8 @@
           },
           {
             "path": "drivers/frame_provider/decoder/utils/decoder_common.ko",
-            "bytes": 1794896,
-            "sha256": "2dcb97b1243f1231fcc8a155e628d6fd45b60c8f3c3d7bc34550fcb0628cf48c",
+            "bytes": 1794884,
+            "sha256": "04c8547c26a17171bcdf6ab7c1bc6f2325e9804b0842e027e82e575a8eed866f",
             "modinfo": {
               "license": [
                 "GPL",
@@ -4234,11 +4238,9 @@
           }
         ],
         "rebuilt_module_version_checks_pass": true,
-        "unresolved_link_diagnostic_count": 1,
-        "unresolved_link_diagnostics": [
-          "WARNING: \"debug\" [/home/runner/work/3/3/.cache/a32/external/media/drivers/frame_provider/decoder/utils/decoder_common.ko] undefined!"
-        ],
-        "link_checks_pass": false
+        "unresolved_link_diagnostic_count": 0,
+        "unresolved_link_diagnostics": [],
+        "link_checks_pass": true
       },
       {
         "id": "mali",
@@ -4256,13 +4258,13 @@
           {
             "path": "mali.ko",
             "bytes": 401680,
-            "sha256": "3f4f3be041a02e94047d24a75f783775d93461638e6096c79a99cf55e3aa3833",
+            "sha256": "f9d3341c884de125f412c26fc65f0dc7bdea08c09bee43b22e2ee38b314f82ac",
             "modinfo": {
               "license": [
                 "GPL"
               ],
               "srcversion": [
-                "EE3441A948AD755A53BEED4"
+                "5302DDE8F4B74267BEDE751"
               ],
               "depends": [
                 ""
@@ -4480,12 +4482,445 @@
         "link_checks_pass": true
       }
     ],
-    "all_compile_probes_passed": false,
+    "all_compile_probes_passed": true,
     "stock_hardware_equivalence_verified": false,
     "ready_for_flash": false
   },
-  "external_probes_all_compiled": false,
-  "external_probe_failures": [
-    "media"
-  ]
+  "aligned-boot-report": {
+    "scope": "Aligned ARM32 Droidspaces kernel + ramdisk/init/cmdline + stripped module overlay; NOT device tested.",
+    "kernel_zimage_bytes": 9278144,
+    "kernel_wrapped_bytes": 9278208,
+    "kernel_zimage_sha256": "c8948d9e0287f92f054af193191d72de82e5ed6647ce67671b8ce7800dc8b243",
+    "vmlinux_architecture": "ELF32 EM_ARM",
+    "expected_kernel_release": "4.9.y",
+    "multidtb_bytes": 180224,
+    "stock_multidtb_preserved": true,
+    "stock_load_addresses_preserved": true,
+    "stock_init_preserved": true,
+    "cmdline_stock": "selinux=1 androidboot.selinux=permissive androidboot.dtbo_idx=0 buildvariant=userdebug",
+    "cmdline_aligned": "selinux=1 androidboot.selinux=permissive androidboot.dtbo_idx=0 buildvariant=userdebug swapaccount=1",
+    "module_overlay_active": true,
+    "module_overlay_target": "/vendor/lib/modules",
+    "module_overlay_source": "/lib/modules",
+    "staged_module_count": 38,
+    "staged_modules_unstripped_bytes": 54963268,
+    "staged_modules_stripped_bytes": 5693056,
+    "staged_modules": [
+      {
+        "name": "aml_hardware_dmx.ko",
+        "unstripped_bytes": 830460,
+        "stripped_bytes": 159032,
+        "unstripped_sha256": "02e8c5e697002ecb4e0b313fb57c5dd8830a733eeed72e8cdb01bb087f373672",
+        "stripped_sha256": "539858575b714717e334fb3fd0d8bcb064f94ebe86c6411db4bdb8ce934656e4",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "stream_input,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "aml_swdmx.ko",
+        "unstripped_bytes": 1573828,
+        "stripped_bytes": 154712,
+        "unstripped_sha256": "8fc67d17c2c06cd99971b92838eca5aeef3ac158ba48c50954389353817c7160",
+        "stripped_sha256": "7cc53371165eee70c6febe4fbf5f47091f7437c93e8e99aa736ccab6d257dd21",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "stream_input,decoder_common",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_avs.ko",
+        "unstripped_bytes": 226588,
+        "stripped_bytes": 30040,
+        "unstripped_sha256": "eaada9ea3a94f3e1021e91095fcabf86a35f99e8edb9bf145c73c7fb3d5a01d4",
+        "stripped_sha256": "59d837b5a07a0104cf336e85e65ab9560d489dc5718c01dbc74b65a784310f30",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_avs2.ko",
+        "unstripped_bytes": 539764,
+        "stripped_bytes": 134368,
+        "unstripped_sha256": "45efe2f047f92360f1c61b2cb95ed402b4d75dc099bdd8c740de1b4804a323a4",
+        "stripped_sha256": "1e0ed2bc01e6e4dcec6ece503c8d5a482beb44c57b8d2caeab3e44673688b9e7",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_h264.ko",
+        "unstripped_bytes": 339984,
+        "stripped_bytes": 59332,
+        "unstripped_sha256": "4ddfd3e7e30d778f4b2c996c0ff0c960f6e78f8087d6e8f5c20fd9abb47a471b",
+        "stripped_sha256": "8f85a4353a08128c6ce38f7469412e0dd7330c00bbe0b5db2d814646bf4eda80",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_h264mvc.ko",
+        "unstripped_bytes": 224936,
+        "stripped_bytes": 31268,
+        "unstripped_sha256": "2f9ee31704efaa7f78612250f8b9cb468364d1fc6e5f50ed489903ddeb2c39c7",
+        "stripped_sha256": "92da14cacb5114b70343b1ee220e6f480a32c6e617aeead60d4ac52a673bf466",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_h265.ko",
+        "unstripped_bytes": 674328,
+        "stripped_bytes": 166560,
+        "unstripped_sha256": "03493a9b4d6c4d673ba9117afdf47697496fc5cc3713a2c590b490baa0231987",
+        "stripped_sha256": "6253cfa7f5ee2dfa5ca5f1a0e3a5f75288115919e7e6aefc58d3bad90336f6d6",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_mavs.ko",
+        "unstripped_bytes": 320716,
+        "stripped_bytes": 60500,
+        "unstripped_sha256": "8eebc57d304b32830eb4cc56e7a117cdb7a3f501de495b23fe138d57e93ca8e3",
+        "stripped_sha256": "d859bcfeb7c64b6dfd28e9477243033f32ccb7c14101cfb9560b0f9dbe4cf2d0",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_mh264.ko",
+        "unstripped_bytes": 865116,
+        "stripped_bytes": 179152,
+        "unstripped_sha256": "ec4156fb7dc0a2068391324b676ee9d13be9e843585ba146e4b1808c2f72fa36",
+        "stripped_sha256": "bf811861cd28bc5400bfe2270f31242f9eb074e8ef61501e2e3b6a67c3ad0eb9",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_mjpeg.ko",
+        "unstripped_bytes": 187212,
+        "stripped_bytes": 18504,
+        "unstripped_sha256": "286ff129cd2219eadffdab771da72c6649fe9727794ffa8d0b200f7cc3420058",
+        "stripped_sha256": "ce2d105d0a0f80caa0fa3dc0546744af2e0e742990f12a99dd4a9b8a80577d20",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_mmjpeg.ko",
+        "unstripped_bytes": 279428,
+        "stripped_bytes": 31976,
+        "unstripped_sha256": "b1cd0545eedc284ac45ec163cccdc65860c8cd11d5d905c16931b217d356e661",
+        "stripped_sha256": "59398c201b2a1e135c31a24c6837895b8c4be1c4fe670ae39c75e7abcaecb4ba",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_mmpeg12.ko",
+        "unstripped_bytes": 343784,
+        "stripped_bytes": 50644,
+        "unstripped_sha256": "f955595e2e454bf04961261036d42b3217b8e2ece7574422354339af62c12397",
+        "stripped_sha256": "294f1dcdc8c2b491c1017a4d4e54f165f5c0a3a8a7afab57fdd9eaeca9ca260f",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_mmpeg4.ko",
+        "unstripped_bytes": 317292,
+        "stripped_bytes": 44016,
+        "unstripped_sha256": "519b679389d50805f3c14cb404927b603df30071a42e61d47f9b3f682a2972e3",
+        "stripped_sha256": "65648962173f64ff2d667f9175065c7f6d155e656081ac115834d10a3f64ff5f",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_mpeg12.ko",
+        "unstripped_bytes": 229712,
+        "stripped_bytes": 29440,
+        "unstripped_sha256": "07fcd0a1e5d4d8b48f73f0bf9e0f73159d4d2f0a162daf9372423e65ce720c6b",
+        "stripped_sha256": "ccfe19de89ed42705e4262b85f3639d2ef2184561c47143b5e217e645d87598d",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_mpeg4.ko",
+        "unstripped_bytes": 199996,
+        "stripped_bytes": 21436,
+        "unstripped_sha256": "784495fe4344829a84ce658bd83d9aea3768542f5459a8953daf1c85eadebf01",
+        "stripped_sha256": "f5b86226e4bcc2363f2133c6742d85afb79204d5ec5b41032ba5c77a3c420f82",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_ports.ko",
+        "unstripped_bytes": 3579408,
+        "stripped_bytes": 257452,
+        "unstripped_sha256": "7628761d9cd55863afe5e3bfbfaabccbb58c60790e22d900b67711d4cd8aad0b",
+        "stripped_sha256": "0b131f14a64678c0ea6f15b9364c933656bf104c7b91a7c12bd1b343153a7f7a",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,stream_input,media_clock",
+        "license": "GPL v2"
+      },
+      {
+        "name": "amvdec_real.ko",
+        "unstripped_bytes": 196732,
+        "stripped_bytes": 20004,
+        "unstripped_sha256": "365e7dfcf6c4db07f1cd47bf220f22cbfa9c37a99380767ebfb9b050cd177a71",
+        "stripped_sha256": "73c1d7ec509c35cbcbdd67c91039e629807ba43db88ff7dd713e314f670f8f58",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_vc1.ko",
+        "unstripped_bytes": 195952,
+        "stripped_bytes": 21904,
+        "unstripped_sha256": "2d6cd2760b507c342b32aee6a9be805b3389ca2806aa9f7cf4257587075c4e2a",
+        "stripped_sha256": "3520b8e0da9276886126be652b9bcfb638ba851579f1272203286a391b5c093f",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "amvdec_vp9.ko",
+        "unstripped_bytes": 588444,
+        "stripped_bytes": 139420,
+        "unstripped_sha256": "d5e568c5e6c9d2c843bc8d4d756eab9f961710c83ac75bf171da4c2c616dd28b",
+        "stripped_sha256": "25887979bade0c4f6b435a075eb4edfb9f849b8dae3b1f0bbf6d17973f77ba94",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,stream_input,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "ath.ko",
+        "unstripped_bytes": 1151356,
+        "stripped_bytes": 28956,
+        "unstripped_sha256": "6cdc3aa653291d5dfcfe3eb4312ae6b0ce435db3266036cb6f6cc12b7be6de2e",
+        "stripped_sha256": "95de1878690201282b80eb5154fda96969680523d7a4dafcfee3fa75f38178b3",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "Dual BSD/GPL"
+      },
+      {
+        "name": "ath10k_core.ko",
+        "unstripped_bytes": 6071628,
+        "stripped_bytes": 323288,
+        "unstripped_sha256": "16275d923d35b672be06d12e35869e1eba8b9370dae8229e5c2e54cb62a6cca7",
+        "stripped_sha256": "d5795aff30e6bf71938d77427f3904c2e721c692f608750fe805b528d9177025",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "ath",
+        "license": "Dual BSD/GPL"
+      },
+      {
+        "name": "ath10k_pci.ko",
+        "unstripped_bytes": 782880,
+        "stripped_bytes": 60628,
+        "unstripped_sha256": "1564c5b330d4388beecf639b072903a585b5253ed57cfdbcd818e93bf81ce825",
+        "stripped_sha256": "a615e4b896ac805b03180e16e35146617ba46ea8730388c7116ecc3f1c71f36c",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "ath10k_core",
+        "license": "Dual BSD/GPL"
+      },
+      {
+        "name": "btmtksdio.ko",
+        "unstripped_bytes": 912232,
+        "stripped_bytes": 210120,
+        "unstripped_sha256": "41d8b1cc572efba3efcca826232b848d452c1650287fbe69ee06b5022b2fc1e8",
+        "stripped_sha256": "08726dd94ba598f534d4b38a3d33a6dac1c0a881977b0556447d262f6f850125",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "GPL v2"
+      },
+      {
+        "name": "ci.ko",
+        "unstripped_bytes": 1130608,
+        "stripped_bytes": 136856,
+        "unstripped_sha256": "1f8b507cfc6d4937aa207f605a868157c833edc49e8232466db769b6dbb0627b",
+        "stripped_sha256": "68c22d3dea00cc76eaf55375a68ba6f00d6ffe3a4370f5f1ccf11aabcc92c522",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "cimax-usb,aml_swdmx",
+        "license": "GPL"
+      },
+      {
+        "name": "cimax-usb.ko",
+        "unstripped_bytes": 493364,
+        "stripped_bytes": 75740,
+        "unstripped_sha256": "dc2787b63ac925c68b2203ba8879d7d1e3b282431981eaeb3aa7bbfaddbbf0c7",
+        "stripped_sha256": "7bdb4f9a343ea0a31a6160588baa412ea5e165144571d34b009d9393d644d38e",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "GPL"
+      },
+      {
+        "name": "ddr_window.ko",
+        "unstripped_bytes": 132548,
+        "stripped_bytes": 10380,
+        "unstripped_sha256": "c332242129815699e41ae7ffc4f3d4d52288b18af24fc05147d958b1d91da27c",
+        "stripped_sha256": "9a3d9d4be04696a93da19e073decff7f3c3303335bead9a59b471f3ffd4d4c46",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "GPL v2"
+      },
+      {
+        "name": "decoder_common.ko",
+        "unstripped_bytes": 1794884,
+        "stripped_bytes": 196940,
+        "unstripped_sha256": "04c8547c26a17171bcdf6ab7c1bc6f2325e9804b0842e027e82e575a8eed866f",
+        "stripped_sha256": "34b7ccf68de7760333054d09801f52c41e185a8cbf57847468d8f859db4f43a5",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "media_clock,firmware",
+        "license": "GPL,GPL"
+      },
+      {
+        "name": "encoder.ko",
+        "unstripped_bytes": 335800,
+        "stripped_bytes": 63892,
+        "unstripped_sha256": "b26b47bebb968c2ba593a3a6bd4bda48e263d192b04e45774e5c3ee4a75e6ca0",
+        "stripped_sha256": "b04685962295b031868ca08a7a0a42baaedc30fff3bb6e2b35143d88d9510599",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,media_clock,firmware",
+        "license": "GPL"
+      },
+      {
+        "name": "firmware.ko",
+        "unstripped_bytes": 189236,
+        "stripped_bytes": 26428,
+        "unstripped_sha256": "f5363d816b5ad1e92ad5f37db36949197a451469ef5f06e21cc7b37169067846",
+        "stripped_sha256": "79e85ce3602bc2843f17d513853bf93a5146b531279d6d9ff00ec3b494bfddf2",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "gspca_main.ko",
+        "unstripped_bytes": 411568,
+        "stripped_bytes": 40884,
+        "unstripped_sha256": "80c8f9072d90d2835d2f53ba36167e1649e62aa53c2b37b002e0eba9135b9bd4",
+        "stripped_sha256": "f66846a8139e11a0b8cd7588adcf35c0a3903601f38505497e84b4ac30eddcbd",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "GPL"
+      },
+      {
+        "name": "hdr10_tmo_alg.ko",
+        "unstripped_bytes": 120200,
+        "stripped_bytes": 10220,
+        "unstripped_sha256": "e1f60d237ccd9fb0e0ca526f1703bb38d0592b3dbbc489077ceedde4b9a72940",
+        "stripped_sha256": "685a1bc51ba3f8ae8b6cfb886dedec6e243df24fe131409ccf8971842e77f136",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "GPL"
+      },
+      {
+        "name": "lcd.ko",
+        "unstripped_bytes": 145168,
+        "stripped_bytes": 10628,
+        "unstripped_sha256": "2a4730ad54645cdcabf0380ea93917f5035cfec5c37e2b22a8a1e35b9c257196",
+        "stripped_sha256": "1f3e4058abeca36eb0b7acea7c5dc85cd6a94fd13128a71229b18bf91a9a286a",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "GPL"
+      },
+      {
+        "name": "mali.ko",
+        "unstripped_bytes": 401680,
+        "stripped_bytes": 367788,
+        "unstripped_sha256": "f9d3341c884de125f412c26fc65f0dc7bdea08c09bee43b22e2ee38b314f82ac",
+        "stripped_sha256": "07bdf8b8ecc9f8b5addf123f3ff0d8e64515ae7e86fcb2abb2ee026631833ee1",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "GPL"
+      },
+      {
+        "name": "media_clock.ko",
+        "unstripped_bytes": 392292,
+        "stripped_bytes": 37068,
+        "unstripped_sha256": "c154d90afa03d370554a667671eff33f2e2974c14977fa515d53544445838134",
+        "stripped_sha256": "6f795183b4f171a1f901bbc16ddb13a42918f91d70f509e4730b5e6a3707d5db",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "GPL"
+      },
+      {
+        "name": "stream_input.ko",
+        "unstripped_bytes": 1725664,
+        "stripped_bytes": 182260,
+        "unstripped_sha256": "d92ff54eae62d816e318cb08e58749481b5507c8904d8cbc87bc9f9c908be6ea",
+        "stripped_sha256": "d82cc4f546d66ee87ceff61446eb7217fd636fe835fcf6bb490f1f8e2f295001",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "decoder_common,firmware,media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "tb_detect.ko",
+        "unstripped_bytes": 51136,
+        "stripped_bytes": 11900,
+        "unstripped_sha256": "6643a324c35751ab6608a82414a9f8a6bb70c8e148b996909fed4cbe65bf55b2",
+        "stripped_sha256": "8b9e8a7008f2ef5603a09cbe21cba2f5ee25073f4eef028e38428289babc22bd",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "GPL"
+      },
+      {
+        "name": "vpu.ko",
+        "unstripped_bytes": 276736,
+        "stripped_bytes": 52348,
+        "unstripped_sha256": "7e08cf13971b671364e51d46b452f7bbef162c5f73cf74f04c9fd5da02c5fecf",
+        "stripped_sha256": "d64e38cfe268236fd90571cc401ac7699100bb92c957d3432aae73745ab0e54c",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "media_clock",
+        "license": "GPL"
+      },
+      {
+        "name": "wlan_mt76x8_sdio.ko",
+        "unstripped_bytes": 26730608,
+        "stripped_bytes": 2236972,
+        "unstripped_sha256": "d47e2f3db20554fc9bd85822a16d28ce1471892a4dc9e10bf6d25c48a864d023",
+        "stripped_sha256": "3adb17c0cb78f497a62c41bdaabc711d97ec0c37e1da6b579fc340682456fdad",
+        "vermagic": "4.9.y SMP preempt mod_unload modversions ARMv7 ",
+        "depends": "",
+        "license": "Dual BSD/GPL"
+      }
+    ],
+    "ramdisk": {
+      "stock_ramdisk_gzip_bytes": 1486460,
+      "stock_ramdisk_cpio_bytes": 2595072,
+      "stock_ramdisk_entry_count": 44,
+      "aligned_ramdisk_gzip_bytes": 3562757,
+      "aligned_ramdisk_cpio_bytes": 8293888,
+      "aligned_ramdisk_entry_count": 84,
+      "stock_init_sha256": "32e4498b8b8bb7958256b7307272d7ddacae45c4862ba6e4dbf7142e70f7d3e1",
+      "init_elf": {
+        "e_type": 2,
+        "e_machine": 40,
+        "has_interp": false,
+        "dynamic_needed_count": 0
+      },
+      "init_rc_inserted_lines": [
+        "",
+        "    # Coordinate rebuilt ARM32 kernel modules over stock /vendor/lib/modules",
+        "    mount overlay overlay /vendor/lib/modules ro lowerdir=/lib/modules:/vendor/lib/modules"
+      ],
+      "init_rc_sha256": "7cf5a31a680e4ef03e6fdc550a579865387de0b0c061898b5655bc690567012b",
+      "rebuilt_cpio_sha256": "d59a2f62d6560b380604e946b2cd32b91bc8142a8e8a39719b9815ee88975db7",
+      "rebuilt_ramdisk_gzip_sha256": "5f2b848b87dac2232a4eb71ef794c5f9b5dfd8ccac43c2e506b10cbb6ed666cb"
+    },
+    "boot_partition_bytes": 16777216,
+    "boot_used_padded_bytes": 13025280,
+    "boot_spare_bytes": 3751936,
+    "fits_whole_boot_partition": true,
+    "readback_verified": true,
+    "boot_sha256": "d50e492964291cbebd539a47515167e86d4090f42cf20a7d1585c487e8110631",
+    "board_boot_tested": false,
+    "droidspaces_runtime_tested": false,
+    "ready_for_flash": false,
+    "uts_release": "4.9.113"
+  },
+  "external_probes_all_compiled": true,
+  "external_probe_failures": []
 }
