@@ -98,6 +98,15 @@ python3 tools/build_ddbr_arm64_boot_from_git.py \
   --output /ddbr/BACKUP-arm-64-emmc-4.9.113-ARM64-EXPERIMENTAL.img.gz
 ```
 
+### پشتهٔ بومی ۶۴بیتی Android 10 ARM64 (اجرای CI `48840764848` — EXPERIMENTAL / NOT FOR FLASH)
+
+- ورک‌فلو `.github/workflows/build-android10-arm64-stack.yml` (اجرای موفق `48840764848`، آرتیفکت `16553034474` به نام `Android10-ARM64-Experimental-Stack-NOT-FOR-FLASH`، `16,575,391` بایت، `ready_for_flash=false`، `device_tested=false`):
+  - **Stage-1 `/init` استاتیک `ELF64 AArch64`** (`ports/android10-arm64/bootstrap/first_stage_init.c`، بدون `PT_INTERP`/`PT_DYNAMIC`، SHA-256 `c253bdb575559802194d2e80d1acf176186566f5988159a1702a0b3b519137eb`): مانت اول‌مرحله از DT `/firmware/android/fstab/` و `fstab.amlogic`، ساخت نودهای `/dev/block` و انتقال به `/system/bin/init selinux_setup`.
+  - **رم‌دیسک خالص ۶۴بیتی `ramdisk-ARM64-android10.cpio.gz`** (ساخته‌شده با `tools/build_android10_arm64_ramdisk_boot.py`، SHA-256 `1072edbc70d79431b098c34b61c32bc58fc071924537109551f8c79bae402041`): **`0` باینری `ELF32`**، **`40` باینری `ELF64`** (`/init` استاتیک + **۳۹ ماژول `.ko` استریپ‌شده `4.9.113`**)، حذف `sbin/charger` و `init.zygote32.rc` و classpathهای Pie، و حفظ کامل پارتیشن ۱۶ MiB در **`boot-ARM64-android10-EXPERIMENTAL.img`** (`13,912,064 / 16,777,216` بایت، `2,865,152` بایت فضای آزاد، SHA-256 `c638c64cc32a35b48dc6fe2ce98653c436254451c71a11b63bfa8a14147b5689`).
+  - **۲۳ باینری/کتابخانهٔ اصلی `ELF64` وندور + ۲۵ کتابخانهٔ رسانه‌ای اختیاری `ELF64`** (`tools/compile_arm64_vendor_hals.sh` با NDK r21+ API 29 و هدرهای `libc++` پلتفرم AOSP 10 `std::__1` و `-fno-rtti`): `libamgralloc_ext.so`, `gralloc.{amlogic,default}.so`, `mapper@2.0-impl-2.1.so`, `allocator@2.0-{impl.so,service}`, `memtrack.{amlogic,@1.0-impl,@1.0-service}`, `power.{amlogic,@1.0-impl,@1.0-service}`, `lights.default`, `light@2.0-{impl,service}`, `consumerir.amlogic`, `ir@1.0-{impl,service}`, `libge2d.so`, `libdroidaudiospdif.so`, `configstore@1.1-service`, `libwifi-hal-common-ext.so` و **`libGLES_mali.so` (`Mali-450 r8p0` ۶۴بیتی Khadas)**.
+  - **ممیزی مستقیم `DT_NEEDED` روی `slim system.img` واقعی (`50235314...` از اجرای `47863909449`)**: در `tools/build_vendor_arm64.py`، کتابخانه‌های سیستم از مسیرهای `/lib64`, `/lib64/bootstrap`, `/lib64/vndk-{28,29}`, `/lib64/vndk-sp-{28,29}` و `bionic` آیپکس با `debugfs` خوانده شدند (`530` کتابخانهٔ `.so`)؛ هر **۲۳ هدف اصلی `ELF64`** دارای **۰ وابستگی گمشده (`DT_NEEDED`)** بودند، **۱۰ از ۲۵** کتابخانهٔ رسانه‌ای اختیاری `ELF64` سازگار و **۱۵** کتابخانهٔ مختص Pie به شکل خودکار فیلتر شدند (`hal-system-audit.json`).
+  - **تولید `vendor-ARM64-EXPERIMENTAL.img.xz` (`dual-abi`) و `vendor-ARM64-STRICT-EXPERIMENTAL.img.xz` (`strict-arm64`) + Prerelease:** برای اجرای گام‌های `vendor.img` در GitHub Actions، پس از مرج `.github/workflows/build-android10-arm64-stack.yml` به `main` (یا تنظیم repository secrets `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON` و `STOCK_DRIVE_FILE_IDS`) ورک‌فلو را با ورودی `vendor_file_id` به‌صورت `workflow_dispatch` اجرا کنید. هیچ فایل خام firmware یا شناسهٔ Drive در مخزن ذخیره نشده است.
+
 ## Offline tests
 
 ```bash
