@@ -1,5 +1,6 @@
 import gzip
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -273,7 +274,7 @@ class TestAndroid10Arm64RamdiskAndBoot(unittest.TestCase):
                 encoding='utf-8',
             )
             (sys_dir / 'bin' / 'init').write_bytes(make_minimal_elf(bits=64, e_machine=183))
-            (sys_dir / 'bin' / 'ueventd').write_bytes(make_minimal_elf(bits=64, e_machine=183))
+            (sys_dir / 'bin' / 'ueventd').symlink_to('init')
             (sys_dir / 'bin' / 'app_process64').write_bytes(make_minimal_elf(bits=64, e_machine=183))
             (sys_dir / 'bin' / 'app_process32').write_bytes(make_minimal_elf(bits=32, e_machine=40))
             (sys_dir / 'bin' / 'bootstrap' / 'linker64').write_bytes(make_minimal_elf(bits=64, e_machine=183))
@@ -288,6 +289,7 @@ class TestAndroid10Arm64RamdiskAndBoot(unittest.TestCase):
                 system_rc_dir=sys_dir,
                 allow_synthetic=True,
             )
+            self.assertEqual(report['system_binaries_verified']['/bin/ueventd']['symlink_target'], 'init')
 
             self.assertEqual(report['ramdisk']['elf32_count'], 0)
             self.assertEqual(report['ramdisk']['staged_ko_count'], 39)
@@ -307,6 +309,48 @@ class TestAndroid10Arm64RamdiskAndBoot(unittest.TestCase):
             self.assertIn(b'/dev/mali*', entries['ueventd.rc']['data'])
             self.assertIn('fstab.amlogic', entries)
             self.assertIn('lib/modules/mali.ko', entries)
+
+    def test_read_system_q_files_ext4_ueventd_symlink(self):
+        mke2fs = shutil.which('mke2fs') or '/sbin/mke2fs'
+        debugfs = shutil.which('debugfs') or '/sbin/debugfs'
+        if not (Path(mke2fs).is_file() and Path(debugfs).is_file()):
+            self.skipTest('mke2fs/debugfs unavailable')
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            sys_dir = td / 'sys'
+            (sys_dir / 'etc' / 'init' / 'zygote').mkdir(parents=True)
+            (sys_dir / 'bin' / 'bootstrap').mkdir(parents=True)
+            (sys_dir / 'etc' / 'init' / 'apex-setup.rc').write_text(
+                'import /system/etc/init/zygote/init.${ro.zygote}.rc\n', encoding='utf-8'
+            )
+            (sys_dir / 'etc' / 'init' / 'init.treble-environ.rc').write_text(
+                'on early-init\n    export BOOTCLASSPATH /apex/a\n    export SYSTEMSERVERCLASSPATH /b\n',
+                encoding='utf-8',
+            )
+            (sys_dir / 'etc' / 'init' / 'zygote' / 'init.zygote64_32.rc').write_text(
+                'service zygote /system/bin/app_process64\nservice zygote_secondary /system/bin/app_process32\n',
+                encoding='utf-8',
+            )
+            (sys_dir / 'bin' / 'init').write_bytes(make_minimal_elf(bits=64, e_machine=183))
+            (sys_dir / 'bin' / 'ueventd').symlink_to('init')
+            (sys_dir / 'bin' / 'app_process64').write_bytes(make_minimal_elf(bits=64, e_machine=183))
+            (sys_dir / 'bin' / 'app_process32').write_bytes(make_minimal_elf(bits=32, e_machine=40))
+            (sys_dir / 'bin' / 'bootstrap' / 'linker64').write_bytes(make_minimal_elf(bits=64, e_machine=183))
+
+            img = td / 'sys.img'
+            subprocess.run(
+                [mke2fs, '-t', 'ext4', '-d', str(sys_dir), str(img), '4M'],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            old_path = os.environ.get('PATH', '')
+            os.environ['PATH'] = '/sbin:/usr/sbin:' + old_path
+            try:
+                rcs, bins = rboot.read_system_q_files(system_image=img)
+            finally:
+                os.environ['PATH'] = old_path
+            self.assertIn('/etc/init/apex-setup.rc', rcs)
+            self.assertEqual(bins['/bin/ueventd']['symlink_target'], 'init')
+            self.assertEqual(bins['/bin/ueventd']['resolved_elf']['bits'], 64)
 
 
 class TestVendorArm64AndHalScript(unittest.TestCase):
@@ -407,6 +451,44 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
                     hal_overlay_dir=ovl,
                     synthetic_vendor_dir=ven,
                 )
+
+    def test_optional_overlay_dt_needed_filtering(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            ven, ovl = self._create_synthetic_vendor_and_overlay(td)
+            opt = td / 'opt_ovl'
+            (opt / 'lib64').mkdir(parents=True)
+            # Valid base optional lib depending only on libc.so
+            (opt / 'lib64' / 'libopt_base.so').write_bytes(
+                make_minimal_elf(bits=64, e_type=3, e_machine=183, pt_types=(1, 2), needed=('libc.so',))
+            )
+            # Transitive valid lib depending on libopt_base.so
+            (opt / 'lib64' / 'libopt_chain.so').write_bytes(
+                make_minimal_elf(bits=64, e_type=3, e_machine=183, pt_types=(1, 2), needed=('libopt_base.so', 'liblog.so'))
+            )
+            # Pie-only lib missing in Android 10 system_lib64_set
+            (opt / 'lib64' / 'libpie_only.so').write_bytes(
+                make_minimal_elf(bits=64, e_type=3, e_machine=183, pt_types=(1, 2), needed=('libpie_missing_abi.so',))
+            )
+            # Transitive child of Pie-only lib must also be filtered out cleanly
+            (opt / 'lib64' / 'libpie_child.so').write_bytes(
+                make_minimal_elf(bits=64, e_type=3, e_machine=183, pt_types=(1, 2), needed=('libpie_only.so',))
+            )
+
+            report = vbuild.build_vendor_arm64(
+                stock_vendor_path=None,
+                deliverables_dir=ROOT / 'deliverables' / 'stock-arm64-4.9.113',
+                output_dir=td / 'out_opt',
+                mode='dual-abi',
+                hal_overlay_dir=ovl,
+                optional_media_overlay=opt,
+                synthetic_vendor_dir=ven,
+            )
+            opt_res = report['details']['optional_media_overlay']
+            self.assertEqual(sorted(opt_res['applied']), ['lib64/libopt_base.so', 'lib64/libopt_chain.so'])
+            self.assertIn('lib64/libpie_only.so', opt_res['skipped_unresolved_dt_needed'])
+            self.assertIn('lib64/libpie_child.so', opt_res['skipped_unresolved_dt_needed'])
+            self.assertEqual(report['details']['audit']['missing_dt_needed_elf64'], {})
 
 
 if __name__ == '__main__':

@@ -12,8 +12,10 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import stat
 import struct
+import subprocess
 import sys
 import tempfile
 
@@ -291,7 +293,6 @@ def read_system_q_files(system_image=None, system_rc_dir=None):
     )
     required_bins = (
         ('/bin/init', 64, EM_AARCH64),
-        ('/bin/ueventd', 64, EM_AARCH64),
         ('/bin/app_process64', 64, EM_AARCH64),
         ('/bin/app_process32', 32, EM_ARM),
         ('/bin/bootstrap/linker64', 64, EM_AARCH64),
@@ -308,6 +309,17 @@ def read_system_q_files(system_image=None, system_rc_dir=None):
                 if not info or info['bits'] != bits or info['e_machine'] != mach:
                     raise ValueError(f'System binary ABI mismatch: {p}')
                 bins[p] = info
+        uev_path = base / 'bin' / 'ueventd'
+        if uev_path.is_symlink():
+            target = os.readlink(uev_path)
+            if PurePosixPath(target).name != 'init' or '/bin/init' not in bins:
+                raise ValueError(f'Unexpected /bin/ueventd symlink target: {target!r}')
+            bins['/bin/ueventd'] = {'symlink_target': target, 'resolved_elf': bins['/bin/init']}
+        elif uev_path.is_file():
+            info = parse_elf_summary(uev_path.read_bytes())
+            if not info or info['bits'] != 64 or info['e_machine'] != EM_AARCH64:
+                raise ValueError('System binary ABI mismatch: /bin/ueventd')
+            bins['/bin/ueventd'] = info
         return rcs, bins
 
     from firmware_intake import read_metadata
@@ -318,6 +330,25 @@ def read_system_q_files(system_image=None, system_rc_dir=None):
         if not info or info['bits'] != bits or info['e_machine'] != mach:
             raise ValueError(f'System binary ABI mismatch: {p}')
         bins[p] = info
+
+    debugfs_bin = shutil.which('debugfs') or '/sbin/debugfs'
+    stat_res = subprocess.run(
+        [debugfs_bin, '-R', 'stat /bin/ueventd', str(system_image)],
+        capture_output=True, text=True, check=False,
+    )
+    if stat_res.returncode != 0:
+        raise ValueError('Missing /bin/ueventd in system image')
+    if 'Type: symlink' in stat_res.stdout:
+        m = re.search(r'Fast link dest:\s*"([^"]+)"', stat_res.stdout)
+        target = m.group(1) if m else read_metadata(system_image, '/bin/ueventd').decode('utf-8', errors='replace').strip('\x00\n')
+        if PurePosixPath(target).name != 'init':
+            raise ValueError(f'Unexpected /bin/ueventd symlink target: {target!r}')
+        bins['/bin/ueventd'] = {'symlink_target': target, 'resolved_elf': bins['/bin/init']}
+    else:
+        info = parse_elf_summary(read_metadata(system_image, '/bin/ueventd'))
+        if not info or info['bits'] != 64 or info['e_machine'] != EM_AARCH64:
+            raise ValueError('System binary ABI mismatch: /bin/ueventd')
+        bins['/bin/ueventd'] = info
     return rcs, bins
 
 

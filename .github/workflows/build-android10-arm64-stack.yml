@@ -221,8 +221,9 @@ jobs:
         if: steps.acquire_vendor.outputs.have_vendor == 'true'
         run: |
           set -euo pipefail
+          PY_BIN="$(command -v python3)"
           {
-            sudo python3 tools/build_vendor_arm64.py \
+            sudo "$PY_BIN" tools/build_vendor_arm64.py \
               --stock-vendor .cache/a10/vendor_in/vendor.img \
               --deliverables-dir deliverables/stock-arm64-4.9.113 \
               --hal-overlay-dir .cache/a10/hal_out/vendor_overlay \
@@ -230,7 +231,7 @@ jobs:
               --system .cache/a10/inputs/system.img \
               --vendor-mode dual-abi \
               --output-dir .cache/a10/out
-            sudo python3 tools/build_vendor_arm64.py \
+            sudo "$PY_BIN" tools/build_vendor_arm64.py \
               --stock-vendor .cache/a10/vendor_in/vendor.img \
               --deliverables-dir deliverables/stock-arm64-4.9.113 \
               --hal-overlay-dir .cache/a10/hal_out/vendor_overlay \

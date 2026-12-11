@@ -721,10 +721,10 @@ finalize_elf64 "$OVL/lib64/libdroidaudiospdif.so"
 echo "[build] android.hardware.configstore@1.1-service"
 cat > "$BUILD_DIR/configstore_service_main.cpp" <<'EOF'
 #define LOG_TAG "android.hardware.configstore@1.1-service"
-#include <android/hardware/configstore/1.1/ISurfaceFlingerConfigs.h>
+// Single translation unit avoids duplicate explicit template specializations of
+// hidl_enum_values across hidl-gen headers under C++17 / newer LLD.
+#include "SurfaceFlingerConfigs.cpp"
 #include <hidl/HidlTransportSupport.h>
-#include <log/log.h>
-#include "SurfaceFlingerConfigs.h"
 
 using android::OK;
 using android::sp;
@@ -747,7 +747,6 @@ EOF
   -I"$SRC_DIR/hardware_interfaces/configstore/1.1/default" \
   -DLOG_TAG=\"android.hardware.configstore@1.1-service\" \
   -DPRESENT_TIME_OFFSET_FROM_VSYNC_NS=0 \
-  "$SRC_DIR/hardware_interfaces/configstore/1.1/default/SurfaceFlingerConfigs.cpp" \
   "$BUILD_DIR/configstore_service_main.cpp" \
   "${COMMON_LDFLAGS[@]}" "${CXX_STDLIB[@]}" \
   -l:android.hardware.configstore@1.0.so -l:android.hardware.configstore@1.1.so \
@@ -762,6 +761,8 @@ echo "[stage] Mali-450 r8p0 64-bit userspace driver (khadas/android_vendor_amlog
 MALI_PRE="$SRC_DIR/aml_gpu/mali450_ion/libGLES_mali_default_8a_64-p-r8p0gralloc1.so"
 cp -f "$MALI_PRE" "$OVL/lib64/egl/libGLES_mali.so"
 finalize_elf64 "$OVL/lib64/egl/libGLES_mali.so"
+echo "[stage] libGLES_mali.so DT_NEEDED:"
+"$READELF" -d "$OVL/lib64/egl/libGLES_mali.so" | grep NEEDED || true
 
 if [[ -f "$SRC_DIR/aml_prebuilt/multiwifi/lib64/libwifi-hal-common-ext.so" ]]; then
   cp -f "$SRC_DIR/aml_prebuilt/multiwifi/lib64/libwifi-hal-common-ext.so" "$OVL/lib64/libwifi-hal-common-ext.so"
