@@ -26,7 +26,7 @@ done
 
 # Pinned reproducible upstream commits (LineageOS 17.1 / Android 10 + Waydroid VNDK-29 + Khadas Pie)
 CORE_REPO="LineageOS/android_system_core"
-CORE_SHA="6d27634866be2d0557d4a3a7a8559e26cb82f046"
+CORE_SHA="6d27634866be5b646a8cea1f9abeae902fd831e5"
 
 LIBHW_REPO="LineageOS/android_hardware_libhardware"
 LIBHW_SHA="8caddb38009ef6f4fd650795637891698e34bb3d"
