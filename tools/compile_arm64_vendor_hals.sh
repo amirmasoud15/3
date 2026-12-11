@@ -215,9 +215,19 @@ if [[ ! -x "$HIDL_GEN_BIN" ]]; then
   echo "[host] Building hidl-gen..."
   mkdir -p "$HIDL_HOST_BUILD/gen" "$HIDL_HOST_BUILD/obj"
 
+  # Bison 3.8+ compatibility for hidl-gen_y.yy (matches LineageOS 18.1 parser directives)
+  python3 - "$SRC_DIR/tools_hidl/hidl-gen_y.yy" "$HIDL_HOST_BUILD/gen/hidl-gen_y.yy" <<'PY'
+import sys
+from pathlib import Path
+s = Path(sys.argv[1]).read_text(encoding='utf-8')
+s = s.replace('%pure-parser\n', '')
+s = s.replace('%error-verbose\n', '%define parse.error verbose\n%locations\n')
+Path(sys.argv[2]).write_text(s, encoding='utf-8')
+PY
+
   bison -d --defines="$HIDL_HOST_BUILD/gen/hidl-gen_y.h" \
     -o "$HIDL_HOST_BUILD/gen/hidl-gen_y.cpp" \
-    "$SRC_DIR/tools_hidl/hidl-gen_y.yy"
+    "$HIDL_HOST_BUILD/gen/hidl-gen_y.yy"
   flex -o "$HIDL_HOST_BUILD/gen/hidl-gen_l.cpp" \
     "$SRC_DIR/tools_hidl/hidl-gen_l.ll"
 
@@ -312,6 +322,7 @@ EOF
   for src in "${HOST_SRCS[@]}"; do
     obj="$HIDL_HOST_BUILD/obj/s_${idx}.o"
     g++ -std=c++17 -O2 -D__STDC_LIMIT_MACROS -D__STDC_CONSTANT_MACROS \
+      -Wno-deprecated-declarations -Wno-unused-result \
       "${HOST_INC[@]}" -c "$src" -o "$obj"
     HOST_OBJS+=("$obj")
     idx=$((idx + 1))
