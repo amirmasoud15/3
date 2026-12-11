@@ -441,6 +441,7 @@ COMMON_CFLAGS=(
 # Critical: compile with AOSP 10 platform libc++ headers (std::__1) instead of NDK std::__ndk1
 COMMON_CXXFLAGS=(
   "-std=c++17"
+  "-fno-rtti"
   "-nostdinc++"
   "-isystem" "$SRC_DIR/external_libcxx/include"
   "-isystem" "$SRC_DIR/external_libcxxabi/include"
