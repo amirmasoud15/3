@@ -407,22 +407,24 @@ static void populate_block_nodes_from_sysfs(const char *sys_dev_block, const cha
         char node_path[PATH_MAX];
         if (!join_path2(node_path, sizeof(node_path), dev_block_root, base_dev)) continue;
         if (access(node_path, F_OK) != 0) {
-            mknod(node_path, S_IFBLK | 0600, makedev((unsigned int)major_num, (unsigned int)minor_num));
+            if (mknod(node_path, S_IFBLK | 0600, makedev((unsigned int)major_num, (unsigned int)minor_num)) != 0) {
+                /* best-effort if CAP_MKNOD unavailable in host unit tests */
+            }
         }
 
         const char *alias = partname[0] ? partname : base_dev;
         char link_direct[PATH_MAX], link_byname[PATH_MAX], link_plat[PATH_MAX];
         if (join_path2(link_direct, sizeof(link_direct), dev_block_root, alias) &&
             strcmp(alias, base_dev) != 0 && access(link_direct, F_OK) != 0) {
-            symlink(node_path, link_direct);
+            if (symlink(node_path, link_direct) != 0) {}
         }
         if (join_path2(link_byname, sizeof(link_byname), by_name, alias) &&
             access(link_byname, F_OK) != 0) {
-            symlink(node_path, link_byname);
+            if (symlink(node_path, link_byname) != 0) {}
         }
         if (join_path2(link_plat, sizeof(link_plat), plat_by_name, alias) &&
             access(link_plat, F_OK) != 0) {
-            symlink(node_path, link_plat);
+            if (symlink(node_path, link_plat) != 0) {}
         }
     }
     closedir(dir);
@@ -575,41 +577,41 @@ int main(int argc, char **argv) {
     clearenv();
     setenv("PATH", "/sbin:/system/sbin:/system/bin:/system/xbin:/vendor/bin:/vendor/xbin:/odm/bin:/product/bin", 1);
 
-    mount("tmpfs", "/dev", "tmpfs", MS_NOSUID, "mode=0755");
+    if (mount("tmpfs", "/dev", "tmpfs", MS_NOSUID, "mode=0755") != 0) {}
     mkdir("/dev/pts", 0755);
     mkdir("/dev/socket", 0755);
-    mount("devpts", "/dev/pts", "devpts", 0, NULL);
+    if (mount("devpts", "/dev/pts", "devpts", 0, NULL) != 0) {}
 
-    mount("proc", "/proc", "proc", 0, "hidepid=2,gid=3009");
-    chmod("/proc/cmdline", 0440);
+    if (mount("proc", "/proc", "proc", 0, "hidepid=2,gid=3009") != 0) {}
+    if (chmod("/proc/cmdline", 0440) != 0) {}
     gid_t groups[] = {AID_READPROC};
-    setgroups(1, groups);
+    if (setgroups(1, groups) != 0) {}
 
-    mount("sysfs", "/sys", "sysfs", 0, NULL);
-    mount("selinuxfs", "/sys/fs/selinux", "selinuxfs", 0, NULL);
+    if (mount("sysfs", "/sys", "sysfs", 0, NULL) != 0) {}
+    if (mount("selinuxfs", "/sys/fs/selinux", "selinuxfs", 0, NULL) != 0) {}
 
-    mknod("/dev/kmsg", S_IFCHR | 0600, makedev(1, 11));
-    mknod("/dev/random", S_IFCHR | 0666, makedev(1, 8));
-    mknod("/dev/urandom", S_IFCHR | 0666, makedev(1, 9));
-    mknod("/dev/ptmx", S_IFCHR | 0666, makedev(5, 2));
-    mknod("/dev/null", S_IFCHR | 0666, makedev(1, 3));
-    mknod("/dev/tty", S_IFCHR | 0666, makedev(5, 0));
-    mknod("/dev/ttyS0", S_IFCHR | 0660, makedev(4, 64));
+    if (mknod("/dev/kmsg", S_IFCHR | 0600, makedev(1, 11)) != 0) {}
+    if (mknod("/dev/random", S_IFCHR | 0666, makedev(1, 8)) != 0) {}
+    if (mknod("/dev/urandom", S_IFCHR | 0666, makedev(1, 9)) != 0) {}
+    if (mknod("/dev/ptmx", S_IFCHR | 0666, makedev(5, 2)) != 0) {}
+    if (mknod("/dev/null", S_IFCHR | 0666, makedev(1, 3)) != 0) {}
+    if (mknod("/dev/tty", S_IFCHR | 0666, makedev(5, 0)) != 0) {}
+    if (mknod("/dev/ttyS0", S_IFCHR | 0660, makedev(4, 64)) != 0) {}
 
-    mount("tmpfs", "/mnt", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
-          "mode=0755,uid=0,gid=1000");
+    if (mount("tmpfs", "/mnt", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
+              "mode=0755,uid=0,gid=1000") != 0) {}
     mkdir("/mnt/vendor", 0755);
     mkdir("/mnt/product", 0755);
-    mount("tmpfs", "/apex", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
-          "mode=0755,uid=0,gid=0");
-    mount("tmpfs", "/debug_ramdisk", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
-          "mode=0755,uid=0,gid=0");
+    if (mount("tmpfs", "/apex", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
+              "mode=0755,uid=0,gid=0") != 0) {}
+    if (mount("tmpfs", "/debug_ramdisk", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
+              "mode=0755,uid=0,gid=0") != 0) {}
 
     int devnull = open("/dev/null", O_RDWR);
     if (devnull >= 0) {
-        dup2(devnull, STDIN_FILENO);
-        dup2(devnull, STDOUT_FILENO);
-        dup2(devnull, STDERR_FILENO);
+        if (dup2(devnull, STDIN_FILENO) < 0) {}
+        if (dup2(devnull, STDOUT_FILENO) < 0) {}
+        if (dup2(devnull, STDERR_FILENO) < 0) {}
         if (devnull > STDERR_FILENO) close(devnull);
     }
 
