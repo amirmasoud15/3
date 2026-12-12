@@ -382,7 +382,7 @@ def run_secilc_probe(images, system_prefix='', work_dir=None, extra_checks=True)
         # Mirror Android /system, /vendor, /odm, /product, /dev layout with /apex EMPTY (selinux_setup!)
         for d in ('system/bin', 'system/bin/bootstrap', 'system/lib64', 'system/lib64/bootstrap',
                   'system/etc/selinux/mapping', 'vendor/etc/selinux', 'odm/etc/selinux',
-                  'product/etc/selinux/mapping', 'apex', 'dev', 'tmp'):
+                  'product/etc/selinux/mapping', 'apex', 'dev', 'proc', 'sys/fs/selinux', 'tmp'):
             (sysroot / d).mkdir(parents=True, exist_ok=True)
         (sysroot / 'bin').symlink_to('system/bin')
         (sysroot / 'etc').symlink_to('system/etc')
@@ -502,72 +502,107 @@ def run_secilc_probe(images, system_prefix='', work_dir=None, extra_checks=True)
 
         cil_args.extend(['-o', '/tmp/compiled_sepolicy', '-f', '/dev/null'])
 
-        # Check precompiled_sepolicy status too
+        # Check precompiled_sepolicy status & FindPrecompiledSplitPolicy() hash match
         precompiled_check = {}
+        plat_sha = (sysroot / 'system/etc/selinux/plat_sepolicy_and_mapping.sha256').read_text(errors='replace').strip() \
+            if (sysroot / 'system/etc/selinux/plat_sepolicy_and_mapping.sha256').is_file() else None
+        prod_sha = (sysroot / 'product/etc/selinux/product_sepolicy_and_mapping.sha256').read_text(errors='replace').strip() \
+            if (sysroot / 'product/etc/selinux/product_sepolicy_and_mapping.sha256').is_file() else None
         for p in ('/vendor/etc/selinux/precompiled_sepolicy', '/odm/etc/selinux/precompiled_sepolicy'):
-            if img_stat_kind(images['vendor'], p) if p.startswith('/vendor') else (images.get('odm') and img_stat_kind(images['odm'], p.removeprefix('/odm'))):
-                precompiled_check[p] = True
+            local_p = sysroot / p.lstrip('/')
+            if local_p.is_file():
+                p_plat = sysroot / (p.lstrip('/') + '.plat_sepolicy_and_mapping.sha256')
+                p_prod = sysroot / (p.lstrip('/') + '.product_sepolicy_and_mapping.sha256')
+                p_plat_v = p_plat.read_text(errors='replace').strip() if p_plat.is_file() else None
+                p_prod_v = p_prod.read_text(errors='replace').strip() if p_prod.is_file() else None
+                precompiled_check[p] = {
+                    'present': True,
+                    'plat_match': bool(plat_sha and plat_sha == p_plat_v),
+                    'prod_match': bool(prod_sha and prod_sha == p_prod_v),
+                }
 
-        # Run real /system/bin/secilc via qemu-aarch64-static (prefer chroot with sudo when available)
+        # Run real /system/bin/secilc via qemu-aarch64-static (prefer chroot + /proc with sudo when available)
         secilc_res = {'executed': False}
         secilc_host = sysroot / 'system/bin/secilc'
         if qemu and (secilc_host.is_file() or secilc_host.is_symlink()):
             (sysroot / 'dev/null').write_bytes(b'')
+            (sysroot / 'sys/fs/selinux/null').write_bytes(b'')
             use_chroot = False
+            proc_mounted = False
             if os.environ.get('GITHUB_ACTIONS') == 'true' and shutil.which('sudo'):
                 qemu_dst = sysroot / 'qemu-aarch64-static'
                 shutil.copy2(qemu, qemu_dst)
                 os.chmod(qemu_dst, 0o755)
+                mnt_res = subprocess.run(
+                    ['sudo', 'mount', '-t', 'proc', 'proc', str(sysroot / 'proc')],
+                    capture_output=True, text=True, check=False, timeout=30,
+                )
+                proc_mounted = (mnt_res.returncode == 0)
                 use_chroot = True
 
-            def _exec_secilc():
-                if use_chroot:
-                    cmd_c = ['sudo', 'chroot', str(sysroot), '/qemu-aarch64-static', '/system/bin/secilc'] + cil_args
-                    return subprocess.run(cmd_c, capture_output=True, text=True, check=False, timeout=120)
-                fixed_cmd = [qemu, '-L', str(sysroot), str(secilc_host)] + [
-                    (str(sysroot / a.lstrip('/')) if a.startswith('/') else a) for a in cil_args
-                ]
-                return subprocess.run(fixed_cmd, capture_output=True, text=True, check=False, timeout=120)
+            try:
+                def _exec_in_root(bin_path, argv):
+                    if use_chroot:
+                        cmd_c = ['sudo', 'chroot', str(sysroot), '/qemu-aarch64-static', bin_path] + argv
+                        return subprocess.run(cmd_c, capture_output=True, text=True, check=False, timeout=120)
+                    fixed_cmd = [qemu, '-L', str(sysroot), str(sysroot / bin_path.lstrip('/'))] + [
+                        (str(sysroot / a.lstrip('/')) if a.startswith('/') else a) for a in argv
+                    ]
+                    return subprocess.run(fixed_cmd, capture_output=True, text=True, check=False, timeout=120)
 
-            proc = _exec_secilc()
-            out_bin = sysroot / 'tmp/compiled_sepolicy'
-            secilc_res = {
-                'executed': True,
-                'mode': 'chroot-qemu-empty-apex' if use_chroot else 'qemu-aarch64-empty-apex',
-                'returncode': proc.returncode,
-                'stdout': proc.stdout[:8000],
-                'stderr': proc.stderr[:16000],
-                'compiled_bytes': out_bin.stat().st_size if out_bin.is_file() else 0,
-            }
-            # Fallback check: populate /apex/com.android.runtime from com.android.runtime.release & retry
-            if proc.returncode != 0:
-                for rt_name in ('com.android.runtime.release', 'com.android.runtime'):
-                    rt_base = f'{system_prefix}/apex/{rt_name}'
-                    if img_stat_kind(images['system'], rt_base) == 'directory':
-                        for ap_path, ap_kind in img_walk(images['system'], rt_base, max_depth=3):
-                            if ap_kind not in ('file', 'symlink'):
-                                continue
-                            rel = ap_path[len(rt_base):].lstrip('/')
-                            ap_data = img_read(images['system'], ap_path, limit=32 * 1024 * 1024)
-                            if ap_data is None:
-                                continue
-                            dst_ap = sysroot / 'apex/com.android.runtime' / rel
-                            dst_ap.parent.mkdir(parents=True, exist_ok=True)
-                            if ap_kind == 'symlink':
-                                if dst_ap.exists() or dst_ap.is_symlink():
-                                    dst_ap.unlink()
-                                dst_ap.symlink_to(ap_data.decode('utf-8', errors='replace'))
-                            else:
-                                dst_ap.write_bytes(ap_data)
-                                os.chmod(dst_ap, 0o755 if '/bin/' in ap_path else 0o644)
-                        break
-                proc2 = _exec_secilc()
-                secilc_res['retry_with_apex_bionic'] = {
-                    'returncode': proc2.returncode,
-                    'stdout': proc2.stdout[:8000],
-                    'stderr': proc2.stderr[:16000],
+                def _exec_secilc():
+                    return _exec_in_root('/system/bin/secilc', cil_args)
+
+                proc = _exec_secilc()
+                out_bin = sysroot / 'tmp/compiled_sepolicy'
+                secilc_res = {
+                    'executed': True,
+                    'mode': ('chroot-proc-qemu-empty-apex' if proc_mounted else 'chroot-qemu-empty-apex')
+                    if use_chroot else 'qemu-aarch64-empty-apex',
+                    'proc_mounted': proc_mounted,
+                    'returncode': proc.returncode,
+                    'stdout': proc.stdout[:8000],
+                    'stderr': proc.stderr[:16000],
                     'compiled_bytes': out_bin.stat().st_size if out_bin.is_file() else 0,
                 }
+                # Probe /system/bin/apexd --help linking under empty /apex too
+                apexd_probe = _exec_in_root('/system/bin/apexd', ['--help'])
+                secilc_res['apexd_help_rc'] = apexd_probe.returncode
+                secilc_res['apexd_help_stderr'] = apexd_probe.stderr[:1000]
+
+                # Fallback check: populate /apex/com.android.runtime from com.android.runtime.release & retry
+                if proc.returncode != 0:
+                    for rt_name in ('com.android.runtime.release', 'com.android.runtime'):
+                        rt_base = f'{system_prefix}/apex/{rt_name}'
+                        if img_stat_kind(images['system'], rt_base) == 'directory':
+                            for ap_path, ap_kind in img_walk(images['system'], rt_base, max_depth=3):
+                                if ap_kind not in ('file', 'symlink'):
+                                    continue
+                                rel = ap_path[len(rt_base):].lstrip('/')
+                                ap_data = img_read(images['system'], ap_path, limit=32 * 1024 * 1024)
+                                if ap_data is None:
+                                    continue
+                                dst_ap = sysroot / 'apex/com.android.runtime' / rel
+                                dst_ap.parent.mkdir(parents=True, exist_ok=True)
+                                if ap_kind == 'symlink':
+                                    if dst_ap.exists() or dst_ap.is_symlink():
+                                        dst_ap.unlink()
+                                    dst_ap.symlink_to(ap_data.decode('utf-8', errors='replace'))
+                                else:
+                                    dst_ap.write_bytes(ap_data)
+                                    os.chmod(dst_ap, 0o755 if '/bin/' in ap_path else 0o644)
+                            break
+                    proc2 = _exec_secilc()
+                    secilc_res['retry_with_apex_bionic'] = {
+                        'returncode': proc2.returncode,
+                        'stdout': proc2.stdout[:8000],
+                        'stderr': proc2.stderr[:16000],
+                        'compiled_bytes': out_bin.stat().st_size if out_bin.is_file() else 0,
+                    }
+            finally:
+                if proc_mounted:
+                    subprocess.run(['sudo', 'umount', '-lf', str(sysroot / 'proc')],
+                                   capture_output=True, check=False, timeout=30)
 
         # Also run host secilc if installed as independent cross-check
         host_secilc = shutil.which('secilc')
@@ -763,6 +798,8 @@ def audit_stack(boot_path, system_path, vendor_path, odm_path=None, product_path
         ('system:/etc/init/adbd.rc', images['system'], f'{sys_prefix}/etc/init/adbd.rc'),
         ('system:/etc/init/su.rc', images['system'], f'{sys_prefix}/etc/init/su.rc'),
         ('system:/bin/vndk-detect', images['system'], f'{sys_prefix}/bin/vndk-detect'),
+        ('odm:/etc/build.prop', images['odm'], '/etc/build.prop'),
+        ('odm:/build.prop', images['odm'], '/build.prop'),
         ('product:/build.prop', images['product'], '/build.prop'),
     ):
         if img is None:
@@ -773,6 +810,30 @@ def audit_stack(boot_path, system_path, vendor_path, odm_path=None, product_path
 
     # Synthesize prioritized findings list
     findings = []
+    k_info = boot_info.get('kernel_info', {})
+    if k_info.get('compressed') and (k_info.get('uncompressed_bytes') or 0) > 8 * 1024 * 1024:
+        findings.append({
+            'severity': 'FATAL',
+            'stage': 'uboot_bootm_gunzip',
+            'summary': f"Compressed Image.gz decompresses to {k_info['uncompressed_bytes']} bytes (> 8/16/24 MiB CONFIG_SYS_BOOTM_LEN hazard -> do_reset())",
+            'detail': f"image_size={k_info.get('image_size')}, compressed={k_info.get('compressed_bytes')}",
+        })
+    if k_info.get('efi_mz_header'):
+        findings.append({
+            'severity': 'HIGH',
+            'stage': 'early_kernel_head',
+            'summary': 'Kernel Image built with CONFIG_EFI=y (MZ header + arm64_dmi_init); disable EFI/DMI for Amlogic bootm',
+            'detail': 'head.S code0 injects MZ signature',
+        })
+    rd_names = set(boot_info['ramdisk_entries'])
+    missing_rd_dirs = [d for d in ('apex', 'debug_ramdisk') if d not in rd_names]
+    if missing_rd_dirs:
+        findings.append({
+            'severity': 'FATAL',
+            'stage': 'second_stage_SetupMountNamespaces',
+            'summary': f"Ramdisk missing {missing_rd_dirs} directories (without mkdir_p before mount tmpfs, MakePrivate('/apex') -> PLOG(FATAL))",
+            'detail': 'Check first_stage_init.c mkdir_p + ramdisk CPIO entries',
+        })
     sec_res = selinux.get('secilc_result', {})
     if sec_res.get('executed') and sec_res.get('returncode') != 0:
         findings.append({
@@ -890,7 +951,10 @@ def emit_notice_chunks(report, max_chunks=8, chunk_bytes=2100):
     if len(packed) > budget:
         compact['raw_snippets'] = {}
         compact['selinux'] = {
-            k: compact['selinux'].get(k) for k in ('plat_sepolicy_vers', 'cil_args', 'system_bin_elf_info', 'secilc_result', 'precompiled_found')
+            k: compact['selinux'].get(k) for k in (
+                'plat_sepolicy_vers', 'cil_args', 'system_bin_elf_info',
+                'secilc_result', 'precompiled_found', 'odm_selinux_files', 'product_selinux_files',
+            )
         }
         raw, packed = _pack(compact)
     if len(packed) > budget:
@@ -898,6 +962,12 @@ def emit_notice_chunks(report, max_chunks=8, chunk_bytes=2100):
             'findings': report['findings'],
             'fstab_amlogic': report['fstab_amlogic'],
             'properties': report['properties'],
+            'odm_files': report['odm_files'][:60],
+            'product_files': report['product_files'][:60],
+            'odm_selinux_files': report['selinux'].get('odm_selinux_files'),
+            'product_selinux_files': report['selinux'].get('product_selinux_files'),
+            'precompiled_found': report['selinux'].get('precompiled_found'),
+            'cil_args': report['selinux'].get('cil_args'),
             'selinux_result': report['selinux'].get('secilc_result'),
             'system_bin_elf_info': report['selinux'].get('system_bin_elf_info'),
             'missing_insmods': report['rc_audit'].get('missing_insmods'),

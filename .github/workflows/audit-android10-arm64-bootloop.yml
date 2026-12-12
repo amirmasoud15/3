@@ -8,10 +8,19 @@ on:
         required: false
         type: string
         default: "android10-arm64-exp-48943325827"
+      odm_file_id:
+        description: "Optional public Drive file ID for stock odm.img (MD5/size verified)"
+        required: false
+        type: string
+      product_file_id:
+        description: "Optional public Drive file ID for stock product.img (MD5/size verified)"
+        required: false
+        type: string
   push:
     branches: ["arena/cf209408-3"]
     paths:
       - "tools/audit_android10_arm64_stack.py"
+      - "tests/test_audit_android10_arm64_stack.py"
       - ".github/workflows/audit-android10-arm64-bootloop.yml"
 
 permissions:
@@ -37,7 +46,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y e2fsprogs xz-utils qemu-user-static binutils secilc || \
             sudo apt-get install --no-install-recommends -y e2fsprogs xz-utils qemu-user-static binutils
-          python3 -m pip install -q -r tools/requirements-firmware.txt
+          python3 -m pip install -q -r tools/requirements-firmware.txt gdown
           python3 -m unittest tests/test_audit_android10_arm64_stack.py -v
 
       - name: Download released experimental images (boot, system, vendor)
@@ -60,6 +69,8 @@ jobs:
         env:
           GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
           STOCK_DRIVE_FILE_IDS: ${{ secrets.STOCK_DRIVE_FILE_IDS }}
+          ODM_FILE_ID: ${{ github.event.inputs.odm_file_id || '' }}
+          PRODUCT_FILE_ID: ${{ github.event.inputs.product_file_id || '' }}
         run: |
           set -euo pipefail
           if [[ -n "$GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON" && -n "$STOCK_DRIVE_FILE_IDS" ]]; then
@@ -72,8 +83,21 @@ jobs:
           sub_exp = {k: all_exp[k] for k in ('odm.img', 'product.img')}
           fi.download(Path('.cache/audit/in'), sub_exp)
           PY
+          elif [[ -n "$ODM_FILE_ID" || -n "$PRODUCT_FILE_ID" ]]; then
+            python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tools')
+          import firmware_intake as fi
+          all_exp = fi.load_expected(Path('config/stock-firmware.json'))
+          for name, env_var in (('odm.img', 'ODM_FILE_ID'), ('product.img', 'PRODUCT_FILE_ID')):
+              fid = os.environ.get(env_var, '').strip()
+              if fid:
+                  fi.public_download(Path('.cache/audit/in'), all_exp, name, fid)
+          PY
           else
-            echo "::warning::Stock Drive secrets unavailable; running audit without odm.img/product.img"
+            echo "::warning::Stock Drive secrets/inputs unavailable; running audit without odm.img/product.img"
           fi
 
       - name: Run full bootloop forensic audit (secilc + fstab + props + rc + ELF)

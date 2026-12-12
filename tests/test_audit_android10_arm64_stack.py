@@ -116,6 +116,7 @@ class TestAuditAndroid10Arm64Stack(unittest.TestCase):
                 self.assertTrue(any('metadata' in s for s in summaries))
                 self.assertTrue(any('ro.zygote' in s for s in summaries))
                 self.assertTrue(any('insmod' in s for s in summaries))
+                self.assertTrue(any('apex' in s for s in summaries))
         finally:
             os.environ['PATH'] = old_path
 
