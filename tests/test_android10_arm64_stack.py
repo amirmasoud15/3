@@ -376,8 +376,12 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
         (ven / 'lib' / 'modules' / 'old32.ko').write_bytes(make_minimal_elf(bits=32, e_machine=40))
         (ven / 'lib' / 'hw' / 'audio.primary.amlogic.so').write_bytes(make_minimal_elf(bits=32, e_machine=40))
         (ven / 'bin' / 'hw' / 'android.hardware.audio@2.0-service').write_bytes(make_minimal_elf(bits=32, e_machine=40))
+        (ven / 'bin' / 'hw' / 'android.hardware.graphics.allocator@2.0-service').write_bytes(make_minimal_elf(bits=32, e_machine=40))
         (ven / 'etc' / 'init' / 'android.hardware.audio@2.0-service.rc').write_text(
             'service vendor.audio-hal-2-0 /vendor/bin/hw/android.hardware.audio@2.0-service\n', encoding='utf-8'
+        )
+        (ven / 'etc' / 'init' / 'android.hardware.graphics.allocator@2.0-service.rc').write_text(
+            'service vendor.gralloc-2-0 /vendor/bin/hw/android.hardware.graphics.allocator@2.0-service\n', encoding='utf-8'
         )
         (ven / 'etc' / 'init' / 'hw' / 'init.amlogic.board.rc').write_text(
             'insmod /vendor/lib/modules/mali.ko\ninsmod /vendor/lib/modules/nonexistent_legacy.ko\n', encoding='utf-8'
@@ -419,7 +423,9 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
             self.assertGreater(audit_d['elf32_count'], 0)
             self.assertEqual(audit_d['missing_required_arm64_hals'], [])
             self.assertEqual(audit_d['missing_dt_needed_elf64'], {})
-            self.assertIn('ro.zygote=zygote64_32', (dual_out / '_synthetic_vendor_dual-abi' / 'build.prop').read_text())
+            dual_bp = (dual_out / '_synthetic_vendor_dual-abi' / 'build.prop').read_text()
+            self.assertIn('ro.zygote=zygote64_32', dual_bp)
+            self.assertIn('ro.vendor.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi', dual_bp)
 
             strict_out = td / 'out_strict'
             strict = vbuild.build_vendor_arm64(
@@ -435,7 +441,10 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
             self.assertEqual(audit_s['ko_elf64_count'], 39)
             self.assertEqual(audit_s['elf32_count'], 0)
             self.assertEqual(audit_s['missing_required_arm64_hals'], [])
-            self.assertFalse((strict_out / '_synthetic_vendor_strict-arm64' / 'etc' / 'init' / 'android.hardware.audio@2.0-service.rc').exists())
+            strict_root = strict_out / '_synthetic_vendor_strict-arm64'
+            self.assertFalse((strict_root / 'etc' / 'init' / 'android.hardware.audio@2.0-service.rc').exists())
+            self.assertTrue((strict_root / 'etc' / 'init' / 'android.hardware.graphics.allocator@2.0-service.rc').exists())
+            self.assertIn('ro.vendor.product.cpu.abilist=arm64-v8a', (strict_root / 'build.prop').read_text())
 
     def test_vendor_audit_rejects_unresolved_dt_needed(self):
         with tempfile.TemporaryDirectory() as td:

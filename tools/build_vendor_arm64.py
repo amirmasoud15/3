@@ -176,7 +176,11 @@ def update_vendor_props(vendor_root, mode):
             'ro.product.cpu.abilist': 'arm64-v8a,armeabi-v7a,armeabi',
             'ro.product.cpu.abilist64': 'arm64-v8a',
             'ro.product.cpu.abilist32': 'armeabi-v7a,armeabi',
+            'ro.vendor.product.cpu.abilist': 'arm64-v8a,armeabi-v7a,armeabi',
+            'ro.vendor.product.cpu.abilist64': 'arm64-v8a',
+            'ro.vendor.product.cpu.abilist32': 'armeabi-v7a,armeabi',
             'ro.hardware.egl': 'mali',
+            'ro.vendor.graphics.egl': 'mali',
             'ro.opengles.version': '131072',
             'ro.vendor.build.abi': 'arm64-v8a',
         }
@@ -186,7 +190,11 @@ def update_vendor_props(vendor_root, mode):
             'ro.product.cpu.abilist': 'arm64-v8a',
             'ro.product.cpu.abilist64': 'arm64-v8a',
             'ro.product.cpu.abilist32': '',
+            'ro.vendor.product.cpu.abilist': 'arm64-v8a',
+            'ro.vendor.product.cpu.abilist64': 'arm64-v8a',
+            'ro.vendor.product.cpu.abilist32': '',
             'ro.hardware.egl': 'mali',
+            'ro.vendor.graphics.egl': 'mali',
             'ro.opengles.version': '131072',
             'ro.vendor.build.abi': 'arm64-v8a',
         }
@@ -258,10 +266,11 @@ def update_amlogic_module_rcs(vendor_root, installed_modules):
     return touched
 
 
-def apply_strict_arm64_pruning(vendor_root):
+def apply_strict_arm64_pruning(vendor_root, replaced_overlay_rels=()):
     """Strip all ELF32 binaries/shared libraries from vendor_root (for strict-arm64 mode)."""
     removed_elf32 = []
     removed_services = set()
+    replaced_set = set(replaced_overlay_rels)
 
     for p in sorted(vendor_root.rglob('*')):
         if p.is_symlink() or not p.is_file():
@@ -271,12 +280,13 @@ def apply_strict_arm64_pruning(vendor_root):
             continue
         info = parse_elf_full(p)
         if info and info['bits'] == 32:
-            if rel.startswith('bin/'):
+            if rel.startswith('bin/') and rel not in replaced_set:
                 removed_services.add('/vendor/' + rel)
             p.unlink()
             removed_elf32.append(rel)
 
     # Also prune orphaned .rc files referencing removed ELF32 service binaries
+    # (never prune .rc files whose service binary is being replaced by an ELF64 overlay!)
     init_dir = vendor_root / 'etc' / 'init'
     disabled_rcs = []
     if init_dir.is_dir() and removed_services:
@@ -634,8 +644,14 @@ def build_vendor_arm64(
         # Step 1: Delete 32-bit .ko modules & install 39 stripped ELF64 .ko modules first to reclaim space
         installed_kos = install_arm64_kernel_modules(vendor_root, deliverables_dir)
         touched_rcs = update_amlogic_module_rcs(vendor_root, installed_kos)
-        # Step 2: In strict-arm64 mode, remove all ELF32 files first
-        pruned = apply_strict_arm64_pruning(vendor_root) if mode == 'strict-arm64' else {}
+        # Step 2: In strict-arm64 mode, remove ELF32 files while preserving .rc files for replaced ELF64 services
+        overlay_rels = set(EXEC_SELINUX_LABELS)
+        if hal_overlay_dir is not None and Path(hal_overlay_dir).is_dir():
+            ovl_base = Path(hal_overlay_dir)
+            overlay_rels.update(
+                p.relative_to(ovl_base).as_posix() for p in ovl_base.rglob('*') if p.is_file()
+            )
+        pruned = apply_strict_arm64_pruning(vendor_root, overlay_rels) if mode == 'strict-arm64' else {}
         # Step 3: Install core 64-bit HAL overlay + Mali-450 r8p0
         copied_hals = apply_overlay(vendor_root, hal_overlay_dir)
         # Step 4: Install optional 64-bit media/stagefright prebuilts if free space and DT_NEEDED permit
