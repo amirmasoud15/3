@@ -361,6 +361,7 @@ def build_arm64_android10_ramdisk_and_boot(
     system_image_path=None,
     system_rc_dir=None,
     allow_synthetic=False,
+    include_ramdisk_modules=False,
 ):
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -403,7 +404,7 @@ def build_arm64_android10_ramdisk_and_boot(
         # Assemble clean 64-bit Android 10 ramdisk CPIO entries
         new_entries = []
         seen = set()
-        drop_entries = {'sbin/charger', 'init.zygote32.rc'}
+        drop_entries = {'sbin/charger', 'init.zygote32.rc', 'init.recovery.amlogic.rc'}
         for entry in stock_entries:
             name = entry['name']
             if name in drop_entries:
@@ -441,23 +442,47 @@ def build_arm64_android10_ramdisk_and_boot(
             })
             seen.add('fstab.amlogic')
 
-        # Ensure /lib and /lib/modules + all 39 stripped ELF64 .ko modules
-        for d in ('lib', 'lib/modules'):
+        # Ensure Android 10 stage-1 / mount-namespace directories exist in ramdisk rootfs
+        required_android10_dirs = (
+            'apex',
+            'debug_ramdisk',
+            'config',
+            'mnt',
+            'mnt/vendor',
+            'mnt/product',
+            'mnt/runtime',
+            'mnt/runtime/default',
+            'mnt/runtime/read',
+            'mnt/runtime/write',
+            'mnt/runtime/full',
+            'mnt/runtime/full/self',
+            'lib',
+            'lib/modules',
+        )
+        ensured_dirs = []
+        for d in required_android10_dirs:
             if d not in seen:
                 new_entries.append({'name': d, 'mode': 0o040755, 'uid': 0, 'gid': 0, 'data': b''})
                 seen.add(d)
-        for mod_path in mod_files:
-            rel = f'lib/modules/{mod_path.name}'
-            if rel in seen:
-                new_entries = [e for e in new_entries if e['name'] != rel]
-            new_entries.append({
-                'name': rel,
-                'mode': 0o100644,
-                'uid': 0,
-                'gid': 0,
-                'data': mod_path.read_bytes(),
-            })
-            seen.add(rel)
+                ensured_dirs.append(d)
+
+        # Stage ELF64 .ko modules in ramdisk ONLY when explicitly requested; by default all
+        # modules load from vendor.img:/lib/modules/, saving ~3.4 MiB gz / ~5.8 MiB RAM.
+        staged_ko_count = 0
+        if include_ramdisk_modules:
+            for mod_path in mod_files:
+                rel = f'lib/modules/{mod_path.name}'
+                if rel in seen:
+                    new_entries = [e for e in new_entries if e['name'] != rel]
+                new_entries.append({
+                    'name': rel,
+                    'mode': 0o100644,
+                    'uid': 0,
+                    'gid': 0,
+                    'data': mod_path.read_bytes(),
+                })
+                seen.add(rel)
+                staged_ko_count += 1
 
     # Strict ELF audit on EVERY single entry inside the 64-bit ramdisk
     elf32_files = []
@@ -510,7 +535,9 @@ def build_arm64_android10_ramdisk_and_boot(
             'entry_count': len(new_entries),
             'elf32_count': len(elf32_files),
             'elf64_count': len(elf64_files),
-            'staged_ko_count': len(mod_files),
+            'include_ramdisk_modules': bool(include_ramdisk_modules),
+            'staged_ko_count': staged_ko_count,
+            'ensured_android10_dirs': ensured_dirs,
             'dropped_legacy_entries': sorted(drop_entries),
             'reconciled_rc_files': ['init.rc', 'init.environ.rc', 'ueventd.rc', 'fstab.amlogic'],
         },
@@ -542,6 +569,8 @@ def main():
     parser.add_argument('--system-rc-dir', type=Path)
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--allow-synthetic', action='store_true')
+    parser.add_argument('--include-ramdisk-modules', action='store_true',
+                        help='Also embed all ELF64 .ko modules under /lib/modules in ramdisk (default: false; load from /vendor/lib/modules)')
     args = parser.parse_args()
 
     report = build_arm64_android10_ramdisk_and_boot(
@@ -553,6 +582,7 @@ def main():
         system_image_path=args.system,
         system_rc_dir=args.system_rc_dir,
         allow_synthetic=args.allow_synthetic,
+        include_ramdisk_modules=args.include_ramdisk_modules,
     )
     print(json.dumps(report, indent=2))
     return 0

@@ -117,6 +117,20 @@ class TestAuditAndroid10Arm64Stack(unittest.TestCase):
                 self.assertTrue(any('ro.zygote' in s for s in summaries))
                 self.assertTrue(any('insmod' in s for s in summaries))
                 self.assertTrue(any('apex' in s for s in summaries))
+                self.assertFalse(any(f['stage'] == 'uboot_bootm_gunzip' for f in report['findings']))
+
+                # Verify uboot_bootm_gunzip size thresholds (28 MiB MEDIUM, 34 MiB FATAL)
+                for sz, exp_sev in ((28 * 1024 * 1024, 'MEDIUM'), (34 * 1024 * 1024, 'FATAL')):
+                    struct.pack_into('<Q', img_hdr, 16, sz)
+                    big_gz = gzip.compress(bytes(img_hdr) + b'\x00' * (sz - len(img_hdr)), mtime=0)
+                    big_boot, _ = aaudit.rboot.pack_arm64_boot_image(
+                        parts['raw_header_template'], big_gz, ramdisk_gz, parts['second']
+                    )
+                    big_p = td / f'boot_{sz}.img'
+                    big_p.write_bytes(big_boot)
+                    big_rep = aaudit.audit_stack(big_p, sys_img, ven_img, product_path=prod_img, run_secilc=False)
+                    gunzip_f = [f for f in big_rep['findings'] if f['stage'] == 'uboot_bootm_gunzip']
+                    self.assertEqual([f['severity'] for f in gunzip_f], [exp_sev])
         finally:
             os.environ['PATH'] = old_path
 

@@ -564,6 +564,25 @@ static int run_watchdogd(int argc, char **argv) {
     return 0;
 }
 
+#ifndef FIRST_STAGE_HOST_TEST
+static void mount_or_log(const char *src, const char *dst, const char *fstype,
+                         unsigned long flags, const char *data, bool ensure_dir) {
+    if (ensure_dir && mkdir_p(dst, 0755) != 0) {
+        klog(3, "mkdir_p(%s) failed: %s", dst, strerror(errno));
+    }
+    if (mount(src, dst, fstype, flags, data) != 0) {
+        klog(3, "mount(%s -> %s, type=%s) failed: %s",
+             src, dst, fstype, strerror(errno));
+    }
+}
+
+static void mknod_or_log(const char *path, mode_t mode, dev_t dev) {
+    if (mknod(path, mode, dev) != 0 && errno != EEXIST) {
+        klog(3, "mknod(%s) failed: %s", path, strerror(errno));
+    }
+}
+#endif /* !FIRST_STAGE_HOST_TEST */
+
 int main(int argc, char **argv) {
     if (argc > 0 && argv[0]) {
         const char *prog = strrchr(argv[0], '/');
@@ -577,35 +596,15 @@ int main(int argc, char **argv) {
     clearenv();
     setenv("PATH", "/sbin:/system/sbin:/system/bin:/system/xbin:/vendor/bin:/vendor/xbin:/odm/bin:/product/bin", 1);
 
-    if (mount("tmpfs", "/dev", "tmpfs", MS_NOSUID, "mode=0755") != 0) {}
-    mkdir("/dev/pts", 0755);
-    mkdir("/dev/socket", 0755);
-    if (mount("devpts", "/dev/pts", "devpts", 0, NULL) != 0) {}
+    mkdir_p("/dev", 0755);
+    int dev_mount_rc = mount("tmpfs", "/dev", "tmpfs", MS_NOSUID, "mode=0755");
+    int dev_mount_err = (dev_mount_rc != 0) ? errno : 0;
+    mkdir_p("/dev/pts", 0755);
+    mkdir_p("/dev/socket", 0755);
 
-    if (mount("proc", "/proc", "proc", 0, "hidepid=2,gid=3009") != 0) {}
-    if (chmod("/proc/cmdline", 0440) != 0) {}
-    gid_t groups[] = {AID_READPROC};
-    if (setgroups(1, groups) != 0) {}
-
-    if (mount("sysfs", "/sys", "sysfs", 0, NULL) != 0) {}
-    if (mount("selinuxfs", "/sys/fs/selinux", "selinuxfs", 0, NULL) != 0) {}
-
-    if (mknod("/dev/kmsg", S_IFCHR | 0600, makedev(1, 11)) != 0) {}
-    if (mknod("/dev/random", S_IFCHR | 0666, makedev(1, 8)) != 0) {}
-    if (mknod("/dev/urandom", S_IFCHR | 0666, makedev(1, 9)) != 0) {}
-    if (mknod("/dev/ptmx", S_IFCHR | 0666, makedev(5, 2)) != 0) {}
-    if (mknod("/dev/null", S_IFCHR | 0666, makedev(1, 3)) != 0) {}
-    if (mknod("/dev/tty", S_IFCHR | 0666, makedev(5, 0)) != 0) {}
-    if (mknod("/dev/ttyS0", S_IFCHR | 0660, makedev(4, 64)) != 0) {}
-
-    if (mount("tmpfs", "/mnt", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
-              "mode=0755,uid=0,gid=1000") != 0) {}
-    mkdir("/mnt/vendor", 0755);
-    mkdir("/mnt/product", 0755);
-    if (mount("tmpfs", "/apex", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
-              "mode=0755,uid=0,gid=0") != 0) {}
-    if (mount("tmpfs", "/debug_ramdisk", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
-              "mode=0755,uid=0,gid=0") != 0) {}
+    (void)mknod("/dev/kmsg", S_IFCHR | 0600, makedev(1, 11));
+    (void)mknod("/dev/kmsg_debug", S_IFCHR | 0622, makedev(1, 11));
+    (void)mknod("/dev/null", S_IFCHR | 0666, makedev(1, 3));
 
     int devnull = open("/dev/null", O_RDWR);
     if (devnull >= 0) {
@@ -617,6 +616,47 @@ int main(int argc, char **argv) {
 
     klog_open();
     klog(6, "ARM64 Android 10 first stage init started (PID %d)", (int)getpid());
+    if (dev_mount_rc != 0) {
+        klog(3, "mount(tmpfs -> /dev) failed: %s", strerror(dev_mount_err));
+    }
+
+    mknod_or_log("/dev/random", S_IFCHR | 0666, makedev(1, 8));
+    mknod_or_log("/dev/urandom", S_IFCHR | 0666, makedev(1, 9));
+    mknod_or_log("/dev/ptmx", S_IFCHR | 0666, makedev(5, 2));
+    mknod_or_log("/dev/tty", S_IFCHR | 0666, makedev(5, 0));
+    mknod_or_log("/dev/ttyS0", S_IFCHR | 0660, makedev(4, 64));
+
+    mount_or_log("devpts", "/dev/pts", "devpts", 0, NULL, true);
+
+    mount_or_log("proc", "/proc", "proc", 0, "hidepid=2,gid=3009", true);
+    if (chmod("/proc/cmdline", 0440) != 0) {
+        klog(4, "chmod(/proc/cmdline) failed: %s", strerror(errno));
+    }
+    gid_t groups[] = {AID_READPROC};
+    if (setgroups(1, groups) != 0) {
+        klog(4, "setgroups(AID_READPROC) failed: %s", strerror(errno));
+    }
+
+    mount_or_log("sysfs", "/sys", "sysfs", 0, NULL, true);
+    mount_or_log("selinuxfs", "/sys/fs/selinux", "selinuxfs", 0, NULL,
+                 access("/sys/fs/selinux", F_OK) != 0);
+
+    mount_or_log("tmpfs", "/mnt", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
+                 "mode=0755,uid=0,gid=1000", true);
+    mkdir_p("/mnt/vendor", 0755);
+    mkdir_p("/mnt/product", 0755);
+    mkdir_p("/mnt/runtime/default/self", 0755);
+    mkdir_p("/mnt/runtime/read/self", 0755);
+    mkdir_p("/mnt/runtime/write/self", 0755);
+    mkdir_p("/mnt/runtime/full/self", 0755);
+
+    mount_or_log("tmpfs", "/apex", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
+                 "mode=0755,uid=0,gid=0", true);
+    mount_or_log("tmpfs", "/debug_ramdisk", "tmpfs", MS_NOEXEC | MS_NOSUID | MS_NODEV,
+                 "mode=0755,uid=0,gid=0", true);
+    if (mkdir_p("/config", 0755) != 0) {
+        klog(4, "mkdir_p(/config) failed: %s", strerror(errno));
+    }
 
     if (!do_first_stage_mount()) {
         klog(3, "Fatal: early partition mount failed; sleeping 10s before exit");

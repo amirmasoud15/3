@@ -167,20 +167,23 @@ def unpack_boot_image(boot_path):
     """Parse Android boot v1 header, kernel Image header, and ramdisk CPIO entries."""
     raw = Path(boot_path).read_bytes()
     parts = rboot.unpack_stock_boot_header_and_sections(raw)
-    kernel_gz = raw[parts['page_size']:parts['page_size'] + parts['kernel_size']]
-    kernel_raw = gzip.decompress(kernel_gz)
+    kernel_blob = raw[parts['page_size']:parts['page_size'] + parts['kernel_size']]
+    is_compressed = kernel_blob[:2] == b'\x1f\x8b'
+    kernel_raw = gzip.decompress(kernel_blob) if is_compressed else kernel_blob
     k_info = {}
     if len(kernel_raw) >= 64 and kernel_raw[56:60] == b'ARM\x64':
         text_off, img_size, flags = struct.unpack_from('<QQQ', kernel_raw, 8)
         k_info = {
             'magic': 'ARM64',
-            'compressed_bytes': len(kernel_gz),
+            'compressed': is_compressed,
+            'compressed_bytes': len(kernel_blob),
             'uncompressed_bytes': len(kernel_raw),
             'text_offset': hex(text_off),
             'image_size': hex(img_size),
             'image_size_bytes': img_size,
             'end_phys_addr': hex(parts['kernel_addr'] + img_size),
             'flags': hex(flags),
+            'efi_mz_header': kernel_raw[:2] == b'MZ',
         }
     entries = rboot.parse_cpio_newc(parts['ramdisk_cpio'])
     by_name = {e['name']: e for e in entries}
@@ -811,11 +814,18 @@ def audit_stack(boot_path, system_path, vendor_path, odm_path=None, product_path
     # Synthesize prioritized findings list
     findings = []
     k_info = boot_info.get('kernel_info', {})
-    if k_info.get('compressed') and (k_info.get('uncompressed_bytes') or 0) > 8 * 1024 * 1024:
+    if k_info.get('compressed') and (k_info.get('uncompressed_bytes') or 0) > 32 * 1024 * 1024:
         findings.append({
             'severity': 'FATAL',
             'stage': 'uboot_bootm_gunzip',
-            'summary': f"Compressed Image.gz decompresses to {k_info['uncompressed_bytes']} bytes (> 8/16/24 MiB CONFIG_SYS_BOOTM_LEN hazard -> do_reset())",
+            'summary': f"Compressed Image.gz decompresses to {k_info['uncompressed_bytes']} bytes (> 32 MiB; risks CONFIG_SYS_BOOTM_LEN/MALLOC overrun -> do_reset())",
+            'detail': f"image_size={k_info.get('image_size')}, compressed={k_info.get('compressed_bytes')}",
+        })
+    elif k_info.get('compressed') and (k_info.get('uncompressed_bytes') or 0) > 26 * 1024 * 1024:
+        findings.append({
+            'severity': 'MEDIUM',
+            'stage': 'uboot_bootm_gunzip',
+            'summary': f"Compressed Image.gz decompresses to {k_info['uncompressed_bytes']} bytes (> 26 MiB; larger than stock arm64-pie 25.3 MiB)",
             'detail': f"image_size={k_info.get('image_size')}, compressed={k_info.get('compressed_bytes')}",
         })
     if k_info.get('efi_mz_header'):
