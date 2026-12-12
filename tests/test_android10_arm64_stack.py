@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 import build_android10_arm64_ramdisk_boot as rboot  # noqa: E402
 import build_vendor_arm64 as vbuild  # noqa: E402
+import patch_android10_arm64_dump as dpatch  # noqa: E402
 
 
 def make_minimal_elf(bits=64, e_type=2, e_machine=183, pt_types=(1,), needed=()):
@@ -531,6 +532,229 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
             self.assertEqual(rep['optional_media_accepted'], ['lib64/libok.so'])
             self.assertIn('lib64/libbad.so', rep['optional_media_skipped_dt_needed'])
             self.assertTrue((out_dir / 'hal-system-audit.json').is_file())
+
+
+class TestAndroid10Arm64DumpPatcher(unittest.TestCase):
+    def _build_synthetic_arm64_boot_img(self, size_bytes):
+        # Construct valid ARM64 Image header (magic 'ARMd' at offset 56, 64-bit LE, Amlogic text_offset=0x1080000)
+        raw_img = bytearray(65536)
+        struct.pack_into('<IIQQQQQQ', raw_img, 0, 0x14000010, 0, 0x1080000, len(raw_img), 0, 0, 0, 0)
+        raw_img[56:60] = b'ARM\x64'
+        kernel_gz = gzip.compress(bytes(raw_img), compresslevel=6, mtime=0)
+
+        init_elf = make_minimal_elf(bits=64, e_type=2, e_machine=183, pt_types=(1,))
+        entries = [
+            {'name': 'init', 'mode': 0o100750, 'data': init_elf},
+            {'name': 'lib', 'mode': 0o040755, 'data': b''},
+            {'name': 'lib/modules', 'mode': 0o040755, 'data': b''},
+            {'name': 'lib/modules/mali.ko', 'mode': 0o100644, 'data': make_minimal_elf(bits=64, e_type=1, e_machine=183, pt_types=())},
+        ]
+        ramdisk_gz = gzip.compress(rboot.build_cpio_newc(entries), compresslevel=6, mtime=0)
+        second = b'AML_' + b'\x00' * 4092
+
+        hdr = bytearray(2048)
+        hdr[:8] = b'ANDROID!'
+        struct.pack_into(
+            '<9I', hdr, 8,
+            len(kernel_gz), 0x1080000,
+            len(ramdisk_gz), 0x1000000,
+            len(second), 0x10F0000,
+            0x01000100, 2048, 1,
+        )
+
+        def pad(blob):
+            rem = len(blob) % 2048
+            return blob + (b'\x00' * (2048 - rem) if rem else b'')
+
+        blob = bytes(hdr) + pad(kernel_gz) + pad(ramdisk_gz) + pad(second)
+        if len(blob) > size_bytes:
+            raise AssertionError('synthetic boot exceeds size_bytes')
+        return blob + b'\x00' * (size_bytes - len(blob))
+
+    def _build_synthetic_mpt_backup(self, path, layout, marker_map):
+        total = layout['backup_bytes']
+        with path.open('wb') as fh:
+            fh.truncate(total)
+            for name, payload in marker_map.items():
+                part = next(p for p in layout['partitions'] if p['name'] == name)
+                fh.seek(part['offset_bytes'])
+                fh.write(payload)
+
+            # Write valid Amlogic MPT v01.00.00 (version-1 checksum = sum(words[:10]) * count)
+            raw = bytearray()
+            for p in layout['partitions']:
+                nm = p['name'].encode('ascii')[:16].ljust(16, b'\x00')
+                raw.extend(struct.pack('<16sQQI4x', nm, p['size_bytes'], p['offset_bytes'], p['flags']))
+            words = struct.unpack('<' + 'I' * (len(raw) // 4), raw)
+            checksum = (sum(words[:10]) * len(layout['partitions'])) & 0xffffffff
+            hdr = struct.pack('<4s12sII', b'MPT\0', b'01.00.00'.ljust(12, b'\0'), len(layout['partitions']), checksum)
+            fh.seek(layout['mpt_offset'])
+            fh.write(hdr + raw)
+
+    def test_preflight_and_full_stream_patch(self):
+        import hashlib
+        mke2fs = shutil.which('mke2fs') or '/sbin/mke2fs'
+        debugfs = shutil.which('debugfs') or '/sbin/debugfs'
+        e2fsck = shutil.which('e2fsck') or '/sbin/e2fsck'
+        tune2fs = shutil.which('tune2fs') or '/sbin/tune2fs'
+        if not all(Path(p).is_file() for p in (mke2fs, debugfs, e2fsck, tune2fs)):
+            self.skipTest('e2fsprogs unavailable')
+
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            # Compact synthetic 20-partition layout preserving all canonical names
+            # (data & cache >= 33 MiB for fresh_ext4 minimum)
+            names_sizes = [
+                ('bootloader', 65536, 0),
+                ('reserved', 131072, 0),
+                ('cache', 34 * 1024 * 1024, 2),
+                ('env', 65536, 0),
+                ('logo', 65536, 1),
+                ('recovery', 65536, 1),
+                ('misc', 65536, 1),
+                ('dtbo', 65536, 1),
+                ('cri_data', 65536, 2),
+                ('param', 65536, 2),
+                ('boot', 512 * 1024, 1),
+                ('rsv', 65536, 1),
+                ('metadata', 65536, 1),
+                ('vbmeta', 65536, 1),
+                ('tee', 65536, 1),
+                ('vendor', 8 * 1024 * 1024, 1),
+                ('odm', 65536, 1),
+                ('system', 8 * 1024 * 1024, 1),
+                ('product', 65536, 1),
+                ('data', 34 * 1024 * 1024, 4),
+            ]
+            cursor = 0
+            parts = []
+            mpt_offset = None
+            for name, sz, fl in names_sizes:
+                if name == 'reserved':
+                    mpt_offset = cursor
+                parts.append({'name': name, 'offset_bytes': cursor, 'size_bytes': sz, 'flags': fl})
+                cursor += sz
+
+            layout = {
+                'backup_bytes': cursor,
+                'mpt_offset': mpt_offset,
+                'mpt_version': '01.00.00',
+                'partition_count': len(parts),
+                'partitions': parts,
+            }
+            p_map = {p['name']: p for p in parts}
+
+            markers = {
+                'bootloader': b'BOOTLDR!' * 100,
+                'logo': b'LOGO_BMP' * 100,
+                'recovery': b'RECOVERY' * 100,
+                'dtbo': b'DTBO_IMG' * 100,
+                'vbmeta': b'AVB0_DAT' * 100,
+                'misc': b'boot-recovery\x00' + b'M' * 4096,
+                'metadata': b'OLD_META' * 100,
+                'odm': b'ODM_KEEP' * 100,
+            }
+            raw_backup = td / 'stock_backup.raw.img'
+            self._build_synthetic_mpt_backup(raw_backup, layout, markers)
+            gz_backup = td / 'stock_backup.img.gz'
+            with raw_backup.open('rb') as src, gzip.open(gz_backup, 'wb', compresslevel=1) as dst:
+                shutil.copyfileobj(src, dst)
+
+            prot_md5s = {}
+            with raw_backup.open('rb') as fh:
+                for k in ('bootloader', 'logo', 'dtbo', 'recovery', 'vbmeta'):
+                    fh.seek(p_map[k]['offset_bytes'])
+                    prot_md5s[k] = (p_map[k]['size_bytes'], hashlib.md5(fh.read(p_map[k]['size_bytes'])).hexdigest())
+
+            # Create replacement boot, system, and vendor images
+            boot_img = td / 'boot-ARM64.img'
+            boot_bytes = self._build_synthetic_arm64_boot_img(p_map['boot']['size_bytes'])
+            boot_img.write_bytes(boot_bytes)
+
+            sys_tree = td / 'sys_tree'
+            (sys_tree / 'bin').mkdir(parents=True)
+            (sys_tree / 'bin' / 'app_process64').write_bytes(make_minimal_elf(bits=64, e_type=3, e_machine=183))
+            sys_img = td / 'system.img'
+            subprocess.run([mke2fs, '-t', 'ext4', '-d', str(sys_tree), str(sys_img), '8M'],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+            ven_tree = td / 'ven_tree'
+            (ven_tree / 'lib64' / 'egl').mkdir(parents=True)
+            (ven_tree / 'lib64' / 'hw').mkdir(parents=True)
+            (ven_tree / 'lib' / 'modules').mkdir(parents=True)
+            (ven_tree / 'etc').mkdir(parents=True)
+            elf64_so = make_minimal_elf(bits=64, e_type=3, e_machine=183)
+            (ven_tree / 'lib64' / 'egl' / 'libGLES_mali.so').write_bytes(elf64_so)
+            (ven_tree / 'lib64' / 'hw' / 'gralloc.amlogic.so').write_bytes(elf64_so)
+            (ven_tree / 'lib64' / 'libamgralloc_ext.so').write_bytes(elf64_so)
+            (ven_tree / 'lib' / 'modules' / 'mali.ko').write_bytes(make_minimal_elf(bits=64, e_type=1, e_machine=183, pt_types=()))
+            (ven_tree / 'etc' / 'fstab.amlogic').write_text(
+                '/dev/block/data /data ext4 noatime,nosuid,nodev wait,check,encryptable=footer,length=-16384,reservedsize=1M\n'
+                '/dev/block/cache /cache ext4 noatime,nosuid,nodev wait,check\n',
+                encoding='utf-8',
+            )
+            ven_img = td / 'vendor.img'
+            subprocess.run([mke2fs, '-t', 'ext4', '-d', str(ven_tree), str(ven_img), '8M'],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+            # 1. Refusing --build-untested without --reset-data-and-cache
+            with self.assertRaises(ValueError):
+                dpatch.run_patcher(
+                    gz_backup, td / 'out_missing_reset', boot_img, sys_img, ven_img,
+                    layout=layout, build_untested=True, reset_data_and_cache=False,
+                    allow_custom_system=True, protected_md5s=prot_md5s, skip_fs_space_check=True,
+                )
+
+            # 2. Refusing symlink input
+            sym_in = td / 'sym.img.gz'
+            sym_in.symlink_to(gz_backup)
+            with self.assertRaises(OSError):
+                dpatch.run_patcher(
+                    sym_in, td / 'out_sym', boot_img, sys_img, ven_img,
+                    layout=layout, build_untested=False, allow_custom_system=True,
+                    protected_md5s=prot_md5s, skip_fs_space_check=True,
+                )
+
+            # 3. Preflight-only run succeeds without creating dump
+            pre_out = td / 'out_preflight'
+            pre = dpatch.run_patcher(
+                gz_backup, pre_out, boot_img, sys_img, ven_img,
+                layout=layout, build_untested=False,
+                allow_custom_system=True, protected_md5s=prot_md5s, skip_fs_space_check=True,
+            )
+            self.assertEqual(pre['status'], 'preflight-passed-no-dump-created')
+            self.assertFalse((pre_out / 'android10-arm64-UNTESTED.img.gz').exists())
+
+            # 4. Full stream build with --build-untested + --reset-data-and-cache
+            build_out = td / 'out_full'
+            rep = dpatch.run_patcher(
+                gz_backup, build_out, boot_img, sys_img, ven_img,
+                layout=layout, build_untested=True, reset_data_and_cache=True,
+                allow_custom_system=True, protected_md5s=prot_md5s, skip_fs_space_check=True,
+            )
+            self.assertEqual(rep['status'], 'experimental-android10-arm64-dump-created')
+            self.assertTrue(rep['full_gzip_roundtrip_verified'])
+            self.assertTrue(rep['unchanged_regions_verified'])
+            self.assertFalse(rep['ready_for_flash'])
+            self.assertFalse(rep['device_tested'])
+            self.assertEqual(rep['fresh_filesystems']['data']['optional_crypto_footer_bytes'], 16384)
+            self.assertEqual(rep['fresh_filesystems']['data']['reserved_gid'], 1065)
+
+            out_gz = build_out / 'android10-arm64-UNTESTED.img.gz'
+            self.assertTrue(out_gz.is_file())
+            self.assertTrue((build_out / 'SHA256SUMS').is_file())
+            out_raw = gzip.decompress(out_gz.read_bytes())
+            self.assertEqual(len(out_raw), layout['backup_bytes'])
+
+            # Check replaced & zeroed vs preserved regions byte-for-byte
+            self.assertEqual(out_raw[p_map['boot']['offset_bytes']:p_map['boot']['offset_bytes'] + len(boot_bytes)], boot_bytes)
+            self.assertEqual(out_raw[p_map['system']['offset_bytes']:p_map['system']['offset_bytes'] + p_map['system']['size_bytes']], sys_img.read_bytes())
+            self.assertEqual(out_raw[p_map['vendor']['offset_bytes']:p_map['vendor']['offset_bytes'] + p_map['vendor']['size_bytes']], ven_img.read_bytes())
+            self.assertEqual(out_raw[p_map['metadata']['offset_bytes']:p_map['metadata']['offset_bytes'] + p_map['metadata']['size_bytes']], b'\x00' * p_map['metadata']['size_bytes'])
+            misc_off = p_map['misc']['offset_bytes']
+            self.assertEqual(out_raw[misc_off:misc_off + 2048], b'\x00' * 2048)
+            self.assertEqual(out_raw[misc_off + 2048:misc_off + 4096], b'M' * 2048)
+            self.assertEqual(out_raw[p_map['odm']['offset_bytes']:p_map['odm']['offset_bytes'] + len(markers['odm'])], markers['odm'])
 
 
 if __name__ == '__main__':

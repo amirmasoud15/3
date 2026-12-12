@@ -106,6 +106,26 @@ python3 tools/build_ddbr_arm64_boot_from_git.py \
   - **۲۳ باینری/کتابخانهٔ اصلی `ELF64` وندور + ۲۵ کتابخانهٔ رسانه‌ای اختیاری `ELF64`** (`tools/compile_arm64_vendor_hals.sh` با NDK r21+ API 29 و هدرهای `libc++` پلتفرم AOSP 10 `std::__1` و `-fno-rtti`): `libamgralloc_ext.so`, `gralloc.{amlogic,default}.so`, `mapper@2.0-impl-2.1.so`, `allocator@2.0-{impl.so,service}`, `memtrack.{amlogic,@1.0-impl,@1.0-service}`, `power.{amlogic,@1.0-impl,@1.0-service}`, `lights.default`, `light@2.0-{impl,service}`, `consumerir.amlogic`, `ir@1.0-{impl,service}`, `libge2d.so`, `libdroidaudiospdif.so`, `configstore@1.1-service`, `libwifi-hal-common-ext.so` و **`libGLES_mali.so` (`Mali-450 r8p0` ۶۴بیتی Khadas)**.
   - **ممیزی مستقیم `DT_NEEDED` روی `slim system.img` واقعی (`50235314...` از اجرای `47863909449`)**: در `tools/build_vendor_arm64.py`، کتابخانه‌های سیستم از مسیرهای `/lib64`, `/lib64/bootstrap`, `/lib64/vndk-{28,29}`, `/lib64/vndk-sp-{28,29}` و `bionic` آیپکس با `debugfs` خوانده شدند (`530` کتابخانهٔ `.so`)؛ هر **۲۳ هدف اصلی `ELF64`** دارای **۰ وابستگی گمشده (`DT_NEEDED`)** بودند، **۱۰ از ۲۵** کتابخانهٔ رسانه‌ای اختیاری `ELF64` سازگار و **۱۵** کتابخانهٔ مختص Pie به شکل خودکار فیلتر شدند (`hal-system-audit.json`).
   - **تولید `vendor-ARM64-EXPERIMENTAL.img.xz` (`dual-abi`) و `vendor-ARM64-STRICT-EXPERIMENTAL.img.xz` (`strict-arm64`) + Prerelease:** برای اجرای گام‌های `vendor.img` در GitHub Actions، پس از مرج `.github/workflows/build-android10-arm64-stack.yml` به `main` (یا تنظیم repository secrets `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON` و `STOCK_DRIVE_FILE_IDS`) ورک‌فلو را با ورودی `vendor_file_id` به‌صورت `workflow_dispatch` اجرا کنید. هیچ فایل خام firmware یا شناسهٔ Drive در مخزن ذخیره نشده است.
+  - **پچر امن دامپ کامل Android 10 ARM64 (`tools/patch_android10_arm64_dump.py`):** با دریافت `/ddbr/BACKUP-arm-64-emmc.img.gz` + `boot-ARM64-android10-EXPERIMENTAL.img` + `system.img(.xz)` + `vendor-ARM64[-STRICT]-EXPERIMENTAL.img(.xz)`، ابتدا بررسی کامل MPT/ELF64/e2fsck را انجام می‌دهد (پیش‌فرض فقط preflight بدون ساخت فایل) و در صورت دادن هر دو پرچم `--build-untested --reset-data-and-cache` یک دامپ جدید `android10-arm64-UNTESTED.img.gz` با حفظ بایت‌به‌بایت `bootloader`, `logo`, `recovery`, `dtbo`, `vbmeta`, `env`, `odm`, `product`, صفرکردن `metadata` و `misc[0:2048]` و بازسازی `data` و `cache` بر اساس `fstab.amlogic` می‌سازد (بدون دست‌زدن به `/dev/...` و با `ready_for_flash=false`).
+
+```bash
+# مرحله ۱: preflight فقط‌خواندنی (بدون تولید فایل دامپ)
+python3 tools/patch_android10_arm64_dump.py \
+  --input /ddbr/BACKUP-arm-64-emmc.img.gz \
+  --output /ddbr/android10-arm64-out \
+  --boot /ddbr/boot-ARM64-android10-EXPERIMENTAL.img \
+  --system /ddbr/system-arm64-slim.img.xz \
+  --vendor /ddbr/vendor-ARM64-EXPERIMENTAL.img.xz
+
+# مرحله ۲: ساخت دامپ آزمایشی جدید (اصل بکاپ بدون تغییر می‌ماند)
+python3 tools/patch_android10_arm64_dump.py \
+  --input /ddbr/BACKUP-arm-64-emmc.img.gz \
+  --output /ddbr/android10-arm64-build \
+  --boot /ddbr/boot-ARM64-android10-EXPERIMENTAL.img \
+  --system /ddbr/system-arm64-slim.img.xz \
+  --vendor /ddbr/vendor-ARM64-EXPERIMENTAL.img.xz \
+  --build-untested --reset-data-and-cache
+```
 
 ## Offline tests
 
