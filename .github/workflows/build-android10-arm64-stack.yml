@@ -15,11 +15,19 @@ on:
   push:
     branches: ["arena/cf209408-3"]
     paths:
+      - "config/expanded-emmc-layout-30m-2.5g.json"
       - "ports/android10-arm64/bootstrap/first_stage_init.c"
       - "tools/build_android10_arm64_ramdisk_boot.py"
       - "tools/compile_arm64_vendor_hals.sh"
       - "tools/build_vendor_arm64.py"
+      - "tools/repartition_emmc_dump.py"
+      - "tools/stock_arm64_kernel.py"
+      - "tools/patch_android10_arm64_dump.py"
+      - "tools/update_android10_arm64_dump.py"
       - "tests/test_android10_arm64_stack.py"
+      - "tests/test_repartition_emmc_dump.py"
+      - "tests/test_update_android10_arm64_dump.py"
+      - "tests/test_stock_arm64_kernel.py"
       - ".github/workflows/build-android10-arm64-stack.yml"
 
 permissions:
@@ -52,7 +60,11 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install --no-install-recommends -y flex bison libssl-dev e2fsprogs attr xz-utils
             python3 -m pip install -q -r tools/requirements-firmware.txt gdown pyelftools==0.32
-            python3 -m unittest tests/test_android10_arm64_stack.py -v
+            python3 -m unittest \
+              tests/test_android10_arm64_stack.py \
+              tests/test_repartition_emmc_dump.py \
+              tests/test_update_android10_arm64_dump.py \
+              tests/test_stock_arm64_kernel.py -v
           } > .cache/a10/logs/01-deps-tests.log 2>&1 || {
             python3 -c "from pathlib import Path; s='\n'.join(Path('.cache/a10/logs/01-deps-tests.log').read_text(errors='replace').splitlines()[-60:]); print('::error title=01-deps-tests::'+s.replace('%','%25').replace('\n','%0A'))"
             cat .cache/a10/logs/01-deps-tests.log
@@ -162,7 +174,7 @@ jobs:
           }
           cat .cache/a10/logs/04-inputs.log
 
-      - name: Build 64-bit Android 10 ramdisk and 16 MiB experimental boot.img
+      - name: Build 64-bit Android 10 ramdisk and 30 MiB experimental boot.img (raw Image)
         run: |
           set -euo pipefail
           {
@@ -172,6 +184,10 @@ jobs:
               --q-init-rc .cache/a10/inputs/q-init.rc \
               --deliverables-dir deliverables/stock-arm64-4.9.113 \
               --system .cache/a10/inputs/system.img \
+              --boot-size 31457280 \
+              --kernel-format raw \
+              --dtb-boot-mib 30 \
+              --dtb-system-mib 2560 \
               --output-dir .cache/a10/out
             cp .cache/a10/hal_out/hal-build-manifest.json .cache/a10/out/
           } > .cache/a10/logs/05-boot.log 2>&1 || {
@@ -367,8 +383,11 @@ jobs:
                       'download_url': f'{base_url}/{boot_p.name}',
                       'archive_bytes': boot_p.stat().st_size,
                       'archive_sha256': sha256(boot_p),
-                      'raw_bytes': 16777216,
+                      'raw_bytes': boot_p.stat().st_size,
                       'raw_sha256': boot_rep['boot_image']['sha256'],
+                      'kernel_format': boot_rep['boot_image'].get('kernel_format', 'raw'),
+                      'dtb_boot_mib': 30,
+                      'dtb_system_mib': 2560,
                       'compressed': False,
                   },
                   'system': {
@@ -407,13 +426,14 @@ jobs:
               '\n'.join([
                   '# Android 10 ARM64 (AArch64) Experimental Stack — GXLX2 (S905L2 / P291) [UNTESTED / NOT FOR FLASH]',
                   '',
-                  'Includes all three partition images aligned to stock eMMC partition sizes:',
-                  '- **`boot-ARM64-android10-EXPERIMENTAL.img`** (`16,777,216` bytes raw): slimmed 4.9.113 ARM64 kernel (`EFI=n`, `AMLOGIC_VMAP=n`, `RANDOMIZE_BASE=n`) + static ELF64 stage-1 `/init` (`0` ELF32, Android 10 `/apex`+`/debug_ramdisk`+`/mnt/runtime` dirs).',
-                  '- **`system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz`** (`1,610,612,736` bytes uncompressed): slim `aosp10-v222` `treble_arm64_avS`.',
+                  'Includes all three partition images aligned to the expanded eMMC partition table (`boot = 30 MiB`, `system = 2.5 GiB`):',
+                  '- **`boot-ARM64-android10-EXPERIMENTAL.img`** (`31,457,280` bytes raw = `30 MiB`): uncompressed 4.9.113 ARM64 raw `Image` (`IH_COMP_NONE`, `EFI=n`, `AMLOGIC_VMAP=n`, `RANDOMIZE_BASE=n`) + static ELF64 stage-1 `/init` (`0` ELF32, Android 10 `/apex`+`/debug_ramdisk`+`/mnt/runtime` dirs) + multi-DTB `second` patched for `boot = 30 MiB` & `system = 2.5 GiB` (`2560 MiB`).',
+                  '- **`system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz`** (`1,610,612,736` bytes uncompressed; zero-pads cleanly into `2.5 GiB` / `2,684,354,560` bytes): slim `aosp10-v222` `treble_arm64_avS`.',
                   f"- **`vendor-ARM64-EXPERIMENTAL.img.xz`** (`335,544,320` bytes uncompressed, `dual-abi` / `zygote64_32`): {ven_dual['details']['audit']['ko_elf64_count']} ELF64 `.ko` + 23 ELF64 HALs + Mali-450 `r8p0` 64-bit + stock `:32` binderized HALs.",
                   '- **`vendor-ARM64-STRICT-EXPERIMENTAL.img.xz`** (`335,544,320` bytes uncompressed, `strict-arm64` / `zygote64`): 0 `ELF32` across vendor.',
-                  '- **`android10-arm64-release-manifest.json`**: exact download URLs + SHA-256 manifest for `tools/patch_android10_arm64_dump.py --release-tag`.',
+                  '- **`android10-arm64-release-manifest.json`**: exact download URLs + SHA-256 manifest for `tools/repartition_emmc_dump.py` / `tools/patch_android10_arm64_dump.py` / `tools/update_android10_arm64_dump.py`.',
                   '',
+                  '- **Partitioning note**: Apply `tools/repartition_emmc_dump.py` first on a stock 16M/1.5G dump (`config/expanded-emmc-layout-30m-2.5g.json`) so `MPT`, both `reserved` `aml_dtb_rsv` copies, and `boot` `second` DTB agree on `boot=30M`, `system=2560M`, `data=10234M`.',
                   '- **Hardware status:** `ready_for_flash=false` / `device_tested=false`.',
                   '',
               ]),

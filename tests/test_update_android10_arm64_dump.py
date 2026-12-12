@@ -74,10 +74,12 @@ def _make_cpio_gz(entries):
     return buf.getvalue()
 
 
-def _make_arm64_boot(kernel_seed=b'K1', dtb_seed=b'DTB1', init_extra=b''):
+def _make_arm64_boot(kernel_seed=b'K1', dtb_seed=b'DTB1', init_extra=b'', raw_kernel=False, boot_size=BOOT_SIZE):
     page = 2048
     align = lambda n: ((n + page - 1) // page) * page
     kernel = _make_arm64_image_gz(kernel_seed)
+    if raw_kernel:
+        kernel = gzip.decompress(kernel)
     init_blob = _make_static_elf64() + init_extra
     ramdisk = _make_cpio_gz([('init', 0o100755, init_blob)])
     second = (dtb_seed * 128)[:2048]
@@ -97,7 +99,7 @@ def _make_arm64_boot(kernel_seed=b'K1', dtb_seed=b'DTB1', init_extra=b''):
     for part in (kernel, ramdisk, second):
         img.extend(part)
         img.extend(bytes(align(len(part)) - len(part)))
-    img.extend(bytes(BOOT_SIZE - len(img)))
+    img.extend(bytes(boot_size - len(img)))
     return bytes(img)
 
 
@@ -112,9 +114,10 @@ def _mpt_bytes(entries):
 
 
 def _make_synthetic_dump(tmp_dir, boot_bytes, vendor_bytes=b'OLD-VENDOR', system_bytes=b'OLD-SYSTEM'):
+    boot_sz = len(boot_bytes)
     mpt_off = 512 * 1024
     boot_off = 1024 * 1024 + 4096
-    vendor_off = boot_off + BOOT_SIZE + 512 * 1024
+    vendor_off = boot_off + boot_sz + 512 * 1024
     vendor_sz = 32 * 1024 * 1024
     sys_off = vendor_off + vendor_sz + 512 * 1024
     sys_sz = 1024 * 1024
@@ -125,7 +128,7 @@ def _make_synthetic_dump(tmp_dir, boot_bytes, vendor_bytes=b'OLD-VENDOR', system
     parts = [
         {'name': 'bootloader', 'offset_bytes': 0, 'size_bytes': 262144, 'flags': 0},
         {'name': 'reserved', 'offset_bytes': mpt_off, 'size_bytes': 262144, 'flags': 0},
-        {'name': 'boot', 'offset_bytes': boot_off, 'size_bytes': BOOT_SIZE, 'flags': 1},
+        {'name': 'boot', 'offset_bytes': boot_off, 'size_bytes': boot_sz, 'flags': 1},
         {'name': 'vendor', 'offset_bytes': vendor_off, 'size_bytes': vendor_sz, 'flags': 1},
         {'name': 'system', 'offset_bytes': sys_off, 'size_bytes': sys_sz, 'flags': 1},
         {'name': 'metadata', 'offset_bytes': meta_off, 'size_bytes': 65536, 'flags': 1},
@@ -141,7 +144,7 @@ def _make_synthetic_dump(tmp_dir, boot_bytes, vendor_bytes=b'OLD-VENDOR', system
     raw = bytearray(total)
     raw[0:256] = b'BOOTLOADER-MAGIC' * 16
     raw[mpt_off:mpt_off + 24 + len(parts) * 40] = _mpt_bytes(parts)
-    raw[boot_off:boot_off + BOOT_SIZE] = boot_bytes
+    raw[boot_off:boot_off + boot_sz] = boot_bytes
     raw[vendor_off:vendor_off + len(vendor_bytes)] = vendor_bytes
     raw[sys_off:sys_off + len(system_bytes)] = system_bytes
     raw[meta_off:meta_off + 12] = b'META-BEFORE!'
@@ -364,6 +367,34 @@ class UpdateAndroid10Arm64DumpTests(unittest.TestCase):
             out = json.loads(res.stdout)
             self.assertEqual(out['status'], 'preflight-passed-no-output-written')
             self.assertEqual(out['mode'], 'boot-only')
+
+    def test_raw_uncompressed_image_on_30mib_boot_slot(self):
+        boot_30m = 30 * 1024 * 1024
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            old_boot = _make_arm64_boot(kernel_seed=b'OLD-RAW', dtb_seed=b'DTB30M', raw_kernel=True, boot_size=boot_30m)
+            new_boot = _make_arm64_boot(kernel_seed=b'NEW-RAW', dtb_seed=b'DTB30M', raw_kernel=True, boot_size=boot_30m)
+            dump_gz, orig_raw, layout = _make_synthetic_dump(tmp_p, old_boot)
+            new_boot_p = tmp_p / 'boot30m.img'
+            new_boot_p.write_bytes(new_boot)
+            out_gz = tmp_p / 'updated_30m.img.gz'
+
+            rep = updater.run_updater(
+                input_path=dump_gz,
+                output_path=out_gz,
+                boot_path=new_boot_p,
+                boot_only=True,
+                layout=layout,
+                skip_fs_space_check=True,
+            )
+            self.assertFalse(rep['boot']['kernel_compressed'])
+            self.assertEqual(rep['boot']['kernel_raw_bytes'], 4096)
+            with gzip.open(out_gz, 'rb') as fh:
+                out_raw = fh.read()
+            bo = next(p for p in layout['partitions'] if p['name'] == 'boot')['offset_bytes']
+            self.assertEqual(out_raw[bo:bo + boot_30m], new_boot)
+            self.assertEqual(out_raw[:bo], orig_raw[:bo])
+            self.assertEqual(out_raw[bo + boot_30m:], orig_raw[bo + boot_30m:])
 
 
 if __name__ == '__main__':

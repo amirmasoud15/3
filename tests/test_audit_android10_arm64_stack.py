@@ -124,7 +124,8 @@ class TestAuditAndroid10Arm64Stack(unittest.TestCase):
                     struct.pack_into('<Q', img_hdr, 16, sz)
                     big_gz = gzip.compress(bytes(img_hdr) + b'\x00' * (sz - len(img_hdr)), mtime=0)
                     big_boot, _ = aaudit.rboot.pack_arm64_boot_image(
-                        parts['raw_header_template'], big_gz, ramdisk_gz, parts['second']
+                        parts['raw_header_template'], big_gz, ramdisk_gz, parts['second'],
+                        boot_size=64 * 1024 * 1024, kernel_format='gz',
                     )
                     big_p = td / f'boot_{sz}.img'
                     big_p.write_bytes(big_boot)

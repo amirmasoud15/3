@@ -136,6 +136,9 @@ def _inspect_existing_dump(source, layout, changed_ranges):
     sys_start = sys_part['offset_bytes']
     sys_end = sys_start + sys_part['size_bytes']
     sys_hash = hashlib.sha256()
+    sys_prefix_limit = min(sys_part['size_bytes'], 1610612736)
+    sys_prefix_hash = hashlib.sha256()
+    sys_tail_nonzero = False
 
     total = 0
     whole = hashlib.sha256()
@@ -158,7 +161,16 @@ def _inspect_existing_dump(source, layout, changed_ranges):
             lo = max(sys_start, total)
             hi = min(sys_end, total + len(chunk))
             if lo < hi:
-                sys_hash.update(chunk[lo - total:hi - total])
+                sys_chunk = chunk[lo - total:hi - total]
+                sys_hash.update(sys_chunk)
+                rel = lo - sys_start
+                if rel < sys_prefix_limit:
+                    p_take = min(len(sys_chunk), sys_prefix_limit - rel)
+                    sys_prefix_hash.update(sys_chunk[:p_take])
+                    if p_take < len(sys_chunk) and any(sys_chunk[p_take:]):
+                        sys_tail_nonzero = True
+                elif any(sys_chunk):
+                    sys_tail_nonzero = True
 
             total += len(chunk)
 
@@ -166,13 +178,20 @@ def _inspect_existing_dump(source, layout, changed_ranges):
     dump_boot_bytes = bytes(dump_boot)
     dump_boot_info = _boot_header_and_dtb_info(dump_boot_bytes)
     sys_sha = sys_hash.hexdigest()
+    sys_prefix_sha = sys_prefix_hash.hexdigest()
+    pinned_match = (sys_sha == base.PINNED_SLIM_SYSTEM_SHA256) or (
+        sys_part['size_bytes'] > 1610612736
+        and sys_prefix_sha == base.PINNED_SLIM_SYSTEM_SHA256
+        and not sys_tail_nonzero
+    )
     return {
         'raw_bytes': total,
         'raw_sha256': whole.hexdigest(),
         'dump_boot_sha256': hashlib.sha256(dump_boot_bytes).hexdigest(),
         'dump_boot_info': dump_boot_info,
         'dump_system_sha256': sys_sha,
-        'dump_system_matches_pinned_aosp10': sys_sha == base.PINNED_SLIM_SYSTEM_SHA256,
+        'dump_system_prefix_sha256': sys_prefix_sha,
+        'dump_system_matches_pinned_aosp10': pinned_match,
         'preserved_ranges': [
             {'offset_bytes': o, 'size_bytes': n, 'sha256': h.hexdigest()}
             for (o, n), h in zip(kept_ranges, kept_hashes)
@@ -227,10 +246,6 @@ def run_updater(
     skip_fs_space_check=False,
     dry_run=False,
 ):
-    if layout is None:
-        layout = base.load_layout()
-    parts = {p['name']: p for p in layout['partitions']}
-
     if boot_only and vendor_path is not None:
         raise ValueError('Cannot combine --boot-only with --vendor')
     if vendor_path is not None:
@@ -259,6 +274,9 @@ def run_updater(
     }
 
     with base.open_regular(input_path) as source:
+        if layout is None:
+            layout = base.detect_layout_from_dump(source)
+        parts = {p['name']: p for p in layout['partitions']}
         initial = os.fstat(source.fileno())
         try:
             with tempfile.TemporaryDirectory(prefix='upd-', dir=work_parent) as tmp:

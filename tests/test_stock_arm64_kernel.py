@@ -201,9 +201,23 @@ class StockArm64KernelTests(unittest.TestCase):
         meta = arm64_k.verify_arm64_image_gz(img_gz)
         self.assertEqual(meta['text_offset'], 0x01080000)
 
+        raw_img = gzip.decompress(img_gz)
+        raw_meta = arm64_k.verify_arm64_raw_image(raw_img)
+        self.assertEqual(raw_meta['text_offset'], 0x01080000)
+
+        unpacked_raw, info_raw = arm64_k.unpack_arm64_kernel_payload(raw_img)
+        self.assertFalse(info_raw['compressed'])
+        self.assertEqual(unpacked_raw, raw_img)
+
+        unpacked_gz, info_gz = arm64_k.unpack_arm64_kernel_payload(img_gz)
+        self.assertTrue(info_gz['compressed'])
+        self.assertEqual(unpacked_gz, raw_img)
+
         uimage_wrapped = b'\x27\x05\x19\x56' + b'\x00' * 60 + img_gz
         with self.assertRaisesRegex(ValueError, 'no uImage wrapper'):
             arm64_k.verify_arm64_image_gz(uimage_wrapped)
+        with self.assertRaisesRegex(ValueError, 'missing ARMd magic'):
+            arm64_k.unpack_arm64_kernel_payload(uimage_wrapped)
 
     def test_align_and_pack_arm64_and_ddbr_git_roundtrip(self):
         stock_boot = _make_synthetic_stock_boot()
@@ -232,6 +246,24 @@ class StockArm64KernelTests(unittest.TestCase):
             # Confirm patch_emmc_boot_dump validates raw-Image.gz ARM64 boot cleanly
             parsed = emmc_patch.parse_and_validate_boot_image(assembled, arch='arm64')
             self.assertEqual(parsed['kernel_arch'], 'arm64')
+
+            # Confirm raw uncompressed ARM64 Image + 30 MiB boot_limit packs & validates cleanly
+            boot_30m = 30 * 1024 * 1024
+            raw_assembled, raw_report = arm64_k.align_and_pack_arm64(
+                stock_boot_bytes=stock_boot,
+                image_gz_bytes=img_gz,
+                vmlinux_elf_bytes=vmlinux_hdr,
+                module_dirs=[mod_dir],
+                strip_tool='none',
+                expected_release='4.9.113',
+                pack_raw_image=True,
+                boot_limit=boot_30m,
+            )
+            self.assertEqual(len(raw_assembled), boot_30m)
+            self.assertEqual(raw_report['boot_partition_bytes'], boot_30m)
+            self.assertIn('raw uncompressed Image', raw_report['kernel_format'])
+            parsed_raw = emmc_patch.parse_and_validate_boot_image(raw_assembled, arch='arm64', boot_limit=boot_30m)
+            self.assertEqual(parsed_raw['kernel_arch'], 'arm64')
 
             # Confirm build_ddbr_arm64_boot_from_git reproduces byte-for-byte identical boot.img
             deliv = tmp_path / 'deliverables'
