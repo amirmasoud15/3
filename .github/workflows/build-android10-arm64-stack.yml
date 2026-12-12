@@ -1,0 +1,432 @@
+name: Build Android 10 ARM64 experimental stack (NOT FOR FLASH)
+
+on:
+  workflow_dispatch:
+    inputs:
+      vendor_file_id:
+        description: "Optional public Drive file ID for stock vendor.img (MD5/size verified)"
+        required: false
+        type: string
+      publish_release:
+        description: "Publish prerelease with experimental boot, ramdisk, and vendor images"
+        required: false
+        type: boolean
+        default: true
+  push:
+    branches: ["arena/cf209408-3"]
+    paths:
+      - "ports/android10-arm64/bootstrap/first_stage_init.c"
+      - "tools/build_android10_arm64_ramdisk_boot.py"
+      - "tools/compile_arm64_vendor_hals.sh"
+      - "tools/build_vendor_arm64.py"
+      - "tests/test_android10_arm64_stack.py"
+      - ".github/workflows/build-android10-arm64-stack.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: build-android10-arm64-stack-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies and run unit tests
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/a10/logs
+          {
+            sudo apt-get update -qq
+            sudo apt-get install --no-install-recommends -y flex bison libssl-dev e2fsprogs attr xz-utils
+            python3 -m pip install -q -r tools/requirements-firmware.txt gdown pyelftools==0.32
+            python3 -m unittest tests/test_android10_arm64_stack.py -v
+          } > .cache/a10/logs/01-deps-tests.log 2>&1 || {
+            python3 -c "from pathlib import Path; s='\n'.join(Path('.cache/a10/logs/01-deps-tests.log').read_text(errors='replace').splitlines()[-60:]); print('::error title=01-deps-tests::'+s.replace('%','%25').replace('\n','%0A'))"
+            cat .cache/a10/logs/01-deps-tests.log
+            exit 1
+          }
+          tail -n 20 .cache/a10/logs/01-deps-tests.log
+
+      - name: Locate Android NDK (API 29 aarch64 clang)
+        id: ndk
+        run: |
+          set -euo pipefail
+          NDK_PATH="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}"
+          if [[ -z "$NDK_PATH" || ! -x "$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++" ]]; then
+            NDK_PATH="$(ls -d /usr/local/lib/android/sdk/ndk/* 2>/dev/null | sort -V | tail -n1 || true)"
+          fi
+          if [[ -z "$NDK_PATH" || ! -x "$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++" ]]; then
+            echo "Downloading android-ndk-r21e..."
+            mkdir -p .cache/ndk
+            curl -fsSL https://dl.google.com/android/repository/android-ndk-r21e-linux-x86_64.zip -o .cache/ndk/ndk.zip
+            unzip -q .cache/ndk/ndk.zip -d .cache/ndk
+            NDK_PATH="$PWD/.cache/ndk/android-ndk-r21e"
+          fi
+          echo "Using NDK: $NDK_PATH"
+          "$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++" --version
+          echo "ndk_dir=$NDK_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Compile static ELF64 stage-1 /init
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/a10/out .cache/a10/work
+          BIN_DIR="${{ steps.ndk.outputs.ndk_dir }}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          {
+            "$BIN_DIR/aarch64-linux-android29-clang" \
+              -static -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE \
+              ports/android10-arm64/bootstrap/first_stage_init.c \
+              -o .cache/a10/out/init
+            "$BIN_DIR/llvm-strip" --strip-all .cache/a10/out/init
+            "$BIN_DIR/llvm-readelf" -h -l .cache/a10/out/init | tee .cache/a10/out/init-elf-check.txt
+            ls -lh .cache/a10/out/init
+          } > .cache/a10/logs/02-init.log 2>&1 || {
+            python3 -c "from pathlib import Path; s='\n'.join(Path('.cache/a10/logs/02-init.log').read_text(errors='replace').splitlines()[-60:]); print('::error title=02-init::'+s.replace('%','%25').replace('\n','%0A'))"
+            cat .cache/a10/logs/02-init.log
+            exit 1
+          }
+          cat .cache/a10/logs/02-init.log
+
+      - name: Compile native ELF64 Android 10 Vendor HALs & stage Khadas 64-bit prebuilts
+        run: |
+          set -euo pipefail
+          bash tools/compile_arm64_vendor_hals.sh \
+            --ndk-dir "${{ steps.ndk.outputs.ndk_dir }}" \
+            --work-dir "$PWD/.cache/a10/hal_work" \
+            --output-dir "$PWD/.cache/a10/hal_out" \
+            > .cache/a10/logs/03-hals.log 2>&1 || {
+            python3 -c "from pathlib import Path; lines=Path('.cache/a10/logs/03-hals.log').read_text(errors='replace').splitlines(); hits=[l for l in lines if any(k in l for k in ('[build]','[ok]','[stage]','error:','FAIL','undefined','ld.lld'))]; s='\n'.join((hits or lines)[-40:])[-3500:]; print('::error title=03-hals::'+s.replace('%','%25').replace('\n','%0A'))"
+            tail -n 120 .cache/a10/logs/03-hals.log
+            exit 1
+          }
+          tail -n 40 .cache/a10/logs/03-hals.log
+
+      - name: Download slim AOSP 10 ARM64 system artifact (16081430913 / run 47863909449)
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: amirmasoud15/3
+          run-id: 47863909449
+          name: Android10-slim-experiment-UNSIGNED-NOT-FOR-FLASH
+          path: .cache/a10/slim_sys
+
+      - name: Fetch stock boot.img, LineageOS 17.1 rootdir/init.rc, and verify slim system.img
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/a10/inputs
+          {
+            python3 - <<'PY'
+          import urllib.request
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tools')
+          import prepare_android10_arm64 as p
+
+          inp = Path('.cache/a10/inputs')
+          p.download(
+              'https://api.github.com/repos/amirmasoud15/2/contents/boot.img?ref=' + p.STOCK_COMMIT,
+              inp / 'stock-boot.img', p.STOCK_SHA, 16777216,
+              ('api.github.com', 'raw.githubusercontent.com', 'objects.githubusercontent.com'),
+              {'Accept': 'application/vnd.github.raw'},
+          )
+          q_init_url = 'https://raw.githubusercontent.com/LineageOS/android_system_core/6d27634866be5b646a8cea1f9abeae902fd831e5/rootdir/init.rc'
+          data = urllib.request.urlopen(q_init_url, timeout=30).read()
+          if b'service ueventd /system/bin/ueventd' not in data:
+              raise RuntimeError('Unexpected rootdir/init.rc content')
+          (inp / 'q-init.rc').write_bytes(data)
+          print('Fetched stock-boot.img and q-init.rc cleanly')
+          PY
+
+            XZ_PATH="$(find .cache/a10/slim_sys -name '*.img.xz' | head -n1)"
+            test -n "$XZ_PATH"
+            xz -dkc "$XZ_PATH" > .cache/a10/inputs/system.img
+            echo "50235314a67f6aa2a77500a61b59c73f31f18edc9af7656503912147013ba046  .cache/a10/inputs/system.img" | sha256sum -c -
+          } > .cache/a10/logs/04-inputs.log 2>&1 || {
+            python3 -c "from pathlib import Path; s='\n'.join(Path('.cache/a10/logs/04-inputs.log').read_text(errors='replace').splitlines()[-60:]); print('::error title=04-inputs::'+s.replace('%','%25').replace('\n','%0A'))"
+            cat .cache/a10/logs/04-inputs.log
+            exit 1
+          }
+          cat .cache/a10/logs/04-inputs.log
+
+      - name: Build 64-bit Android 10 ramdisk and 16 MiB experimental boot.img
+        run: |
+          set -euo pipefail
+          {
+            python3 tools/build_android10_arm64_ramdisk_boot.py \
+              --stock-boot .cache/a10/inputs/stock-boot.img \
+              --first-stage-init .cache/a10/out/init \
+              --q-init-rc .cache/a10/inputs/q-init.rc \
+              --deliverables-dir deliverables/stock-arm64-4.9.113 \
+              --system .cache/a10/inputs/system.img \
+              --output-dir .cache/a10/out
+            cp .cache/a10/hal_out/hal-build-manifest.json .cache/a10/out/
+          } > .cache/a10/logs/05-boot.log 2>&1 || {
+            python3 -c "from pathlib import Path; s='\n'.join(Path('.cache/a10/logs/05-boot.log').read_text(errors='replace').splitlines()[-60:]); print('::error title=05-boot::'+s.replace('%','%25').replace('\n','%0A'))"
+            cat .cache/a10/logs/05-boot.log
+            exit 1
+          }
+          cat .cache/a10/logs/05-boot.log
+
+      - name: Audit ELF64 HAL overlays against slim system.img DT_NEEDED
+        run: |
+          set -euo pipefail
+          python3 tools/build_vendor_arm64.py \
+            --audit-overlays-only \
+            --hal-overlay-dir .cache/a10/hal_out/vendor_overlay \
+            --optional-media-overlay .cache/a10/hal_out/optional_media_overlay \
+            --system .cache/a10/inputs/system.img \
+            --output-dir .cache/a10/out \
+            > .cache/a10/logs/05b-hal-audit.log 2>&1 || {
+            python3 -c "from pathlib import Path; s='\n'.join(Path('.cache/a10/logs/05b-hal-audit.log').read_text(errors='replace').splitlines()[-60:]); print('::error title=05b-hal-audit::'+s.replace('%','%25').replace('\n','%0A'))"
+            cat .cache/a10/logs/05b-hal-audit.log
+            exit 1
+          }
+          tail -n 40 .cache/a10/logs/05b-hal-audit.log
+
+      - name: Acquire stock vendor.img (when private secrets or dispatch input provided)
+        id: acquire_vendor
+        env:
+          VENDOR_FILE_ID: ${{ github.event.inputs.vendor_file_id || '' }}
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+          STOCK_DRIVE_FILE_IDS: ${{ secrets.STOCK_DRIVE_FILE_IDS }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/a10/vendor_in
+          if [[ -n "$GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON" && -n "$STOCK_DRIVE_FILE_IDS" ]]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tools')
+          import firmware_intake as fi
+          expected = fi.load_expected(Path('config/stock-firmware.json'))
+          fi.download(Path('.cache/a10/vendor_in'), expected)
+          PY
+            echo "have_vendor=true" >> "$GITHUB_OUTPUT"
+          elif [[ -n "$VENDOR_FILE_ID" ]]; then
+            python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tools')
+          import firmware_intake as fi
+          fid = os.environ['VENDOR_FILE_ID']
+          expected = fi.load_expected(Path('config/stock-firmware.json'))
+          fi.public_download(Path('.cache/a10/vendor_in'), expected, 'vendor.img', fid)
+          PY
+            echo "have_vendor=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have_vendor=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Stock vendor.img not supplied; skipping vendor.img build (boot, ramdisk, and compiled ELF64 HALs built cleanly)."
+          fi
+
+      - name: Derive dual-abi and strict-arm64 vendor.img + run ELF/DT_NEEDED audits
+        if: steps.acquire_vendor.outputs.have_vendor == 'true'
+        run: |
+          set -euo pipefail
+          PY_BIN="$(command -v python3)"
+          {
+            sudo "$PY_BIN" tools/build_vendor_arm64.py \
+              --stock-vendor .cache/a10/vendor_in/vendor.img \
+              --deliverables-dir deliverables/stock-arm64-4.9.113 \
+              --hal-overlay-dir .cache/a10/hal_out/vendor_overlay \
+              --optional-media-overlay .cache/a10/hal_out/optional_media_overlay \
+              --system .cache/a10/inputs/system.img \
+              --vendor-mode dual-abi \
+              --output-dir .cache/a10/out
+            sudo "$PY_BIN" tools/build_vendor_arm64.py \
+              --stock-vendor .cache/a10/vendor_in/vendor.img \
+              --deliverables-dir deliverables/stock-arm64-4.9.113 \
+              --hal-overlay-dir .cache/a10/hal_out/vendor_overlay \
+              --optional-media-overlay .cache/a10/hal_out/optional_media_overlay \
+              --system .cache/a10/inputs/system.img \
+              --vendor-mode strict-arm64 \
+              --output-dir .cache/a10/out
+            sudo chown -R "$(id -u):$(id -g)" .cache/a10/out
+            rm -f .cache/a10/out/vendor-ARM64-EXPERIMENTAL.img .cache/a10/out/vendor-ARM64-STRICT-EXPERIMENTAL.img
+          } > .cache/a10/logs/06-vendor.log 2>&1 || {
+            python3 -c "from pathlib import Path; s='\n'.join(Path('.cache/a10/logs/06-vendor.log').read_text(errors='replace').splitlines()[-80:]); print('::error title=06-vendor::'+s.replace('%','%25').replace('\n','%0A'))"
+            cat .cache/a10/logs/06-vendor.log
+            exit 1
+          }
+          tail -n 40 .cache/a10/logs/06-vendor.log
+
+      - name: Generate SHA256SUMS and print audit summary
+        run: |
+          set -euo pipefail
+          (cd .cache/a10/out && sha256sum * > SHA256SUMS.tmp && mv SHA256SUMS.tmp SHA256SUMS)
+          ls -lh .cache/a10/out
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          b = json.loads(Path('.cache/a10/out/boot-arm64-android10-report.json').read_text())
+          h = json.loads(Path('.cache/a10/out/hal-build-manifest.json').read_text())
+          a = json.loads(Path('.cache/a10/out/hal-system-audit.json').read_text())
+          sums = Path('.cache/a10/out/SHA256SUMS').read_text().strip()
+          summary = (
+              f"boot_used={b['boot_image']['used_padded_bytes']}/{b['boot_image']['total_bytes']} "
+              f"ramdisk_elf32={b['ramdisk']['elf32_count']} ramdisk_elf64={b['ramdisk']['elf64_count']} "
+              f"kos={b['ramdisk']['staged_ko_count']} hal_core={h['core_count']} hal_opt={h['optional_media_count']} "
+              f"sys_lib64={a['system_lib64_count']} opt_dt_ok={len(a['optional_media_accepted'])} "
+              f"opt_dt_skip={len(a['optional_media_skipped_dt_needed'])}"
+          )
+          print('::notice title=ARM64 Boot & HALs Built::' + summary)
+          mali_needed = a['core_elf64_needed'].get('lib64/egl/libGLES_mali.so', [])
+          skipped_str = '; '.join(f"{k}:{v}" for k, v in sorted(a['optional_media_skipped_dt_needed'].items()))
+          dt_msg = f"mali_needed={mali_needed} | opt_accepted={len(a['optional_media_accepted'])} | opt_skipped={skipped_str[:1200]}"
+          print('::notice title=HAL DT_NEEDED Audit::' + dt_msg.replace('%', '%25').replace('\n', '%0A'))
+          print('::notice title=SHA256SUMS::' + sums.replace('%', '%25').replace('\n', '%0A'))
+          ss = os.environ.get('GITHUB_STEP_SUMMARY')
+          if ss:
+              with open(ss, 'a') as fh:
+                  fh.write('## Android 10 ARM64 Experimental Stack\n\n')
+                  fh.write(f'- `{summary}`\n- Mali DT_NEEDED: `{mali_needed}`\n')
+                  fh.write(f'- Optional accepted ({len(a["optional_media_accepted"])}): `{a["optional_media_accepted"]}`\n')
+                  fh.write(f'- Optional skipped ({len(a["optional_media_skipped_dt_needed"])}): `{a["optional_media_skipped_dt_needed"]}`\n\n')
+                  fh.write('```text\n' + sums + '\n```\n')
+          PY
+
+      - name: Upload build logs (always)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: Android10-ARM64-Experimental-Logs
+          path: .cache/a10/logs/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload experimental stack artifact (NOT FOR FLASH)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Android10-ARM64-Experimental-Stack-NOT-FOR-FLASH
+          path: .cache/a10/out/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publish experimental GitHub prerelease
+        if: steps.acquire_vendor.outputs.have_vendor == 'true' && (github.event.inputs.publish_release == 'true' || github.event.inputs.publish_release == true)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="android10-arm64-exp-${GITHUB_RUN_ID}"
+          TARGET_SHA="$(git rev-parse HEAD)"
+          mkdir -p .cache/a10/release
+          find .cache/a10/out -maxdepth 1 -type f -exec cp -f {} .cache/a10/release/ \;
+          XZ_PATH="$(find .cache/a10/slim_sys -name '*.img.xz' | head -n1)"
+          test -n "$XZ_PATH"
+          cp -f "$XZ_PATH" .cache/a10/release/system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz
+          echo "71f233ce715711419369ef00d29728c94a5de15cff0742ff519097a243fbe2dc  .cache/a10/release/system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz" | sha256sum -c -
+          TAG="$TAG" REPO="${{ github.repository }}" python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+
+          rel = Path('.cache/a10/release')
+          tag = os.environ['TAG']
+          repo = os.environ['REPO']
+          base_url = f'https://github.com/{repo}/releases/download/{tag}'
+
+          def sha256(p):
+              h = hashlib.sha256()
+              with p.open('rb') as fh:
+                  for chunk in iter(lambda: fh.read(4 * 1024 * 1024), b''):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          boot_rep = json.loads((rel / 'boot-arm64-android10-report.json').read_text())
+          ven_dual = json.loads((rel / 'vendor-arm64-audit.json').read_text())
+          ven_strict = json.loads((rel / 'vendor-arm64-strict-audit.json').read_text())
+
+          boot_p = rel / 'boot-ARM64-android10-EXPERIMENTAL.img'
+          sys_xz = rel / 'system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz'
+          v_dual_xz = rel / 'vendor-ARM64-EXPERIMENTAL.img.xz'
+          v_strict_xz = rel / 'vendor-ARM64-STRICT-EXPERIMENTAL.img.xz'
+
+          manifest = {
+              'schema_version': 1,
+              'release_tag': tag,
+              'repository': repo,
+              'ready_for_flash': False,
+              'device_tested': False,
+              'assets': {
+                  'boot': {
+                      'filename': boot_p.name,
+                      'download_url': f'{base_url}/{boot_p.name}',
+                      'archive_bytes': boot_p.stat().st_size,
+                      'archive_sha256': sha256(boot_p),
+                      'raw_bytes': 16777216,
+                      'raw_sha256': boot_rep['boot_image']['sha256'],
+                      'compressed': False,
+                  },
+                  'system': {
+                      'filename': sys_xz.name,
+                      'download_url': f'{base_url}/{sys_xz.name}',
+                      'archive_bytes': sys_xz.stat().st_size,
+                      'archive_sha256': sha256(sys_xz),
+                      'raw_bytes': 1610612736,
+                      'raw_sha256': '50235314a67f6aa2a77500a61b59c73f31f18edc9af7656503912147013ba046',
+                      'compressed': True,
+                  },
+                  'vendor_dual_abi': {
+                      'filename': v_dual_xz.name,
+                      'download_url': f'{base_url}/{v_dual_xz.name}',
+                      'archive_bytes': v_dual_xz.stat().st_size,
+                      'archive_sha256': sha256(v_dual_xz),
+                      'raw_bytes': 335544320,
+                      'raw_sha256': ven_dual['output_image_sha256'],
+                      'compressed': True,
+                  },
+                  'vendor_strict_arm64': {
+                      'filename': v_strict_xz.name,
+                      'download_url': f'{base_url}/{v_strict_xz.name}',
+                      'archive_bytes': v_strict_xz.stat().st_size,
+                      'archive_sha256': sha256(v_strict_xz),
+                      'raw_bytes': 335544320,
+                      'raw_sha256': ven_strict['output_image_sha256'],
+                      'compressed': True,
+                  },
+              },
+          }
+          (rel / 'android10-arm64-release-manifest.json').write_text(
+              json.dumps(manifest, indent=2) + '\n', encoding='utf-8'
+          )
+          Path('.cache/a10/release-notes.md').write_text(
+              '\n'.join([
+                  '# Android 10 ARM64 (AArch64) Experimental Stack — GXLX2 (S905L2 / P291) [UNTESTED / NOT FOR FLASH]',
+                  '',
+                  'Includes all three partition images aligned to stock eMMC partition sizes:',
+                  '- **`boot-ARM64-android10-EXPERIMENTAL.img`** (`16,777,216` bytes raw): 4.9.113 ARM64 kernel + 39 ELF64 `.ko` + static ELF64 stage-1 `/init` (`0` ELF32 in ramdisk).',
+                  '- **`system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz`** (`1,610,612,736` bytes uncompressed): slim `aosp10-v222` `treble_arm64_avS`.',
+                  '- **`vendor-ARM64-EXPERIMENTAL.img.xz`** (`335,544,320` bytes uncompressed, `dual-abi` / `zygote64_32`): 39 ELF64 `.ko` + 23 ELF64 HALs + Mali-450 `r8p0` 64-bit + stock `:32` binderized HALs.',
+                  '- **`vendor-ARM64-STRICT-EXPERIMENTAL.img.xz`** (`335,544,320` bytes uncompressed, `strict-arm64` / `zygote64`): 0 `ELF32` across vendor.',
+                  '- **`android10-arm64-release-manifest.json`**: exact download URLs + SHA-256 manifest for `tools/patch_android10_arm64_dump.py --release-tag`.',
+                  '',
+                  '- **Hardware status:** `ready_for_flash=false` / `device_tested=false`.',
+                  '',
+              ]),
+              encoding='utf-8',
+          )
+          PY
+          (cd .cache/a10/release && rm -f SHA256SUMS && sha256sum * > SHA256SUMS.tmp && mv SHA256SUMS.tmp SHA256SUMS)
+          gh release create "$TAG" .cache/a10/release/* \
+            --target "$TARGET_SHA" \
+            --prerelease \
+            --title "Android 10 ARM64 Experimental Stack (4.9.113 + Mali-450 r8p0, run $GITHUB_RUN_ID) [UNTESTED]" \
+            --notes-file .cache/a10/release-notes.md
+
+      - name: Cleanup caches
+        if: always()
+        run: rm -rf -- .cache/a10

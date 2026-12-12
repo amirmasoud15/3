@@ -1,0 +1,1322 @@
+{
+  "scope": "Compile-only native ARM64 (AArch64) external driver probes for the 4.9.113 Android Pie/GXLX2 base. Adds btmtksdio CONFIG_COMPAT/compat_ioctl support, khadas GPU meson_bu/RCU hardening, and 64-bit tb_detect binary.",
+  "sources": [
+    {
+      "id": "bluetooth",
+      "repository": "realme-kernel-opensource/realme_C3_C3i_6i_7i__Narzo_10_10A_20_30A__AndroidR-kernel-source",
+      "commit": "6a343b86c6dcfb882c4b19d3335f4e39fac09a55",
+      "files": [
+        {
+          "source": "kernel_modules/connectivity/bt/mt76xx/sdio/Android.mk",
+          "target": "Android.mk",
+          "blob": "8842ce7b70b33c4d7f3aaa4999b261887da88e8d"
+        },
+        {
+          "source": "kernel_modules/connectivity/bt/mt76xx/sdio/Makefile",
+          "target": "Makefile",
+          "blob": "ff1e1e65492ea782517ac572db81fff04a1fd4c6"
+        },
+        {
+          "source": "kernel_modules/connectivity/bt/mt76xx/sdio/btmtk_config.h",
+          "target": "btmtk_config.h",
+          "blob": "dd24cc04a7ff21786fc8259b7bd566015ff31be8"
+        },
+        {
+          "source": "kernel_modules/connectivity/bt/mt76xx/sdio/btmtk_define.h",
+          "target": "btmtk_define.h",
+          "blob": "9dd6358fe935563d844daae41ae862cf7a8aa0a8"
+        },
+        {
+          "source": "kernel_modules/connectivity/bt/mt76xx/sdio/btmtk_drv.h",
+          "target": "btmtk_drv.h",
+          "blob": "6edc467bde09537474f9a124b81e2e9bfb992f63"
+        },
+        {
+          "source": "kernel_modules/connectivity/bt/mt76xx/sdio/btmtk_main.c",
+          "target": "btmtk_main.c",
+          "blob": "461ad357cb270e19bef5cffa4289ad4311b98734"
+        },
+        {
+          "source": "kernel_modules/connectivity/bt/mt76xx/sdio/btmtk_sdio.c",
+          "target": "btmtk_sdio.c",
+          "blob": "660ff224c22f660c867e4d5293c66234df9b4cb2"
+        },
+        {
+          "source": "kernel_modules/connectivity/bt/mt76xx/sdio/btmtk_sdio.h",
+          "target": "btmtk_sdio.h",
+          "blob": "a37abc736e36c1b48bba70882b16c9bf7aae879a"
+        },
+        {
+          "source": "kernel_modules/connectivity/bt/mt76xx/sdio/init.btmtksdio.rc",
+          "target": "init.btmtksdio.rc",
+          "blob": "6fc686bbba77264221824965fe958c1e8aa1c161"
+        }
+      ],
+      "module_subdir": ".",
+      "evidence": "Source release string matches stock v0.0.1.13_2020092401. Still not proof of identical source, firmware or platform behavior. Patched with explicit CONFIG_COMPAT/.compat_ioctl routing for btmtk_sdio.",
+      "source_edits": [
+        {
+          "file": "Makefile",
+          "old": "ccflags-y += -DCONFIG_MP_WAKEUP_SOURCE_SYSFS_STAT",
+          "new": "# Respect the target kernel wakeup-source API; do not force a MediaTek-only backport.\nccflags-$(CONFIG_MP_WAKEUP_SOURCE_SYSFS_STAT) += -DCONFIG_MP_WAKEUP_SOURCE_SYSFS_STAT",
+          "count": 1,
+          "reason": "The real target kernel exports one-argument wakeup_source_register. The forced Realme-only flag selects a two-argument backport; make this flag conditional on the actual target kernel config rather than removing wakeup support."
+        },
+        {
+          "file": "btmtk_sdio.c",
+          "old": "#include <linux/version.h>",
+          "new": "#include <linux/version.h>\n#ifdef CONFIG_COMPAT\n#include <linux/compat.h>\n#endif",
+          "count": 1,
+          "reason": "Declare compat pointer handling only for kernels with CONFIG_COMPAT"
+        },
+        {
+          "file": "btmtk_sdio.c",
+          "old": "static int BTMTK_major;",
+          "new": "#ifdef CONFIG_COMPAT\n/* Legacy ioctl encodes pointer size, not the copied payload size. */\nstatic long btmtk_fops_compat_ioctl(struct file *filp,\n                                  unsigned int cmd, unsigned long arg)\n{\n#ifdef SUPPORT_BT_STEREO\n\tBUILD_BUG_ON(sizeof(struct bt_stereo_clk) != 16);\n\tBUILD_BUG_ON(sizeof(struct bt_stereo_para) != 12);\n\tBUILD_BUG_ON(offsetof(struct bt_stereo_para, period) != 4);\n\tBUILD_BUG_ON(offsetof(struct bt_stereo_para, active_slots) != 8);\n\tswitch (cmd) {\n\tcase _IOR(BTMTK_IOCTL_MAGIC, 1, compat_uptr_t):\n\t\tcmd = BTMTK_IOCTL_STEREO_GET_CLK;\n\t\tbreak;\n\tcase _IOW(BTMTK_IOCTL_MAGIC, 2, compat_uptr_t):\n\t\tcmd = BTMTK_IOCTL_STEREO_SET_PARA;\n\t\tbreak;\n\t}\n#endif\n\treturn btmtk_fops_unlocked_ioctl(filp, cmd,\n\t\t\t\t(unsigned long)compat_ptr(arg));\n}\n\nstatic long btmtk_fops_compat_ioctlfwlog(struct file *filp,\n                                      unsigned int cmd, unsigned long arg)\n{\n\treturn btmtk_fops_unlocked_ioctlfwlog(filp, cmd,\n\t\t\t\t(unsigned long)compat_ptr(arg));\n}\n#endif\n\nstatic int BTMTK_major;",
+          "count": 1,
+          "reason": "Route AArch32 ioctl through compat_ptr; translate optional legacy pointer-size command numbers; assert fixed payload layout. Optional stereo still needs a separate enabled-feature build/device test."
+        },
+        {
+          "file": "btmtk_sdio.c",
+          "old": ".unlocked_ioctl = btmtk_fops_unlocked_ioctl,",
+          "new": "#ifdef CONFIG_COMPAT\n\t.compat_ioctl = btmtk_fops_compat_ioctl,\n#endif\n\t.unlocked_ioctl = btmtk_fops_unlocked_ioctl,",
+          "count": 1,
+          "reason": "Expose explicit compat32 callback; do not reinterpret native64 calls as compat"
+        },
+        {
+          "file": "btmtk_sdio.c",
+          "old": ".unlocked_ioctl = btmtk_fops_unlocked_ioctlfwlog\n",
+          "new": "#ifdef CONFIG_COMPAT\n\t.compat_ioctl = btmtk_fops_compat_ioctlfwlog,\n#endif\n\t.unlocked_ioctl = btmtk_fops_unlocked_ioctlfwlog\n",
+          "count": 1,
+          "reason": "Expose explicit compat32 callback; do not reinterpret native64 calls as compat"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media-pie",
+      "commit": "87c3bf3e7f9fc152d023c4b555874dd38a816c89",
+      "tar_sha256": "9caf360c7275e3090a90cdd0dd406bdcbd4e46aa1d2be33bca6404b3f9e0e676",
+      "module_subdir": "drivers",
+      "make_vars": [
+        "CONFIG_AMLOGIC_MEDIA_VDEC_MPEG12=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_MPEG2_MULTI=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_MPEG4=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_MPEG4_MULTI=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_VC1=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_H264=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_H264_MULTI=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_H264_MVC=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_H265=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_VP9=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_MJPEG=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_MJPEG_MULTI=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_REAL=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_AVS=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_AVS_MULTI=m",
+        "CONFIG_AMLOGIC_MEDIA_VDEC_AVS2=m",
+        "CONFIG_AMLOGIC_MEDIA_VENC_H264=m",
+        "CONFIG_AMLOGIC_MEDIA_VENC_H265=m"
+      ],
+      "evidence": "Android Pie companion media module source matching the 4.9.113 Pie kernel tree (retains codec_mm_*_for_dma, v4lvideo_ext.h, GXLX/GXLX2, and DVB/sw_demux/dvb_ci/amvdec_ports Makefiles). Userspace/firmware equivalence is not established.",
+      "extra_files": [
+        {
+          "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media",
+          "target": "drivers/frame_provider/decoder/utils/vdec_sync.c",
+          "blob": "314a4f0874cc6d6cd974a5abec244befebf952fb"
+        },
+        {
+          "repository": "LineageOS/android_hardware_amlogic_kernel-modules_media",
+          "target": "drivers/frame_provider/decoder/utils/vdec_sync.h",
+          "blob": "062234115cdef8ad1370f8163b5809ada453264a"
+        }
+      ],
+      "source_edits": [
+        {
+          "file": "drivers/frame_provider/decoder/utils/Makefile",
+          "old": "decoder_common-objs\t+=\tvdec_v4l2_buffer_ops.o",
+          "new": "decoder_common-objs\t+=\tvdec_v4l2_buffer_ops.o\ndecoder_common-objs\t+=\tvdec_sync.o",
+          "count": 1,
+          "reason": "Compile and export vdec_fence_*/vdec_timeline_* in decoder_common.ko matching stock."
+        },
+        {
+          "file": "drivers/common/chips/chips.c",
+          "old": "\t{AM_MESON_CPU_MAJOR_ID_TXLX, \"txlx\"},",
+          "new": "\t{AM_MESON_CPU_MAJOR_ID_TXLX, \"txlx\"},\n\t{AM_MESON_CPU_MAJOR_ID_GXLX, \"gxlx\"},\n\t{AM_MESON_CPU_MAJOR_ID_GXLX2, \"gxlx2\"},",
+          "count": 1,
+          "reason": "Register gxlx and gxlx2 in get_cpu_type_name() table."
+        },
+        {
+          "file": "drivers/common/chips/decoder_cpu_ver_info.c",
+          "old": "\t{\n\t\t.compatible = \"amlogic, cpu-major-id-txlx\",\n\t\t.data = &cpu_ver_info[AM_MESON_CPU_MAJOR_ID_TXLX - MAJOR_ID_START],\n\t},",
+          "new": "\t{\n\t\t.compatible = \"amlogic, cpu-major-id-txlx\",\n\t\t.data = &cpu_ver_info[AM_MESON_CPU_MAJOR_ID_TXLX - MAJOR_ID_START],\n\t},\n\n\t{\n\t\t.compatible = \"amlogic, cpu-major-id-gxlx\",\n\t\t.data = &cpu_ver_info[AM_MESON_CPU_MAJOR_ID_GXLX - MAJOR_ID_START],\n\t},\n\n\t{\n\t\t.compatible = \"amlogic, cpu-major-id-gxlx2\",\n\t\t.data = &cpu_ver_info[AM_MESON_CPU_MAJOR_ID_GXLX2 - MAJOR_ID_START],\n\t},",
+          "count": 1,
+          "reason": "Recognize amlogic,cpu-major-id-gxlx and gxlx2 DT compatibles in media chips driver."
+        },
+        {
+          "file": "drivers/stream_input/amports/amstream.c",
+          "old": "#include <linux/amlogic/media/utils/amstream.h>",
+          "new": "#include <linux/amlogic/media/video_sink/video.h>\n#include <linux/amlogic/media/utils/amstream.h>",
+          "count": 1,
+          "reason": "Declare get_first_pic_coming() and get_toggle_frame_count() for AMSTREAM_IOC_GET_AVINFO."
+        },
+        {
+          "file": "drivers/stream_input/amports/amstream.c",
+          "old": "\t\t\t} else {\n\t\t\t\t/*Vdec didn't produce item,wait for 10 ms to avoid user application\n\t\t\t      infinitely calling*/\n\t\t\t\t//msleep(10); let user app handle it.\n\t\t\t}\n\t\t}\n\t\tbreak;\n\tdefault:\n\t\tr = -ENOIOCTLCMD;\n\t\tbreak;\n\t}\n\n\treturn r;\n}\n\nstatic long amstream_do_ioctl_old",
+          "new": "\t\t\t} else {\n\t\t\t\t/*Vdec didn't produce item,wait for 10 ms to avoid user application\n\t\t\t      infinitely calling*/\n\t\t\t\t//msleep(10); let user app handle it.\n\t\t\t}\n\t\t}\n\t\tbreak;\n\tcase AMSTREAM_IOC_GET_AVINFO:\n\t\t{\n\t\t\tstruct av_param_info_t __user *uarg = (void *)arg;\n\t\t\tstruct av_info_t av_info = {0};\n\t\t\tint delay;\n\t\t\tu32 avgbps;\n\t\t\tif (this->type & PORT_TYPE_VIDEO) {\n\t\t\t\tav_info.first_pic_coming = get_first_pic_coming();\n\t\t\t\tav_info.current_fps = -1;\n\t\t\t\tav_info.vpts = timestamp_vpts_get();\n\t\t\t\tav_info.vpts_err = tsync_get_vpts_error_num();\n\t\t\t\tav_info.apts = timestamp_apts_get();\n\t\t\t\tav_info.apts_err = tsync_get_apts_error_num();\n\t\t\t\tav_info.ts_error = get_discontinue_counter();\n\t\t\t\tav_info.first_vpts = timestamp_firstvpts_get();\n\t\t\t\tav_info.toggle_frame_count = get_toggle_frame_count();\n\t\t\t\tdelay = calculation_stream_delayed_ms(PTS_TYPE_VIDEO, NULL, &avgbps);\n\t\t\t\tav_info.dec_video_bps = (delay >= 0) ? avgbps : 0;\n\t\t\t}\n\t\t\tif (copy_to_user((void *)&uarg->av_info, (void *)&av_info,\n\t\t\t\t\t sizeof(struct av_info_t)))\n\t\t\t\tr = -EFAULT;\n\t\t}\n\t\tbreak;\n\tdefault:\n\t\tr = -ENOIOCTLCMD;\n\t\tbreak;\n\t}\n\n\treturn r;\n}\n\nstatic long amstream_do_ioctl_old",
+          "count": 1,
+          "reason": "Implement AMSTREAM_IOC_GET_AVINFO ioctl matching stock stream_input.ko."
+        },
+        {
+          "file": "drivers/stream_input/parser/tsdemux.h",
+          "old": "void tsdemux_tsync_func_init(void);",
+          "new": "void tsdemux_tsync_func_init(void);\nu32 get_discontinue_counter(void);",
+          "count": 1,
+          "reason": "Declare get_discontinue_counter() used by AMSTREAM_IOC_GET_AVINFO in amstream.c."
+        },
+        {
+          "file": "drivers/stream_input/parser/tsdemux.c",
+          "old": "static ssize_t show_discontinue_counter(struct class *class,\n\t\tstruct class_attribute *attr, char *buf)\n{\n\treturn sprintf(buf, \"%d\\n\", discontinued_counter);\n}",
+          "new": "u32 get_discontinue_counter(void)\n{\n\treturn discontinued_counter;\n}\n\nstatic ssize_t show_discontinue_counter(struct class *class,\n\t\tstruct class_attribute *attr, char *buf)\n{\n\treturn sprintf(buf, \"%d\\n\", discontinued_counter);\n}",
+          "count": 1,
+          "reason": "Define get_discontinue_counter() returning discontinued_counter for AMSTREAM_IOC_GET_AVINFO."
+        },
+        {
+          "file": "drivers/frame_provider/decoder/utils/vdec.c",
+          "old": "static unsigned int debug = 2;",
+          "new": "u32 debug = 2;",
+          "count": 1,
+          "reason": "Expose vdec debug mask to vdec_sync.c (extern u32 debug) inside decoder_common.ko."
+        }
+      ]
+    },
+    {
+      "id": "mali",
+      "repository": "khadas/android_vendor_amlogic_gpu",
+      "commit": "be29f1f274e3798d3ab2d7c489e47f8de20e8cf3",
+      "files": [
+        {
+          "source": "utgard/platform/meson_bu/mali_clock.c",
+          "target": "platform/meson_bu/mali_clock.c",
+          "blob": "881099f63d228acaa521f9cea4ef2b6fad3d3f6f"
+        },
+        {
+          "source": "utgard/platform/meson_bu/mali_clock.h",
+          "target": "platform/meson_bu/mali_clock.h",
+          "blob": "fdfca0f9ba8ff830697ff37b10a6391eafd37acb"
+        },
+        {
+          "source": "utgard/platform/meson_bu/mali_dvfs.c",
+          "target": "platform/meson_bu/mali_dvfs.c",
+          "blob": "33d73ce34a7acb9613befb00275676bbbae96eae"
+        },
+        {
+          "source": "utgard/platform/meson_bu/mali_platform.h",
+          "target": "platform/meson_bu/mali_platform.h",
+          "blob": "d53747c309e52e3e4647b8c890bb883b3051be6a"
+        },
+        {
+          "source": "utgard/platform/meson_bu/mali_pm_device.c",
+          "target": "platform/meson_bu/mali_pm_device.c",
+          "blob": "d221e23c19959ef8941ccf195d170c373f76c28a"
+        },
+        {
+          "source": "utgard/platform/meson_bu/mali_scaling.h",
+          "target": "platform/meson_bu/mali_scaling.h",
+          "blob": "a7ad20f36fa9fd711d78b83568594822adda08e5"
+        },
+        {
+          "source": "utgard/platform/meson_bu/meson_main.h",
+          "target": "platform/meson_bu/meson_main.h",
+          "blob": "6da806a2133a47bfec86804db753d1792746b1e1"
+        },
+        {
+          "source": "utgard/platform/meson_bu/meson_main2.c",
+          "target": "platform/meson_bu/meson_main2.c",
+          "blob": "30e64b7570bc97f69ac6890b6f5fc0053c1c117f"
+        },
+        {
+          "source": "utgard/platform/meson_bu/meson_main2.h",
+          "target": "platform/meson_bu/meson_main2.h",
+          "blob": "2aab867ea417909f095f55604ec1d639897bc245"
+        },
+        {
+          "source": "utgard/platform/meson_bu/mpgpu.c",
+          "target": "platform/meson_bu/mpgpu.c",
+          "blob": "b9ebf5e5eb2d1a5683e81d7bdfb614b5b62f287f"
+        },
+        {
+          "source": "utgard/platform/meson_bu/platform_gx.c",
+          "target": "platform/meson_bu/platform_gx.c",
+          "blob": "1b0d01ba3e5cbf22ca4c0bb71ca74a4d2437541c"
+        },
+        {
+          "source": "utgard/platform/meson_bu/scaling.c",
+          "target": "platform/meson_bu/scaling.c",
+          "blob": "b6bb51a6a62e42268a69394c0e53a2efa8bc8132"
+        },
+        {
+          "source": "utgard/platform/Kbuild.amlogic",
+          "target": "platform/Kbuild.amlogic",
+          "blob": "51a8d8da66e830d06f020b43a5b63ee880491598"
+        },
+        {
+          "source": "mali/.version",
+          "target": ".version",
+          "blob": "f84a6cb2814272caea968a29f8adc34995669f72"
+        },
+        {
+          "source": "mali/Kbuild",
+          "target": "Kbuild",
+          "blob": "a2f8357402b3f1ab4461b450c28545c8fcceeb67"
+        },
+        {
+          "source": "mali/Kconfig",
+          "target": "Kconfig",
+          "blob": "fbf08dea86be14bde52f77bf05bb13647d5cfc81"
+        },
+        {
+          "source": "mali/Makefile",
+          "target": "Makefile",
+          "blob": "5a259fea66b0141ab79f81ab42979a6922b49fa1"
+        },
+        {
+          "source": "mali/clean.sh",
+          "target": "clean.sh",
+          "blob": "130fd73cf8ab90e9740629f83f37195a1fecd340"
+        },
+        {
+          "source": "mali/common/mali_broadcast.c",
+          "target": "common/mali_broadcast.c",
+          "blob": "4c4b2bc9ee9644e71589e6ddd616bfb0694fe8e3"
+        },
+        {
+          "source": "mali/common/mali_broadcast.h",
+          "target": "common/mali_broadcast.h",
+          "blob": "e12e8a2b59029a4923a906060cf0d8ffd814312b"
+        },
+        {
+          "source": "mali/common/mali_control_timer.c",
+          "target": "common/mali_control_timer.c",
+          "blob": "fc6ceb43fbbb2ae1d89e447a646bb87fdbb7d275"
+        },
+        {
+          "source": "mali/common/mali_control_timer.h",
+          "target": "common/mali_control_timer.h",
+          "blob": "1265390348a4a38b2c940b1764454781033f702c"
+        },
+        {
+          "source": "mali/common/mali_dlbu.c",
+          "target": "common/mali_dlbu.c",
+          "blob": "4f2a121fc0e6fb3eadac7bd66eb276c66ce2d2d7"
+        },
+        {
+          "source": "mali/common/mali_dlbu.h",
+          "target": "common/mali_dlbu.h",
+          "blob": "c031f1150b83a0089a9650452c486df9f15da0f0"
+        },
+        {
+          "source": "mali/common/mali_dvfs_policy.c",
+          "target": "common/mali_dvfs_policy.c",
+          "blob": "1094f9df9dbe05d01a4154e4c326ced6503124b2"
+        },
+        {
+          "source": "mali/common/mali_dvfs_policy.h",
+          "target": "common/mali_dvfs_policy.h",
+          "blob": "17704269b7aae9c6a550271c53b787fc10839451"
+        },
+        {
+          "source": "mali/common/mali_executor.c",
+          "target": "common/mali_executor.c",
+          "blob": "0359c77bd1a7d669c2899ae603f5bcd01c825a50"
+        },
+        {
+          "source": "mali/common/mali_executor.h",
+          "target": "common/mali_executor.h",
+          "blob": "1d69dc3ad03e9bf7bda27fe6df0e49a9c8762b77"
+        },
+        {
+          "source": "mali/common/mali_gp.c",
+          "target": "common/mali_gp.c",
+          "blob": "60da8acb6a630b27e32fb6111f0de85f50d1b586"
+        },
+        {
+          "source": "mali/common/mali_gp.h",
+          "target": "common/mali_gp.h",
+          "blob": "ecbe70e940c33f42521a992617304436a36f338e"
+        },
+        {
+          "source": "mali/common/mali_gp_job.c",
+          "target": "common/mali_gp_job.c",
+          "blob": "fb8dcd8292e108f4eb0decc44255f6fbf094a978"
+        },
+        {
+          "source": "mali/common/mali_gp_job.h",
+          "target": "common/mali_gp_job.h",
+          "blob": "6a675438e26391badc8c11d46bb1c7642c2b146e"
+        },
+        {
+          "source": "mali/common/mali_group.c",
+          "target": "common/mali_group.c",
+          "blob": "287863953f7b44572ee70eae0371aaef5a26311d"
+        },
+        {
+          "source": "mali/common/mali_group.h",
+          "target": "common/mali_group.h",
+          "blob": "afe966f9f8d7c72a696c3ebcfcbf0a5e6e2103c4"
+        },
+        {
+          "source": "mali/common/mali_hw_core.c",
+          "target": "common/mali_hw_core.c",
+          "blob": "dd10cfe89aeb8fe52df5e16d3c828590082ce27b"
+        },
+        {
+          "source": "mali/common/mali_hw_core.h",
+          "target": "common/mali_hw_core.h",
+          "blob": "e4357253998be1dd36c7c168afd9e44e5639da76"
+        },
+        {
+          "source": "mali/common/mali_kernel_common.h",
+          "target": "common/mali_kernel_common.h",
+          "blob": "9bae26579866ceb107f42e668216ca66b1d6ce63"
+        },
+        {
+          "source": "mali/common/mali_kernel_core.c",
+          "target": "common/mali_kernel_core.c",
+          "blob": "bee4033f37fe3b5935e79487decdadd0a9768ea1"
+        },
+        {
+          "source": "mali/common/mali_kernel_core.h",
+          "target": "common/mali_kernel_core.h",
+          "blob": "cf6af3263f0b387daaebe0e6324c8034df53fbf2"
+        },
+        {
+          "source": "mali/common/mali_kernel_utilization.c",
+          "target": "common/mali_kernel_utilization.c",
+          "blob": "ca7ebea4763b92404fe49fb7bae95e52f1b63b2b"
+        },
+        {
+          "source": "mali/common/mali_kernel_utilization.h",
+          "target": "common/mali_kernel_utilization.h",
+          "blob": "5206225ca2f11ba70fede83ab9e67c983b6f04da"
+        },
+        {
+          "source": "mali/common/mali_kernel_vsync.c",
+          "target": "common/mali_kernel_vsync.c",
+          "blob": "3b2b108c747a8f03f806c1217add6984ef3a8a6f"
+        },
+        {
+          "source": "mali/common/mali_l2_cache.c",
+          "target": "common/mali_l2_cache.c",
+          "blob": "60c3957651dca58edc2cff78647ff0318e22dda3"
+        },
+        {
+          "source": "mali/common/mali_l2_cache.h",
+          "target": "common/mali_l2_cache.h",
+          "blob": "de92ad63e9aa7fed6985aee4519484648a2ab35f"
+        },
+        {
+          "source": "mali/common/mali_mem_validation.c",
+          "target": "common/mali_mem_validation.c",
+          "blob": "dddfb581c6dbd58e9dea01dc19e736505fdfeec4"
+        },
+        {
+          "source": "mali/common/mali_mem_validation.h",
+          "target": "common/mali_mem_validation.h",
+          "blob": "f7e6cb1009b3d097fed4afeef8b7faf94594e8a5"
+        },
+        {
+          "source": "mali/common/mali_mmu.c",
+          "target": "common/mali_mmu.c",
+          "blob": "c08ce1ff90ed1169fafdc7c6ecc998c7b4875bc4"
+        },
+        {
+          "source": "mali/common/mali_mmu.h",
+          "target": "common/mali_mmu.h",
+          "blob": "ac31c7acfcffb03b3974f8f8ab34575fb2593524"
+        },
+        {
+          "source": "mali/common/mali_mmu_page_directory.c",
+          "target": "common/mali_mmu_page_directory.c",
+          "blob": "a752f5cc1dcac01af513f3b52a95ce3e6e3dae33"
+        },
+        {
+          "source": "mali/common/mali_mmu_page_directory.h",
+          "target": "common/mali_mmu_page_directory.h",
+          "blob": "4fc1058d73f6c0b9b52a6dc7373c0fe7de4c59db"
+        },
+        {
+          "source": "mali/common/mali_osk.h",
+          "target": "common/mali_osk.h",
+          "blob": "5c20fc32993f0e29fc75d03d874ab7ba9a315fc9"
+        },
+        {
+          "source": "mali/common/mali_osk_bitops.h",
+          "target": "common/mali_osk_bitops.h",
+          "blob": "61e0a9110b3ffaf8e1472ba20efa768fb5108607"
+        },
+        {
+          "source": "mali/common/mali_osk_list.h",
+          "target": "common/mali_osk_list.h",
+          "blob": "a41f5ab3e77ba228cd3b7f084c5525e94beded62"
+        },
+        {
+          "source": "mali/common/mali_osk_mali.h",
+          "target": "common/mali_osk_mali.h",
+          "blob": "f242cd4e807745964775e99f75efa5cb86b86c7f"
+        },
+        {
+          "source": "mali/common/mali_osk_profiling.h",
+          "target": "common/mali_osk_profiling.h",
+          "blob": "eca6ad493c33b492b617aecd5b9735e76abd64a8"
+        },
+        {
+          "source": "mali/common/mali_osk_types.h",
+          "target": "common/mali_osk_types.h",
+          "blob": "6e9a1336bf0be77fb7a26c9212422a03f78f3c5c"
+        },
+        {
+          "source": "mali/common/mali_pm.c",
+          "target": "common/mali_pm.c",
+          "blob": "1ef03a69a084a792a49af8522a610e73bae1b7db"
+        },
+        {
+          "source": "mali/common/mali_pm.h",
+          "target": "common/mali_pm.h",
+          "blob": "3c11977f00fa062353fdee583aced401efa50486"
+        },
+        {
+          "source": "mali/common/mali_pm_domain.c",
+          "target": "common/mali_pm_domain.c",
+          "blob": "9db848865a80c7e241208987adbd05370939d19a"
+        },
+        {
+          "source": "mali/common/mali_pm_domain.h",
+          "target": "common/mali_pm_domain.h",
+          "blob": "2ac8c0d3068c3694f74ac9950be75951a01eecd5"
+        },
+        {
+          "source": "mali/common/mali_pm_metrics.c",
+          "target": "common/mali_pm_metrics.c",
+          "blob": "981ec815d0368102c39c959964684eac9eddcc87"
+        },
+        {
+          "source": "mali/common/mali_pm_metrics.h",
+          "target": "common/mali_pm_metrics.h",
+          "blob": "256f4484a8a4868a1f869845026cff998551746b"
+        },
+        {
+          "source": "mali/common/mali_pmu.c",
+          "target": "common/mali_pmu.c",
+          "blob": "bf0d4135159948b5febb0997128d56a628aecb32"
+        },
+        {
+          "source": "mali/common/mali_pmu.h",
+          "target": "common/mali_pmu.h",
+          "blob": "36ff58ea2d9f2b672ee7ea5b1a017fe19a1385dc"
+        },
+        {
+          "source": "mali/common/mali_pp.c",
+          "target": "common/mali_pp.c",
+          "blob": "e1cd4707263decdce6c54954ca42282bdce11282"
+        },
+        {
+          "source": "mali/common/mali_pp.h",
+          "target": "common/mali_pp.h",
+          "blob": "7633ecd3e42ce148dc7675def779224afe223214"
+        },
+        {
+          "source": "mali/common/mali_pp_job.c",
+          "target": "common/mali_pp_job.c",
+          "blob": "c2ed210b6c7467761a9bd341833e99a8866b9265"
+        },
+        {
+          "source": "mali/common/mali_pp_job.h",
+          "target": "common/mali_pp_job.h",
+          "blob": "0ebd138316ba5c57225cfb7529e8fe24ad0e6374"
+        },
+        {
+          "source": "mali/common/mali_scheduler.c",
+          "target": "common/mali_scheduler.c",
+          "blob": "5410f864d842864da622cee1105ac3da90650c52"
+        },
+        {
+          "source": "mali/common/mali_scheduler.h",
+          "target": "common/mali_scheduler.h",
+          "blob": "8a7ebc9ff5bfca5dd84433dfdf0314f44ff92f74"
+        },
+        {
+          "source": "mali/common/mali_scheduler_types.h",
+          "target": "common/mali_scheduler_types.h",
+          "blob": "0819c590b4d2fd6350fe73a00e8184aaa032fef2"
+        },
+        {
+          "source": "mali/common/mali_session.c",
+          "target": "common/mali_session.c",
+          "blob": "95819f6635c9309ac78af7dd5161a593cfc23eb5"
+        },
+        {
+          "source": "mali/common/mali_session.h",
+          "target": "common/mali_session.h",
+          "blob": "f669a31135f61eb3fa5351940c99e6a3de9e75dd"
+        },
+        {
+          "source": "mali/common/mali_soft_job.c",
+          "target": "common/mali_soft_job.c",
+          "blob": "739ec785787ec1111167ab148651666dc598fd8a"
+        },
+        {
+          "source": "mali/common/mali_soft_job.h",
+          "target": "common/mali_soft_job.h",
+          "blob": "4dd05897b2e0c4d5c0e16aeaa936f62fa7f9a0fa"
+        },
+        {
+          "source": "mali/common/mali_spinlock_reentrant.c",
+          "target": "common/mali_spinlock_reentrant.c",
+          "blob": "28e2e17112774eafa0653f4551f9d8f71aaafe73"
+        },
+        {
+          "source": "mali/common/mali_spinlock_reentrant.h",
+          "target": "common/mali_spinlock_reentrant.h",
+          "blob": "793875a0e7ed1f18a77300595aa7522135710052"
+        },
+        {
+          "source": "mali/common/mali_timeline.c",
+          "target": "common/mali_timeline.c",
+          "blob": "4ed5f867ea502f964c8820015f9b439973c5db38"
+        },
+        {
+          "source": "mali/common/mali_timeline.h",
+          "target": "common/mali_timeline.h",
+          "blob": "3aeb75ce1de53ad3029e1e401406003115e2d79b"
+        },
+        {
+          "source": "mali/common/mali_timeline_fence_wait.c",
+          "target": "common/mali_timeline_fence_wait.c",
+          "blob": "8e709a2dce209d15e9d98b6e1ee5ee91f27f1d96"
+        },
+        {
+          "source": "mali/common/mali_timeline_fence_wait.h",
+          "target": "common/mali_timeline_fence_wait.h",
+          "blob": "348652b4446a26b9ab1a3f7b90a4ca775111163b"
+        },
+        {
+          "source": "mali/common/mali_timeline_sync_fence.c",
+          "target": "common/mali_timeline_sync_fence.c",
+          "blob": "4541ca6108a1a57a7a873e388227f61ca3248ffc"
+        },
+        {
+          "source": "mali/common/mali_timeline_sync_fence.h",
+          "target": "common/mali_timeline_sync_fence.h",
+          "blob": "a88f4fb3ce7e7c4e5a554731059c1976a8d07d11"
+        },
+        {
+          "source": "mali/common/mali_ukk.h",
+          "target": "common/mali_ukk.h",
+          "blob": "79829b9d891e5717999d52e153900df5592e13d7"
+        },
+        {
+          "source": "mali/common/mali_user_settings_db.c",
+          "target": "common/mali_user_settings_db.c",
+          "blob": "a1a613fde3a9667af797ac1b556182aaa52ee0f5"
+        },
+        {
+          "source": "mali/common/mali_user_settings_db.h",
+          "target": "common/mali_user_settings_db.h",
+          "blob": "6828dc7b30d591030758dce5e2a795c4e70d8c1f"
+        },
+        {
+          "source": "mali/include/linux/mali/mali_utgard.h",
+          "target": "include/linux/mali/mali_utgard.h",
+          "blob": "e58ed1f90eb8d44703ef8fb57eded714dc6c9cca"
+        },
+        {
+          "source": "mali/include/linux/mali/mali_utgard_ioctl.h",
+          "target": "include/linux/mali/mali_utgard_ioctl.h",
+          "blob": "dfe152bae8651e23fc09564623d8f838a0ef1809"
+        },
+        {
+          "source": "mali/include/linux/mali/mali_utgard_profiling_events.h",
+          "target": "include/linux/mali/mali_utgard_profiling_events.h",
+          "blob": "f505e91edae5610463b528810fe79f821334af66"
+        },
+        {
+          "source": "mali/include/linux/mali/mali_utgard_profiling_gator_api.h",
+          "target": "include/linux/mali/mali_utgard_profiling_gator_api.h",
+          "blob": "c82d8b1557b6ee8652981aa8e24f075dba9fe2c6"
+        },
+        {
+          "source": "mali/include/linux/mali/mali_utgard_uk_types.h",
+          "target": "include/linux/mali/mali_utgard_uk_types.h",
+          "blob": "99835a5c9daaeab392b91a8216594d5927d03268"
+        },
+        {
+          "source": "mali/linux/license/gpl/mali_kernel_license.h",
+          "target": "linux/license/gpl/mali_kernel_license.h",
+          "blob": "264555dda2cf2acbd6aae94dcde6ba8aabfb0234"
+        },
+        {
+          "source": "mali/linux/mali_devfreq.c",
+          "target": "linux/mali_devfreq.c",
+          "blob": "0b0ba1481eed772bfcc26103a90f9c4d53a9ea90"
+        },
+        {
+          "source": "mali/linux/mali_devfreq.h",
+          "target": "linux/mali_devfreq.h",
+          "blob": "faf84f251d7dc9c2a662b88fa0e444b4f70fe730"
+        },
+        {
+          "source": "mali/linux/mali_device_pause_resume.c",
+          "target": "linux/mali_device_pause_resume.c",
+          "blob": "cb2f702f15ae4cb377292707fe790e62e104e4d3"
+        },
+        {
+          "source": "mali/linux/mali_dma_fence.c",
+          "target": "linux/mali_dma_fence.c",
+          "blob": "7db30b89e93e330b52e90a14d9f70ce8ee1d9723"
+        },
+        {
+          "source": "mali/linux/mali_dma_fence.h",
+          "target": "linux/mali_dma_fence.h",
+          "blob": "112fdd1964c003bed7cebb4f8af60ca483a8a4f9"
+        },
+        {
+          "source": "mali/linux/mali_internal_sync.c",
+          "target": "linux/mali_internal_sync.c",
+          "blob": "be8a53e5bdc2a2b6073adedd6d9789720a7fe21e"
+        },
+        {
+          "source": "mali/linux/mali_internal_sync.h",
+          "target": "linux/mali_internal_sync.h",
+          "blob": "88307bccb85edf526485b4b7805544b8f3b22219"
+        },
+        {
+          "source": "mali/linux/mali_kernel_linux.c",
+          "target": "linux/mali_kernel_linux.c",
+          "blob": "4a0b9e81fc3d16d471d2436dfa507d201fc1719e"
+        },
+        {
+          "source": "mali/linux/mali_kernel_linux.h",
+          "target": "linux/mali_kernel_linux.h",
+          "blob": "9b4307efbd7583700156437a7f6ec237868bba8c"
+        },
+        {
+          "source": "mali/linux/mali_kernel_sysfs.c",
+          "target": "linux/mali_kernel_sysfs.c",
+          "blob": "bf0cc88674ec424b4744e981b670ddeddab29ab3"
+        },
+        {
+          "source": "mali/linux/mali_kernel_sysfs.h",
+          "target": "linux/mali_kernel_sysfs.h",
+          "blob": "9dad7f24ccadfbcde2fcecfedca9ed6890bd7218"
+        },
+        {
+          "source": "mali/linux/mali_linux_trace.h",
+          "target": "linux/mali_linux_trace.h",
+          "blob": "08682a791fb6e4603fd2e37b3cec8b7e431b3b76"
+        },
+        {
+          "source": "mali/linux/mali_memory.c",
+          "target": "linux/mali_memory.c",
+          "blob": "f159514dd7a1bc83d11e686c745c8f7923333322"
+        },
+        {
+          "source": "mali/linux/mali_memory.h",
+          "target": "linux/mali_memory.h",
+          "blob": "e5e4f66ec02e4553203a1adad5eb627776051dc4"
+        },
+        {
+          "source": "mali/linux/mali_memory_block_alloc.c",
+          "target": "linux/mali_memory_block_alloc.c",
+          "blob": "af3dd4d5efeb73ac57bafed3e9a2bc2347108b37"
+        },
+        {
+          "source": "mali/linux/mali_memory_block_alloc.h",
+          "target": "linux/mali_memory_block_alloc.h",
+          "blob": "3e11ef25888e35ccbf2de014a2d5875b245536e8"
+        },
+        {
+          "source": "mali/linux/mali_memory_cow.c",
+          "target": "linux/mali_memory_cow.c",
+          "blob": "ae417db27e4d478a2034a01decc921fcc3f466ca"
+        },
+        {
+          "source": "mali/linux/mali_memory_cow.h",
+          "target": "linux/mali_memory_cow.h",
+          "blob": "9b9e834915264c177d5600828bb26a5957fc3bd8"
+        },
+        {
+          "source": "mali/linux/mali_memory_defer_bind.c",
+          "target": "linux/mali_memory_defer_bind.c",
+          "blob": "a13eea0cceadcc21eb1de7d25ae5ec7a16bb7bb8"
+        },
+        {
+          "source": "mali/linux/mali_memory_defer_bind.h",
+          "target": "linux/mali_memory_defer_bind.h",
+          "blob": "4cf6f1692f00d36c684836f53c3f02e344d1d59b"
+        },
+        {
+          "source": "mali/linux/mali_memory_dma_buf.c",
+          "target": "linux/mali_memory_dma_buf.c",
+          "blob": "59107fa5df95aef81455a607b259cf890fa3d1b2"
+        },
+        {
+          "source": "mali/linux/mali_memory_dma_buf.h",
+          "target": "linux/mali_memory_dma_buf.h",
+          "blob": "37b6f6b4368062ed2ae844ed82483c163d749586"
+        },
+        {
+          "source": "mali/linux/mali_memory_external.c",
+          "target": "linux/mali_memory_external.c",
+          "blob": "c0097f6706f8bf7edc9a6c2be70cdc84726ca367"
+        },
+        {
+          "source": "mali/linux/mali_memory_external.h",
+          "target": "linux/mali_memory_external.h",
+          "blob": "800ac2a4d5fcfec0214ed37c19f2b295ed5c1f22"
+        },
+        {
+          "source": "mali/linux/mali_memory_manager.c",
+          "target": "linux/mali_memory_manager.c",
+          "blob": "10d367ec64c8d3b68f30556932b923323b2668b5"
+        },
+        {
+          "source": "mali/linux/mali_memory_manager.h",
+          "target": "linux/mali_memory_manager.h",
+          "blob": "caccd9efacd997a29e71fce27149c469ae631e8a"
+        },
+        {
+          "source": "mali/linux/mali_memory_os_alloc.c",
+          "target": "linux/mali_memory_os_alloc.c",
+          "blob": "73ca64b9703598173be3e1fdee866746fed0a48b"
+        },
+        {
+          "source": "mali/linux/mali_memory_os_alloc.h",
+          "target": "linux/mali_memory_os_alloc.h",
+          "blob": "b92fffe0dfecbb14527cfad523c5db90e7941680"
+        },
+        {
+          "source": "mali/linux/mali_memory_secure.c",
+          "target": "linux/mali_memory_secure.c",
+          "blob": "7856ae6c74cefc85d54e3639ccdc8e103f8ee322"
+        },
+        {
+          "source": "mali/linux/mali_memory_secure.h",
+          "target": "linux/mali_memory_secure.h",
+          "blob": "cb85767c032bf17e115459f4282576bbcd5afb25"
+        },
+        {
+          "source": "mali/linux/mali_memory_swap_alloc.c",
+          "target": "linux/mali_memory_swap_alloc.c",
+          "blob": "132bad4cd6ed5bfadc08fb635c6ebe570702f3ac"
+        },
+        {
+          "source": "mali/linux/mali_memory_swap_alloc.h",
+          "target": "linux/mali_memory_swap_alloc.h",
+          "blob": "3624d710d78b970982f09b41f5494a373e664a3a"
+        },
+        {
+          "source": "mali/linux/mali_memory_types.h",
+          "target": "linux/mali_memory_types.h",
+          "blob": "60cd9f47cbd86c18f412b03e1a33832a208bcf9b"
+        },
+        {
+          "source": "mali/linux/mali_memory_ump.c",
+          "target": "linux/mali_memory_ump.c",
+          "blob": "72bef08fe51bff2f6fd5bdf5ba2964d17739153d"
+        },
+        {
+          "source": "mali/linux/mali_memory_ump.h",
+          "target": "linux/mali_memory_ump.h",
+          "blob": "23f59ae4ea67dde650ce8cdbf2b7549457c7dcbd"
+        },
+        {
+          "source": "mali/linux/mali_memory_util.c",
+          "target": "linux/mali_memory_util.c",
+          "blob": "5114388f8c2459ad629bce35eabb33fe81990046"
+        },
+        {
+          "source": "mali/linux/mali_memory_util.h",
+          "target": "linux/mali_memory_util.h",
+          "blob": "0a23b77d0a48f1bf85e285492184089f392e8244"
+        },
+        {
+          "source": "mali/linux/mali_memory_virtual.c",
+          "target": "linux/mali_memory_virtual.c",
+          "blob": "a217e43632ce4bf746643f11aec0216219bf9d6a"
+        },
+        {
+          "source": "mali/linux/mali_memory_virtual.h",
+          "target": "linux/mali_memory_virtual.h",
+          "blob": "2a70cbb9ce23a7f6dac1df70c0b3e0b89d460cb7"
+        },
+        {
+          "source": "mali/linux/mali_osk_atomics.c",
+          "target": "linux/mali_osk_atomics.c",
+          "blob": "03f4421ef1eab9d5e1e49d2e4ac9e2cb63f8f6c1"
+        },
+        {
+          "source": "mali/linux/mali_osk_bitmap.c",
+          "target": "linux/mali_osk_bitmap.c",
+          "blob": "67cc7e42b83f6c0a1df093bb39bd406e2b35dd81"
+        },
+        {
+          "source": "mali/linux/mali_osk_irq.c",
+          "target": "linux/mali_osk_irq.c",
+          "blob": "9dc45deb8f7dcf7b72c2ea13aebba55537e904ae"
+        },
+        {
+          "source": "mali/linux/mali_osk_locks.c",
+          "target": "linux/mali_osk_locks.c",
+          "blob": "4fa93981858e1491472db0f13c378590e2d31228"
+        },
+        {
+          "source": "mali/linux/mali_osk_locks.h",
+          "target": "linux/mali_osk_locks.h",
+          "blob": "a05586f0e12bdebbb0adbeebb8aab573353c7220"
+        },
+        {
+          "source": "mali/linux/mali_osk_low_level_mem.c",
+          "target": "linux/mali_osk_low_level_mem.c",
+          "blob": "bc713a175d2037a827386669ed07484a250d7b6f"
+        },
+        {
+          "source": "mali/linux/mali_osk_mali.c",
+          "target": "linux/mali_osk_mali.c",
+          "blob": "f47b343449877f71de6a5aebda8933a65dbbd5ff"
+        },
+        {
+          "source": "mali/linux/mali_osk_math.c",
+          "target": "linux/mali_osk_math.c",
+          "blob": "3f06723ad062ccc8a19210b9432619a2221fc74c"
+        },
+        {
+          "source": "mali/linux/mali_osk_memory.c",
+          "target": "linux/mali_osk_memory.c",
+          "blob": "ad5494d338d3aa9932225697b1a550673a49d9e8"
+        },
+        {
+          "source": "mali/linux/mali_osk_misc.c",
+          "target": "linux/mali_osk_misc.c",
+          "blob": "2a6ae911727becd560219823734940aac4d4e230"
+        },
+        {
+          "source": "mali/linux/mali_osk_notification.c",
+          "target": "linux/mali_osk_notification.c",
+          "blob": "58678417b34f48247c614bfcb2e86fea63247caa"
+        },
+        {
+          "source": "mali/linux/mali_osk_pm.c",
+          "target": "linux/mali_osk_pm.c",
+          "blob": "6a579ad3171682b9cdcae4d668bf7db28e72a773"
+        },
+        {
+          "source": "mali/linux/mali_osk_profiling.c",
+          "target": "linux/mali_osk_profiling.c",
+          "blob": "35d1abcb49643aa324ec16d9b54227d6eaed2b4c"
+        },
+        {
+          "source": "mali/linux/mali_osk_specific.h",
+          "target": "linux/mali_osk_specific.h",
+          "blob": "0826b08a963e1a4a1e188605797a10ed0528682c"
+        },
+        {
+          "source": "mali/linux/mali_osk_time.c",
+          "target": "linux/mali_osk_time.c",
+          "blob": "76876b61834f56e2760aad03a6e85faa5293bed6"
+        },
+        {
+          "source": "mali/linux/mali_osk_timers.c",
+          "target": "linux/mali_osk_timers.c",
+          "blob": "8ada2da8d386b0659f7f13727b3cec1967b015bf"
+        },
+        {
+          "source": "mali/linux/mali_osk_wait_queue.c",
+          "target": "linux/mali_osk_wait_queue.c",
+          "blob": "caa3abe109fb45c670f0ec514816b22f3821b88e"
+        },
+        {
+          "source": "mali/linux/mali_osk_wq.c",
+          "target": "linux/mali_osk_wq.c",
+          "blob": "06afa04032c59469798bc687f48a6a119c55d16b"
+        },
+        {
+          "source": "mali/linux/mali_pmu_power_up_down.c",
+          "target": "linux/mali_pmu_power_up_down.c",
+          "blob": "6a6c9f8c690670c50658767e972b2f44f746100f"
+        },
+        {
+          "source": "mali/linux/mali_profiling_events.h",
+          "target": "linux/mali_profiling_events.h",
+          "blob": "5e51095894e77c06ab93c1cc92db6ef6ac543647"
+        },
+        {
+          "source": "mali/linux/mali_profiling_gator_api.h",
+          "target": "linux/mali_profiling_gator_api.h",
+          "blob": "e37197138f8d81f6339c539db8fb0c992d7ddea7"
+        },
+        {
+          "source": "mali/linux/mali_profiling_internal.c",
+          "target": "linux/mali_profiling_internal.c",
+          "blob": "918caa07fd3bb82b558282d03a6a399787fece51"
+        },
+        {
+          "source": "mali/linux/mali_profiling_internal.h",
+          "target": "linux/mali_profiling_internal.h",
+          "blob": "6e05ffdc927a2fe0cb6bc74275c3486420b4f8c8"
+        },
+        {
+          "source": "mali/linux/mali_sync.c",
+          "target": "linux/mali_sync.c",
+          "blob": "1712cfdd40fdc071f543e49bab3d641b5b115d4d"
+        },
+        {
+          "source": "mali/linux/mali_sync.h",
+          "target": "linux/mali_sync.h",
+          "blob": "553dba726ff7a3349341f185d0e59df780d18415"
+        },
+        {
+          "source": "mali/linux/mali_uk_types.h",
+          "target": "linux/mali_uk_types.h",
+          "blob": "00ba28b14300328e72cebf4b70f529b6d911eea0"
+        },
+        {
+          "source": "mali/linux/mali_ukk_core.c",
+          "target": "linux/mali_ukk_core.c",
+          "blob": "62e31c9add6656e4c8725b95371bfb1985c82372"
+        },
+        {
+          "source": "mali/linux/mali_ukk_gp.c",
+          "target": "linux/mali_ukk_gp.c",
+          "blob": "6909e52c112d4c1d2dd0bb4d98601324abc6838b"
+        },
+        {
+          "source": "mali/linux/mali_ukk_mem.c",
+          "target": "linux/mali_ukk_mem.c",
+          "blob": "440b4777c4446a85168b2a0ecf8841c029948460"
+        },
+        {
+          "source": "mali/linux/mali_ukk_pp.c",
+          "target": "linux/mali_ukk_pp.c",
+          "blob": "17ac889c2da72e8067d01e8d93c0daf516328348"
+        },
+        {
+          "source": "mali/linux/mali_ukk_profiling.c",
+          "target": "linux/mali_ukk_profiling.c",
+          "blob": "1c826111e7a91a32745de5f05874db19269a7b03"
+        },
+        {
+          "source": "mali/linux/mali_ukk_soft_job.c",
+          "target": "linux/mali_ukk_soft_job.c",
+          "blob": "5d700ea296d7690f49ee1eaecb30a76615bdc3d8"
+        },
+        {
+          "source": "mali/linux/mali_ukk_timeline.c",
+          "target": "linux/mali_ukk_timeline.c",
+          "blob": "8670d045a745ed9014b17d04ccade7bd878575ea"
+        },
+        {
+          "source": "mali/linux/mali_ukk_vsync.c",
+          "target": "linux/mali_ukk_vsync.c",
+          "blob": "e3f1d326a06035c33f391d461a72602fea56a3ae"
+        },
+        {
+          "source": "mali/linux/mali_ukk_wrappers.h",
+          "target": "linux/mali_ukk_wrappers.h",
+          "blob": "7e59346facace2488a16bc6f7b0243817c171cc4"
+        },
+        {
+          "source": "mali/readme.txt",
+          "target": "readme.txt",
+          "blob": "6785ac933b38b1f605f34c08a848d87cf3314260"
+        },
+        {
+          "source": "mali/regs/mali_200_regs.h",
+          "target": "regs/mali_200_regs.h",
+          "blob": "c904ad23b28dbb1cfd1d9dae403e108053546a0f"
+        },
+        {
+          "source": "mali/regs/mali_gp_regs.h",
+          "target": "regs/mali_gp_regs.h",
+          "blob": "435953d46e8b54284f53775e364629fd5ede8640"
+        },
+        {
+          "source": "mali/timestamp-arm11-cc/mali_timestamp.c",
+          "target": "timestamp-arm11-cc/mali_timestamp.c",
+          "blob": "f7f7baf4d8be3f299fa101e0bfb16d7f4498faed"
+        },
+        {
+          "source": "mali/timestamp-arm11-cc/mali_timestamp.h",
+          "target": "timestamp-arm11-cc/mali_timestamp.h",
+          "blob": "757f6433bf3d350f1aa55e86f103a75c9f579f67"
+        },
+        {
+          "source": "mali/timestamp-default/mali_timestamp.c",
+          "target": "timestamp-default/mali_timestamp.c",
+          "blob": "f7f7baf4d8be3f299fa101e0bfb16d7f4498faed"
+        },
+        {
+          "source": "mali/timestamp-default/mali_timestamp.h",
+          "target": "timestamp-default/mali_timestamp.h",
+          "blob": "21700fe3216f8cf240295edf40180d229bac6e5f"
+        }
+      ],
+      "module_subdir": ".",
+      "make_vars": [
+        "TARGET_PLATFORM=meson_bu",
+        "MALI_PLATFORM=meson_bu",
+        "USING_UMP=0",
+        "USING_PROFILING=0",
+        "USING_INTERNAL_PROFILING=0",
+        "USING_GPU_UTILIZATION=1",
+        "USING_DVFS=0",
+        "USING_DMA_BUF_FENCE=0",
+        "MALI_UPPER_HALF_SCHEDULING=1",
+        "OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16",
+        "BUILD=release"
+      ],
+      "evidence": "Stock binary reports API_VERSION=900, BUILD=release, meson_bu, USING_GPU_UTILIZATION=1, MALI_UPPER_HALF_SCHEDULING=1, and imports sync_file/fence symbols (mali_sync + mali_internal_sync). Pinned khadas mali/ (r8p0-01rel0) compiles mali_sync.o + mali_internal_sync.o under CONFIG_SYNC_FILE=y and uses API version 900 with utgard/platform/meson_bu. Applied meson_bu def_clock/DVFS/error-propagation and RCU task-comm edits.",
+      "source_edits": [
+        {
+          "file": "platform/meson_bu/mali_clock.c",
+          "old": "\tret = of_property_read_u32(gpu_dn,\"def_clk\",\n\t\t\t&mpdata->def_clock);\n\tif (ret) {",
+          "new": "\tret = of_property_read_u32(gpu_dn,\"def_clk\",\n\t\t\t&mpdata->def_clock);\n\t/* Older GX vendor DTs use def_clock; preserve def_clk precedence. */\n\tif (ret)\n\t\tret = of_property_read_u32(gpu_dn, \"def_clock\",\n\t\t\t\t&mpdata->def_clock);\n\tif (ret) {",
+          "count": 2,
+          "reason": "Stock three DTBs use def_clock, not def_clk; use the stock index instead of silently defaulting."
+        },
+        {
+          "file": "platform/meson_bu/mali_clock.c",
+          "old": "\tof_get_property(gpu_dn, \"tbl\", &length);\n\n\tlength = length /sizeof(u32);",
+          "new": "\tif (!of_get_property(gpu_dn, \"tbl\", &length) ||\n\t    length < 2 * sizeof(u32) || length % sizeof(u32)) {\n\t\tdev_err(&pdev->dev, \"missing or invalid GPU DVFS table\\n\");\n\t\treturn -EINVAL;\n\t}\n\n\tlength = length /sizeof(u32);",
+          "count": 2,
+          "reason": "Reject absent, one-entry or misaligned tables before defaults size-2 and array access; not a full DT semantic validator."
+        },
+        {
+          "file": "platform/meson_bu/platform_gx.c",
+          "old": "int mali_meson_init_start(struct platform_device* ptr_plt_dev)\n{\n    dev_set_drvdata(&ptr_plt_dev->dev, &mali_plat_data);\n    mali_dt_info(ptr_plt_dev, &mali_plat_data);\n    mali_clock_init_clk_tree(ptr_plt_dev);\n    return 0;\n}",
+          "new": "int mali_meson_init_start(struct platform_device* ptr_plt_dev)\n{\n    int ret;\n\n    dev_set_drvdata(&ptr_plt_dev->dev, &mali_plat_data);\n    ret = mali_dt_info(ptr_plt_dev, &mali_plat_data);\n    if (ret)\n        return ret;\n    return mali_clock_init_clk_tree(ptr_plt_dev);\n}",
+          "count": 1,
+          "reason": "Propagate DT/clock setup errors rather than continuing with missing platform data."
+        },
+        {
+          "file": "platform/meson_bu/meson_main2.c",
+          "old": "\terr = mali_meson_init_start(device);\n\tif (0 != err) printk(\"mali init failed\\n\");\n\terr = mali_meson_get_gpu_data(&mali_gpu_data);\n\tif (0 != err) printk(\"mali get gpu data failed\\n\");",
+          "new": "\terr = mali_meson_init_start(device);\n\tif (err) {\n\t\tdev_err(&device->dev, \"mali init failed: %d\\n\", err);\n\t\treturn err;\n\t}\n\terr = mali_meson_get_gpu_data(&mali_gpu_data);\n\tif (err) {\n\t\tdev_err(&device->dev, \"mali get gpu data failed: %d\\n\", err);\n\t\treturn err;\n\t}",
+          "count": 1,
+          "reason": "Do not overwrite platform initialization failure with platform_device_add_data success."
+        },
+        {
+          "file": "common/mali_session.c",
+          "old": "\t\tttask = pid_task(find_vpid(session->pid), PIDTYPE_PID);\n\t\tif (ttask)\n\t\t\tstrncpy(task_comm, ttask->comm, sizeof(ttask->comm));\n\t\telse\n\t\t\tstrncpy(task_comm, task_default, sizeof(task_default));",
+          "new": "\t\t/* Protect the PID lookup and task lifetime; copy a terminated name. */\n\t\trcu_read_lock();\n\t\tttask = pid_task(find_vpid(session->pid), PIDTYPE_PID);\n\t\tif (ttask)\n\t\t\tget_task_comm(task_comm, ttask);\n\t\telse\n\t\t\tstrlcpy(task_comm, task_default, sizeof(task_comm));\n\t\trcu_read_unlock();",
+          "count": 1,
+          "reason": "Fix observed sizeof-source strncpy warning, use bounded terminated task name copy and hold RCU over task lookup/use."
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "repository": "khadas/android_hardware_wifi_mtk_drivers_mt7668",
+      "commit": "fd76e10404b220c552fc7951f5a359b56d599e3b",
+      "tar_sha256": "1fb62a608b9ce8ba8157a8025ba0d76ad1d085510b27982e4af33575d2841308",
+      "module_subdir": "drv_wlan/MT6632/wlan",
+      "make_vars": [],
+      "evidence": "Android Oreo/Pie v2 MT7668 SDIO driver (SDIO 037a:7608, wlan_mt76x8_sdio) including upstream hostapd/wifitest, reboot panic/hang, GCC Pie/4.9, and vmap stack-DMA fixes targeting native include/linux/wakelock.h on 4.9.113. Not proven exact stock source or runtime equivalent.",
+      "source_edits": [
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+          "old": "memcpy(&rTxBfActionInfo.rProfilePnWrite.ucBuf[0], &au2XSTS, sizeof(UINT_16)*12);",
+          "new": "memcpy(&rTxBfActionInfo.rProfilePnWrite.ucBuf[0], au2XSTS, sizeof(UINT_16)*12);",
+          "count": 1,
+          "reason": "Copy the 24 bytes of caller-supplied PFMU array, not bytes starting at the local pointer variable. Array parameter decays to UINT_16*. Same bug produced actual ARM32 stringop-overread failure in preceding candidate; verified present in this pinned source."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_hook_api.c",
+          "old": "memcpy(&prBssInfo->aucBSSID, &ucBssId, MAC_ADDR_LEN);",
+          "new": "memcpy(&prBssInfo->aucBSSID, ucBssId, MAC_ADDR_LEN);",
+          "count": 1,
+          "reason": "Copy six BSSID bytes from the array parameter, not the address of its local pointer. Preserve MAC length and destination. Host compiled regression exercises the exact corrected statement."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+          "old": "\t\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\t\tprCmdInfo = NULL;",
+          "new": "\t\tQUEUE_INSERT_TAIL(prCmdQue, prQueueEntry);\n\n\t\tprCmdInfo = NULL;",
+          "count": 1,
+          "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/nic/nic.c",
+          "old": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\t\tprMsduInfo = NULL;",
+          "new": "\t\tif ((prMsduInfo->ucPID == ucPID) && (prMsduInfo->ucWlanIndex == ucWlanIndex))\n\t\t\tbreak;\n\n\t\tQUEUE_INSERT_TAIL(prTxingQue, prQueueEntry);\n\n\t\tprMsduInfo = NULL;",
+          "count": 1,
+          "reason": "Correct actual GCC misleading-indentation errors from Android candidate run 48378583575; whitespace-only, unique-context change, without altering the existing if/break control flow or disabling compiler checks."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_bow.c",
+          "old": "\t/* if(prGlueInfo->rBowInfo.prKfifo == NULL) */\n\tif (&(prGlueInfo->rBowInfo.rKfifo) == NULL)\n\t\tgoto fail_kfifo_alloc;",
+          "new": "\t/* rKfifo is embedded storage, never a nullable allocation pointer.\n\t * The kfifo_alloc return-value check above handles allocation failure.\n\t */",
+          "count": 1,
+          "reason": "Real GCC -Werror=address in run 48381117231. Remove impossible address-of-embedded-object NULL check after the actual checked kfifo_alloc call, preserving failure cleanup and allocation behavior."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+          "old": "\tif (data && len)\n\t\tprParams = (P_NL80211_DRIVER_GET_STA_STATISTICS_PARAMS) data;\n\n\tif (!prParams->aucMacAddr) {\n\t\tDBGLOG(QM, TRACE, \"%s MAC Address is NULL\\n\", __func__);\n\t\treturn -EINVAL;\n\t}",
+          "new": "\t/* Validate the actual payload before accessing its embedded MAC array.\n\t * Require bytes through the MAC, not optional trailing struct padding.\n\t */\n\tif (!data || len < (int)(offsetof(NL80211_DRIVER_GET_STA_STATISTICS_PARAMS,\n\t\t\t\t\taucMacAddr) + MAC_ADDR_LEN))\n\t\treturn -EINVAL;\n\tprParams = (P_NL80211_DRIVER_GET_STA_STATISTICS_PARAMS) data;",
+          "count": 1,
+          "reason": "Actual -Werror=address from run 48385890747 exposed an invalid embedded-array NULL test and missing payload validation. Reject NULL/negative/truncated testmode input before reading the six-byte MAC; accept complete payloads without demanding C tail padding."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_cfg80211.c",
+          "old": "if (request->match_sets == NULL || &(request->match_sets[i]) == NULL) {",
+          "new": "if (request->match_sets == NULL) {",
+          "count": 1,
+          "reason": "Actual -Werror=address: keep the real match_sets pointer check. Within the existing i < n_match_sets loop, the address of an existing array element is not independently nullable; preserve NULL-array handling and SSID copying."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/cnm_mem.c",
+          "old": "\t/* init */\n\t*pu4SetInfoLen = sizeof(CMD_PEER_ADD_T);\n\tprCmd = (CMD_PEER_UPDATE_T *) pvSetBuffer;",
+          "new": "\t/* Validate the update object and bounded embedded rate list before reads. */\n\t*pu4SetInfoLen = sizeof(*prCmd);\n\tif (u4SetBufferLen < sizeof(*prCmd))\n\t\treturn TDLS_STATUS_FAIL;\n\tprCmd = (CMD_PEER_UPDATE_T *) pvSetBuffer;\n\tif (prCmd->u2SupRateLen > sizeof(prCmd->aucSupRate))\n\t\treturn TDLS_STATUS_FAIL;",
+          "count": 1,
+          "reason": "Audit of the actual array warnings found unvalidated peer-update/rate lengths. Report UPDATE size, reject truncated objects and rate counts above the embedded 50-byte array before any peer mutation. Existing cfg80211 callers pass sizeof(CMD_PEER_UPDATE_T)."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/Makefile",
+          "old": "ccflags-y += -Werror",
+          "new": "# Keep ordinary vendor format warnings visible while enforcing real ABI, pointer-cast, and memset-elt-size checks.\nccflags-y += -Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion -Werror=memset-elt-size",
+          "count": 1,
+          "reason": "Keep real 64-bit pointer-truncation, prototype, and memset-elt-size checks fatal while allowing legacy vendor 32-bit DBGLOG %ld format strings on LP64 AArch64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/common/wlan_lib.c",
+          "old": "kalMemSet(apcArgv, 0, WLAN_CFG_ARGV_MAX);",
+          "new": "kalMemSet(apcArgv, 0, sizeof(apcArgv));",
+          "count": 3,
+          "reason": "apcArgv is an array of pointers (PCHAR[WLAN_CFG_ARGV_MAX]). Using sizeof(apcArgv) avoids -Werror=memset-elt-size and fixes incomplete 1/8th zeroing on 64-bit ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/auth.c",
+          "old": "((UINT_32) (prMsduInfo->prPacket) +\n\t\t\t\t\t     MAC_TX_RESERVED_FIELD)",
+          "new": "((ULONG) (prMsduInfo->prPacket) +\n\t\t\t\t\t     MAC_TX_RESERVED_FIELD)",
+          "count": 1,
+          "reason": "Avoid truncating 64-bit kernel prPacket pointer to 32-bit UINT_32 on ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/bss.c",
+          "old": "pucIE = (PUINT_8) ((UINT_32) prSwRfb->pvHeader + prSwRfb->u2HeaderLen);",
+          "new": "pucIE = (PUINT_8) ((ULONG) prSwRfb->pvHeader + prSwRfb->u2HeaderLen);",
+          "count": 1,
+          "reason": "Avoid truncating 64-bit pvHeader pointer to 32-bit UINT_32 on ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+          "old": "u2OldBodyLen = (UINT_16) ((UINT_32) pucTIMBody - (UINT_32) prBcnFrame->aucInfoElem);",
+          "new": "u2OldBodyLen = (UINT_16) ((ULONG) pucTIMBody - (ULONG) prBcnFrame->aucInfoElem);",
+          "count": 1,
+          "reason": "Compute 64-bit pointer difference using ULONG rather than UINT_32."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+          "old": "pucTIMBody = (PUINT_8) ((UINT_32) prBcnMsduInfo->prPacket + u4HdrLen);",
+          "new": "pucTIMBody = (PUINT_8) ((ULONG) prBcnMsduInfo->prPacket + u4HdrLen);",
+          "count": 1,
+          "reason": "Avoid truncating 64-bit prPacket pointer to 32-bit UINT_32 on ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+          "old": "ASSERT((UINT_32) prBcnUpdateInfo->pucBcnHdr ==\n\t\t\t       ((UINT_32) prBcnMsduInfo->prPacket + MAC_TX_RESERVED_FIELD));",
+          "new": "ASSERT((ULONG) prBcnUpdateInfo->pucBcnHdr ==\n\t\t\t       ((ULONG) prBcnMsduInfo->prPacket + MAC_TX_RESERVED_FIELD));",
+          "count": 1,
+          "reason": "Compare full 64-bit beacon header pointers using ULONG."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+          "old": "ASSERT((UINT_32) prBcnUpdateInfo->pucBcnBody ==\n\t\t\t       ((UINT_32) prBcnUpdateInfo->pucBcnHdr + (UINT_32) prBcnUpdateInfo->u4BcnHdrLen));",
+          "new": "ASSERT((ULONG) prBcnUpdateInfo->pucBcnBody ==\n\t\t\t       ((ULONG) prBcnUpdateInfo->pucBcnHdr + (ULONG) prBcnUpdateInfo->u4BcnHdrLen));",
+          "count": 1,
+          "reason": "Compare full 64-bit beacon body pointers using ULONG."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+          "old": "if ((UINT_32) prCliStaRec == (UINT_32) prLinkEntry) {",
+          "new": "if ((ULONG) prCliStaRec == (ULONG) prLinkEntry) {",
+          "count": 2,
+          "reason": "Compare full 64-bit pointer addresses on ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+          "old": "((UINT_32) prRetMsduInfo->prPacket +\n\t\t\t\t    (UINT_32) prRetMsduInfo->u2FrameLength),",
+          "new": "((ULONG) prRetMsduInfo->prPacket +\n\t\t\t\t    (ULONG) prRetMsduInfo->u2FrameLength),",
+          "count": 1,
+          "reason": "Avoid truncating 64-bit prPacket pointer inside WFD beacon branch."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_func.c",
+          "old": "pucIEBuf = (PUINT_8) ((UINT_32) prMsduInfo->prPacket + (UINT_32) prMsduInfo->u2FrameLength);",
+          "new": "pucIEBuf = (PUINT_8) ((ULONG) prMsduInfo->prPacket + (ULONG) prMsduInfo->u2FrameLength);",
+          "count": 1,
+          "reason": "Avoid truncating 64-bit prPacket pointer on ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/p2p_rlm.c",
+          "old": "(P_CHANNEL_ENTRY_FIELD_T) ((UINT_32) prChannelEntryField\n\t\t\t\t\t\t\t\t       + P2P_ATTRI_LEN_CHANNEL_ENTRY + (UINT_32)",
+          "new": "(P_CHANNEL_ENTRY_FIELD_T) ((ULONG) prChannelEntryField\n\t\t\t\t\t\t\t\t       + P2P_ATTRI_LEN_CHANNEL_ENTRY + (ULONG)",
+          "count": 1,
+          "reason": "Avoid truncating 64-bit prChannelEntryField pointer on ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/mgmt/swcr.c",
+          "old": "(P_PARAM_NETWORK_ADDRESS) ((UINT_32) prParamNetAddr +",
+          "new": "(P_PARAM_NETWORK_ADDRESS) ((PUINT_8) prParamNetAddr +",
+          "count": 2,
+          "reason": "Replace 32-bit pointer cast arithmetic with byte-pointer arithmetic on ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+          "old": "prDelBaFrame = (P_ACTION_DELBA_FRAME_T) ((UINT_32) (prTxMsduInfo->prPacket) + MAC_TX_RESERVED_FIELD);",
+          "new": "prDelBaFrame = (P_ACTION_DELBA_FRAME_T) ((ULONG) (prTxMsduInfo->prPacket) + MAC_TX_RESERVED_FIELD);",
+          "count": 1,
+          "reason": "Avoid truncating 64-bit DELBA prPacket pointer on ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/nic/que_mgt.c",
+          "old": "prAddBaRsp = (P_ACTION_ADDBA_RSP_FRAME_T) ((UINT_32) (prTxMsduInfo->prPacket) + MAC_TX_RESERVED_FIELD);",
+          "new": "prAddBaRsp = (P_ACTION_ADDBA_RSP_FRAME_T) ((ULONG) (prTxMsduInfo->prPacket) + MAC_TX_RESERVED_FIELD);",
+          "count": 1,
+          "reason": "Avoid truncating 64-bit ADDBA prPacket pointer on ARM64."
+        },
+        {
+          "file": "drv_wlan/MT6632/wlan/os/linux/gl_kal.c",
+          "old": "*pu4Head = (UINT_32) prSkb->head;\n\t\tDBGLOG(RX, TRACE, \"prSkb->head = %#lx, prSkb->cb = %#lx\\n\", (UINT_32) prSkb->head, *pu4Head);",
+          "new": "*pu4Head = (UINT_32)(ULONG) prSkb->head;\n\t\tDBGLOG(RX, TRACE, \"prSkb->head = %p, prSkb->cb = %#x\\n\", prSkb->head, *pu4Head);",
+          "count": 1,
+          "reason": "Avoid pointer-to-int-cast and format mismatch in debug trace without expanding 4-byte skb->cb[0..3] slot."
+        }
+      ]
+    },
+    {
+      "id": "tb_detect",
+      "repository": "khadas/android_hardware_amlogic_tb_modules",
+      "commit": "9ad840af069d3dbce694152a6993add95e37332a",
+      "tar_sha256": "98f2a74568390a1d837ef1a6009e037c0e19adcc71360cd8d762f2a11b015eb4",
+      "module_subdir": ".",
+      "make_vars": [
+        "CONFIG_TB_DETECT=m"
+      ],
+      "prebuilt_objects": [
+        "64bit/tbff_fwalg_20190322.o_shipped"
+      ],
+      "evidence": "Khadas/Amlogic Pie tb_detect module (wrapper tb_module.c + prebuilt ELF64 EM_AARCH64 64bit/tbff_fwalg_20190322.o_shipped selected by ARCH=arm64 Makefile) matching 4.9.113 native RegisterTB_Function/UnRegisterTB_Function exports. Contains prebuilt binary object; not full open C source and not runtime-tested."
+    },
+    {
+      "id": "hdr10_tmo_alg",
+      "local_dir": "ports/stock-arm32-droidspaces/real-modules/hdr10_tmo_alg",
+      "local_files": {
+        "Makefile": "4e952b084d1642c1ee517f200fe5f476e981e8206538b3d7ececafd1a263be15",
+        "hdr10_tmo_alg.c": "de86fbc334bdd09f919dea3d6dbe42cc11f4c4cbebf37e9c5c7f63ba7e84137f"
+      },
+      "module_subdir": ".",
+      "make_vars": [],
+      "evidence": "Real GPL dynamic HDR10 TMO module reconstructed from stock hdr10_tmo_alg.ko and integrating with in-kernel am_hdr10_tmo_fw tmo_fw_param_get() hook."
+    }
+  ]
+}

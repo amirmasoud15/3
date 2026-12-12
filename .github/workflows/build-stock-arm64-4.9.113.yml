@@ -1,0 +1,518 @@
+name: Build and verify 64-bit (ARM64) 4.9.113 GXLX2 + Droidspaces kernel and bundle
+on:
+  workflow_dispatch:
+    inputs:
+      history_mode:
+        description: Git history layout for the standalone ARM64 kernel repository
+        type: choice
+        default: clean-base
+        options:
+          - clean-base
+          - full-history
+      publish_release:
+        description: Publish Image, Image.gz, modules, and standalone .bundle/.tar.xz to GitHub Releases
+        type: boolean
+        default: true
+  push:
+    branches:
+      - "arena/cf209408-3"
+    paths:
+      - .github/workflows/build-stock-arm64-4.9.113.yml
+      - ports/stock-arm64-droidspaces/**
+      - tools/stock_arm64_kernel.py
+      - tools/build_ddbr_arm64_boot_from_git.py
+      - tools/build_clean_lineage_kernel_repo.py
+      - tools/arm32_module_inventory.py
+      - tools/probe_arm32_external_drivers.py
+      - tools/arm32_driver_coverage.py
+      - tools/patch_emmc_boot_dump.py
+      - tests/test_stock_arm64_kernel.py
+permissions:
+  contents: write
+concurrency:
+  group: stock-arm64-49113-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  arm64-49113:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH_REF: ${{ github.ref_name }}
+      HISTORY_MODE: ${{ github.event.inputs.history_mode || 'clean-base' }}
+      PUBLISH_RELEASE: ${{ github.event.inputs.publish_release || 'true' }}
+      RELEASE_TAG: arm64-4.9.113-gxlx2-${{ github.run_id }}-${{ github.run_attempt }}
+      KBUILD_BUILD_USER: arena
+      KBUILD_BUILD_HOST: stock-arm64
+      KBUILD_BUILD_TIMESTAMP: Sun Dec 6 00:00:00 UTC 2026
+      KBUILD_BUILD_VERSION: '1'
+      KCFLAGS: -Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Attach branch, install ARM64 toolchain, and run unit tests
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu make bc bison flex libssl-dev libelf-dev python3-pyelftools
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags origin "$BRANCH_REF"
+          git checkout -B "$BRANCH_REF" FETCH_HEAD
+          python3 -m unittest \
+            tests/test_stock_arm64_kernel.py \
+            tests/test_build_clean_lineage_kernel_repo.py \
+            tests/test_port_kernel_edits.py \
+            tests/test_port_kernel_backports.py \
+            tests/test_arm32_external_probes.py \
+            tests/test_gxlx2_49113_edits.py \
+            -v
+          mkdir -p .cache/a64/release reports/stock-arm64 deliverables/stock-arm64-4.9.113
+      - name: Fetch pinned stock authority and upstream LineageOS 4.9-pie (4.9.113) source
+        run: |
+          set -euo pipefail
+          gh api 'repos/amirmasoud15/2/contents/boot.img?ref=3b1b60e3a8e3cc755685208c300b38e57d9bd5f2' \
+            -H 'Accept: application/vnd.github.raw' > .cache/a64/stock-boot.img
+          echo '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47  .cache/a64/stock-boot.img' | sha256sum -c -
+          python3 tools/stock_arm32_kernel.py extract \
+            --boot .cache/a64/stock-boot.img \
+            --private-config .cache/a64/stock.config \
+            --public-config .cache/a64/STOCK-REDACTED.config \
+            --report reports/stock-arm64/extraction.json
+          curl --fail --location --retry 3 \
+            'https://codeload.github.com/LineageOS/android_kernel_amlogic_linux-4.9-pie/tar.gz/01f2925df36b70f0c250f9636ad811ee2d1e8bac' \
+            -o .cache/a64/upstream.tar.gz
+          echo '54dda035600a207081803ad0f6a20aee61e7999939292e62aa55366d2f03da05  .cache/a64/upstream.tar.gz' | sha256sum -c -
+          mkdir -p .cache/a64/upstream-src
+          tar -xzf .cache/a64/upstream.tar.gz --strip-components=1 -C .cache/a64/upstream-src
+      - name: Derive ARM64 4.9.113 GXLX2 + Droidspaces defconfig and verify alignment
+        run: |
+          set -euo pipefail
+          run_logged() {
+            local title="$1"; shift
+            if ! "$@" > .cache/a64/step.log 2>&1; then
+              python3 - "$title" <<'PY'
+          import sys
+          from pathlib import Path
+          lines = Path('.cache/a64/step.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print(f'::error title={sys.argv[1]}::' + tail)
+          PY
+              cat .cache/a64/step.log
+              return 1
+            fi
+            cat .cache/a64/step.log
+          }
+
+          # Prepare a temporary patched kernel tree first to run savedefconfig cleanly against GXLX2/backport Kconfig symbols.
+          cp -a .cache/a64/upstream-src .cache/a64/cfg-kernel
+          run_logged "apply_arm64_kernel_edits" \
+            python3 tools/apply_arm64_kernel_edits.py --source .cache/a64/cfg-kernel
+          mv .cache/a64/step.log reports/stock-arm64/release-suffix-edit.json
+
+          run_logged "port_kernel_edits" \
+            python3 tools/port_kernel_edits.py \
+              --source .cache/a64/cfg-kernel \
+              --expect-version 4.9.113 \
+              --edits ports/stock-arm64-droidspaces/source-edits-base.json \
+              --edits ports/stock-arm32-droidspaces/source-edits-4.9.113.json \
+              --edits ports/stock-arm32-droidspaces/source-edits-gxlx2-4.9.113.json \
+              --output reports/stock-arm64/ARM64-source-edits.json
+
+          run_logged "gxlx_pinctrl_port" \
+            python3 tools/gxlx_pinctrl_port.py \
+              --stock-boot .cache/a64/stock-boot.img \
+              --kernel .cache/a64/cfg-kernel \
+              --output reports/stock-arm64/stock-gxlx-pinctrl-recovery.json
+
+          run_logged "port_kernel_backports" \
+            python3 tools/port_kernel_backports.py \
+              --source .cache/a64/cfg-kernel \
+              --expect-version 4.9.113 \
+              --manifest ports/stock-arm32-droidspaces/backports-4.9.113.json \
+              --output reports/stock-arm64/ARM64-backports.json
+
+          run_logged "stock_arm64_kernel config" \
+            python3 tools/stock_arm64_kernel.py config \
+              --kernel .cache/a64/cfg-kernel \
+              --stock-config .cache/a64/stock.config \
+              --fragment ports/stock-arm32-droidspaces/container.config \
+              --fragment ports/stock-arm64-droidspaces/arm64-additions.config \
+              --out-config .cache/a64/target-arm64.config \
+              --out-defconfig ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
+              --out-public-config deliverables/stock-arm64-4.9.113/TARGET-ARM64-REDACTED.config \
+              --report reports/stock-arm64/config-result.json
+
+          cp ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
+            deliverables/stock-arm64-4.9.113/gxlx2_p291_droidspaces_arm64_defconfig
+          rm -rf .cache/a64/cfg-kernel
+      - name: Build standalone LineageOS-style ARM64 kernel repository and .bundle
+        run: |
+          set -euo pipefail
+          if ! python3 tools/build_clean_lineage_kernel_repo.py \
+            --arch arm64 \
+            --repo-dir .cache/a64/android_kernel_amlogic_linux-4.9-gxlx2-arm64 \
+            --branch lineage-4.9-gxlx2-arm64 \
+            --history-mode "$HISTORY_MODE" \
+            --source-mode pipeline \
+            --upstream-kernel-dir .cache/a64/upstream-src \
+            --stock-boot .cache/a64/stock-boot.img \
+            --defconfig ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
+            --verify-bare-push \
+            --bundle-output .cache/a64/release/android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle \
+            --archive-output .cache/a64/release/android_kernel_amlogic_linux-4.9-gxlx2-arm64-src.tar.xz \
+            --report .cache/a64/release/clean-repo-manifest.json > .cache/a64/repo-build.log 2>&1; then
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('.cache/a64/repo-build.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=build_clean_lineage_kernel_repo arm64 failed::' + tail)
+          PY
+            cat .cache/a64/repo-build.log
+            exit 1
+          fi
+          cat .cache/a64/repo-build.log
+          cp ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
+            .cache/a64/release/gxlx2_p291_droidspaces_arm64_defconfig
+          git -C .cache/a64/android_kernel_amlogic_linux-4.9-gxlx2-arm64 log --stat --oneline -n 8
+      - name: Clean-room clone ARM64 .bundle, build Image/Image.gz/dtbs + 38 modules, and verify CRCs + 16MiB fit
+        run: |
+          set -euo pipefail
+          CLONE_DIR="$PWD/.cache/a64/compile-check"
+          git clone --branch lineage-4.9-gxlx2-arm64 \
+            .cache/a64/release/android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle \
+            "$CLONE_DIR"
+
+          BARE_DIR="$PWD/.cache/a64/bare-push-check.git"
+          git init --bare -q "$BARE_DIR"
+          git -C "$BARE_DIR" config receive.fsckObjects true
+          git -C "$CLONE_DIR" push -q "$BARE_DIR" lineage-4.9-gxlx2-arm64
+          git -C "$BARE_DIR" fsck --full --strict
+
+          if ! (cd "$CLONE_DIR" && JOBS=4 ./build_gxlx2_arm64_49113.sh) > .cache/a64/clean-room-build.log 2>&1; then
+            python3 - <<'PY'
+          import re
+          from pathlib import Path
+          lines = Path('.cache/a64/clean-room-build.log').read_text(errors='replace').splitlines()
+          seen, errors = set(), []
+          for line in lines:
+              if not any(m in line for m in ('error:', 'multiple definition', 'undefined reference', 'No rule to make', 'fatal error', 'Assembler messages', 'undefined!')):
+                  continue
+              key = re.sub(r'\s+', ' ', line).strip()
+              if key not in seen:
+                  seen.add(key)
+                  errors.append(key)
+          if errors:
+              msg = '\n'.join(errors[:60]).replace('%', '%25').replace('\n', '%0A')
+              print('::error title=Clean-room ARM64 compiler diagnostics::' + msg)
+          tail = '\n'.join(lines[-50:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=Clean-room build_gxlx2_arm64_49113.sh tail::' + tail)
+          PY
+            exit 1
+          fi
+
+          DIRTY_STATUS="$(git -C "$CLONE_DIR" status --porcelain)"
+          if [ -n "$DIRTY_STATUS" ]; then
+            echo "::error title=Standalone ARM64 repo dirty after build::$DIRTY_STATUS"
+            exit 1
+          fi
+
+          KREL="$(cat "$CLONE_DIR/out/include/config/kernel.release")"
+          if [ "$KREL" != "4.9.113" ]; then
+            echo "::error title=Unexpected ARM64 kernelrelease::Expected 4.9.113, got '$KREL'"
+            exit 1
+          fi
+          MOD_COUNT="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' | wc -l)"
+          MOD_LIST="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' -printf '%f\n' | sort | tr '\n' ' ')"
+          echo "Clean-room built stripped ARM64 .ko count: $MOD_COUNT ($MOD_LIST)"
+          if [ "$MOD_COUNT" -lt 38 ]; then
+            echo "::error title=Missing built ARM64 .ko modules (count=$MOD_COUNT)::$MOD_LIST"
+            exit 1
+          fi
+          echo "::notice title=Built ARM64 ELF64 modules ($MOD_COUNT)::$MOD_LIST"
+          for req_mod in btmtksdio.ko mali.ko wlan_mt76x8_sdio.ko tb_detect.ko hdr10_tmo_alg.ko aml_hardware_dmx.ko amvdec_h264.ko amvdec_h265.ko amvdec_vp9.ko vpu.ko encoder.ko firmware.ko media_clock.ko stream_input.ko; do
+            if [ ! -f "$CLONE_DIR/out/dist/modules-stripped/$req_mod" ]; then
+              echo "::error title=Missing required ARM64 module $req_mod::Built modules: $MOD_LIST"
+              exit 1
+            fi
+          done
+
+          run_logged() {
+            local title="$1"; shift
+            if ! "$@" > .cache/a64/step.log 2>&1; then
+              python3 - "$title" <<'PY'
+          import sys
+          from pathlib import Path
+          lines = Path('.cache/a64/step.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print(f'::error title={sys.argv[1]}::' + tail)
+          PY
+              cat .cache/a64/step.log
+              return 1
+            fi
+            cat .cache/a64/step.log
+          }
+
+          # Verify ELF64 EM_AARCH64, Image magic/offset, Module.symvers CRCs, and clean-room 64-bit external probes
+          run_logged "arm32_module_inventory arm64" \
+            python3 tools/arm32_module_inventory.py \
+              --arch arm64 \
+              --root "$CLONE_DIR/out/dist/modules" \
+              --report reports/stock-arm64/built-modules.json \
+              --scope 'All 38 built native ARM64 (AArch64) in-tree + external modules.'
+
+          run_logged "probe_arm32_external_drivers arm64" \
+            python3 tools/probe_arm32_external_drivers.py \
+              --arch arm64 \
+              --kernel "$CLONE_DIR" \
+              --out "$CLONE_DIR/out" \
+              --work .cache/a64/external-probes \
+              --profile ports/stock-arm64-droidspaces/external-probes-4.9.113.json \
+              --report reports/stock-arm64/external-probes.json
+
+          run_logged "stock_arm64_kernel pack" \
+            python3 tools/stock_arm64_kernel.py pack \
+              --boot .cache/a64/stock-boot.img \
+              --image-gz "$CLONE_DIR/out/dist/Image.gz" \
+              --vmlinux "$CLONE_DIR/out/vmlinux" \
+              --module-dir "$CLONE_DIR/out/dist/modules" \
+              --strip-tool aarch64-linux-gnu-strip \
+              --utsrelease-header "$CLONE_DIR/out/include/generated/utsrelease.h" \
+              --output .cache/a64/aligned-boot-ARM64.img \
+              --report deliverables/stock-arm64-4.9.113/aligned-boot-report.json
+
+          # Stage release & public git deliverables cleanly
+          cp "$CLONE_DIR/out/dist/Image" .cache/a64/release/kernel-ARM64-EXPERIMENTAL.Image
+          cp "$CLONE_DIR/out/dist/Image.gz" .cache/a64/release/kernel-ARM64-EXPERIMENTAL.Image.gz
+          cp "$CLONE_DIR/out/dist/Image.gz" deliverables/stock-arm64-4.9.113/kernel-ARM64-EXPERIMENTAL.Image.gz
+          cp "$CLONE_DIR/out/include/generated/utsrelease.h" deliverables/stock-arm64-4.9.113/utsrelease.h
+          head -c 64 "$CLONE_DIR/out/vmlinux" > deliverables/stock-arm64-4.9.113/vmlinux-elf64-header.bin
+
+          # Deterministic stripped module tarball + compiled Amlogic DTBs archive
+          mkdir -p .cache/a64/stage-mods/lib/modules
+          cp "$CLONE_DIR/out/dist/modules-stripped/"*.ko .cache/a64/stage-mods/lib/modules/
+          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='@0' \
+            -czf deliverables/stock-arm64-4.9.113/modules-ARM64-stripped.tar.gz \
+            -C .cache/a64/stage-mods lib/modules
+          cp deliverables/stock-arm64-4.9.113/modules-ARM64-stripped.tar.gz .cache/a64/release/
+
+          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='@0' \
+            -czf .cache/a64/release/dtbs-amlogic-arm64.tar.gz \
+            -C "$CLONE_DIR/out/arch/arm64/boot/dts/amlogic" .
+
+          if ! python3 - <<'PY' > .cache/a64/stage-manifest.log 2>&1; then
+          import hashlib, json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          from arm32_driver_coverage import coverage
+
+          def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+          deliv = Path('deliverables/stock-arm64-4.9.113')
+          clone = Path('.cache/a64/compile-check')
+          boot_rep = json.loads((deliv / 'aligned-boot-report.json').read_text(encoding='utf-8'))
+          cfg_res = json.loads(Path('reports/stock-arm64/config-result.json').read_text(encoding='utf-8'))
+          ext_probes = json.loads(Path('reports/stock-arm64/external-probes.json').read_text(encoding='utf-8'))
+          clean_manifest = json.loads(Path('.cache/a64/release/clean-repo-manifest.json').read_text(encoding='utf-8'))
+
+          deliv_manifest = {
+              'scope': 'Public non-private 4.9.113 ARM64 (AArch64) GXLX2 build outputs from Actions run; zero stock boot/ramdisk/DTB published.',
+              'architecture': 'arm64',
+              'kernel_version': '4.9.113',
+              'vermagic_prefix': '4.9.113',
+              'source_run_id': os.environ['GITHUB_RUN_ID'],
+              'run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'source_recipe_commit': os.environ['GITHUB_SHA'],
+              'kernel_file': 'kernel-ARM64-EXPERIMENTAL.Image.gz',
+              'kernel_sha256': sha(deliv / 'kernel-ARM64-EXPERIMENTAL.Image.gz'),
+              'kernel_bytes': (deliv / 'kernel-ARM64-EXPERIMENTAL.Image.gz').stat().st_size,
+              'kernel_uncompressed_sha256': sha(clone / 'out/dist/Image'),
+              'kernel_uncompressed_bytes': (clone / 'out/dist/Image').stat().st_size,
+              'modules_archive': 'modules-ARM64-stripped.tar.gz',
+              'modules_archive_sha256': sha(deliv / 'modules-ARM64-stripped.tar.gz'),
+              'staged_module_count': boot_rep['staged_module_count'],
+              'staged_modules_stripped_bytes': boot_rep['staged_modules_stripped_bytes'],
+              'utsrelease_header': 'utsrelease.h',
+              'utsrelease_header_sha256': sha(deliv / 'utsrelease.h'),
+              'vmlinux_header': 'vmlinux-elf64-header.bin',
+              'vmlinux_header_sha256': sha(deliv / 'vmlinux-elf64-header.bin'),
+              'boot_report': 'aligned-boot-report.json',
+              'boot_report_sha256': sha(deliv / 'aligned-boot-report.json'),
+              'expected_aligned_boot_sha256': boot_rep['boot_sha256'],
+              'release_tag': os.environ['RELEASE_TAG'],
+              'ready_for_flash': False,
+              'warning': 'Use tools/build_ddbr_arm64_boot_from_git.py against your own /ddbr/BACKUP-arm-64-emmc.img.gz, or use kernel-ARM64-EXPERIMENTAL.Image / .Image.gz + modules-ARM64-stripped.tar.gz for pure 64-bit Linux/Android 10 userspace.',
+          }
+          (deliv / 'manifest.json').write_text(json.dumps(deliv_manifest, indent=2) + '\n', encoding='utf-8')
+          sum_files = [
+              'TARGET-ARM64-REDACTED.config',
+              'aligned-boot-report.json',
+              'gxlx2_p291_droidspaces_arm64_defconfig',
+              'kernel-ARM64-EXPERIMENTAL.Image.gz',
+              'manifest.json',
+              'modules-ARM64-stripped.tar.gz',
+              'utsrelease.h',
+              'vmlinux-elf64-header.bin',
+          ]
+          (deliv / 'SHA256SUMS').write_text(
+              ''.join(f"{sha(deliv / f)}  {f}\n" for f in sum_files),
+              encoding='utf-8',
+          )
+
+          build_summary = {
+              'run_url': deliv_manifest['run_url'],
+              'architecture': 'arm64',
+              'source_version': '4.9.113',
+              'source_base': 'LineageOS/android_kernel_amlogic_linux-4.9-pie',
+              'source_commit': '01f2925df36b70f0c250f9636ad811ee2d1e8bac',
+              'source_recipe_commit': os.environ['GITHUB_SHA'],
+              'config-result': cfg_res,
+              'ARM64-source-edits': json.loads(Path('reports/stock-arm64/ARM64-source-edits.json').read_text(encoding='utf-8')),
+              'ARM64-backports': json.loads(Path('reports/stock-arm64/ARM64-backports.json').read_text(encoding='utf-8')),
+              'built-modules': json.loads(Path('reports/stock-arm64/built-modules.json').read_text(encoding='utf-8')),
+              'external-probes': ext_probes,
+              'external_probes_all_compiled': ext_probes.get('all_compile_probes_passed'),
+              'aligned-boot-report': boot_rep,
+              'ready_for_flash': False,
+              'device_tested': False,
+          }
+          Path('config/stock-arm64-kernel-build-4.9.113.json').write_text(json.dumps(build_summary, indent=2) + '\n', encoding='utf-8')
+
+          live = json.loads(Path('config/stock-arm32-live-device.json').read_text(encoding='utf-8'))
+          Path('config/stock-arm64-driver-coverage-4.9.113.json').write_text(
+              json.dumps(coverage(build_summary, live, arch='arm64'), indent=2) + '\n', encoding='utf-8'
+          )
+
+          clean_summary = {
+              'run_url': deliv_manifest['run_url'],
+              'release_tag': os.environ['RELEASE_TAG'],
+              'arch': 'arm64',
+              'branch': clean_manifest['branch'],
+              'history_mode': clean_manifest['history_mode'],
+              'upstream_repository': clean_manifest['upstream_repository'],
+              'upstream_commit': clean_manifest['upstream_commit'],
+              'base_commit': clean_manifest['base_commit'],
+              'head_commit': clean_manifest['head_commit'],
+              'commits': clean_manifest['commits'],
+              'defconfig': clean_manifest['defconfig'],
+              'external_modules_tracked_files': (clean_manifest.get('external_modules') or {}).get('tracked_files', 0),
+              'git_fsck_strict_passed': clean_manifest['git_fsck_strict_passed'],
+              'bare_push_fsck_verified': clean_manifest['bare_push_fsck_verified'],
+              'bundle_bytes': clean_manifest['bundle']['bytes'],
+              'bundle_sha256': clean_manifest['bundle']['sha256'],
+              'archive_bytes': clean_manifest['archive']['bytes'],
+              'archive_sha256': clean_manifest['archive']['sha256'],
+              'clean_room_build_verification': {
+                  'kernel_release': (clone / 'out/include/config/kernel.release').read_text().strip(),
+                  'image_bytes': (clone / 'out/dist/Image').stat().st_size,
+                  'image_gz_bytes': (clone / 'out/dist/Image.gz').stat().st_size,
+                  'stripped_module_count': boot_rep['staged_module_count'],
+                  'boot_used_padded_bytes': boot_rep['boot_used_padded_bytes'],
+                  'boot_spare_bytes': boot_rep['boot_spare_bytes'],
+                  'readback_verified': boot_rep['readback_verified'],
+              },
+              'ready_for_flash': False,
+          }
+          Path('config/clean-lineage-arm64-repo-build.json').write_text(json.dumps(clean_summary, indent=2) + '\n', encoding='utf-8')
+          PY
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('.cache/a64/stage-manifest.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=ARM64 manifest/coverage staging failed::' + tail)
+          PY
+            cat .cache/a64/stage-manifest.log
+            exit 1
+          fi
+          cat .cache/a64/stage-manifest.log
+
+          # Verify pure-git /ddbr reconstruction script end-to-end against generated deliverables
+          run_logged "build_ddbr_arm64_boot_from_git dry-run" \
+            python3 tools/build_ddbr_arm64_boot_from_git.py \
+              --deliverables-dir deliverables/stock-arm64-4.9.113 \
+              --boot .cache/a64/stock-boot.img \
+              --dry-run
+
+          (cd .cache/a64/release && sha256sum * > SHA256SUMS)
+      - name: Commit verified ARM64 deliverables and build evidence to branch
+        run: |
+          set -euo pipefail
+          if ! {
+            git add -f deliverables/stock-arm64-4.9.113
+            git add \
+              ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
+              config/stock-arm64-kernel-build-4.9.113.json \
+              config/stock-arm64-driver-coverage-4.9.113.json \
+              config/clean-lineage-arm64-repo-build.json
+            if git diff --cached --quiet; then
+              echo 'No ARM64 deliverables or evidence changes to commit.'
+            else
+              git commit -m "Publish verified 4.9.113 ARM64 GXLX2 deliverables and clean-repo evidence (run $GITHUB_RUN_ID)"
+              git pull --rebase origin "$BRANCH_REF"
+              git push origin "HEAD:$BRANCH_REF"
+            fi
+          } > .cache/a64/commit.log 2>&1; then
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('.cache/a64/commit.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=Commit ARM64 deliverables failed::' + tail)
+          PY
+            cat .cache/a64/commit.log
+            exit 1
+          fi
+          cat .cache/a64/commit.log
+      - name: Publish ARM64 images, modules, and standalone .bundle as GitHub Release
+        if: ${{ env.PUBLISH_RELEASE == 'true' }}
+        run: |
+          set -euo pipefail
+          TARGET_SHA="$(git rev-parse HEAD)"
+          MOD_COUNT="$(python3 -c "import json; print(json.load(open('deliverables/stock-arm64-4.9.113/aligned-boot-report.json'))['staged_module_count'])")"
+          cat > .cache/a64/release-notes.md <<EOF
+          # Linux 4.9.113 ARM64 (AArch64) — GXLX2 (S905L2 / P291) + Droidspaces
+
+          Complete 64-bit kernel (\`Image\`, raw \`Image.gz\`), all ${MOD_COUNT} native ELF64 \`EM_AARCH64\` \`.ko\` modules (including all 38 stock driver counterparts + \`efivarfs.ko\`), \`dtbs\`, and standalone 0-to-100 LineageOS-style kernel repository bundle for Amlogic GXLX2 (S905L2 / \`p291\`).
+
+          - **Targets:** Pure AArch64 userspace (Android 10 ARM64 / Armbian / 64-bit Linux + Droidspaces) with \`CONFIG_COMPAT=y\`
+          - **Boot format:** Raw \`Image.gz\` (NO \`uImage\` header) at \`0x01080000\`
+          - **Hardware status:** \`ready_for_flash=false\` / \`device_tested=false\` until validated on target board
+
+          ## Push standalone ARM64 kernel repo to a fresh GitHub repository
+
+          \`\`\`bash
+          curl -L -o android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle \\
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle"
+
+          git clone --branch lineage-4.9-gxlx2-arm64 android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle android_kernel_amlogic_linux-4.9-gxlx2-arm64
+          cd android_kernel_amlogic_linux-4.9-gxlx2-arm64
+          git remote set-url origin https://github.com/<OWNER>/<NEW-EMPTY-REPO>.git
+          git -c http.postBuffer=524288000 push -u origin lineage-4.9-gxlx2-arm64
+          \`\`\`
+          EOF
+          if ! gh release create "$RELEASE_TAG" .cache/a64/release/* \
+            --target "$TARGET_SHA" \
+            --title "4.9.113 ARM64 GXLX2+Droidspaces kernel, ${MOD_COUNT} modules, and standalone repo (run $GITHUB_RUN_ID)" \
+            --notes-file .cache/a64/release-notes.md > .cache/a64/release.log 2>&1; then
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('.cache/a64/release.log').read_text(errors='replace').splitlines()
+          tail = '\n'.join(lines[-80:]).replace('%', '%25').replace('\n', '%0A')
+          print('::error title=Publish ARM64 GitHub Release failed::' + tail)
+          PY
+            cat .cache/a64/release.log
+            exit 1
+          fi
+          cat .cache/a64/release.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ARM64-4.9.113-GXLX2-reports-NOT-FOR-FLASH
+          path: |
+            reports/stock-arm64/
+            deliverables/stock-arm64-4.9.113/
+          retention-days: 14
+      - name: Clean temporary stock boot and raw caches
+        if: always()
+        run: rm -rf -- .cache/a64

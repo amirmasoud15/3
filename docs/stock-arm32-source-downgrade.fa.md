@@ -26,6 +26,20 @@ python3 tools/build_ddbr_boot_from_git.py \
   --boot-output /ddbr/boot-ARM32-4.9.113.img \
   --output /ddbr/BACKUP-arm-64-emmc-4.9.113-EXPERIMENTAL.img.gz
 ```
+
+### مخزن مستقل و تمیز ۰ تا ۱۰۰ به سبک LineageOS (`build_gxlx2_49113.sh`)
+
+- ابزار `tools/build_clean_lineage_kernel_repo.py` کل درخت پچ‌شدهٔ `4.9.113` را روی کامیت پایهٔ `LineageOS/android_kernel_amlogic_linux-4.9-pie@01f2925df36b` در ۶ کامیت تمیز (پایه + پچ‌های ARM32/Droidspaces + پورت کامل GXLX2/P291 + بک‌پورت‌های Pie/Q + `arch/arm/configs/gxlx2_p291_droidspaces_defconfig` / `./build_gxlx2_49113.sh` + ۶ درایور خارجی در `external-modules/`) بسته‌بندی می‌کند.
+- در اجرای CI [`48771076821`](https://github.com/amirmasoud15/3/actions/runs/48771076821) باندل تولیدشده در محیط کاملاً مجزا کلون شد، `git push --receive-pack` سخت‌گیرانه را گذراند، با `./build_gxlx2_49113.sh` (`LOCALVERSION=""`) مستقیم `4.9.113` (`zImage` `9,278,144` بایت + ۳۸ `.ko` منطبق با `deliverables/stock-arm32-4.9.113/` و گیت کاملاً تمیز) بیلد گرفت و در `lineage-4.9.113-gxlx2-48771076821-1` منتشر شد (`config/clean-lineage-repo-build.json`):
+
+```bash
+curl -fL -o android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle \
+  "https://github.com/amirmasoud15/3/releases/download/lineage-4.9.113-gxlx2-48771076821-1/android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle"
+git clone android_kernel_amlogic_linux-4.9-gxlx2-lineage.bundle android_kernel_amlogic_4.9_gxlx2
+cd android_kernel_amlogic_4.9_gxlx2
+git remote set-url origin https://github.com/amirmasoud15/<NEW_EMPTY_REPO>.git
+git push -u origin lineage-4.9-gxlx2
+```
 اجراهای قبلی همین بیس:
 [48636464090](https://github.com/amirmasoud15/3/actions/runs/48636464090) (پیش از بک‌پورت‌های نهایی `Q/Pie` و ماژول واقعی `hdr10_tmo_alg`),
 [48596351941](https://github.com/amirmasoud15/3/actions/runs/48596351941) (پیش از پورت GXLX2 `0x2A` / `ic_type=16` — به‌صورت fail-fast در `tools/patch_emmc_boot_dump.py` بلاک شده به علت bootloop پیش از `/init` روی `gxlx2_p291_2g`)،
