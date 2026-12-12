@@ -85,6 +85,13 @@ def _make_synthetic_stock_1cell_dtb():
     soc.props['#address-cells'] = b64.u32_bytes(1)
     soc.props['#size-cells'] = b64.u32_bytes(1)
     soc.props['ranges'] = b''
+    cbus = b64.FdtNode('cbus@c1100000')
+    cbus.props['compatible'] = b64.strlist_bytes('simple-bus')
+    cbus.props['reg'] = b64.u32_bytes(0xc1100000, 0x100000)
+    cbus.props['#address-cells'] = b64.u32_bytes(1)
+    cbus.props['#size-cells'] = b64.u32_bytes(1)
+    cbus.props['ranges'] = b64.u32_bytes(0x0, 0xc1100000, 0x100000)
+    soc.children['cbus@c1100000'] = cbus
     aobus = b64.FdtNode('aobus@c8100000')
     aobus.props['compatible'] = b64.strlist_bytes('simple-bus')
     aobus.props['reg'] = b64.u32_bytes(0xc8100000, 0x100000)
@@ -186,7 +193,7 @@ class BuildGxlx2Arm64DtbTest(unittest.TestCase):
         self.assertEqual(struct.unpack('>QQ', nodes['/soc/aobus@c8100000/serial@4c0']['reg']), (0x4c0, 0x18))
         self.assertEqual(struct.unpack('>QQ', nodes['/saradc']['reg']), (0xc1108680, 0x38))
         self.assertEqual(len(nodes['/meson-fb']['mem_size']), 12)
-        self.assertEqual(fdt_strings(nodes['/meson-fb']['logo_addr']), ['0x77000000'])
+        self.assertEqual(fdt_strings(nodes['/meson-fb']['logo_addr']), ['0x77800000'])
 
         # Armbian no-map regions & secmon alignment outside 0x10000000
         self.assertIn('no-map', nodes['/reserved-memory/hwrom@0'])
@@ -199,8 +206,13 @@ class BuildGxlx2Arm64DtbTest(unittest.TestCase):
             (0x10400000, 0x400000),
         )
         self.assertEqual(
-            struct.unpack('>QQ', nodes['/reserved-memory/linux,meson-fb']['alloc-ranges']),
-            (0x77000000, 0x800000),
+            struct.unpack('>QQ', nodes['/reserved-memory/linux,meson-fb']['reg']),
+            (0x77800000, 0x800000),
+        )
+        self.assertIn('reusable', nodes['/reserved-memory/linux,meson-fb'])
+        self.assertEqual(
+            fdt_strings(nodes['/soc/cbus@c1100000/interrupt-controller@9880']['compatible']),
+            ['amlogic,meson-gpio-intc', 'amlogic,meson-gxl-gpio-intc'],
         )
 
         # Expanded partitions check
@@ -248,9 +260,16 @@ class BuildGxlx2Arm64DtbTest(unittest.TestCase):
             self.skipTest('/tmp/stock-boot.img not staged')
         dtb = b64.extract_stock_gxlx2_p291_2g_dtb(stock_boot_path=stock_boot)
         out_dtb, audit = b64.transform_stock_gxlx2_to_arm64(dtb)
-        self.assertEqual(audit['node_count'], 399)
+        self.assertEqual(audit['node_count'], 400)
         self.assertEqual(audit['pinctrl_aobus_compatible'], ['amlogic,meson-gxlx-aobus-pinctrl'])
         self.assertEqual(audit['pinctrl_periphs_compatible'], ['amlogic,meson-gxlx-periphs-pinctrl'])
+        nodes = parse_fdt(out_dtb)
+        self.assertIn('/soc/cbus@c1100000/interrupt-controller@9880', nodes)
+        self.assertEqual(
+            struct.unpack('>QQ', nodes['/reserved-memory/linux,meson-fb']['reg']),
+            (0x77800000, 0x800000),
+        )
+        self.assertEqual(fdt_strings(nodes['/meson-fb']['logo_addr']), ['0x77800000'])
 
 
 if __name__ == '__main__':

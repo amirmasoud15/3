@@ -378,13 +378,16 @@ def _rebuild_reserved_memory(rmem_node, dram_bytes=DEFAULT_DRAM_BYTES):
     linux_secmon.props['alignment'] = struct.pack('>Q', 0x00400000)
     rmem_node.children['linux,secmon'] = linux_secmon
 
-    # 7. linux,meson-fb (1904..1912 MiB, inside 1920 MiB DRAM ceiling 0x78000000).
+    # 7. linux,meson-fb (top 8 MiB of 1920 MiB DRAM: 0x77800000..0x78000000):
+    # Use fixed `reg` + `reusable` (shared-dma-pool) so Pass-1 reserved-mem claims it before
+    # dynamic `size`-only pools (like linux,vdin1_cma) grab the top 4 MiB-aligned block.
     fb_size = 0x00800000
-    fb_base = dram_bytes - 0x01000000  # 0x77000000 for 0x78000000 DRAM
+    fb_base = dram_bytes - fb_size  # 0x77800000 for 0x78000000 DRAM
     meson_fb = existing.pop('linux,meson-fb')
-    meson_fb.props['size'] = struct.pack('>Q', fb_size)
-    meson_fb.props['alignment'] = struct.pack('>Q', 0x00400000)
-    meson_fb.props['alloc-ranges'] = u64_pairs_bytes((fb_base, fb_size))
+    meson_fb.props.pop('size', None)
+    meson_fb.props.pop('alignment', None)
+    meson_fb.props.pop('alloc-ranges', None)
+    meson_fb.props['reg'] = u64_pairs_bytes((fb_base, fb_size))
     rmem_node.children['linux,meson-fb'] = meson_fb
 
     # 8. linux,ion-dev (0x30000000 .. fb_base, strictly below linux,meson-fb & 0x78000000).
@@ -397,6 +400,45 @@ def _rebuild_reserved_memory(rmem_node, dram_bytes=DEFAULT_DRAM_BYTES):
         rmem_node.children[rem_name] = rem_node
 
     return fb_base
+
+
+def _ensure_gpio_intc(root):
+    """Add /soc/cbus@c1100000/interrupt-controller@9880 (from mesongxl.dtsi) if absent.
+
+    Stock gxlx2_p291_2g.dtb omitted gpio_intc, causing `meson-gxlx-pinctrl` to log
+    `invalid device node of gpio INTC` and GPIO IRQ consumers (`wifi`, `bt-dev`) to fail `-22`.
+    """
+    cbus = root.find_path('/soc/cbus@c1100000')
+    if cbus is None:
+        return
+    if 'interrupt-controller@9880' in cbus.children:
+        return
+    used_phandles = set()
+
+    def collect(node):
+        if 'phandle' in node.props and len(node.props['phandle']) == 4:
+            used_phandles.add(struct.unpack('>I', node.props['phandle'])[0])
+        for ch in node.children.values():
+            collect(ch)
+
+    collect(root)
+    next_ph = (max(used_phandles) + 1) if used_phandles else 1
+
+    intc = FdtNode('interrupt-controller@9880')
+    intc.props['compatible'] = strlist_bytes('amlogic,meson-gpio-intc', 'amlogic,meson-gxl-gpio-intc')
+    intc.props['reg'] = u64_pairs_bytes((0x9880, 0x10))
+    intc.props['interrupt-controller'] = b''
+    intc.props['#interrupt-cells'] = u32_bytes(2)
+    intc.props['amlogic,channel-interrupts'] = u32_bytes(64, 65, 66, 67, 68, 69, 70, 71)
+    intc.props['status'] = strlist_bytes('okay')
+    intc.props['phandle'] = u32_bytes(next_ph)
+
+    # Insert gpio_intc as first child of cbus (matching mesongxl.dtsi)
+    reordered = OrderedDict()
+    reordered['interrupt-controller@9880'] = intc
+    for k, v in cbus.children.items():
+        reordered[k] = v
+    cbus.children = reordered
 
 
 def transform_stock_gxlx2_to_arm64(stock_dtb_bytes, dram_bytes=DEFAULT_DRAM_BYTES, expanded_partitions=False):
@@ -455,7 +497,8 @@ def transform_stock_gxlx2_to_arm64(stock_dtb_bytes, dram_bytes=DEFAULT_DRAM_BYTE
     pmu.props['relax-timer-ns'] = u32_bytes(10000000)
     pmu.props['max-wait-cnt'] = u32_bytes(10000)
 
-    # Step 5: Rebuild `/reserved-memory` with Armbian S905L3b security & DRAM bounds, and sync `/meson-fb` logo_addr
+    # Step 5: Rebuild `/reserved-memory` with Armbian S905L3b security & DRAM bounds, sync `/meson-fb`,
+    # and add `/soc/cbus@c1100000/interrupt-controller@9880` (`gpio_intc`) from mesongxl.dtsi.
     rmem = root.find_path('/reserved-memory')
     if rmem is None:
         raise ValueError('Missing /reserved-memory in stock DTB')
@@ -463,6 +506,7 @@ def transform_stock_gxlx2_to_arm64(stock_dtb_bytes, dram_bytes=DEFAULT_DRAM_BYTE
     meson_fb_node = root.find_path('/meson-fb')
     if meson_fb_node is not None and 'logo_addr' in meson_fb_node.props:
         meson_fb_node.props['logo_addr'] = strlist_bytes(f'0x{fb_base:08x}')
+    _ensure_gpio_intc(root)
 
     # Step 6: Ensure `/aliases/serial0..4` still point cleanly, and serialize FDT
     out_dtb = pack_fdt_tree(root, mem_rsv=mem_rsv, boot_cpuid_phys=boot_cpuid)
@@ -538,7 +582,7 @@ def verify_arm64_dtb(dtb_bytes, dram_bytes=DEFAULT_DRAM_BYTES):
         if p.endswith('linux,secos') and fdt_strings(props.get('status', b'')) != ['okay']:
             raise ValueError('linux,secos must be enabled (status="okay")')
 
-    for pool in ('linux,secmon', 'linux,meson-fb', 'linux,ion-dev'):
+    for pool in ('linux,secmon', 'linux,ion-dev'):
         props = nodes[f'/reserved-memory/{pool}']
         sz = struct.unpack('>Q', props['size'])[0]
         al = struct.unpack('>Q', props['alignment'])[0]
@@ -549,6 +593,18 @@ def verify_arm64_dtb(dtb_bytes, dram_bytes=DEFAULT_DRAM_BYTES):
             raise ValueError(f'{pool} size {sz:#x} exceeds alloc-ranges span {r_sz:#x}')
         if al and (r_base % al != 0) and (r_base + al - (r_base % al) + sz > r_base + r_sz):
             raise ValueError(f'{pool} cannot fit alignment {al:#x} inside alloc-ranges {r_base:#x}+{r_sz:#x}')
+
+    fb_props = nodes['/reserved-memory/linux,meson-fb']
+    if 'reg' not in fb_props or 'reusable' not in fb_props:
+        raise ValueError('linux,meson-fb must declare fixed reg + reusable')
+    fb_base, fb_sz = struct.unpack('>QQ', fb_props['reg'])
+    if fb_base + fb_sz > dram_bytes:
+        raise ValueError(f'linux,meson-fb {fb_base:#x}+{fb_sz:#x} exceeds DRAM {dram_bytes:#x}')
+
+    if '/soc/cbus@c1100000' in nodes:
+        gpio_intc = nodes.get('/soc/cbus@c1100000/interrupt-controller@9880')
+        if not gpio_intc or 'amlogic,meson-gpio-intc' not in fdt_strings(gpio_intc.get('compatible', b'')):
+            raise ValueError('Missing /soc/cbus@c1100000/interrupt-controller@9880 (gpio_intc)')
 
     if fdt_strings(nodes['/timer']['compatible']) != ['arm,armv8-timer']:
         raise ValueError('/timer must be arm,armv8-timer')
