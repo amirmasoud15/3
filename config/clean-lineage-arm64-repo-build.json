@@ -1,6 +1,6 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48967854040",
-  "release_tag": "arm64-4.9.113-gxlx2-48967854040-1",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48995559421",
+  "release_tag": "arm64-4.9.113-gxlx2-48995559421-1",
   "arch": "arm64",
   "branch": "lineage-4.9-gxlx2-arm64",
   "history_mode": "clean-base",
@@ -44,10 +44,10 @@
   "external_modules_tracked_files": 696,
   "git_fsck_strict_passed": true,
   "bare_push_fsck_verified": true,
-  "bundle_bytes": 177052156,
-  "bundle_sha256": "e5d1075f41a70745af92b491029ab208becdd5d34f5fd8d1f18d75befcf649c9",
-  "archive_bytes": 103842916,
-  "archive_sha256": "4634fd712541d2a6f9012d68953dd0d20c2e4cdb09015cfbe3aa6267be3555d7",
+  "bundle_bytes": 177052694,
+  "bundle_sha256": "d0b6ce622483d181d21bb47938466d4da8109821f497c0827456ff4ccc9542c9",
+  "archive_bytes": 103853736,
+  "archive_sha256": "317f44d97a12f2abc46c86bc53506617a7c4c7d0a137725c773da3a16ecb3fcf",
   "clean_room_build_verification": {
     "kernel_release": "4.9.113",
     "image_bytes": 24223752,

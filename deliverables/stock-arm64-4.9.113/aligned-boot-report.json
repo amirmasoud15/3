@@ -1,8 +1,9 @@
 {
-  "scope": "Aligned ARM64 (AArch64) 4.9.113 GXLX2 + Droidspaces kernel (raw Image.gz, no uImage wrapper) + stripped ELF64 module overlay; NOT device tested.",
+  "scope": "Aligned ARM64 (AArch64) 4.9.113 GXLX2 + Droidspaces kernel + stripped ELF64 module overlay; NOT device tested.",
   "architecture": "arm64",
   "kernel_format": "raw Image.gz (Amlogic Pie ARM64 bootm IMAGE_FORMAT_ANDROID)",
   "kernel_image_gz_bytes": 9213228,
+  "kernel_packed_bytes": 9213228,
   "kernel_image_uncompressed_bytes": 24223752,
   "kernel_text_offset": "0x1080000",
   "kernel_image_gz_sha256": "24d1333ec843ea081d7d815cc45b69289ade66a7741d8631a0d42dd0283ece0d",
@@ -317,8 +318,8 @@
       "name": "mali.ko",
       "unstripped_bytes": 519672,
       "stripped_bytes": 495088,
-      "unstripped_sha256": "aed7f5c82e9f5007a2e58fe5e56c597236ba3390003bc614bc0a0c941177cebd",
-      "stripped_sha256": "5b6a4f7a36359f3bec18bf24ed0a61e8d43a610cf87e1a92c9b279ce96417fdc",
+      "unstripped_sha256": "7e90e5763f863d659ca980d64eb38a40e9ed1d9a0c0821c556a96c51d0de2364",
+      "stripped_sha256": "51daef8bceb5fbebd931443fc1bcc48b775500c4380d2b7702d5d8f385c2982c",
       "vermagic": "4.9.y SMP preempt mod_unload modversions aarch64",
       "depends": "",
       "license": "GPL"
@@ -394,15 +395,15 @@
       "    mount overlay overlay /vendor/lib/modules ro lowerdir=/lib/modules:/vendor/lib/modules"
     ],
     "init_rc_sha256": "7cf5a31a680e4ef03e6fdc550a579865387de0b0c061898b5655bc690567012b",
-    "rebuilt_cpio_sha256": "5f611fa449abd3a8d451527ebd7b4a98968ac05cee62a582debffbb58d18f193",
-    "rebuilt_ramdisk_gzip_sha256": "e55c319cc46d7ebf8289ed9f01abd941a01e780f73f69b4cafcb5cafe9bbd767"
+    "rebuilt_cpio_sha256": "127dfec1e64b395425b01682f5f48e9b5edabb04101d50d33939773fa79081af",
+    "rebuilt_ramdisk_gzip_sha256": "907b95c492ae1eac9448f423a7fd5eb95104f26594a0e87db6dd7775e75a54b0"
   },
   "boot_partition_bytes": 16777216,
   "boot_used_padded_bytes": 12779520,
   "boot_spare_bytes": 3997696,
   "fits_whole_boot_partition": true,
   "readback_verified": true,
-  "boot_sha256": "6501db2e87e00124cecc3181bdaa1c1eed83688837039c8b45ec4fc631bf3414",
+  "boot_sha256": "155758d02c7f045c2b3667208430d82673081d7bdd5ce51b66c4abb7598a1466",
   "board_boot_tested": false,
   "droidspaces_runtime_tested": false,
   "ready_for_flash": false,
