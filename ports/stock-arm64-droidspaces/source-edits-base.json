@@ -47,5 +47,12 @@
     "new": "void vlock_set_panel_pll_m(u32 val)\n{\n\tif (vlock.dtdata->vlk_pll_sel == vlock_pll_sel_hdmi)\n\t\tamvecm_hiu_reg_write(HHI_HDMI_PLL_CNTL, val);\n#ifdef CONFIG_AMLOGIC_LCD\n\telse\n\t\tlcd_vlock_m_update(val);\n#endif\n}\n\nvoid vlock_set_panel_pll_frac(u32 val)\n{\n\tif (vlock.dtdata->vlk_pll_sel == vlock_pll_sel_hdmi)\n\t\tamvecm_hiu_reg_write(HHI_HDMI_PLL_CNTL2, val);\n#ifdef CONFIG_AMLOGIC_LCD\n\telse\n\t\tlcd_vlock_farc_update(val);\n#endif\n}\n\nvoid vlock_set_panel_pll(u32 m, u32 frac)\n{\n\tvlock_set_panel_pll_m(m);\n\tvlock_set_panel_pll_frac(frac);\n}\n\nvoid vlock_set_panel_ss(u32 onoff)\n{\n#ifdef CONFIG_AMLOGIC_LCD\n\tif (onoff)\n\t\tlcd_ss_enable(1);\n\telse\n\t\tlcd_ss_enable(0);\n#else\n\t(void)onoff;\n#endif\n}",
     "count": 1,
     "reason": "Guard LCD panel PLL/spread-spectrum helpers in vlock.c with #ifdef CONFIG_AMLOGIC_LCD so HDMI-only TV box builds with CONFIG_AMLOGIC_LCD=n link cleanly."
+  },
+  {
+    "file": "arch/arm64/kernel/arm64ksyms.c",
+    "old": "#ifdef CONFIG_FUNCTION_TRACER\nEXPORT_SYMBOL(_mcount);\nNOKPROBE_SYMBOL(_mcount);\n#endif",
+    "new": "#ifdef CONFIG_FUNCTION_TRACER\nEXPORT_SYMBOL(_mcount);\nNOKPROBE_SYMBOL(_mcount);\n#else\nextern void _mcount(unsigned long parent_ip);\nvoid _mcount(unsigned long parent_ip)\n{\n}\nEXPORT_SYMBOL(_mcount);\nNOKPROBE_SYMBOL(_mcount);\n#endif",
+    "count": 1,
+    "reason": "Provide a zero-overhead exported _mcount no-op stub when CONFIG_FUNCTION_TRACER=n so Amlogic prebuilt 64-bit tbff_fwalg_20190322.o_shipped (compiled with -pg) insmods cleanly without instrumenting the entire kernel."
   }
 ]
