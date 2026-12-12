@@ -59,11 +59,7 @@ COMMIT1_KERNEL_FILES = (
 
 COMMIT1_ARM64_KERNEL_FILES = (
     'Makefile',
-    'drivers/amlogic/debug/meson_atrace.c',
-    'drivers/amlogic/media/enhancement/amvecm/vlock.c',
-    'drivers/amlogic/wifi/wifi_dt.c',
     'drivers/net/usb/Makefile',
-    'include/linux/amlogic/wifi_dt.h',
     'include/linux/workqueue.h',
     'kernel/cgroup.c',
     'net/netfilter/xt_qtaguid.c',
