@@ -684,6 +684,7 @@ def derive_arm64_config(
             'CONFIG_ANDROID_BINDER_DEVICES': '"binder,hwbinder,vndbinder"',
             'CONFIG_AMLOGIC_PINCTRL_MESON_GXLX': 'y',
             'CONFIG_SECURITY_SELINUX': 'y',
+            'CONFIG_TRACING': 'y',
             'CONFIG_MODVERSIONS': 'y',
             'CONFIG_MODULE_UNLOAD': 'y',
             'CONFIG_LOCALVERSION': '""',
