@@ -866,6 +866,37 @@ class TestAndroid10Arm64DumpPatcher(unittest.TestCase):
                         expected_sha256=hashlib.sha256(b'bad').hexdigest(),
                     )
 
+    def test_standalone_single_file_execution_without_repo_tree(self):
+        import shutil
+        import subprocess
+        import sys
+
+        repo_layout = json.loads((ROOT / 'config' / 'stock-emmc-layout.json').read_text(encoding='utf-8'))
+        for key in ('backup_bytes', 'mpt_offset', 'mpt_version', 'partition_count', 'partitions'):
+            self.assertEqual(dpatch.EMBEDDED_STOCK_EMMC_LAYOUT[key], repo_layout[key])
+
+        with tempfile.TemporaryDirectory() as td:
+            alone = Path(td) / 'patch_android10_arm64_dump.py'
+            shutil.copy2(ROOT / 'tools' / 'patch_android10_arm64_dump.py', alone)
+            res = subprocess.run(
+                [sys.executable, str(alone), '--help'],
+                cwd=td,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            self.assertIn('--release-tag', res.stdout)
+            layout_res = subprocess.run(
+                [sys.executable, '-c', 'import patch_android10_arm64_dump as p; print(p.load_layout()["backup_bytes"])'],
+                cwd=td,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(layout_res.returncode, 0, msg=layout_res.stderr)
+            self.assertEqual(layout_res.stdout.strip(), '15634268160')
+
 
 if __name__ == '__main__':
     unittest.main()
