@@ -1,6 +1,6 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48796523996",
-  "release_tag": "lineage-4.9.113-gxlx2-48796523996-1",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48964687364",
+  "release_tag": "lineage-4.9.113-gxlx2-48964687364-1",
   "branch": "lineage-4.9-gxlx2",
   "history_mode": "clean-base",
   "upstream_repository": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
@@ -64,8 +64,8 @@
   "bare_push_fsck_verified": true,
   "bundle_bytes": 175884483,
   "bundle_sha256": "92bdc02834bc59bcc9139485e435ec13449473fdba91ffd3da1f35339932a32c",
-  "archive_bytes": 103832036,
-  "archive_sha256": "6060e1236007e6dccd1a445bcdeebdc35d29bdada6d3158d3424dc82a1825afa",
+  "archive_bytes": 103834064,
+  "archive_sha256": "debd6b1bc9a136c9170abb58dc3adbb7bfa64d9d8543ec9976eeaab5189a4ee5",
   "clean_room_build_verification": {
     "clean_room_bundle_cloned": true,
     "bare_repo_receive_fsck_push_ok": true,
