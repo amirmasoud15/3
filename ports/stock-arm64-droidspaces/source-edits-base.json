@@ -54,5 +54,12 @@
     "new": "#ifdef CONFIG_FUNCTION_TRACER\nEXPORT_SYMBOL(_mcount);\nNOKPROBE_SYMBOL(_mcount);\n#else\nextern void _mcount(unsigned long parent_ip);\nvoid _mcount(unsigned long parent_ip)\n{\n}\nEXPORT_SYMBOL(_mcount);\nNOKPROBE_SYMBOL(_mcount);\n#endif",
     "count": 1,
     "reason": "Provide a zero-overhead exported _mcount no-op stub when CONFIG_FUNCTION_TRACER=n so Amlogic prebuilt 64-bit tbff_fwalg_20190322.o_shipped (compiled with -pg) insmods cleanly without instrumenting the entire kernel."
+  },
+  {
+    "file": "include/linux/amlogic/media/frame_provider/tvin/tvin.h",
+    "old": "extern void adc_pll_down(void);\n/*ADC_EN_ATV_DEMOD\t0x1*/\n/*ADC_EN_TVAFE\t\t0x2*/\n/*ADC_EN_DTV_DEMOD\t0x4*/\n/*ADC_EN_DTV_DEMODPLL\t0x8*/\nextern int adc_set_pll_cntl(bool on, unsigned int module_sel, void *pDtvPara);\nextern void tvafe_set_ddemod_default(void);/* add for dtv demod*/",
+    "new": "#ifdef CONFIG_AMLOGIC_MEDIA_TVIN_AFE\nextern void adc_pll_down(void);\n/*ADC_EN_ATV_DEMOD\t0x1*/\n/*ADC_EN_TVAFE\t\t0x2*/\n/*ADC_EN_DTV_DEMOD\t0x4*/\n/*ADC_EN_DTV_DEMODPLL\t0x8*/\nextern int adc_set_pll_cntl(bool on, unsigned int module_sel, void *pDtvPara);\nextern void tvafe_set_ddemod_default(void);/* add for dtv demod*/\n#else\nstatic inline void adc_pll_down(void) {}\nstatic inline int adc_set_pll_cntl(bool on, unsigned int module_sel,\n\t\t\t\t   void *pDtvPara)\n{\n\treturn -1;\n}\nstatic inline void tvafe_set_ddemod_default(void) {}\n#endif",
+    "count": 1,
+    "reason": "Provide static inline stubs for TVAFE ADC/PLL helpers when CONFIG_AMLOGIC_MEDIA_TVIN_AFE=n so CONFIG_AMLOGIC_DTV_DEMOD=y (needed for stream_input.ko aml_dtvdm_attach) links cleanly without TVAFE analog TV decoder bloat."
   }
 ]
