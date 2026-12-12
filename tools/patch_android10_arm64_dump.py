@@ -18,28 +18,61 @@ import hashlib
 import json
 import lzma
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import re
 import shutil
+import stat
 import struct
 import subprocess
 import sys
 import tempfile
 import urllib.request
 from urllib.parse import urlparse
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import build_android10_arm64_ramdisk_boot as rboot  # noqa: E402
-from make_lineage_dump import data_policy, digest_range, fresh_ext4, open_regular, preserved_ranges, tool  # noqa: E402
-import stock_arm64_kernel as arm64_k  # noqa: E402
 
 CHUNK = 4 * 1024 * 1024
-VERSION = 'android10-arm64-dump-patcher-1.1'
+VERSION = 'android10-arm64-dump-patcher-1.2-standalone'
 PINNED_SLIM_SYSTEM_SHA256 = '50235314a67f6aa2a77500a61b59c73f31f18edc9af7656503912147013ba046'
 TRUSTED_RELEASE_PREFIX = 'https://github.com/amirmasoud15/3/releases/download/'
 TRUSTED_RELEASES_API = 'https://api.github.com/repos/amirmasoud15/3/releases?per_page=25'
 TRUSTED_DOWNLOAD_HOSTS = ('github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com')
+
+EM_AARCH64 = 183
+PT_DYNAMIC = 2
+PT_INTERP = 3
+ARM64_IMAGE_MAGIC = b'ARM\x64'
+EXPECTED_ARM64_TEXT_OFFSET = 0x01080000
+
+EMBEDDED_STOCK_EMMC_LAYOUT = {
+    'backup_bytes': 15634268160,
+    'mpt_offset': 37748736,
+    'mpt_version': '01.00.00',
+    'partition_count': 20,
+    'partitions': [
+        {'name': 'bootloader', 'offset_bytes': 0, 'size_bytes': 4194304, 'flags': 0},
+        {'name': 'reserved', 'offset_bytes': 37748736, 'size_bytes': 67108864, 'flags': 0},
+        {'name': 'cache', 'offset_bytes': 113246208, 'size_bytes': 1174405120, 'flags': 2},
+        {'name': 'env', 'offset_bytes': 1296039936, 'size_bytes': 8388608, 'flags': 0},
+        {'name': 'logo', 'offset_bytes': 1312817152, 'size_bytes': 8388608, 'flags': 1},
+        {'name': 'recovery', 'offset_bytes': 1329594368, 'size_bytes': 25165824, 'flags': 1},
+        {'name': 'misc', 'offset_bytes': 1363148800, 'size_bytes': 8388608, 'flags': 1},
+        {'name': 'dtbo', 'offset_bytes': 1379926016, 'size_bytes': 8388608, 'flags': 1},
+        {'name': 'cri_data', 'offset_bytes': 1396703232, 'size_bytes': 8388608, 'flags': 2},
+        {'name': 'param', 'offset_bytes': 1413480448, 'size_bytes': 16777216, 'flags': 2},
+        {'name': 'boot', 'offset_bytes': 1438646272, 'size_bytes': 16777216, 'flags': 1},
+        {'name': 'rsv', 'offset_bytes': 1463812096, 'size_bytes': 16777216, 'flags': 1},
+        {'name': 'metadata', 'offset_bytes': 1488977920, 'size_bytes': 16777216, 'flags': 1},
+        {'name': 'vbmeta', 'offset_bytes': 1514143744, 'size_bytes': 2097152, 'flags': 1},
+        {'name': 'tee', 'offset_bytes': 1524629504, 'size_bytes': 33554432, 'flags': 1},
+        {'name': 'vendor', 'offset_bytes': 1566572544, 'size_bytes': 335544320, 'flags': 1},
+        {'name': 'odm', 'offset_bytes': 1910505472, 'size_bytes': 134217728, 'flags': 1},
+        {'name': 'system', 'offset_bytes': 2053111808, 'size_bytes': 1610612736, 'flags': 1},
+        {'name': 'product', 'offset_bytes': 3672113152, 'size_bytes': 134217728, 'flags': 1},
+        {'name': 'data', 'offset_bytes': 3814719488, 'size_bytes': 11819548672, 'flags': 4},
+    ],
+}
 
 PROTECTED_STOCK_MD5 = {
     'bootloader': (4194304, 'd2eb57658e48cf68ec822723c8f162ec'),
@@ -50,9 +83,259 @@ PROTECTED_STOCK_MD5 = {
 }
 
 
+def open_regular(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise ValueError('Input must be a regular file, never a disk/block device')
+    return os.fdopen(fd, 'rb')
+
+
+def digest_range(stream, offset, size, algorithm='sha256'):
+    digest = hashlib.new(algorithm)
+    stream.seek(offset)
+    while size:
+        data = stream.read(min(CHUNK, size))
+        if not data:
+            raise ValueError('Truncated input')
+        digest.update(data)
+        size -= len(data)
+    return digest.hexdigest()
+
+
+def tool(args, timeout=600):
+    result = subprocess.run(
+        args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        timeout=timeout, env=dict(os.environ, LC_ALL='C'), check=False,
+    )
+    if result.returncode:
+        raise ValueError('Host tool failed: ' + args[0] + '; no flashable image is released')
+    return result.stdout
+
+
+def parse_reserved_size(value):
+    match = re.fullmatch(r'([0-9]{1,20})([kKmMgG]?)', value)
+    if not match:
+        raise ValueError('Invalid reservedsize: expected nonnegative decimal bytes or K/M/G')
+    size = int(match[1]) * (1024 ** {'': 0, 'K': 1, 'M': 2, 'G': 3}[match[2].upper()])
+    if size > 2**64 - 1:
+        raise ValueError('reservedsize exceeds unsigned 64-bit size')
+    return size
+
+
+def reserved_block_count(filesystem_blocks, requested_bytes):
+    if type(requested_bytes) is not int or not 0 <= requested_bytes <= 2**64 - 1:
+        raise ValueError('Invalid reserved-size policy')
+    return min(requested_bytes // 4096, filesystem_blocks // 50)
+
+
+def data_policy(text):
+    entries = {}
+    for line in text.decode('utf-8', errors='strict').splitlines():
+        fields = line.split('#', 1)[0].split()
+        if len(fields) < 5 or fields[1] not in ('/data', '/cache'):
+            continue
+        mount = fields[1]
+        if mount in entries or fields[2] != 'ext4':
+            raise ValueError('Ambiguous or unsupported userdata/cache filesystem policy')
+        flags = fields[4].split(',')
+        footer = False
+        length_reservation = False
+        reserved_bytes = None
+        for flag in flags:
+            key, _, value = flag.partition('=')
+            if key in (
+                'forceencrypt', 'forcefdeorfbe', 'fileencryption', 'metadata_encryption',
+                'keydirectory', 'avb', 'verify', 'verifyatboot', 'logical', 'formattable_with_metadata',
+            ):
+                raise ValueError('Encryption/verification/storage policy needs review; refusing a guessed userdata image')
+            if key == 'encryptable':
+                if value != 'footer':
+                    raise ValueError('Only optional encryptable=footer is supported')
+                footer = True
+            if key == 'length':
+                if value != '-16384':
+                    raise ValueError('Unsupported explicit filesystem length')
+                length_reservation = True
+            if key == 'reservedsize':
+                if reserved_bytes is not None:
+                    raise ValueError('Duplicate reservedsize policy')
+                reserved_bytes = parse_reserved_size(value)
+        if length_reservation and not footer:
+            raise ValueError('A footer length without optional encryptable=footer needs review')
+        entries[mount] = {
+            'filesystem': 'ext4',
+            'optional_crypto_footer_bytes': 16384 if footer else 0,
+            'reserved_size_bytes': reserved_bytes,
+        }
+    if set(entries) != {'/data', '/cache'}:
+        raise ValueError('Both /data and /cache ext4 entries are required in stock vendor fstab')
+    return entries
+
+
+def preserved_ranges(end, changed):
+    cursor = 0
+    result = []
+    for offset, size in sorted(changed):
+        if offset < cursor or offset + size > end:
+            raise ValueError('Invalid replacement range')
+        if offset > cursor:
+            result.append((cursor, offset - cursor))
+        cursor = offset + size
+    if cursor < end:
+        result.append((cursor, end - cursor))
+    return result
+
+
+def fresh_ext4(path, size, footer, label, reserved_bytes=None):
+    filesystem_size = (size - footer) // 4096 * 4096
+    if filesystem_size < 32 * 1024**2:
+        raise ValueError('Fresh filesystem size is too small')
+    blocks = filesystem_size // 4096
+    reserved = reserved_block_count(blocks, reserved_bytes) if reserved_bytes is not None else 0
+    with path.open('xb') as output:
+        output.truncate(size)
+    features = 'none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,sparse_super,large_file,uninit_bg,dir_nlink,extra_isize'
+    tool(['mke2fs', '-q', '-t', 'ext4', '-b', '4096', '-I', '256', '-m', '0', '-L', label,
+          '-O', features, '-E', 'lazy_itable_init=0,lazy_journal_init=0', '-F', str(path), str(filesystem_size // 4096)])
+    if reserved_bytes is not None:
+        tool(['tune2fs', '-r', str(reserved), '-g', '1065', str(path)])
+    with path.open('rb') as stream:
+        stream.seek(1024)
+        sb = stream.read(1024)
+    if (
+        len(sb) != 1024 or sb[56:58] != b'\x53\xef'
+        or struct.unpack_from('<I', sb, 4)[0] != blocks
+        or struct.unpack_from('<I', sb, 8)[0] != reserved
+        or (reserved_bytes is not None and struct.unpack_from('<H', sb, 82)[0] != 1065)
+    ):
+        raise ValueError('Fresh ext4 reservation/superblock verification failed')
+    tool(['e2fsck', '-fn', str(path)])
+    return {
+        'filesystem_bytes': filesystem_size,
+        'optional_crypto_footer_bytes': footer,
+        'reserved_size_requested_bytes': reserved_bytes,
+        'reserved_blocks': reserved,
+        'reserved_bytes_effective': reserved * 4096,
+        'reserved_gid': struct.unpack_from('<H', sb, 82)[0],
+    }
+
+
+def _inflate_gzip(data, limit):
+    obj = zlib.decompressobj(31)
+    result = obj.decompress(data, limit + 1)
+    if len(result) > limit or not obj.eof:
+        raise ValueError('Truncated or oversized gzip stream')
+    return result
+
+
+def _parse_elf_summary(data):
+    if len(data) < 64 or data[:4] != b'\x7fELF':
+        return None
+    ei_class, ei_data = data[4], data[5]
+    if ei_data != 1:
+        raise ValueError(f'Unsupported ELF endianness: {ei_data}')
+    if ei_class == 1:
+        e_type, e_machine = struct.unpack_from('<HH', data, 16)
+        e_phoff, = struct.unpack_from('<I', data, 28)
+        e_phentsize, e_phnum = struct.unpack_from('<HH', data, 42)
+        bits = 32
+    elif ei_class == 2:
+        e_type, e_machine = struct.unpack_from('<HH', data, 16)
+        e_phoff, = struct.unpack_from('<Q', data, 32)
+        e_phentsize, e_phnum = struct.unpack_from('<HH', data, 54)
+        bits = 64
+    else:
+        raise ValueError(f'Unsupported ELF class: {ei_class}')
+    ph_types = []
+    for idx in range(e_phnum):
+        off = e_phoff + idx * e_phentsize
+        if off + 4 > len(data):
+            break
+        ph_types.append(struct.unpack_from('<I', data, off)[0])
+    return {
+        'bits': bits,
+        'e_type': e_type,
+        'e_machine': e_machine,
+        'has_interp': PT_INTERP in ph_types,
+        'has_dynamic': PT_DYNAMIC in ph_types,
+        'ph_count': len(ph_types),
+    }
+
+
+def _verify_static_arm64_init(init_bytes):
+    info = _parse_elf_summary(init_bytes)
+    if info is None:
+        raise ValueError('/init is not an ELF binary')
+    if info['bits'] != 64 or info['e_machine'] != EM_AARCH64:
+        raise ValueError(f"/init must be ELF64 EM_AARCH64 (183), got ELF{info['bits']} e_machine={info['e_machine']}")
+    if info['has_interp']:
+        raise ValueError('/init must be statically linked (PT_INTERP is forbidden in stage-1 /init)')
+    if info['has_dynamic']:
+        raise ValueError('/init must be statically linked (PT_DYNAMIC is forbidden in stage-1 /init)')
+    return info
+
+
+def _verify_arm64_image_gz(image_gz_bytes, expected_text_offset=EXPECTED_ARM64_TEXT_OFFSET):
+    if len(image_gz_bytes) < 18 or image_gz_bytes[:2] != b'\x1f\x8b':
+        raise ValueError('ARM64 Image.gz must begin with raw gzip header 0x1f 0x8b (no uImage wrapper)')
+    raw_image = _inflate_gzip(image_gz_bytes, 96 * 1024**2)
+    if len(raw_image) < 64 or raw_image[56:60] != ARM64_IMAGE_MAGIC:
+        raise ValueError('Not a valid ARM64 Linux Image (missing ARMd magic at offset 56)')
+    text_offset, image_size, flags = struct.unpack_from('<QQQ', raw_image, 8)
+    if expected_text_offset is not None and text_offset != expected_text_offset:
+        raise ValueError(f'Unexpected ARM64 TEXT_OFFSET: {text_offset:#x}, expected {expected_text_offset:#x}')
+    return {
+        'text_offset': text_offset,
+        'image_size': image_size,
+        'flags': flags,
+        'actual_bytes': len(raw_image),
+    }
+
+
+def _unpack_boot_header_and_sections(boot_bytes):
+    if len(boot_bytes) < 2048 or boot_bytes[:8] != b'ANDROID!':
+        raise ValueError('Invalid ANDROID! boot header')
+    ks, _, rs, _, ss, _, _, page, version = struct.unpack_from('<9I', boot_bytes, 8)
+    if page != 2048 or version != 1:
+        raise ValueError(f'Unexpected stock boot page={page} version={version}')
+    k_off = page
+    r_off = k_off + ((ks + page - 1) // page) * page
+    ramdisk_cpio = gzip.decompress(boot_bytes[r_off:r_off + rs])
+    return {'kernel_size': ks, 'page_size': page, 'ramdisk_cpio': ramdisk_cpio}
+
+
+def _parse_cpio_newc(raw):
+    entries = []
+    offset = 0
+    while raw[offset:offset + 6] in (b'070701', b'070702'):
+        header = raw[offset:offset + 110]
+        if len(header) != 110:
+            raise ValueError('Truncated CPIO header')
+        vals = [int(header[6 + i * 8:14 + i * 8], 16) for i in range(13)]
+        mode, filesize, namesize = vals[1], vals[6], vals[11]
+        if not 1 <= namesize <= 4096 or offset + 110 + namesize > len(raw):
+            raise ValueError('Invalid CPIO namesize')
+        name = raw[offset + 110:offset + 110 + namesize - 1].decode('ascii').removeprefix('./')
+        start = (offset + 110 + namesize + 3) & ~3
+        if start + filesize > len(raw):
+            raise ValueError('Invalid CPIO filesize')
+        if name == 'TRAILER!!!':
+            return entries
+        if name.startswith('/') or '..' in PurePosixPath(name).parts:
+            raise ValueError(f'Unsafe CPIO entry path: {name!r}')
+        entries.append({'name': name, 'mode': mode, 'data': raw[start:start + filesize]})
+        offset = (start + filesize + 3) & ~3
+    raise ValueError('Missing CPIO TRAILER!!!')
+
+
 def load_layout(layout_path=None):
-    path = Path(layout_path) if layout_path else (ROOT / 'config' / 'stock-emmc-layout.json')
-    return json.loads(path.read_text(encoding='utf-8'))
+    if layout_path:
+        return json.loads(Path(layout_path).read_text(encoding='utf-8'))
+    repo_layout = ROOT / 'config' / 'stock-emmc-layout.json'
+    if repo_layout.is_file():
+        return json.loads(repo_layout.read_text(encoding='utf-8'))
+    return json.loads(json.dumps(EMBEDDED_STOCK_EMMC_LAYOUT))
 
 
 def sha256_file(path):
@@ -210,16 +493,16 @@ def verify_arm64_boot_image(boot_path, expected_size):
     data = Path(boot_path).read_bytes()
     if len(data) != expected_size:
         raise ValueError(f'boot.img size {len(data)} != expected {expected_size}')
-    parts = rboot.unpack_stock_boot_header_and_sections(data)
+    parts = _unpack_boot_header_and_sections(data)
     k_off = parts['page_size']
     kernel_gz = data[k_off:k_off + parts['kernel_size']]
-    arm64_k.verify_arm64_image_gz(kernel_gz)
+    _verify_arm64_image_gz(kernel_gz)
 
-    entries = rboot.parse_cpio_newc(parts['ramdisk_cpio'])
+    entries = _parse_cpio_newc(parts['ramdisk_cpio'])
     by_name = {e['name']: e for e in entries}
     if 'init' not in by_name:
         raise ValueError('boot.img ramdisk missing /init')
-    init_elf = rboot.verify_static_arm64_init(by_name['init']['data'])
+    init_elf = _verify_static_arm64_init(by_name['init']['data'])
 
     elf32 = []
     ko_count = 0
@@ -227,7 +510,7 @@ def verify_arm64_boot_image(boot_path, expected_size):
         if e['name'].endswith('.ko'):
             ko_count += 1
         if e['data'].startswith(b'\x7fELF'):
-            info = rboot.parse_elf_summary(e['data'])
+            info = _parse_elf_summary(e['data'])
             if info and info['bits'] == 32:
                 elf32.append(e['name'])
     if elf32:
@@ -262,8 +545,8 @@ def verify_arm64_system_image(system_path, allow_custom_system=False):
     app64 = _debugfs_cat(system_path, '/bin/app_process64')
     if not app64:
         app64 = _debugfs_cat(system_path, '/system/bin/app_process64')
-    info = rboot.parse_elf_summary(app64)
-    if not info or info['bits'] != 64 or info['e_machine'] != rboot.EM_AARCH64:
+    info = _parse_elf_summary(app64)
+    if not info or info['bits'] != 64 or info['e_machine'] != EM_AARCH64:
         raise ValueError('system.img missing 64-bit AArch64 app_process64')
     return {'sha256': sys_sha, 'app_process64': info}
 
@@ -280,8 +563,8 @@ def verify_arm64_vendor_image(vendor_path):
         '/lib/modules/mali.ko',
     ):
         blob = _debugfs_cat(vendor_path, req_elf64)
-        info = rboot.parse_elf_summary(blob)
-        if not info or info['bits'] != 64 or info['e_machine'] != rboot.EM_AARCH64:
+        info = _parse_elf_summary(blob)
+        if not info or info['bits'] != 64 or info['e_machine'] != EM_AARCH64:
             raise ValueError(f'vendor.img missing or non-ELF64 required artifact: {req_elf64}')
 
     fstab_bytes = _debugfs_cat(vendor_path, '/etc/fstab.amlogic')
