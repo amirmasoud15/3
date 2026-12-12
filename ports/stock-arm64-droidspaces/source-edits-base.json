@@ -19,5 +19,12 @@
     "new": "\t/* Mirror alias creation when controls are removed dynamically. */\n\tif (cft->ss && (cgrp->root->flags & CGRP_ROOT_NOPREFIX) &&\n\t    !(cft->flags & CFTYPE_NO_PREFIX)) {\n\t\tsnprintf(name, CGROUP_FILE_NAME_MAX, \"%s.%s\",\n\t\t\t cft->ss->legacy_name, cft->name);\n\t\tkernfs_remove_by_name(cgrp->kn, name);\n\t}\n\n\tkernfs_remove_by_name(cgrp->kn, cgroup_file_name(cgrp, cft, name));\n}",
     "count": 1,
     "reason": "Remove the Droidspaces compatibility alias before its target; avoid stale aliases across controller disable/re-enable and add-file error unwinding."
+  },
+  {
+    "file": "drivers/amlogic/debug/meson_atrace.c",
+    "old": "#include <linux/module.h>\n\n#define CREATE_TRACE_POINTS\n#include <trace/events/meson_atrace.h>",
+    "new": "#include <linux/device.h>\n#include <linux/module.h>\n\n#define CREATE_TRACE_POINTS\n#include <trace/events/meson_atrace.h>",
+    "count": 1,
+    "reason": "meson_atrace.c defines struct class_attribute / struct class and calls class_register()/class_unregister() without including <linux/device.h>, which only happened transitively when CONFIG_FUNCTION_TRACER=y pulled ftrace headers."
   }
 ]
