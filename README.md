@@ -109,6 +109,16 @@ python3 tools/build_ddbr_arm64_boot_from_git.py \
   - **پچر امن دامپ کامل Android 10 ARM64 (`tools/patch_android10_arm64_dump.py`):** با دریافت `/ddbr/BACKUP-arm-64-emmc.img.gz` + `boot-ARM64-android10-EXPERIMENTAL.img` + `system.img(.xz)` + `vendor-ARM64[-STRICT]-EXPERIMENTAL.img(.xz)`، ابتدا بررسی کامل MPT/ELF64/e2fsck را انجام می‌دهد (پیش‌فرض فقط preflight بدون ساخت فایل) و در صورت دادن هر دو پرچم `--build-untested --reset-data-and-cache` یک دامپ جدید `android10-arm64-UNTESTED.img.gz` با حفظ بایت‌به‌بایت `bootloader`, `logo`, `recovery`, `dtbo`, `vbmeta`, `env`, `odm`, `product`, صفرکردن `metadata` و `misc[0:2048]` و بازسازی `data` و `cache` بر اساس `fstab.amlogic` می‌سازد (بدون دست‌زدن به `/dev/...` و با `ready_for_flash=false`).
 
 ```bash
+# مرحله ۰ (خودکار): دانلود مستقیم از GitHub Release (boot + system + vendor) با راستی‌آزمایی SHA-256 و ساخت دامپ
+python3 tools/patch_android10_arm64_dump.py \
+  --input /ddbr/BACKUP-arm-64-emmc.img.gz \
+  --output /ddbr/android10-arm64-build \
+  --release-tag latest \
+  --vendor-variant dual-abi \
+  --cache-dir /ddbr/a10-arm64-cache \
+  --build-untested --reset-data-and-cache
+
+# یا با مسیر فایل‌های محلی:
 # مرحله ۱: preflight فقط‌خواندنی (بدون تولید فایل دامپ)
 python3 tools/patch_android10_arm64_dump.py \
   --input /ddbr/BACKUP-arm-64-emmc.img.gz \

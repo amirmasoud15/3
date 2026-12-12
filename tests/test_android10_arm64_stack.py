@@ -765,6 +765,107 @@ class TestAndroid10Arm64DumpPatcher(unittest.TestCase):
             self.assertEqual(out_raw[misc_off + 2048:misc_off + 4096], b'M' * 2048)
             self.assertEqual(out_raw[p_map['odm']['offset_bytes']:p_map['odm']['offset_bytes'] + len(markers['odm'])], markers['odm'])
 
+    def test_release_manifest_download_pinning_and_sha_verification(self):
+        import hashlib
+        import io
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            # Untrusted release URL must fail immediately before network access
+            with self.assertRaises(ValueError):
+                dpatch.download_verified_asset(
+                    'https://evil.example.com/boot.img',
+                    td / 'boot.img',
+                    expected_bytes=10,
+                    expected_sha256='0' * 64,
+                )
+
+            payload_boot = b'BOOTDATA' * 8
+            payload_sys = b'SYSDATA_' * 16
+            payload_ven = b'VENDATA_' * 12
+
+            url_map = {
+                'https://github.com/amirmasoud15/3/releases/download/android10-arm64-exp-99/boot.img': payload_boot,
+                'https://github.com/amirmasoud15/3/releases/download/android10-arm64-exp-99/system.img.xz': payload_sys,
+                'https://github.com/amirmasoud15/3/releases/download/android10-arm64-exp-99/vendor.img.xz': payload_ven,
+            }
+            manifest = {
+                'schema_version': 1,
+                'release_tag': 'android10-arm64-exp-99',
+                'assets': {
+                    'boot': {
+                        'filename': 'boot.img',
+                        'download_url': 'https://github.com/amirmasoud15/3/releases/download/android10-arm64-exp-99/boot.img',
+                        'archive_bytes': len(payload_boot),
+                        'archive_sha256': hashlib.sha256(payload_boot).hexdigest(),
+                        'raw_bytes': len(payload_boot),
+                        'raw_sha256': hashlib.sha256(payload_boot).hexdigest(),
+                    },
+                    'system': {
+                        'filename': 'system.img.xz',
+                        'download_url': 'https://github.com/amirmasoud15/3/releases/download/android10-arm64-exp-99/system.img.xz',
+                        'archive_bytes': len(payload_sys),
+                        'archive_sha256': hashlib.sha256(payload_sys).hexdigest(),
+                        'raw_bytes': len(payload_sys),
+                        'raw_sha256': hashlib.sha256(payload_sys).hexdigest(),
+                    },
+                    'vendor_dual_abi': {
+                        'filename': 'vendor.img.xz',
+                        'download_url': 'https://github.com/amirmasoud15/3/releases/download/android10-arm64-exp-99/vendor.img.xz',
+                        'archive_bytes': len(payload_ven),
+                        'archive_sha256': hashlib.sha256(payload_ven).hexdigest(),
+                        'raw_bytes': len(payload_ven),
+                        'raw_sha256': hashlib.sha256(payload_ven).hexdigest(),
+                    },
+                },
+            }
+            manifest_path = td / 'manifest.json'
+            manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+
+            class FakeResp(io.BytesIO):
+                def __init__(self, content, final_url):
+                    super().__init__(content)
+                    self._url = final_url
+
+                def geturl(self):
+                    return self._url
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    self.close()
+
+            def fake_urlopen(req, timeout=180):
+                url = req.full_url
+                return FakeResp(url_map[url], 'https://objects.githubusercontent.com/asset/blob')
+
+            cache = td / 'dl_cache'
+            with mock.patch('urllib.request.urlopen', side_effect=fake_urlopen):
+                b, s, v, parsed = dpatch.acquire_release_inputs(
+                    release_manifest=manifest_path,
+                    vendor_variant='dual-abi',
+                    cache_dir=cache,
+                )
+            self.assertEqual(b.read_bytes(), payload_boot)
+            self.assertEqual(s.read_bytes(), payload_sys)
+            self.assertEqual(v.read_bytes(), payload_ven)
+            self.assertEqual(parsed['release_tag'], 'android10-arm64-exp-99')
+
+            # Reject unexpected redirect hostname
+            with mock.patch(
+                'urllib.request.urlopen',
+                return_value=FakeResp(b'bad', 'https://untrusted-cdn.example.org/x'),
+            ):
+                with self.assertRaises(ValueError):
+                    dpatch.download_verified_asset(
+                        'https://github.com/amirmasoud15/3/releases/download/android10-arm64-exp-99/other.img',
+                        td / 'other.img',
+                        expected_bytes=3,
+                        expected_sha256=hashlib.sha256(b'bad').hexdigest(),
+                    )
+
 
 if __name__ == '__main__':
     unittest.main()

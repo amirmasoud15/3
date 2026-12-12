@@ -324,16 +324,104 @@ jobs:
           set -euo pipefail
           TAG="android10-arm64-exp-${GITHUB_RUN_ID}"
           TARGET_SHA="$(git rev-parse HEAD)"
-          cat > .cache/a10/release-notes.md <<EOF
-          # Android 10 ARM64 (AArch64) Experimental Stack — GXLX2 (S905L2 / P291) [UNTESTED / NOT FOR FLASH]
+          mkdir -p .cache/a10/release
+          find .cache/a10/out -maxdepth 1 -type f -exec cp -f {} .cache/a10/release/ \;
+          XZ_PATH="$(find .cache/a10/slim_sys -name '*.img.xz' | head -n1)"
+          test -n "$XZ_PATH"
+          cp -f "$XZ_PATH" .cache/a10/release/system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz
+          echo "71f233ce715711419369ef00d29728c94a5de15cff0742ff519097a243fbe2dc  .cache/a10/release/system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz" | sha256sum -c -
+          TAG="$TAG" REPO="${{ github.repository }}" python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
 
-          Built from `deliverables/stock-arm64-4.9.113/` (4.9.113 ARM64 kernel + 39 ELF64 `.ko`s), slim `aosp10-v222` `treble_arm64_avS`, static ELF64 first-stage `/init`, native NDK-compiled ELF64 HALs (`gralloc.amlogic`, `libamgralloc_ext`, `mapper@2.0-impl-2.1`, `allocator@2.0`, `memtrack`, `power`, `light`, `ir`, `configstore@1.1`, `libge2d`, `libdroidaudiospdif`), and Khadas Mali-450 `r8p0` 64-bit userspace driver.
+          rel = Path('.cache/a10/release')
+          tag = os.environ['TAG']
+          repo = os.environ['REPO']
+          base_url = f'https://github.com/{repo}/releases/download/{tag}'
 
-          - **Dual-ABI `vendor-ARM64-EXPERIMENTAL.img.xz`:** keeps `:32` closed-source binderized HALs (`zygote64_32`).
-          - **Strict `vendor-ARM64-STRICT-EXPERIMENTAL.img.xz`:** 0 `ELF32` binaries/libs across the entire vendor image (`zygote64`).
-          - **Hardware status:** `ready_for_flash=false` / `device_tested=false`.
-          EOF
-          gh release create "$TAG" .cache/a10/out/* \
+          def sha256(p):
+              h = hashlib.sha256()
+              with p.open('rb') as fh:
+                  for chunk in iter(lambda: fh.read(4 * 1024 * 1024), b''):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          boot_rep = json.loads((rel / 'boot-arm64-android10-report.json').read_text())
+          ven_dual = json.loads((rel / 'vendor-arm64-audit.json').read_text())
+          ven_strict = json.loads((rel / 'vendor-arm64-strict-audit.json').read_text())
+
+          boot_p = rel / 'boot-ARM64-android10-EXPERIMENTAL.img'
+          sys_xz = rel / 'system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz'
+          v_dual_xz = rel / 'vendor-ARM64-EXPERIMENTAL.img.xz'
+          v_strict_xz = rel / 'vendor-ARM64-STRICT-EXPERIMENTAL.img.xz'
+
+          manifest = {
+              'schema_version': 1,
+              'release_tag': tag,
+              'repository': repo,
+              'ready_for_flash': False,
+              'device_tested': False,
+              'assets': {
+                  'boot': {
+                      'filename': boot_p.name,
+                      'download_url': f'{base_url}/{boot_p.name}',
+                      'archive_bytes': boot_p.stat().st_size,
+                      'archive_sha256': sha256(boot_p),
+                      'raw_bytes': 16777216,
+                      'raw_sha256': boot_rep['boot_image']['sha256'],
+                      'compressed': False,
+                  },
+                  'system': {
+                      'filename': sys_xz.name,
+                      'download_url': f'{base_url}/{sys_xz.name}',
+                      'archive_bytes': sys_xz.stat().st_size,
+                      'archive_sha256': sha256(sys_xz),
+                      'raw_bytes': 1610612736,
+                      'raw_sha256': '50235314a67f6aa2a77500a61b59c73f31f18edc9af7656503912147013ba046',
+                      'compressed': True,
+                  },
+                  'vendor_dual_abi': {
+                      'filename': v_dual_xz.name,
+                      'download_url': f'{base_url}/{v_dual_xz.name}',
+                      'archive_bytes': v_dual_xz.stat().st_size,
+                      'archive_sha256': sha256(v_dual_xz),
+                      'raw_bytes': 335544320,
+                      'raw_sha256': ven_dual['output_image_sha256'],
+                      'compressed': True,
+                  },
+                  'vendor_strict_arm64': {
+                      'filename': v_strict_xz.name,
+                      'download_url': f'{base_url}/{v_strict_xz.name}',
+                      'archive_bytes': v_strict_xz.stat().st_size,
+                      'archive_sha256': sha256(v_strict_xz),
+                      'raw_bytes': 335544320,
+                      'raw_sha256': ven_strict['output_image_sha256'],
+                      'compressed': True,
+                  },
+              },
+          }
+          (rel / 'android10-arm64-release-manifest.json').write_text(
+              json.dumps(manifest, indent=2) + '\n', encoding='utf-8'
+          )
+          Path('.cache/a10/release-notes.md').write_text(
+              '\n'.join([
+                  '# Android 10 ARM64 (AArch64) Experimental Stack — GXLX2 (S905L2 / P291) [UNTESTED / NOT FOR FLASH]',
+                  '',
+                  'Includes all three partition images aligned to stock eMMC partition sizes:',
+                  '- **`boot-ARM64-android10-EXPERIMENTAL.img`** (`16,777,216` bytes raw): 4.9.113 ARM64 kernel + 39 ELF64 `.ko` + static ELF64 stage-1 `/init` (`0` ELF32 in ramdisk).',
+                  '- **`system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz`** (`1,610,612,736` bytes uncompressed): slim `aosp10-v222` `treble_arm64_avS`.',
+                  '- **`vendor-ARM64-EXPERIMENTAL.img.xz`** (`335,544,320` bytes uncompressed, `dual-abi` / `zygote64_32`): 39 ELF64 `.ko` + 23 ELF64 HALs + Mali-450 `r8p0` 64-bit + stock `:32` binderized HALs.',
+                  '- **`vendor-ARM64-STRICT-EXPERIMENTAL.img.xz`** (`335,544,320` bytes uncompressed, `strict-arm64` / `zygote64`): 0 `ELF32` across vendor.',
+                  '- **`android10-arm64-release-manifest.json`**: exact download URLs + SHA-256 manifest for `tools/patch_android10_arm64_dump.py --release-tag`.',
+                  '',
+                  '- **Hardware status:** `ready_for_flash=false` / `device_tested=false`.',
+                  '',
+              ]),
+              encoding='utf-8',
+          )
+          PY
+          (cd .cache/a10/release && rm -f SHA256SUMS && sha256sum * > SHA256SUMS.tmp && mv SHA256SUMS.tmp SHA256SUMS)
+          gh release create "$TAG" .cache/a10/release/* \
             --target "$TARGET_SHA" \
             --prerelease \
             --title "Android 10 ARM64 Experimental Stack (4.9.113 + Mali-450 r8p0, run $GITHUB_RUN_ID) [UNTESTED]" \

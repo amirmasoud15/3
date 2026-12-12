@@ -24,6 +24,8 @@ import struct
 import subprocess
 import sys
 import tempfile
+import urllib.request
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -33,8 +35,11 @@ from make_lineage_dump import data_policy, digest_range, fresh_ext4, open_regula
 import stock_arm64_kernel as arm64_k  # noqa: E402
 
 CHUNK = 4 * 1024 * 1024
-VERSION = 'android10-arm64-dump-patcher-1.0'
+VERSION = 'android10-arm64-dump-patcher-1.1'
 PINNED_SLIM_SYSTEM_SHA256 = '50235314a67f6aa2a77500a61b59c73f31f18edc9af7656503912147013ba046'
+TRUSTED_RELEASE_PREFIX = 'https://github.com/amirmasoud15/3/releases/download/'
+TRUSTED_RELEASES_API = 'https://api.github.com/repos/amirmasoud15/3/releases?per_page=25'
+TRUSTED_DOWNLOAD_HOSTS = ('github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com')
 
 PROTECTED_STOCK_MD5 = {
     'bootloader': (4194304, 'd2eb57658e48cf68ec822723c8f162ec'),
@@ -362,12 +367,112 @@ def verify_output(path, built, preserved):
         raise ValueError('Preserved protected backup regions were altered')
 
 
+def resolve_latest_arm64_release_tag():
+    req = urllib.request.Request(
+        TRUSTED_RELEASES_API,
+        headers={'User-Agent': 'Android10ARM64LocalPatcher/1.1', 'Accept': 'application/vnd.github+json'},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        if urlparse(resp.geturl()).hostname != 'api.github.com':
+            raise ValueError('Unexpected redirect when querying GitHub Releases API')
+        releases = json.loads(resp.read(2 * 1024 * 1024).decode('utf-8'))
+    for rel in releases:
+        tag = str(rel.get('tag_name', ''))
+        if tag.startswith('android10-arm64-exp-') and not rel.get('draft'):
+            asset_names = {a.get('name') for a in rel.get('assets', [])}
+            if 'android10-arm64-release-manifest.json' in asset_names:
+                return tag
+    raise ValueError('No published android10-arm64-exp-* Release with manifest found yet')
+
+
+def download_verified_asset(url, dest_path, expected_bytes=None, expected_sha256=None, max_bytes=2 * 1024 ** 3):
+    if not str(url).startswith(TRUSTED_RELEASE_PREFIX):
+        raise ValueError(f'Untrusted release URL rejected: {url}')
+    dest_path = Path(dest_path)
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    if (
+        expected_bytes is not None
+        and expected_sha256 is not None
+        and dest_path.is_file()
+        and not dest_path.is_symlink()
+        and dest_path.stat().st_size == expected_bytes
+        and sha256_file(dest_path) == expected_sha256
+    ):
+        return dest_path
+
+    partial = dest_path.with_name(dest_path.name + '.partial')
+    partial.unlink(missing_ok=True)
+    req = urllib.request.Request(url, headers={'User-Agent': 'Android10ARM64LocalPatcher/1.1'})
+    limit = expected_bytes if expected_bytes is not None else max_bytes
+    count = 0
+    digest = hashlib.sha256()
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp, partial.open('xb') as out:
+            if urlparse(resp.geturl()).hostname not in TRUSTED_DOWNLOAD_HOSTS:
+                raise ValueError(f'Unexpected redirect host: {urlparse(resp.geturl()).hostname}')
+            while True:
+                buf = resp.read(CHUNK)
+                if not buf:
+                    break
+                count += len(buf)
+                if count > limit:
+                    raise ValueError(f'Downloaded asset exceeds exact byte limit ({limit}): {dest_path.name}')
+                out.write(buf)
+                digest.update(buf)
+        if expected_bytes is not None and count != expected_bytes:
+            raise ValueError(f'Downloaded size mismatch for {dest_path.name}: {count} != {expected_bytes}')
+        if expected_sha256 is not None and digest.hexdigest() != expected_sha256:
+            raise ValueError(f'Downloaded SHA-256 mismatch for {dest_path.name}')
+        partial.replace(dest_path)
+    except Exception:
+        partial.unlink(missing_ok=True)
+        raise
+    return dest_path
+
+
+def acquire_release_inputs(release_tag=None, release_manifest=None, vendor_variant='dual-abi', cache_dir=None):
+    if release_manifest is not None:
+        manifest = json.loads(Path(release_manifest).read_text(encoding='utf-8'))
+        tag = str(manifest.get('release_tag', 'local-manifest'))
+    else:
+        tag = resolve_latest_arm64_release_tag() if release_tag == 'latest' else str(release_tag)
+        if cache_dir is None:
+            raise ValueError('cache_dir is required when downloading release assets')
+        manifest_url = f'{TRUSTED_RELEASE_PREFIX}{tag}/android10-arm64-release-manifest.json'
+        manifest_path = Path(cache_dir) / 'android10-arm64-release-manifest.json'
+        download_verified_asset(manifest_url, manifest_path, max_bytes=1024 * 1024)
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+
+    if manifest.get('schema_version') != 1 or 'assets' not in manifest:
+        raise ValueError('Invalid android10-arm64-release-manifest.json schema')
+
+    assets = manifest['assets']
+    vendor_key = 'vendor_dual_abi' if vendor_variant == 'dual-abi' else 'vendor_strict_arm64'
+    for key in ('boot', 'system', vendor_key):
+        if key not in assets:
+            raise ValueError(f'Release manifest missing required asset entry: {key}')
+
+    if cache_dir is None:
+        raise ValueError('cache_dir is required')
+    cache_dir = Path(cache_dir)
+    paths = {}
+    for role, key in (('boot', 'boot'), ('system', 'system'), ('vendor', vendor_key)):
+        spec = assets[key]
+        paths[role] = download_verified_asset(
+            spec['download_url'],
+            cache_dir / spec['filename'],
+            expected_bytes=int(spec['archive_bytes']),
+            expected_sha256=str(spec['archive_sha256']),
+        )
+    return paths['boot'], paths['system'], paths['vendor'], manifest
+
+
 def run_patcher(
     input_path,
     output_dir,
-    boot_path,
-    system_path,
-    vendor_path,
+    boot_path=None,
+    system_path=None,
+    vendor_path=None,
     layout=None,
     build_untested=False,
     reset_data_and_cache=False,
@@ -375,6 +480,10 @@ def run_patcher(
     allow_modified_protected=False,
     protected_md5s=None,
     skip_fs_space_check=False,
+    release_tag=None,
+    release_manifest=None,
+    vendor_variant='dual-abi',
+    cache_dir=None,
 ):
     for cmd in ('debugfs', 'mke2fs', 'tune2fs', 'e2fsck'):
         if not (shutil.which(cmd) or Path('/sbin/' + cmd).is_file()):
@@ -405,6 +514,25 @@ def run_patcher(
                 if not skip_fs_space_check and shutil.disk_usage(work).free < 6 * 1024 ** 3:
                     raise ValueError('At least 6 GiB free space required on output filesystem')
 
+                manifest = None
+                if boot_path is None or system_path is None or vendor_path is None:
+                    if not release_tag and not release_manifest:
+                        raise ValueError('Provide --boot/--system/--vendor OR --release-tag / --release-manifest')
+                    dl_dir = Path(cache_dir) if cache_dir is not None else (work / 'release_cache')
+                    dl_boot, dl_sys, dl_ven, manifest = acquire_release_inputs(
+                        release_tag=release_tag,
+                        release_manifest=release_manifest,
+                        vendor_variant=vendor_variant,
+                        cache_dir=dl_dir,
+                    )
+                    boot_path = boot_path or dl_boot
+                    system_path = system_path or dl_sys
+                    vendor_path = vendor_path or dl_ven
+                    report['release'] = {
+                        'tag': manifest.get('release_tag'),
+                        'vendor_variant': vendor_variant,
+                    }
+
                 report['input'] = inspect_backup_input(
                     source, layout,
                     protected_md5s=protected_md5s,
@@ -422,6 +550,15 @@ def run_patcher(
                 vendor_img = work / 'vendor.img'
                 unpack_image_maybe_xz(vendor_path, vendor_img, parts['vendor']['size_bytes'], allow_xz=True)
                 report['vendor'] = verify_arm64_vendor_image(vendor_img)
+
+                if manifest is not None:
+                    v_key = 'vendor_dual_abi' if vendor_variant == 'dual-abi' else 'vendor_strict_arm64'
+                    if report['boot']['sha256'] != manifest['assets']['boot']['raw_sha256']:
+                        raise ValueError('Unpacked boot.img SHA-256 differs from release manifest')
+                    if report['system']['sha256'] != manifest['assets']['system']['raw_sha256']:
+                        raise ValueError('Unpacked system.img SHA-256 differs from release manifest')
+                    if report['vendor']['sha256'] != manifest['assets'][v_key]['raw_sha256']:
+                        raise ValueError('Unpacked vendor.img SHA-256 differs from release manifest')
 
                 if not build_untested:
                     report['status'] = 'preflight-passed-no-dump-created'
@@ -494,9 +631,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--input', type=Path, required=True, help='Original /ddbr/BACKUP-arm-64-emmc.img(.gz), NEVER /dev/...')
     p.add_argument('--output', type=Path, required=True, help='New output directory (must not already exist)')
-    p.add_argument('--boot', type=Path, required=True, help='Path to boot-ARM64-android10-EXPERIMENTAL.img')
-    p.add_argument('--system', type=Path, required=True, help='Path to Android 10 ARM64 system.img or .img.xz')
-    p.add_argument('--vendor', type=Path, required=True, help='Path to vendor-ARM64[-STRICT]-EXPERIMENTAL.img or .img.xz')
+    p.add_argument('--boot', type=Path, help='Path to boot-ARM64-android10-EXPERIMENTAL.img (optional with --release-tag)')
+    p.add_argument('--system', type=Path, help='Path to Android 10 ARM64 system.img or .img.xz (optional with --release-tag)')
+    p.add_argument('--vendor', type=Path, help='Path to vendor-ARM64[-STRICT]-EXPERIMENTAL.img or .img.xz (optional with --release-tag)')
+    p.add_argument('--release-tag', help='Published Release tag (e.g. android10-arm64-exp-... or "latest") to download assets automatically')
+    p.add_argument('--release-manifest', type=Path, help='Optional local android10-arm64-release-manifest.json')
+    p.add_argument('--vendor-variant', choices=('dual-abi', 'strict-arm64'), default='dual-abi', help='Which released vendor variant to download')
+    p.add_argument('--cache-dir', type=Path, help='Optional persistent cache directory for downloaded Release images')
     p.add_argument('--layout', type=Path, help='Optional custom stock-emmc-layout.json')
     p.add_argument('--build-untested', action='store_true', help='Actually build patched .img.gz (otherwise preflight only)')
     p.add_argument('--reset-data-and-cache', action='store_true', help='Required together with --build-untested')
@@ -515,6 +656,10 @@ def main():
             reset_data_and_cache=args.reset_data_and_cache,
             allow_custom_system=args.allow_custom_system,
             allow_modified_protected=args.allow_modified_protected,
+            release_tag=args.release_tag,
+            release_manifest=args.release_manifest,
+            vendor_variant=args.vendor_variant,
+            cache_dir=args.cache_dir,
         )
         print(json.dumps({'status': rep['status'], 'ready_for_flash': False, 'device_tested': False}, indent=2))
         return 0
