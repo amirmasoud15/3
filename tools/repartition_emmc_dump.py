@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Safely repartition an Amlogic S905L3b (gxlx2_p291_2g) eMMC backup (.img or .img.gz).
+"""Experimentally rewrite an Amlogic S905L3b eMMC backup (.img or .img.gz).
+
+NOT READY TO FLASH: the output has not been tested on the device. In particular,
+compare the backup's bootloader and device-specific data with the current eMMC
+before any future restoration. This program does not write to a block device.
 
 Default target partition resize:
   - boot:   16 MiB -> 30 MiB (31,457,280 bytes)
@@ -7,15 +11,15 @@ Default target partition resize:
   - data:   11272 MiB -> 10234 MiB (10,731,126,784 bytes)
   - rsv..odm shift +14 MiB; product & data shift +1038 MiB; bootloader..param stay fixed.
 
-Updates ALL THREE Amlogic partition-table authorities in lockstep so U-Boot does NOT revert
-MPT back to the old sizes on next boot (`update rsv with dtb!`):
+Attempts to update the following three partition-table representations together;
+whether U-Boot accepts them on the actual device remains untested:
   1. MPT (`01.00.00`) at `reserved + 0x0`
   2. Both `aml_dtb_rsv` copies (`A~D\\0` footer + checksum + timestamp+1) at
      `reserved + 0x400000` and `reserved + 0x440000` (while keeping keybox `0x4000..0x3fffff`
      and the rest of `reserved` 100% untouched byte-for-byte!)
   3. `boot.img` `second` multi-DTB (`/partitions/boot/size` & `/partitions/system/size`),
-     and by default unpacks gzipped ARM64 `Image.gz` -> raw uncompressed `Image` (`IH_COMP_NONE`)
-     so stock Amlogic U-Boot `bootm` boots directly without gunzip failure.
+     and by default unpacks gzipped ARM64 `Image.gz` -> raw uncompressed `Image`.
+     Bootloader compatibility is not established; factory ARM32 uImage is kept unchanged.
 
 Never modifies the original input dump, never opens `/dev/...`, dry-run preflight by default
 (requires BOTH `--repartition-untested` and `--reset-data-and-cache` to write output), and
@@ -488,7 +492,7 @@ def verify_reserved_partition_after_write(reserved_bytes, expected_layout, expec
             _, info = patch_dtb_container(cpy[:AML_DTB_COPY_SIZE - 16], expected_sizes_by_name)
             for dtb_entry in info['dtbs']:
                 for name, exp in expected_sizes_by_name.items():
-                    if dtb_entry['patched'][name]['new_bytes'] != exp:
+                    if dtb_entry['patched'][name]['old_bytes'] != exp:
                         raise ValueError(f'Readback aml_dtb[{idx}] {name} size mismatch')
 
 
