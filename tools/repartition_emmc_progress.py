@@ -147,11 +147,17 @@ def decoded(source):
 def sha256_file(path):
     h = hashlib.sha256()
     with open_regular(path) as fh:
+        total = os.fstat(fh.fileno()).st_size
+        done = 0
+        stage = f"Hashing {Path(path).name}"
+        progress(stage, 0, total)
         while True:
             buf = fh.read(CHUNK)
             if not buf:
                 break
             h.update(buf)
+            done += len(buf)
+            progress(stage, done, total)
     return h.hexdigest()
 
 
@@ -1266,6 +1272,8 @@ def main():
     p.add_argument('--allow-modified-protected', action='store_true', help='Allow input dumps whose bootloader/logo/dtbo/recovery/vbmeta MD5 differs from stock')
     p.add_argument('--layout', type=Path, help='Optional custom base layout JSON (default: stock 20-partition Amlogic layout)')
     p.add_argument('--progress', action='store_true', help='Report per-stage byte percentages (not overall completion)')
+    for name in ('input', 'boot', 'system', 'vendor'):
+        p.add_argument(f'--expected-{name}-sha256', help=f'Refuse to proceed unless {name} file SHA256 matches')
     args = p.parse_args()
     global PROGRESS_ENABLED
     PROGRESS_ENABLED = args.progress
@@ -1274,6 +1282,16 @@ def main():
         p.error('--output is required with --repartition-untested')
 
     try:
+        for name in ('input', 'boot', 'system', 'vendor'):
+            expected = getattr(args, f'expected_{name}_sha256')
+            path = getattr(args, name)
+            if expected:
+                if not path or not re.fullmatch(r'[0-9a-fA-F]{64}', expected):
+                    raise ValueError(f'Invalid expected SHA256 or missing path for {name}')
+                actual = sha256_file(path)
+                if actual != expected.lower():
+                    raise ValueError(f'{name} SHA256 mismatch: {actual}')
+                progress_note(f'{name} SHA256: OK')
         base_layout = load_base_layout(args.layout) if args.layout else None
         rep = repartition_dump(
             input_path=args.input,
