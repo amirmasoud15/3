@@ -1,0 +1,22 @@
+{
+  "status": "UNTESTED NOT FOR FLASH",
+  "source_boot_sha256": "e9a17b0d811e12c2d345608c55935e80cb9287a0208fcbd9aa3720802f1c258d",
+  "usb_dtb_sha256": "666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3",
+  "output_sha256": "9d2a014b85df1fb37106c2bf19d6ba3bd100c2a1c6ba047acc8147675f537037",
+  "boot_bytes": 31457280,
+  "payload_aligned_bytes": 24823808,
+  "free_bytes": 6633472,
+  "kernel_raw_bytes": 24223752,
+  "kernel_raw_sha256": "e4ec1c73c997864a8eb6d03a2986f394fba71b0634b34dcd147b6dc588ea3b59",
+  "ramdisk_bytes": 413664,
+  "ramdisk_sha256": "cf25149624423f685e1fb1fb4704f8fb402deabc6c7c3bbc22965119dbc54e5a",
+  "second_bytes": 182272,
+  "entry_2": "patched USB dtb_a10, gxlx2_p291_2g",
+  "other_entries": "original boot dtbs with resized partition properties",
+  "new_partition_sizes": {
+    "boot": 31457280,
+    "system": 3221225472
+  },
+  "checks": "header ID rebuilt, kernel raw arm64 magic & hash, original ramdisk byte-exact, 3 DTBs reparsed and desired size values checked, output read back byte-equal",
+  "not_verified": "Actual U-Boot DTB selection, external reserved DTBs, kernel bootm raw boot, migration, vendor/system compatibility and HDMI"
+}
