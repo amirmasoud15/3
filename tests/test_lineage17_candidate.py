@@ -209,7 +209,6 @@ class Lineage17PreparationTests(unittest.TestCase):
             '/bin/linker64': b'../apex/com.android.runtime/bin/linker64',
             '/apex/com.android.runtime/bin/linker64': elf64(),
             '/bin/app_process': elf64(),
-            '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process\n',
             '/etc/vintf/manifest.xml': b'<manifest target-level="3"/>',
             '/etc/vintf/compatibility_matrix.5.xml': b'<compatibility-matrix level="5"/>',
         }
@@ -297,7 +296,6 @@ class Lineage17PreparationTests(unittest.TestCase):
                             b'ro.product.cpu.abilist64=arm64-v8a\n'),
             '/lib64/libbinder.so': elf64(),
             '/bin/app_process': elf64(),
-            '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process\n',
             '/etc/vintf/manifest.xml': b'<manifest target-level="3"/>',
             '/etc/vintf/compatibility_matrix.5.xml': b'<compatibility-matrix level="5"/>',
         }
@@ -308,6 +306,7 @@ class Lineage17PreparationTests(unittest.TestCase):
             })
         self.assertEqual(report['critical_elfs']['app_process64']['machine'], 183)
         self.assertFalse(report['critical_elfs']['linker64']['elf64_aarch64_verified'])
+        self.assertFalse(report['critical_elfs']['zygote_init_rc']['verified'])
 
     def test_arm64_candidate_rejects_missing_arm64_abilist(self):
         def elf64():

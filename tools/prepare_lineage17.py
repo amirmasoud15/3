@@ -517,10 +517,15 @@ def inspect_android(image, spec=None):
         )
         zygote_rc = next(((path, read_metadata_resolved(image, path)) for path in zygote_rc_paths
                           if read_metadata_resolved(image, path)), (None, b''))
-        if not zygote_rc[1] or b'app_process' not in zygote_rc[1] or b'zygote' not in zygote_rc[1]:
-            raise ValueError('AArch64 system lacks a recognizable 64-bit zygote init RC')
-        critical_elfs['zygote_init_rc'] = {'path': zygote_rc[0],
-                                           'sha256': hashlib.sha256(zygote_rc[1]).hexdigest()}
+        if zygote_rc[1] and b'app_process' in zygote_rc[1] and b'zygote' in zygote_rc[1]:
+            critical_elfs['zygote_init_rc'] = {'path': zygote_rc[0],
+                                               'sha256': hashlib.sha256(zygote_rc[1]).hexdigest(),
+                                               'verified': True}
+        else:
+            critical_elfs['zygote_init_rc'] = {
+                'status': 'not found in supported static init RC paths',
+                'verified': False,
+            }
     vintf = inspect_vintf(image)
     return {'userspace_arch': arch, 'properties': properties, 'property_paths': paths,
             'layout': 'non-SAR A-only', 'libbinder': {'path': library_path, 'elf': elf, 'abi': binder},
@@ -633,6 +638,9 @@ def prepare(work, output, spec_path):
         if not report['android']['critical_elfs'].get('linker64', {}).get('elf64_aarch64_verified', True):
             report['remaining_gates'].append(
                 'AArch64 linker64 was not statically located in the system or inspected runtime APEX; linker ELF/runtime resolution remains unverified')
+        if not report['android']['critical_elfs'].get('zygote_init_rc', {}).get('verified', True):
+            report['remaining_gates'].append(
+                '64-bit zygote init RC was not found at supported static paths; runtime zygote configuration remains unverified')
         (output / 'SHA256SUMS').write_text(report['archive']['sha256'] + '  ' + archive.name + '\n')
         architecture_text = 'AArch64/ELF64' if spec['userspace_arch'] == 'arm64' else 'ARM32 + Binder64'
         (output / 'README.fa.md').write_text(
