@@ -13,7 +13,11 @@ on:
         type: boolean
         default: false
       target_dtb_file_id:
-        description: "Optional Drive file ID for the P291/2G DTB to package a 30-MiB matched boot candidate"
+        description: "Optional public Drive file ID for the P291/2G DTB to package a 30-MiB matched boot candidate"
+        required: false
+        type: string
+      target_dtb_gzip_base64:
+        description: "Optional gzip-compressed, base64 P291/2G DTB payload for private Drive inputs; exact size and SHA-256 are checked"
         required: false
         type: string
   push:
@@ -188,13 +192,18 @@ jobs:
           cat .cache/a10/logs/05-boot.log
 
       - name: Repack matched ARM64 kernel and modules for the 30 MiB P291/2G boot partition
-        if: github.event.inputs.target_dtb_file_id != ''
+        if: github.event.inputs.target_dtb_file_id != '' || github.event.inputs.target_dtb_gzip_base64 != ''
         env:
           TARGET_DTB_FILE_ID: ${{ github.event.inputs.target_dtb_file_id || '' }}
+          TARGET_DTB_GZIP_BASE64: ${{ github.event.inputs.target_dtb_gzip_base64 || '' }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import hashlib
+          mkdir -p .cache/a10/inputs
+          DTB_PATH=.cache/a10/inputs/dtb_a10.img
+          if [[ -n "$TARGET_DTB_GZIP_BASE64" ]]; then
+            printf '%s' "$TARGET_DTB_GZIP_BASE64" | base64 --decode | gzip -dc > "$DTB_PATH"
+          elif [[ -n "$TARGET_DTB_FILE_ID" ]]; then
+            python3 - <<'PY'
           import os
           from pathlib import Path
           import gdown
@@ -205,7 +214,16 @@ jobs:
           result = gdown.download(id=file_id, output=str(path), quiet=True, use_cookies=False)
           if result is None:
               raise SystemExit('Could not download the selected target DTB')
-          data = path.read_bytes()
+          PY
+          else
+            echo "No target DTB supplied"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          data = Path('.cache/a10/inputs/dtb_a10.img').read_bytes()
           digest = hashlib.sha256(data).hexdigest()
           if len(data) != 60576 or digest != '666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3':
               raise SystemExit('Target DTB size or SHA-256 does not match the audited P291/2G input')

@@ -101,7 +101,16 @@
       "user_requested_both_vendor_variants": true,
       "user_selected_strict_arm64": false,
       "matched_30mib_boot_action_run": false,
-      "target_dtb_file_id_found_in_connected_drive": "1KKuSgOQA-YyO5X_5RFPtt_zzLJiSMidq"
+      "target_dtb_file_id_found_in_connected_drive": "1KKuSgOQA-YyO5X_5RFPtt_zzLJiSMidq",
+      "latest_matched_boot_attempt": {
+        "run_id": 49336747345,
+        "run_url": "https://github.com/amirmasoud15/3/actions/runs/49336747345",
+        "conclusion": "failure",
+        "failed_step": "Repack matched ARM64 kernel and modules for the 30 MiB P291/2G boot partition",
+        "boot_output_created": false,
+        "logs_downloaded": false,
+        "note": "GitHub log/artifact retrieval returned EOF in this environment; the failure cause is not verified. The Drive DTB has owner-only permission, so the workflow now supports an integrity-checked compressed inline payload instead of requiring public Drive access."
+      }
     },
     "user_selected_strict_arm64": false,
     "matched_boot_builder_added": true,
@@ -109,7 +118,7 @@
     "matched_boot_action_run": false
   },
   "inputs_needed_to_resume": [
-    "Run the updated GitHub Actions workflow with target_dtb_file_id set to the Drive file dtb_a10.img (ID recorded under work_performed.action_evidence); verify successful 30-MiB boot repack and artifact contents."
+    "Rerun workflow_dispatch with the public stock vendor_file_id and the audited DTB as gzip-compressed base64 target_dtb_gzip_base64; confirm the same-run dual-ABI and strict-ARM64 builds plus the exact 30-MiB boot artifact."
   ],
   "outputs_created": [
     {
