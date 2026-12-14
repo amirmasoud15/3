@@ -264,6 +264,28 @@ def read_elf_with_links(image, candidates):
     return None, None
 
 
+def safe_elf_path_diagnostics(image, candidates):
+    results = []
+    for candidate in candidates:
+        data = read_metadata(image, candidate)
+        info = elf_probe(data)
+        if info:
+            state = f"elf{info['bits']}-machine{info['machine']}"
+        elif data:
+            try:
+                target = data.decode('ascii').strip()
+            except UnicodeDecodeError:
+                target = ''
+            if target and len(target) <= 256 and re.fullmatch(r'[A-Za-z0-9._+/-]+', target):
+                state = 'link-to-' + posixpath.normpath(target if target.startswith('/') else posixpath.join(posixpath.dirname(candidate), target))
+            else:
+                state = 'present-non-ELF'
+        else:
+            state = 'absent'
+        results.append(candidate + '=' + state)
+    return ','.join(results)
+
+
 def read_runtime_apex_linker(image):
     """Inspect the Android Runtime APEX payload without mounting or executing it."""
     max_apex_bytes = 256 * 1024**2
@@ -414,6 +436,8 @@ def inspect_android(image, spec=None):
                 path, info, apex_scan = read_runtime_apex_linker(image)
             if not info or info['bits'] != 64 or info['machine'] != 183:
                 detail = '; runtime APEX scan=' + ','.join(apex_scan) if apex_scan else ''
+                if label == 'linker64':
+                    detail += '; linker path inventory=' + safe_elf_path_diagnostics(image, candidates)
                 raise ValueError(f'AArch64 source is missing an ELF64/AArch64 {label} at supported system and runtime-APEX paths{detail}')
             critical_elfs[label] = {'path': path, **info}
         zygote_rc_paths = (
