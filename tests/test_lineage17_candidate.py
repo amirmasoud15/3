@@ -213,6 +213,24 @@ class Lineage17PreparationTests(unittest.TestCase):
         self.assertFalse(report['complete_linker_dependency_and_checkvintf_validation'])
         self.assertIn('/etc/vintf/compatibility_matrix.5.xml', report['vintf_static_inventory']['compatibility_matrices'])
 
+    def test_debugfs_fast_symlink_is_resolved_with_bounded_target(self):
+        elf = bytearray(64)
+        elf[:7] = b'\x7fELF' + bytes((2, 1, 1))
+        struct.pack_into('<H', elf, 18, 183)
+
+        def read(image, path):
+            return bytes(elf) if path == '/apex/com.android.runtime/bin/linker64' else b''
+
+        def stat(args, **kwargs):
+            kwargs['stdout'].write(b'Inode: 123 Type: symlink\nFast link dest: ../apex/com.android.runtime/bin/linker64\n')
+            return subprocess.CompletedProcess(args, 0)
+
+        with patch.object(preparation, 'read_metadata', side_effect=read):
+            with patch.object(preparation.subprocess, 'run', side_effect=stat):
+                path, info = preparation.read_elf_with_links(Path('synthetic.img'), ('/bin/linker64',))
+        self.assertEqual(path, '/apex/com.android.runtime/bin/linker64')
+        self.assertEqual((info['bits'], info['machine']), (64, 183))
+
     def test_runtime_apex_linker_is_inspected_without_mounting_or_execution(self):
         elf = bytearray(64)
         elf[:7] = b'\x7fELF' + bytes((2, 1, 1))

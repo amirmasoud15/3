@@ -239,6 +239,31 @@ def inspect_vintf(image):
     return result
 
 
+def read_symlink_target(image, path):
+    """Read only a bounded debugfs-reported fast-symlink target for a fixed path."""
+    limit = 64 * 1024
+
+    def child_limits():
+        resource.setrlimit(resource.RLIMIT_FSIZE, (limit, limit))
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+    with tempfile.TemporaryFile() as output:
+        result = subprocess.run(
+            ['debugfs', '-R', f'stat {path}', str(image)],
+            stdout=output, stderr=subprocess.DEVNULL, timeout=20,
+            check=False, preexec_fn=child_limits,
+        )
+        if result.returncode:
+            return None
+        output.seek(0)
+        details = output.read(limit).decode('utf-8', errors='replace')
+    match = re.search(r'(?m)^\s*Fast link dest: (.+?)\s*$', details)
+    if not match:
+        return None
+    target = match.group(1)
+    return target if len(target) <= 256 and re.fullmatch(r'[A-Za-z0-9._+/-]+', target) else None
+
+
 def read_elf_with_links(image, candidates):
     """Read one fixed-path ELF, resolving only bounded, sanitized symlink targets."""
     for initial in candidates:
@@ -252,10 +277,14 @@ def read_elf_with_links(image, candidates):
             info = elf_probe(data)
             if info:
                 return path, info
-            try:
-                target = data.decode('ascii').strip()
-            except UnicodeDecodeError:
-                break
+            target = None
+            if data:
+                try:
+                    target = data.decode('ascii').strip()
+                except UnicodeDecodeError:
+                    pass
+            if target is None:
+                target = read_symlink_target(image, path)
             if not target or len(target) > 256 or not re.fullmatch(r'[A-Za-z0-9._+/-]+', target):
                 break
             path = posixpath.normpath(target if target.startswith('/') else posixpath.join(posixpath.dirname(path), target))
@@ -271,17 +300,21 @@ def safe_elf_path_diagnostics(image, candidates):
         info = elf_probe(data)
         if info:
             state = f"elf{info['bits']}-machine{info['machine']}"
-        elif data:
-            try:
-                target = data.decode('ascii').strip()
-            except UnicodeDecodeError:
-                target = ''
+        else:
+            target = None
+            if data:
+                try:
+                    target = data.decode('ascii').strip()
+                except UnicodeDecodeError:
+                    pass
+            if target is None:
+                target = read_symlink_target(image, candidate)
             if target and len(target) <= 256 and re.fullmatch(r'[A-Za-z0-9._+/-]+', target):
                 state = 'link-to-' + posixpath.normpath(target if target.startswith('/') else posixpath.join(posixpath.dirname(candidate), target))
-            else:
+            elif data:
                 state = 'present-non-ELF'
-        else:
-            state = 'absent'
+            else:
+                state = 'absent'
         results.append(candidate + '=' + state)
     return ','.join(results)
 
