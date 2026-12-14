@@ -9,6 +9,7 @@ import hashlib
 import json
 import lzma
 import os
+import posixpath
 from pathlib import Path
 import re
 import shutil
@@ -235,6 +236,31 @@ def inspect_vintf(image):
     return result
 
 
+def read_elf_with_links(image, candidates):
+    """Read one fixed-path ELF, resolving only bounded, sanitized symlink targets."""
+    for initial in candidates:
+        path = initial
+        seen = set()
+        for _ in range(8):
+            if path in seen:
+                break
+            seen.add(path)
+            data = read_metadata(image, path)
+            info = elf_probe(data)
+            if info:
+                return path, info
+            try:
+                target = data.decode('ascii').strip()
+            except UnicodeDecodeError:
+                break
+            if not target or len(target) > 256 or not re.fullmatch(r'[A-Za-z0-9._+/-]+', target):
+                break
+            path = posixpath.normpath(target if target.startswith('/') else posixpath.join(posixpath.dirname(path), target))
+            if not path.startswith('/') or path.startswith('/../') or path == '/..':
+                break
+    return None, None
+
+
 def inspect_android(image, spec=None):
     spec = spec or {
         'userspace_arch': 'a64', 'userspace_elf_bits_required': 32,
@@ -293,11 +319,7 @@ def inspect_android(image, spec=None):
                               '/apex/com.android.runtime/bin/app_process64',
                               '/system/apex/com.android.runtime/bin/app_process64'),
         }.items():
-            path, data = next(
-                ((path, data) for path in candidates if (data := read_metadata(image, path))),
-                (None, b''),
-            )
-            info = elf_probe(data)
+            path, info = read_elf_with_links(image, candidates)
             if not info or info['bits'] != 64 or info['machine'] != 183:
                 raise ValueError(f'AArch64 source is missing an ELF64/AArch64 {label} at the supported system and runtime-APEX paths')
             critical_elfs[label] = {'path': path, **info}

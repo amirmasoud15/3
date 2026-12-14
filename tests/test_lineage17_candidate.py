@@ -191,6 +191,7 @@ class Lineage17PreparationTests(unittest.TestCase):
                 b'ro.product.cpu.abilist64=arm64-v8a\n'
             ),
             '/lib64/libbinder.so': elf64(),
+            '/bin/linker64': b'../apex/com.android.runtime/bin/linker64',
             '/apex/com.android.runtime/bin/linker64': elf64(),
             '/bin/app_process64': elf64(),
             '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process64\n',
