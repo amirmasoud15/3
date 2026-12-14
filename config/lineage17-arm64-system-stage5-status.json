@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "stage": 5,
+  "status": "source_catalog_discovered; user_decision_required_before_download_or_candidate_build",
+  "target": {
+    "os": "LineageOS 17.1",
+    "android_release": "10",
+    "api": 29,
+    "userspace_architecture": "AArch64/ARM64 ELF64",
+    "system_partition_bytes": 3221225472,
+    "partition_layout_source": "config/target-emmc-layout-user-reported.json",
+    "layout_is_raw_device_attested": false
+  },
+  "catalog_discovery": {
+    "workflow_run_id": 49341707374,
+    "workflow_run_url": "https://github.com/amirmasoud15/3/actions/runs/49341707374",
+    "conclusion": "success",
+    "project": "andyyan-gsi",
+    "catalog_candidate_count_for_arm64": 1,
+    "selected_filename": "lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz",
+    "download_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-17.x/lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz/download",
+    "catalog_sha256": "636a5d7aed365d909abb00f02aff3fc4c547d98cd338e1781118756b08b550ac",
+    "catalog_sha1": "5c31fe13430ac869d8c68d87f6bb5cc34407390b",
+    "catalog_md5": "d4800a1aae8d01b84d89aa78acf8b81f",
+    "architecture_claim_from_filename_and_catalog": "AArch64 userspace; distinct from a64 ARM32 + Binder64",
+    "layout_claim": "A-only",
+    "upstream_root_variant": "S; includes superuser",
+    "publisher_signature_verified": false,
+    "image_downloaded_or_hash_verified_in_this_stage": false,
+    "candidate_built": false
+  },
+  "other_available_inputs": {
+    "existing_lineage17_candidate": "ARM32 with Binder64 (a64), not the requested AArch64 userspace",
+    "existing_aosp10_slim_system": "AArch64 but AOSP, not LineageOS 17.1",
+    "google_drive_system_img": "Stock Android SDK 28/system, not Android 10 LineageOS"
+  },
+  "checks_already_run": {
+    "lineage17_catalog_and_candidate_unit_tests": {"passed": 17, "skipped": 2, "failed": 0},
+    "full_local_test_suite": {"passed": 635, "skipped": 59, "failed": 0},
+    "github_discovery_workflow_targeted_tests": "passed"
+  },
+  "safety": {
+    "root_included_in_available_variant": true,
+    "device_written": false,
+    "device_tested": false,
+    "ready_for_flash": false
+  },
+  "decision_needed": "Choose whether to use this unofficial 2021 avS AArch64 image with its included superuser, or pause until a root-free AArch64 LineageOS 17.1 base can be found/supplied. No image was downloaded or built pending this decision."
+}

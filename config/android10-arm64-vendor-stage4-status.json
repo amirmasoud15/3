@@ -156,7 +156,7 @@
     "both_vendor_variants_built_in_latest_run": true
   },
   "inputs_needed_to_resume": [
-    "Step 4 outputs are available in GitHub Actions run 49338197758 artifact 16782109908. Do not begin step 5 until the user explicitly approves moving to the next step."
+    "The user authorized step 5. AArch64 LineageOS 17.1 catalog discovery found only the avS variant (includes superuser); see config/lineage17-arm64-system-stage5-status.json. Await the user choice before downloading/building that root-included system candidate."
   ],
   "outputs_created": [
     {
