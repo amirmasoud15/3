@@ -20,7 +20,7 @@ if ! grep -qw binder /proc/filesystems && ! grep -Eq '^CONFIG_ANDROID_BINDER_IPC
 fi
 candidate=$(apt-cache policy waydroid | awk '/Candidate:/ {print $2; exit}')
 [ -n "$candidate" ] && [ "$candidate" != '(none)' ] || die 'No Waydroid package candidate in the configured APT repositories. No repositories were added. Send the output of: apt-cache policy waydroid'
-for dir in / /etc /var/tmp; do
+for dir in / /etc /var/cache; do
   free=$(df -Pk "$dir" | awk 'NR==2 {print $4}')
   [ "$free" -ge 8388608 ] || die "At least 8 GiB free is required on the filesystem containing $dir."
 done
@@ -38,16 +38,40 @@ printf '\nType INSTALL to continue: '
 read -r answer
 [ "$answer" = INSTALL ] || die 'Cancelled by user.'
 
-work=$(mktemp -d /var/tmp/waydroid-a10.XXXXXXXX)
-cleanup() { rm -rf -- "$work"; }
-trap cleanup EXIT
+work=/var/cache/waydroid-android10-20220723
+if [ -L "$work" ] || { [ -e "$work" ] && [ ! -d "$work" ]; }; then
+  die "Unsafe cache path: $work"
+fi
+mkdir -p "$work"
+# Keep partial archives on failure so the next run can resume rather than start over.
+download() {
+  local name=$1 url=$2 expected=$3 expected_size=$4 path="$work/$1" size i
+  [ ! -L "$path" ] && { [ ! -e "$path" ] || [ -f "$path" ]; } || die "Unsafe cache file: $path"
+  if [ -f "$path" ]; then
+    size=$(stat -c %s "$path")
+    [ "$size" -le "$expected_size" ] || die "Cache file is larger than expected: $path; inspect it before retrying."
+    if [ "$size" -eq "$expected_size" ]; then
+      printf '%s  %s\n' "$expected" "$path" | sha256sum -c - || die "Cached file hash mismatch: $path; inspect it before retrying."
+      return
+    fi
+    echo "Resuming $path from $size of $expected_size bytes."
+  fi
+  for i in $(seq 1 8); do
+    echo "Download attempt $i/8: $name"
+    if curl --fail --location --continue-at - --connect-timeout 30 --speed-time 90 --speed-limit 1024 --progress-bar "$url" -o "$path"; then
+      break
+    fi
+    if [ "$i" = 8 ]; then die "Download failed; partial file retained at $path. Rerun the installer to resume."; fi
+    sleep 5
+  done
+  [ "$(stat -c %s "$path")" -eq "$expected_size" ] || die "Unexpected download size; partial file retained at $path."
+  printf '%s  %s\n' "$expected" "$path" | sha256sum -c - || die "Downloaded file hash mismatch: $path; inspect it before retrying."
+}
 say 1/5 'Downloading official archived Android 10 system (about 683 MB).'
-curl --fail --location --retry 2 --progress-bar 'https://sourceforge.net/projects/waydroid/files/images/system/lineage/waydroid_arm64/lineage-17.1-20220723-VANILLA-waydroid_arm64-system.zip/download' -o "$work/system.zip"
+download system.zip 'https://sourceforge.net/projects/waydroid/files/images/system/lineage/waydroid_arm64/lineage-17.1-20220723-VANILLA-waydroid_arm64-system.zip/download' fc600f3cfa994c8d5619386b7ef764307731102a4ebd854424487f7858a04d91 682600266
 say 2/5 'Downloading official archived MAINLINE vendor (about 79 MB).'
-curl --fail --location --retry 2 --progress-bar 'https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20220723-MAINLINE-waydroid_arm64-vendor.zip/download' -o "$work/vendor.zip"
-say 3/5 'Checking SHA256 against the official Waydroid OTA index.'
-printf '%s  %s\n' fc600f3cfa994c8d5619386b7ef764307731102a4ebd854424487f7858a04d91 "$work/system.zip" | sha256sum -c -
-printf '%s  %s\n' 4a40747f9a9a5ecdc7d881cf546232a9a8ff68b90ecd489a90f6d6499175da21 "$work/vendor.zip" | sha256sum -c -
+download vendor.zip 'https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20220723-MAINLINE-waydroid_arm64-vendor.zip/download' 4a40747f9a9a5ecdc7d881cf546232a9a8ff68b90ecd489a90f6d6499175da21 79475718
+say 3/5 'Both archives match the official Waydroid OTA SHA256 values.'
 
 say 4/5 'Installing Waydroid and LXC from the configured APT repositories.'
 apt-get install -y waydroid lxc
@@ -108,4 +132,5 @@ echo 'Start a non-root graphical Wayland session, then run: waydroid session sta
 echo 'In that session, use another terminal to run: waydroid show-full-ui'
 echo 'Check: waydroid status; once running: waydroid shell getprop ro.build.version.release'
 echo 'Do not run waydroid upgrade: it can replace Android 10 with a newer image.'
+echo "Verified ZIP downloads remain in $work and can be removed manually after setup is verified."
 echo 'If a stage failed, preserve the output; do not rerun init -f. Existing images are intentionally never overwritten.'
