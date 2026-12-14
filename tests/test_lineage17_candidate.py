@@ -220,6 +220,8 @@ class Lineage17PreparationTests(unittest.TestCase):
 
         def fake_debugfs(args, **_kwargs):
             command = args[2].split()
+            if command[0] != 'dump':
+                return subprocess.CompletedProcess(args, 1)
             with zipfile.ZipFile(command[2], 'w') as package:
                 package.writestr('apex_payload.img', b'bounded synthetic payload')
             return subprocess.CompletedProcess(args, 0)

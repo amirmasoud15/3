@@ -272,14 +272,42 @@ def read_runtime_apex_linker(image):
         resource.setrlimit(resource.RLIMIT_FSIZE, (max_apex_bytes, max_apex_bytes))
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
-    apex_paths = (
+    def listing_limits():
+        resource.setrlimit(resource.RLIMIT_FSIZE, (2 * 1024**2, 2 * 1024**2))
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+    apex_paths = [
         '/apex/com.android.runtime.release.apex',
         '/apex/com.android.runtime.apex',
         '/system/apex/com.android.runtime.release.apex',
         '/system/apex/com.android.runtime.apex',
+        '/system_ext/apex/com.android.runtime.release.apex',
+        '/system_ext/apex/com.android.runtime.apex',
+        '/product/apex/com.android.runtime.release.apex',
+        '/product/apex/com.android.runtime.apex',
         '/system_root/system/apex/com.android.runtime.release.apex',
         '/system_root/system/apex/com.android.runtime.apex',
-    )
+        '/system_root/system_ext/apex/com.android.runtime.release.apex',
+        '/system_root/system_ext/apex/com.android.runtime.apex',
+    ]
+    # Some Android 10 vendor builds suffix preinstalled APEX package filenames.
+    for directory in ('/apex', '/system/apex', '/system_ext/apex', '/product/apex',
+                      '/system_root/system/apex', '/system_root/system_ext/apex'):
+        with tempfile.TemporaryFile() as listing:
+            try:
+                result = subprocess.run(
+                    ['debugfs', '-R', f'ls -l {directory}', str(image)],
+                    stdout=listing, stderr=subprocess.DEVNULL, timeout=20,
+                    check=False, preexec_fn=listing_limits,
+                )
+                if result.returncode == 0:
+                    listing.seek(0)
+                    text = listing.read(2 * 1024 * 1024).decode('ascii', errors='ignore')
+                    for name in re.findall(r'(?m)(?:^|\s)(com\.android\.runtime[\w.@+-]*\.apex)$', text):
+                        apex_paths.append(directory.rstrip('/') + '/' + name)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+    apex_paths = tuple(dict.fromkeys(apex_paths))
     scan = []
     for apex_path in apex_paths:
         with tempfile.TemporaryDirectory(prefix='lineage17-apex-') as temp_dir:
