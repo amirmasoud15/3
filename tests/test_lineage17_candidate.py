@@ -229,8 +229,9 @@ class Lineage17PreparationTests(unittest.TestCase):
 
         with patch.object(preparation.subprocess, 'run', side_effect=fake_debugfs):
             with patch.object(preparation, 'read_metadata', side_effect=fake_read):
-                path, info = preparation.read_runtime_apex_linker(Path('synthetic.img'))
+                path, info, scan = preparation.read_runtime_apex_linker(Path('synthetic.img'))
         self.assertIn('apex_payload.img:/bin/linker64', path)
+        self.assertEqual(scan[-1], 'linker-found')
         self.assertEqual((info['bits'], info['machine']), (64, 183))
 
     def test_arm64_candidate_rejects_missing_arm64_abilist(self):

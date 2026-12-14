@@ -280,6 +280,7 @@ def read_runtime_apex_linker(image):
         '/system_root/system/apex/com.android.runtime.release.apex',
         '/system_root/system/apex/com.android.runtime.apex',
     )
+    scan = []
     for apex_path in apex_paths:
         with tempfile.TemporaryDirectory(prefix='lineage17-apex-') as temp_dir:
             archive_path = Path(temp_dir) / 'runtime.apex'
@@ -288,13 +289,18 @@ def read_runtime_apex_linker(image):
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                 check=False, preexec_fn=child_limits,
             )
-            if result.returncode or not archive_path.is_file() or archive_path.stat().st_size > max_apex_bytes:
+            if result.returncode or not archive_path.is_file():
+                scan.append('missing')
+                continue
+            if archive_path.stat().st_size > max_apex_bytes:
+                scan.append('apex-oversize')
                 continue
             payload_path = Path(temp_dir) / 'apex_payload.img'
             try:
                 with zipfile.ZipFile(archive_path) as package:
                     info = package.getinfo('apex_payload.img')
                     if info.file_size > max_apex_bytes:
+                        scan.append('payload-oversize')
                         continue
                     total = 0
                     with package.open(info) as payload, payload_path.open('xb') as destination:
@@ -303,12 +309,17 @@ def read_runtime_apex_linker(image):
                             if total > max_apex_bytes:
                                 raise ValueError('Runtime APEX payload exceeds static inspection limit')
                             destination.write(chunk)
-            except (OSError, KeyError, zipfile.BadZipFile, RuntimeError):
+            except KeyError:
+                scan.append('no-payload-entry')
+                continue
+            except (OSError, zipfile.BadZipFile, RuntimeError):
+                scan.append('invalid-apex')
                 continue
             path, elf = read_elf_with_links(payload_path, ('/bin/linker64',))
             if elf:
-                return f'{apex_path}!/apex_payload.img:{path}', elf
-    return None, None
+                return f'{apex_path}!/apex_payload.img:{path}', elf, scan + ['linker-found']
+            scan.append('payload-without-linker')
+    return None, None, scan
 
 
 def inspect_android(image, spec=None):
@@ -370,10 +381,12 @@ def inspect_android(image, spec=None):
                               '/system/apex/com.android.runtime/bin/app_process64'),
         }.items():
             path, info = read_elf_with_links(image, candidates)
+            apex_scan = []
             if not info and label == 'linker64':
-                path, info = read_runtime_apex_linker(image)
+                path, info, apex_scan = read_runtime_apex_linker(image)
             if not info or info['bits'] != 64 or info['machine'] != 183:
-                raise ValueError(f'AArch64 source is missing an ELF64/AArch64 {label} at the supported system and runtime-APEX paths')
+                detail = '; runtime APEX scan=' + ','.join(apex_scan) if apex_scan else ''
+                raise ValueError(f'AArch64 source is missing an ELF64/AArch64 {label} at supported system and runtime-APEX paths{detail}')
             critical_elfs[label] = {'path': path, **info}
         zygote_rc_paths = (
             '/etc/init/hw/init.zygote64_32.rc', '/etc/init/init.zygote64_32.rc',
