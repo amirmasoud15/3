@@ -30,6 +30,16 @@ class Lineage17SourceTests(unittest.TestCase):
                     good.replace('17.1', '18.1'), good.replace('_a64_', '_arm_')):
             self.assertIsNone(discovery.valid_candidate(prefix + bad + '/download'))
 
+    def test_arm64_gsi_is_distinguished_from_a64_arm32_binder64(self):
+        arm64 = 'lineage-17.1-20200101-UNOFFICIAL-treble_arm64_avN.img.xz'
+        a64 = 'lineage-17.1-20200101-UNOFFICIAL-treble_a64_avN.img.xz'
+        prefix = discovery.BASE + discovery.FOLDER + '/'
+        selected = discovery.valid_candidate(prefix + arm64 + '/download', arch='arm64')
+        self.assertEqual(selected['architecture'], 'AArch64 userspace')
+        self.assertEqual(selected['userspace_arch'], 'arm64')
+        self.assertIsNone(discovery.valid_candidate(prefix + a64 + '/download', arch='arm64'))
+        self.assertIsNone(discovery.valid_candidate(prefix + arm64 + '/download', arch='a64'))
+
     def test_external_hosts_and_nonproject_paths_are_rejected(self):
         name = 'lineage-17.1-20200101-UNOFFICIAL-treble_a64_avN.img.xz'
         self.assertIsNone(discovery.valid_candidate('https://evil.example/' + name))

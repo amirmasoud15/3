@@ -3,8 +3,13 @@ name: Prepare LineageOS 17.1 system candidate
 on:
   workflow_dispatch:
     inputs:
+      userspace_arch:
+        description: "Discover exact upstream variant; arm64 means ELF64/AArch64 userspace, not a64"
+        type: choice
+        options: ["arm64", "a64"]
+        default: "arm64"
       prepare:
-        description: "Prepare an UNTESTED system-only candidate, not a bootable-release claim"
+        description: "Prepare an UNTESTED system-only candidate only for the separately pinned compatible source"
         type: boolean
         default: false
       stock_vendor_id:
@@ -12,7 +17,7 @@ on:
         type: string
         required: false
   push:
-    branches: ["arena/f2a80eb2-3"]
+    branches: ["arena/fdde1362-3"]
     paths:
       - ".github/workflows/lineage17-candidate.yml"
       - "tools/discover_lineage17.py"
@@ -41,7 +46,12 @@ jobs:
       - name: Test intake and source selection safety
         run: python -m unittest discover -s tests -v
       - name: Discover publisher catalog entries (not a bootability claim)
-        run: python tools/discover_lineage17.py --output reports/lineage17-discovery.json
+        run: python tools/discover_lineage17.py --arch "${{ github.event.inputs.userspace_arch || 'arm64' }}" --output reports/lineage17-discovery.json
+      - name: Refuse to use the ARM32 candidate preparer for an ARM64 system request
+        if: github.event_name == 'workflow_dispatch' && inputs.prepare && inputs.userspace_arch == 'arm64'
+        run: |
+          echo "::error::The pinned candidate preparer validates a64 ARM32 userspace, not AArch64. Discovery is read-only; no wrong-ABI system candidate was created."
+          exit 1
       - name: Save public-source discovery report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -16,7 +16,10 @@ import xml.etree.ElementTree as ET
 PROJECT = 'andyyan-gsi'
 FOLDER = '/lineage-17.x'
 BASE = 'https://sourceforge.net/projects/andyyan-gsi/files'
-PATTERN = re.compile(r'lineage-17\.1-(\d{8})-UNOFFICIAL-treble_a64_av([NS])\.img\.xz')
+PATTERNS = {
+    'a64': re.compile(r'lineage-17\.1-(\d{8})-UNOFFICIAL-treble_a64_av([NS])\.img\.xz'),
+    'arm64': re.compile(r'lineage-17\.1-(\d{8})-UNOFFICIAL-treble_arm64_av([NS])\.img\.xz'),
+}
 CATALOGS = (
     BASE + FOLDER + '/',
     'https://sourceforge.net/projects/andyyan-gsi/rss?path=/lineage-17.x',
@@ -35,7 +38,9 @@ class Links(HTMLParser):
             self.links.extend(v for k, v in attrs if k == 'href' and v)
 
 
-def valid_candidate(link):
+def valid_candidate(link, arch='a64'):
+    if arch not in PATTERNS:
+        return None
     parsed = urlparse(unescape(link))
     if parsed.scheme and parsed.scheme != 'https':
         return None
@@ -48,12 +53,13 @@ def valid_candidate(link):
     relative = path[len(prefix):].removesuffix('/download').rstrip('/')
     if '/' in relative:
         return None
-    match = PATTERN.fullmatch(relative)
+    match = PATTERNS[arch].fullmatch(relative)
     if not match:
         return None
     return {'filename': relative, 'date': match[1], 'variant': match[2],
             'url': BASE + FOLDER + '/' + relative + '/download',
-            'architecture': 'ARM32 with Binder64', 'layout': 'A-only',
+            'architecture': 'AArch64 userspace' if arch == 'arm64' else 'ARM32 with Binder64',
+            'userspace_arch': arch, 'layout': 'A-only',
             'root_variant': 'upstream S (superuser included)' if match[2] == 'S' else 'upstream N (no superuser)'}
 
 
@@ -80,22 +86,24 @@ def publisher_metadata(text, filename):
     return result
 
 
-def candidates_from_page(text):
+def candidates_from_page(text, arch='a64'):
+    if arch not in PATTERNS:
+        raise ValueError('Unsupported Lineage userspace architecture')
     parser = Links()
     parser.feed(text)
     links = list(parser.links)
     # RSS links and embedded JSON URLs are inert data; never eval publisher JS.
     links.extend(re.findall(r'https://sourceforge\.net/projects/andyyan-gsi/files/[^\s"<>]+', text))
-    for filename in set(re.findall(r'lineage-17\.1-\d{8}-UNOFFICIAL-treble_a64_av[NS]\.img\.xz', text)):
+    filename_re = re.compile(r'lineage-17\.1-\d{8}-UNOFFICIAL-treble_' + re.escape(arch) + r'_av[NS]\.img\.xz')
+    for filename in set(filename_re.findall(text)):
         links.append(BASE + FOLDER + '/' + filename + '/download')
     result = {}
     for link in links:
-        candidate = valid_candidate(link.replace('\\/', '/'))
+        candidate = valid_candidate(link.replace('\\/', '/'), arch=arch)
         if candidate:
             candidate['publisher_metadata'] = publisher_metadata(text, candidate['filename'])
             result[candidate['filename']] = candidate
     return list(result.values())
-
 
 def fetch_catalog(url):
     request = urllib.request.Request(url, headers={'User-Agent': 'StockFirmwareCompatibilityAudit/1.0'})
@@ -106,12 +114,14 @@ def fetch_catalog(url):
         return response.status, data.decode('utf-8', errors='replace')
 
 
-def discover():
+def discover(arch='a64'):
+    if arch not in PATTERNS:
+        raise ValueError('Unsupported Lineage userspace architecture')
     found, attempts = {}, []
     for url in CATALOGS:
         try:
             status, text = fetch_catalog(url)
-            candidates = candidates_from_page(text)
+            candidates = candidates_from_page(text, arch=arch)
             attempts.append({'catalog': url, 'status': status, 'matches': len(candidates)})
             for candidate in candidates:
                 previous = found.get(candidate['filename'])
@@ -123,7 +133,7 @@ def discover():
             attempts.append({'catalog': url, 'error_type': type(error).__name__,
                              'http_status': getattr(error, 'code', None)})
     ordered = sorted(found.values(), key=lambda item: (item['date'], item['variant'] == 'N'), reverse=True)
-    return {'project': PROJECT, 'candidates': ordered, 'attempts': attempts,
+    return {'project': PROJECT, 'userspace_arch': arch, 'candidates': ordered, 'attempts': attempts,
             'selected': ordered[0] if ordered else None,
             'scope': 'Public unofficial upstream catalog discovery, NOT device compatibility or image authenticity proof'}
 
@@ -131,8 +141,9 @@ def discover():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--arch', choices=tuple(PATTERNS), default='a64')
     args = parser.parse_args()
-    result = discover()
+    result = discover(arch=args.arch)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open('x') as output:
         json.dump(result, output, indent=2)
