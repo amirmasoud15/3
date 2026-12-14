@@ -5,7 +5,7 @@
   "status": "vendor_candidates_built_in_github_actions; current_30mib_boot_pairing_unverified",
   "requested_target": {
     "partition_bytes": 335544320,
-    "userspace_goal": "AArch64-capable vendor for Android 10 / LineageOS 17.1",
+    "userspace_goal": "Strict 64-bit-only AArch64-capable vendor for Android 10 / LineageOS 17.1; user explicitly rejects ELF32 vendor files.",
     "device_tested": false,
     "ready_for_flash": false
   },
@@ -39,7 +39,7 @@
     "repository_modules_manifest": "deliverables/stock-arm64-4.9.113/manifest.json",
     "same_kernel_binary": false,
     "exact_target_kernel_module_abi_confirmed": false,
-    "assessment": "A shared 4.9.113 version string is insufficient to assert module compatibility. The supplied candidate boot kernel differs byte-for-byte from the repository kernel whose module bundle is available; matching source-build Module.symvers/config/module bundle for the boot kernel has not been supplied. This does not prove incompatibility, but blocks a compatibility claim."
+    "assessment": "User requires strict ARM64 vendor. Its build uses the repository 39-module ARM64 set, but the current 30-MiB boot kernel differs byte-for-byte from the repository kernel used for these modules. A shared 4.9.113 version string does not prove ABI compatibility. Rebuild the boot with the same kernel/modules or supply the exact Module.symvers/config/modules for the current boot before integration."
   },
   "prior_public_build_metadata": {
     "release_tag": "android10-arm64-exp-48969034594",
@@ -52,7 +52,7 @@
     "strict_release_notes_report": "strict-arm64 variant claims zero ELF32 files",
     "current_image_downloaded_or_reaudited": false,
     "hardware_tested": false,
-    "assessment": "Historical metadata was not used. This stage has now produced a separate successful current-branch Action run and a fresh NOT-FOR-FLASH artifact."
+    "assessment": "Historical metadata was not used. A fresh current-branch Action run produced both variants; user selected strict-arm64 only."
   },
   "work_performed": {
     "build_tool_reviewed": "tools/build_vendor_arm64.py",
@@ -96,26 +96,31 @@
       "source_system_is_lineage17_complete": false,
       "vendor_pairing_with_current_mpt30_boot_verified": false,
       "prerelease_published": false
-    }
+    },
+    "user_selected_strict_arm64": true
   },
   "inputs_needed_to_resume": [
-    "Choose whether to revise step 3 and package a 30-MiB DTB-patched boot using the repository kernel that matches this Action-produced 39-module vendor set, or provide exact Module.symvers/config/modules for the existing 30-MiB boot kernel."
+    "Explicit approval to revise step 3 and build a 30-MiB DTB-patched boot with the same repository kernel/module set used by strict-arm64 vendor, or the exact Module.symvers/config/modules for the existing 30-MiB boot kernel."
   ],
   "outputs_created": [
     {
       "name": "vendor-ARM64-EXPERIMENTAL.img.xz",
       "uncompressed_bytes": 335544320,
       "sha256": "80fcfdcb792673c2cad98aaafa2b85086d8593c4ebf713042354c25d961b8582",
-      "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image"
+      "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image",
+      "selected_for_user_target": false
     },
     {
       "name": "vendor-ARM64-STRICT-EXPERIMENTAL.img.xz",
       "uncompressed_bytes": 335544320,
       "sha256": "997150292c77e31c617bd056133d1657165462c59d4599816a3aaeb1ac753f40",
-      "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image"
+      "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image",
+      "selected_for_user_target": true
     }
   ],
   "source_vendor_modified": false,
   "device_written": false,
-  "ready_for_flash": false
+  "ready_for_flash": false,
+  "selected_vendor_variant": "strict-arm64",
+  "variant_selection_source": "User response: \u201c\u0648\u0646\u062f\u0648\u0631 \u0641\u0642\u0637 64 \u0628\u06cc\u062a\u06cc \u0628\u0627\u0634\u0647\u201d"
 }
