@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage": 4,
   "name": "Android 10 ARM64 vendor audit/build",
-  "status": "both_vendor_candidates_built_in_github_actions; matched_30mib_boot_action_pending",
+  "status": "both_vendor_candidates_and_matched_30mib_boot_built_in_github_actions; static_only_not_device_tested",
   "requested_target": {
     "partition_bytes": 335544320,
     "userspace_goal": "Produce both dual-ABI and strict-ARM64 vendor variants for Android 10 / LineageOS 17.1; package a matching Action-built ARM64 boot image to exactly 31,457,280 bytes (30 MiB).",
@@ -41,7 +41,11 @@
     "repository_modules_manifest": "deliverables/stock-arm64-4.9.113/manifest.json",
     "same_kernel_binary": false,
     "exact_target_kernel_module_abi_confirmed": false,
-    "assessment": "The prior 30-MiB boot candidate differs from the repository kernel used for both vendor candidates and is not a verified pair. A new optional GitHub Actions step repacks the same run’s 16-MiB boot/kernel/ramdisk (including its 39 ELF64 modules) with the audited P291/2G DTB to the exact 30-MiB user-reported partition capacity; this new step has not yet run."
+    "assessment": "The historical step-3 boot candidate differed from the repository kernel used by the vendor build. The latest GitHub Actions run packaged its own Action-built kernel and all 39 ELF64/AArch64 modules together with the audited P291/2G DTB into a 31,457,280-byte image, and built both vendor variants in that same run. This establishes same-run build provenance and static packaging checks only; it does not establish module-load success, successful boot, or hardware compatibility.",
+    "latest_action_boot_kernel_raw_bytes": 32999936,
+    "latest_action_boot_kernel_raw_sha256": "45782f4e540e177070794b66d6afe92ff146337081f34f529a029d50274dc5f3",
+    "latest_action_boot_module_count": 39,
+    "latest_action_build_run_id": 49338197758
   },
   "prior_public_build_metadata": {
     "release_tag": "android10-arm64-exp-48969034594",
@@ -82,8 +86,8 @@
       "stack_artifact_name": "Android10-ARM64-Experimental-Stack-NOT-FOR-FLASH",
       "stack_artifact_archive_bytes": 240041411,
       "stack_artifact_expired": false,
-      "dual_vendor_xz_sha256": "80fcfdcb792673c2cad98aaafa2b85086d8593c4ebf713042354c25d961b8582",
-      "strict_vendor_xz_sha256": "997150292c77e31c617bd056133d1657165462c59d4599816a3aaeb1ac753f40",
+      "dual_vendor_xz_sha256": "58d32570838e50e2d2c1064252dc9cb5a273869966a97fa7c5f612f0b8a433e6",
+      "strict_vendor_xz_sha256": "59da495362430320d5c16d2ba40957a34693b146b97dcef0e1bf48143673dbeb",
       "dual_audit_json_sha256": "5d435daa75dc93698ae53fc0e8eecac68e7fdc736e87541198d07462d3b55aa9",
       "strict_audit_json_sha256": "a0db6e79d929b60002367a0527d8c609d4a2386d79296f3da813acbb9fbb406e",
       "workflow_summary": {
@@ -100,46 +104,82 @@
       "prerelease_published": false,
       "user_requested_both_vendor_variants": true,
       "user_selected_strict_arm64": false,
-      "matched_30mib_boot_action_run": false,
+      "matched_30mib_boot_action_run": true,
       "target_dtb_file_id_found_in_connected_drive": "1KKuSgOQA-YyO5X_5RFPtt_zzLJiSMidq",
       "latest_matched_boot_attempt": {
+        "run_id": 49338197758,
+        "run_url": "https://github.com/amirmasoud15/3/actions/runs/49338197758",
+        "head_sha": "845992abe42b0ada31330812b2ef3d297c4f402d",
+        "conclusion": "success",
+        "stack_artifact_id": 16782109908,
+        "stack_artifact_name": "Android10-ARM64-Experimental-Stack-NOT-FOR-FLASH",
+        "stack_artifact_archive_bytes": 253854453,
+        "logs_artifact_id": 16784495075,
+        "publish_release_skipped": true,
+        "workflow_steps_verified": [
+          "Build 64-bit Android 10 ramdisk and 16 MiB experimental boot.img",
+          "Repack matched ARM64 kernel and modules for the 30 MiB P291/2G boot partition",
+          "Acquire stock vendor.img (when private secrets or dispatch input provided)",
+          "Derive dual-abi and strict-arm64 vendor.img + run ELF/DT_NEEDED audits",
+          "Upload experimental stack artifact (NOT FOR FLASH)"
+        ],
+        "artifact_download_to_workspace": false,
+        "artifact_download_note": "GitHub artifact downloads from actions-results blob host returned EOF in this environment; artifact is available from the run page."
+      },
+      "matched_boot_output": {
+        "file": "boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img",
+        "bytes": 31457280,
+        "sha256": "0a463b6c4a6be62c6c053f4321ab6a8c4af239544a22f3fd249ded1d32123319",
+        "kernel_raw_sha256": "45782f4e540e177070794b66d6afe92ff146337081f34f529a029d50274dc5f3",
+        "elf64_module_count": 39,
+        "target_dt_id": "gxlx2_p291_2g",
+        "device_tested": false,
+        "ready_for_flash": false
+      },
+      "vendor_pairing_with_matched_boot_static_build": "Same Action run produced the 30-MiB boot candidate and both vendor modes; no device runtime/boot test.",
+      "artifact_download_to_workspace": false,
+      "strict_arm64_zero_elf32_gate_passed": true,
+      "same_action_static_bundle_provenance": true,
+      "previous_failed_attempt": {
         "run_id": 49336747345,
-        "run_url": "https://github.com/amirmasoud15/3/actions/runs/49336747345",
         "conclusion": "failure",
-        "failed_step": "Repack matched ARM64 kernel and modules for the 30 MiB P291/2G boot partition",
-        "boot_output_created": false,
-        "logs_downloaded": false,
-        "note": "GitHub log/artifact retrieval returned EOF in this environment; the failure cause is not verified. The Drive DTB has owner-only permission, so the workflow now supports an integrity-checked compressed inline payload instead of requiring public Drive access."
-      }
+        "failed_step": "Matched 30-MiB boot repack step",
+        "note": "The target DTB was owner-only in Drive and the public-ID download path did not work. Failure cause was not isolated because GitHub log downloads returned EOF; a gzip+base64 payload path was added and the next run succeeded."
+      },
+      "device_tested": false,
+      "ready_for_flash": false
     },
     "user_selected_strict_arm64": false,
     "matched_boot_builder_added": true,
     "matched_boot_builder_tests_passed": 3,
-    "matched_boot_action_run": false
+    "matched_boot_action_run": true,
+    "both_vendor_variants_built_in_latest_run": true
   },
   "inputs_needed_to_resume": [
-    "Rerun workflow_dispatch with the public stock vendor_file_id and the audited DTB as gzip-compressed base64 target_dtb_gzip_base64; confirm the same-run dual-ABI and strict-ARM64 builds plus the exact 30-MiB boot artifact."
+    "Step 4 outputs are available in GitHub Actions run 49338197758 artifact 16782109908. Do not begin step 5 until the user explicitly approves moving to the next step."
   ],
   "outputs_created": [
     {
       "name": "vendor-ARM64-EXPERIMENTAL.img.xz",
       "uncompressed_bytes": 335544320,
-      "sha256": "80fcfdcb792673c2cad98aaafa2b85086d8593c4ebf713042354c25d961b8582",
-      "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image",
-      "selected_for_user_target": true
+      "sha256": "58d32570838e50e2d2c1064252dc9cb5a273869966a97fa7c5f612f0b8a433e6",
+      "delivery": "GitHub Actions run 49338197758, artifact 16782109908; xz-compressed partition image",
+      "selected_for_user_target": true,
+      "previous_action_sha256": "80fcfdcb792673c2cad98aaafa2b85086d8593c4ebf713042354c25d961b8582"
     },
     {
       "name": "vendor-ARM64-STRICT-EXPERIMENTAL.img.xz",
       "uncompressed_bytes": 335544320,
-      "sha256": "997150292c77e31c617bd056133d1657165462c59d4599816a3aaeb1ac753f40",
-      "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image",
-      "selected_for_user_target": true
+      "sha256": "59da495362430320d5c16d2ba40957a34693b146b97dcef0e1bf48143673dbeb",
+      "delivery": "GitHub Actions run 49338197758, artifact 16782109908; xz-compressed partition image",
+      "selected_for_user_target": true,
+      "previous_action_sha256": "997150292c77e31c617bd056133d1657165462c59d4599816a3aaeb1ac753f40"
     },
     {
       "name": "boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img",
       "uncompressed_bytes": 31457280,
-      "sha256": null,
-      "delivery": "Not created yet; intended output of updated GitHub Actions run, not present in workspace.",
+      "sha256": "0a463b6c4a6be62c6c053f4321ab6a8c4af239544a22f3fd249ded1d32123319",
+      "delivery": "GitHub Actions run 49338197758, artifact 16782109908; image has not been device-tested.",
       "ready_for_flash": false
     }
   ],
