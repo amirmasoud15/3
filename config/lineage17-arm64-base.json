@@ -15,10 +15,11 @@
   "expected_download_sha256": "636a5d7aed365d909abb00f02aff3fc4c547d98cd338e1781118756b08b550ac",
   "upstream_root_variant": "avS; includes superuser, explicitly chosen by user",
   "notes": [
-    "The exact source entry and SHA-256 were found in both public SourceForge HTML and RSS catalogs; its binary has not yet been downloaded in this stage.",
+    "The exact source entry and SHA-256 were found in both public SourceForge HTML and RSS catalogs; the downloaded binary matched catalog MD5, SHA-1, and SHA-256 in GitHub Actions run 49356004754.",
     "This is a 2021 UNOFFICIAL third-party prebuilt, not a fresh source build or official device release.",
     "The user explicitly requested root, so the available avS variant is selected; its superuser implementation and runtime policy are not yet audited.",
     "Publisher catalog checksums are not a publisher signature and do not establish safety.",
-    "No kernel, boot, bootloader, logo, vendor, ODM or product image is included in the proposed system-only artifact."
+    "No kernel, boot, bootloader, logo, vendor, ODM or product image is included in the proposed system-only artifact.",
+    "The prepared system candidate is an unchanged raw ext filesystem with its upstream AVB footer preserved; linker64, zygote init RC, and a framework compatibility matrix were not statically verified. It remains untested and not for flash."
   ]
 }
