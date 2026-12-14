@@ -211,7 +211,24 @@ jobs:
               lines.append(f'{sha(p)}  {name}')
           sums_path.write_text('\n'.join(lines) + '\n')
           PY
-          (cd .cache/lineage17-release-metadata && sha256sum -c SHA256SUMS)
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          root = Path('.cache/lineage17-release-metadata')
+          sums = {}
+          for line in (root / 'SHA256SUMS').read_text().splitlines():
+              parts = line.split()
+              if len(parts) == 2:
+                  sums[parts[1]] = parts[0]
+          for name in ('android10-arm64-boot-vendor-manifest.json', 'README-RELEASE.txt',
+                       'system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz', 'COMPATIBILITY.json'):
+              h = hashlib.sha256()
+              with (root / name).open('rb') as stream:
+                  for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b''):
+                      h.update(chunk)
+              if sums.get(name) != h.hexdigest():
+                  raise SystemExit(f'Checksum mismatch for release asset {name}')
+          PY
           gh release upload "$RELEASE_TAG" \
             .cache/lineage17-release-metadata/android10-arm64-boot-vendor-manifest.json \
             .cache/lineage17-release-metadata/README-RELEASE.txt \
