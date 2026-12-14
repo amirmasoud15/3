@@ -191,7 +191,7 @@ class Lineage17PreparationTests(unittest.TestCase):
                 b'ro.product.cpu.abilist64=arm64-v8a\n'
             ),
             '/lib64/libbinder.so': elf64(),
-            '/bin/linker64': elf64(),
+            '/apex/com.android.runtime/bin/linker64': elf64(),
             '/bin/app_process64': elf64(),
             '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process64\n',
             '/etc/vintf/manifest.xml': b'<manifest target-level="3"/>',
@@ -206,6 +206,7 @@ class Lineage17PreparationTests(unittest.TestCase):
         self.assertEqual(report['libbinder']['elf']['bits'], 64)
         self.assertEqual(report['libbinder']['elf']['machine'], 183)
         self.assertEqual(report['critical_elfs']['linker64']['machine'], 183)
+        self.assertEqual(report['critical_elfs']['linker64']['path'], '/apex/com.android.runtime/bin/linker64')
         self.assertEqual(report['critical_elfs']['app_process64']['machine'], 183)
         self.assertFalse(report['complete_linker_dependency_and_checkvintf_validation'])
         self.assertIn('/etc/vintf/compatibility_matrix.5.xml', report['vintf_static_inventory']['compatibility_matrices'])

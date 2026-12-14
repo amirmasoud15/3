@@ -286,8 +286,12 @@ def inspect_android(image, spec=None):
     critical_elfs = {}
     if arch == 'arm64':
         for label, candidates in {
-            'linker64': ('/bin/linker64', '/system/bin/linker64'),
-            'app_process64': ('/bin/app_process64', '/system/bin/app_process64'),
+            'linker64': ('/bin/linker64', '/system/bin/linker64',
+                          '/apex/com.android.runtime/bin/linker64',
+                          '/system/apex/com.android.runtime/bin/linker64'),
+            'app_process64': ('/bin/app_process64', '/system/bin/app_process64',
+                              '/apex/com.android.runtime/bin/app_process64',
+                              '/system/apex/com.android.runtime/bin/app_process64'),
         }.items():
             path, data = next(
                 ((path, data) for path in candidates if (data := read_metadata(image, path))),
@@ -295,7 +299,7 @@ def inspect_android(image, spec=None):
             )
             info = elf_probe(data)
             if not info or info['bits'] != 64 or info['machine'] != 183:
-                raise ValueError(f'AArch64 source is missing an ELF64/AArch64 {label}')
+                raise ValueError(f'AArch64 source is missing an ELF64/AArch64 {label} at the supported system and runtime-APEX paths')
             critical_elfs[label] = {'path': path, **info}
         zygote_rc_paths = (
             '/etc/init/hw/init.zygote64_32.rc', '/etc/init/init.zygote64_32.rc',
