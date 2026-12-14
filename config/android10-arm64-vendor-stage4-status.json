@@ -2,12 +2,14 @@
   "schema_version": 1,
   "stage": 4,
   "name": "Android 10 ARM64 vendor audit/build",
-  "status": "vendor_candidates_built_in_github_actions; current_30mib_boot_pairing_unverified",
+  "status": "both_vendor_candidates_built_in_github_actions; matched_30mib_boot_action_pending",
   "requested_target": {
     "partition_bytes": 335544320,
-    "userspace_goal": "Strict 64-bit-only AArch64-capable vendor for Android 10 / LineageOS 17.1; user explicitly rejects ELF32 vendor files.",
+    "userspace_goal": "Produce both dual-ABI and strict-ARM64 vendor variants for Android 10 / LineageOS 17.1; package a matching Action-built ARM64 boot image to exactly 31,457,280 bytes (30 MiB).",
     "device_tested": false,
-    "ready_for_flash": false
+    "ready_for_flash": false,
+    "boot_partition_bytes": 31457280,
+    "vendor_partition_bytes": 335544320
   },
   "source_vendor": {
     "drive_name": "vendor.img",
@@ -39,7 +41,7 @@
     "repository_modules_manifest": "deliverables/stock-arm64-4.9.113/manifest.json",
     "same_kernel_binary": false,
     "exact_target_kernel_module_abi_confirmed": false,
-    "assessment": "User requires strict ARM64 vendor. Its build uses the repository 39-module ARM64 set, but the current 30-MiB boot kernel differs byte-for-byte from the repository kernel used for these modules. A shared 4.9.113 version string does not prove ABI compatibility. Rebuild the boot with the same kernel/modules or supply the exact Module.symvers/config/modules for the current boot before integration."
+    "assessment": "The prior 30-MiB boot candidate differs from the repository kernel used for both vendor candidates and is not a verified pair. A new optional GitHub Actions step repacks the same run’s 16-MiB boot/kernel/ramdisk (including its 39 ELF64 modules) with the audited P291/2G DTB to the exact 30-MiB user-reported partition capacity; this new step has not yet run."
   },
   "prior_public_build_metadata": {
     "release_tag": "android10-arm64-exp-48969034594",
@@ -91,16 +93,23 @@
         "optional_media_accepted": 10,
         "optional_media_skipped": 15
       },
-      "dual_vendor_mode": "dual-abi; retains stock 32-bit binderized HALs while adding AArch64 support",
-      "strict_vendor_mode": "strict-arm64; zero-ELF32 audit gate enforced",
+      "dual_vendor_mode": "dual-abi; retains stock 32-bit binderized HALs while adding AArch64 support; explicitly requested variant",
+      "strict_vendor_mode": "strict-arm64; zero-ELF32 audit gate enforced; explicitly requested variant",
       "source_system_is_lineage17_complete": false,
       "vendor_pairing_with_current_mpt30_boot_verified": false,
-      "prerelease_published": false
+      "prerelease_published": false,
+      "user_requested_both_vendor_variants": true,
+      "user_selected_strict_arm64": false,
+      "matched_30mib_boot_action_run": false,
+      "target_dtb_file_id_found_in_connected_drive": "1KKuSgOQA-YyO5X_5RFPtt_zzLJiSMidq"
     },
-    "user_selected_strict_arm64": true
+    "user_selected_strict_arm64": false,
+    "matched_boot_builder_added": true,
+    "matched_boot_builder_tests_passed": 3,
+    "matched_boot_action_run": false
   },
   "inputs_needed_to_resume": [
-    "Explicit approval to revise step 3 and build a 30-MiB DTB-patched boot with the same repository kernel/module set used by strict-arm64 vendor, or the exact Module.symvers/config/modules for the existing 30-MiB boot kernel."
+    "Run the updated GitHub Actions workflow with target_dtb_file_id set to the Drive file dtb_a10.img (ID recorded under work_performed.action_evidence); verify successful 30-MiB boot repack and artifact contents."
   ],
   "outputs_created": [
     {
@@ -108,7 +117,7 @@
       "uncompressed_bytes": 335544320,
       "sha256": "80fcfdcb792673c2cad98aaafa2b85086d8593c4ebf713042354c25d961b8582",
       "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image",
-      "selected_for_user_target": false
+      "selected_for_user_target": true
     },
     {
       "name": "vendor-ARM64-STRICT-EXPERIMENTAL.img.xz",
@@ -116,11 +125,20 @@
       "sha256": "997150292c77e31c617bd056133d1657165462c59d4599816a3aaeb1ac753f40",
       "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image",
       "selected_for_user_target": true
+    },
+    {
+      "name": "boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img",
+      "uncompressed_bytes": 31457280,
+      "sha256": null,
+      "delivery": "Not created yet; intended output of updated GitHub Actions run, not present in workspace.",
+      "ready_for_flash": false
     }
   ],
   "source_vendor_modified": false,
   "device_written": false,
   "ready_for_flash": false,
-  "selected_vendor_variant": "strict-arm64",
-  "variant_selection_source": "User response: \u201c\u0648\u0646\u062f\u0648\u0631 \u0641\u0642\u0637 64 \u0628\u06cc\u062a\u06cc \u0628\u0627\u0634\u0647\u201d"
+  "selected_vendor_variant": "both: dual-abi and strict-arm64",
+  "variant_selection_source": "Latest user instruction: build both vendor variants; supersedes prior strict-only choice.",
+  "user_requested_both_vendor_variants": true,
+  "device_tested": false
 }

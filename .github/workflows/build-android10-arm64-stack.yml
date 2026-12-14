@@ -11,15 +11,21 @@ on:
         description: "Publish prerelease with experimental boot, ramdisk, and vendor images"
         required: false
         type: boolean
-        default: true
+        default: false
+      target_dtb_file_id:
+        description: "Optional Drive file ID for the P291/2G DTB to package a 30-MiB matched boot candidate"
+        required: false
+        type: string
   push:
-    branches: ["arena/cf209408-3"]
+    branches: ["arena/fdde1362-3"]
     paths:
       - "ports/android10-arm64/bootstrap/first_stage_init.c"
       - "tools/build_android10_arm64_ramdisk_boot.py"
+      - "tools/build_android10_arm64_action_boot_for_layout.py"
       - "tools/compile_arm64_vendor_hals.sh"
       - "tools/build_vendor_arm64.py"
       - "tests/test_android10_arm64_stack.py"
+      - "tests/test_build_android10_arm64_action_boot_for_layout.py"
       - ".github/workflows/build-android10-arm64-stack.yml"
 
 permissions:
@@ -180,6 +186,56 @@ jobs:
             exit 1
           }
           cat .cache/a10/logs/05-boot.log
+
+      - name: Repack matched ARM64 kernel and modules for the 30 MiB P291/2G boot partition
+        if: github.event.inputs.target_dtb_file_id != ''
+        env:
+          TARGET_DTB_FILE_ID: ${{ github.event.inputs.target_dtb_file_id || '' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import gdown
+
+          file_id = os.environ['TARGET_DTB_FILE_ID']
+          print('::add-mask::' + file_id)
+          path = Path('.cache/a10/inputs/dtb_a10.img')
+          result = gdown.download(id=file_id, output=str(path), quiet=True, use_cookies=False)
+          if result is None:
+              raise SystemExit('Could not download the selected target DTB')
+          data = path.read_bytes()
+          digest = hashlib.sha256(data).hexdigest()
+          if len(data) != 60576 or digest != '666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3':
+              raise SystemExit('Target DTB size or SHA-256 does not match the audited P291/2G input')
+          print('Verified target DTB size and SHA-256')
+          PY
+          python3 tools/build_android10_arm64_action_boot_for_layout.py \
+            --template .cache/a10/out/boot-ARM64-android10-EXPERIMENTAL.img \
+            --dtb .cache/a10/inputs/dtb_a10.img \
+            --layout config/target-emmc-layout-user-reported.json \
+            --output .cache/a10/out/boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img \
+            --report .cache/a10/out/boot-arm64-android10-mpt30-evidence.json \
+            > .cache/a10/logs/05c-mpt30-boot.log 2>&1 || {
+            python3 -c "from pathlib import Path; s='\\n'.join(Path('.cache/a10/logs/05c-mpt30-boot.log').read_text(errors='replace').splitlines()[-60:]); print('::error title=05c-mpt30-boot::'+s.replace('%','%25').replace('\\n','%0A'))"
+            cat .cache/a10/logs/05c-mpt30-boot.log
+            exit 1
+          }
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('.cache/a10/out/boot-arm64-android10-mpt30-evidence.json').read_text())
+          print('::notice title=30-MiB matched boot::' + json.dumps({
+              'bytes': report['output']['bytes'],
+              'sha256': report['output']['sha256'],
+              'kernel_raw_sha256': report['input']['kernel_raw_sha256'],
+              'elf64_module_count': report['input']['elf64_module_count'],
+              'target_dt_id': report['packaging']['dtb']['amlogic_dt_id'],
+              'device_tested': report['device_tested'],
+              'ready_for_flash': report['ready_for_flash'],
+          }, separators=(',', ':')))
+          PY
 
       - name: Audit ELF64 HAL overlays against slim system.img DT_NEEDED
         run: |
