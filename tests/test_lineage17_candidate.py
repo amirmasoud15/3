@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,6 +212,26 @@ class Lineage17PreparationTests(unittest.TestCase):
         self.assertEqual(report['critical_elfs']['app_process64']['machine'], 183)
         self.assertFalse(report['complete_linker_dependency_and_checkvintf_validation'])
         self.assertIn('/etc/vintf/compatibility_matrix.5.xml', report['vintf_static_inventory']['compatibility_matrices'])
+
+    def test_runtime_apex_linker_is_inspected_without_mounting_or_execution(self):
+        elf = bytearray(64)
+        elf[:7] = b'\x7fELF' + bytes((2, 1, 1))
+        struct.pack_into('<H', elf, 18, 183)
+
+        def fake_debugfs(args, **_kwargs):
+            command = args[2].split()
+            with zipfile.ZipFile(command[2], 'w') as package:
+                package.writestr('apex_payload.img', b'bounded synthetic payload')
+            return subprocess.CompletedProcess(args, 0)
+
+        def fake_read(image, path):
+            return bytes(elf) if Path(image).name == 'apex_payload.img' and path == '/bin/linker64' else b''
+
+        with patch.object(preparation.subprocess, 'run', side_effect=fake_debugfs):
+            with patch.object(preparation, 'read_metadata', side_effect=fake_read):
+                path, info = preparation.read_runtime_apex_linker(Path('synthetic.img'))
+        self.assertIn('apex_payload.img:/bin/linker64', path)
+        self.assertEqual((info['bits'], info['machine']), (64, 183))
 
     def test_arm64_candidate_rejects_missing_arm64_abilist(self):
         def elf64():

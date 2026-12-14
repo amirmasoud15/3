@@ -12,12 +12,15 @@ import os
 import posixpath
 from pathlib import Path
 import re
+import resource
 import shutil
 import struct
 import subprocess
 from urllib.parse import urlparse
 import urllib.request
 import xml.etree.ElementTree as ET
+import tempfile
+import zipfile
 
 from discover_lineage17 import discover
 from firmware_intake import load_expected, public_download, read_metadata
@@ -261,6 +264,53 @@ def read_elf_with_links(image, candidates):
     return None, None
 
 
+def read_runtime_apex_linker(image):
+    """Inspect the Android Runtime APEX payload without mounting or executing it."""
+    max_apex_bytes = 256 * 1024**2
+
+    def child_limits():
+        resource.setrlimit(resource.RLIMIT_FSIZE, (max_apex_bytes, max_apex_bytes))
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+    apex_paths = (
+        '/apex/com.android.runtime.release.apex',
+        '/apex/com.android.runtime.apex',
+        '/system/apex/com.android.runtime.release.apex',
+        '/system/apex/com.android.runtime.apex',
+        '/system_root/system/apex/com.android.runtime.release.apex',
+        '/system_root/system/apex/com.android.runtime.apex',
+    )
+    for apex_path in apex_paths:
+        with tempfile.TemporaryDirectory(prefix='lineage17-apex-') as temp_dir:
+            archive_path = Path(temp_dir) / 'runtime.apex'
+            result = subprocess.run(
+                ['debugfs', '-R', f'dump {apex_path} {archive_path}', str(image)],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
+                check=False, preexec_fn=child_limits,
+            )
+            if result.returncode or not archive_path.is_file() or archive_path.stat().st_size > max_apex_bytes:
+                continue
+            payload_path = Path(temp_dir) / 'apex_payload.img'
+            try:
+                with zipfile.ZipFile(archive_path) as package:
+                    info = package.getinfo('apex_payload.img')
+                    if info.file_size > max_apex_bytes:
+                        continue
+                    total = 0
+                    with package.open(info) as payload, payload_path.open('xb') as destination:
+                        while chunk := payload.read(1024 * 1024):
+                            total += len(chunk)
+                            if total > max_apex_bytes:
+                                raise ValueError('Runtime APEX payload exceeds static inspection limit')
+                            destination.write(chunk)
+            except (OSError, KeyError, zipfile.BadZipFile, RuntimeError):
+                continue
+            path, elf = read_elf_with_links(payload_path, ('/bin/linker64',))
+            if elf:
+                return f'{apex_path}!/apex_payload.img:{path}', elf
+    return None, None
+
+
 def inspect_android(image, spec=None):
     spec = spec or {
         'userspace_arch': 'a64', 'userspace_elf_bits_required': 32,
@@ -320,6 +370,8 @@ def inspect_android(image, spec=None):
                               '/system/apex/com.android.runtime/bin/app_process64'),
         }.items():
             path, info = read_elf_with_links(image, candidates)
+            if not info and label == 'linker64':
+                path, info = read_runtime_apex_linker(image)
             if not info or info['bits'] != 64 or info['machine'] != 183:
                 raise ValueError(f'AArch64 source is missing an ELF64/AArch64 {label} at the supported system and runtime-APEX paths')
             critical_elfs[label] = {'path': path, **info}
