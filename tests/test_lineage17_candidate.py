@@ -208,8 +208,8 @@ class Lineage17PreparationTests(unittest.TestCase):
             '/lib64/libbinder.so': elf64(),
             '/bin/linker64': b'../apex/com.android.runtime/bin/linker64',
             '/apex/com.android.runtime/bin/linker64': elf64(),
-            '/bin/app_process64': elf64(),
-            '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process64\n',
+            '/bin/app_process': elf64(),
+            '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process\n',
             '/etc/vintf/manifest.xml': b'<manifest target-level="3"/>',
             '/etc/vintf/compatibility_matrix.5.xml': b'<compatibility-matrix level="5"/>',
         }
@@ -296,8 +296,8 @@ class Lineage17PreparationTests(unittest.TestCase):
                             b'ro.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\n'
                             b'ro.product.cpu.abilist64=arm64-v8a\n'),
             '/lib64/libbinder.so': elf64(),
-            '/bin/app_process64': elf64(),
-            '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process64\n',
+            '/bin/app_process': elf64(),
+            '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process\n',
             '/etc/vintf/manifest.xml': b'<manifest target-level="3"/>',
             '/etc/vintf/compatibility_matrix.5.xml': b'<compatibility-matrix level="5"/>',
         }

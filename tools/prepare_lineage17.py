@@ -510,11 +510,14 @@ def inspect_android(image, spec=None):
         zygote_rc_paths = (
             '/etc/init/hw/init.zygote64_32.rc', '/etc/init/init.zygote64_32.rc',
             '/etc/init/hw/init.zygote64.rc', '/etc/init/init.zygote64.rc',
+            '/etc/init/hw/init.zygote.rc', '/etc/init/init.zygote.rc',
+            '/etc/init/hw/zygote.rc', '/etc/init/zygote.rc',
             '/system/etc/init/hw/init.zygote64_32.rc', '/system/etc/init/hw/init.zygote64.rc',
+            '/system/etc/init/hw/init.zygote.rc', '/system/etc/init/zygote.rc',
         )
         zygote_rc = next(((path, read_metadata_resolved(image, path)) for path in zygote_rc_paths
                           if read_metadata_resolved(image, path)), (None, b''))
-        if not zygote_rc[1] or b'app_process64' not in zygote_rc[1] or b'zygote' not in zygote_rc[1]:
+        if not zygote_rc[1] or b'app_process' not in zygote_rc[1] or b'zygote' not in zygote_rc[1]:
             raise ValueError('AArch64 system lacks a recognizable 64-bit zygote init RC')
         critical_elfs['zygote_init_rc'] = {'path': zygote_rc[0],
                                            'sha256': hashlib.sha256(zygote_rc[1]).hexdigest()}
