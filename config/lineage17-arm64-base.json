@@ -1,0 +1,24 @@
+{
+  "publisher_project": "andyyan-gsi",
+  "filename": "lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz",
+  "download_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-17.x/lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz/download",
+  "discovered_in_run": "https://github.com/amirmasoud15/3/actions/runs/49341707374",
+  "android_api_required": 29,
+  "lineage_version_required": "17.1",
+  "userspace_arch": "arm64",
+  "userspace_elf_bits_required": 64,
+  "userspace_elf_machine_required": 183,
+  "layout_required": "non-SAR A-only",
+  "system_partition_budget_bytes": 3221225472,
+  "system_partition_layout_source": "config/target-emmc-layout-user-reported.json",
+  "publisher_signature_verified": false,
+  "expected_download_sha256": "636a5d7aed365d909abb00f02aff3fc4c547d98cd338e1781118756b08b550ac",
+  "upstream_root_variant": "avS; includes superuser, explicitly chosen by user",
+  "notes": [
+    "The exact source entry and SHA-256 were found in both public SourceForge HTML and RSS catalogs; its binary has not yet been downloaded in this stage.",
+    "This is a 2021 UNOFFICIAL third-party prebuilt, not a fresh source build or official device release.",
+    "The user explicitly requested root, so the available avS variant is selected; its superuser implementation and runtime policy are not yet audited.",
+    "Publisher catalog checksums are not a publisher signature and do not establish safety.",
+    "No kernel, boot, bootloader, logo, vendor, ODM or product image is included in the proposed system-only artifact."
+  ]
+}

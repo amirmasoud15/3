@@ -176,6 +176,52 @@ class Lineage17PreparationTests(unittest.TestCase):
             self.assertTrue(report['upstream_avb_footer_preserved'])
             self.assertEqual(source.read_bytes(), target.read_bytes())
 
+    def test_arm64_candidate_requires_64bit_properties_binaries_zygote_and_vintf(self):
+        def elf64(machine=183):
+            data = bytearray(64)
+            data[:7] = b'\x7fELF' + bytes((2, 1, 1))
+            struct.pack_into('<H', data, 18, machine)
+            return bytes(data)
+
+        files = {
+            '/build.prop': (
+                b'ro.build.version.sdk=29\nro.build.version.release=10\n'
+                b'ro.lineage.version=17.1-20210808-UNOFFICIAL-\n'
+                b'ro.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\n'
+                b'ro.product.cpu.abilist64=arm64-v8a\n'
+            ),
+            '/lib64/libbinder.so': elf64(),
+            '/bin/linker64': elf64(),
+            '/bin/app_process64': elf64(),
+            '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process64\n',
+            '/etc/vintf/manifest.xml': b'<manifest target-level="3"/>',
+            '/etc/vintf/compatibility_matrix.5.xml': b'<compatibility-matrix level="5"/>',
+        }
+        with patch.object(preparation, 'read_metadata', side_effect=lambda _image, path: files.get(path, b'')):
+            report = preparation.inspect_android(Path('synthetic.img'), {
+                'userspace_arch': 'arm64', 'userspace_elf_bits_required': 64,
+                'userspace_elf_machine_required': 183,
+            })
+        self.assertEqual(report['userspace_arch'], 'arm64')
+        self.assertEqual(report['libbinder']['elf']['bits'], 64)
+        self.assertEqual(report['libbinder']['elf']['machine'], 183)
+        self.assertEqual(report['critical_elfs']['linker64']['machine'], 183)
+        self.assertEqual(report['critical_elfs']['app_process64']['machine'], 183)
+        self.assertFalse(report['complete_linker_dependency_and_checkvintf_validation'])
+        self.assertIn('/etc/vintf/compatibility_matrix.5.xml', report['vintf_static_inventory']['compatibility_matrices'])
+
+    def test_arm64_candidate_rejects_missing_arm64_abilist(self):
+        def elf64():
+            data = bytearray(64)
+            data[:7] = b'\x7fELF' + bytes((2, 1, 1))
+            struct.pack_into('<H', data, 18, 183)
+            return bytes(data)
+        props = (b'ro.build.version.sdk=29\nro.build.version.release=10\n'
+                 b'ro.lineage.version=17.1-test\nro.product.cpu.abilist64=\n')
+        with patch.object(preparation, 'read_metadata', side_effect=lambda _image, path: props if path == '/build.prop' else b''):
+            with self.assertRaisesRegex(ValueError, 'arm64-v8a'):
+                preparation.inspect_android(Path('synthetic.img'), {'userspace_arch':'arm64'})
+
     def test_wrong_android_api_is_rejected_before_any_patch(self):
         def read(image, path):
             return b'ro.build.version.sdk=28\nro.build.version.release=9\nro.lineage.version=16.0-test\n' if path == '/build.prop' else b''

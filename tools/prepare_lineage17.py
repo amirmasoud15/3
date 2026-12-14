@@ -206,7 +206,43 @@ def vendor_inspection(work, expected):
             'raw_stock_vendor_in_artifact': False}
 
 
-def inspect_android(image):
+def inspect_vintf(image):
+    manifests = (
+        '/etc/vintf/manifest.xml', '/etc/manifest.xml',
+        '/system/etc/vintf/manifest.xml',
+    )
+    matrices = (
+        '/etc/vintf/compatibility_matrix.xml', '/etc/vintf/compatibility_matrix.5.xml',
+        '/etc/compatibility_matrix.xml', '/system/etc/vintf/compatibility_matrix.xml',
+    )
+    result = {'manifests': {}, 'compatibility_matrices': {}}
+    for label, paths in (('manifests', manifests), ('compatibility_matrices', matrices)):
+        for path in paths:
+            data = read_metadata(image, path)
+            if not data:
+                continue
+            if b'<!DOCTYPE' in data.upper() or b'<!ENTITY' in data.upper():
+                raise ValueError('VINTF XML contains a forbidden DTD/entity')
+            root = ET.fromstring(data)
+            result[label][path] = {
+                'sha256': hashlib.sha256(data).hexdigest(),
+                'root_tag': root.tag.split('}')[-1],
+                'target_level': root.get('target-level'),
+                'hal_count': sum(1 for node in root.iter() if node.tag.split('}')[-1] == 'hal'),
+            }
+    if not result['manifests'] or not result['compatibility_matrices']:
+        raise ValueError('System VINTF manifest and compatibility matrix must both be present')
+    return result
+
+
+def inspect_android(image, spec=None):
+    spec = spec or {
+        'userspace_arch': 'a64', 'userspace_elf_bits_required': 32,
+        'userspace_elf_machine_required': 40,
+    }
+    arch = spec.get('userspace_arch', 'a64')
+    expected_bits = spec.get('userspace_elf_bits_required', 32)
+    expected_machine = spec.get('userspace_elf_machine_required', 40)
     properties, paths = {}, []
     root_properties = read_metadata(image, '/build.prop')
     if not root_properties:
@@ -228,15 +264,55 @@ def inspect_android(image):
         raise ValueError('The source does not declare Android 10 API 29')
     if not properties.get('ro.lineage.version', '').startswith('17.1-'):
         raise ValueError('The source is not the required LineageOS 17.1 base')
-    library = read_metadata(image, '/lib/libbinder.so')
+    if arch == 'arm64':
+        if 'arm64-v8a' not in properties.get('ro.product.cpu.abilist64', '').split(','):
+            raise ValueError('AArch64 source must advertise arm64-v8a in abilist64')
+        if 'arm64-v8a' not in properties.get('ro.product.cpu.abilist', '').split(','):
+            raise ValueError('AArch64 source must advertise arm64-v8a in the primary ABI list')
+        library_paths = ('/lib64/libbinder.so', '/system/lib64/libbinder.so')
+    else:
+        library_paths = ('/lib/libbinder.so', '/system/lib/libbinder.so')
+    library_path, library = next(
+        ((path, data) for path in library_paths if (data := read_metadata(image, path))),
+        (None, b''),
+    )
     elf = elf_probe(library)
-    if not elf or elf['bits'] != 32 or elf['machine'] != 40:
-        raise ValueError('Candidate libbinder must be ELF32 ARM')
-    binder = binder_abi_probe(library)
-    if binder.get('binder_struct_bits') != [64]:
-        raise ValueError('Candidate Binder64 compiler ABI was not established')
-    return {'properties': properties, 'property_paths': paths, 'layout': 'non-SAR A-only',
-            'libbinder': {'elf': elf, 'abi': binder}}
+    if not elf or elf['bits'] != expected_bits or elf['machine'] != expected_machine:
+        raise ValueError(f'Candidate libbinder must be ELF{expected_bits} machine {expected_machine}')
+    binder = binder_abi_probe(library) if expected_bits == 32 else {
+        'status': 'ELF64/AArch64 static identity; runtime BINDER_VERSION unconfirmed',
+        'binder_write_read_ioctl_literals': elf.get('binder_write_read_ioctl_literals', []),
+    }
+    critical_elfs = {}
+    if arch == 'arm64':
+        for label, candidates in {
+            'linker64': ('/bin/linker64', '/system/bin/linker64'),
+            'app_process64': ('/bin/app_process64', '/system/bin/app_process64'),
+        }.items():
+            path, data = next(
+                ((path, data) for path in candidates if (data := read_metadata(image, path))),
+                (None, b''),
+            )
+            info = elf_probe(data)
+            if not info or info['bits'] != 64 or info['machine'] != 183:
+                raise ValueError(f'AArch64 source is missing an ELF64/AArch64 {label}')
+            critical_elfs[label] = {'path': path, **info}
+        zygote_rc_paths = (
+            '/etc/init/hw/init.zygote64_32.rc', '/etc/init/init.zygote64_32.rc',
+            '/etc/init/hw/init.zygote64.rc', '/etc/init/init.zygote64.rc',
+            '/system/etc/init/hw/init.zygote64_32.rc', '/system/etc/init/hw/init.zygote64.rc',
+        )
+        zygote_rc = next(((path, read_metadata(image, path)) for path in zygote_rc_paths
+                          if read_metadata(image, path)), (None, b''))
+        if not zygote_rc[1] or b'app_process64' not in zygote_rc[1] or b'zygote' not in zygote_rc[1]:
+            raise ValueError('AArch64 system lacks a recognizable 64-bit zygote init RC')
+        critical_elfs['zygote_init_rc'] = {'path': zygote_rc[0],
+                                           'sha256': hashlib.sha256(zygote_rc[1]).hexdigest()}
+    vintf = inspect_vintf(image)
+    return {'userspace_arch': arch, 'properties': properties, 'property_paths': paths,
+            'layout': 'non-SAR A-only', 'libbinder': {'path': library_path, 'elf': elf, 'abi': binder},
+            'critical_elfs': critical_elfs, 'vintf_static_inventory': vintf,
+            'complete_linker_dependency_and_checkvintf_validation': False}
 
 
 def make_candidate(raw, target, budget, source_avb, stock):
@@ -287,7 +363,7 @@ def prepare(work, output, spec_path):
               'boot_tested': False, 'hardware_tested': False, 'compiled_from_source': False}
     report_path = output / 'COMPATIBILITY.json'
     try:
-        discovery = discover()
+        discovery = discover(arch=spec.get('userspace_arch', 'a64'))
         selected = next((c for c in discovery['candidates'] if c['filename'] == spec['filename']), None)
         if not selected:
             raise ValueError('Pinned release is not present in the publisher catalog')
@@ -313,7 +389,7 @@ def prepare(work, output, spec_path):
         notice('Lineage source filesystem', {'raw_bytes': report['source_raw_size'],
                                             'filesystem': report['source_filesystem'],
                                             'avb_footer': report['source_avb_footer']})
-        report['android'] = inspect_android(raw)
+        report['android'] = inspect_android(raw, spec)
         notice('Lineage Android ABI', report['android'])
         expected = load_expected(Path('config/stock-firmware.json'))
         report['stock'] = vendor_inspection(work, expected)
@@ -321,35 +397,37 @@ def prepare(work, output, spec_path):
         target = work / 'system-candidate.img'
         report['transformation'] = make_candidate(raw, target, spec['system_partition_budget_bytes'],
                                                   report['source_avb_footer'], report['stock'])
-        final_android = inspect_android(target)
+        final_android = inspect_android(target, spec)
         if final_android != report['android']:
             raise ValueError('Android properties/ABI changed during filesystem preparation')
         report['candidate'] = file_hashes(target)
-        report['candidate']['fits_stock_system_partition'] = target.stat().st_size <= spec['system_partition_budget_bytes']
+        report['candidate']['fits_user_reported_system_partition'] = target.stat().st_size <= spec['system_partition_budget_bytes']
         report['preservation'] = {'stock_boot_modified': False, 'stock_kernel_modified': False,
                                   'stock_bootloader_modified': False, 'stock_logo_modified': False,
                                   'stock_vendor_modified': False, 'stock_files_copied_into_system': False}
-        archive = output / 'system-lineage17.1-a64-aonly-UNTESTED.img.xz'
+        archive = output / f"system-lineage17.1-{spec['userspace_arch']}-av{selected['variant']}-aonly-UNTESTED.img.xz"
         with target.open('rb') as source, lzma.open(archive, 'xb', preset=1) as dest:
             shutil.copyfileobj(source, dest, 8 * 1024**2)
         report['archive'] = file_hashes(archive)
         report['status'] = 'experimental-system-candidate-created'
+        root_note = ('Upstream avS includes superuser; root policy and runtime behavior are not audited.'
+                     if selected['variant'] == 'S' else 'Upstream avN is the no-superuser variant.')
         report['remaining_gates'] = ['Stock boot/init and AVB acceptance not runtime-tested',
-                                    'No formal checkvintf or complete ELF dependency test',
+                                    'Static VINTF inventory only; formal checkvintf and full dependency closure remain',
                                     'No device boot, HDMI/audio/video/Wi-Fi/IR/suspend testing',
-                                    'Upstream S variant contains superuser; stock vendor security defaults remain',
+                                    root_note,
                                     'Not a USB disk image or USB Burning Tool package']
         (output / 'SHA256SUMS').write_text(report['archive']['sha256'] + '  ' + archive.name + '\n')
+        architecture_text = 'AArch64/ELF64' if spec['userspace_arch'] == 'arm64' else 'ARM32 + Binder64'
         (output / 'README.fa.md').write_text(
             '# ایمیج system آزمایشی — هنوز فلش نکنید\n\n'
-            'این فایل از یک پایهٔ غیررسمی LineageOS 17.1 مورخ 2021-08-08 تهیه شده، نه build جدید از سورس. '
-            'ARM32 + Binder64 و API 29 به‌صورت استاتیک کنترل شده‌اند. '
-            'این تصویر دیسک USB نیست و نباید روی دیسک آرمبیان یا کل eMMC نوشته شود.\n\n'
-            'کرنل، boot، بوت‌لودر، لوگو و vendor استوک داخل این بسته نیستند و تغییر نکرده‌اند. '
-            'این به‌تنهایی تضمین نمی‌کند که boot استوک این system را اجرا کند. '
-            'IR و سایر سخت‌افزارها هنوز تست نشده‌اند. فایل COMPATIBILITY.json را بخوانید.\n\n'
-            'پایه قدیمی و دارای superuser است؛ محیط تولید یا ارتقای امنیتی محسوب نمی‌شود. '
-            'برای اولین تست، دسترسی شبکه و تنظیمات ADB استوک باید جداگانه ممیزی شوند. '
+            f"این candidate از منبع غیررسمی LineageOS 17.1 با معماری {architecture_text} تهیه شده است؛ build تازه از سورس نیست. "
+            'Android 10/API 29، ABI، linker/zygote و inventory ایستای VINTF در COMPATIBILITY.json ثبت شده‌اند؛ '
+            'این کنترل‌ها جای تست runtime یا checkvintf کامل را نمی‌گیرند.\n\n'
+            'این فایل تصویر system است، نه تصویر دیسک USB و نه بستهٔ USB Burning Tool. '
+            'کرنل، boot، بوت‌لودر، لوگو و vendor داخل این artifact نیستند. '
+            'هیچ ادعای بوت‌پذیری یا سلامت سخت‌افزاری وجود ندارد.\n\n'
+            f"{root_note} این منبع قدیمی و غیررسمی است و ارتقای امنیتی محسوب نمی‌شود. "
             'هیچ دستور نصب خودکار یا دورزدن بررسی صحت ارائه نشده است.\n')
         notice('Lineage candidate created', {'status': report['status'], 'image_bytes': report['candidate']['size'],
                                            'image_sha256': report['candidate']['sha256'],

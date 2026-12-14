@@ -23,6 +23,7 @@ on:
       - "tools/discover_lineage17.py"
       - "tools/prepare_lineage17.py"
       - "config/lineage17-base.json"
+      - "config/lineage17-arm64-base.json"
       - "tests/test_lineage17_candidate.py"
 
 permissions:
@@ -49,11 +50,6 @@ jobs:
           python -m unittest tests/test_lineage17_candidate.py -v
       - name: Discover publisher catalog entries (not a bootability claim)
         run: python tools/discover_lineage17.py --arch "${{ github.event.inputs.userspace_arch || 'arm64' }}" --output reports/lineage17-discovery.json
-      - name: Refuse to use the ARM32 candidate preparer for an ARM64 system request
-        if: github.event_name == 'workflow_dispatch' && inputs.prepare && inputs.userspace_arch == 'arm64'
-        run: |
-          echo "::error::The pinned candidate preparer validates a64 ARM32 userspace, not AArch64. Discovery is read-only; no wrong-ABI system candidate was created."
-          exit 1
       - name: Save public-source discovery report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -74,7 +70,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.prepare
         env:
           LC_ALL: C
-        run: python tools/prepare_lineage17.py
+          PREPARE_SPEC: ${{ inputs.userspace_arch == 'arm64' && 'config/lineage17-arm64-base.json' || 'config/lineage17-base.json' }}
+        run: python tools/prepare_lineage17.py --spec "$PREPARE_SPEC"
       - name: Save compatibility report even if blocked
         if: always() && github.event_name == 'workflow_dispatch' && inputs.prepare
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -87,7 +84,7 @@ jobs:
         if: steps.prepare.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: system-lineage17.1-a64-aonly-UNTESTED
+          name: system-lineage17.1-${{ inputs.userspace_arch }}-aonly-UNTESTED
           path: candidate-output/
           compression-level: 0
           if-no-files-found: error
