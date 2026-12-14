@@ -13,7 +13,7 @@
 | ۱ | ممیزی سورس و دارایی‌های موجود ریپو/Drive: kernel64، init، DTB، vendor قدیمی/پورت‌شده و system | منشأ، ABI، نسخه/اندازه و موارد واقعاً موجود از موارد صرفاً آزمایشی جدا شوند | **تمام** | در این نوبت برای شروع مجاز بود |
 | ۲ | ثبت layout گزارش‌شده و تطبیق arithmetics/fstab | ۲۰ پارتیشن مرتب، بدون هم‌پوشانی و تا انتهای ظرفیت گزارش‌شده؛ جدول کاربر offset/size/hex/end و سکتور ۵۱۲ را تأیید می‌کند، اما raw-device readback و MPT checksum/version ارائه نشده | **تطبیق جدول تکمیل؛ منشأ فیزیکی هنوز مستقل attested نیست** | تأیید کاربر برای ساخت آفلاین boot دریافت شد |
 | ۳ | ساخت `boot.img`: kernel64 + init + فقط DTB variant هدف، با ظرفیت دقیق layout گزارش‌شده | header/اجزا/hash بررسی؛ دقیقاً 30 MiB؛ هیچ ادعای بوت‌پذیری بدون آزمون | **تمام؛ candidate آفلاین ساخته شد، بوت/فلش نشده** | پیش از گام ۴ تأیید صریح لازم است |
-| ۴ | ممیزی و ساخت `vendor.img` ۶۴بیتی | نیازمند image خام vendor، HAL overlay و تطبیق ABI ماژول‌ها با کرنل boot؛ هر ELF/DT_NEEDED/VINTF/init/SELinux بررسی شود | **ممیزی مقدماتی تمام؛ ساخت/ممیزی واقعی مسدود به‌دلیل نرسیدن vendor ۳۲۰ MiB و نبود شواهد ABI دقیق** | گام ۵ تا رفع موانع شروع نشود |
+| ۴ | ممیزی و ساخت `vendor.img` ۶۴بیتی | ساخت/Audit واقعی در Actions تمام؛ pairing ماژول‌ها با boot گام ۳، تطبیق با LineageOS کامل و آزمون دستگاه باز است | **دو vendor variant آزمایشی ساخته شد؛ برای ترکیب با boot فعلی سازگار تأیید نشده** | پیش از گام ۵ تصمیم دربارهٔ بازسازی boot هم‌خوان لازم است |
 | ۵ | ساخت `system.img` برای LineageOS 17.1 / Android 10 و userspace واقعاً AArch64 | framework/linker/zygote/ABI/VINTF و اندازهٔ خام فایل‌سیستم در ظرفیت MPT تأیید شوند | شروع نشده | پس از گام ۴ |
 | ۶ | یکپارچه‌سازی و تحویل سه فایل + manifest | hash/اندازه/layout cross-check و آزمون‌های ایستا؛ گزارش موانع دستگاه | شروع نشده | پس از گام ۵ |
 
@@ -63,14 +63,22 @@
 - SHA-256 فایل خروجی: `f423b23eb1a8265eb1774b18660d5f97d1acfe9f3bfe223d6d17c8bb8e80eb0c`.
 - تست‌های layout/packer/builder/bootstrap: **۱۵ passed، ۱ skipped** (fixture خصوصی موجود نبود). `device_written=false`, `device_tested=false`, `ready_for_flash=false`.
 
-این فقط candidate بسته‌بندی‌شده است؛ صحت raw MPT روی دستگاه، سازگاری bootloader با kernel/DTB، اجرای init و boot کامل روی سخت‌افزار آزمون نشده‌اند. «بوت‌پذیر» یا «قابل فلش» ادعا نمی‌شود. گام ۴ (ممیزی و ساخت vendor) هنوز شروع نشده است.
+این فقط candidate بسته‌بندی‌شده است؛ صحت raw MPT روی دستگاه، سازگاری bootloader با kernel/DTB، اجرای init و boot کامل روی سخت‌افزار آزمون نشده‌اند. «بوت‌پذیر» یا «قابل فلش» ادعا نمی‌شود.
 
 تا پیش از هرگونه فلش در آینده، گزارش کامل read-only `check_emmc_resize.py --device /dev/mmcblkN` همچنان مطلوب است؛ `--hypothetical_plan` مقادیر نمونه دارد و برای هدف فعلی استفاده نشود. دستور در `docs/emmc-resize-check.fa.md` آمده است.
 
-## وضعیت گام ۴ — مانع دریافت vendor و تطبیق ABI
+## نتیجهٔ گام ۴ — ساخت vendor با GitHub Actions
 
-ممیزی مقدماتی انجام شد؛ گزارش ماشینی در `config/android10-arm64-vendor-stage4-status.json` است. تصویر خام Drive با اندازهٔ دقیق 320 MiB (MD5 اعلام‌شده در `config/stock-firmware.json`) برای این گام لازم است، اما اتصال Drive سقف دانلود 100 MiB برای هر فایل دارد و از ارسال آن خودداری کرد. هیچ byte از آن دریافت یا بررسی نشده است. release عمومی قدیمی با برچسب `android10-arm64-exp-48969034594` در metadata دو variant آزمایشی 320 MiB دارد، اما دریافت فایل و JSON audit از GitHub به‌علت EOF در میزبان asset ناموفق شد؛ بنابراین آن را به‌عنوان خروجی بازبینی‌شدهٔ این مرحله استفاده نمی‌کنیم.
+به‌درخواست کاربر، workflow روی **همین شاخه** اجرا شد: run `49332376028`, نتیجهٔ موفق. برای دانلود از ID فایل Drive استفاده شد؛ Actions اندازه و MD5 منبع را دقیقاً تأیید کرد. هیچ prerelease عمومی جدیدی منتشر نشد (`publish_release=false`).
 
-تست‌های builder و audit HAL با vendor ساختگی: **۱۲ passed**؛ این‌ها صحت image واقعی را ثابت نمی‌کنند. یک مانع مستقل ABI هم پیدا شد: کرنل boot گام ۳ (`4.9.113`, raw SHA-256 `e4ec1c73…88ea3b59`, 24,223,752 B) با کرنل artifact موجود مخزن (SHA-256 `45782f4e…dc5f3`, 32,999,936 B) byte-identical نیست. اختلاف به‌تنهایی اثبات ناسازگاری نیست، اما `4.9.113` یکسان برای ادعای سازگاری module کافی نیست؛ `Module.symvers/config` و `.ko` متناظر با build دقیق کرنل boot در دست نیست. پس vendor فعلاً ساخته یا به‌عنوان سازگار معرفی نمی‌شود.
+Artifact در صفحهٔ Actions قرار دارد: `Android10-ARM64-Experimental-Stack-NOT-FOR-FLASH` (artifact ID `16781575011`, حجم آرشیو 240,041,411 بایت). محیط این workspace به میزبان blob آرشیو GitHub دسترسی نداشت، پس فایل‌های binary در اینجا ذخیره یا بازبینی مجدد نشده‌اند؛ SHA-256های زیر از `SHA256SUMS` واقعی چاپ‌شده در run هستند:
 
-برای ادامهٔ گام ۴، vendor اصلی را خصوصی در حداقل چهار بخش کوچک‌تر از 100 MiB (مثلاً 4 قطعهٔ 80 MiB) فراهم کن، به‌علاوه archive ماژول‌ها و `Module.symvers`/config همان build کرنل boot. راه جایگزین این است که برای گام بعدی اجازهٔ بازسازی boot با کرنل 4.9.113 موجود مخزن و module set متناظر آن داده شود؛ این تغییر boot اکنون خودکار انجام نمی‌شود. تا رفع این ورودی‌ها، گام ۴ ناقص می‌ماند و گام ۵ آغاز نمی‌شود.
+- `vendor-ARM64-EXPERIMENTAL.img.xz`، پارتیشن خام پس از xz برابر 335,544,320 بایت (320 MiB)، SHA-256 آرشیو: `80fcfdcb792673c2cad98aaafa2b85086d8593c4ebf713042354c25d961b8582`.
+- `vendor-ARM64-STRICT-EXPERIMENTAL.img.xz`، همان اندازهٔ خام؛ SHA-256 آرشیو: `997150292c77e31c617bd056133d1657165462c59d4599816a3aaeb1ac753f40`.
+- گزارش auditها داخل همان artifact است: dual SHA-256 `5d435daa75dc93698ae53fc0e8eecac68e7fdc736e87541198d07462d3b55aa9`, strict SHA-256 `a0db6e79d929b60002367a0527d8c609d4a2386d79296f3da813acbb9fbb406e`.
+
+Log موفقیت ابزار شامل بررسی ELF64/DT_NEEDED، 39 ماژول ELF64، 23 HAL اصلی ELF64، مجموعهٔ 530 کتابخانهٔ system/lib64، 10 کتابخانهٔ اختیاری پذیرفته‌شده و 15 مورد حذف‌شده به‌دلیل وابستگی‌های حل‌نشده بود. حالت `dual-abi` HALهای باینری 32بیتی استوک را حفظ می‌کند؛ حالت `strict-arm64` با gate صفر ELF32 ساخته شد. این build از system آزمایشی AOSP 10 slim برای ممیزی وابستگی‌ها استفاده کرد، نه LineageOS 17.1 نهایی. هیچ‌کدام روی دستگاه تست نشده‌اند.
+
+**محدودیت هم‌خوانی:** vendor از archive ماژول‌های ARM64 همین workflow ساخته شد، اما کرنل boot گام ۳ با کرنل deliverables این workflow یکی نیست (raw hashهای متفاوت در بخش گام ۴ گزارش ماشینی). بنابراین این دو vendor را با boot فعلی جفت یا قابل بوت اعلام نمی‌کنم. نتیجهٔ گام ۴: vendorهای آزمایشی ساخته و audit ایستا شده‌اند، ولی stage gate سازگاری میان boot/vendor باز است. گزارش: `config/android10-arm64-vendor-stage4-status.json`.
+
+برای ادامهٔ مرحله‌ای، پیش از گام ۵ باید مشخص شود boot گام ۳ را با همان کرنل/ماژول‌های workflow بازسازی کنیم (و دوباره DTB و ظرفیت 30 MiB را بسته‌بندی کنیم)، یا artifactهای دقیق `Module.symvers/config/modules` مربوط به کرنل فعلی boot فراهم می‌شوند. تا تعیین این مورد، `ready_for_flash=false` است و گام ۵ را آغاز نمی‌کنم.

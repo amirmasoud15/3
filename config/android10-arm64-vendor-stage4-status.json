@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage": 4,
   "name": "Android 10 ARM64 vendor audit/build",
-  "status": "blocked_pending_vendor_source_and_kernel_module_abi_evidence",
+  "status": "vendor_candidates_built_in_github_actions; current_30mib_boot_pairing_unverified",
   "requested_target": {
     "partition_bytes": 335544320,
     "userspace_goal": "AArch64-capable vendor for Android 10 / LineageOS 17.1",
@@ -14,13 +14,19 @@
     "drive_id": "1t9u4fTTF3EgpxFtkxwKEAEZbg4zqiShZ",
     "expected_bytes": 335544320,
     "expected_md5": "42a5ef9a81c1882be3e71fa7eff12d72",
-    "downloaded": false,
-    "blocker": "Google Drive connector refused the 320-MiB file because its per-file workspace limit is 100 MiB. No source bytes were received, so the real image could not be audited or used as a build base."
+    "downloaded": true,
+    "blocker": "The local Drive connector limit was bypassed safely by the GitHub Actions public-file-ID download path; no source binary was added to Git or retained in this workspace.",
+    "downloaded_by_github_actions": true,
+    "downloaded_to_workspace": false,
+    "download_verified_by_action": {
+      "exact_bytes": 335544320,
+      "md5": "42a5ef9a81c1882be3e71fa7eff12d72"
+    }
   },
   "local_build_inputs": {
-    "vendor_tree_or_image_available": false,
-    "matching_android10_system_image_available": false,
-    "hal_overlay_binaries_available": false,
+    "vendor_tree_or_image_available": "Downloaded and verified ephemerally in GitHub Actions; not retained in workspace.",
+    "matching_android10_system_image_available": "AOSP 10 slim system image from prior Action artifact, SHA-256 50235314a67f6aa2a77500a61b59c73f31f18edc9af7656503912147013ba046; not a complete LineageOS 17.1 system image.",
+    "hal_overlay_binaries_available": "Compiled during the successful GitHub Actions run.",
     "kernel_module_archive_available": "deliverables/stock-arm64-4.9.113/modules-ARM64-stripped.tar.gz (39 ELF64 modules)",
     "kernel_module_symvers_available": "deliverables/stock-arm64-4.9.113/Module.symvers"
   },
@@ -46,24 +52,69 @@
     "strict_release_notes_report": "strict-arm64 variant claims zero ELF32 files",
     "current_image_downloaded_or_reaudited": false,
     "hardware_tested": false,
-    "assessment": "Historical public metadata only. Binary and audit JSON downloads failed because the signed release asset host was unreachable from this workspace; it is not treated as a current verified deliverable."
+    "assessment": "Historical metadata was not used. This stage has now produced a separate successful current-branch Action run and a fresh NOT-FOR-FLASH artifact."
   },
   "work_performed": {
     "build_tool_reviewed": "tools/build_vendor_arm64.py",
-    "real_vendor_image_audit_run": false,
-    "real_vendor_image_built": false,
+    "real_vendor_image_audit_run": true,
+    "real_vendor_image_built": true,
     "synthetic_builder_tests": 12,
     "synthetic_builder_tests_passed": 12,
     "synthetic_tests_are_not_real_vendor_validation": true,
     "device_written": false,
     "device_tested": false,
-    "ready_for_flash": false
+    "ready_for_flash": false,
+    "real_vendor_image_audit_environment": "GitHub Actions run 49332376028, current branch arena/fdde1362-3, commit 9d565bebdacd63ff03d1c5c332d500382e336108",
+    "source_vendor_size_md5_verified": true,
+    "dual_abi_variant_built": true,
+    "strict_arm64_variant_built": true,
+    "elf_dt_needed_audits_passed": true,
+    "strict_zero_elf32_gate_passed": true,
+    "action_release_publish_skipped": true,
+    "action_artifact_downloaded_to_workspace": false,
+    "action_evidence": {
+      "run_id": 49332376028,
+      "run_url": "https://github.com/amirmasoud15/3/actions/runs/49332376028",
+      "conclusion": "success",
+      "stack_artifact_id": 16781575011,
+      "stack_artifact_name": "Android10-ARM64-Experimental-Stack-NOT-FOR-FLASH",
+      "stack_artifact_archive_bytes": 240041411,
+      "stack_artifact_expired": false,
+      "dual_vendor_xz_sha256": "80fcfdcb792673c2cad98aaafa2b85086d8593c4ebf713042354c25d961b8582",
+      "strict_vendor_xz_sha256": "997150292c77e31c617bd056133d1657165462c59d4599816a3aaeb1ac753f40",
+      "dual_audit_json_sha256": "5d435daa75dc93698ae53fc0e8eecac68e7fdc736e87541198d07462d3b55aa9",
+      "strict_audit_json_sha256": "a0db6e79d929b60002367a0527d8c609d4a2386d79296f3da813acbb9fbb406e",
+      "workflow_summary": {
+        "kernel_modules": 39,
+        "core_elf64_hals": 23,
+        "system_lib64_count": 530,
+        "optional_media_accepted": 10,
+        "optional_media_skipped": 15
+      },
+      "dual_vendor_mode": "dual-abi; retains stock 32-bit binderized HALs while adding AArch64 support",
+      "strict_vendor_mode": "strict-arm64; zero-ELF32 audit gate enforced",
+      "source_system_is_lineage17_complete": false,
+      "vendor_pairing_with_current_mpt30_boot_verified": false,
+      "prerelease_published": false
+    }
   },
   "inputs_needed_to_resume": [
-    "Provide the stock vendor.img as four or more chunks, each strictly below 100 MiB (80-MiB chunks are suitable), or attach the file/chunks directly to the workspace. Keep it private; no public sharing is needed.",
-    "Provide the exact build's ARM64 kernel module archive and Module.symvers/config that correspond to the kernel inside the current 30-MiB boot candidate, or authorize a future boot/kernel rebuild against the repository's available 4.9.113 kernel/module set."
+    "Choose whether to revise step 3 and package a 30-MiB DTB-patched boot using the repository kernel that matches this Action-produced 39-module vendor set, or provide exact Module.symvers/config/modules for the existing 30-MiB boot kernel."
   ],
-  "outputs_created": [],
+  "outputs_created": [
+    {
+      "name": "vendor-ARM64-EXPERIMENTAL.img.xz",
+      "uncompressed_bytes": 335544320,
+      "sha256": "80fcfdcb792673c2cad98aaafa2b85086d8593c4ebf713042354c25d961b8582",
+      "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image"
+    },
+    {
+      "name": "vendor-ARM64-STRICT-EXPERIMENTAL.img.xz",
+      "uncompressed_bytes": 335544320,
+      "sha256": "997150292c77e31c617bd056133d1657165462c59d4599816a3aaeb1ac753f40",
+      "delivery": "GitHub Actions artifact 16781575011; xz-compressed partition image"
+    }
+  ],
   "source_vendor_modified": false,
   "device_written": false,
   "ready_for_flash": false
