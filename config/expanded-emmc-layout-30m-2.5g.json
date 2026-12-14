@@ -1,0 +1,130 @@
+{
+  "description": "Expanded Amlogic S905L3b (gxlx2_p291_2g) eMMC layout: boot=30 MiB (31457280 B), system=2.5 GiB (2560 MiB / 2684354560 B), data=10234 MiB (10731126784 B)",
+  "derived_from": "config/stock-emmc-layout.json",
+  "backup_bytes": 15634268160,
+  "mpt_offset": 37748736,
+  "mpt_version": "01.00.00",
+  "partition_count": 20,
+  "partitions": [
+    {
+      "name": "bootloader",
+      "offset_bytes": 0,
+      "size_bytes": 4194304,
+      "flags": 0
+    },
+    {
+      "name": "reserved",
+      "offset_bytes": 37748736,
+      "size_bytes": 67108864,
+      "flags": 0
+    },
+    {
+      "name": "cache",
+      "offset_bytes": 113246208,
+      "size_bytes": 1174405120,
+      "flags": 2
+    },
+    {
+      "name": "env",
+      "offset_bytes": 1296039936,
+      "size_bytes": 8388608,
+      "flags": 0
+    },
+    {
+      "name": "logo",
+      "offset_bytes": 1312817152,
+      "size_bytes": 8388608,
+      "flags": 1
+    },
+    {
+      "name": "recovery",
+      "offset_bytes": 1329594368,
+      "size_bytes": 25165824,
+      "flags": 1
+    },
+    {
+      "name": "misc",
+      "offset_bytes": 1363148800,
+      "size_bytes": 8388608,
+      "flags": 1
+    },
+    {
+      "name": "dtbo",
+      "offset_bytes": 1379926016,
+      "size_bytes": 8388608,
+      "flags": 1
+    },
+    {
+      "name": "cri_data",
+      "offset_bytes": 1396703232,
+      "size_bytes": 8388608,
+      "flags": 2
+    },
+    {
+      "name": "param",
+      "offset_bytes": 1413480448,
+      "size_bytes": 16777216,
+      "flags": 2
+    },
+    {
+      "name": "boot",
+      "offset_bytes": 1438646272,
+      "size_bytes": 31457280,
+      "flags": 1
+    },
+    {
+      "name": "rsv",
+      "offset_bytes": 1478492160,
+      "size_bytes": 16777216,
+      "flags": 1
+    },
+    {
+      "name": "metadata",
+      "offset_bytes": 1503657984,
+      "size_bytes": 16777216,
+      "flags": 1
+    },
+    {
+      "name": "vbmeta",
+      "offset_bytes": 1528823808,
+      "size_bytes": 2097152,
+      "flags": 1
+    },
+    {
+      "name": "tee",
+      "offset_bytes": 1539309568,
+      "size_bytes": 33554432,
+      "flags": 1
+    },
+    {
+      "name": "vendor",
+      "offset_bytes": 1581252608,
+      "size_bytes": 335544320,
+      "flags": 1
+    },
+    {
+      "name": "odm",
+      "offset_bytes": 1925185536,
+      "size_bytes": 134217728,
+      "flags": 1
+    },
+    {
+      "name": "system",
+      "offset_bytes": 2067791872,
+      "size_bytes": 2684354560,
+      "flags": 1
+    },
+    {
+      "name": "product",
+      "offset_bytes": 4760535040,
+      "size_bytes": 134217728,
+      "flags": 1
+    },
+    {
+      "name": "data",
+      "offset_bytes": 4903141376,
+      "size_bytes": 10731126784,
+      "flags": 4
+    }
+  ]
+}

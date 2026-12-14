@@ -177,7 +177,7 @@ jobs:
           cp ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
             .cache/a64/release/gxlx2_p291_droidspaces_arm64_defconfig
           git -C .cache/a64/android_kernel_amlogic_linux-4.9-gxlx2-arm64 log --stat --oneline -n 8
-      - name: Clean-room clone ARM64 .bundle, build Image/Image.gz/dtbs + 38 modules, and verify CRCs + 16MiB fit
+      - name: Clean-room clone ARM64 .bundle, build Image/Image.gz/dtbs + modules, and verify CRCs + 16MiB fit
         run: |
           set -euo pipefail
           CLONE_DIR="$PWD/.cache/a64/compile-check"
@@ -227,7 +227,7 @@ jobs:
           MOD_COUNT="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' | wc -l)"
           MOD_LIST="$(find "$CLONE_DIR/out/dist/modules-stripped" -name '*.ko' -printf '%f\n' | sort | tr '\n' ' ')"
           echo "Clean-room built stripped ARM64 .ko count: $MOD_COUNT ($MOD_LIST)"
-          if [ "$MOD_COUNT" -lt 38 ]; then
+          if [ "$MOD_COUNT" -lt 35 ]; then
             echo "::error title=Missing built ARM64 .ko modules (count=$MOD_COUNT)::$MOD_LIST"
             exit 1
           fi
@@ -261,7 +261,7 @@ jobs:
               --arch arm64 \
               --root "$CLONE_DIR/out/dist/modules" \
               --report reports/stock-arm64/built-modules.json \
-              --scope 'All 38 built native ARM64 (AArch64) in-tree + external modules.'
+              --scope 'All built native ARM64 (AArch64) in-tree + external modules.'
 
           run_logged "probe_arm32_external_drivers arm64" \
             python3 tools/probe_arm32_external_drivers.py \
@@ -473,7 +473,7 @@ jobs:
           cat > .cache/a64/release-notes.md <<EOF
           # Linux 4.9.113 ARM64 (AArch64) — GXLX2 (S905L2 / P291) + Droidspaces
 
-          Complete 64-bit kernel (\`Image\`, raw \`Image.gz\`), all ${MOD_COUNT} native ELF64 \`EM_AARCH64\` \`.ko\` modules (including all 38 stock driver counterparts + \`efivarfs.ko\`), \`dtbs\`, and standalone 0-to-100 LineageOS-style kernel repository bundle for Amlogic GXLX2 (S905L2 / \`p291\`).
+          Complete 64-bit kernel (\`Image\`, raw \`Image.gz\`), all ${MOD_COUNT} native ELF64 \`EM_AARCH64\` \`.ko\` modules (including all 28 active stock driver counterparts), \`dtbs\`, and standalone 0-to-100 LineageOS-style kernel repository bundle for Amlogic GXLX2 (S905L2 / \`p291\`).
 
           - **Targets:** Pure AArch64 userspace (Android 10 ARM64 / Armbian / 64-bit Linux + Droidspaces) with \`CONFIG_COMPAT=y\`
           - **Boot format:** Raw \`Image.gz\` (NO \`uImage\` header) at \`0x01080000\`

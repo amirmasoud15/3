@@ -74,6 +74,35 @@ EMBEDDED_STOCK_EMMC_LAYOUT = {
     ],
 }
 
+EMBEDDED_EXPANDED_EMMC_LAYOUT_30M_2_5G = {
+    'backup_bytes': 15634268160,
+    'mpt_offset': 37748736,
+    'mpt_version': '01.00.00',
+    'partition_count': 20,
+    'partitions': [
+        {'name': 'bootloader', 'offset_bytes': 0, 'size_bytes': 4194304, 'flags': 0},
+        {'name': 'reserved', 'offset_bytes': 37748736, 'size_bytes': 67108864, 'flags': 0},
+        {'name': 'cache', 'offset_bytes': 113246208, 'size_bytes': 1174405120, 'flags': 2},
+        {'name': 'env', 'offset_bytes': 1296039936, 'size_bytes': 8388608, 'flags': 0},
+        {'name': 'logo', 'offset_bytes': 1312817152, 'size_bytes': 8388608, 'flags': 1},
+        {'name': 'recovery', 'offset_bytes': 1329594368, 'size_bytes': 25165824, 'flags': 1},
+        {'name': 'misc', 'offset_bytes': 1363148800, 'size_bytes': 8388608, 'flags': 1},
+        {'name': 'dtbo', 'offset_bytes': 1379926016, 'size_bytes': 8388608, 'flags': 1},
+        {'name': 'cri_data', 'offset_bytes': 1396703232, 'size_bytes': 8388608, 'flags': 2},
+        {'name': 'param', 'offset_bytes': 1413480448, 'size_bytes': 16777216, 'flags': 2},
+        {'name': 'boot', 'offset_bytes': 1438646272, 'size_bytes': 31457280, 'flags': 1},
+        {'name': 'rsv', 'offset_bytes': 1478492160, 'size_bytes': 16777216, 'flags': 1},
+        {'name': 'metadata', 'offset_bytes': 1503657984, 'size_bytes': 16777216, 'flags': 1},
+        {'name': 'vbmeta', 'offset_bytes': 1528823808, 'size_bytes': 2097152, 'flags': 1},
+        {'name': 'tee', 'offset_bytes': 1539309568, 'size_bytes': 33554432, 'flags': 1},
+        {'name': 'vendor', 'offset_bytes': 1581252608, 'size_bytes': 335544320, 'flags': 1},
+        {'name': 'odm', 'offset_bytes': 1925185536, 'size_bytes': 134217728, 'flags': 1},
+        {'name': 'system', 'offset_bytes': 2067791872, 'size_bytes': 2684354560, 'flags': 1},
+        {'name': 'product', 'offset_bytes': 4760535040, 'size_bytes': 134217728, 'flags': 1},
+        {'name': 'data', 'offset_bytes': 4903141376, 'size_bytes': 10731126784, 'flags': 4},
+    ],
+}
+
 PROTECTED_STOCK_MD5 = {
     'bootloader': (4194304, 'd2eb57658e48cf68ec822723c8f162ec'),
     'logo': (8388608, 'a762f17eee3e55b07919e4e6d5fe2748'),
@@ -276,21 +305,32 @@ def _verify_static_arm64_init(init_bytes):
     return info
 
 
-def _verify_arm64_image_gz(image_gz_bytes, expected_text_offset=EXPECTED_ARM64_TEXT_OFFSET):
-    if len(image_gz_bytes) < 18 or image_gz_bytes[:2] != b'\x1f\x8b':
-        raise ValueError('ARM64 Image.gz must begin with raw gzip header 0x1f 0x8b (no uImage wrapper)')
-    raw_image = _inflate_gzip(image_gz_bytes, 96 * 1024**2)
+def _verify_arm64_kernel_payload(kernel_bytes, expected_text_offset=EXPECTED_ARM64_TEXT_OFFSET):
+    if len(kernel_bytes) >= 2 and kernel_bytes[:2] == b'\x1f\x8b':
+        raw_image = _inflate_gzip(kernel_bytes, 96 * 1024**2)
+        compressed = True
+    else:
+        raw_image = kernel_bytes
+        compressed = False
     if len(raw_image) < 64 or raw_image[56:60] != ARM64_IMAGE_MAGIC:
-        raise ValueError('Not a valid ARM64 Linux Image (missing ARMd magic at offset 56)')
+        raise ValueError('Not a valid ARM64 Linux Image (missing ARMd magic at offset 56; no uImage wrapper)')
     text_offset, image_size, flags = struct.unpack_from('<QQQ', raw_image, 8)
     if expected_text_offset is not None and text_offset != expected_text_offset:
         raise ValueError(f'Unexpected ARM64 TEXT_OFFSET: {text_offset:#x}, expected {expected_text_offset:#x}')
     return {
+        'compressed': compressed,
         'text_offset': text_offset,
         'image_size': image_size,
         'flags': flags,
         'actual_bytes': len(raw_image),
+        'packed_bytes': len(kernel_bytes),
     }
+
+
+def _verify_arm64_image_gz(image_gz_bytes, expected_text_offset=EXPECTED_ARM64_TEXT_OFFSET):
+    if len(image_gz_bytes) < 18 or image_gz_bytes[:2] != b'\x1f\x8b':
+        raise ValueError('ARM64 Image.gz must begin with raw gzip header 0x1f 0x8b (no uImage wrapper)')
+    return _verify_arm64_kernel_payload(image_gz_bytes, expected_text_offset=expected_text_offset)
 
 
 def _unpack_boot_header_and_sections(boot_bytes):
@@ -336,6 +376,43 @@ def load_layout(layout_path=None):
     if repo_layout.is_file():
         return json.loads(repo_layout.read_text(encoding='utf-8'))
     return json.loads(json.dumps(EMBEDDED_STOCK_EMMC_LAYOUT))
+
+
+def load_expanded_layout():
+    repo_layout = ROOT / 'config' / 'expanded-emmc-layout-30m-2.5g.json'
+    if repo_layout.is_file():
+        return json.loads(repo_layout.read_text(encoding='utf-8'))
+    return json.loads(json.dumps(EMBEDDED_EXPANDED_EMMC_LAYOUT_30M_2_5G))
+
+
+def detect_layout_from_dump(source):
+    """Detect whether input eMMC dump uses stock (16M/1.5G) or expanded (30M/2.5G) MPT layout."""
+    stock_layout = load_layout()
+    expanded_layout = load_expanded_layout()
+    mpt_off = stock_layout['mpt_offset']
+    mpt_len = 24 + len(stock_layout['partitions']) * 40
+    source.seek(0)
+    with decoded(source) as stream:
+        rem = mpt_off
+        while rem:
+            b = stream.read(min(CHUNK, rem))
+            if not b:
+                raise ValueError('Input dump truncated before MPT offset')
+            rem -= len(b)
+        mpt_bytes = b''
+        while len(mpt_bytes) < mpt_len:
+            b = stream.read(mpt_len - len(mpt_bytes))
+            if not b:
+                raise ValueError('Input dump truncated inside MPT')
+            mpt_bytes += b
+    source.seek(0)
+    for candidate in (stock_layout, expanded_layout):
+        try:
+            mpt_check(mpt_bytes, candidate, candidate['backup_bytes'])
+            return candidate
+        except ValueError:
+            continue
+    raise ValueError('Input MPT matches neither stock (16M/1536M) nor expanded (30M/2560M) layout; pass --layout')
 
 
 def sha256_file(path):
@@ -455,7 +532,10 @@ def inspect_backup_input(source, layout, protected_md5s=None, allow_modified_pro
     }
 
 
-def unpack_image_maybe_xz(source_path, dest_path, expected_size, allow_xz=True):
+def unpack_image_maybe_xz(source_path, dest_path, expected_size, allow_xz=True, allowed_unpadded_sizes=None):
+    allowed = {expected_size}
+    if allowed_unpadded_sizes:
+        allowed.update(int(x) for x in allowed_unpadded_sizes if int(x) <= expected_size)
     with open_regular(source_path) as inp:
         magic = inp.read(6)
         inp.seek(0)
@@ -479,14 +559,30 @@ def unpack_image_maybe_xz(source_path, dest_path, expected_size, allow_xz=True):
                             break
                 if decomp.unused_data or inp.read(1):
                     raise ValueError(f'Trailing bytes after XZ stream: {source_path}')
-            if count != expected_size:
-                raise ValueError(f'Expanded {source_path.name} size {count} != expected {expected_size}')
+                if count not in allowed:
+                    raise ValueError(f'Expanded {source_path.name} size {count} != expected {expected_size}')
+                if count < expected_size:
+                    rem = expected_size - count
+                    zero = b'\x00' * min(CHUNK, rem)
+                    while rem:
+                        n = min(CHUNK, rem)
+                        out.write(zero[:n])
+                        rem -= n
+            return count
         else:
             actual = os.fstat(inp.fileno()).st_size
-            if actual != expected_size:
+            if actual not in allowed:
                 raise ValueError(f'{source_path.name} size {actual} != expected {expected_size}')
             with dest_path.open('xb') as out:
                 shutil.copyfileobj(inp, out, CHUNK)
+                if actual < expected_size:
+                    rem = expected_size - actual
+                    zero = b'\x00' * min(CHUNK, rem)
+                    while rem:
+                        n = min(CHUNK, rem)
+                        out.write(zero[:n])
+                        rem -= n
+            return actual
 
 
 def verify_arm64_boot_image(boot_path, expected_size):
@@ -495,8 +591,8 @@ def verify_arm64_boot_image(boot_path, expected_size):
         raise ValueError(f'boot.img size {len(data)} != expected {expected_size}')
     parts = _unpack_boot_header_and_sections(data)
     k_off = parts['page_size']
-    kernel_gz = data[k_off:k_off + parts['kernel_size']]
-    _verify_arm64_image_gz(kernel_gz)
+    kernel_payload = data[k_off:k_off + parts['kernel_size']]
+    kernel_info = _verify_arm64_kernel_payload(kernel_payload)
 
     entries = _parse_cpio_newc(parts['ramdisk_cpio'])
     by_name = {e['name']: e for e in entries}
@@ -517,7 +613,10 @@ def verify_arm64_boot_image(boot_path, expected_size):
         raise ValueError(f'boot.img ramdisk contains forbidden 32-bit ELFs: {elf32}')
     return {
         'sha256': hashlib.sha256(data).hexdigest(),
-        'kernel_gz_bytes': len(kernel_gz),
+        'kernel_gz_bytes': len(kernel_payload),
+        'kernel_payload_bytes': len(kernel_payload),
+        'kernel_compressed': kernel_info['compressed'],
+        'kernel_raw_bytes': kernel_info['actual_bytes'],
         'ramdisk_entry_count': len(entries),
         'ramdisk_ko_count': ko_count,
         'init_elf': init_elf,
@@ -533,11 +632,15 @@ def _debugfs_cat(image_path, internal_path):
     return res.stdout
 
 
-def verify_arm64_system_image(system_path, allow_custom_system=False):
+def verify_arm64_system_image(system_path, allow_custom_system=False, unpadded_bytes=None):
     sys_sha = sha256_file(system_path)
-    if not allow_custom_system and sys_sha != PINNED_SLIM_SYSTEM_SHA256:
+    unpadded_sha = sys_sha
+    if unpadded_bytes is not None and unpadded_bytes != os.stat(system_path).st_size:
+        with open_regular(system_path) as s_in:
+            unpadded_sha = digest_range(s_in, 0, unpadded_bytes)
+    if not allow_custom_system and unpadded_sha != PINNED_SLIM_SYSTEM_SHA256:
         raise ValueError(
-            f'system.img SHA-256 {sys_sha} != pinned {PINNED_SLIM_SYSTEM_SHA256}; '
+            f'system.img SHA-256 {unpadded_sha} != pinned {PINNED_SLIM_SYSTEM_SHA256}; '
             'pass --allow-custom-system if using a custom Android 10 ARM64 system.img'
         )
     e2fsck_bin = shutil.which('e2fsck') or '/sbin/e2fsck'
@@ -548,7 +651,12 @@ def verify_arm64_system_image(system_path, allow_custom_system=False):
     info = _parse_elf_summary(app64)
     if not info or info['bits'] != 64 or info['e_machine'] != EM_AARCH64:
         raise ValueError('system.img missing 64-bit AArch64 app_process64')
-    return {'sha256': sys_sha, 'app_process64': info}
+    return {
+        'sha256': sys_sha,
+        'unpadded_sha256': unpadded_sha,
+        'unpadded_bytes': unpadded_bytes or os.stat(system_path).st_size,
+        'app_process64': info,
+    }
 
 
 def verify_arm64_vendor_image(vendor_path):
@@ -773,11 +881,11 @@ def run_patcher(
             raise ValueError(f'Missing required Linux e2fsprogs tool: {cmd}')
     if build_untested and not reset_data_and_cache:
         raise ValueError('Building Android 10 ARM64 dump requires BOTH --build-untested and --reset-data-and-cache')
-    if layout is None:
-        layout = load_layout()
 
-    parts = {p['name']: p for p in layout['partitions']}
     with open_regular(input_path) as source:
+        if layout is None:
+            layout = detect_layout_from_dump(source)
+        parts = {p['name']: p for p in layout['partitions']}
         initial = os.fstat(source.fileno())
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=False, exist_ok=False)
@@ -827,8 +935,18 @@ def run_patcher(
                 report['boot'] = verify_arm64_boot_image(boot_img, parts['boot']['size_bytes'])
 
                 system_img = work / 'system.img'
-                unpack_image_maybe_xz(system_path, system_img, parts['system']['size_bytes'], allow_xz=True)
-                report['system'] = verify_arm64_system_image(system_img, allow_custom_system=allow_custom_system)
+                sys_unpadded = unpack_image_maybe_xz(
+                    system_path,
+                    system_img,
+                    parts['system']['size_bytes'],
+                    allow_xz=True,
+                    allowed_unpadded_sizes=(1610612736,),
+                )
+                report['system'] = verify_arm64_system_image(
+                    system_img,
+                    allow_custom_system=allow_custom_system,
+                    unpadded_bytes=sys_unpadded,
+                )
 
                 vendor_img = work / 'vendor.img'
                 unpack_image_maybe_xz(vendor_path, vendor_img, parts['vendor']['size_bytes'], allow_xz=True)
@@ -838,7 +956,7 @@ def run_patcher(
                     v_key = 'vendor_dual_abi' if vendor_variant == 'dual-abi' else 'vendor_strict_arm64'
                     if report['boot']['sha256'] != manifest['assets']['boot']['raw_sha256']:
                         raise ValueError('Unpacked boot.img SHA-256 differs from release manifest')
-                    if report['system']['sha256'] != manifest['assets']['system']['raw_sha256']:
+                    if report['system']['unpadded_sha256'] != manifest['assets']['system']['raw_sha256']:
                         raise ValueError('Unpacked system.img SHA-256 differs from release manifest')
                     if report['vendor']['sha256'] != manifest['assets'][v_key]['raw_sha256']:
                         raise ValueError('Unpacked vendor.img SHA-256 differs from release manifest')

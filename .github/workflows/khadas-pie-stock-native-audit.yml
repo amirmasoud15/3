@@ -1,0 +1,69 @@
+name: Khadas Pie and stock native Android preflight (NO FLASH)
+on:
+  push:
+    branches: ["arena/cf209408-3"]
+    paths: [".github/workflows/khadas-pie-stock-native-audit.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install config generation tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bc bison flex make gcc gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+      - name: Retrieve and verify stock boot and Khadas source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p work/src out
+          gh api 'repos/amirmasoud15/2/contents/boot.img?ref=3b1b60e3a8e3cc755685208c300b38e57d9bd5f2' -H 'Accept: application/vnd.github.raw' > work/stock.img
+          echo '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47  work/stock.img' | sha256sum -c -
+          python3 tools/stock_arm32_kernel.py extract --boot work/stock.img --private-config work/stock.config --public-config work/stock-redacted.config --report work/stock-report.json
+          curl --fail --location --retry 3 'https://codeload.github.com/khadas/linux/tar.gz/d71236547be9b86d527de0f62c2092ec032fd0fa' -o work/khadas.tar.gz
+          tar -xzf work/khadas.tar.gz -C work/src --strip-components=1
+      - name: Resolve generic ARM64 configuration and compare
+        run: |
+          set -euo pipefail
+          make -C work/src ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- meson64_defconfig
+          PYTHONPATH=tools python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from stock_arm32_kernel import values, compare
+          stock = values(Path('work/stock.config').read_text())
+          candidate = values(Path('work/src/.config').read_text())
+          comparison = compare(stock, candidate)
+          # Publish only summary and numeric/tristate values, never stock config strings.
+          keys = ['CONFIG_ARM','CONFIG_ARM64','CONFIG_COMPAT','CONFIG_ANDROID_BINDER_IPC','CONFIG_ASHMEM','CONFIG_CGROUPS','CONFIG_MEMCG','CONFIG_AMLOGIC_MEDIA','CONFIG_AMLOGIC_HDMITX','CONFIG_DRM','CONFIG_PSI']
+          def safe(config, key):
+              value = config.get(key, 'not present')
+              return value if value in ('y','m','n','not present') or value.isdecimal() else '<redacted>'
+          report = {
+              'scope': 'stock ARM32 vs unmodified generic Khadas ARM64 meson64_defconfig; comparison is not hardware validation',
+              'khadas_commit': 'd71236547be9b86d527de0f62c2092ec032fd0fa',
+              'stock': json.loads(Path('work/stock-report.json').read_text()),
+              'comparison_counts': {k:v for k,v in comparison.items() if isinstance(v,(int,float,bool))},
+              'selected_symbols': {k:{'stock':safe(stock,k),'khadas':safe(candidate,k)} for k in keys},
+              'vendor_lib64_verified': False, 'gpu_video_hal_verified': False,
+              'bootloader_arm64_verified': False, 'board_dtb_verified': False,
+              'partition_layout_verified': False, 'hardware_tested': False, 'ready_for_flash': False,
+              'release_published': False,
+          }
+          Path('out/preflight.json').write_text(json.dumps(report, indent=2)+'\n')
+          print(Path('out/preflight.json').read_text())
+          PY
+      - name: Upload non-flashable preflight report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: khadas-pie-stock-preflight-not-for-flash
+          path: out/preflight.json
+          if-no-files-found: error
+          retention-days: 14

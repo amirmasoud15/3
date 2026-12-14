@@ -25,11 +25,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import align_arm32_ramdisk_boot as align_common  # noqa: E402
 import build_ddbr_arm64_boot_from_git as ddbr_arm64  # noqa: E402
 import patch_emmc_boot_dump as emmc_patch  # noqa: E402
+import repartition_emmc_dump as repart  # noqa: E402
 import stock_arm64_kernel as arm64_k  # noqa: E402
 from reconcile_android10_ramdisk import reconcile as reconcile_q_rc  # noqa: E402
 
 STOCK_BOOT_SHA256 = '90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47'
-BOOT_SIZE = 16777216
+STOCK_BOOT_SIZE = 16777216
+EXPANDED_BOOT_SIZE = 30 * 1024 * 1024  # 31457280 bytes
+BOOT_SIZE = EXPANDED_BOOT_SIZE
 EM_ARM = 40
 EM_AARCH64 = 183
 PT_LOAD = 1
@@ -256,32 +259,55 @@ def unpack_stock_boot_header_and_sections(stock_boot_bytes):
     }
 
 
-def pack_arm64_boot_image(template_header, kernel_gz, ramdisk_gz, second_dtb, page_size=2048):
-    """Pack raw Image.gz + 64-bit ramdisk.gz + multidtb into exact 16 MiB DDBR boot.img."""
-    arm64_k.verify_arm64_image_gz(kernel_gz)
+def pack_arm64_boot_image(
+    template_header,
+    kernel_payload,
+    ramdisk_gz,
+    second_dtb,
+    page_size=2048,
+    boot_size=EXPANDED_BOOT_SIZE,
+    kernel_format='raw',
+):
+    """Pack raw ARM64 Image (or legacy Image.gz) + 64-bit ramdisk.gz + multidtb into DDBR boot.img."""
+    raw_image, k_meta = arm64_k.unpack_arm64_kernel_payload(kernel_payload)
+    if kernel_format == 'raw':
+        if k_meta['compressed']:
+            kernel_blob = raw_image
+        else:
+            kernel_blob = kernel_payload
+    elif kernel_format in ('gz', 'gzip', 'image_gz'):
+        if not k_meta['compressed']:
+            raise ValueError(f'kernel_format={kernel_format!r} requires gzipped Image.gz input')
+        kernel_blob = kernel_payload
+    else:
+        raise ValueError(f'Unsupported kernel_format={kernel_format!r}')
+
     if len(template_header) != page_size or template_header[:8] != b'ANDROID!':
         raise ValueError('Invalid header template')
 
     hdr = bytearray(template_header)
-    struct.pack_into('<I', hdr, 8, len(kernel_gz))
+    header_version = struct.unpack_from('<I', hdr, 40)[0]
+    struct.pack_into('<I', hdr, 8, len(kernel_blob))
     struct.pack_into('<I', hdr, 16, len(ramdisk_gz))
     struct.pack_into('<I', hdr, 24, len(second_dtb))
 
     # Recompute Android boot v1 SHA-1 ID digest (offset 576, 20 bytes padded to 32 bytes)
     digest = hashlib.sha1()
-    for blob in (kernel_gz, ramdisk_gz, second_dtb):
+    for blob in (kernel_blob, ramdisk_gz, second_dtb):
         digest.update(blob)
         digest.update(struct.pack('<I', len(blob)))
+    if header_version >= 1:
+        digest.update(struct.pack('<I', 0))
     hdr[576:576 + 32] = digest.digest().ljust(32, b'\x00')
 
     def pad(blob):
         rem = len(blob) % page_size
         return blob + (b'\x00' * (page_size - rem) if rem else b'')
 
-    packed = bytes(hdr) + pad(kernel_gz) + pad(ramdisk_gz) + pad(second_dtb)
-    if len(packed) > BOOT_SIZE:
-        raise ValueError(f'Packed boot payload exceeds 16 MiB limit: {len(packed)} > {BOOT_SIZE}')
-    return packed + b'\x00' * (BOOT_SIZE - len(packed)), len(packed)
+    packed = bytes(hdr) + pad(kernel_blob) + pad(ramdisk_gz) + pad(second_dtb)
+    if len(packed) > boot_size:
+        raise ValueError(f'Packed boot payload exceeds {boot_size} byte limit: {len(packed)} > {boot_size}')
+    return packed + b'\x00' * (boot_size - len(packed)), len(packed)
 
 
 def read_system_q_files(system_image=None, system_rc_dir=None):
@@ -361,6 +387,11 @@ def build_arm64_android10_ramdisk_and_boot(
     system_image_path=None,
     system_rc_dir=None,
     allow_synthetic=False,
+    include_ramdisk_modules=False,
+    boot_size=EXPANDED_BOOT_SIZE,
+    kernel_format='raw',
+    dtb_boot_mib=None,
+    dtb_system_mib=None,
 ):
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -381,6 +412,25 @@ def build_arm64_android10_ramdisk_and_boot(
     boot_parts = unpack_stock_boot_header_and_sections(stock_boot_bytes)
     stock_entries = parse_cpio_newc(boot_parts['ramdisk_cpio'])
     by_name = {e['name']: e for e in stock_entries}
+
+    # Patch `second` multi-DTB `/partitions` sizes when targeting expanded eMMC partitions (e.g. 30M boot / 2.5G system)
+    second_dtb = boot_parts['second']
+    dtb_patch_info = None
+    explicit_dtb = dtb_boot_mib is not None or dtb_system_mib is not None
+    eff_boot_mib = dtb_boot_mib if dtb_boot_mib is not None else (30 if boot_size == EXPANDED_BOOT_SIZE else None)
+    eff_sys_mib = dtb_system_mib if dtb_system_mib is not None else (2560 if boot_size == EXPANDED_BOOT_SIZE else None)
+    if eff_boot_mib is not None or eff_sys_mib is not None:
+        target_sizes = {}
+        if eff_boot_mib is not None:
+            target_sizes['boot'] = int(eff_boot_mib) * 1024 * 1024
+        if eff_sys_mib is not None:
+            target_sizes['system'] = int(eff_sys_mib) * 1024 * 1024
+        try:
+            second_dtb, dtb_patch_info = repart.patch_dtb_container(second_dtb, target_sizes)
+        except ValueError:
+            if explicit_dtb or not allow_synthetic:
+                raise
+            dtb_patch_info = {'skipped_synthetic_stub': True}
 
     # Reconcile init.environ.rc (remove Pie BOOTCLASSPATH/SYSTEMSERVERCLASSPATH) and validate Q RC files
     reconciled_env = reconcile_q_rc(
@@ -403,7 +453,7 @@ def build_arm64_android10_ramdisk_and_boot(
         # Assemble clean 64-bit Android 10 ramdisk CPIO entries
         new_entries = []
         seen = set()
-        drop_entries = {'sbin/charger', 'init.zygote32.rc'}
+        drop_entries = {'sbin/charger', 'init.zygote32.rc', 'init.recovery.amlogic.rc'}
         for entry in stock_entries:
             name = entry['name']
             if name in drop_entries:
@@ -441,23 +491,47 @@ def build_arm64_android10_ramdisk_and_boot(
             })
             seen.add('fstab.amlogic')
 
-        # Ensure /lib and /lib/modules + all 39 stripped ELF64 .ko modules
-        for d in ('lib', 'lib/modules'):
+        # Ensure Android 10 stage-1 / mount-namespace directories exist in ramdisk rootfs
+        required_android10_dirs = (
+            'apex',
+            'debug_ramdisk',
+            'config',
+            'mnt',
+            'mnt/vendor',
+            'mnt/product',
+            'mnt/runtime',
+            'mnt/runtime/default',
+            'mnt/runtime/read',
+            'mnt/runtime/write',
+            'mnt/runtime/full',
+            'mnt/runtime/full/self',
+            'lib',
+            'lib/modules',
+        )
+        ensured_dirs = []
+        for d in required_android10_dirs:
             if d not in seen:
                 new_entries.append({'name': d, 'mode': 0o040755, 'uid': 0, 'gid': 0, 'data': b''})
                 seen.add(d)
-        for mod_path in mod_files:
-            rel = f'lib/modules/{mod_path.name}'
-            if rel in seen:
-                new_entries = [e for e in new_entries if e['name'] != rel]
-            new_entries.append({
-                'name': rel,
-                'mode': 0o100644,
-                'uid': 0,
-                'gid': 0,
-                'data': mod_path.read_bytes(),
-            })
-            seen.add(rel)
+                ensured_dirs.append(d)
+
+        # Stage ELF64 .ko modules in ramdisk ONLY when explicitly requested; by default all
+        # modules load from vendor.img:/lib/modules/, saving ~3.4 MiB gz / ~5.8 MiB RAM.
+        staged_ko_count = 0
+        if include_ramdisk_modules:
+            for mod_path in mod_files:
+                rel = f'lib/modules/{mod_path.name}'
+                if rel in seen:
+                    new_entries = [e for e in new_entries if e['name'] != rel]
+                new_entries.append({
+                    'name': rel,
+                    'mode': 0o100644,
+                    'uid': 0,
+                    'gid': 0,
+                    'data': mod_path.read_bytes(),
+                })
+                seen.add(rel)
+                staged_ko_count += 1
 
     # Strict ELF audit on EVERY single entry inside the 64-bit ramdisk
     elf32_files = []
@@ -477,12 +551,16 @@ def build_arm64_android10_ramdisk_and_boot(
 
     ramdisk_cpio = build_cpio_newc(new_entries)
     ramdisk_gz = gzip.compress(ramdisk_cpio, compresslevel=9, mtime=0)
+    raw_kernel, _ = arm64_k.unpack_arm64_kernel_payload(kernel_gz)
+    packed_kernel = raw_kernel if kernel_format == 'raw' else kernel_gz
     boot_img, used_bytes = pack_arm64_boot_image(
         boot_parts['raw_header_template'],
-        kernel_gz,
+        packed_kernel,
         ramdisk_gz,
-        boot_parts['second'],
+        second_dtb,
         page_size=boot_parts['page_size'],
+        boot_size=boot_size,
+        kernel_format=kernel_format,
     )
 
     ramdisk_out = output_dir / 'ramdisk-ARM64-android10.cpio.gz'
@@ -510,7 +588,9 @@ def build_arm64_android10_ramdisk_and_boot(
             'entry_count': len(new_entries),
             'elf32_count': len(elf32_files),
             'elf64_count': len(elf64_files),
-            'staged_ko_count': len(mod_files),
+            'include_ramdisk_modules': bool(include_ramdisk_modules),
+            'staged_ko_count': staged_ko_count,
+            'ensured_android10_dirs': ensured_dirs,
             'dropped_legacy_entries': sorted(drop_entries),
             'reconciled_rc_files': ['init.rc', 'init.environ.rc', 'ueventd.rc', 'fstab.amlogic'],
         },
@@ -519,9 +599,12 @@ def build_arm64_android10_ramdisk_and_boot(
             'sha256': hashlib.sha256(boot_img).hexdigest(),
             'total_bytes': len(boot_img),
             'used_padded_bytes': used_bytes,
-            'spare_bytes': BOOT_SIZE - used_bytes,
+            'spare_bytes': boot_size - used_bytes,
+            'kernel_format': 'raw-Image' if kernel_format == 'raw' else 'Image.gz',
+            'kernel_bytes': len(packed_kernel),
             'kernel_gz_bytes': len(kernel_gz),
-            'second_multidtb_bytes': len(boot_parts['second']),
+            'second_multidtb_bytes': len(second_dtb),
+            'second_dtb_patched': dtb_patch_info,
             'cmdline': boot_parts['cmdline'],
         },
         'system_binaries_verified': sys_bins,
@@ -542,6 +625,14 @@ def main():
     parser.add_argument('--system-rc-dir', type=Path)
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--allow-synthetic', action='store_true')
+    parser.add_argument('--include-ramdisk-modules', action='store_true',
+                        help='Also embed all ELF64 .ko modules under /lib/modules in ramdisk (default: false; load from /vendor/lib/modules)')
+    parser.add_argument('--boot-size', type=int, default=EXPANDED_BOOT_SIZE,
+                        help=f'Output boot partition image size in bytes (default: {EXPANDED_BOOT_SIZE} = 30 MiB)')
+    parser.add_argument('--kernel-format', choices=('raw', 'gz'), default='raw',
+                        help='Pack raw uncompressed Image (IH_COMP_NONE, default) or legacy Image.gz')
+    parser.add_argument('--dtb-boot-mib', type=int, help='Override /partitions/boot/size MiB in second multi-DTB')
+    parser.add_argument('--dtb-system-mib', type=int, help='Override /partitions/system/size MiB in second multi-DTB')
     args = parser.parse_args()
 
     report = build_arm64_android10_ramdisk_and_boot(
@@ -553,6 +644,11 @@ def main():
         system_image_path=args.system,
         system_rc_dir=args.system_rc_dir,
         allow_synthetic=args.allow_synthetic,
+        include_ramdisk_modules=args.include_ramdisk_modules,
+        boot_size=args.boot_size,
+        kernel_format=args.kernel_format,
+        dtb_boot_mib=args.dtb_boot_mib,
+        dtb_system_mib=args.dtb_system_mib,
     )
     print(json.dumps(report, indent=2))
     return 0

@@ -363,6 +363,24 @@ def verify_arm64_image_gz(image_gz_bytes, expected_text_offset=EXPECTED_ARM64_TE
     return meta
 
 
+def unpack_arm64_kernel_payload(kernel_bytes, expected_text_offset=EXPECTED_ARM64_TEXT_OFFSET):
+    """Validate and normalize either raw uncompressed ARM64 Image or raw gzip Image.gz (no uImage wrapper)."""
+    if len(kernel_bytes) >= 2 and kernel_bytes[:2] == b'\x1f\x8b':
+        raw_image = inflate(kernel_bytes, 96 * 1024**2)
+        meta = verify_arm64_raw_image(raw_image, expected_text_offset=expected_text_offset)
+        meta['compressed'] = True
+        meta['compressed_bytes'] = len(kernel_bytes)
+        meta['compressed_sha256'] = sha256_bytes(kernel_bytes)
+        meta['uncompressed_sha256'] = sha256_bytes(raw_image)
+        return raw_image, meta
+    meta = verify_arm64_raw_image(kernel_bytes, expected_text_offset=expected_text_offset)
+    meta['compressed'] = False
+    meta['compressed_bytes'] = len(kernel_bytes)
+    meta['uncompressed_sha256'] = sha256_bytes(kernel_bytes)
+    meta['compressed_sha256'] = None
+    return kernel_bytes, meta
+
+
 def collect_and_prepare_arm64_modules(module_dirs, work_dir, strip_tool='aarch64-linux-gnu-strip', expected_release=None):
     """Collect ELF64 .ko files recursively, deduplicate, strip debug symbols, and verify vermagic."""
     discovered = {}
@@ -431,9 +449,17 @@ def collect_and_prepare_arm64_modules(module_dirs, work_dir, strip_tool='aarch64
     return prepared
 
 
-def verify_aligned_arm64_boot(assembled, stock_boot, image_gz_bytes, prepared_modules, expected_init_sha256, expected_cmdline):
-    """Independent full readback verification of packed 16 MiB ARM64 boot image."""
-    if len(assembled) != LIMIT or assembled[:8] != b'ANDROID!':
+def verify_aligned_arm64_boot(
+    assembled,
+    stock_boot,
+    kernel_bytes,
+    prepared_modules,
+    expected_init_sha256,
+    expected_cmdline,
+    boot_limit=LIMIT,
+):
+    """Independent full readback verification of packed ARM64 boot image."""
+    if len(assembled) != boot_limit or assembled[:8] != b'ANDROID!':
         raise ValueError('Assembled ARM64 boot image size or magic invalid')
     ks, ka, rs, ra, ss, sa, tags, page, version, osver = struct.unpack_from('<10I', assembled, 8)
     s_ks, s_ka, s_rs, s_ra, s_ss, s_sa, s_tags, s_page, s_version, s_osver = struct.unpack_from('<10I', stock_boot, 8)
@@ -452,7 +478,7 @@ def verify_aligned_arm64_boot(assembled, stock_boot, image_gz_bytes, prepared_mo
 
     ro = page + align(ks)
     so = ro + align(rs)
-    if so + align(ss) > LIMIT or any(assembled[so + align(ss):]):
+    if so + align(ss) > boot_limit or any(assembled[so + align(ss):]):
         raise ValueError('Assembled ARM64 boot exceeds limit or has non-zero trailer')
 
     kernel = assembled[page:page + ks]
@@ -460,9 +486,9 @@ def verify_aligned_arm64_boot(assembled, stock_boot, image_gz_bytes, prepared_mo
     second = assembled[so:so + ss]
     if second != stock_dt:
         raise ValueError('Multi-DTB second area drifted')
-    if kernel != image_gz_bytes:
-        raise ValueError('Assembled ARM64 kernel Image.gz readback mismatch')
-    verify_arm64_image_gz(kernel)
+    if kernel != kernel_bytes:
+        raise ValueError('Assembled ARM64 kernel readback mismatch')
+    unpack_arm64_kernel_payload(kernel)
 
     # Verify Android v1 SHA-1 ID
     digest = hashlib.sha1()
@@ -497,13 +523,15 @@ def align_and_pack_arm64(
     module_dirs,
     strip_tool='aarch64-linux-gnu-strip',
     expected_release=None,
+    pack_raw_image=False,
+    boot_limit=LIMIT,
 ):
-    """Pack raw ARM64 Image.gz + stripped ELF64 modules + aligned ramdisk into 16 MiB boot.img."""
+    """Pack ARM64 Image(.gz) + stripped ELF64 modules + aligned ramdisk into boot.img."""
     if len(stock_boot_bytes) != LIMIT or stock_boot_bytes[:8] != b'ANDROID!':
         raise ValueError('Expected 16 MiB Android boot image')
 
     verify_elf64_aarch64_header(vmlinux_elf_bytes)
-    image_meta = verify_arm64_image_gz(image_gz_bytes)
+    raw_image, image_meta = unpack_arm64_kernel_payload(image_gz_bytes)
 
     ks, ka, rs, ra, ss, sa, tags, page, version = struct.unpack_from('<9I', stock_boot_bytes, 8)
     if page != EXPECTED_PAGE_SIZE or version != EXPECTED_HEADER_VERSION:
@@ -536,11 +564,11 @@ def align_and_pack_arm64(
     ramdisk_gz, ramdisk_report = align_common.stage_ramdisk(old_rd, prepared_modules)
     stock_cmdline, aligned_cmdline, cmdline_field = align_common.align_cmdline(stock_boot_bytes[64:576])
 
-    kernel = image_gz_bytes
+    kernel = raw_image if pack_raw_image else image_gz_bytes
     used = page + align(len(kernel)) + align(len(ramdisk_gz)) + align(len(old_dt))
-    if used > LIMIT:
+    if used > boot_limit:
         raise ValueError(
-            f'Aligned ARM64 boot image ({used} bytes) exceeds 16 MiB partition ({LIMIT} bytes); nothing truncated'
+            f'Aligned ARM64 boot image ({used} bytes) exceeds {boot_limit} byte partition; nothing truncated'
         )
 
     header = bytearray(stock_boot_bytes[:page])
@@ -559,25 +587,27 @@ def align_and_pack_arm64(
     for part in (kernel, ramdisk_gz, old_dt):
         assembled.extend(part)
         assembled.extend(bytes(align(len(part)) - len(part)))
-    assembled.extend(bytes(LIMIT - len(assembled)))
+    assembled.extend(bytes(boot_limit - len(assembled)))
     assembled_bytes = bytes(assembled)
 
     verify_aligned_arm64_boot(
         assembled_bytes,
         stock_boot_bytes,
-        image_gz_bytes,
+        kernel,
         prepared_modules,
         ramdisk_report['stock_init_sha256'],
         aligned_cmdline,
+        boot_limit=boot_limit,
     )
 
     unstripped_total = sum(m['unstripped_bytes'] for m in prepared_modules)
     stripped_total = sum(m['stripped_bytes'] for m in prepared_modules)
     report = {
-        'scope': 'Aligned ARM64 (AArch64) 4.9.113 GXLX2 + Droidspaces kernel (raw Image.gz, no uImage wrapper) + stripped ELF64 module overlay; NOT device tested.',
+        'scope': 'Aligned ARM64 (AArch64) 4.9.113 GXLX2 + Droidspaces kernel + stripped ELF64 module overlay; NOT device tested.',
         'architecture': 'arm64',
-        'kernel_format': 'raw Image.gz (Amlogic Pie ARM64 bootm IMAGE_FORMAT_ANDROID)',
+        'kernel_format': 'raw uncompressed Image (IH_COMP_NONE)' if pack_raw_image else 'raw Image.gz (Amlogic Pie ARM64 bootm IMAGE_FORMAT_ANDROID)',
         'kernel_image_gz_bytes': len(image_gz_bytes),
+        'kernel_packed_bytes': len(kernel),
         'kernel_image_uncompressed_bytes': image_meta['actual_bytes'],
         'kernel_text_offset': hex(image_meta['text_offset']),
         'kernel_image_gz_sha256': sha256_bytes(image_gz_bytes),
@@ -602,9 +632,9 @@ def align_and_pack_arm64(
             for m in prepared_modules
         ],
         'ramdisk': ramdisk_report,
-        'boot_partition_bytes': LIMIT,
+        'boot_partition_bytes': boot_limit,
         'boot_used_padded_bytes': used,
-        'boot_spare_bytes': LIMIT - used,
+        'boot_spare_bytes': boot_limit - used,
         'fits_whole_boot_partition': True,
         'readback_verified': True,
         'boot_sha256': sha256_bytes(assembled_bytes),
@@ -674,11 +704,17 @@ def derive_arm64_config(
             'CONFIG_ARM64_A32': 'n',
             'CONFIG_COMPAT': 'y',
             'CONFIG_ARMV8_DEPRECATED': 'y',
+            'CONFIG_EFI': 'n',
+            'CONFIG_AMLOGIC_VMAP': 'n',
+            'CONFIG_RANDOMIZE_BASE': 'n',
+            'CONFIG_RELOCATABLE': 'n',
+            'CONFIG_BLK_CGROUP': 'y',
             'CONFIG_ANDROID_BINDER_IPC': 'y',
             'CONFIG_ANDROID_BINDER_IPC_32BIT': 'n',
             'CONFIG_ANDROID_BINDER_DEVICES': '"binder,hwbinder,vndbinder"',
             'CONFIG_AMLOGIC_PINCTRL_MESON_GXLX': 'y',
             'CONFIG_SECURITY_SELINUX': 'y',
+            'CONFIG_TRACING': 'y',
             'CONFIG_MODVERSIONS': 'y',
             'CONFIG_MODULE_UNLOAD': 'y',
             'CONFIG_LOCALVERSION': '""',

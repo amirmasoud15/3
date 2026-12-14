@@ -1,0 +1,141 @@
+name: Forensic Bootloop Audit (Android 10 ARM64 Stack)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag containing experimental boot, system, and vendor images"
+        required: false
+        type: string
+        default: "android10-arm64-exp-48943325827"
+      odm_file_id:
+        description: "Optional public Drive file ID for stock odm.img (MD5/size verified)"
+        required: false
+        type: string
+      product_file_id:
+        description: "Optional public Drive file ID for stock product.img (MD5/size verified)"
+        required: false
+        type: string
+  push:
+    branches: ["arena/cf209408-3"]
+    paths:
+      - "tools/audit_android10_arm64_stack.py"
+      - "tests/test_audit_android10_arm64_stack.py"
+      - ".github/workflows/audit-android10-arm64-bootloop.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  forensic-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install e2fsprogs, qemu-user-static, and unit-test auditor
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y e2fsprogs xz-utils qemu-user-static binutils secilc || \
+            sudo apt-get install --no-install-recommends -y e2fsprogs xz-utils qemu-user-static binutils
+          python3 -m pip install -q -r tools/requirements-firmware.txt gdown
+          python3 -m unittest tests/test_audit_android10_arm64_stack.py -v
+
+      - name: Download released experimental images (boot, system, vendor)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.release_tag || 'android10-arm64-exp-48943325827' }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/audit/in .cache/audit/out
+          gh release download "$TAG" \
+            -p 'boot-ARM64-android10-EXPERIMENTAL.img' \
+            -p 'system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz' \
+            -p 'vendor-ARM64-EXPERIMENTAL.img.xz' \
+            -D .cache/audit/in
+          xz -dk .cache/audit/in/system-ARM64-aosp10-slim-EXPERIMENTAL.img.xz
+          xz -dk .cache/audit/in/vendor-ARM64-EXPERIMENTAL.img.xz
+          ls -lh .cache/audit/in
+
+      - name: Acquire stock odm.img and product.img (MD5 verified)
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+          STOCK_DRIVE_FILE_IDS: ${{ secrets.STOCK_DRIVE_FILE_IDS }}
+          ODM_FILE_ID: ${{ github.event.inputs.odm_file_id || '' }}
+          PRODUCT_FILE_ID: ${{ github.event.inputs.product_file_id || '' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON" && -n "$STOCK_DRIVE_FILE_IDS" ]]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tools')
+          import firmware_intake as fi
+          all_exp = fi.load_expected(Path('config/stock-firmware.json'))
+          sub_exp = {k: all_exp[k] for k in ('odm.img', 'product.img')}
+          fi.download(Path('.cache/audit/in'), sub_exp)
+          PY
+          elif [[ -n "$ODM_FILE_ID" || -n "$PRODUCT_FILE_ID" ]]; then
+            python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tools')
+          import firmware_intake as fi
+          all_exp = fi.load_expected(Path('config/stock-firmware.json'))
+          for name, env_var in (('odm.img', 'ODM_FILE_ID'), ('product.img', 'PRODUCT_FILE_ID')):
+              fid = os.environ.get(env_var, '').strip()
+              if fid:
+                  fi.public_download(Path('.cache/audit/in'), all_exp, name, fid)
+          PY
+          else
+            echo "::warning::Stock Drive secrets/inputs unavailable; running audit without odm.img/product.img"
+          fi
+
+      - name: Run full bootloop forensic audit (secilc + fstab + props + rc + ELF)
+        run: |
+          set -euo pipefail
+          ODM_ARGS=()
+          [[ -f .cache/audit/in/odm.img ]] && ODM_ARGS+=(--odm .cache/audit/in/odm.img)
+          [[ -f .cache/audit/in/product.img ]] && ODM_ARGS+=(--product .cache/audit/in/product.img)
+          python3 tools/audit_android10_arm64_stack.py \
+            --boot .cache/audit/in/boot-ARM64-android10-EXPERIMENTAL.img \
+            --system .cache/audit/in/system-ARM64-aosp10-slim-EXPERIMENTAL.img \
+            --vendor .cache/audit/in/vendor-ARM64-EXPERIMENTAL.img \
+            "${ODM_ARGS[@]}" \
+            --output .cache/audit/out/bootloop-audit-report.json \
+            --emit-notices
+
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          rep = json.loads(Path('.cache/audit/out/bootloop-audit-report.json').read_text())
+          ss = os.environ.get('GITHUB_STEP_SUMMARY')
+          if ss:
+              with open(ss, 'a') as fh:
+                  fh.write('## Android 10 ARM64 Forensic Bootloop Audit\n\n')
+                  fh.write(f"- **Layout**: `{rep['system_layout']}`\n")
+                  fh.write(f"- **secilc result**: `{rep['selinux'].get('secilc_result')}`\n")
+                  fh.write(f"- **Final key props**: `{rep['properties']['final_key_props']}`\n")
+                  fh.write(f"- **Findings**:\n```json\n{json.dumps(rep['findings'], indent=2)}\n```\n")
+                  fh.write(f"- **fstab.amlogic**:\n```json\n{json.dumps(rep['fstab_amlogic'], indent=2)}\n```\n")
+          PY
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: Android10-ARM64-Bootloop-Forensic-Audit
+          path: .cache/audit/out/bootloop-audit-report.json
+          retention-days: 7
+
+      - name: Cleanup caches
+        if: always()
+        run: rm -rf -- .cache/audit

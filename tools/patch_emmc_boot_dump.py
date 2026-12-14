@@ -151,10 +151,10 @@ def verify_mpt(mpt_bytes, layout, total_decoded):
     return {p['name']: p for p in entries}
 
 
-def parse_and_validate_boot_image(boot_bytes, label='boot.img', arch='auto'):
-    """Validate Android boot v1 + (ARM32 uImage or ARM64 raw Image.gz) + gzipped ramdisk + multi-DTB + SHA-1 ID."""
-    if len(boot_bytes) != BOOT_LIMIT:
-        raise ValueError(f'{label}: expected {BOOT_LIMIT} bytes (16 MiB), got {len(boot_bytes)}')
+def parse_and_validate_boot_image(boot_bytes, label='boot.img', arch='auto', boot_limit=BOOT_LIMIT):
+    """Validate Android boot v1 + (ARM32 uImage or ARM64 raw Image/Image.gz) + gzipped ramdisk + multi-DTB + SHA-1 ID."""
+    if len(boot_bytes) != boot_limit:
+        raise ValueError(f'{label}: expected {boot_limit} bytes, got {len(boot_bytes)}')
     if boot_bytes[:8] != b'ANDROID!':
         raise ValueError(f'{label}: missing ANDROID! magic')
 
@@ -168,7 +168,7 @@ def parse_and_validate_boot_image(boot_bytes, label='boot.img', arch='auto'):
     ro = page + align(ks)
     so = ro + align(rs)
     end_used = so + align(ss)
-    if not ks or not rs or not ss or end_used > BOOT_LIMIT:
+    if not ks or not rs or not ss or end_used > boot_limit:
         raise ValueError(f'{label}: invalid section bounds (end_used={end_used})')
     if any(boot_bytes[end_used:]):
         raise ValueError(f'{label}: non-zero trailing bytes after second section')
@@ -177,11 +177,16 @@ def parse_and_validate_boot_image(boot_bytes, label='boot.img', arch='auto'):
     ramdisk = boot_bytes[ro:ro + rs]
     second = boot_bytes[so:so + ss]
 
-    if arch in ('auto', 'arm64') and kernel[:2] == b'\x1f\x8b':
-        with gzip.GzipFile(fileobj=io.BytesIO(kernel), mode='rb') as gz:
-            raw_image = gz.read(96 * 1024**2 + 1)
+    if arch in ('auto', 'arm64') and (
+        kernel[:2] == b'\x1f\x8b' or (len(kernel) >= 64 and kernel[56:60] == b'ARM\x64')
+    ):
+        if kernel[:2] == b'\x1f\x8b':
+            with gzip.GzipFile(fileobj=io.BytesIO(kernel), mode='rb') as gz:
+                raw_image = gz.read(96 * 1024**2 + 1)
+        else:
+            raw_image = kernel
         if len(raw_image) > 96 * 1024**2 or len(raw_image) < 64 or raw_image[56:60] != b'ARM\x64':
-            raise ValueError(f'{label}: gzip kernel payload is not a valid ARM64 Image')
+            raise ValueError(f'{label}: kernel payload is not a valid ARM64 Image')
         text_offset = struct.unpack_from('<Q', raw_image, 8)[0]
         if text_offset != 0x01080000:
             raise ValueError(f'{label}: ARM64 Image has unexpected TEXT_OFFSET={text_offset:#x}')
@@ -189,7 +194,7 @@ def parse_and_validate_boot_image(boot_bytes, label='boot.img', arch='auto'):
         kernel_arch = 'arm64'
     else:
         if arch == 'arm64':
-            raise ValueError(f'{label}: ARM64 boot image must contain raw gzipped Image.gz, not uImage')
+            raise ValueError(f'{label}: ARM64 boot image must contain raw ARM64 Image or Image.gz, not uImage')
         # Verify uImage header + CRC + ARM32 zImage magic
         if len(kernel) <= 64:
             raise ValueError(f'{label}: kernel payload too small for uImage header')

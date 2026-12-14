@@ -19,5 +19,47 @@
     "new": "\t/* Mirror alias creation when controls are removed dynamically. */\n\tif (cft->ss && (cgrp->root->flags & CGRP_ROOT_NOPREFIX) &&\n\t    !(cft->flags & CFTYPE_NO_PREFIX)) {\n\t\tsnprintf(name, CGROUP_FILE_NAME_MAX, \"%s.%s\",\n\t\t\t cft->ss->legacy_name, cft->name);\n\t\tkernfs_remove_by_name(cgrp->kn, name);\n\t}\n\n\tkernfs_remove_by_name(cgrp->kn, cgroup_file_name(cgrp, cft, name));\n}",
     "count": 1,
     "reason": "Remove the Droidspaces compatibility alias before its target; avoid stale aliases across controller disable/re-enable and add-file error unwinding."
+  },
+  {
+    "file": "drivers/amlogic/debug/meson_atrace.c",
+    "old": "#include <linux/module.h>\n\n#define CREATE_TRACE_POINTS\n#include <trace/events/meson_atrace.h>",
+    "new": "#include <linux/device.h>\n#include <linux/module.h>\n\n#define CREATE_TRACE_POINTS\n#include <trace/events/meson_atrace.h>",
+    "count": 1,
+    "reason": "meson_atrace.c defines struct class_attribute / struct class and calls class_register()/class_unregister() without including <linux/device.h>, which only happened transitively when CONFIG_FUNCTION_TRACER=y pulled ftrace headers."
+  },
+  {
+    "file": "include/linux/amlogic/wifi_dt.h",
+    "old": "/*amlogic 4.9 kernel support pci interface wifi*/\nextern void pci_lock_rescan_remove(void);\nextern struct pci_bus *pci_find_next_bus(const struct pci_bus *from);\nextern unsigned int pci_rescan_bus(struct pci_bus *bus);\nextern void pci_unlock_rescan_remove(void);\nextern struct pci_dev *pci_get_device(unsigned int vendor, unsigned int device,\n\t\t\t       struct pci_dev *from);\nextern void pci_stop_and_remove_bus_device_locked(struct pci_dev *dev);",
+    "new": "#ifdef CONFIG_PCI\n/*amlogic 4.9 kernel support pci interface wifi*/\nextern void pci_lock_rescan_remove(void);\nextern struct pci_bus *pci_find_next_bus(const struct pci_bus *from);\nextern unsigned int pci_rescan_bus(struct pci_bus *bus);\nextern void pci_unlock_rescan_remove(void);\nextern struct pci_dev *pci_get_device(unsigned int vendor, unsigned int device,\n\t\t\t       struct pci_dev *from);\nextern void pci_stop_and_remove_bus_device_locked(struct pci_dev *dev);\n#endif",
+    "count": 1,
+    "reason": "wifi_dt.h redeclares non-static PCI core functions unconditionally, colliding with static inline stubs in <linux/pci.h> when CONFIG_PCI=n on PCIe-less GXLX2 boards."
+  },
+  {
+    "file": "drivers/amlogic/wifi/wifi_dt.c",
+    "old": "void pci_reinit(void)\n{\n\tstruct pci_bus *bus = NULL;\n\tint cnt = 20;\n\n\tWIFI_INFO(\"pci wifi reinit!\\n\");\n\n\tpci_lock_rescan_remove();\n\twhile ((bus = pci_find_next_bus(bus)) != NULL) {\n\t\tpci_rescan_bus(bus);\n\t\tWIFI_INFO(\"rescanning pci device\\n\");\n\t\tcnt--;\n\t\tif (cnt <= 0)\n\t\t\tbreak;\n\t}\n\tpci_unlock_rescan_remove();\n\n}\nEXPORT_SYMBOL(pci_reinit);\n\nvoid pci_remove_reinit(unsigned int vid, unsigned int pid, unsigned int delBus)\n{\n\tstruct pci_bus *bus = NULL;\n\tstruct pci_dev *devDevice, *devBus;\n\tint cnt = 20;\n\n\tWIFI_INFO(\"pci wifi remove and reinit\\n\");\n\tdevDevice = pci_get_device(vid, pid, NULL);\n\n\tif (devDevice != NULL) {\n\t\tWIFI_INFO(\"device 0x%x:0x%x found, remove it\\n\", vid, pid);\n\t\tdevBus = devDevice->bus->self;\n\t\tpci_stop_and_remove_bus_device_locked(devDevice);\n\n\t\tif ((devBus > 0) && (devBus != NULL)) {\n\t\t\tWIFI_INFO(\"remove ths bus this device on!\\n\");\n\t\t\tpci_stop_and_remove_bus_device_locked(devBus);\n\t\t}\n\t} else {\n\t\tWIFI_INFO(\"target pci device not found 0x%x:0x%x\\n\", vid, pid);\n\t}\n\n\tset_usb_wifi_power(0);\n\tmsleep(200);\n\tset_usb_wifi_power(1);\n\tmsleep(200);\n\n\tpci_lock_rescan_remove();\n\twhile ((bus = pci_find_next_bus(bus)) != NULL) {\n\t\tpci_rescan_bus(bus);\n\t\tWIFI_INFO(\"rescanning pci device\\n\");\n\t\tcnt--;\n\t\tif (cnt <= 0)\n\t\t\tbreak;\n\t}\n\tpci_unlock_rescan_remove();\n\n}",
+    "new": "void pci_reinit(void)\n{\n#ifdef CONFIG_PCI\n\tstruct pci_bus *bus = NULL;\n\tint cnt = 20;\n\n\tWIFI_INFO(\"pci wifi reinit!\\n\");\n\n\tpci_lock_rescan_remove();\n\twhile ((bus = pci_find_next_bus(bus)) != NULL) {\n\t\tpci_rescan_bus(bus);\n\t\tWIFI_INFO(\"rescanning pci device\\n\");\n\t\tcnt--;\n\t\tif (cnt <= 0)\n\t\t\tbreak;\n\t}\n\tpci_unlock_rescan_remove();\n#else\n\tWIFI_INFO(\"pci wifi reinit skipped (CONFIG_PCI=n)\\n\");\n#endif\n}\nEXPORT_SYMBOL(pci_reinit);\n\nvoid pci_remove_reinit(unsigned int vid, unsigned int pid, unsigned int delBus)\n{\n#ifdef CONFIG_PCI\n\tstruct pci_bus *bus = NULL;\n\tstruct pci_dev *devDevice, *devBus;\n\tint cnt = 20;\n\n\tWIFI_INFO(\"pci wifi remove and reinit\\n\");\n\tdevDevice = pci_get_device(vid, pid, NULL);\n\n\tif (devDevice != NULL) {\n\t\tWIFI_INFO(\"device 0x%x:0x%x found, remove it\\n\", vid, pid);\n\t\tdevBus = devDevice->bus->self;\n\t\tpci_stop_and_remove_bus_device_locked(devDevice);\n\n\t\tif ((devBus > 0) && (devBus != NULL)) {\n\t\t\tWIFI_INFO(\"remove ths bus this device on!\\n\");\n\t\t\tpci_stop_and_remove_bus_device_locked(devBus);\n\t\t}\n\t} else {\n\t\tWIFI_INFO(\"target pci device not found 0x%x:0x%x\\n\", vid, pid);\n\t}\n\n\tset_usb_wifi_power(0);\n\tmsleep(200);\n\tset_usb_wifi_power(1);\n\tmsleep(200);\n\n\tpci_lock_rescan_remove();\n\twhile ((bus = pci_find_next_bus(bus)) != NULL) {\n\t\tpci_rescan_bus(bus);\n\t\tWIFI_INFO(\"rescanning pci device\\n\");\n\t\tcnt--;\n\t\tif (cnt <= 0)\n\t\t\tbreak;\n\t}\n\tpci_unlock_rescan_remove();\n#else\n\t(void)vid;\n\t(void)pid;\n\t(void)delBus;\n\tset_usb_wifi_power(0);\n\tmsleep(200);\n\tset_usb_wifi_power(1);\n\tmsleep(200);\n#endif\n}",
+    "count": 1,
+    "reason": "Guard PCI bus rescan/removal helpers in wifi_dt.c with #ifdef CONFIG_PCI so SDIO/USB WiFi power control still builds and links cleanly when CONFIG_PCI=n."
+  },
+  {
+    "file": "drivers/amlogic/media/enhancement/amvecm/vlock.c",
+    "old": "void vlock_set_panel_pll_m(u32 val)\n{\n\tu32 m = val;\n\n\tif (vlock.dtdata->vlk_pll_sel == vlock_pll_sel_hdmi)\n\t\tamvecm_hiu_reg_write(HHI_HDMI_PLL_CNTL, val);\n\telse\n\t\tlcd_vlock_m_update(m);\n}\n\nvoid vlock_set_panel_pll_frac(u32 val)\n{\n\tu32 frac = val;\n\n\tif (vlock.dtdata->vlk_pll_sel == vlock_pll_sel_hdmi)\n\t\tamvecm_hiu_reg_write(HHI_HDMI_PLL_CNTL2, val);\n\telse\n\t\tlcd_vlock_farc_update(frac);\n}\n\nvoid vlock_set_panel_pll(u32 m, u32 frac)\n{\n\tvlock_set_panel_pll_m(m);\n\tvlock_set_panel_pll_frac(frac);\n}\n\nvoid vlock_set_panel_ss(u32 onoff)\n{\n\tif (onoff)\n\t\tlcd_ss_enable(1);\n\telse\n\t\tlcd_ss_enable(0);\n}",
+    "new": "void vlock_set_panel_pll_m(u32 val)\n{\n\tif (vlock.dtdata->vlk_pll_sel == vlock_pll_sel_hdmi)\n\t\tamvecm_hiu_reg_write(HHI_HDMI_PLL_CNTL, val);\n#ifdef CONFIG_AMLOGIC_LCD\n\telse\n\t\tlcd_vlock_m_update(val);\n#endif\n}\n\nvoid vlock_set_panel_pll_frac(u32 val)\n{\n\tif (vlock.dtdata->vlk_pll_sel == vlock_pll_sel_hdmi)\n\t\tamvecm_hiu_reg_write(HHI_HDMI_PLL_CNTL2, val);\n#ifdef CONFIG_AMLOGIC_LCD\n\telse\n\t\tlcd_vlock_farc_update(val);\n#endif\n}\n\nvoid vlock_set_panel_pll(u32 m, u32 frac)\n{\n\tvlock_set_panel_pll_m(m);\n\tvlock_set_panel_pll_frac(frac);\n}\n\nvoid vlock_set_panel_ss(u32 onoff)\n{\n#ifdef CONFIG_AMLOGIC_LCD\n\tif (onoff)\n\t\tlcd_ss_enable(1);\n\telse\n\t\tlcd_ss_enable(0);\n#else\n\t(void)onoff;\n#endif\n}",
+    "count": 1,
+    "reason": "Guard LCD panel PLL/spread-spectrum helpers in vlock.c with #ifdef CONFIG_AMLOGIC_LCD so HDMI-only TV box builds with CONFIG_AMLOGIC_LCD=n link cleanly."
+  },
+  {
+    "file": "arch/arm64/kernel/arm64ksyms.c",
+    "old": "#ifdef CONFIG_FUNCTION_TRACER\nEXPORT_SYMBOL(_mcount);\nNOKPROBE_SYMBOL(_mcount);\n#endif",
+    "new": "#ifdef CONFIG_FUNCTION_TRACER\nEXPORT_SYMBOL(_mcount);\nNOKPROBE_SYMBOL(_mcount);\n#else\nextern void _mcount(unsigned long parent_ip);\nvoid _mcount(unsigned long parent_ip)\n{\n}\nEXPORT_SYMBOL(_mcount);\nNOKPROBE_SYMBOL(_mcount);\n#endif",
+    "count": 1,
+    "reason": "Provide a zero-overhead exported _mcount no-op stub when CONFIG_FUNCTION_TRACER=n so Amlogic prebuilt 64-bit tbff_fwalg_20190322.o_shipped (compiled with -pg) insmods cleanly without instrumenting the entire kernel."
+  },
+  {
+    "file": "include/linux/amlogic/media/frame_provider/tvin/tvin.h",
+    "old": "extern void adc_pll_down(void);\n/*ADC_EN_ATV_DEMOD\t0x1*/\n/*ADC_EN_TVAFE\t\t0x2*/\n/*ADC_EN_DTV_DEMOD\t0x4*/\n/*ADC_EN_DTV_DEMODPLL\t0x8*/\nextern int adc_set_pll_cntl(bool on, unsigned int module_sel, void *pDtvPara);\nextern void tvafe_set_ddemod_default(void);/* add for dtv demod*/",
+    "new": "#ifdef CONFIG_AMLOGIC_MEDIA_TVIN_AFE\nextern void adc_pll_down(void);\n/*ADC_EN_ATV_DEMOD\t0x1*/\n/*ADC_EN_TVAFE\t\t0x2*/\n/*ADC_EN_DTV_DEMOD\t0x4*/\n/*ADC_EN_DTV_DEMODPLL\t0x8*/\nextern int adc_set_pll_cntl(bool on, unsigned int module_sel, void *pDtvPara);\nextern void tvafe_set_ddemod_default(void);/* add for dtv demod*/\n#else\nstatic inline void adc_pll_down(void) {}\nstatic inline int adc_set_pll_cntl(bool on, unsigned int module_sel,\n\t\t\t\t   void *pDtvPara)\n{\n\treturn -1;\n}\nstatic inline void tvafe_set_ddemod_default(void) {}\n#endif",
+    "count": 1,
+    "reason": "Provide static inline stubs for TVAFE ADC/PLL helpers when CONFIG_AMLOGIC_MEDIA_TVIN_AFE=n so CONFIG_AMLOGIC_DTV_DEMOD=y (needed for stream_input.ko aml_dtvdm_attach) links cleanly without TVAFE analog TV decoder bloat."
   }
 ]

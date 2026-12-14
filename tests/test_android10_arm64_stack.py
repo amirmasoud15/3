@@ -96,6 +96,7 @@ def make_synthetic_stock_boot():
         },
         {'name': 'ueventd.rc', 'mode': 0o100644, 'data': b'/dev/null 0666 root root\n'},
         {'name': 'init.zygote32.rc', 'mode': 0o100750, 'data': b'service zygote /system/bin/app_process32\n'},
+        {'name': 'init.recovery.amlogic.rc', 'mode': 0o100750, 'data': b'on early-init\n    insmod /boot/dwc3.ko\nservice console /sbin/sh\n'},
         {'name': 'sbin', 'mode': 0o040750, 'data': b''},
         {'name': 'sbin/charger', 'mode': 0o100750, 'data': make_minimal_elf(bits=32, e_machine=40)},
         {'name': 'sbin/ueventd', 'mode': 0o120750, 'data': b'../init'},
@@ -280,6 +281,10 @@ class TestAndroid10Arm64RamdiskAndBoot(unittest.TestCase):
             (sys_dir / 'bin' / 'app_process32').write_bytes(make_minimal_elf(bits=32, e_machine=40))
             (sys_dir / 'bin' / 'bootstrap' / 'linker64').write_bytes(make_minimal_elf(bits=64, e_machine=183))
 
+            manifest = json.loads((ROOT / 'deliverables' / 'stock-arm64-4.9.113' / 'manifest.json').read_text(encoding='utf-8'))
+            expected_ko_count = manifest['staged_module_count']
+            self.assertGreaterEqual(expected_ko_count, 35)
+
             out_dir = td / 'out'
             report = rboot.build_arm64_android10_ramdisk_and_boot(
                 stock_boot_path=stock_boot,
@@ -293,23 +298,64 @@ class TestAndroid10Arm64RamdiskAndBoot(unittest.TestCase):
             self.assertEqual(report['system_binaries_verified']['/bin/ueventd']['symlink_target'], 'init')
 
             self.assertEqual(report['ramdisk']['elf32_count'], 0)
-            self.assertEqual(report['ramdisk']['staged_ko_count'], 39)
-            self.assertEqual(report['ramdisk']['elf64_count'], 40)
-            self.assertEqual(report['boot_image']['total_bytes'], 16777216)
-            self.assertLessEqual(report['boot_image']['used_padded_bytes'], 16777216)
+            self.assertEqual(report['ramdisk']['staged_ko_count'], 0)
+            self.assertFalse(report['ramdisk']['include_ramdisk_modules'])
+            self.assertEqual(report['ramdisk']['elf64_count'], 1)
+            self.assertEqual(report['boot_image']['total_bytes'], 30 * 1024 * 1024)
+            self.assertEqual(report['boot_image']['kernel_format'], 'raw-Image')
+            self.assertGreater(report['boot_image']['kernel_bytes'], 20 * 1024 * 1024)
+            self.assertLessEqual(report['boot_image']['used_padded_bytes'], 30 * 1024 * 1024)
             self.assertFalse(report['ready_for_flash'])
+
+            # Legacy 16 MiB Image.gz mode continues to work when requested explicitly
+            out_16m = td / 'out_16m'
+            rep_16m = rboot.build_arm64_android10_ramdisk_and_boot(
+                stock_boot_path=stock_boot,
+                first_stage_init_path=init_bin,
+                q_init_rc_path=q_init_rc,
+                deliverables_dir=ROOT / 'deliverables' / 'stock-arm64-4.9.113',
+                output_dir=out_16m,
+                system_rc_dir=sys_dir,
+                allow_synthetic=True,
+                boot_size=16777216,
+                kernel_format='gzip',
+            )
+            self.assertEqual(rep_16m['boot_image']['total_bytes'], 16777216)
+            self.assertEqual(rep_16m['boot_image']['kernel_format'], 'Image.gz')
+            self.assertLessEqual(rep_16m['boot_image']['used_padded_bytes'], 16777216)
 
             packed_cpio = gzip.decompress((out_dir / 'ramdisk-ARM64-android10.cpio.gz').read_bytes())
             entries = {e['name']: e for e in rboot.parse_cpio_newc(packed_cpio)}
             self.assertNotIn('sbin/charger', entries)
             self.assertNotIn('init.zygote32.rc', entries)
+            self.assertNotIn('init.recovery.amlogic.rc', entries)
             self.assertEqual(entries['sbin/ueventd']['data'], b'/system/bin/ueventd')
             self.assertEqual(entries['sbin/watchdogd']['data'], b'../init')
             self.assertNotIn(b'import /init.${ro.zygote}.rc', entries['init.rc']['data'])
             self.assertNotIn(b'BOOTCLASSPATH', entries['init.environ.rc']['data'])
             self.assertIn(b'/dev/mali*', entries['ueventd.rc']['data'])
             self.assertIn('fstab.amlogic', entries)
-            self.assertIn('lib/modules/mali.ko', entries)
+            for req_dir in ('apex', 'debug_ramdisk', 'config', 'mnt/vendor', 'mnt/product', 'mnt/runtime/full/self'):
+                self.assertIn(req_dir, entries)
+            self.assertNotIn('lib/modules/mali.ko', entries)
+
+            # Optional --include-ramdisk-modules retains full staged ELF64 .ko embedding
+            out_with_ko = td / 'out_with_ko'
+            rep_ko = rboot.build_arm64_android10_ramdisk_and_boot(
+                stock_boot_path=stock_boot,
+                first_stage_init_path=init_bin,
+                q_init_rc_path=q_init_rc,
+                deliverables_dir=ROOT / 'deliverables' / 'stock-arm64-4.9.113',
+                output_dir=out_with_ko,
+                system_rc_dir=sys_dir,
+                allow_synthetic=True,
+                include_ramdisk_modules=True,
+            )
+            self.assertEqual(rep_ko['ramdisk']['staged_ko_count'], expected_ko_count)
+            self.assertTrue(rep_ko['ramdisk']['include_ramdisk_modules'])
+            self.assertEqual(rep_ko['ramdisk']['elf64_count'], expected_ko_count + 1)
+            packed_ko = gzip.decompress((out_with_ko / 'ramdisk-ARM64-android10.cpio.gz').read_bytes())
+            self.assertIn('lib/modules/mali.ko', {e['name'] for e in rboot.parse_cpio_newc(packed_ko)})
 
     def test_read_system_q_files_ext4_ueventd_symlink(self):
         mke2fs = shutil.which('mke2fs') or '/sbin/mke2fs'
@@ -384,7 +430,10 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
             'service vendor.gralloc-2-0 /vendor/bin/hw/android.hardware.graphics.allocator@2.0-service\n', encoding='utf-8'
         )
         (ven / 'etc' / 'init' / 'hw' / 'init.amlogic.board.rc').write_text(
-            'insmod /vendor/lib/modules/mali.ko\ninsmod /vendor/lib/modules/nonexistent_legacy.ko\n', encoding='utf-8'
+            'insmod /vendor/lib/modules/mali.ko\n'
+            'insmod /vendor/lib/sl_hdr.ko\n'
+            'insmod /vendor/lib/modules/nonexistent_legacy.ko\n',
+            encoding='utf-8',
         )
         (ven / 'etc' / 'vintf' / 'manifest.xml').write_text(
             '<manifest version="1.0" type="device">'
@@ -407,6 +456,9 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
             ven, ovl = self._create_synthetic_vendor_and_overlay(td)
+            manifest = json.loads((ROOT / 'deliverables' / 'stock-arm64-4.9.113' / 'manifest.json').read_text(encoding='utf-8'))
+            expected_ko_count = manifest['staged_module_count']
+            self.assertGreaterEqual(expected_ko_count, 35)
 
             dual_out = td / 'out_dual'
             dual = vbuild.build_vendor_arm64(
@@ -419,13 +471,16 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
             )
             audit_d = dual['details']['audit']
             self.assertEqual(audit_d['ko_elf32_count'], 0)
-            self.assertEqual(audit_d['ko_elf64_count'], 39)
+            self.assertEqual(audit_d['ko_elf64_count'], expected_ko_count)
             self.assertGreater(audit_d['elf32_count'], 0)
             self.assertEqual(audit_d['missing_required_arm64_hals'], [])
             self.assertEqual(audit_d['missing_dt_needed_elf64'], {})
             dual_bp = (dual_out / '_synthetic_vendor_dual-abi' / 'build.prop').read_text()
             self.assertIn('ro.zygote=zygote64_32', dual_bp)
             self.assertIn('ro.vendor.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi', dual_bp)
+            dual_board_rc = (dual_out / '_synthetic_vendor_dual-abi' / 'etc' / 'init' / 'hw' / 'init.amlogic.board.rc').read_text()
+            self.assertIn('# [arm64-4.9.113 absent] insmod /vendor/lib/sl_hdr.ko', dual_board_rc)
+            self.assertIn('# [arm64-4.9.113 absent] insmod /vendor/lib/modules/nonexistent_legacy.ko', dual_board_rc)
 
             strict_out = td / 'out_strict'
             strict = vbuild.build_vendor_arm64(
@@ -438,7 +493,7 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
             )
             audit_s = strict['details']['audit']
             self.assertEqual(audit_s['ko_elf32_count'], 0)
-            self.assertEqual(audit_s['ko_elf64_count'], 39)
+            self.assertEqual(audit_s['ko_elf64_count'], expected_ko_count)
             self.assertEqual(audit_s['elf32_count'], 0)
             self.assertEqual(audit_s['missing_required_arm64_hals'], [])
             strict_root = strict_out / '_synthetic_vendor_strict-arm64'
@@ -544,12 +599,12 @@ class TestVendorArm64AndHalScript(unittest.TestCase):
 
 
 class TestAndroid10Arm64DumpPatcher(unittest.TestCase):
-    def _build_synthetic_arm64_boot_img(self, size_bytes):
+    def _build_synthetic_arm64_boot_img(self, size_bytes, raw_kernel=False):
         # Construct valid ARM64 Image header (magic 'ARMd' at offset 56, 64-bit LE, Amlogic text_offset=0x1080000)
         raw_img = bytearray(65536)
         struct.pack_into('<IIQQQQQQ', raw_img, 0, 0x14000010, 0, 0x1080000, len(raw_img), 0, 0, 0, 0)
         raw_img[56:60] = b'ARM\x64'
-        kernel_gz = gzip.compress(bytes(raw_img), compresslevel=6, mtime=0)
+        kernel_payload = bytes(raw_img) if raw_kernel else gzip.compress(bytes(raw_img), compresslevel=6, mtime=0)
 
         init_elf = make_minimal_elf(bits=64, e_type=2, e_machine=183, pt_types=(1,))
         entries = [
@@ -565,7 +620,7 @@ class TestAndroid10Arm64DumpPatcher(unittest.TestCase):
         hdr[:8] = b'ANDROID!'
         struct.pack_into(
             '<9I', hdr, 8,
-            len(kernel_gz), 0x1080000,
+            len(kernel_payload), 0x1080000,
             len(ramdisk_gz), 0x1000000,
             len(second), 0x10F0000,
             0x01000100, 2048, 1,
@@ -575,7 +630,7 @@ class TestAndroid10Arm64DumpPatcher(unittest.TestCase):
             rem = len(blob) % 2048
             return blob + (b'\x00' * (2048 - rem) if rem else b'')
 
-        blob = bytes(hdr) + pad(kernel_gz) + pad(ramdisk_gz) + pad(second)
+        blob = bytes(hdr) + pad(kernel_payload) + pad(ramdisk_gz) + pad(second)
         if len(blob) > size_bytes:
             raise AssertionError('synthetic boot exceeds size_bytes')
         return blob + b'\x00' * (size_bytes - len(blob))
@@ -867,6 +922,7 @@ class TestAndroid10Arm64DumpPatcher(unittest.TestCase):
                     )
 
     def test_standalone_single_file_execution_without_repo_tree(self):
+        import hashlib
         import shutil
         import subprocess
         import sys
@@ -874,6 +930,32 @@ class TestAndroid10Arm64DumpPatcher(unittest.TestCase):
         repo_layout = json.loads((ROOT / 'config' / 'stock-emmc-layout.json').read_text(encoding='utf-8'))
         for key in ('backup_bytes', 'mpt_offset', 'mpt_version', 'partition_count', 'partitions'):
             self.assertEqual(dpatch.EMBEDDED_STOCK_EMMC_LAYOUT[key], repo_layout[key])
+
+        exp_layout = json.loads((ROOT / 'config' / 'expanded-emmc-layout-30m-2.5g.json').read_text(encoding='utf-8'))
+        for key in ('backup_bytes', 'mpt_offset', 'mpt_version', 'partition_count', 'partitions'):
+            self.assertEqual(dpatch.EMBEDDED_EXPANDED_EMMC_LAYOUT_30M_2_5G[key], exp_layout[key])
+
+        # Verify raw uncompressed ARM64 Image boot validation & zero-padding of system.img
+        with tempfile.TemporaryDirectory() as td:
+            raw_boot_p = Path(td) / 'raw_boot.img'
+            raw_boot_p.write_bytes(self._build_synthetic_arm64_boot_img(1024 * 1024, raw_kernel=True))
+            boot_meta = dpatch.verify_arm64_boot_image(raw_boot_p, 1024 * 1024)
+            self.assertFalse(boot_meta['kernel_compressed'])
+            self.assertEqual(boot_meta['kernel_raw_bytes'], 65536)
+
+            unpadded = Path(td) / 'small.img'
+            unpadded.write_bytes(b'AB' * 2048)
+            padded = Path(td) / 'padded.img'
+            unpadded_len = dpatch.unpack_image_maybe_xz(
+                unpadded, padded, 16384, allow_xz=False, allowed_unpadded_sizes=(4096,)
+            )
+            self.assertEqual(unpadded_len, 4096)
+            self.assertEqual(padded.stat().st_size, 16384)
+            self.assertEqual(padded.read_bytes()[4096:], b'\x00' * 12288)
+            self.assertEqual(
+                hashlib.sha256(padded.read_bytes()[:unpadded_len]).hexdigest(),
+                hashlib.sha256(unpadded.read_bytes()).hexdigest(),
+            )
 
         with tempfile.TemporaryDirectory() as td:
             alone = Path(td) / 'patch_android10_arm64_dump.py'

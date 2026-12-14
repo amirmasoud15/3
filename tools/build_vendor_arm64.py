@@ -254,7 +254,7 @@ def update_amlogic_module_rcs(vendor_root, installed_modules):
         new_lines = []
         changed = False
         for line in lines:
-            m = re.search(r'^\s*insmod\s+/vendor/lib/modules/([^\s]+\.ko)', line)
+            m = re.search(r'^\s*insmod\s+/vendor/lib/(?:modules/)?([^\s]+\.ko)', line)
             if m and m.group(1) not in installed_set:
                 new_lines.append(f'# [arm64-4.9.113 absent] {line}')
                 changed = True

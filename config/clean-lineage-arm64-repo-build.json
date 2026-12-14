@@ -1,60 +1,60 @@
 {
-  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48806519647",
-  "release_tag": "arm64-4.9.113-gxlx2-48806519647-1",
+  "run_url": "https://github.com/amirmasoud15/3/actions/runs/48995559421",
+  "release_tag": "arm64-4.9.113-gxlx2-48995559421-1",
   "arch": "arm64",
   "branch": "lineage-4.9-gxlx2-arm64",
   "history_mode": "clean-base",
   "upstream_repository": "LineageOS/android_kernel_amlogic_linux-4.9-pie",
   "upstream_commit": "01f2925df36b70f0c250f9636ad811ee2d1e8bac",
   "base_commit": "9f8980748a881349f80221256b0d1e3eb0f0d63d",
-  "head_commit": "900fee006ded2848a3a6b604c1fd04427550c0db",
+  "head_commit": "09e1f3b9c12d435aa7e10fa0a20f674e36cf7099",
   "commits": [
     {
       "step": 1,
-      "sha": "e54b6300015f91776f589861ac54910453ca129b",
+      "sha": "e9b7bf4b0fe1cb5fb9e197de22c44efff826a9d1",
       "subject": "arm64: droidspaces: apply GCC 8-14, USBNET, LOCALVERSION, and cgroup/qtaguid fixes"
     },
     {
       "step": 2,
-      "sha": "b350975a96057d5aee22d39e35b0a6ada6d15939",
+      "sha": "39026b6dd13081368ca0b40b149601a6fb12382c",
       "subject": "arm64: meson: add GXLX2 (S905L2/P291) SoC, HDMITX, media, and stock pinctrl support"
     },
     {
       "step": 3,
-      "sha": "85ca3bc0ff835f35c6a11bacdf3de30e3465cd6e",
+      "sha": "5f5dc3f5305b0b21fff809bd91772fbf2847ce3e",
       "subject": "arm64: meson: backport Pie/Q UVM, video_composer, videotunnel, tunnel_sync, and video_sink updates"
     },
     {
       "step": 4,
-      "sha": "78b4708c240a77cf84986b8eb526b4ccf3dc459b",
+      "sha": "5f0f5f949d93c53015697445966e91774177ac3d",
       "subject": "arm64: configs: add gxlx2_p291_droidspaces_arm64_defconfig, build script, and README.md"
     },
     {
       "step": 5,
-      "sha": "900fee006ded2848a3a6b604c1fd04427550c0db",
+      "sha": "09e1f3b9c12d435aa7e10fa0a20f674e36cf7099",
       "subject": "drivers: external-modules: add patched 4.9.113 media, wifi, bluetooth, mali, tb_detect, and hdr10_tmo_alg"
     }
   ],
   "defconfig": {
     "ok": true,
     "source": "/home/runner/work/3/3/ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig",
-    "defconfig_bytes": 17291,
-    "defconfig_sha256": "b523255f29a2d5a5b4a77949608c718e686169fb8fda24dfb9770a47b5e9946f"
+    "defconfig_bytes": 16943,
+    "defconfig_sha256": "5fa84a07afa05b419c531c340fbde2e6d748b0ef9f546d492ac734342c10493d"
   },
   "external_modules_tracked_files": 696,
   "git_fsck_strict_passed": true,
   "bare_push_fsck_verified": true,
-  "bundle_bytes": 177130132,
-  "bundle_sha256": "53019601d0458792a4fa21aad49cafcd262444029abfa8aed6e8e37b1804adb8",
-  "archive_bytes": 103843636,
-  "archive_sha256": "354d9e9558539c7343f37381f80356820dc490583d3cd38bcf8c164294c04819",
+  "bundle_bytes": 177052694,
+  "bundle_sha256": "d0b6ce622483d181d21bb47938466d4da8109821f497c0827456ff4ccc9542c9",
+  "archive_bytes": 103853736,
+  "archive_sha256": "317f44d97a12f2abc46c86bc53506617a7c4c7d0a137725c773da3a16ecb3fcf",
   "clean_room_build_verification": {
     "kernel_release": "4.9.113",
-    "image_bytes": 32999936,
-    "image_gz_bytes": 11201227,
-    "stripped_module_count": 39,
-    "boot_used_padded_bytes": 14981120,
-    "boot_spare_bytes": 1796096,
+    "image_bytes": 24223752,
+    "image_gz_bytes": 9213228,
+    "stripped_module_count": 35,
+    "boot_used_padded_bytes": 12779520,
+    "boot_spare_bytes": 3997696,
     "readback_verified": true
   },
   "ready_for_flash": false
