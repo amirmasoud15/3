@@ -3,6 +3,7 @@ import io
 import importlib.util
 import json
 import lzma
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -61,6 +62,19 @@ class Lineage17SourceTests(unittest.TestCase):
 
 
 class Lineage17PreparationTests(unittest.TestCase):
+    def test_mount_policy_can_use_hash_linked_stock_dtbs_without_vendor_download(self):
+        with tempfile.TemporaryDirectory() as temp:
+            event = Path(temp) / 'event.json'
+            event.write_text('{"inputs":{}}')
+            with patch.dict(os.environ, {'GITHUB_EVENT_PATH': str(event)}):
+                with patch.object(preparation, 'public_download', side_effect=AssertionError('unexpected download')) as download:
+                    report = preparation.vendor_inspection(Path(temp), {})
+        self.assertEqual(report['system_fstab']['mountpoint'], '/system')
+        self.assertFalse(report['system_fstab']['verification_requested'])
+        self.assertFalse(report['stock_vendor_downloaded'])
+        self.assertIn('hash-linked stock boot DTBs', report['mount_policy_source'])
+        download.assert_not_called()
+
     def test_xz_decompression_is_complete_and_bounded(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, target = Path(tmp) / 'source.xz', Path(tmp) / 'image.img'
@@ -222,13 +236,29 @@ class Lineage17PreparationTests(unittest.TestCase):
             return bytes(elf) if path == '/apex/com.android.runtime/bin/linker64' else b''
 
         def stat(args, **kwargs):
-            kwargs['stdout'].write(b'Inode: 123 Type: symlink\nFast link dest: ../apex/com.android.runtime/bin/linker64\n')
+            internal_path = args[2].split()[1]
+            if internal_path == '/bin/linker64':
+                kwargs['stdout'].write(b'Inode: 123 Type: symlink\nFast link dest: ../apex/com.android.runtime/bin/linker64\n')
+            else:
+                kwargs['stdout'].write(b'Inode: 123 Type: directory\n')
             return subprocess.CompletedProcess(args, 0)
 
         with patch.object(preparation, 'read_metadata', side_effect=read):
             with patch.object(preparation.subprocess, 'run', side_effect=stat):
                 path, info = preparation.read_elf_with_links(Path('synthetic.img'), ('/bin/linker64',))
         self.assertEqual(path, '/apex/com.android.runtime/bin/linker64')
+        self.assertEqual((info['bits'], info['machine']), (64, 183))
+
+    def test_intermediate_directory_symlink_is_resolved(self):
+        elf = bytearray(64)
+        elf[:7] = b'\x7fELF' + bytes((2, 1, 1))
+        struct.pack_into('<H', elf, 18, 183)
+        with patch.object(preparation, 'read_symlink_target',
+                          side_effect=lambda _image, path: '/system/bin' if path == '/bin' else None):
+            with patch.object(preparation, 'read_metadata',
+                              side_effect=lambda _image, path: bytes(elf) if path == '/system/bin/linker64' else b''):
+                path, info = preparation.read_elf_with_links(Path('synthetic.img'), ('/bin/linker64',))
+        self.assertEqual(path, '/system/bin/linker64')
         self.assertEqual((info['bits'], info['machine']), (64, 183))
 
     def test_runtime_apex_linker_is_inspected_without_mounting_or_execution(self):

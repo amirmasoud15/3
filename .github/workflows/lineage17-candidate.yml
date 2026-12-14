@@ -13,9 +13,13 @@ on:
         type: boolean
         default: false
       stock_vendor_id:
-        description: "Temporarily public stock vendor Drive file ID for mount-policy verification"
+        description: "Optional temporarily public stock vendor Drive file ID; hash-linked stock DTB policy is the offline fallback"
         type: string
         required: false
+      attach_to_release:
+        description: "Attach the verified LineageOS 17.1 system candidate to the existing boot/vendor prerelease"
+        type: boolean
+        default: false
   push:
     branches: ["arena/fdde1362-3"]
     paths:
@@ -27,7 +31,7 @@ on:
       - "tests/test_lineage17_candidate.py"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: lineage17-candidate-${{ github.ref }}
@@ -89,6 +93,36 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
+      - name: Attach LineageOS 17.1 system candidate to existing boot/vendor prerelease
+        if: steps.prepare.outcome == 'success' && inputs.attach_to_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: android10-arm64-boot-vendor-p291-30m-from-49338197758
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" >/dev/null
+          mkdir -p .cache/lineage17-release
+          gh release download "$RELEASE_TAG" --pattern SHA256SUMS --dir .cache/lineage17-release
+          cp candidate-output/system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz .cache/lineage17-release/
+          cp candidate-output/COMPATIBILITY.json candidate-output/README.fa.md .cache/lineage17-release/
+          cp .cache/lineage17-release/SHA256SUMS .cache/lineage17-release/SHA256SUMS.previous
+          cat .cache/lineage17-release/SHA256SUMS.previous > .cache/lineage17-release/SHA256SUMS
+          (cd .cache/lineage17-release && sha256sum system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz COMPATIBILITY.json README.fa.md >> SHA256SUMS)
+          cat > .cache/lineage17-release-notes.md <<'EOF'
+          Android 10 ARM64 P291 experimental images — NOT FOR FLASH.
+
+          The release contains a 30 MiB boot candidate, two alternative 320 MiB vendor candidates (dual-ABI and strict-ARM64), and an unofficial LineageOS 17.1 / Android 10 AArch64 A-only system candidate using upstream avS (includes superuser). The system source is a 2021 third-party GSI, not a fresh source build.
+
+          Source checksums and static Android/ELF/VINTF inventory are attached. AVB/footer handling and partition fit are documented in COMPATIBILITY.json. The system, boot and vendor have not been boot-tested together. The vendor dependency audit used slim AOSP 10, not this LineageOS system; cross-image compatibility is not established. Hardware functions remain untested.
+
+          No device image has been written or booted. ready_for_flash=false. Do not flash based only on this static candidate.
+          EOF
+          gh release upload "$RELEASE_TAG" \
+            .cache/lineage17-release/system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz \
+            .cache/lineage17-release/COMPATIBILITY.json \
+            .cache/lineage17-release/README.fa.md \
+            .cache/lineage17-release/SHA256SUMS --clobber
+          gh release edit "$RELEASE_TAG" --notes-file .cache/lineage17-release-notes.md
       - name: Remove working images including raw stock vendor
         if: always()
         run: rm -rf -- .cache/lineage17-prepare candidate-output

@@ -171,11 +171,31 @@ def fstab_system(data, allow_absent=False):
     return entries[0]
 
 
+def recorded_dt_mount_policy():
+    policy = json.loads(Path('config/stock-system-mount-policy.json').read_text())
+    boot = json.loads(Path('config/stock-boot-profile.json').read_text())
+    if (policy['source_boot_sha256'] != boot['boot_sha256'] or
+            policy['source_second_sha256'] != boot['second_sha256']):
+        raise ValueError('DTB mount-policy provenance does not match stock boot')
+    entries = policy['system_entries']
+    comparable = [{k: v for k, v in item.items() if k in
+                   ('mountpoint', 'fstype', 'mount_flags', 'fs_mgr_flags', 'verification_requested')}
+                  for item in entries]
+    if len(comparable) != 3 or any(item != comparable[0] for item in comparable):
+        raise ValueError('All three stock DTBs must agree on system mount policy')
+    return comparable[0]
+
+
 def vendor_inspection(work, expected):
     event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
     file_id = event.get('inputs', {}).get('stock_vendor_id', '')
     if not isinstance(file_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{10,200}', file_id):
-        raise ValueError('A temporarily public stock vendor ID is required for fstab inspection')
+        entry = recorded_dt_mount_policy()
+        return {'system_fstab': entry,
+                'mount_policy_source': 'three hash-linked stock boot DTBs; raw-device/runtime policy remains unverified',
+                'fstab_sha256': None, 'manifest_target_level': None,
+                'stock_vendor_modified': False, 'raw_stock_vendor_in_artifact': False,
+                'stock_vendor_downloaded': False}
     directory = work / 'stock'
     public_download(directory, expected, 'vendor.img', file_id)
     image = directory / 'vendor.img'
@@ -185,18 +205,7 @@ def vendor_inspection(work, expected):
     entry = fstab_system(fstab, allow_absent=True)
     policy_source = 'hash-verified stock vendor fstab'
     if entry is None:
-        policy = json.loads(Path('config/stock-system-mount-policy.json').read_text())
-        boot = json.loads(Path('config/stock-boot-profile.json').read_text())
-        if (policy['source_boot_sha256'] != boot['boot_sha256'] or
-                policy['source_second_sha256'] != boot['second_sha256']):
-            raise ValueError('DTB mount-policy provenance does not match stock boot')
-        entries = policy['system_entries']
-        comparable = [{k: v for k, v in item.items() if k in
-                       ('mountpoint', 'fstype', 'mount_flags', 'fs_mgr_flags', 'verification_requested')}
-                      for item in entries]
-        if len(comparable) != 3 or any(item != comparable[0] for item in comparable):
-            raise ValueError('All three stock DTBs must agree on system mount policy')
-        entry = comparable[0]
+        entry = recorded_dt_mount_policy()
         policy_source = 'vendor has no system entry; all three hash-linked stock boot DTBs agree'
     manifest = read_metadata(image, '/etc/vintf/manifest.xml')
     if b'<!DOCTYPE' in manifest.upper() or b'<!ENTITY' in manifest.upper():
@@ -222,7 +231,7 @@ def inspect_vintf(image):
     result = {'manifests': {}, 'compatibility_matrices': {}}
     for label, paths in (('manifests', manifests), ('compatibility_matrices', matrices)):
         for path in paths:
-            data = read_metadata(image, path)
+            data = read_metadata_resolved(image, path)
             if not data:
                 continue
             if b'<!DOCTYPE' in data.upper() or b'<!ENTITY' in data.upper():
@@ -248,11 +257,14 @@ def read_symlink_target(image, path):
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
     with tempfile.TemporaryFile() as output:
-        result = subprocess.run(
-            ['debugfs', '-R', f'stat {path}', str(image)],
-            stdout=output, stderr=subprocess.DEVNULL, timeout=20,
-            check=False, preexec_fn=child_limits,
-        )
+        try:
+            result = subprocess.run(
+                ['debugfs', '-R', f'stat {path}', str(image)],
+                stdout=output, stderr=subprocess.DEVNULL, timeout=20,
+                check=False, preexec_fn=child_limits,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
         if result.returncode:
             return None
         output.seek(0)
@@ -264,10 +276,40 @@ def read_symlink_target(image, path):
     return target if len(target) <= 256 and re.fullmatch(r'[A-Za-z0-9._+/-]+', target) else None
 
 
+def resolve_ext_path(image, internal_path):
+    """Resolve fixed ext4 paths across a bounded chain of fast symlinks."""
+    if not internal_path.startswith('/'):
+        return None
+    path = posixpath.normpath(internal_path)
+    for _ in range(16):
+        parts = [part for part in path.split('/') if part]
+        changed = False
+        for index, component in enumerate(parts):
+            prefix = '/' + '/'.join(parts[:index + 1])
+            target = read_symlink_target(image, prefix)
+            if not target:
+                continue
+            target_path = target if target.startswith('/') else posixpath.join(posixpath.dirname(prefix), target)
+            suffix = parts[index + 1:]
+            path = posixpath.normpath(posixpath.join(target_path, *suffix))
+            if not path.startswith('/') or path == '/..' or path.startswith('/../'):
+                return None
+            changed = True
+            break
+        if not changed:
+            return path
+    return None
+
+
+def read_metadata_resolved(image, internal_path):
+    path = resolve_ext_path(image, internal_path)
+    return read_metadata(image, path) if path else b''
+
+
 def read_elf_with_links(image, candidates):
     """Read one fixed-path ELF, resolving only bounded, sanitized symlink targets."""
     for initial in candidates:
-        path = initial
+        path = resolve_ext_path(image, initial) or initial
         seen = set()
         for _ in range(8):
             if path in seen:
@@ -296,7 +338,7 @@ def read_elf_with_links(image, candidates):
 def safe_elf_path_diagnostics(image, candidates):
     results = []
     for candidate in candidates:
-        data = read_metadata(image, candidate)
+        data = read_metadata_resolved(image, candidate)
         info = elf_probe(data)
         if info:
             state = f"elf{info['bits']}-machine{info['machine']}"
@@ -348,10 +390,13 @@ def read_runtime_apex_linker(image):
     # Some Android 10 vendor builds suffix preinstalled APEX package filenames.
     for directory in ('/apex', '/system/apex', '/system_ext/apex', '/product/apex',
                       '/system_root/system/apex', '/system_root/system_ext/apex'):
+        resolved_directory = resolve_ext_path(image, directory)
+        if not resolved_directory:
+            continue
         with tempfile.TemporaryFile() as listing:
             try:
                 result = subprocess.run(
-                    ['debugfs', '-R', f'ls -l {directory}', str(image)],
+                    ['debugfs', '-R', f'ls -l {resolved_directory}', str(image)],
                     stdout=listing, stderr=subprocess.DEVNULL, timeout=20,
                     check=False, preexec_fn=listing_limits,
                 )
@@ -359,19 +404,27 @@ def read_runtime_apex_linker(image):
                     listing.seek(0)
                     text = listing.read(2 * 1024 * 1024).decode('ascii', errors='ignore')
                     for name in re.findall(r'(?m)(?:^|\s)(com\.android\.runtime[\w.@+-]*\.apex)$', text):
-                        apex_paths.append(directory.rstrip('/') + '/' + name)
+                        apex_paths.append(resolved_directory.rstrip('/') + '/' + name)
             except (OSError, subprocess.TimeoutExpired):
                 pass
     apex_paths = tuple(dict.fromkeys(apex_paths))
     scan = []
     for apex_path in apex_paths:
+        resolved_apex = resolve_ext_path(image, apex_path)
+        if not resolved_apex:
+            scan.append('invalid-path')
+            continue
         with tempfile.TemporaryDirectory(prefix='lineage17-apex-') as temp_dir:
             archive_path = Path(temp_dir) / 'runtime.apex'
-            result = subprocess.run(
-                ['debugfs', '-R', f'dump {apex_path} {archive_path}', str(image)],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
-                check=False, preexec_fn=child_limits,
-            )
+            try:
+                result = subprocess.run(
+                    ['debugfs', '-R', f'dump {resolved_apex} {archive_path}', str(image)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
+                    check=False, preexec_fn=child_limits,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                scan.append('missing')
+                continue
             if result.returncode or not archive_path.is_file():
                 scan.append('missing')
                 continue
@@ -414,14 +467,14 @@ def inspect_android(image, spec=None):
     expected_bits = spec.get('userspace_elf_bits_required', 32)
     expected_machine = spec.get('userspace_elf_machine_required', 40)
     properties, paths = {}, []
-    root_properties = read_metadata(image, '/build.prop')
+    root_properties = read_metadata_resolved(image, '/build.prop')
     if not root_properties:
         raise ValueError('Not the required A-only/non-SAR system filesystem layout')
     allowed = {'ro.build.version.sdk', 'ro.build.version.release', 'ro.lineage.version',
                'ro.product.cpu.abilist', 'ro.product.cpu.abilist32', 'ro.product.cpu.abilist64',
                'ro.build.version.security_patch', 'ro.build.system_root_image'}
     for path in PROPS:
-        data = read_metadata(image, path)
+        data = read_metadata_resolved(image, path)
         if data:
             paths.append(path)
         for line in data.decode('utf-8', errors='replace').splitlines():
@@ -443,7 +496,7 @@ def inspect_android(image, spec=None):
     else:
         library_paths = ('/lib/libbinder.so', '/system/lib/libbinder.so')
     library_path, library = next(
-        ((path, data) for path in library_paths if (data := read_metadata(image, path))),
+        ((path, data) for path in library_paths if (data := read_metadata_resolved(image, path))),
         (None, b''),
     )
     elf = elf_probe(library)
@@ -478,8 +531,8 @@ def inspect_android(image, spec=None):
             '/etc/init/hw/init.zygote64.rc', '/etc/init/init.zygote64.rc',
             '/system/etc/init/hw/init.zygote64_32.rc', '/system/etc/init/hw/init.zygote64.rc',
         )
-        zygote_rc = next(((path, read_metadata(image, path)) for path in zygote_rc_paths
-                          if read_metadata(image, path)), (None, b''))
+        zygote_rc = next(((path, read_metadata_resolved(image, path)) for path in zygote_rc_paths
+                          if read_metadata_resolved(image, path)), (None, b''))
         if not zygote_rc[1] or b'app_process64' not in zygote_rc[1] or b'zygote' not in zygote_rc[1]:
             raise ValueError('AArch64 system lacks a recognizable 64-bit zygote init RC')
         critical_elfs['zygote_init_rc'] = {'path': zygote_rc[0],
