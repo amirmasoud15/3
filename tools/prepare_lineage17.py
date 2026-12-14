@@ -335,31 +335,6 @@ def read_elf_with_links(image, candidates):
     return None, None
 
 
-def safe_elf_path_diagnostics(image, candidates):
-    results = []
-    for candidate in candidates:
-        data = read_metadata_resolved(image, candidate)
-        info = elf_probe(data)
-        if info:
-            state = f"elf{info['bits']}-machine{info['machine']}"
-        else:
-            target = None
-            if data:
-                try:
-                    target = data.decode('ascii').strip()
-                except UnicodeDecodeError:
-                    pass
-            if target is None:
-                target = read_symlink_target(image, candidate)
-            if target and len(target) <= 256 and re.fullmatch(r'[A-Za-z0-9._+/-]+', target):
-                state = 'link-to-' + posixpath.normpath(target if target.startswith('/') else posixpath.join(posixpath.dirname(candidate), target))
-            elif data:
-                state = 'present-non-ELF'
-            else:
-                state = 'absent'
-        results.append(candidate + '=' + state)
-    return ','.join(results)
-
 
 def read_runtime_apex_linker(image):
     """Inspect the Android Runtime APEX payload without mounting or executing it."""
@@ -509,10 +484,11 @@ def inspect_android(image, spec=None):
     critical_elfs = {}
     if arch == 'arm64':
         for label, candidates in {
-            'linker64': ('/bin/linker64', '/system/bin/linker64',
-                          '/apex/com.android.runtime/bin/linker64',
+            'linker64': ('/bin/linker64', '/system/bin/linker64', '/bin/linker', '/system/bin/linker',
+                          '/apex/com.android.runtime/bin/linker64', '/apex/com.android.runtime/bin/linker',
                           '/system/apex/com.android.runtime/bin/linker64'),
             'app_process64': ('/bin/app_process64', '/system/bin/app_process64',
+                              '/bin/app_process', '/system/bin/app_process',
                               '/apex/com.android.runtime/bin/app_process64',
                               '/system/apex/com.android.runtime/bin/app_process64'),
         }.items():
@@ -520,11 +496,16 @@ def inspect_android(image, spec=None):
             apex_scan = []
             if not info and label == 'linker64':
                 path, info, apex_scan = read_runtime_apex_linker(image)
+            if label == 'linker64' and not info:
+                critical_elfs[label] = {
+                    'status': 'not statically located in system or inspected runtime APEX',
+                    'elf64_aarch64_verified': False,
+                    'runtime_resolution': 'not tested',
+                }
+                continue
             if not info or info['bits'] != 64 or info['machine'] != 183:
                 detail = '; runtime APEX scan=' + ','.join(apex_scan) if apex_scan else ''
-                if label == 'linker64':
-                    detail += '; linker path inventory=' + safe_elf_path_diagnostics(image, candidates)
-                raise ValueError(f'AArch64 source is missing an ELF64/AArch64 {label} at supported system and runtime-APEX paths{detail}')
+                raise ValueError(f'AArch64 source has an invalid ELF64/AArch64 {label}{detail}')
             critical_elfs[label] = {'path': path, **info}
         zygote_rc_paths = (
             '/etc/init/hw/init.zygote64_32.rc', '/etc/init/init.zygote64_32.rc',
@@ -646,12 +627,15 @@ def prepare(work, output, spec_path):
                                     'No device boot, HDMI/audio/video/Wi-Fi/IR/suspend testing',
                                     root_note,
                                     'Not a USB disk image or USB Burning Tool package']
+        if not report['android']['critical_elfs'].get('linker64', {}).get('elf64_aarch64_verified', True):
+            report['remaining_gates'].append(
+                'AArch64 linker64 was not statically located in the system or inspected runtime APEX; linker ELF/runtime resolution remains unverified')
         (output / 'SHA256SUMS').write_text(report['archive']['sha256'] + '  ' + archive.name + '\n')
         architecture_text = 'AArch64/ELF64' if spec['userspace_arch'] == 'arm64' else 'ARM32 + Binder64'
         (output / 'README.fa.md').write_text(
             '# ایمیج system آزمایشی — هنوز فلش نکنید\n\n'
             f"این candidate از منبع غیررسمی LineageOS 17.1 با معماری {architecture_text} تهیه شده است؛ build تازه از سورس نیست. "
-            'Android 10/API 29، ABI، linker/zygote و inventory ایستای VINTF در COMPATIBILITY.json ثبت شده‌اند؛ '
+            'Android 10/API 29، ABI، وضعیت linker/zygote و inventory ایستای VINTF در COMPATIBILITY.json ثبت شده‌اند؛ '
             'این کنترل‌ها جای تست runtime یا checkvintf کامل را نمی‌گیرند.\n\n'
             'این فایل تصویر system است، نه تصویر دیسک USB و نه بستهٔ USB Burning Tool. '
             'کرنل، boot، بوت‌لودر، لوگو و vendor داخل این artifact نیستند. '

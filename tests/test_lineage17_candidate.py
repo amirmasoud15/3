@@ -284,6 +284,31 @@ class Lineage17PreparationTests(unittest.TestCase):
         self.assertEqual(scan[-1], 'linker-found')
         self.assertEqual((info['bits'], info['machine']), (64, 183))
 
+    def test_unlocated_linker_is_reported_without_claiming_verification(self):
+        def elf64(machine=183):
+            data = bytearray(64)
+            data[:7] = b'\x7fELF' + bytes((2, 1, 1))
+            struct.pack_into('<H', data, 18, machine)
+            return bytes(data)
+        files = {
+            '/build.prop': (b'ro.build.version.sdk=29\nro.build.version.release=10\n'
+                            b'ro.lineage.version=17.1-test\n'
+                            b'ro.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\n'
+                            b'ro.product.cpu.abilist64=arm64-v8a\n'),
+            '/lib64/libbinder.so': elf64(),
+            '/bin/app_process64': elf64(),
+            '/etc/init/hw/init.zygote64_32.rc': b'service zygote /system/bin/app_process64\n',
+            '/etc/vintf/manifest.xml': b'<manifest target-level="3"/>',
+            '/etc/vintf/compatibility_matrix.5.xml': b'<compatibility-matrix level="5"/>',
+        }
+        with patch.object(preparation, 'read_metadata', side_effect=lambda _image, path: files.get(path, b'')):
+            report = preparation.inspect_android(Path('synthetic.img'), {
+                'userspace_arch': 'arm64', 'userspace_elf_bits_required': 64,
+                'userspace_elf_machine_required': 183,
+            })
+        self.assertEqual(report['critical_elfs']['app_process64']['machine'], 183)
+        self.assertFalse(report['critical_elfs']['linker64']['elf64_aarch64_verified'])
+
     def test_arm64_candidate_rejects_missing_arm64_abilist(self):
         def elf64():
             data = bytearray(64)
