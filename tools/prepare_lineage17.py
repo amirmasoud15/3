@@ -222,11 +222,14 @@ def vendor_inspection(work, expected):
 def inspect_vintf(image):
     manifests = (
         '/etc/vintf/manifest.xml', '/etc/manifest.xml',
-        '/system/etc/vintf/manifest.xml',
+        '/etc/vintf/manifest/manifest.xml',
+        '/system/etc/vintf/manifest.xml', '/system/etc/vintf/manifest/manifest.xml',
     )
     matrices = (
         '/etc/vintf/compatibility_matrix.xml', '/etc/vintf/compatibility_matrix.5.xml',
+        '/etc/vintf/compatibility_matrix.6.xml', '/etc/vintf/compatibility_matrix.7.xml',
         '/etc/compatibility_matrix.xml', '/system/etc/vintf/compatibility_matrix.xml',
+        '/system/etc/vintf/compatibility_matrix.5.xml', '/system/etc/vintf/compatibility_matrix.6.xml',
     )
     result = {'manifests': {}, 'compatibility_matrices': {}}
     for label, paths in (('manifests', manifests), ('compatibility_matrices', matrices)):
@@ -243,8 +246,12 @@ def inspect_vintf(image):
                 'target_level': root.get('target-level'),
                 'hal_count': sum(1 for node in root.iter() if node.tag.split('}')[-1] == 'hal'),
             }
-    if not result['manifests'] or not result['compatibility_matrices']:
-        raise ValueError('System VINTF manifest and compatibility matrix must both be present')
+    result['missing_categories'] = []
+    if not result['manifests']:
+        result['missing_categories'].append('system/framework VINTF manifest not found at supported paths')
+    if not result['compatibility_matrices']:
+        result['missing_categories'].append('framework compatibility matrix not found at supported paths')
+    result['complete_static_inventory'] = not result['missing_categories']
     return result
 
 
@@ -641,6 +648,8 @@ def prepare(work, output, spec_path):
         if not report['android']['critical_elfs'].get('zygote_init_rc', {}).get('verified', True):
             report['remaining_gates'].append(
                 '64-bit zygote init RC was not found at supported static paths; runtime zygote configuration remains unverified')
+        if not report['android']['vintf_static_inventory'].get('complete_static_inventory', False):
+            report['remaining_gates'].extend(report['android']['vintf_static_inventory']['missing_categories'])
         (output / 'SHA256SUMS').write_text(report['archive']['sha256'] + '  ' + archive.name + '\n')
         architecture_text = 'AArch64/ELF64' if spec['userspace_arch'] == 'arm64' else 'ARM32 + Binder64'
         (output / 'README.fa.md').write_text(

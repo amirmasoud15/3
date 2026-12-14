@@ -308,6 +308,12 @@ class Lineage17PreparationTests(unittest.TestCase):
         self.assertFalse(report['critical_elfs']['linker64']['elf64_aarch64_verified'])
         self.assertFalse(report['critical_elfs']['zygote_init_rc']['verified'])
 
+    def test_missing_vintf_is_reported_as_an_explicit_static_gate(self):
+        with patch.object(preparation, 'read_metadata', return_value=b''):
+            report = preparation.inspect_vintf(Path('synthetic.img'))
+        self.assertFalse(report['complete_static_inventory'])
+        self.assertEqual(len(report['missing_categories']), 2)
+
     def test_arm64_candidate_rejects_missing_arm64_abilist(self):
         def elf64():
             data = bytearray(64)
