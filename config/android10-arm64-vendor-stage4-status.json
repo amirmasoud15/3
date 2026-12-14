@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "stage": 4,
+  "name": "Android 10 ARM64 vendor audit/build",
+  "status": "blocked_pending_vendor_source_and_kernel_module_abi_evidence",
+  "requested_target": {
+    "partition_bytes": 335544320,
+    "userspace_goal": "AArch64-capable vendor for Android 10 / LineageOS 17.1",
+    "device_tested": false,
+    "ready_for_flash": false
+  },
+  "source_vendor": {
+    "drive_name": "vendor.img",
+    "drive_id": "1t9u4fTTF3EgpxFtkxwKEAEZbg4zqiShZ",
+    "expected_bytes": 335544320,
+    "expected_md5": "42a5ef9a81c1882be3e71fa7eff12d72",
+    "downloaded": false,
+    "blocker": "Google Drive connector refused the 320-MiB file because its per-file workspace limit is 100 MiB. No source bytes were received, so the real image could not be audited or used as a build base."
+  },
+  "local_build_inputs": {
+    "vendor_tree_or_image_available": false,
+    "matching_android10_system_image_available": false,
+    "hal_overlay_binaries_available": false,
+    "kernel_module_archive_available": "deliverables/stock-arm64-4.9.113/modules-ARM64-stripped.tar.gz (39 ELF64 modules)",
+    "kernel_module_symvers_available": "deliverables/stock-arm64-4.9.113/Module.symvers"
+  },
+  "kernel_compatibility_gate": {
+    "boot_candidate_kernel_raw_bytes": 24223752,
+    "boot_candidate_kernel_raw_sha256": "e4ec1c73c997864a8eb6d03a2986f394fba71b0634b34dcd147b6dc588ea3b59",
+    "boot_candidate_linux_release_string": "4.9.113",
+    "repository_arm64_kernel_raw_bytes": 32999936,
+    "repository_arm64_kernel_raw_sha256": "45782f4e540e177070794b66d6afe92ff146337081f34f529a029d50274dc5f3",
+    "repository_modules_manifest": "deliverables/stock-arm64-4.9.113/manifest.json",
+    "same_kernel_binary": false,
+    "exact_target_kernel_module_abi_confirmed": false,
+    "assessment": "A shared 4.9.113 version string is insufficient to assert module compatibility. The supplied candidate boot kernel differs byte-for-byte from the repository kernel whose module bundle is available; matching source-build Module.symvers/config/module bundle for the boot kernel has not been supplied. This does not prove incompatibility, but blocks a compatibility claim."
+  },
+  "prior_public_build_metadata": {
+    "release_tag": "android10-arm64-exp-48969034594",
+    "run_id": 48969034594,
+    "reported_dual_abi_vendor_raw_bytes": 335544320,
+    "reported_dual_abi_vendor_xz_bytes": 112116072,
+    "dual_abi_release_notes_report": "35 ELF64 .ko, 23 ELF64 HALs, 64-bit Mali-450 r8p0, retains stock 32-bit binderized HALs",
+    "reported_strict_vendor_raw_bytes": 335544320,
+    "reported_strict_vendor_xz_bytes": 111518840,
+    "strict_release_notes_report": "strict-arm64 variant claims zero ELF32 files",
+    "current_image_downloaded_or_reaudited": false,
+    "hardware_tested": false,
+    "assessment": "Historical public metadata only. Binary and audit JSON downloads failed because the signed release asset host was unreachable from this workspace; it is not treated as a current verified deliverable."
+  },
+  "work_performed": {
+    "build_tool_reviewed": "tools/build_vendor_arm64.py",
+    "real_vendor_image_audit_run": false,
+    "real_vendor_image_built": false,
+    "synthetic_builder_tests": 12,
+    "synthetic_builder_tests_passed": 12,
+    "synthetic_tests_are_not_real_vendor_validation": true,
+    "device_written": false,
+    "device_tested": false,
+    "ready_for_flash": false
+  },
+  "inputs_needed_to_resume": [
+    "Provide the stock vendor.img as four or more chunks, each strictly below 100 MiB (80-MiB chunks are suitable), or attach the file/chunks directly to the workspace. Keep it private; no public sharing is needed.",
+    "Provide the exact build's ARM64 kernel module archive and Module.symvers/config that correspond to the kernel inside the current 30-MiB boot candidate, or authorize a future boot/kernel rebuild against the repository's available 4.9.113 kernel/module set."
+  ],
+  "outputs_created": [],
+  "source_vendor_modified": false,
+  "device_written": false,
+  "ready_for_flash": false
+}

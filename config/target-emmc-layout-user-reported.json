@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "scope": "Arithmetic normalization of user-pasted ampart layout string; this is not a raw MPT dump and its checksum/version were not supplied.",
+  "provenance": "User messages, 2026-12-14: ampart partition string followed by a full per-partition offset/size/hex/end/512-byte-sector table pasted in chat.",
+  "units": {
+    "M": "MiB",
+    "G": "GiB",
+    "inferred_from": "All entries align to MiB and the end exactly matches the known 14,910-MiB backup/device capacity. Confirm with ampart on the target device."
+  },
+  "device_capacity_bytes": 15634268160,
+  "mpt_offset_bytes": 37748736,
+  "partition_count": 20,
+  "partitions": [
+    {
+      "name": "bootloader",
+      "offset_bytes": 0,
+      "size_bytes": 4194304,
+      "flags": 0
+    },
+    {
+      "name": "reserved",
+      "offset_bytes": 37748736,
+      "size_bytes": 67108864,
+      "flags": 0
+    },
+    {
+      "name": "cache",
+      "offset_bytes": 113246208,
+      "size_bytes": 1174405120,
+      "flags": 2
+    },
+    {
+      "name": "env",
+      "offset_bytes": 1296039936,
+      "size_bytes": 8388608,
+      "flags": 0
+    },
+    {
+      "name": "logo",
+      "offset_bytes": 1312817152,
+      "size_bytes": 8388608,
+      "flags": 1
+    },
+    {
+      "name": "recovery",
+      "offset_bytes": 1329594368,
+      "size_bytes": 25165824,
+      "flags": 1
+    },
+    {
+      "name": "misc",
+      "offset_bytes": 1363148800,
+      "size_bytes": 8388608,
+      "flags": 1
+    },
+    {
+      "name": "dtbo",
+      "offset_bytes": 1379926016,
+      "size_bytes": 8388608,
+      "flags": 1
+    },
+    {
+      "name": "cri_data",
+      "offset_bytes": 1396703232,
+      "size_bytes": 8388608,
+      "flags": 2
+    },
+    {
+      "name": "param",
+      "offset_bytes": 1413480448,
+      "size_bytes": 16777216,
+      "flags": 2
+    },
+    {
+      "name": "boot",
+      "offset_bytes": 1438646272,
+      "size_bytes": 31457280,
+      "flags": 1
+    },
+    {
+      "name": "rsv",
+      "offset_bytes": 1478492160,
+      "size_bytes": 16777216,
+      "flags": 1
+    },
+    {
+      "name": "metadata",
+      "offset_bytes": 1503657984,
+      "size_bytes": 16777216,
+      "flags": 1
+    },
+    {
+      "name": "vbmeta",
+      "offset_bytes": 1528823808,
+      "size_bytes": 2097152,
+      "flags": 1
+    },
+    {
+      "name": "tee",
+      "offset_bytes": 1539309568,
+      "size_bytes": 33554432,
+      "flags": 1
+    },
+    {
+      "name": "vendor",
+      "offset_bytes": 1581252608,
+      "size_bytes": 335544320,
+      "flags": 1
+    },
+    {
+      "name": "odm",
+      "offset_bytes": 1925185536,
+      "size_bytes": 134217728,
+      "flags": 1
+    },
+    {
+      "name": "system",
+      "offset_bytes": 2067791872,
+      "size_bytes": 3221225472,
+      "flags": 1
+    },
+    {
+      "name": "product",
+      "offset_bytes": 5297405952,
+      "size_bytes": 134217728,
+      "flags": 1
+    },
+    {
+      "name": "data",
+      "offset_bytes": 5440012288,
+      "size_bytes": 10194255872,
+      "flags": 4
+    }
+  ],
+  "layout_sha256": "b1cf27105647e6a8f0424b348ff967241f5117045de66382ab8143164d8a39a2",
+  "arithmetic_checks": {
+    "unique_names": true,
+    "non_overlapping": true,
+    "all_offsets_and_sizes_mib_aligned": true,
+    "last_partition_end_bytes": 15634268160,
+    "slack_bytes": 0
+  },
+  "target_sizes": {
+    "boot_bytes": 31457280,
+    "system_bytes": 3221225472,
+    "vendor_bytes": 335544320,
+    "boot_offset_bytes": 1438646272,
+    "system_offset_bytes": 2067791872,
+    "vendor_offset_bytes": 1581252608
+  },
+  "mpt_metadata": {
+    "version": null,
+    "checksum": null,
+    "raw_table_sha256": null,
+    "sector_size_bytes_from_user_table": 512,
+    "partition_addresses_cross_checked_against_user_table": true,
+    "validated_from_raw_device": false,
+    "physical_device_identity_confirmed": false
+  },
+  "writes_performed": false,
+  "repartition_approved": false,
+  "flash_approved": false
+}

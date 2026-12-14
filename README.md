@@ -14,6 +14,8 @@ Read-only tooling for investigating the stock Amlogic Android images and experim
 - Verified HAL/IR/keylayout evidence: `config/stock-hardware-profile.json`
 - Android 10 port requirements and release gates: `config/lineage17-port.json`
 - [Verified intake findings and remaining compatibility gates](docs/stock-firmware-intake.md)
+- [Latest Drive ARM64/Android 10 DTB review and P291/2G boot candidate](docs/arm64-android10-dtb-candidate.fa.md)
+- [مرحله‌بندی ساخت boot/vendor/system برای هدف ۶۴بیتی](docs/android10-arm64-three-images-plan.fa.md)
 - Workflow: `.github/workflows/stock-firmware-intake.yml`
 
 No flashable firmware or working LineageOS build is claimed. Raw firmware, account keys and personal-data partitions must not be committed.
@@ -46,6 +48,7 @@ SHA-256 آرشیو `eb2e344d…` و پیکربندی AArch32 روی `arch/arm/co
 این درخت **سورس دقیق استوک 4.9.113 نیست** و DTهای GXLX/GXLX2 (`p291`, `p271`) را
 ندارد. دانلود و تأیید هش، بیلد ARM32 یا تأیید بوت روی دستگاه محسوب نمی‌شود.
 
+- [خط پایهٔ تمیز LineageOS 4.9.113 برای کار Android 10/P291](docs/lineageos-4.9-kernel-baseline.fa.md)؛ submodule مستقل `kernel/lineageos-4.9-android10/`.
 - [دانگرید سورس کرنل به ۴.۹.۱۱۳ و پورت آن](docs/stock-arm32-source-downgrade.fa.md):
   بیس سورس، بک‌پورت‌های Pie، پورت کامل GXLX2 (`0x2A`/`ic_type=16`)، ماژول واقعی `hdr10_tmo_alg.ko`، خروجی‌های مستقیم `deliverables/stock-arm32-4.9.113/`، سورس ویرایش‌شده در `source/stock-arm32-4.9.113/` و ساخت `boot.img`/بکاپ `/ddbr` با دستور خالص `git` (`tools/build_ddbr_boot_from_git.py`).
 - [کرنل ۳۲بیتی شبیه استوکِ Drive و بیلد Droidspaces](docs/stock-arm32-alignment.fa.md):
