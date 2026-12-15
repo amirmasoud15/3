@@ -1,0 +1,91 @@
+name: Publish P291 ARM64 DTB static draft
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-p291-arm64-dtb-draft
+  cancel-in-progress: false
+
+jobs:
+  publish-dtb-draft:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Verify DTB, source, and static-audit sidecars
+        working-directory: ports/android10-arm64/dts/release-assets
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS-DTB-DRAFT.txt
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          m = json.loads(Path('gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.json').read_text())
+          assert m['target_selector'] == ['gxlx2', 'p291', '2g']
+          assert m['build']['output_sha256'] == 'ae0d1b0a0d3fa42b95aa310f36d30323db90b0bbabb8ff8f41155ac47393dcbd'
+          assert m['device_tested'] is False
+          assert m['ready_for_flash'] is False
+          assert m['included_in_current_release_boot_image'] is False
+          assert m['static_verification']['dtc_errors'] == 0
+          assert m['static_verification']['dtc_warnings'] == 45
+          print('Target, pinned hash, static-only status, and limitations verified.')
+          PY
+
+      - name: Append standalone DTB assets to the existing prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=android10-arm64-boot-vendor-p291-30m-from-49338197758
+          gh release view "$TAG" --json isDraft,isPrerelease > /tmp/release-state.json
+          python3 - <<'PY'
+          import json
+          x = json.load(open('/tmp/release-state.json'))
+          if x.get('isDraft') or not x.get('isPrerelease'):
+              raise SystemExit('Refusing to append experimental DTB to a draft or non-prerelease release')
+          PY
+          ASSETS=(
+            ports/android10-arm64/dts/release-assets/gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.dtb
+            ports/android10-arm64/dts/release-assets/gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.dts
+            ports/android10-arm64/dts/release-assets/gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.json
+            ports/android10-arm64/dts/release-assets/gxlx2_p291_2g-arm64-dtb-static-verification.json
+            ports/android10-arm64/dts/release-assets/README-gxlx2_p291_2g-arm64-DTB-DRAFT.txt
+            ports/android10-arm64/dts/release-assets/SHA256SUMS-DTB-DRAFT.txt
+          )
+          gh release view "$TAG" --json assets --jq '[.assets[].name] | .[]' > /tmp/release-assets.txt
+          existing_count=0
+          for path in "${ASSETS[@]}"; do
+            name="${path##*/}"
+            if grep -Fxq "$name" /tmp/release-assets.txt; then
+              existing_count=$((existing_count + 1))
+            fi
+          done
+          if [[ "$existing_count" -eq 0 ]]; then
+            gh release upload "$TAG" "${ASSETS[@]}"
+          elif [[ "$existing_count" -eq "${#ASSETS[@]}" ]]; then
+            mkdir -p /tmp/dtb-release-check
+            gh release download "$TAG" \
+              --pattern 'gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.dtb' \
+              --pattern 'gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.dts' \
+              --pattern 'gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.json' \
+              --pattern 'gxlx2_p291_2g-arm64-dtb-static-verification.json' \
+              --pattern 'README-gxlx2_p291_2g-arm64-DTB-DRAFT.txt' \
+              --pattern 'SHA256SUMS-DTB-DRAFT.txt' \
+              --dir /tmp/dtb-release-check
+            (cd /tmp/dtb-release-check && sha256sum -c SHA256SUMS-DTB-DRAFT.txt)
+          else
+            echo "Refusing partial/ambiguous existing DTB asset set ($existing_count of ${#ASSETS[@]}); no overwrite attempted." >&2
+            exit 1
+          fi
+
+          gh release view "$TAG" --json body --jq .body > /tmp/release-notes.md
+          if ! grep -Fq 'P291 / GXLX2 ARM64 standalone DTB draft' /tmp/release-notes.md; then
+            printf '%s\n' '' '## P291 / GXLX2 ARM64 standalone DTB draft' '' 'A factory-derived ARM64 DTB is attached as a **standalone static draft for review only**. It is NOT FOR FLASH and is not integrated into or a replacement for the existing boot candidate. SHA-256: `ae0d1b0a0d3fa42b95aa310f36d30323db90b0bbabb8ff8f41155ac47393dcbd`. The source DTS, static-verification report, and checksum list are attached alongside it. DTC emitted 45 legacy warnings and no errors. GXLX2 board boot/runtime, live DT readback, board-specific IRQ/clock/reset, secure-memory/loader behavior, and full driver integration remain unverified. `device_tested=false`; `ready_for_flash=false`.' >> /tmp/release-notes.md
+            gh release edit "$TAG" --notes-file /tmp/release-notes.md
+          fi

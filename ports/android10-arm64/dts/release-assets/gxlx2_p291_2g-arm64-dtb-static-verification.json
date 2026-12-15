@@ -1,0 +1,16 @@
+{
+  "alloc_ranges_preserved": 3,
+  "common_reg_tuples_preserved": 64,
+  "device_tested": false,
+  "draft_fdt_bytes": 60332,
+  "draft_fdt_sha256": "ae0d1b0a0d3fa42b95aa310f36d30323db90b0bbabb8ff8f41155ac47393dcbd",
+  "draft_nodes": 396,
+  "factory_fdt_sha256": "48efaa246e2b4d38c7954eff5ab34c4328dfd01ebb07a4cf82ec1f0ffce79c0a",
+  "factory_memory_interval_preserved": true,
+  "factory_nodes": 395,
+  "gpio_irq_node_matches_source_profile": true,
+  "ranges_mappings_preserved": 11,
+  "ready_for_flash": false,
+  "reserved_size_alignment_values_preserved": 55,
+  "saradc_arm64_resource_verified": true
+}
