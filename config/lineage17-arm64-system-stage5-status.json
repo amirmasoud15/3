@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "stage": 5,
+  "status": "lineage17_arm64_system_candidate_created_and_published; static_gates_incomplete; not_for_flash",
+  "target": {
+    "os": "LineageOS 17.1",
+    "android_release": "10",
+    "api": 29,
+    "userspace_architecture": "AArch64/ARM64 ELF64",
+    "system_partition_bytes": 3221225472,
+    "partition_layout_source": "config/target-emmc-layout-user-reported.json",
+    "layout_is_raw_device_attested": false
+  },
+  "catalog_discovery": {
+    "workflow_run_id": 49341707374,
+    "workflow_run_url": "https://github.com/amirmasoud15/3/actions/runs/49341707374",
+    "conclusion": "success",
+    "project": "andyyan-gsi",
+    "catalog_candidate_count_for_arm64": 1,
+    "selected_filename": "lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz",
+    "download_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-17.x/lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz/download",
+    "catalog_sha256": "636a5d7aed365d909abb00f02aff3fc4c547d98cd338e1781118756b08b550ac",
+    "catalog_sha1": "5c31fe13430ac869d8c68d87f6bb5cc34407390b",
+    "catalog_md5": "d4800a1aae8d01b84d89aa78acf8b81f",
+    "architecture_claim_from_filename_and_catalog": "AArch64 userspace; distinct from a64 ARM32 + Binder64",
+    "layout_claim": "A-only",
+    "upstream_root_variant": "S; includes superuser",
+    "publisher_signature_verified": false,
+    "image_downloaded_or_hash_verified_in_this_stage": false,
+    "candidate_built": false
+  },
+  "other_available_inputs": {
+    "existing_lineage17_candidate": "ARM32 with Binder64 (a64), not the requested AArch64 userspace",
+    "existing_aosp10_slim_system": "AArch64 but AOSP, not LineageOS 17.1",
+    "google_drive_system_img": "Stock Android SDK 28/system, not Android 10 LineageOS"
+  },
+  "checks_already_run": {
+    "lineage17_catalog_and_candidate_unit_tests": {
+      "passed": 25,
+      "skipped": 2,
+      "failed": 0
+    },
+    "full_local_test_suite": {
+      "passed": 641,
+      "skipped": 59,
+      "failed": 0
+    },
+    "github_candidate_workflow": "candidate created, attached to prerelease; source hashes matched; static compatibility gates remain incomplete"
+  },
+  "safety": {
+    "device_written": false,
+    "device_tested": false,
+    "ready_for_flash": false,
+    "boot_vendor_system_integration_tested": false,
+    "flash_permission_granted": false
+  },
+  "decision_needed": null,
+  "root_variant_decision": {
+    "selected": "upstream avS",
+    "includes_superuser": true,
+    "user_explicitly_selected": true
+  },
+  "source_verification": {
+    "workflow_run_id": 49356004754,
+    "workflow_run_url": "https://github.com/amirmasoud15/3/actions/runs/49356004754",
+    "conclusion": "success",
+    "filename": "lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz",
+    "compressed_bytes": 595093404,
+    "md5": "d4800a1aae8d01b84d89aa78acf8b81f",
+    "sha1": "5c31fe13430ac869d8c68d87f6bb5cc34407390b",
+    "sha256": "636a5d7aed365d909abb00f02aff3fc4c547d98cd338e1781118756b08b550ac",
+    "publisher_catalog_hashes_matched": true,
+    "publisher_signature_verified": false
+  },
+  "system_candidate": {
+    "status": "experimental-system-candidate-created",
+    "raw_bytes": 2003943424,
+    "raw_sha256": "6b8988e6207f595bb9d62e327166797cf1687a0a03f6262c297176e7b8fe6439",
+    "archive_filename": "system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz",
+    "archive_bytes": 658479180,
+    "archive_sha256": "e56bd765069603ff317ce3f9e6ef9ae1ca6939b5ac136290bfc635f11336fca8",
+    "fits_reported_3_gib_system_partition": true,
+    "filesystem_modified": false,
+    "upstream_avb_footer_preserved": true,
+    "lineage_release": "17.1-20210808-UNOFFICIAL",
+    "android_release": "10",
+    "api": 29,
+    "userspace_architecture": "AArch64/ARM64 ELF64",
+    "abi_list": "arm64-v8a,armeabi-v7a,armeabi",
+    "libbinder_elf": "ELF64 EM_AARCH64 (183)",
+    "app_process64_elf": "ELF64 EM_AARCH64 (183)",
+    "linker64_elf_verified": false,
+    "zygote_init_rc_verified": false,
+    "vintf_manifest_files_found": 1,
+    "vintf_manifest_hal_count": 11,
+    "framework_compatibility_matrix_found": false,
+    "formal_checkvintf_and_full_linker_dependency_closure": false
+  },
+  "release": {
+    "url": "https://github.com/amirmasoud15/3/releases/tag/android10-arm64-boot-vendor-p291-30m-from-49338197758",
+    "tag": "android10-arm64-boot-vendor-p291-30m-from-49338197758",
+    "status": "prerelease; includes exact 30 MiB boot candidate, dual-ABI and strict-ARM64 vendor candidates, and this LineageOS 17.1 AArch64 system candidate",
+    "candidate_workflow_run_id": 49356004754,
+    "metadata_refresh_run_id": 49357679640,
+    "device_tested": false,
+    "ready_for_flash": false
+  }
+}

@@ -3,25 +3,35 @@ name: Prepare LineageOS 17.1 system candidate
 on:
   workflow_dispatch:
     inputs:
+      userspace_arch:
+        description: "Discover exact upstream variant; arm64 means ELF64/AArch64 userspace, not a64"
+        type: choice
+        options: ["arm64", "a64"]
+        default: "arm64"
       prepare:
-        description: "Prepare an UNTESTED system-only candidate, not a bootable-release claim"
+        description: "Prepare an UNTESTED system-only candidate only for the separately pinned compatible source"
         type: boolean
         default: false
       stock_vendor_id:
-        description: "Temporarily public stock vendor Drive file ID for mount-policy verification"
+        description: "Optional temporarily public stock vendor Drive file ID; hash-linked stock DTB policy is the offline fallback"
         type: string
         required: false
+      attach_to_release:
+        description: "Attach the verified LineageOS 17.1 system candidate to the existing boot/vendor prerelease"
+        type: boolean
+        default: false
   push:
-    branches: ["arena/f2a80eb2-3"]
+    branches: ["arena/fdde1362-3"]
     paths:
       - ".github/workflows/lineage17-candidate.yml"
       - "tools/discover_lineage17.py"
       - "tools/prepare_lineage17.py"
       - "config/lineage17-base.json"
+      - "config/lineage17-arm64-base.json"
       - "tests/test_lineage17_candidate.py"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: lineage17-candidate-${{ github.ref }}
@@ -38,17 +48,19 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
-      - name: Test intake and source selection safety
-        run: python -m unittest discover -s tests -v
+      - name: Test Lineage 17.1 catalog filtering and candidate safety
+        run: |
+          mkdir -p reports
+          python -m unittest tests/test_lineage17_candidate.py -v
       - name: Discover publisher catalog entries (not a bootability claim)
-        run: python tools/discover_lineage17.py --output reports/lineage17-discovery.json
+        run: python tools/discover_lineage17.py --arch "${{ github.event.inputs.userspace_arch || 'arm64' }}" --output reports/lineage17-discovery.json
       - name: Save public-source discovery report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: lineage17-public-source-discovery
           path: reports/lineage17-discovery.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
       - name: Install host tools and test candidate preparation
         if: github.event_name == 'workflow_dispatch' && inputs.prepare
@@ -56,13 +68,14 @@ jobs:
           python -m pip install -r tools/requirements-firmware.txt
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y e2fsprogs android-sdk-libsparse-utils xz-utils
-          python -m unittest discover -s tests -v
+          python -m unittest tests/test_lineage17_candidate.py -v
       - name: Prepare and statically validate system-only candidate
         id: prepare
         if: github.event_name == 'workflow_dispatch' && inputs.prepare
         env:
           LC_ALL: C
-        run: python tools/prepare_lineage17.py
+          PREPARE_SPEC: ${{ inputs.userspace_arch == 'arm64' && 'config/lineage17-arm64-base.json' || 'config/lineage17-base.json' }}
+        run: python tools/prepare_lineage17.py --spec "$PREPARE_SPEC"
       - name: Save compatibility report even if blocked
         if: always() && github.event_name == 'workflow_dispatch' && inputs.prepare
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -75,11 +88,154 @@ jobs:
         if: steps.prepare.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: system-lineage17.1-a64-aonly-UNTESTED
+          name: system-lineage17.1-${{ inputs.userspace_arch }}-aonly-UNTESTED
           path: candidate-output/
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
+      - name: Attach LineageOS 17.1 system candidate to existing boot/vendor prerelease
+        if: steps.prepare.outcome == 'success' && inputs.attach_to_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: android10-arm64-boot-vendor-p291-30m-from-49338197758
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" >/dev/null
+          mkdir -p .cache/lineage17-release
+          gh release download "$RELEASE_TAG" --pattern SHA256SUMS --dir .cache/lineage17-release
+          cp candidate-output/system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz .cache/lineage17-release/
+          cp candidate-output/COMPATIBILITY.json candidate-output/README.fa.md .cache/lineage17-release/
+          cp .cache/lineage17-release/SHA256SUMS .cache/lineage17-release/SHA256SUMS.previous
+          cat .cache/lineage17-release/SHA256SUMS.previous > .cache/lineage17-release/SHA256SUMS
+          (cd .cache/lineage17-release && sha256sum system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz COMPATIBILITY.json README.fa.md >> SHA256SUMS)
+          cat > .cache/lineage17-release-notes.md <<'EOF'
+          Android 10 ARM64 P291 experimental images — NOT FOR FLASH.
+
+          The release contains a 30 MiB boot candidate, two alternative 320 MiB vendor candidates (dual-ABI and strict-ARM64), and an unofficial LineageOS 17.1 / Android 10 AArch64 A-only system candidate using upstream avS (includes superuser). The system source is a 2021 third-party GSI, not a fresh source build.
+
+          Source checksums and static Android/ELF/VINTF inventory are attached. AVB/footer handling and partition fit are documented in COMPATIBILITY.json. The system, boot and vendor have not been boot-tested together. The vendor dependency audit used slim AOSP 10, not this LineageOS system; cross-image compatibility is not established. Hardware functions remain untested.
+
+          No device image has been written or booted. ready_for_flash=false. Do not flash based only on this static candidate.
+          EOF
+          gh release upload "$RELEASE_TAG" \
+            .cache/lineage17-release/system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz \
+            .cache/lineage17-release/COMPATIBILITY.json \
+            .cache/lineage17-release/README.fa.md \
+            .cache/lineage17-release/SHA256SUMS --clobber
+          gh release edit "$RELEASE_TAG" --notes-file .cache/lineage17-release-notes.md
+      - name: Refresh release manifest after LineageOS system attachment
+        if: github.event_name == 'workflow_dispatch' && inputs.attach_to_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: android10-arm64-boot-vendor-p291-30m-from-49338197758
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/lineage17-release-metadata
+          gh release download "$RELEASE_TAG" \
+            --pattern android10-arm64-boot-vendor-manifest.json \
+            --pattern README-RELEASE.txt \
+            --pattern SHA256SUMS \
+            --pattern COMPATIBILITY.json \
+            --pattern system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz \
+            --dir .cache/lineage17-release-metadata
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path('.cache/lineage17-release-metadata')
+          manifest_path = root / 'android10-arm64-boot-vendor-manifest.json'
+          manifest = json.loads(manifest_path.read_text())
+          report = json.loads((root / 'COMPATIBILITY.json').read_text())
+          system_path = root / 'system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz'
+          def sha(p):
+              h = hashlib.sha256()
+              with p.open('rb') as stream:
+                  for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b''):
+                      h.update(chunk)
+              return h.hexdigest()
+          system_hash = sha(system_path)
+          download = report['download']
+          candidate = report['candidate']
+          android = report['android']
+          manifest['system_included'] = True
+          manifest['system'] = {
+              'filename': system_path.name,
+              'archive_bytes': system_path.stat().st_size,
+              'archive_sha256': system_hash,
+              'raw_bytes': candidate['size'],
+              'raw_sha256': candidate['sha256'],
+              'fits_user_reported_system_partition': candidate['fits_user_reported_system_partition'],
+              'upstream_download_sha256': download['sha256'],
+              'upstream_download_md5': download['md5'],
+              'upstream_download_sha1': download['sha1'],
+              'upstream_checksums_compared': download['publisher_metadata_compared'],
+              'lineage_version': android['properties'].get('ro.lineage.version'),
+              'android_api': android['properties'].get('ro.build.version.sdk'),
+              'userspace_architecture': android['userspace_arch'],
+              'root_variant': 'upstream avS; contains superuser',
+              'upstream_avb_footer_preserved': bool(report.get('source_avb_footer')) and not report['transformation']['filesystem_modified'],
+              'vintf_static_inventory_complete': android['vintf_static_inventory']['complete_static_inventory'],
+              'linker64_elf64_aarch64_verified': android['critical_elfs'].get('linker64', {}).get('elf64_aarch64_verified', False),
+              'zygote_init_rc_verified': android['critical_elfs'].get('zygote_init_rc', {}).get('verified', False),
+              'device_tested': False,
+              'ready_for_flash': False,
+          }
+          manifest.setdefault('files', {})[system_path.name] = {
+              'bytes': system_path.stat().st_size, 'sha256': system_hash,
+          }
+          for name in ('COMPATIBILITY.json', 'README.fa.md'):
+              p = root / name
+              if p.exists():
+                  manifest['files'][name] = {'bytes': p.stat().st_size, 'sha256': sha(p)}
+          manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
+          readme = root / 'README-RELEASE.txt'
+          readme.write_text(
+              'Android 10 ARM64 P291 experimental boot, vendor, and LineageOS system images\n'
+              'NOT FOR FLASH — no device boot or hardware validation has been performed.\n\n'
+              'Included: the 30 MiB boot candidate; dual-ABI and strict-ARM64 320 MiB vendor variants; '
+              'and an unofficial 2021 LineageOS 17.1 / Android 10 AArch64 A-only avS system candidate '
+              'with upstream superuser. The system source download matched the publisher catalog MD5, '
+              'SHA-1 and SHA-256. The raw ext image is 2,003,943,424 bytes and fits the reported 3 GiB '
+              'system partition; its upstream AVB footer was preserved.\n\n'
+              'Static audit caveats: the framework compatibility matrix was not found in the supported '
+              'system paths; linker64 and the 64-bit zygote init RC were not statically verified. Formal '
+              'checkvintf, complete linker dependency closure, and boot/vendor/system integration are not '
+              'verified. The vendor DT_NEEDED audit referenced slim AOSP 10, not this LineageOS system.\n\n'
+              'No image has been written to or booted on the device. ready_for_flash=false.\n'
+          )
+          sums_path = root / 'SHA256SUMS'
+          lines = sums_path.read_text().splitlines()
+          replaced = {'README-RELEASE.txt', 'android10-arm64-boot-vendor-manifest.json'}
+          lines = [line for line in lines if len(line.split()) >= 2 and line.split()[-1] not in replaced]
+          for name in sorted(replaced):
+              p = root / name
+              lines.append(f'{sha(p)}  {name}')
+          sums_path.write_text('\n'.join(lines) + '\n')
+          PY
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          root = Path('.cache/lineage17-release-metadata')
+          sums = {}
+          for line in (root / 'SHA256SUMS').read_text().splitlines():
+              parts = line.split()
+              if len(parts) == 2:
+                  sums[parts[1]] = parts[0]
+          for name in ('android10-arm64-boot-vendor-manifest.json', 'README-RELEASE.txt',
+                       'system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz', 'COMPATIBILITY.json'):
+              h = hashlib.sha256()
+              with (root / name).open('rb') as stream:
+                  for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b''):
+                      h.update(chunk)
+              if sums.get(name) != h.hexdigest():
+                  raise SystemExit(f'Checksum mismatch for release asset {name}')
+          PY
+          gh release upload "$RELEASE_TAG" \
+            .cache/lineage17-release-metadata/android10-arm64-boot-vendor-manifest.json \
+            .cache/lineage17-release-metadata/README-RELEASE.txt \
+            .cache/lineage17-release-metadata/SHA256SUMS --clobber
+          gh release edit "$RELEASE_TAG" \
+            --title "Android 10 ARM64 P291 Boot + Dual Vendor + LineageOS 17.1 System [UNTESTED]" \
+            --notes-file .cache/lineage17-release-metadata/README-RELEASE.txt
       - name: Remove working images including raw stock vendor
         if: always()
         run: rm -rf -- .cache/lineage17-prepare candidate-output

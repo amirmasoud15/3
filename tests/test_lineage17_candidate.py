@@ -3,6 +3,7 @@ import io
 import importlib.util
 import json
 import lzma
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -10,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +31,16 @@ class Lineage17SourceTests(unittest.TestCase):
         for bad in (good.replace('_a64_', '_arm64_'), good.replace('_avS', '_bvS'),
                     good.replace('17.1', '18.1'), good.replace('_a64_', '_arm_')):
             self.assertIsNone(discovery.valid_candidate(prefix + bad + '/download'))
+
+    def test_arm64_gsi_is_distinguished_from_a64_arm32_binder64(self):
+        arm64 = 'lineage-17.1-20200101-UNOFFICIAL-treble_arm64_avN.img.xz'
+        a64 = 'lineage-17.1-20200101-UNOFFICIAL-treble_a64_avN.img.xz'
+        prefix = discovery.BASE + discovery.FOLDER + '/'
+        selected = discovery.valid_candidate(prefix + arm64 + '/download', arch='arm64')
+        self.assertEqual(selected['architecture'], 'AArch64 userspace')
+        self.assertEqual(selected['userspace_arch'], 'arm64')
+        self.assertIsNone(discovery.valid_candidate(prefix + a64 + '/download', arch='arm64'))
+        self.assertIsNone(discovery.valid_candidate(prefix + arm64 + '/download', arch='a64'))
 
     def test_external_hosts_and_nonproject_paths_are_rejected(self):
         name = 'lineage-17.1-20200101-UNOFFICIAL-treble_a64_avN.img.xz'
@@ -50,6 +62,19 @@ class Lineage17SourceTests(unittest.TestCase):
 
 
 class Lineage17PreparationTests(unittest.TestCase):
+    def test_mount_policy_can_use_hash_linked_stock_dtbs_without_vendor_download(self):
+        with tempfile.TemporaryDirectory() as temp:
+            event = Path(temp) / 'event.json'
+            event.write_text('{"inputs":{}}')
+            with patch.dict(os.environ, {'GITHUB_EVENT_PATH': str(event)}):
+                with patch.object(preparation, 'public_download', side_effect=AssertionError('unexpected download')) as download:
+                    report = preparation.vendor_inspection(Path(temp), {})
+        self.assertEqual(report['system_fstab']['mountpoint'], '/system')
+        self.assertFalse(report['system_fstab']['verification_requested'])
+        self.assertFalse(report['stock_vendor_downloaded'])
+        self.assertIn('hash-linked stock boot DTBs', report['mount_policy_source'])
+        download.assert_not_called()
+
     def test_xz_decompression_is_complete_and_bounded(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, target = Path(tmp) / 'source.xz', Path(tmp) / 'image.img'
@@ -165,6 +190,141 @@ class Lineage17PreparationTests(unittest.TestCase):
             self.assertFalse(report['filesystem_modified'])
             self.assertTrue(report['upstream_avb_footer_preserved'])
             self.assertEqual(source.read_bytes(), target.read_bytes())
+
+    def test_arm64_candidate_requires_64bit_properties_binaries_zygote_and_vintf(self):
+        def elf64(machine=183):
+            data = bytearray(64)
+            data[:7] = b'\x7fELF' + bytes((2, 1, 1))
+            struct.pack_into('<H', data, 18, machine)
+            return bytes(data)
+
+        files = {
+            '/build.prop': (
+                b'ro.build.version.sdk=29\nro.build.version.release=10\n'
+                b'ro.lineage.version=17.1-20210808-UNOFFICIAL-\n'
+                b'ro.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\n'
+                b'ro.product.cpu.abilist64=arm64-v8a\n'
+            ),
+            '/lib64/libbinder.so': elf64(),
+            '/bin/linker64': b'../apex/com.android.runtime/bin/linker64',
+            '/apex/com.android.runtime/bin/linker64': elf64(),
+            '/bin/app_process': elf64(),
+            '/etc/vintf/manifest.xml': b'<manifest target-level="3"/>',
+            '/etc/vintf/compatibility_matrix.5.xml': b'<compatibility-matrix level="5"/>',
+        }
+        with patch.object(preparation, 'read_metadata', side_effect=lambda _image, path: files.get(path, b'')):
+            report = preparation.inspect_android(Path('synthetic.img'), {
+                'userspace_arch': 'arm64', 'userspace_elf_bits_required': 64,
+                'userspace_elf_machine_required': 183,
+            })
+        self.assertEqual(report['userspace_arch'], 'arm64')
+        self.assertEqual(report['libbinder']['elf']['bits'], 64)
+        self.assertEqual(report['libbinder']['elf']['machine'], 183)
+        self.assertEqual(report['critical_elfs']['linker64']['machine'], 183)
+        self.assertEqual(report['critical_elfs']['linker64']['path'], '/apex/com.android.runtime/bin/linker64')
+        self.assertEqual(report['critical_elfs']['app_process64']['machine'], 183)
+        self.assertFalse(report['complete_linker_dependency_and_checkvintf_validation'])
+        self.assertIn('/etc/vintf/compatibility_matrix.5.xml', report['vintf_static_inventory']['compatibility_matrices'])
+
+    def test_debugfs_fast_symlink_is_resolved_with_bounded_target(self):
+        elf = bytearray(64)
+        elf[:7] = b'\x7fELF' + bytes((2, 1, 1))
+        struct.pack_into('<H', elf, 18, 183)
+
+        def read(image, path):
+            return bytes(elf) if path == '/apex/com.android.runtime/bin/linker64' else b''
+
+        def stat(args, **kwargs):
+            internal_path = args[2].split()[1]
+            if internal_path == '/bin/linker64':
+                kwargs['stdout'].write(b'Inode: 123 Type: symlink\nFast link dest: ../apex/com.android.runtime/bin/linker64\n')
+            else:
+                kwargs['stdout'].write(b'Inode: 123 Type: directory\n')
+            return subprocess.CompletedProcess(args, 0)
+
+        with patch.object(preparation, 'read_metadata', side_effect=read):
+            with patch.object(preparation.subprocess, 'run', side_effect=stat):
+                path, info = preparation.read_elf_with_links(Path('synthetic.img'), ('/bin/linker64',))
+        self.assertEqual(path, '/apex/com.android.runtime/bin/linker64')
+        self.assertEqual((info['bits'], info['machine']), (64, 183))
+
+    def test_intermediate_directory_symlink_is_resolved(self):
+        elf = bytearray(64)
+        elf[:7] = b'\x7fELF' + bytes((2, 1, 1))
+        struct.pack_into('<H', elf, 18, 183)
+        with patch.object(preparation, 'read_symlink_target',
+                          side_effect=lambda _image, path: '/system/bin' if path == '/bin' else None):
+            with patch.object(preparation, 'read_metadata',
+                              side_effect=lambda _image, path: bytes(elf) if path == '/system/bin/linker64' else b''):
+                path, info = preparation.read_elf_with_links(Path('synthetic.img'), ('/bin/linker64',))
+        self.assertEqual(path, '/system/bin/linker64')
+        self.assertEqual((info['bits'], info['machine']), (64, 183))
+
+    def test_runtime_apex_linker_is_inspected_without_mounting_or_execution(self):
+        elf = bytearray(64)
+        elf[:7] = b'\x7fELF' + bytes((2, 1, 1))
+        struct.pack_into('<H', elf, 18, 183)
+
+        def fake_debugfs(args, **_kwargs):
+            command = args[2].split()
+            if command[0] != 'dump':
+                return subprocess.CompletedProcess(args, 1)
+            with zipfile.ZipFile(command[2], 'w') as package:
+                package.writestr('apex_payload.img', b'bounded synthetic payload')
+            return subprocess.CompletedProcess(args, 0)
+
+        def fake_read(image, path):
+            return bytes(elf) if Path(image).name == 'apex_payload.img' and path == '/bin/linker64' else b''
+
+        with patch.object(preparation.subprocess, 'run', side_effect=fake_debugfs):
+            with patch.object(preparation, 'read_metadata', side_effect=fake_read):
+                path, info, scan = preparation.read_runtime_apex_linker(Path('synthetic.img'))
+        self.assertIn('apex_payload.img:/bin/linker64', path)
+        self.assertEqual(scan[-1], 'linker-found')
+        self.assertEqual((info['bits'], info['machine']), (64, 183))
+
+    def test_unlocated_linker_is_reported_without_claiming_verification(self):
+        def elf64(machine=183):
+            data = bytearray(64)
+            data[:7] = b'\x7fELF' + bytes((2, 1, 1))
+            struct.pack_into('<H', data, 18, machine)
+            return bytes(data)
+        files = {
+            '/build.prop': (b'ro.build.version.sdk=29\nro.build.version.release=10\n'
+                            b'ro.lineage.version=17.1-test\n'
+                            b'ro.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi\n'
+                            b'ro.product.cpu.abilist64=arm64-v8a\n'),
+            '/lib64/libbinder.so': elf64(),
+            '/bin/app_process': elf64(),
+            '/etc/vintf/manifest.xml': b'<manifest target-level="3"/>',
+            '/etc/vintf/compatibility_matrix.5.xml': b'<compatibility-matrix level="5"/>',
+        }
+        with patch.object(preparation, 'read_metadata', side_effect=lambda _image, path: files.get(path, b'')):
+            report = preparation.inspect_android(Path('synthetic.img'), {
+                'userspace_arch': 'arm64', 'userspace_elf_bits_required': 64,
+                'userspace_elf_machine_required': 183,
+            })
+        self.assertEqual(report['critical_elfs']['app_process64']['machine'], 183)
+        self.assertFalse(report['critical_elfs']['linker64']['elf64_aarch64_verified'])
+        self.assertFalse(report['critical_elfs']['zygote_init_rc']['verified'])
+
+    def test_missing_vintf_is_reported_as_an_explicit_static_gate(self):
+        with patch.object(preparation, 'read_metadata', return_value=b''):
+            report = preparation.inspect_vintf(Path('synthetic.img'))
+        self.assertFalse(report['complete_static_inventory'])
+        self.assertEqual(len(report['missing_categories']), 2)
+
+    def test_arm64_candidate_rejects_missing_arm64_abilist(self):
+        def elf64():
+            data = bytearray(64)
+            data[:7] = b'\x7fELF' + bytes((2, 1, 1))
+            struct.pack_into('<H', data, 18, 183)
+            return bytes(data)
+        props = (b'ro.build.version.sdk=29\nro.build.version.release=10\n'
+                 b'ro.lineage.version=17.1-test\nro.product.cpu.abilist64=\n')
+        with patch.object(preparation, 'read_metadata', side_effect=lambda _image, path: props if path == '/build.prop' else b''):
+            with self.assertRaisesRegex(ValueError, 'arm64-v8a'):
+                preparation.inspect_android(Path('synthetic.img'), {'userspace_arch':'arm64'})
 
     def test_wrong_android_api_is_rejected_before_any_patch(self):
         def read(image, path):
