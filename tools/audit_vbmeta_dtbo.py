@@ -10,10 +10,9 @@ import struct
 import sys
 
 EXPECTED = {
-    # Sizes come from the Drive metadata recorded for the two selected files.
-    # No image checksum is assumed in advance; compute and report it instead.
-    "vbmeta": {"size": 2_097_152},
-    "dtbo": {"size": 8_388_608},
+    # Public Drive metadata verified for this intake. Pin size and MD5 before parsing.
+    "vbmeta": {"size": 2_097_152, "md5": "b2d1236c286a3c0704224fe4105eca49"},
+    "dtbo": {"size": 8_388_608, "md5": "40e234792c60859200f85ac1b3e72c6e"},
 }
 AVB_FLAGS = {1: "HASHTREE_DISABLED", 2: "VERIFICATION_DISABLED"}
 AVB_TAGS = {0: "PROPERTY", 1: "HASHTREE", 2: "HASH", 3: "KERNEL_CMDLINE", 4: "CHAIN_PARTITION", 5: "HOLE"}
@@ -142,11 +141,45 @@ def download_pair(vbmeta_id, dtbo_id, output_dir):
                             raise RuntimeError(f"{name} exceeded expected partition size")
                         out.write(block)
             if received != EXPECTED[name]["size"]:
-                raise RuntimeError(f"{name} size differs from its expected MPT partition size")
+                raise RuntimeError(f"{name} size differs from its expected partition size")
+            md5, sha = digest(partial)
+            if md5 != EXPECTED[name]["md5"]:
+                raise RuntimeError(f"{name} MD5 does not match the pinned Drive metadata")
             os.link(partial, dest); partial.unlink()
-            md5, sha = digest(dest)
             reports[name] = {"size": received, "md5": md5, "sha256": sha,
-                             "checksum_note": "computed for this file; no expected checksum was supplied"}
+                             "matches_pinned_drive_metadata": True}
+    return output_dir, reports
+
+
+def download_public_pair(vbmeta_id, dtbo_id, output_dir):
+    """Download exactly the two intentionally link-public Drive files, without credentials."""
+    import gdown
+
+    output_dir.mkdir(parents=True, exist_ok=False)
+    ids = {"vbmeta": vbmeta_id, "dtbo": dtbo_id}
+    reports = {}
+    for name, file_id in ids.items():
+        if not re.fullmatch(r"[A-Za-z0-9_-]{10,200}", file_id):
+            raise RuntimeError("invalid Drive file ID")
+        dest = output_dir / f"{name}.img"
+        partial = output_dir / (name + ".img.partial")
+        try:
+            downloaded = gdown.download(id=file_id, output=str(partial), quiet=True,
+                                        use_cookies=False, fuzzy=False)
+        except Exception as exc:
+            raise RuntimeError(f"public Drive download failed for {name}; verify link access") from exc
+        if not downloaded or not partial.is_file() or partial.is_symlink():
+            raise RuntimeError(f"public Drive download did not produce {name}")
+        size = partial.stat().st_size
+        if size != EXPECTED[name]["size"]:
+            raise RuntimeError(f"{name} size differs from pinned Drive metadata")
+        md5, sha = digest(partial)
+        if md5 != EXPECTED[name]["md5"]:
+            raise RuntimeError(f"{name} MD5 does not match pinned Drive metadata")
+        os.link(partial, dest); partial.unlink()
+        reports[name] = {"size": size, "md5": md5, "sha256": sha,
+                         "matches_pinned_drive_metadata": True,
+                         "download_mode": "public-link; no credentials or cookies"}
     return output_dir, reports
 
 
@@ -155,10 +188,14 @@ def main():
     p.add_argument("--vbmeta-file-id", required=True)
     p.add_argument("--dtbo-file-id", required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--public", action="store_true",
+                   help="download only files explicitly shared with anyone-with-link, without credentials")
     a = p.parse_args()
     try:
-        directory, checks = download_pair(a.vbmeta_file_id, a.dtbo_file_id, a.output)
+        downloader = download_public_pair if a.public else download_pair
+        directory, checks = downloader(a.vbmeta_file_id, a.dtbo_file_id, a.output)
         report = {"scope": "exactly vbmeta.img and dtbo.img from Drive; no other Drive files fetched",
+                  "download_mode": "public-link" if a.public else "service-account readonly",
                   "vbmeta_file": checks["vbmeta"], "vbmeta": inspect_vbmeta(directory / "vbmeta.img"),
                   "dtbo_file": checks["dtbo"], "dtbo": inspect_dtbo(directory / "dtbo.img"),
                   "device_written": False, "images_uploaded_to_artifact": False}
