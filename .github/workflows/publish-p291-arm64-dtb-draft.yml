@@ -2,6 +2,11 @@ name: Publish P291 ARM64 DTB static draft
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["arena/fdde1362-3"]
+    paths:
+      - ".github/workflows/publish-p291-arm64-dtb-draft.yml"
+      - "ports/android10-arm64/dts/release-assets/**"
 
 permissions:
   contents: write
