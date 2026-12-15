@@ -114,6 +114,13 @@ class RepackEmmcDumpTests(unittest.TestCase):
         self.assertTrue(output.with_name(output.name + ".REPORT.json").is_file())
         self.assertTrue(output.with_name(output.name + ".SHA256SUMS").is_file())
 
+    def test_dtb_mutable_range_covers_both_ampart_partition_copies(self):
+        layout = {"device_capacity_bytes": 100 * 1024**2}
+        parts = {"reserved": {"offset_bytes": 36 * 1024**2, "size_bytes": 64 * 1024**2}}
+        self.assertEqual(repack.dtb_mutable_range(layout, parts), (40 * 1024**2, 512 * 1024))
+        ranges = repack.preserved_ranges(100 * 1024**2, [], [(40 * 1024**2, 512 * 1024)])
+        self.assertEqual(ranges[1][0], 40 * 1024**2 + 512 * 1024)
+
     def test_sync_embedded_dtb_checks_three_board_entries_without_touching_device(self):
         output = self.root / "candidate.img.gz.partial"
         with output.open("wb") as f:

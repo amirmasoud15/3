@@ -34,7 +34,7 @@ XZ_MAGIC = b"\xfd7zXZ\x00"
 GZIP_MAGIC = b"\x1f\x8b"
 ANDROID_BOOT_MAGIC = b"ANDROID!"
 EXT4_MAGIC = b"\x53\xef"
-VERSION = "repack-emmc-dump-1.1-p291-dtb"
+VERSION = "repack-emmc-dump-1.2-p291-dtb"
 TARGET_PARTITIONS = ("boot", "vendor", "system")
 # Archive SHA-256 values for the three selected assets in the published
 # untested release. The vendor/system checksums are for the .xz containers.
@@ -47,6 +47,32 @@ PINNED_ARCHIVE_SHA256 = {
 }
 class RepackError(Exception):
     """An input or safety check failed; no final output is published."""
+
+
+_PROGRESS_BUCKETS: dict[str, int] = {}
+
+def show_progress(stage: str, done: int, total: int) -> None:
+    """Print throttled 5-percent progress updates to stderr."""
+    if total <= 0:
+        return
+    percent = min(100, (done * 100) // total)
+    bucket = min(100, (percent // 5) * 5)
+    if _PROGRESS_BUCKETS.get(stage) != bucket or done >= total:
+        _PROGRESS_BUCKETS[stage] = bucket
+        print(f"[{stage}] {percent:3d}% ({done:,}/{total:,} bytes)", file=sys.stderr, flush=True)
+
+def copy_stream_progress(source: BinaryIO, target: BinaryIO, total: int, stage: str) -> int:
+    done = 0
+    while True:
+        chunk = source.read(CHUNK)
+        if not chunk:
+            break
+        target.write(chunk)
+        done += len(chunk)
+        show_progress(stage, done, total)
+    if done != total:
+        raise RepackError(f"{stage}: copied {done} bytes, expected {total}")
+    return done
 
 
 def open_regular(path: Path) -> BinaryIO:
@@ -217,7 +243,7 @@ def dtb_mutable_range(layout: dict, parts: dict[str, dict]) -> tuple[int, int] |
     if reserved is None:
         return None
     start = reserved["offset_bytes"] + 4 * 1024**2
-    size = 256 * 1024  # ampart reads/rebuilds the first 256 KiB of the DTB area
+    size = 512 * 1024  # ampart writes two 256-KiB DTB partition copies
     if start + size > reserved["offset_bytes"] + reserved["size_bytes"]:
         raise RepackError("DTB mutable range lies outside reserved partition")
     return start, size
@@ -275,6 +301,7 @@ def read_and_validate_backup(path: Path, layout: dict, parts: dict[str, dict]) -
             if lo < hi:
                 mpt.extend(chunk[lo - total:hi - total])
             total += len(chunk)
+            show_progress("Validate input dump", total, total_expected)
     mpt_info = mpt_bytes_check(bytes(mpt), layout, parts, total)
     return {
         "raw_bytes": total,
@@ -312,6 +339,7 @@ def unpack_payload(source_path: Path, dest_path: Path, partition_size: int, kind
                         raise RepackError(f"{kind} image is larger than its partition ({count} > {partition_size})")
                     out.write(chunk)
                     digest.update(chunk)
+                    show_progress(f"Decode {kind} image", count, partition_size)
         except (lzma.LZMAError, EOFError) as exc:
             raise RepackError(f"Could not decode {kind} image: {exc}") from exc
         finally:
@@ -404,6 +432,7 @@ def stream_patched(source_path: Path, output_partial: Path, layout: dict,
                         compressed.write(data)
                         raw_out_hash.update(data)
                         total += len(original)
+                        show_progress("Write patched dump", total, total_expected)
                 if total != total_expected:
                     raise RepackError(f"Input ended at {total} bytes, expected {total_expected}")
         return {"raw_bytes": total, "raw_sha256": raw_out_hash.hexdigest()}
@@ -432,10 +461,11 @@ def sync_embedded_dtb(output_partial: Path, work: Path, layout: dict,
     raw = work / "candidate-dtb.raw"
     compressed = work / "candidate-dtb.img.gz"
     with decode_stream(output_partial) as source, raw.open("xb") as target:
-        shutil.copyfileobj(source, target, length=CHUNK)
+        copy_stream_progress(source, target, layout["device_capacity_bytes"], "Create raw DTB scratch")
         target.flush(); os.fsync(target.fileno())
     if raw.stat().st_size != layout["device_capacity_bytes"]:
         raise RepackError("scratch raw image size mismatch before DTB sync")
+    print("[ampart] Synchronizing reserved DTB entries...", file=sys.stderr, flush=True)
     run_ampart(["ampart", "--content", "disk", "--strict-device", "--mode", "etod", str(raw)])
     report = run_ampart(["ampart", "--content", "disk", "--strict-device", "--mode", "webreport", str(raw)])
     boots = len(re.findall(r"\bboot\s+1e00000\s+\(\s*30\.00M\)", report))
@@ -444,7 +474,7 @@ def sync_embedded_dtb(output_partial: Path, work: Path, layout: dict,
         raise RepackError(f"reserved DTBs do not all report boot=30MiB/system=3GiB (boot={boots}, system={systems})")
     with raw.open("rb") as source, compressed.open("xb") as target:
         with gzip.GzipFile(filename="", mode="wb", fileobj=target, compresslevel=1, mtime=0) as gz:
-            shutil.copyfileobj(source, gz, length=CHUNK)
+            copy_stream_progress(source, gz, layout["device_capacity_bytes"], "Recompress DTB-synced dump")
         target.flush(); os.fsync(target.fileno())
     with decode_stream(compressed) as check:
         decoded = 0
@@ -452,6 +482,7 @@ def sync_embedded_dtb(output_partial: Path, work: Path, layout: dict,
             chunk = check.read(CHUNK)
             if not chunk: break
             decoded += len(chunk)
+            show_progress("Verify DTB-synced gzip", decoded, layout["device_capacity_bytes"])
         if decoded != layout["device_capacity_bytes"]:
             raise RepackError("DTB-synced gzip readback size mismatch")
     os.replace(compressed, output_partial)
@@ -489,6 +520,7 @@ def verify_output(output_path: Path, layout: dict, parts: dict[str, dict],
             if lo < hi:
                 mpt.extend(chunk[lo - total:hi - total])
             total += len(chunk)
+            show_progress("Verify final image", total, total_expected)
     mpt_info = mpt_bytes_check(bytes(mpt), layout, parts, total)
     for index, item in enumerate(expected_preserved):
         if kept_hashes[index].hexdigest() != item["sha256"]:
@@ -612,9 +644,13 @@ def run(args: argparse.Namespace) -> dict:
         # Ensure checksum is over compressed artifact, while readback above checked
         # every decompressed byte and the gzip CRC/trailer.
         artifact_hash = hashlib.sha256()
+        artifact_size = partial.stat().st_size
+        artifact_done = 0
         with open_regular(partial) as stream:
             for chunk in iter(lambda: stream.read(CHUNK), b""):
                 artifact_hash.update(chunk)
+                artifact_done += len(chunk)
+                show_progress("Hash final gzip", artifact_done, artifact_size)
         report.update({
             "status": "created-unverified-on-device",
             "output_path": str(output),
