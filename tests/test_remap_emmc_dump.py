@@ -21,6 +21,28 @@ class RemapTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<I', table, 20)[0], 0xf55a57fc)
         self.assertEqual(remap.mpt_parse(table, remap.TARGET, remap.norm(remap.TARGET)[0])['checksum'], 'f55a57fc')
 
+    def test_dtb_verifier_requires_all_three_entries(self):
+        report = ("boot 1e00000 ( 30.00M)\nsystem c0000000 ( 3.00G)\n") * 3
+        with patch.object(remap.shutil, 'which', return_value='/usr/bin/ampart'), patch.object(remap, 'run_tool', side_effect=['', report]):
+            result = remap.update_embedded_dtb(Path('/tmp/not-opened-by-mock.img'))
+        self.assertEqual(result['multi_dtb_entries_verified'], 3)
+        with patch.object(remap.shutil, 'which', return_value='/usr/bin/ampart'), patch.object(remap, 'run_tool', side_effect=['', report.replace('boot 1e00000', 'boot 1000000', 1)]):
+            with self.assertRaisesRegex(remap.Stop, 'did not verify all 3 DTBs'):
+                remap.update_embedded_dtb(Path('/tmp/not-opened-by-mock.img'))
+
+    def test_dtb_patch_is_scratch_file_only_and_preserves_raw_bytes(self):
+        raw_bytes = b'fixture-raw-disk' * 128
+        image = self._temp / 'candidate.img.gz'
+        with gzip.open(image, 'wb') as out:
+            out.write(raw_bytes)
+        target = {'device_capacity_bytes': len(raw_bytes), 'mpt_offset_bytes': 0, 'partitions': []}
+        with patch.object(remap, 'TARGET', target), patch.object(remap, 'update_embedded_dtb', return_value={'multi_dtb_entries_verified': 3}):
+            result = remap.patch_embedded_dtb(image, self._temp)
+        self.assertEqual(result['multi_dtb_entries_verified'], 3)
+        with gzip.open(image, 'rb') as inp:
+            self.assertEqual(inp.read(), raw_bytes)
+        self.assertFalse((self._temp / 'candidate.img.gz.dtb.raw').exists())
+
     def test_build_remaps_and_preserves_unchanged_regions_on_small_fixture(self):
         old = {'backup_bytes': 8192, 'mpt_offset': 64, 'mpt_version': '01.00.00', 'partitions': [
             {'name':'reserved','offset_bytes':0,'size_bytes':512,'flags':0},
@@ -56,7 +78,7 @@ class RemapTests(unittest.TestCase):
         target_mpt=b'MPT\0'+b'01.00.00\0\0\0\0'+struct.pack('<II',len(new['partitions']),tc)+target_records
         target={'device_capacity_bytes':8192,'mpt_offset_bytes':64,'mpt_version':'01.00.00','partitions':new['partitions']}
         out=self._temp/'out.img.gz'
-        with patch.object(remap,'SOURCE',old),patch.object(remap,'TARGET',target):
+        with patch.object(remap,'SOURCE',old),patch.object(remap,'TARGET',target),patch.object(remap,'patch_embedded_dtb',return_value={'method':'fixture','multi_dtb_entries_verified':3}):
             st=source.stat(); identity=(st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
             result=remap.build(source,out,{}, {}, {'boot':boot,'vendor':vendor,'system':system},data,target_mpt,{'source':'fixture','data_resize':{'filesystem_resized':True}},identity)
         self.assertEqual(result['status'],'created-unverified-on-device')
