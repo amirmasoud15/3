@@ -73,6 +73,22 @@ class ModuleTests(unittest.TestCase):
                 audit.module_facts(archive)
 
 
+class VintfTests(unittest.TestCase):
+    def test_empty_and_malformed_vintf_are_reported_instead_of_aborting_audit(self):
+        with patch.object(audit, "_cat", return_value=b""):
+            empty = audit._vintf_summary(Path("system.img"), "/etc/vintf/compatibility_matrix.xml")
+        self.assertFalse(empty["valid_xml"])
+        self.assertEqual(empty["parse_error"], "empty VINTF file")
+        with patch.object(audit, "_cat", return_value=b"<manifest>"):
+            malformed = audit._vintf_summary(Path("vendor.img"), "/etc/vintf/manifest.xml")
+        self.assertFalse(malformed["valid_xml"])
+        self.assertIn("no element found", malformed["parse_error"])
+        with patch.object(audit, "_cat", return_value=b"<manifest type='device'/>"):
+            valid = audit._vintf_summary(Path("vendor.img"), "/etc/vintf/manifest.xml")
+        self.assertTrue(valid["valid_xml"])
+        self.assertEqual(valid["type"], "device")
+
+
 class FstabTests(unittest.TestCase):
     def test_usb_map_requires_all_rows_and_checks_fs_mgr_flags(self):
         files = [{"entries": [

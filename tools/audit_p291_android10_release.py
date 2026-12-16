@@ -276,14 +276,22 @@ def _vintf_summary(image: Path, path: str) -> dict | None:
         return None
     if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
         raise ValueError("unsafe VINTF XML: " + path)
-    root = ET.fromstring(raw)
+    if not raw.strip():
+        return {"path": path, "bytes": len(raw), "sha256": sha256(raw),
+                "valid_xml": False, "parse_error": "empty VINTF file"}
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as exc:
+        return {"path": path, "bytes": len(raw), "sha256": sha256(raw),
+                "valid_xml": False, "parse_error": str(exc)}
     hals = []
     for hal in root.findall("hal"):
         hals.append({"name": (hal.findtext("name") or "").strip(),
                      "format": hal.get("format"), "optional": hal.get("optional") == "true",
                      "versions": sorted({(v.text or "").strip() for v in hal.findall("version")}),
                      "instances": sorted({(i.findtext("interface") or "") + "/" + (i.findtext("instance") or "") for i in hal.findall("./interface/instance")})})
-    return {"path": path, "type": root.get("type"), "level": root.get("level"),
+    return {"path": path, "bytes": len(raw), "sha256": sha256(raw), "valid_xml": True,
+            "type": root.get("type"), "level": root.get("level"),
             "target_level": root.get("target-level"), "hal_count": len(hals), "hals": hals}
 
 
