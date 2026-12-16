@@ -1,0 +1,405 @@
+name: Patch Release for USB Boot & Persistent Logging (GXLX2 P291)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to download assets from"
+        type: string
+        default: "android10-arm64-boot-vendor-p291-30m-from-49338197758"
+      boot_asset:
+        description: "Boot image asset filename in the release"
+        type: string
+        default: "boot-ARM64-android10-P291-2G-MPT30MiB-DTB-DRAFT-UNTESTED.img"
+      vendor_asset:
+        description: "Vendor image asset filename in the release"
+        type: string
+        default: "vendor-ARM64-EXPERIMENTAL.img.xz"
+      system_asset:
+        description: "System image asset filename in the release"
+        type: string
+        default: "system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz"
+      usb_system_dev:
+        description: "USB block device for system partition"
+        type: string
+        default: "/dev/block/sda2"
+      usb_vendor_dev:
+        description: "USB block device for vendor partition"
+        type: string
+        default: "/dev/block/sda3"
+      usb_data_dev:
+        description: "USB block device for userdata partition"
+        type: string
+        default: "/dev/block/sda4"
+      usb_log_dev:
+        description: "USB block device (FAT32/ext4) for persistent boot logs"
+        type: string
+        default: "/dev/block/sda1"
+
+jobs:
+  inspect-and-patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+
+    steps:
+      - name: Install inspection and image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            android-sdk-libsparse-utils \
+            binutils \
+            cpio \
+            device-tree-compiler \
+            dosfstools \
+            e2fsprogs \
+            file \
+            gzip \
+            kmod \
+            lz4 \
+            python3 \
+            u-boot-tools \
+            xz-utils
+
+      - name: Download release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work/release work/out work/audit
+          gh release download "${{ inputs.release_tag }}" \
+            --repo "${{ github.repository }}" \
+            --pattern "${{ inputs.boot_asset }}" \
+            --pattern "${{ inputs.vendor_asset }}" \
+            --pattern "${{ inputs.system_asset }}" \
+            --dir work/release
+          ls -lh work/release
+
+      - name: Unpack boot.img, inspect kernel ikconfig, and patch DTB
+        run: |
+          python3 - << 'PYEOF'
+          import gzip, os, re, struct, subprocess
+
+          boot_path = os.path.join("work/release", "${{ inputs.boot_asset }}")
+          with open(boot_path, "rb") as f:
+              data = f.read()
+
+          if data[:8] != b"ANDROID!":
+              raise SystemExit(f"Invalid Android boot magic: {data[:8]!r}")
+
+          (kernel_size, kernel_addr, ramdisk_size, ramdisk_addr,
+           second_size, second_addr, tags_addr, page_size,
+           header_version, os_version) = struct.unpack("<10I", data[8:48])
+          name = data[48:64].split(b"\x00", 1)[0].decode("ascii", "replace")
+          cmdline = data[64:576].split(b"\x00", 1)[0].decode("ascii", "replace")
+          extra_cmdline = data[576:1600].split(b"\x00", 1)[0].decode("ascii", "replace")
+          full_cmdline = (cmdline + " " + extra_cmdline).strip()
+
+          def align(sz):
+              return ((sz + page_size - 1) // page_size) * page_size
+
+          off_k = page_size
+          off_r = off_k + align(kernel_size)
+          off_s = off_r + align(ramdisk_size)
+
+          kernel = data[off_k:off_k + kernel_size]
+          ramdisk = data[off_r:off_r + ramdisk_size]
+          second = data[off_s:off_s + second_size]
+
+          os.makedirs("work/boot_unpacked", exist_ok=True)
+          with open("work/boot_unpacked/kernel", "wb") as f: f.write(kernel)
+          with open("work/boot_unpacked/ramdisk.cpio.gz", "wb") as f: f.write(ramdisk)
+          with open("work/boot_unpacked/second.bin", "wb") as f: f.write(second)
+          with open("work/boot_unpacked/hdr_tail.bin", "wb") as f: f.write(data[1600:page_size])
+          with open("work/boot_unpacked/meta.txt", "w") as f:
+              f.write(f"header_version={header_version}\npage_size={page_size}\n")
+              f.write(f"kernel_addr=0x{kernel_addr:x}\nramdisk_addr=0x{ramdisk_addr:x}\n")
+              f.write(f"second_addr=0x{second_addr:x}\ntags_addr=0x{tags_addr:x}\n")
+              f.write(f"os_version=0x{os_version:x}\nname={name}\ncmdline={full_cmdline}\n")
+
+          # Decompress kernel if gzipped to inspect ikconfig & version
+          k_raw = gzip.decompress(kernel) if kernel[:2] == b"\x1f\x8b" else kernel
+          with open("work/boot_unpacked/Image.raw", "wb") as f: f.write(k_raw)
+
+          ver_m = re.search(rb"Linux version [^\x00\n]+", k_raw)
+          kver = ver_m.group(0).decode("ascii", "replace") if ver_m else "UNKNOWN"
+
+          ik_start = k_raw.find(b"IKCFG_ST")
+          ik_text = ""
+          if ik_start != -1:
+              gz_off = k_raw.find(b"\x1f\x8b\x08", ik_start)
+              if gz_off != -1:
+                  try:
+                      ik_text = gzip.decompress(k_raw[gz_off:]).decode("utf-8", "replace")
+                  except Exception as e:
+                      ik_text = f"# ikconfig decompress error: {e}"
+
+          with open("work/audit/kernel_audit.txt", "w") as out:
+              out.write(f"Kernel Version: {kver}\n")
+              out.write(f"Boot Header v{header_version}, page_size={page_size}\n")
+              out.write(f"Cmdline: {full_cmdline}\n\n")
+              if ik_text:
+                  for sym in ["CONFIG_ARM64", "CONFIG_COMPAT", "CONFIG_WATCHDOG",
+                              "CONFIG_AMLOGIC_WDT", "CONFIG_MESON_WATCHDOG",
+                              "CONFIG_PSTORE", "CONFIG_PSTORE_RAM", "CONFIG_PSTORE_CONSOLE",
+                              "CONFIG_ANDROID_BINDER_IPC", "CONFIG_ANDROID_BINDER_IPC_32BIT",
+                              "CONFIG_MODULES"]:
+                      hits = [ln for ln in ik_text.splitlines() if sym in ln]
+                      out.write("\n".join(hits) + ("\n" if hits else f"# MISSING: {sym}\n"))
+              else:
+                  out.write("IKCFG_ST not found in kernel Image\n")
+
+          def patch_dts_text(dts):
+              # 1. Ensure linux,secos is disabled (matches stock gxlx2_p291_2g)
+              dts = re.sub(
+                  r'(linux,secos\s*\{[^}]*?status\s*=\s*")okay(")',
+                  r'\1disabled\2',
+                  dts,
+                  flags=re.DOTALL,
+              )
+              # 2. Ensure ramoops@0x07400000 exists with 64-bit reg cells
+              if "ramoops@0x07400000" not in dts and "reserved-memory {" in dts:
+                  ramoops_node = (
+                      "\n\t\tramoops@0x07400000 {\n"
+                      "\t\t\tcompatible = \"ramoops\";\n"
+                      "\t\t\treg = <0x0 0x07400000 0x0 0x00100000>;\n"
+                      "\t\t\trecord-size = <0x00020000>;\n"
+                      "\t\t\tconsole-size = <0x00040000>;\n"
+                      "\t\t\tpmsg-size = <0x00020000>;\n"
+                      "\t\t};\n"
+                  )
+                  dts = dts.replace("reserved-memory {", "reserved-memory {" + ramoops_node, 1)
+              return dts
+
+          def rebuild_fdt(dtb_bytes, idx):
+              dtb_in = f"work/boot_unpacked/in_{idx}.dtb"
+              dts_out = f"work/boot_unpacked/in_{idx}.dts"
+              dtb_out = f"work/boot_unpacked/out_{idx}.dtb"
+              with open(dtb_in, "wb") as f: f.write(dtb_bytes)
+              subprocess.run(["dtc", "-I", "dtb", "-O", "dts", "-o", dts_out, dtb_in], check=True)
+              with open(dts_out, "r") as f: dts = f.read()
+              with open(dts_out, "w") as f: f.write(patch_dts_text(dts))
+              subprocess.run(["dtc", "-I", "dts", "-O", "dtb", "-o", dtb_out, dts_out], check=True)
+              with open(dtb_out, "rb") as f: return f.read()
+
+          if second[:4] == b"\xd0\x0d\xfe\xed":
+              new_second = rebuild_fdt(second, 0)
+          elif second[:4] == b"AML_":
+              pos = 0
+              patched_dtbs = []
+              while True:
+                  idx = second.find(b"\xd0\x0d\xfe\xed", pos)
+                  if idx == -1: break
+                  tsize = struct.unpack(">I", second[idx+4:idx+8])[0]
+                  if 1000 < tsize < 1000000 and idx + tsize <= len(second):
+                      patched_dtbs.append((idx, tsize, rebuild_fdt(second[idx:idx+tsize], len(patched_dtbs))))
+                      pos = idx + tsize
+                  else:
+                      pos = idx + 4
+              buf = bytearray(second)
+              for idx, old_sz, new_dtb in patched_dtbs:
+                  slot = ((old_sz + 2047) // 2048) * 2048
+                  if len(new_dtb) <= slot:
+                      buf[idx:idx + slot] = new_dtb + b"\x00" * (slot - len(new_dtb))
+                  else:
+                      raise SystemExit(f"Patched DTB ({len(new_dtb)} B) exceeds AML_ slot ({slot} B)")
+              new_second = bytes(buf)
+          else:
+              new_second = second
+
+          with open("work/boot_unpacked/second_patched.bin", "wb") as f:
+              f.write(new_second)
+          PYEOF
+          cat work/audit/kernel_audit.txt
+
+      - name: Unpack and audit vendor.img against system.img
+        run: |
+          xz -d -c "work/release/${{ inputs.vendor_asset }}" > work/vendor.img
+          xz -d -c "work/release/${{ inputs.system_asset }}" > work/system.img
+
+          if [ "$(head -c 4 work/vendor.img | od -An -tx1 | tr -d ' ')" = "3aff26ed" ]; then
+            simg2img work/vendor.img work/vendor_raw.img
+          else
+            mv work/vendor.img work/vendor_raw.img
+          fi
+          if [ "$(head -c 4 work/system.img | od -An -tx1 | tr -d ' ')" = "3aff26ed" ]; then
+            simg2img work/system.img work/system_raw.img
+          else
+            mv work/system.img work/system_raw.img
+          fi
+
+          mkdir -p work/mnt_vendor work/mnt_system
+          e2fsck -fy work/vendor_raw.img || true
+          resize2fs work/vendor_raw.img 350M || true
+          sudo mount -o loop,rw work/vendor_raw.img work/mnt_vendor
+          sudo mount -o loop,ro work/system_raw.img work/mnt_system
+
+          {
+            echo "=== vendor/build.prop ==="
+            grep -E 'ro\.product\.|ro\.vendor\.|ro\.vndk\.|abilist' work/mnt_vendor/build.prop || true
+            echo ""
+            echo "=== ELF architecture check (vendor/lib64/hw & vendor/bin/hw) ==="
+            file work/mnt_vendor/lib64/hw/*.so work/mnt_vendor/bin/hw/* 2>/dev/null || true
+            echo ""
+            echo "=== Kernel module vermagic ==="
+            find work/mnt_vendor/lib/modules -name '*.ko' -exec modinfo -F vermagic {} + 2>/dev/null || echo "No .ko modules found"
+            echo ""
+            echo "=== DT_NEEDED audit against vendor + system lib64 ==="
+            AVAILABLE_LIBS=$(find work/mnt_vendor/lib64 work/mnt_system/system/lib64 work/mnt_system/system/apex -name '*.so' 2>/dev/null | xargs -r -n1 basename | sort -u)
+            MISSING=0
+            for bin in work/mnt_vendor/bin/hw/* work/mnt_vendor/lib64/hw/*.so; do
+              [ -f "$bin" ] || continue
+              for need in $(readelf -d "$bin" 2>/dev/null | awk -F'[][]' '/NEEDED/{print $2}'); do
+                if ! echo "$AVAILABLE_LIBS" | grep -qx "$need"; then
+                  echo "MISSING DT_NEEDED: $need (required by $(basename "$bin"))"
+                  MISSING=$((MISSING + 1))
+                fi
+              done
+            done
+            echo "Total missing DT_NEEDED libs: $MISSING"
+            echo ""
+            echo "=== VINTF files ==="
+            ls -la work/mnt_vendor/etc/vintf/ work/mnt_system/system/etc/vintf/ 2>/dev/null || true
+          } | tee work/audit/vendor_system_audit.txt
+
+      - name: Patch ramdisk & vendor for USB boot and early persistent USB logging
+        run: |
+          mkdir -p work/ramdisk
+          cd work/ramdisk
+          gzip -dc ../boot_unpacked/ramdisk.cpio.gz | cpio -idmu 2>/dev/null || true
+
+          # Patch any fstab files in ramdisk for USB (/dev/block/sda*)
+          for f in fstab.* etc/fstab.*; do
+            [ -f "$f" ] || continue
+            sed -i -E \
+              -e 's|^/dev/block/(by-name/)?system[[:space:]]|${{ inputs.usb_system_dev }} |g' \
+              -e 's|^/dev/block/(by-name/)?vendor[[:space:]]|${{ inputs.usb_vendor_dev }} |g' \
+              -e 's|^/dev/block/(by-name/)?userdata[[:space:]]|${{ inputs.usb_data_dev }} |g' \
+              -e 's/,?avb(=[^,[:space:]]*)?//g' \
+              -e 's/,?verify(=[^,[:space:]]*)?//g' \
+              "$f"
+          done
+
+          # Inject persistent USB logger script + init RC (starts on post-fs once /system/bin/sh is mounted)
+          mkdir -p sbin
+          cat << 'SH' > sbin/usb_boot_logger.sh
+          #!/system/bin/sh
+          LOG_DEV="${{ inputs.usb_log_dev }}"
+          MNT="/mnt/usb_log"
+          mkdir -p "$MNT"
+          i=0
+          while [ $i -lt 20 ]; do
+            [ -b "$LOG_DEV" ] && break
+            sleep 0.5
+            i=$((i + 1))
+          done
+          if [ -b "$LOG_DEV" ]; then
+            mount "$LOG_DEV" "$MNT" 2>/dev/null || mount -t vfat "$LOG_DEV" "$MNT" 2>/dev/null || mount -t ext4 "$LOG_DEV" "$MNT" 2>/dev/null
+            mkdir -p "$MNT/p291_logs"
+            if [ -d /sys/fs/pstore ]; then
+              cp -f /sys/fs/pstore/* "$MNT/p291_logs/" 2>/dev/null || true
+            fi
+            dmesg -w > "$MNT/p291_logs/dmesg.log" 2>&1 &
+            logcat -v threadtime > "$MNT/p291_logs/logcat.log" 2>&1 &
+            while true; do
+              sync
+              sleep 1
+            done
+          fi
+          SH
+          chmod 0755 sbin/usb_boot_logger.sh
+
+          cat << 'RC' > init.usb_logger.rc
+          on post-fs
+              start usb_boot_logger
+
+          service usb_boot_logger /sbin/usb_boot_logger.sh
+              class core
+              user root
+              group root
+              seclabel u:r:init:s0
+          RC
+          if [ -f init.rc ] && ! grep -q "init.usb_logger.rc" init.rc; then
+            sed -i '1i import /init.usb_logger.rc' init.rc
+          fi
+
+          find . | cpio -o -H newc | gzip -9 > ../boot_unpacked/ramdisk_patched.cpio.gz
+          cd ../..
+
+          # Also patch vendor/etc/fstab.* for USB partitions
+          for vf in work/mnt_vendor/etc/fstab.*; do
+            [ -f "$vf" ] || continue
+            sudo sed -i -E \
+              -e 's|^/dev/block/(by-name/)?system[[:space:]]|${{ inputs.usb_system_dev }} |g' \
+              -e 's|^/dev/block/(by-name/)?vendor[[:space:]]|${{ inputs.usb_vendor_dev }} |g' \
+              -e 's|^/dev/block/(by-name/)?userdata[[:space:]]|${{ inputs.usb_data_dev }} |g' \
+              -e 's/,?avb(=[^,[:space:]]*)?//g' \
+              -e 's/,?verify(=[^,[:space:]]*)?//g' \
+              "$vf"
+          done
+          sync
+          sudo umount work/mnt_vendor
+          sudo umount work/mnt_system
+          mv work/vendor_raw.img work/out/vendor-usb-patched.img
+
+      - name: Repack boot-usb-patched.img and generate s905_autoscript
+        run: |
+          python3 - << 'PYEOF'
+          import struct
+
+          meta = dict(line.split("=", 1) for line in open("work/boot_unpacked/meta.txt").read().splitlines() if "=" in line)
+          page_size = int(meta["page_size"])
+          header_version = int(meta["header_version"])
+
+          kernel = open("work/boot_unpacked/kernel", "rb").read()
+          ramdisk = open("work/boot_unpacked/ramdisk_patched.cpio.gz", "rb").read()
+          second = open("work/boot_unpacked/second_patched.bin", "rb").read()
+          hdr_tail = open("work/boot_unpacked/hdr_tail.bin", "rb").read()
+
+          cmdline = meta.get("cmdline", "")
+          if "rootwait" not in cmdline:
+              cmdline = (cmdline + " rootwait").strip()
+          cmdline_b = cmdline.encode("ascii")[:512]
+          extra_b = cmdline.encode("ascii")[512:1536]
+
+          def pad(b):
+              rem = len(b) % page_size
+              return b + (b"\x00" * (page_size - rem) if rem else b"")
+
+          hdr = bytearray(page_size)
+          hdr[0:8] = b"ANDROID!"
+          struct.pack_into("<10I", hdr, 8,
+              len(kernel), int(meta["kernel_addr"], 16),
+              len(ramdisk), int(meta["ramdisk_addr"], 16),
+              len(second), int(meta["second_addr"], 16),
+              int(meta["tags_addr"], 16), page_size,
+              header_version, int(meta["os_version"], 16))
+          name_b = meta.get("name", "").encode("ascii")[:16]
+          hdr[48:48+len(name_b)] = name_b
+          hdr[64:64+len(cmdline_b)] = cmdline_b
+          hdr[576:576+len(extra_b)] = extra_b
+          hdr[1600:1600+len(hdr_tail)] = hdr_tail
+
+          with open("work/out/boot-usb-patched.img", "wb") as f:
+              f.write(hdr)
+              f.write(pad(kernel))
+              f.write(pad(ramdisk))
+              f.write(pad(second))
+          PYEOF
+
+          cat << 'SCRIPT' > work/s905_autoscript.txt
+          setenv bootargs "${bootargs} rootwait androidboot.selinux=permissive"
+          if fatload usb 0:1 0x01080000 boot-usb-patched.img; then bootm 0x01080000; fi
+          if fatload mmc 0:1 0x01080000 boot-usb-patched.img; then bootm 0x01080000; fi
+          SCRIPT
+          mkimage -A arm64 -O linux -T script -C none -n "P291 USB Boot" \
+            -d work/s905_autoscript.txt work/out/s905_autoscript
+          cp work/audit/*.txt work/out/
+          ls -lh work/out/
+
+      - name: Upload patched USB boot, vendor, and audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: p291-arm64-usb-boot-patched
+          path: work/out/
+          retention-days: 30
