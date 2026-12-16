@@ -35,7 +35,20 @@ jobs:
           REPO: ${{ github.repository }}
           SOURCE_RELEASE: android10-arm64-boot-vendor-p291-30m-from-49338197758
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          LOG="$RUNNER_TEMP/p291-fetch.log"
+          exec > >(tee -a "$LOG") 2>&1
+          trap 'rc=$?; { echo "## Fetch step failure (exit $rc)"; echo "```text"; tail -n 40 "$LOG"; echo "```"; echo "::error title=Fetch step failed::Step 4 command failed (exit $rc); last 40 log lines are in the summary."; } >> "$GITHUB_STEP_SUMMARY"; exit "$rc"' ERR
+          echo "## Fetch step started" >> "$GITHUB_STEP_SUMMARY"
+          gh release view "$SOURCE_RELEASE" --repo "$REPO" --json assets > "$RUNNER_TEMP/p291-assets.json"
+          python3 - "$RUNNER_TEMP/p291-assets.json" <<'PYASSETS'
+          import json,sys
+          names={a['name'] for a in json.load(open(sys.argv[1]))['assets']}
+          required={'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img','vendor-ARM64-EXPERIMENTAL.img.xz','system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz','SHA256SUMS'}
+          missing=required-names
+          if missing: raise SystemExit('release missing required asset(s): '+', '.join(sorted(missing)))
+          print('Verified required release assets: '+', '.join(sorted(required)))
+          PYASSETS
           gh release download "$SOURCE_RELEASE" --repo "$REPO" --dir .cache/p291-clean/assets \
             --pattern 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' \
             --pattern 'vendor-ARM64-EXPERIMENTAL.img.xz' \
@@ -44,16 +57,19 @@ jobs:
           python3 - <<'PY'
           import hashlib,pathlib,re
           root=pathlib.Path('.cache/p291-clean/assets'); sums=root/'SHA256SUMS'
-          if sums.is_file():
-            entries={}
-            for line in sums.read_text().splitlines():
-              m=re.fullmatch(r'([0-9a-fA-F]{64})\\s+\\*?(.+)',line.strip())
-              if m: entries[m.group(2)]=m.group(1).lower()
-            for p in root.iterdir():
-              if p.name=='SHA256SUMS': continue
-              if p.name not in entries: raise SystemExit(f'missing published checksum for {p.name}')
-              h=hashlib.sha256(p.read_bytes()).hexdigest()
-              if h!=entries[p.name]: raise SystemExit(f'SHA256 mismatch for {p.name}')
+          if not sums.is_file(): raise SystemExit('published SHA256SUMS asset is missing')
+          entries={}
+          for line in sums.read_text().splitlines():
+            m=re.fullmatch(r'([0-9a-fA-F]{64})\s+\*?(.+)',line.strip())
+            if m: entries[m.group(2)]=m.group(1).lower()
+          expected={'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img','vendor-ARM64-EXPERIMENTAL.img.xz','system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz'}
+          if not expected.issubset(entries): raise SystemExit('SHA256SUMS lacks entries: '+', '.join(sorted(expected-set(entries))))
+          for name in sorted(expected):
+            p=root/name
+            if not p.is_file(): raise SystemExit(f'required downloaded asset missing: {name}')
+            h=hashlib.sha256(p.read_bytes()).hexdigest()
+            if h!=entries[name]: raise SystemExit(f'SHA256 mismatch for {name}: expected {entries[name]}, got {h}')
+            print(f'SHA256 verified {name}: {h}')
           PY
           sha256sum .cache/p291-clean/assets/* | tee .cache/p291-clean/report/downloaded-assets.sha256
 
@@ -79,7 +95,11 @@ jobs:
           KBUILD_BUILD_TIMESTAMP: '2026-12-14 00:00:00 UTC'
           JOBS: '4'
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          LOG="$RUNNER_TEMP/p291-kernel-build.log"
+          exec > >(tee -a "$LOG") 2>&1
+          trap 'rc=$?; { echo "## Kernel/module build failure (exit $rc)"; echo "```text"; tail -n 40 "$LOG"; echo "```"; echo "::error title=Kernel/module build failed::Build command failed (exit $rc); last 40 log lines are in the summary."; } >> "$GITHUB_STEP_SUMMARY"; exit "$rc"' ERR
+          echo "## Kernel/module build started" >> "$GITHUB_STEP_SUMMARY"
           K="$PWD/.cache/p291-clean/src/kernel"
           O="$PWD/.cache/p291-clean/out"
           P="$PWD/.cache/p291-clean/src/drivers"
