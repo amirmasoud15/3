@@ -61,7 +61,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y \
-            android-sdk-libsparse-utils binutils-aarch64-linux-gnu bc bison device-tree-compiler e2fsprogs flex gcc-aarch64-linux-gnu libelf-dev libssl-dev make xz-utils u-boot-tools
+            android-sdk-libsparse-utils binutils-aarch64-linux-gnu bc bison device-tree-compiler e2fsprogs flex gcc-aarch64-linux-gnu kmod libelf-dev libssl-dev make xz-utils u-boot-tools
           mkdir -p .cache/p291-usb/input .cache/p291-usb/raw .cache/p291-usb/release-sums/main .cache/p291-usb/release-sums/kernel reports/p291-usb
           python3 -m venv .cache/p291-usb/venv
           .cache/p291-usb/venv/bin/python -m pip install --disable-pip-version-check pyelftools==0.32
@@ -306,19 +306,26 @@ jobs:
           set -euo pipefail
           real_make=${P291_REAL_MAKE:?}
           args=("$@")
-          src="$PWD"; out=''
+          src="$PWD"; out=''; kdir=''
           for ((i=0;i<${#args[@]};i++)); do
             case "${args[$i]}" in
               -C) ((i+=1)); src="${args[$i]}" ;;
               -C*) src="${args[$i]#-C}" ;;
               O=*) out="${args[$i]#O=}" ;;
+              KDIR=*) kdir="${args[$i]#KDIR=}" ;;
             esac
           done
+          [[ -n "$kdir" ]] && out="$kdir"
           [[ "$src" = /* ]] || src="$(cd "$src" && pwd)"
           [[ -n "$out" ]] || out="$src"
           [[ "$out" = /* ]] || out="$PWD/$out"
-          if [[ -f "$src/Makefile" && -x "$src/scripts/config" ]]; then
-            python3 - "$src/Makefile" <<'PY'
+          kernel_src=''
+          if [[ -x "$src/scripts/config" ]]; then kernel_src="$src"
+          elif [[ -n "$kdir" && -x "$(dirname "$kdir")/scripts/config" ]]; then kernel_src="$(dirname "$kdir")"
+          elif [[ -d "$src/include/config" && -x "$(dirname "$src")/scripts/config" ]]; then kernel_src="$(dirname "$src")"; out="$src"
+          fi
+          if [[ -n "$kernel_src" ]]; then
+            python3 - "$kernel_src/Makefile" <<'PY'
           import pathlib,re,sys
           p=pathlib.Path(sys.argv[1]); s=p.read_text()
           for k,v in [('VERSION','4'),('PATCHLEVEL','9'),('SUBLEVEL','113'),('EXTRAVERSION','')]:
@@ -335,17 +342,15 @@ jobs:
           done
           export LOCALVERSION=''
           unset KERNELRELEASE KERNELVERSION
-          if ((is_prepare || is_modules)); then
-            if [[ -f "$out/.config" && -x "$src/scripts/config" ]]; then
-              "$src/scripts/config" --file "$out/.config" --set-str LOCALVERSION '' -d LOCALVERSION_AUTO
+          if [[ -n "$kernel_src" ]] && ((is_prepare || is_modules)); then
+            if [[ -f "$out/.config" ]]; then
+              "$kernel_src/scripts/config" --file "$out/.config" --set-str LOCALVERSION '' -d LOCALVERSION_AUTO
             fi
-            if ((is_modules)); then
-              if [[ -f "$out/include/generated/utsrelease.h" ]]; then
-                grep -Fq '#define UTS_RELEASE "4.9.113"' "$out/include/generated/utsrelease.h" || { cat "$out/include/generated/utsrelease.h" >&2; echo 'UTS_RELEASE mismatch before module compile' >&2; exit 92; }
-                printf 'P291_MODULE_BUILD source=%s output=%s UTS_RELEASE=4.9.113 LOCALVERSION empty\\n' "$src" "$out" | tee -a "$GITHUB_WORKSPACE/reports/p291-usb/module-build-intercept.log" >&2
-              else
-                printf 'P291_KERNEL_BOOTSTRAP source=%s output=%s; module UTS check deferred until generated header exists\\n' "$src" "$out" | tee -a "$GITHUB_WORKSPACE/reports/p291-usb/module-build-intercept.log" >&2
-              fi
+            if { ((is_modules)) || [[ -n "$kdir" ]]; } && [[ -f "$out/include/generated/utsrelease.h" ]]; then
+              "$real_make" -C "$kernel_src" O="$out" ARCH="${ARCH:-arm64}" CROSS_COMPILE="${CROSS_COMPILE:-aarch64-linux-gnu-}" LOCALVERSION= modules_prepare
+              [[ "$(cat "$out/include/config/kernel.release")" == 4.9.113 ]] || { cat "$out/include/config/kernel.release" >&2; exit 93; }
+              grep -Fq '#define UTS_RELEASE "4.9.113"' "$out/include/generated/utsrelease.h" || { cat "$out/include/generated/utsrelease.h" >&2; exit 92; }
+              printf 'P291_MODULE_BUILD kernel_src=%s KDIR=%s UTS_RELEASE=4.9.113 LOCALVERSION empty\n' "$kernel_src" "$out" | tee -a "$GITHUB_WORKSPACE/reports/p291-usb/module-build-intercept.log" >&2
             fi
           fi
           exec "$real_make" "${args[@]}"
@@ -369,7 +374,31 @@ jobs:
           PYERR
             exit 1
           fi
-          krel=$(cat "$tree/out/include/config/kernel.release")
+          KDIR="$tree"; OUT_DIR="$tree/out"; BUILD_MODS="$tree/out/dist/modules"
+          {
+            echo '## Exact P291 kernel release and freshly built module vermagic'
+            echo
+            echo "- KDIR: \`$KDIR\`"
+            echo "- O=/OUT_DIR: \`$OUT_DIR\`"
+            echo '### KDIR/Makefile (first six lines)'
+            echo '```text'; head -n 6 "$KDIR/Makefile"; echo '```'
+            echo '### include/config/kernel.release'
+            echo '```text'; cat "$OUT_DIR/include/config/kernel.release"; echo '```'
+            echo '### include/generated/utsrelease.h'
+            echo '```c'; cat "$OUT_DIR/include/generated/utsrelease.h"; echo '```'
+            echo '### Newly compiled driver vermagic (out/dist/modules/*.ko)'
+            echo '```text'
+            for module in mali.ko wlan_mt76x8_sdio.ko btmtksdio.ko; do
+              file="$BUILD_MODS/$module"
+              if [ -s "$file" ]; then printf '%s: ' "$module"; modinfo -F vermagic "$file"; else echo "$module: MISSING ($file)"; fi
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          for module in mali.ko wlan_mt76x8_sdio.ko btmtksdio.ko; do
+            file="$BUILD_MODS/$module"
+            if [ -s "$file" ]; then printf '::notice title=Fresh module vermagic (%s)::%s' "$module" "$(modinfo -F vermagic "$file")"; fi
+          done
+          krel=$(cat "$OUT_DIR/include/config/kernel.release")
           test "$krel" = 4.9.113 || { echo "::error title=Wrong rebuilt kernel release::expected 4.9.113, got '$krel'"; exit 1; }
           grep -Fq '#define UTS_RELEASE "4.9.113"' "$tree/out/include/generated/utsrelease.h" || { echo '::error title=Wrong UTS_RELEASE header::generated header is not 4.9.113'; exit 1; }
           if [ ! -s "$tree/out/Module.symvers" ]; then echo "::error title=Module.symvers missing::expected $tree/out/Module.symvers"; exit 1; fi
