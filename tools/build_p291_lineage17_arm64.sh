@@ -63,14 +63,14 @@ for pair in 'btmtk:.cache/p291-clean/src/drivers/bluetooth' \
             'mali:.cache/p291-clean/src/drivers/mali'; do
   name=${pair%%:*}; dir=${pair#*:}
   if [ "$name" = mali ]; then
-    make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$dir" \
+    make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/$dir" \
       TARGET_PLATFORM=meson_bu MALI_PLATFORM=meson_bu USING_UMP=0 USING_PROFILING=0 \
       USING_INTERNAL_PROFILING=0 USING_GPU_UTILIZATION=1 USING_DVFS=0 USING_DMA_BUF_FENCE=0 \
       MALI_UPPER_HALF_SCHEDULING=1 OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16 BUILD=release \
       -j"$JOBS" modules 2>&1 | tee ".cache/p291-clean/report/ext-${name}.log"
   else
     make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-      LOCALVERSION= M="$dir" -j"$JOBS" modules \
+      LOCALVERSION= M="$PWD/$dir" -j"$JOBS" modules \
       2>&1 | tee ".cache/p291-clean/report/ext-${name}.log"
   fi
   status=${PIPESTATUS[0]}
