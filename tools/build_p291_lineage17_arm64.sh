@@ -19,7 +19,7 @@ O="$PWD/.cache/p291-clean/out"
 P="$PWD/.cache/p291-clean/src/drivers"
 mkdir -p "$P"
 mkdir -p "$O"
-make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \\
+make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
   LOCALVERSION= gxlx2_p291_2g_defconfig
 "$K/scripts/config" --file "$O/.config" --enable 64BIT --enable MODULES --enable MODVERSIONS \
   --enable COMPAT --enable AMLOGIC_WDT --enable PSTORE --enable PSTORE_CONSOLE --enable PSTORE_RAM \
