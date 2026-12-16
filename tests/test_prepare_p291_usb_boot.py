@@ -85,14 +85,14 @@ class BootPatchTests(unittest.TestCase):
         old = b"old-dtb"
         new = b"patched-dtb"
         old_tree = {
-            "/": {"model": b"board\0"},
+            "/": {"model": b"board\0", "amlogic-dt-id": b"gxlx2_p291_2g\0"},
             "/firmware/android/fstab/system": {"dev": b"/dev/block/system\0", "fsmgr_flags": b"wait,verify\0"},
             "/firmware/android/fstab/vendor": {"dev": b"/dev/block/vendor\0", "fsmgr_flags": b"wait,avb\0"},
             "/firmware/android/fstab/odm": {"dev": b"/dev/block/odm\0"},
             "/firmware/android/fstab/userdata": {"dev": b"/dev/block/userdata\0", "fsmgr_flags": b"wait,verify\0"},
         }
         new_tree = {
-            "/": {"model": b"board\0"},
+            "/": {"model": b"board\0", "amlogic-dt-id": b"gxlx2_p291_2g\0"},
             "/firmware/android/fstab/system": {"dev": b"/dev/block/sda2\0", "fsmgr_flags": b"wait\0"},
             "/firmware/android/fstab/vendor": {"dev": b"/dev/block/sda3\0", "fsmgr_flags": b"wait\0"},
             "/firmware/android/fstab/odm": {"dev": b"/dev/block/odm\0"},

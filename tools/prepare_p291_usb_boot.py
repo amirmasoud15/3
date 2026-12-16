@@ -146,15 +146,20 @@ def _pack_boot(original: bytes, kernel: bytes, ramdisk: bytes, second: bytes) ->
     return result, used
 
 
-def _patch_multidtb(second: bytes) -> tuple[bytes, dict]:
+def _patch_multidtb(second: bytes, replacement_dtb: bytes | None = None) -> tuple[bytes, dict]:
     if not second.startswith(b"AML_"):
         raise ValueError("boot second component is not an Amlogic multi-DTB table")
     _, records = parse_multi_dtb(second)
     target = [r for r in records if r["ids"] == ("gxlx2", "p291", "2g")]
     if len(target) != 1:
         raise ValueError("expected exactly one gxlx2/p291/2g DTB selector")
-    original = target[0]["fdt"]
+    original = replacement_dtb if replacement_dtb is not None else target[0]["fdt"]
+    if replacement_dtb is not None and not original.startswith(b"\xd0\x0d\xfe\xed"):
+        raise ValueError("replacement DTB is not a flattened device tree")
     old_tree = parse_fdt(original)
+    target_id = old_tree.get("/", {}).get("amlogic-dt-id", b"").rstrip(b"\0").decode("ascii", "replace")
+    if target_id != "gxlx2_p291_2g":
+        raise ValueError("selected replacement DTB does not identify gxlx2_p291_2g")
     changes = {"/firmware/android/fstab/system": "/dev/block/sda2",
                "/firmware/android/fstab/vendor": "/dev/block/sda3"}
     for part in ("data", "userdata"):
@@ -228,9 +233,10 @@ def _patch_multidtb(second: bytes) -> tuple[bytes, dict]:
     return bytes(table), info
 
 
-def _patch_ramdisk(boot: bytes, logger: bytes) -> tuple[bytes, dict]:
+def _patch_ramdisk(boot: bytes, logger: bytes, kernel_image: bytes | None = None,
+                   replacement_dtb: bytes | None = None) -> tuple[bytes, dict]:
     parts = _boot_sections(boot)
-    patched_second, dtb_report = _patch_multidtb(parts["second"])
+    patched_second, dtb_report = _patch_multidtb(parts["second"], replacement_dtb)
     cpio = gzip.decompress(parts["ramdisk"])
     entries = parse_cpio_newc(cpio)
     by_name = {entry["name"].lstrip("./"): entry for entry in entries}
@@ -279,7 +285,10 @@ def _patch_ramdisk(boot: bytes, logger: bytes) -> tuple[bytes, dict]:
     entries.append({"name": logger_path, "mode": 0o100755, "uid": 0, "gid": 0, "data": logger})
     new_cpio = build_cpio_newc(entries)
     new_ramdisk = gzip.compress(new_cpio, compresslevel=9, mtime=0)
-    output, used = _pack_boot(boot, parts["kernel"], new_ramdisk, patched_second)
+    kernel = kernel_image if kernel_image is not None else parts["kernel"]
+    if kernel_image is not None and not (kernel.startswith(b"\x1f\x8b") or kernel.startswith(b"ARMd")):
+        raise ValueError("replacement kernel must be gzip-compressed Image.gz or ARM64 Image")
+    output, used = _pack_boot(boot, kernel, new_ramdisk, patched_second)
     return output, {"source_ramdisk_sha256": digest(parts["ramdisk"]),
                     "patched_ramdisk_sha256": digest(new_ramdisk), "ramdisk_entry_count": len(entries),
                     "fstab": fstab_reports, "dtb_first_stage_fstab": dtb_report,
@@ -518,14 +527,17 @@ def _replace_vendor_modules(image: Path, modules_root: Path, source_audit: dict,
 
 def prepare(boot_path: Path, vendor_path: Path, logger_path: Path, out_dir: Path,
             kernel_release: str | None = None, source_audit_path: Path | None = None,
-            modules_root: Path | None = None) -> dict:
+            modules_root: Path | None = None, kernel_image_path: Path | None = None,
+            dtb_path: Path | None = None) -> dict:
     if out_dir.exists():
         raise ValueError("output directory already exists; choose a fresh path")
     out_dir.mkdir(parents=True)
     boot = boot_path.read_bytes()
     vendor_boot_facts = audit.boot_ramdisk_facts(boot_path)
     logger = logger_path.read_bytes()
-    boot_out, boot_report, used = _patch_ramdisk(boot, logger)
+    kernel_image = kernel_image_path.read_bytes() if kernel_image_path else None
+    replacement_dtb = dtb_path.read_bytes() if dtb_path else None
+    boot_out, boot_report, used = _patch_ramdisk(boot, logger, kernel_image, replacement_dtb)
     boot_file = out_dir / "boot-usb-patched.img"
     boot_file.write_bytes(boot_out)
     vendor_file = out_dir / "vendor-usb-patched.img"
@@ -580,13 +592,15 @@ def main() -> int:
     parser.add_argument("--boot", type=Path, required=True)
     parser.add_argument("--vendor", type=Path, required=True, help="raw ext4 vendor image, unsparsed if needed")
     parser.add_argument("--logger", type=Path, default=ROOT / "tools/android10_usb_bootlog.sh")
-    parser.add_argument("--kernel-release", help="release of the kernel embedded in boot, e.g. 4.9.113")
+    parser.add_argument("--kernel-release", help="release of the kernel embedded in boot")
+    parser.add_argument("--kernel-image", type=Path, help="freshly built Image.gz or Image to replace stock boot kernel")
+    parser.add_argument("--dtb", type=Path, help="freshly compiled standalone gxlx2_p291_2g DTB to place in the Amlogic multi-DTB")
     parser.add_argument("--source-audit", type=Path, help="source audit JSON used to target missing-library init services and vendor modules")
     parser.add_argument("--modules-root", type=Path, help="exact kernel-build .ko output directory verified for --kernel-release")
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
     result = prepare(args.boot, args.vendor, args.logger, args.output_dir, args.kernel_release,
-                     args.source_audit, args.modules_root)
+                     args.source_audit, args.modules_root, args.kernel_image, args.dtb)
     print(json.dumps(result, indent=2))
     return 0
 
