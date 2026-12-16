@@ -307,7 +307,7 @@ jobs:
               for arg in "${args[@]}"; do
                 case "$arg" in modules|modules_prepare|Image|Image.gz|dtbs|all) ;; *) prep_args+=("$arg") ;; esac
               done
-              "$real_make" "${prep_args[@]}" prepare
+              "$real_make" "${prep_args[@]}" modules_prepare
               [[ -f "$out/include/generated/utsrelease.h" ]] || { echo 'missing generated utsrelease.h before modules compile' >&2; exit 91; }
               grep -Fq '#define UTS_RELEASE "4.9.113"' "$out/include/generated/utsrelease.h" || { cat "$out/include/generated/utsrelease.h" >&2; echo 'UTS_RELEASE mismatch before modules compile' >&2; exit 92; }
               printf 'P291_MODULE_BUILD source=%s output=%s UTS_RELEASE=4.9.113 LOCALVERSION=\"\"\\n' "$src" "$out" | tee -a "$GITHUB_WORKSPACE/reports/p291-usb/module-build-intercept.log" >&2
