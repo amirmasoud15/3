@@ -51,7 +51,7 @@ concurrency:
 
 jobs:
   build-stack:
-    if: (github.event_name != 'workflow_dispatch' || inputs.publish_existing_boot_vendor_run_id == '') && (github.event_name != 'workflow_dispatch' || inputs.extract_kernel_to_zimage != true)
+    if: github.event_name != 'workflow_dispatch' || inputs.publish_existing_boot_vendor_run_id == '' && (github.event_name != 'workflow_dispatch' || inputs.extract_kernel_to_zimage != true)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

@@ -1,0 +1,308 @@
+name: P291 Android 10 ARM64 USB audit and patch candidates
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release containing the boot, system, and vendor images
+        type: string
+        required: true
+        default: android10-arm64-boot-vendor-p291-30m-from-49338197758
+      boot_asset:
+        description: Android v1 boot asset from that release
+        type: choice
+        required: true
+        options:
+          - boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img
+          - boot-ARM64-android10-P291-2G-MPT30MiB-DTB-DRAFT-UNTESTED.img
+          - boot-ARM64-android10-P291-2G-MPT30MiB-ZIMAGE-REPACK-UNTESTED.img
+        default: boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img
+      vendor_asset:
+        description: Vendor candidate from that release
+        type: choice
+        required: true
+        options:
+          - vendor-ARM64-EXPERIMENTAL.img.xz
+          - vendor-ARM64-STRICT-EXPERIMENTAL.img.xz
+        default: vendor-ARM64-EXPERIMENTAL.img.xz
+      system_asset:
+        description: ARM64 LineageOS 17.1 system candidate from that release
+        type: string
+        required: true
+        default: system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz
+      kernel_release_tag:
+        description: Release carrying the reference ARM64 Image and module archive
+        type: string
+        required: true
+        default: arm64-4.9.113-gxlx2-48806519647-1
+      s905_autoscript_body:
+        description: Optional reviewed USB fatload/bootm commands; blank leaves it NOT GENERATED
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+
+concurrency:
+  group: p291-android10-usb-audit-patch-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit-and-patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install read-only image, ext4, ELF, and boot-image tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y \
+            android-sdk-libsparse-utils device-tree-compiler e2fsprogs xz-utils u-boot-tools
+          mkdir -p .cache/p291-usb/input .cache/p291-usb/raw .cache/p291-usb/release-sums/main .cache/p291-usb/release-sums/kernel reports/p291-usb
+          python3 -m venv .cache/p291-usb/venv
+          .cache/p291-usb/venv/bin/python -m pip install --disable-pip-version-check pyelftools==0.32
+          echo "$GITHUB_WORKSPACE/.cache/p291-usb/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Validate input names and download pinned release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          BOOT_ASSET: ${{ inputs.boot_asset }}
+          VENDOR_ASSET: ${{ inputs.vendor_asset }}
+          SYSTEM_ASSET: ${{ inputs.system_asset }}
+          KERNEL_RELEASE_TAG: ${{ inputs.kernel_release_tag }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re
+          tag = os.environ['RELEASE_TAG']
+          kt = os.environ['KERNEL_RELEASE_TAG']
+          if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,180}', tag): raise SystemExit('invalid release tag')
+          if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,180}', kt): raise SystemExit('invalid kernel release tag')
+          allowed_boot = {
+            'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img',
+            'boot-ARM64-android10-P291-2G-MPT30MiB-DTB-DRAFT-UNTESTED.img',
+            'boot-ARM64-android10-P291-2G-MPT30MiB-ZIMAGE-REPACK-UNTESTED.img',
+          }
+          allowed_vendor = {'vendor-ARM64-EXPERIMENTAL.img.xz','vendor-ARM64-STRICT-EXPERIMENTAL.img.xz'}
+          if os.environ['BOOT_ASSET'] not in allowed_boot: raise SystemExit('unsupported boot asset')
+          if os.environ['VENDOR_ASSET'] not in allowed_vendor: raise SystemExit('unsupported vendor asset')
+          if os.environ['SYSTEM_ASSET'] != 'system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz':
+            raise SystemExit('unsupported system asset')
+          PY
+          gh release download "$RELEASE_TAG" --repo "$REPOSITORY" --dir .cache/p291-usb/input \
+            --pattern "$BOOT_ASSET" --pattern "$VENDOR_ASSET" --pattern "$SYSTEM_ASSET"
+          if gh release view "$RELEASE_TAG" --repo "$REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq 'SHA256SUMS'; then
+            gh release download "$RELEASE_TAG" --repo "$REPOSITORY" --dir .cache/p291-usb/release-sums/main --pattern 'SHA256SUMS'
+          fi
+          gh release download "$KERNEL_RELEASE_TAG" --repo "$REPOSITORY" --dir .cache/p291-usb/input \
+            --pattern 'kernel-ARM64-EXPERIMENTAL.Image' --pattern 'modules-ARM64-stripped.tar.gz'
+          if gh release view "$KERNEL_RELEASE_TAG" --repo "$REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq 'SHA256SUMS'; then
+            gh release download "$KERNEL_RELEASE_TAG" --repo "$REPOSITORY" --dir .cache/p291-usb/release-sums/kernel --pattern 'SHA256SUMS'
+          fi
+          test -s ".cache/p291-usb/input/$BOOT_ASSET"
+          test -s ".cache/p291-usb/input/$VENDOR_ASSET"
+          test -s ".cache/p291-usb/input/$SYSTEM_ASSET"
+          test -s .cache/p291-usb/input/kernel-ARM64-EXPERIMENTAL.Image
+          test -s .cache/p291-usb/input/modules-ARM64-stripped.tar.gz
+          python3 - <<'PYEOF'
+          import hashlib, pathlib, re, os
+          groups=[
+            (pathlib.Path('.cache/p291-usb/release-sums/main/SHA256SUMS'), pathlib.Path('.cache/p291-usb/input'), [
+              os.environ['BOOT_ASSET'],os.environ['VENDOR_ASSET'],os.environ['SYSTEM_ASSET']]),
+            (pathlib.Path('.cache/p291-usb/release-sums/kernel/SHA256SUMS'), pathlib.Path('.cache/p291-usb/input'), [
+              'kernel-ARM64-EXPERIMENTAL.Image','modules-ARM64-stripped.tar.gz']),
+          ]
+          for sums, directory, names in groups:
+            if not sums.is_file():
+              continue
+            entries={}
+            for line in sums.read_text().splitlines():
+              m=re.fullmatch(r'([0-9a-fA-F]{64})\s+\*?(.+)',line.strip())
+              if m: entries.setdefault(m.group(2),[]).append(m.group(1).lower())
+            for name in names:
+              if len(entries.get(name,[]))!=1: raise SystemExit(f'checksum missing/ambiguous for {name} in {sums}')
+              h=hashlib.sha256()
+              with (directory/name).open('rb') as f:
+                for chunk in iter(lambda:f.read(4*1024**2),b''): h.update(chunk)
+              if h.hexdigest()!=entries[name][0]: raise SystemExit(f'published SHA256SUMS mismatch: {name}')
+          PYEOF
+          sha256sum .cache/p291-usb/input/* | tee reports/p291-usb/downloaded-assets.sha256
+
+      - name: Decompress and unsparse images into separate scratch inputs
+        env:
+          BOOT_ASSET: ${{ inputs.boot_asset }}
+          VENDOR_ASSET: ${{ inputs.vendor_asset }}
+          SYSTEM_ASSET: ${{ inputs.system_asset }}
+        run: |
+          set -euo pipefail
+          xz -dc ".cache/p291-usb/input/$VENDOR_ASSET" > .cache/p291-usb/raw/vendor-decompressed.img
+          xz -dc ".cache/p291-usb/input/$SYSTEM_ASSET" > .cache/p291-usb/raw/system-decompressed.img
+          python3 - <<'PY'
+          import pathlib, subprocess, shutil
+          root = pathlib.Path('.cache/p291-usb/raw')
+          for name, target in (('vendor-decompressed.img','vendor.img'),('system-decompressed.img','system.img')):
+              src = root/name
+              with src.open('rb') as f: magic = f.read(4)
+              if magic == bytes.fromhex('3aff26ed'):
+                  subprocess.run(['simg2img', str(src), str(root/target)], check=True)
+              else:
+                  shutil.copyfile(src, root/target)
+          PY
+          test -s .cache/p291-usb/raw/system.img
+          test -s .cache/p291-usb/raw/vendor.img
+          file .cache/p291-usb/raw/system.img .cache/p291-usb/raw/vendor.img | tee reports/p291-usb/filesystem-identification.txt
+          # Deliberately no e2fsck -y, resize, repair, mount -o rw, or device write.
+          set +e
+          PATH="/usr/sbin:/sbin:$PATH" e2fsck -fn .cache/p291-usb/raw/system.img > reports/p291-usb/system-e2fsck-readonly.txt 2>&1
+          echo $? > reports/p291-usb/system-e2fsck-readonly.exit
+          PATH="/usr/sbin:/sbin:$PATH" e2fsck -fn .cache/p291-usb/raw/vendor.img > reports/p291-usb/vendor-e2fsck-readonly.txt 2>&1
+          echo $? > reports/p291-usb/vendor-e2fsck-readonly.exit
+          set -e
+
+      - name: Run full source-image audit (kernel, embedded DTB/ramdisk, vendor modules, ELF, VINTF, fstab)
+        env:
+          BOOT_ASSET: ${{ inputs.boot_asset }}
+        run: |
+          set -euo pipefail
+          PATH="/usr/sbin:/sbin:$PATH" python3 tools/audit_p291_android10_release.py \
+            --kernel .cache/p291-usb/input/kernel-ARM64-EXPERIMENTAL.Image \
+            --modules .cache/p291-usb/input/modules-ARM64-stripped.tar.gz \
+            --boot ".cache/p291-usb/input/$BOOT_ASSET" \
+            --system .cache/p291-usb/raw/system.img \
+            --vendor .cache/p291-usb/raw/vendor.img \
+            --output reports/p291-usb/audit-source-images.json
+          python3 - <<'PY'
+          import json
+          p='reports/p291-usb/audit-source-images.json'
+          x=json.load(open(p))
+          boot=x.get('boot_ramdisk',{}).get('embedded_kernel',{})
+          expected=boot.get('linux_version_banner')
+          print('embedded boot kernel release:', expected)
+          for item in x.get('vendor_module_abi',{}).get('modules_with_mismatched_release',[]):
+              print('::warning title=Vendor module vermagic mismatch::'+item+' does not match '+str(expected))
+          if not x.get('boot_ramdisk',{}).get('selected_p291_2g_dtb'):
+              print('::warning title=Selected P291 2G DTB not found::embedded boot multi-DTB did not yield exactly one gxlx2/p291/2g selector')
+          PY
+
+      - name: Build separate USB-only boot and vendor diagnostic candidates
+        env:
+          BOOT_ASSET: ${{ inputs.boot_asset }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_p291_usb_boot.py \
+            --boot ".cache/p291-usb/input/$BOOT_ASSET" \
+            --vendor .cache/p291-usb/raw/vendor.img \
+            --logger tools/android10_usb_bootlog.sh \
+            --kernel-release "$(python3 - <<'PY'
+          import json
+          x=json.load(open('reports/p291-usb/audit-source-images.json'))
+          print(x.get('boot_ramdisk',{}).get('embedded_kernel',{}).get('linux_version_banner') or '')
+          PY
+          )" \
+            --output-dir .cache/p291-usb/output
+          PATH="/usr/sbin:/sbin:$PATH" e2fsck -fn .cache/p291-usb/output/vendor-usb-patched.img \
+            > reports/p291-usb/vendor-usb-patched-e2fsck-readonly.txt 2>&1
+          sha256sum .cache/p291-usb/output/boot-usb-patched.img .cache/p291-usb/output/vendor-usb-patched.img \
+            > reports/p291-usb/patched-images.sha256
+
+      - name: Optionally wrap a user-confirmed U-Boot USB script
+        if: ${{ inputs.s905_autoscript_body != '' }}
+        env:
+          S905_BODY: ${{ inputs.s905_autoscript_body }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import os, re, pathlib
+          body=os.environ['S905_BODY']
+          lines=[x.strip() for x in body.splitlines() if x.strip() and not x.lstrip().startswith('#')]
+          if len(lines)!=4 or lines[0]!='usb start' or lines[3]!='fi':
+              raise SystemExit('Only the reviewed four-line usb-start/guarded-fatload/bootm/fi form is accepted')
+          m=re.fullmatch(r'if fatload usb ([0-9]+:[0-9]+) (0x[0-9A-Fa-f]{6,16}) boot-usb-patched\.img; then',lines[1])
+          if not m: raise SystemExit('fatload must name a USB partition, explicit RAM address, and boot-usb-patched.img')
+          if lines[2] != 'bootm '+m.group(2): raise SystemExit('bootm address must equal fatload address')
+          if re.search(r'(?i)\b(mmc|emmc|nand|store|saveenv|fw_setenv|erase|write)\b',body):
+              raise SystemExit('Persistent/eMMC/block-write commands are forbidden')
+          pathlib.Path('.cache/p291-usb/output/s905_autoscript.txt').write_text(body.rstrip()+'\n')
+          PYEOF
+          mkimage -A arm64 -O linux -T script -C none -n 'P291 USB Boot (operator reviewed)' \
+            -d .cache/p291-usb/output/s905_autoscript.txt .cache/p291-usb/output/s905_autoscript
+          rm -f .cache/p291-usb/output/s905_autoscript.NOT-GENERATED.txt
+          python3 - <<'PYEOF'
+          import json, pathlib, hashlib
+          p=pathlib.Path('.cache/p291-usb/output/usb-patch-report.json')
+          x=json.loads(p.read_text())
+          script=pathlib.Path('.cache/p291-usb/output/s905_autoscript')
+          b=script.read_bytes()
+          x['s905_autoscript']={'generated':True,'name':script.name,'bytes':len(b),
+            'sha256':hashlib.sha256(b).hexdigest(),
+            'operator_supplied_usb_load_contract':True,'hardware_tested':False,
+            'note':'Generated only from the explicit guarded USB command body; target boot remains untested.'}
+          p.write_text(json.dumps(x,indent=2,sort_keys=True)+'\n')
+          PYEOF
+
+      - name: Audit patched boot/vendor pair and assemble complete report
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          BOOT_ASSET: ${{ inputs.boot_asset }}
+          VENDOR_ASSET: ${{ inputs.vendor_asset }}
+          SYSTEM_ASSET: ${{ inputs.system_asset }}
+        run: |
+          set -euo pipefail
+          PATH="/usr/sbin:/sbin:$PATH" python3 tools/audit_p291_android10_release.py \
+            --kernel .cache/p291-usb/input/kernel-ARM64-EXPERIMENTAL.Image \
+            --modules .cache/p291-usb/input/modules-ARM64-stripped.tar.gz \
+            --boot .cache/p291-usb/output/boot-usb-patched.img \
+            --system .cache/p291-usb/raw/system.img \
+            --vendor .cache/p291-usb/output/vendor-usb-patched.img \
+            --output reports/p291-usb/audit-patched-images.json
+          python3 - <<'PY'
+          import json, pathlib, os
+          root=pathlib.Path('.cache/p291-usb/output')
+          audit_dir=pathlib.Path('reports/p291-usb')
+          def load(p): return json.loads((audit_dir/p).read_text())
+          patch=json.loads((root/'usb-patch-report.json').read_text())
+          source=load('audit-source-images.json')
+          patched=load('audit-patched-images.json')
+          summary={
+            'schema_version':1,
+            'release_tag':os.environ['RELEASE_TAG'],
+            'boot_asset':os.environ['BOOT_ASSET'],
+            'vendor_asset':os.environ['VENDOR_ASSET'],
+            'system_asset':os.environ['SYSTEM_ASSET'],
+            'source_audit':source,
+            'patched_pair_audit':patched,
+            'usb_patch_report':patch,
+            'outputs':patch['outputs'],
+            's905_autoscript':patch['s905_autoscript'],
+            'device_written':False,
+            'device_tested':False,
+            'ready_for_flash':False,
+            'note':'Static Action-run report only. USB device enumeration, FAT32 mount, Android init service, Amlogic U-Boot command chain, system/vendor integration, module loading and boot are not device-tested.'
+          }
+          (audit_dir/'audit_patched_usb_images_full.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n')
+          if not patch['s905_autoscript'].get('generated'):
+              (root/'s905_autoscript.NOT-GENERATED.txt').write_text(
+                'No executable s905_autoscript was generated. The P291 U-Boot USB command and load-address contract is not attested; a guessed bootm/fatload script can strand the device or use eMMC.\n')
+          PY
+          cp .cache/p291-usb/output/usb-patch-report.json reports/p291-usb/
+
+      - name: Upload static audit and USB patch candidates (NOT FOR FLASH)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: P291-Android10-USB-audit-and-candidates-NOT-FOR-FLASH
+          path: |
+            .cache/p291-usb/output/boot-usb-patched.img
+            .cache/p291-usb/output/vendor-usb-patched.img
+            .cache/p291-usb/output/s905_autoscript
+            .cache/p291-usb/output/s905_autoscript.NOT-GENERATED.txt
+            .cache/p291-usb/output/usb-patch-report.json
+            reports/p291-usb/
+          retention-days: 14
+          if-no-files-found: warn

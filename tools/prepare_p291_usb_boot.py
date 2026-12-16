@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""Create separate, statically verified Android v1 boot/vendor USB-boot candidates.
+
+The original inputs are never modified. No device, block device, or eMMC path is
+opened. Outputs are deliberately marked NOT FOR FLASH: hardware boot and the
+Amlogic U-Boot command chain remain unverified.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import audit_p291_android10_release as audit
+from build_android10_arm64_ramdisk_boot import build_cpio_newc, parse_cpio_newc
+from repack_android10_arm64_dtb import parse_fdt, parse_multi_dtb, _round_page
+
+PAGE = 2048
+DEVICE_MAP = {"/system": "/dev/block/sda2", "/vendor": "/dev/block/sda3",
+              "/data": "/dev/block/sda4"}
+FSTAB_CANDIDATES = ("/etc/fstab.amlogic", "/vendor/etc/fstab.amlogic", "/fstab.amlogic", "/etc/fstab", "/vendor/etc/fstab", "/fstab")
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def fstab_flags(flags: list[str]) -> list[str]:
+    result = []
+    for field in flags:
+        parts = field.split(",")
+        keep = [part for part in parts if part and not part.lower().startswith(("avb", "verify"))]
+        result.append(",".join(keep))
+    return result
+
+
+def patch_fstab(data: bytes) -> tuple[bytes, dict]:
+    """Map three Android mountpoints to the requested USB partitions; preserve other lines."""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("fstab is not UTF-8 text") from exc
+    lines = text.splitlines()
+    found = {point: 0 for point in DEVICE_MAP}
+    output = []
+    removed_flags = []
+    for line in lines:
+        stripped = line.strip()
+        fields = stripped.split()
+        if not stripped or stripped.startswith("#") or len(fields) < 4:
+            output.append(line)
+            continue
+        point = fields[1]
+        if point in ("/userdata", "userdata"):
+            point = "/data"
+            fields[1] = "/data"
+        if point not in DEVICE_MAP:
+            output.append(line)
+            continue
+        found[point] += 1
+        if found[point] > 1:
+            raise ValueError("ambiguous duplicate fstab entry for " + point)
+        fields[0] = DEVICE_MAP[point]
+        before = fields[3:]
+        fields[3:] = fstab_flags(fields[3:])
+        removed_flags.extend(token for field in before for token in field.split(",")
+                             if token and token.lower().startswith(("avb", "verify")))
+        output.append("\t".join(fields))
+    canonical = {
+        "/system": "/dev/block/sda2 /system ext4 ro wait",
+        "/vendor": "/dev/block/sda3 /vendor ext4 ro wait",
+        "/data": "/dev/block/sda4 /data ext4 noatime,nosuid,nodev wait,check",
+    }
+    for point in ("/system", "/vendor", "/data"):
+        if found[point] == 0:
+            output.append(canonical[point])
+    result = ("\n".join(output).rstrip("\n") + "\n").encode()
+    target_rows_clean = True
+    for line in result.decode().splitlines():
+        fields = line.split()
+        if len(fields) < 4 or fields[0] not in DEVICE_MAP.values():
+            continue
+        if any(part.lower().startswith(("avb", "verify"))
+               for option in fields[3:] for part in option.split(",")):
+            target_rows_clean = False
+    facts = {"input_sha256": digest(data), "output_sha256": digest(result),
+             "entries": {point: {"source": DEVICE_MAP[point], "count": found.get(point, 0) or 1}
+                         for point in ("/system", "/vendor", "/data")},
+             "added_missing_mountpoint_rows": [point for point in ("/system", "/vendor", "/data") if found[point] == 0],
+             "removed_avb_verify_flags": sorted(set(removed_flags)),
+             "avb_verify_removal_verified": target_rows_clean}
+    return result, facts
+
+
+def _boot_sections(image: bytes) -> dict:
+    if len(image) < PAGE or image[:8] != b"ANDROID!":
+        raise ValueError("invalid Android boot image magic/length")
+    values = struct.unpack_from("<9I", image, 8)
+    ks, ka, rs, ra, ss, sa, tags, page, version = values
+    if page != PAGE or version != 1:
+        raise ValueError("only Android v1 / 2048-byte-page boot images are accepted")
+    def align(size): return (size + page - 1) // page * page
+    ko = page
+    ro = ko + align(ks)
+    so = ro + align(rs)
+    if not (ks and rs and ss and so + ss <= len(image)):
+        raise ValueError("boot components are empty or exceed image bounds")
+    return {"header": image[:page], "kernel": image[ko:ko+ks], "ramdisk": image[ro:ro+rs],
+            "second": image[so:so+ss], "page": page, "used_end": so + ss,
+            "header_values": values}
+
+
+def _pack_boot(original: bytes, kernel: bytes, ramdisk: bytes, second: bytes) -> tuple[bytes, int]:
+    parts = _boot_sections(original)
+    page = parts["page"]
+    header = bytearray(parts["header"])
+    struct.pack_into("<I", header, 16, len(ramdisk))
+    struct.pack_into("<I", header, 24, len(second))
+    ident = hashlib.sha1()
+    for component in (kernel, ramdisk, second):
+        ident.update(component)
+        ident.update(struct.pack("<I", len(component)))
+    header[576:608] = ident.digest().ljust(32, b"\0")
+    output = bytearray(header)
+    for component in (kernel, ramdisk, second):
+        output.extend(component)
+        output.extend(b"\0" * ((-len(component)) % page))
+    used = len(output)
+    if used > len(original):
+        raise ValueError(f"patched boot needs {used} bytes; source partition image is {len(original)}")
+    output.extend(b"\0" * (len(original) - used))
+    result = bytes(output)
+    checked = _boot_sections(result)
+    if checked["kernel"] != kernel or checked["ramdisk"] != ramdisk or checked["second"] != second:
+        raise ValueError("repacked boot component readback mismatch")
+    return result, used
+
+
+def _patch_multidtb(second: bytes) -> tuple[bytes, dict]:
+    if not second.startswith(b"AML_"):
+        raise ValueError("boot second component is not an Amlogic multi-DTB table")
+    _, records = parse_multi_dtb(second)
+    target = [r for r in records if r["ids"] == ("gxlx2", "p291", "2g")]
+    if len(target) != 1:
+        raise ValueError("expected exactly one gxlx2/p291/2g DTB selector")
+    original = target[0]["fdt"]
+    old_tree = parse_fdt(original)
+    changes = {"/firmware/android/fstab/system": "/dev/block/sda2",
+               "/firmware/android/fstab/vendor": "/dev/block/sda3"}
+    for part in ("data", "userdata"):
+        node = "/firmware/android/fstab/" + part
+        if node in old_tree:
+            changes[node] = "/dev/block/sda4"
+    for node, value in changes.items():
+        if node not in old_tree or "dev" not in old_tree[node]:
+            raise ValueError("target DTB lacks first-stage fstab dev property: " + node)
+    flags_before = {}
+    with tempfile.TemporaryDirectory(prefix="p291-fdt-") as tmp:
+        tool = shutil.which("fdtput")
+        if not tool:
+            raise RuntimeError("fdtput from device-tree-compiler is required to patch Android first-stage DT fstab")
+        dtb_path = Path(tmp) / "target.dtb"
+        dtb_path.write_bytes(original)
+        for node, value in changes.items():
+            subprocess.run([tool, "-t", "s", str(dtb_path), node, "dev", value],
+                           check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+            old_flags = old_tree[node].get("fsmgr_flags", b"").rstrip(b"\0").decode("ascii", "replace")
+            flags_before[node] = old_flags
+            tokens = [part for part in old_flags.split(",") if part and not part.lower().startswith(("avb", "verify"))]
+            cleaned = ",".join(tokens)
+            if cleaned != old_flags:
+                subprocess.run([tool, "-t", "s", str(dtb_path), node, "fsmgr_flags", cleaned],
+                               check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+        patched_fdt = dtb_path.read_bytes()
+    new_tree = parse_fdt(patched_fdt)
+    flags_after = {}
+    for node, value in changes.items():
+        actual = new_tree[node]["dev"].rstrip(b"\0").decode("ascii", "replace")
+        if actual != value:
+            raise ValueError("patched first-stage fstab dev readback mismatch at " + node)
+        flags = new_tree[node].get("fsmgr_flags", b"").rstrip(b"\0").decode("ascii", "replace")
+        flags_after[node] = flags
+        if any(token.lower().startswith(("avb", "verify")) for token in flags.split(",")):
+            raise ValueError("AVB/verify flag remains in patched DT fstab at " + node)
+    allowed = {(node, "dev") for node in changes}
+    allowed.update((node, "fsmgr_flags") for node in changes if old_tree[node].get("fsmgr_flags", b"").rstrip(b"\0") != new_tree[node].get("fsmgr_flags", b"").rstrip(b"\0"))
+    if old_tree.keys() != new_tree.keys():
+        raise ValueError("fdtput changed the DTB node set")
+    for node in old_tree:
+        if old_tree[node].keys() != new_tree[node].keys():
+            raise ValueError("fdtput changed property names at " + node)
+        for prop, raw in old_tree[node].items():
+            if (node, prop) not in allowed and raw != new_tree[node][prop]:
+                raise ValueError("fdtput changed an unrelated DTB property: " + node + ":" + prop)
+    # Rebuild the AML table with the new target FDT and byte-identical non-target entries.
+    page = PAGE
+    cursor = _round_page(12 + len(records) * 56, page)
+    table = bytearray(cursor)
+    table[:12 + len(records) * 56] = second[:12 + len(records) * 56]
+    for record in records:
+        block = (patched_fdt + b"\0" * (_round_page(len(patched_fdt), page) - len(patched_fdt))) if record is target[0] else record["blob"]
+        if cursor % page:
+            raise ValueError("internal error: multi-DTB payload is not page aligned")
+        raw_record = bytearray(record["record"])
+        struct.pack_into("<II", raw_record, 48, cursor, len(block))
+        table[12 + record["index"] * 56:12 + (record["index"] + 1) * 56] = raw_record
+        table.extend(block)
+        cursor += len(block)
+    if len(table) != cursor:
+        raise ValueError("internal multi-DTB size mismatch")
+    info = {"selector": list(target[0]["ids"]), "source_dtb_sha256": digest(original),
+            "patched_dtb_sha256": digest(patched_fdt),
+            "first_stage_fstab_dev_changes": changes,
+            "fsmgr_flags_before": flags_before, "fsmgr_flags_after": flags_after,
+            "avb_verify_removal_verified": True,
+            "untouched_selectors": [{"ids": list(r["ids"]), "sha256": digest(r["fdt"])} for r in records if r is not target[0]],
+            "odm_product_paths_left_unchanged": {part: old_tree.get("/firmware/android/fstab/"+part, {}).get("dev", b"").rstrip(b"\0").decode("ascii", "replace") for part in ("odm", "product")}}
+    return bytes(table), info
+
+
+def _patch_ramdisk(boot: bytes, logger: bytes) -> tuple[bytes, dict]:
+    parts = _boot_sections(boot)
+    patched_second, dtb_report = _patch_multidtb(parts["second"])
+    cpio = gzip.decompress(parts["ramdisk"])
+    entries = parse_cpio_newc(cpio)
+    by_name = {entry["name"].lstrip("./"): entry for entry in entries}
+    if len(by_name) != len(entries):
+        raise ValueError("ramdisk contains duplicate names")
+    fstab_paths = [name for name, entry in by_name.items()
+                    if PurePosixPath(name).name.startswith("fstab") and entry["data"]]
+    fstab_reports = {}
+    for name in fstab_paths:
+        updated, info = patch_fstab(by_name[name]["data"])
+        by_name[name]["data"] = updated
+        fstab_reports[name] = info
+    if not fstab_paths:
+        name = "fstab.amlogic"
+        content, info = patch_fstab(b"# USB-only GXLX2 P291 fstab fallback\n")
+        entries.append({"name": name, "mode": 0o100644, "uid": 0, "gid": 0, "data": content})
+        by_name[name] = entries[-1]
+        fstab_reports[name] = info
+    else:
+        entries = [by_name[name] for name in by_name]
+
+    init_rc = by_name.get("init.rc")
+    if init_rc is None:
+        raise ValueError("boot ramdisk lacks root init.rc; refusing to add an unreferenced logging service")
+    init_text = init_rc["data"].decode("utf-8", "replace")
+    import_line = "import /init.p291-usb-bootlog.rc"
+    if import_line not in init_text.splitlines():
+        init_rc["data"] = (import_line + "\n" + init_text).encode()
+    if "sbin" not in by_name:
+        entries.append({"name": "sbin", "mode": 0o040755, "uid": 0, "gid": 0, "data": b""})
+    rc_name = "init.p291-usb-bootlog.rc"
+    if rc_name in by_name:
+        raise ValueError("boot ramdisk already contains the diagnostic init rc; manual review required")
+    rc_text = ("# Persistent USB-only boot diagnostics; no eMMC access.\n"
+               "on post-fs\n"
+               "    start p291-usb-bootlog\n\n"
+               "service p291-usb-bootlog /system/bin/sh /sbin/p291-usb-bootlog.sh --mount-fat32\n"
+               "    class core\n"
+               "    user root\n"
+               "    group root\n"
+               "    disabled\n")
+    entries.append({"name": rc_name, "mode": 0o100644, "uid": 0, "gid": 0, "data": rc_text.encode()})
+    logger_path = "sbin/p291-usb-bootlog.sh"
+    if logger_path in by_name:
+        raise ValueError("boot ramdisk already contains the logger script; manual review required")
+    entries.append({"name": logger_path, "mode": 0o100755, "uid": 0, "gid": 0, "data": logger})
+    new_cpio = build_cpio_newc(entries)
+    new_ramdisk = gzip.compress(new_cpio, compresslevel=9, mtime=0)
+    output, used = _pack_boot(boot, parts["kernel"], new_ramdisk, patched_second)
+    return output, {"source_ramdisk_sha256": digest(parts["ramdisk"]),
+                    "patched_ramdisk_sha256": digest(new_ramdisk), "ramdisk_entry_count": len(entries),
+                    "fstab": fstab_reports, "dtb_first_stage_fstab": dtb_report,
+                    "init_import_present": import_line in init_rc["data"].decode("utf-8", "replace"),
+                    "logger_path": "/sbin/p291-usb-bootlog.sh", "service_rc_path": "/init.p291-usb-bootlog.rc",
+                    "service_trigger": "on post-fs", "log_device": "/dev/block/sda1 (FAT32; mount -t vfat, never format)"}, used
+
+
+def _debugfs(image: Path, command: str) -> bytes:
+    tool = shutil.which("debugfs") or next((p for p in ("/usr/sbin/debugfs", "/sbin/debugfs") if Path(p).is_file()), None)
+    if not tool:
+        raise RuntimeError("debugfs is required")
+    p = subprocess.run([tool, "-R", command, str(image)], stdout=subprocess.PIPE,
+                       stderr=subprocess.PIPE, timeout=90, check=False)
+    if p.returncode:
+        raise ValueError("debugfs command failed: " + p.stderr.decode("utf-8", "replace")[:300])
+    return p.stdout
+
+
+def _vendor_fstab_paths(image: Path) -> list[str]:
+    found = []
+    for path in FSTAB_CANDIDATES:
+        result = _debugfs(image, "stat " + path).decode("utf-8", "replace")
+        if re.search(r"\bInode:\s*\d+", result) and "Type: regular" in result:
+            found.append(path)
+    return found
+
+
+def _replace_vendor_fstabs(source: Path, destination: Path) -> dict:
+    shutil.copyfile(source, destination)
+    paths = _vendor_fstab_paths(destination)
+    if not paths:
+        raise ValueError("vendor image contains no recognized fstab; refusing to invent an init-consumed path")
+    report = {}
+    with tempfile.TemporaryDirectory(prefix="p291-usb-fstab-", dir=destination.parent) as temp:
+        for index, path in enumerate(paths):
+            original = _debugfs(destination, "cat " + path)
+            changed, facts = patch_fstab(original)
+            temp_file = Path(temp) / f"fstab-{index}.txt"
+            temp_file.write_bytes(changed)
+            def command(cmd):
+                tool = shutil.which("debugfs") or next(p for p in ("/usr/sbin/debugfs", "/sbin/debugfs") if Path(p).is_file())
+                proc = subprocess.run([tool, "-w", "-R", cmd, str(destination)], stdout=subprocess.PIPE,
+                                      stderr=subprocess.PIPE, timeout=90, check=False)
+                output = (proc.stdout + proc.stderr).decode("utf-8", "replace")
+                if proc.returncode or "error" in output.lower() or "not found" in output.lower():
+                    raise ValueError("debugfs vendor update failed for " + path + ": " + output[-400:])
+            command("rm " + path)
+            command("write " + str(temp_file) + " " + path)
+            for field, value in (("uid", "0"), ("gid", "0"), ("mode", "0100644")):
+                command(f"set_inode_field {path} {field} {value}")
+            verified = _debugfs(destination, "cat " + path)
+            if verified != changed:
+                raise ValueError("vendor fstab readback mismatch: " + path)
+            facts["readback_verified"] = True
+            report[path] = facts
+    return report
+
+
+def prepare(boot_path: Path, vendor_path: Path, logger_path: Path, out_dir: Path,
+            kernel_release: str | None = None) -> dict:
+    if out_dir.exists():
+        raise ValueError("output directory already exists; choose a fresh path")
+    out_dir.mkdir(parents=True)
+    boot = boot_path.read_bytes()
+    vendor_boot_facts = audit.boot_ramdisk_facts(boot_path)
+    logger = logger_path.read_bytes()
+    boot_out, boot_report, used = _patch_ramdisk(boot, logger)
+    boot_file = out_dir / "boot-usb-patched.img"
+    boot_file.write_bytes(boot_out)
+    vendor_file = out_dir / "vendor-usb-patched.img"
+    vendor_fstabs = _replace_vendor_fstabs(vendor_path, vendor_file)
+    patched_report = {
+        "schema_version": 1,
+        "scope": "Offline USB-boot patch candidate only; source images copied/read, never modified; no block device or eMMC accessed.",
+        "source": {"boot": {"path": str(boot_path), "bytes": len(boot), "sha256": digest(boot)},
+                   "vendor": {"path": str(vendor_path), "bytes": vendor_path.stat().st_size,
+                              "sha256": audit.sha256_file(vendor_path)}},
+        "kernel_release_expected": kernel_release,
+        "source_embedded_kernel_release": vendor_boot_facts["embedded_kernel"]["linux_version_banner"],
+        "source_boot_dtb": vendor_boot_facts.get("selected_p291_2g_dtb"),
+        "boot_patch": boot_report,
+        "boot_repacked_bytes_used": used,
+        "vendor_fstabs": vendor_fstabs,
+        "outputs": {"boot": {"name": boot_file.name, "bytes": boot_file.stat().st_size,
+                              "sha256": audit.sha256_file(boot_file)},
+                    "vendor": {"name": vendor_file.name, "bytes": vendor_file.stat().st_size,
+                                "sha256": audit.sha256_file(vendor_file)}},
+        "s905_autoscript": {"generated": False,
+                            "reason": "Not emitted: this repo has no verified P291 U-Boot USB command/load-address contract; guessing an autoscript could prevent boot or select eMMC."},
+        "device_written": False, "device_tested": False, "ready_for_flash": False,
+        "warnings": ["USB device numbering sda1-sda4 is runtime-dependent and must be verified on the target.",
+                     "The bootloader/U-Boot USB boot path and load addresses are unverified.",
+                     "The helper mounts only /dev/block/sda1 as vfat and never formats it; this init service has not been run on hardware."],
+    }
+    (out_dir / "usb-patch-report.json").write_text(json.dumps(patched_report, indent=2, sort_keys=True) + "\n")
+    return patched_report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--boot", type=Path, required=True)
+    parser.add_argument("--vendor", type=Path, required=True, help="raw ext4 vendor image, unsparsed if needed")
+    parser.add_argument("--logger", type=Path, default=ROOT / "tools/android10_usb_bootlog.sh")
+    parser.add_argument("--kernel-release", help="release of the kernel embedded in boot, e.g. 4.9.113")
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args()
+    result = prepare(args.boot, args.vendor, args.logger, args.output_dir, args.kernel_release)
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print("USB image preparation failed safely: " + str(exc), file=sys.stderr)
+        raise SystemExit(1)
