@@ -317,7 +317,7 @@ jobs:
           [[ "$src" = /* ]] || src="$(cd "$src" && pwd)"
           [[ -n "$out" ]] || out="$src"
           [[ "$out" = /* ]] || out="$PWD/$out"
-          if [[ -f "$src/Makefile" ]]; then
+          if [[ -f "$src/Makefile" && -x "$src/scripts/config" ]]; then
             python3 - "$src/Makefile" <<'PY'
           import pathlib,re,sys
           p=pathlib.Path(sys.argv[1]); s=p.read_text()
