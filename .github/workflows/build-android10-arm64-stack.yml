@@ -25,6 +25,11 @@ on:
         description: "Optional gzip-compressed, base64 P291/2G DTB payload for private Drive inputs; exact size and SHA-256 are checked"
         required: false
         type: string
+      extract_kernel_to_zimage:
+        description: "Extract and publish the uncompressed ARM64 kernel as zImage from the existing P291 30 MiB boot candidate"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: ["arena/fdde1362-3"]
     paths:
@@ -46,7 +51,7 @@ concurrency:
 
 jobs:
   build-stack:
-    if: github.event_name != 'workflow_dispatch' || inputs.publish_existing_boot_vendor_run_id == ''
+    if: (github.event_name != 'workflow_dispatch' || inputs.publish_existing_boot_vendor_run_id == '') && (github.event_name != 'workflow_dispatch' || inputs.extract_kernel_to_zimage != true)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -509,6 +514,56 @@ jobs:
       - name: Cleanup caches
         if: always()
         run: rm -rf -- .cache/a10
+
+  extract-and-publish-zimage:
+    if: github.event_name == 'workflow_dispatch' && inputs.extract_kernel_to_zimage == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: android10-arm64-boot-vendor-p291-30m-from-49338197758
+      BOOT_ASSET: boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img
+    steps:
+      - name: Download the exact published boot candidate
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/zimage
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$BOOT_ASSET" --dir .cache/zimage
+      - name: Extract, decompress, and verify the ARM64 kernel
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import gzip
+          import hashlib
+          import struct
+          from pathlib import Path
+
+          src = Path('.cache/zimage/boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img')
+          expected_boot_sha256 = '0a463b6c4a6be62c6c053f4321ab6a8c4af239544a22f3fd249ded1d32123319'
+          data = src.read_bytes()
+          boot_sha256 = hashlib.sha256(data).hexdigest()
+          if len(data) != 31_457_280 or boot_sha256 != expected_boot_sha256:
+              raise SystemExit(f'Unexpected source boot image size/hash: {len(data)} {boot_sha256}')
+          if data[:8] != b'ANDROID!':
+              raise SystemExit('Invalid Android boot image magic')
+
+          kernel_size, _, _, _, _, _, _, page_size, header_version = struct.unpack_from('<9I', data, 8)
+          if page_size != 2048 or header_version != 1:
+              raise SystemExit(f'Unexpected boot header page_size={page_size}, version={header_version}')
+          kernel_gz = data[page_size:page_size + kernel_size]
+          if len(kernel_gz) != kernel_size or kernel_gz[:2] != b'\x1f\x8b':
+              raise SystemExit('Kernel section is truncated or is not gzip-compressed')
+          image = gzip.decompress(kernel_gz)
+          if len(image) < 64 or image[56:60] != b'ARM\x64':
+              raise SystemExit('Decompressed kernel lacks the ARM64 Linux Image magic')
+
+          out = Path('zImage')
+          out.write_bytes(image)
+          print(f'output={out} bytes={len(image)} sha256={hashlib.sha256(image).hexdigest()}')
+          print('format=uncompressed ARM64 Linux Image (filename requested as zImage)')
+          PY
+      - name: Publish zImage asset to the existing Release
+        run: gh release upload "$RELEASE_TAG" zImage --repo "$GITHUB_REPOSITORY" --clobber
 
   publish-existing-boot-vendor:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_existing_boot_vendor_run_id != ''
