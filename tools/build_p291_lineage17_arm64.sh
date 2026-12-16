@@ -24,16 +24,22 @@ make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
 "$K/scripts/config" --file "$O/.config" --enable 64BIT --enable MODULES --enable MODVERSIONS \
   --enable COMPAT --enable AMLOGIC_WDT --enable PSTORE --enable PSTORE_CONSOLE --enable PSTORE_RAM \
   --enable ANDROID_BINDER_IPC --disable ANDROID_BINDER_IPC_32BIT --set-str LOCALVERSION '' \
+  --enable AMLOGIC_VOUT --enable AMLOGIC_VOUT_CLK_SERVE \
+  --disable HARDEN_BRANCH_PREDICTOR --disable MITIGATE_SPECTRE_BRANCH_HISTORY \
   --enable USB --enable USB_STORAGE --enable SCSI --enable BLK_DEV_SD \
   --enable USB_DWC3 --enable USB_DWC3_HOST --enable USB_XHCI_HCD --enable USB_EHCI_HCD --enable USB_OHCI_HCD
 make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
   LOCALVERSION= olddefconfig
 cp "$O/.config" .cache/p291-clean/report/kernel.config
 for symbol in CONFIG_AMLOGIC_WDT CONFIG_PSTORE CONFIG_PSTORE_CONSOLE CONFIG_PSTORE_RAM \
-             CONFIG_ANDROID_BINDER_IPC CONFIG_USB_STORAGE CONFIG_USB_DWC3_HOST CONFIG_USB_XHCI_HCD CONFIG_USB_EHCI_HCD CONFIG_USB_OHCI_HCD; do
+             CONFIG_ANDROID_BINDER_IPC CONFIG_AMLOGIC_VOUT CONFIG_AMLOGIC_VOUT_CLK_SERVE \
+             CONFIG_USB_STORAGE CONFIG_USB_DWC3_HOST CONFIG_USB_XHCI_HCD CONFIG_USB_EHCI_HCD CONFIG_USB_OHCI_HCD; do
   grep -qx "$symbol=y" "$O/.config" || { echo "::error::$symbol missing/not built-in"; exit 1; }
 done
 ! grep -qx 'CONFIG_ANDROID_BINDER_IPC_32BIT=y' "$O/.config"
+for symbol in CONFIG_HARDEN_BRANCH_PREDICTOR CONFIG_MITIGATE_SPECTRE_BRANCH_HISTORY; do
+  ! grep -qx "$symbol=y" "$O/.config" || { echo "::error::$symbol must stay disabled with this Meson64 baseline"; exit 1; }
+done
 export KCFLAGS='-Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion'
 make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
   LOCALVERSION= -j"$JOBS" Image.gz modules
