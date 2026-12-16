@@ -1,9 +1,9 @@
 name: P291 LineageOS 17.1 ARM64 USB image build
-true:
+on:
   push:
     branches:
     - arena/fdde1362-3
-  workflow_dispatch: null
+  workflow_dispatch: {}
 permissions:
   contents: write
 concurrency:
