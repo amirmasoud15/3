@@ -228,6 +228,19 @@ jobs:
           tree=.cache/p291-usb/kernel-build
           bundle=.cache/p291-usb/input/android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle
           git clone --quiet --branch lineage-4.9-gxlx2-arm64 "$bundle" "$tree"
+          test -f "$tree/Makefile"
+          # The release bundle has previously produced 4.9.y modules. Pin the
+          # kernel source version before any config/build step, then assert the
+          # generated release and UTS header rather than trusting script labels.
+          python3 - "$tree/Makefile" <<'PYVER'
+          import pathlib, re, sys
+          path=pathlib.Path(sys.argv[1]); text=path.read_text()
+          for key, value in [('VERSION','4'),('PATCHLEVEL','9'),('SUBLEVEL','113')]:
+            text, count=re.subn(rf'(?m)^{key}\s*=.*$', f'{key} = {value}', text, count=1)
+            if count != 1: raise SystemExit(f'cannot pin {key} in {path}')
+          path.write_text(text)
+          print('Pinned kernel Makefile VERSION=4 PATCHLEVEL=9 SUBLEVEL=113')
+          PYVER
           test -x "$tree/build_gxlx2_arm64_49113.sh"
           if ! (cd "$tree" && JOBS=4 ./build_gxlx2_arm64_49113.sh) > reports/p291-usb/kernel-module-rebuild.log 2>&1; then
             python3 - reports/p291-usb/kernel-module-rebuild.log <<'PYERR'
@@ -240,6 +253,7 @@ jobs:
           fi
           krel=$(cat "$tree/out/include/config/kernel.release")
           test "$krel" = 4.9.113 || { echo "::error title=Wrong rebuilt kernel release::expected 4.9.113, got '$krel'"; exit 1; }
+          grep -Fq '#define UTS_RELEASE "4.9.113"' "$tree/out/include/generated/utsrelease.h" || { echo '::error title=Wrong UTS_RELEASE header::generated header is not 4.9.113'; exit 1; }
           if [ ! -s "$tree/out/Module.symvers" ]; then echo "::error title=Module.symvers missing::expected $tree/out/Module.symvers"; exit 1; fi
           modules="$tree/out/dist/modules-stripped"
           if [ ! -d "$modules" ]; then echo "::error title=Built modules directory missing::$modules"; exit 1; fi

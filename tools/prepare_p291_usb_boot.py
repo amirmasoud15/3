@@ -515,15 +515,22 @@ def prepare(boot_path: Path, vendor_path: Path, logger_path: Path, out_dir: Path
     boot_file.write_bytes(boot_out)
     vendor_file = out_dir / "vendor-usb-patched.img"
     vendor_fstabs = _replace_vendor_fstabs(vendor_path, vendor_file)
-    if bool(source_audit_path) != bool(modules_root):
-        raise ValueError("source audit report and rebuilt module root must be supplied together")
+    if modules_root and not source_audit_path:
+        raise ValueError("a source audit report is required before replacing vendor modules")
     source_audit = json.loads(source_audit_path.read_text()) if source_audit_path else {}
     vendor_services = _disable_optional_missing_services(vendor_file, source_audit) if source_audit_path else {
         "missing_libraries": [], "disabled_services": [], "unmatched_targets": []}
-    vendor_modules = _replace_vendor_modules(vendor_file, modules_root, source_audit,
-                                              kernel_release or "") if modules_root else {
-        "rebuilt_modules": [], "remaining_mismatched_paths": [],
-        "expected_kernel_release": kernel_release, "all_vendor_module_vermagic_matches": None}
+    if modules_root:
+        vendor_modules = _replace_vendor_modules(vendor_file, modules_root, source_audit,
+                                                  kernel_release or "")
+    else:
+        source_modules = source_audit.get("vendor_module_abi", {}).get("modules", [])
+        remaining = sorted(row.get("path") for row in source_modules
+                           if row.get("vermagic_release_matches_expected") is False and row.get("path"))
+        vendor_modules = {"rebuilt_modules": [], "remaining_mismatched_paths": remaining,
+                          "expected_kernel_release": kernel_release,
+                          "all_vendor_module_vermagic_matches": False if remaining else None,
+                          "replacement_skipped": "No exact rebuilt module set was provided; source mismatches are retained and reported."}
     patched_report = {
         "schema_version": 1,
         "scope": "Offline USB-boot patch candidate only; source images copied/read, never modified; no block device or eMMC accessed.",
