@@ -25,12 +25,12 @@ make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
   --enable COMPAT --enable AMLOGIC_WDT --enable PSTORE --enable PSTORE_CONSOLE --enable PSTORE_RAM \
   --enable ANDROID_BINDER_IPC --disable ANDROID_BINDER_IPC_32BIT --set-str LOCALVERSION '' \
   --enable USB --enable USB_STORAGE --enable SCSI --enable BLK_DEV_SD \
-  --enable USB_DWC2 --enable USB_DWC_OTG_HCD --enable USB_XHCI_HCD --enable USB_EHCI_HCD --enable USB_OHCI_HCD
+  --enable USB_DWC3 --enable USB_DWC3_HOST --enable USB_XHCI_HCD --enable USB_EHCI_HCD --enable USB_OHCI_HCD
 make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
   LOCALVERSION= olddefconfig
 cp "$O/.config" .cache/p291-clean/report/kernel.config
 for symbol in CONFIG_AMLOGIC_WDT CONFIG_PSTORE CONFIG_PSTORE_CONSOLE CONFIG_PSTORE_RAM \
-             CONFIG_ANDROID_BINDER_IPC CONFIG_USB_STORAGE CONFIG_USB_DWC_OTG_HCD CONFIG_USB_XHCI_HCD CONFIG_USB_EHCI_HCD CONFIG_USB_OHCI_HCD; do
+             CONFIG_ANDROID_BINDER_IPC CONFIG_USB_STORAGE CONFIG_USB_DWC3_HOST CONFIG_USB_XHCI_HCD CONFIG_USB_EHCI_HCD CONFIG_USB_OHCI_HCD; do
   grep -qx "$symbol=y" "$O/.config" || { echo "::error::$symbol missing/not built-in"; exit 1; }
 done
 ! grep -qx 'CONFIG_ANDROID_BINDER_IPC_32BIT=y' "$O/.config"
