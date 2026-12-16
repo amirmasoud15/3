@@ -561,9 +561,78 @@ jobs:
           out.write_bytes(image)
           print(f'output={out} bytes={len(image)} sha256={hashlib.sha256(image).hexdigest()}')
           print('format=uncompressed ARM64 Linux Image (filename requested as zImage)')
+          def align(value, page):
+              return (value + page - 1) // page * page
+
+          ramdisk_size, second_size = struct.unpack_from('<2I', data, 16)[0], struct.unpack_from('<I', data, 24)[0]
+          ramdisk_offset = page_size + align(kernel_size, page_size)
+          second_offset = ramdisk_offset + align(ramdisk_size, page_size)
+          ramdisk_gz = data[ramdisk_offset:ramdisk_offset + ramdisk_size]
+          second = data[second_offset:second_offset + second_size]
+          if len(ramdisk_gz) != ramdisk_size or len(second) != second_size or not second:
+              raise SystemExit('Ramdisk or DTB/second section is truncated or missing')
+
+          # Ensure the retained ramdisk actually contains the root /init entry.
+          cpio = gzip.decompress(ramdisk_gz)
+          names = set()
+          off = 0
+          while cpio[off:off + 6] in (b'070701', b'070702'):
+              hdr = cpio[off:off + 110]
+              if len(hdr) != 110:
+                  raise SystemExit('Truncated ramdisk CPIO header')
+              namesize = int(hdr[94:102], 16)
+              filesize = int(hdr[54:62], 16)
+              if namesize < 1 or off + 110 + namesize > len(cpio):
+                  raise SystemExit('Invalid ramdisk CPIO name')
+              name_start = off + 110
+              name = cpio[name_start:name_start + namesize - 1].decode('ascii', errors='strict')
+              if name == 'TRAILER!!!':
+                  break
+              names.add(name.removeprefix('./'))
+              data_start = (name_start + namesize + 3) & ~3
+              off = (data_start + filesize + 3) & ~3
+          if 'init' not in names:
+              raise SystemExit('Preserved ramdisk does not contain /init')
+
+          # Recompress the verified raw ARM64 Image for the Android boot kernel section.
+          repacked_kernel_gz = gzip.compress(image, compresslevel=9, mtime=0)
+          header = bytearray(data[:page_size])
+          struct.pack_into('<I', header, 8, len(repacked_kernel_gz))
+          boot_id = hashlib.sha1()
+          for part in (repacked_kernel_gz, ramdisk_gz, second):
+              boot_id.update(part)
+              boot_id.update(struct.pack('<I', len(part)))
+          header[576:608] = boot_id.digest().ljust(32, b'\x00')
+
+          def paged(part):
+              return part + b'\x00' * ((-len(part)) % page_size)
+
+          packed = bytes(header) + paged(repacked_kernel_gz) + paged(ramdisk_gz) + paged(second)
+          if len(packed) > len(data):
+              raise SystemExit('Repacked Android boot payload exceeds the original 30 MiB image')
+          repacked_boot = packed + b'\x00' * (len(data) - len(packed))
+          out_boot = Path('boot-ARM64-android10-P291-2G-MPT30MiB-ZIMAGE-REPACK-UNTESTED.img')
+          out_boot.write_bytes(repacked_boot)
+
+          # Read back the assembled image and prove kernel, /init ramdisk, and DTB section are retained.
+          verify_kernel_size, _, verify_ramdisk_size, _, verify_second_size, _, _, verify_page, verify_version = struct.unpack_from('<9I', repacked_boot, 8)
+          if verify_page != page_size or verify_version != 1:
+              raise SystemExit('Repacked Android header version/page size changed')
+          verify_ramdisk_offset = verify_page + align(verify_kernel_size, verify_page)
+          verify_second_offset = verify_ramdisk_offset + align(verify_ramdisk_size, verify_page)
+          if gzip.decompress(repacked_boot[verify_page:verify_page + verify_kernel_size]) != image:
+              raise SystemExit('Repacked boot kernel readback differs from zImage')
+          if repacked_boot[verify_ramdisk_offset:verify_ramdisk_offset + verify_ramdisk_size] != ramdisk_gz:
+              raise SystemExit('Repacked boot ramdisk differs from source (init not preserved)')
+          if repacked_boot[verify_second_offset:verify_second_offset + verify_second_size] != second:
+              raise SystemExit('Repacked boot DTB/second section differs from source')
+          if len(repacked_boot) != 31_457_280:
+              raise SystemExit('Repacked boot is not exactly 30 MiB')
+          print(f'boot_output={out_boot} bytes={len(repacked_boot)} sha256={hashlib.sha256(repacked_boot).hexdigest()}')
+          print(f'preserved=/init ramdisk bytes={ramdisk_size}; DTB/second bytes={second_size}')
           PY
-      - name: Publish zImage asset to the existing Release
-        run: gh release upload "$RELEASE_TAG" zImage --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Publish zImage and repacked boot to the existing Release
+        run: gh release upload "$RELEASE_TAG" zImage boot-ARM64-android10-P291-2G-MPT30MiB-ZIMAGE-REPACK-UNTESTED.img --repo "$GITHUB_REPOSITORY" --clobber
 
   publish-existing-boot-vendor:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_existing_boot_vendor_run_id != ''
