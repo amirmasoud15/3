@@ -613,6 +613,7 @@ jobs:
           repacked_boot = packed + b'\x00' * (len(data) - len(packed))
           out_boot = Path('boot-ARM64-android10-P291-2G-MPT30MiB-ZIMAGE-REPACK-UNTESTED.img')
           out_boot.write_bytes(repacked_boot)
+          Path('boot.img').write_bytes(repacked_boot)
 
           # Read back the assembled image and prove kernel, /init ramdisk, and DTB section are retained.
           verify_kernel_size, _, verify_ramdisk_size, _, verify_second_size, _, _, verify_page, verify_version = struct.unpack_from('<9I', repacked_boot, 8)
@@ -632,7 +633,7 @@ jobs:
           print(f'preserved=/init ramdisk bytes={ramdisk_size}; DTB/second bytes={second_size}')
           PY
       - name: Publish zImage and repacked boot to the existing Release
-        run: gh release upload "$RELEASE_TAG" zImage boot-ARM64-android10-P291-2G-MPT30MiB-ZIMAGE-REPACK-UNTESTED.img --repo "$GITHUB_REPOSITORY" --clobber
+        run: gh release upload "$RELEASE_TAG" zImage boot.img boot-ARM64-android10-P291-2G-MPT30MiB-ZIMAGE-REPACK-UNTESTED.img --repo "$GITHUB_REPOSITORY" --clobber
 
   publish-existing-boot-vendor:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_existing_boot_vendor_run_id != ''
