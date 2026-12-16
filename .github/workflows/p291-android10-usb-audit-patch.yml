@@ -354,10 +354,18 @@ jobs:
           export P291_REAL_MAKE="$real_make"
           if ! (cd "$tree" && PATH="$GITHUB_WORKSPACE/.cache/p291-usb/make-shim:$PATH" JOBS=4 ./build_gxlx2_arm64_49113.sh) > reports/p291-usb/kernel-module-rebuild.log 2>&1; then
             python3 - reports/p291-usb/kernel-module-rebuild.log <<'PYERR'
-          import pathlib, sys
+          import pathlib, re, sys, os
           lines=pathlib.Path(sys.argv[1]).read_text(errors='replace').splitlines()
-          text='\n'.join(lines[-60:]).replace('%','%25').replace('\n','%0A')
-          print('::error title=Exact 4.9.113 kernel/module rebuild failed::'+text)
+          hits=[]
+          for i,line in enumerate(lines):
+            if re.search(r'error:|Error|No such file|undefined|No rule|fatal error|make: \\*\\*\\*',line,re.I):
+              hits.extend(lines[max(0,i-3):min(len(lines),i+4)])
+          diagnostics='\\n'.join(dict.fromkeys(hits[-100:]))
+          tail='\\n'.join(lines[-80:])
+          with pathlib.Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as f:
+            f.write('## Exact kernel / external module build failure\\n\\n```text\\n'+(diagnostics or 'No matching compiler diagnostic; final build log follows.')+'\\n\\n--- last 80 lines ---\\n'+tail+'\\n```\\n')
+          text=(diagnostics or tail[-1800:]).replace('%','%25').replace('\\r','%0D').replace('\\n','%0A')
+          print('::error title=Exact 4.9.113 kernel/module build failure details::'+text)
           PYERR
             exit 1
           fi
