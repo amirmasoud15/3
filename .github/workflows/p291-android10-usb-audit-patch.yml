@@ -211,7 +211,9 @@ jobs:
           elf=x.get('elf_dependency_audit',{})
           print('::notice title=DT_NEEDED linkage summary::'+json.dumps({'target_elf_count':elf.get('target_elf_count'),'missing_direct_needed_count':elf.get('missing_direct_needed_count'),'target_elfs':[{'path':q.get('path'),'missing':q.get('direct_needed_names_missing_from_scanned_images',[])} for q in elf.get('target_elfs',[])]},separators=(',',':')))
           vintf=x.get('vintf',{})
-          print('::notice title=VINTF inventory result::'+json.dumps({'formal_checkvintf_run':vintf.get('formal_checkvintf_run'),'assessment':vintf.get('assessment'),'system_matrices':vintf.get('system_matrices'),'vendor_manifests':vintf.get('vendor_manifests')},separators=(',',':')))
+          def compact(files):
+              return [{'path':f.get('path'),'valid_xml':f.get('valid_xml'),'parse_error':f.get('parse_error'),'type':f.get('type'),'level':f.get('level'),'target_level':f.get('target_level'),'hal_count':f.get('hal_count')} for f in files]
+          print('::notice title=VINTF inventory result::'+json.dumps({'formal_checkvintf_run':vintf.get('formal_checkvintf_run'),'assessment':vintf.get('assessment'),'system_matrices':compact(vintf.get('system_matrices',[])),'vendor_manifests':compact(vintf.get('vendor_manifests',[]))},separators=(',',':')))
           if not x.get('boot_ramdisk',{}).get('selected_p291_2g_dtb'):
               print('::warning title=Selected P291 2G DTB not found::embedded boot multi-DTB did not yield exactly one gxlx2/p291/2g selector')
           PY
@@ -246,10 +248,28 @@ jobs:
           PYERR
             exit "$patch_status"
           fi
+          set +e
           PATH="/usr/sbin:/sbin:$PATH" e2fsck -fn .cache/p291-usb/output/vendor-usb-patched.img \
             > reports/p291-usb/vendor-usb-patched-e2fsck-readonly.txt 2>&1
+          fsck_status=$?
+          set -e
+          echo "$fsck_status" > reports/p291-usb/vendor-usb-patched-e2fsck-readonly.exit
+          tail -n 30 reports/p291-usb/vendor-usb-patched-e2fsck-readonly.txt
+          if [ "$fsck_status" -ne 0 ]; then
+            python3 - reports/p291-usb/vendor-usb-patched-e2fsck-readonly.txt "$fsck_status" <<'PYERR'
+          import pathlib, sys
+          log=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-3000:]
+          safe=log.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+          print('::warning title=Read-only e2fsck found vendor image issues::exit='+sys.argv[2]+'; tail='+safe)
+          PYERR
+          fi
           sha256sum .cache/p291-usb/output/boot-usb-patched.img .cache/p291-usb/output/vendor-usb-patched.img \
             > reports/p291-usb/patched-images.sha256
+          python3 - <<'PYEOF'
+          import json, pathlib
+          x=json.loads(pathlib.Path('.cache/p291-usb/output/usb-patch-report.json').read_text())
+          print('::notice title=USB candidate outputs::'+json.dumps({'outputs':x.get('outputs'),'s905_autoscript':x.get('s905_autoscript'),'device_written':x.get('device_written'),'device_tested':x.get('device_tested'),'ready_for_flash':x.get('ready_for_flash')},separators=(',',':')))
+          PYEOF
 
       - name: Optionally wrap a user-confirmed U-Boot USB script
         if: ${{ inputs.s905_autoscript_body != '' }}
@@ -319,6 +339,7 @@ jobs:
             'patched_pair_audit':patched,
             'usb_patch_report':patch,
             'outputs':patch['outputs'],
+            'patched_vendor_e2fsck_readonly_exit':int((audit_dir/'vendor-usb-patched-e2fsck-readonly.exit').read_text().strip()),
             's905_autoscript':patch['s905_autoscript'],
             'device_written':False,
             'device_tested':False,
@@ -346,3 +367,13 @@ jobs:
             reports/p291-usb/
           retention-days: 14
           if-no-files-found: warn
+
+      - name: Fail closed if patched vendor filesystem check found errors
+        if: always()
+        run: |
+          set -euo pipefail
+          p=reports/p291-usb/vendor-usb-patched-e2fsck-readonly.exit
+          if [ -s "$p" ] && [ "$(cat "$p")" -ne 0 ]; then
+            echo "::error title=Vendor filesystem integrity gate::Read-only e2fsck exit $(cat "$p"); audit artifact uploaded, but candidate is not cleared."
+            exit 1
+          fi
