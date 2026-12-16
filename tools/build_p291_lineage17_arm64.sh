@@ -57,8 +57,8 @@ git -C .cache/p291-clean/src/mali-git sparse-checkout set mali utgard/platform
 python3 tools/prepare_mali_arm64.py --source .cache/p291-clean/src/mali-git --output "$P/mali"
 
 set +e
-for pair in 'btmtksdio:.cache/p291-clean/src/drivers/bluetooth' \
-            'wlan_mt76x8_sdio:.cache/p291-clean/src/drivers/wifi' \
+for pair in 'btmtk:.cache/p291-clean/src/drivers/bluetooth' \
+            'mt7668:.cache/p291-clean/src/drivers/wifi' \
             'mali:.cache/p291-clean/src/drivers/mali'; do
   name=${pair%%:*}; dir=${pair#*:}
   if [ "$name" = mali ]; then
@@ -74,8 +74,15 @@ for pair in 'btmtksdio:.cache/p291-clean/src/drivers/bluetooth' \
   fi
   status=${PIPESTATUS[0]}
   if [ "$status" -ne 0 ]; then
-    grep -n -C 3 -E 'error:|Error|No such file|undefined' ".cache/p291-clean/report/ext-${name}.log" | tail -n 60 | tee -a "$GITHUB_STEP_SUMMARY" || true
-    echo "::error title=External module build failed (${name})::See ext-${name}.log and summary"; exit "$status"
+    printf '## External module failure: %s (exit %s)\n\n' "$name" "$status" >> "$GITHUB_STEP_SUMMARY"
+    while IFS= read -r line; do
+      [[ -n "$line" ]] || continue
+      printf '%s\n' "$line" >> "$GITHUB_STEP_SUMMARY"
+      escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}; escaped=${escaped//$'\n'/'%0A'}
+      printf '::error title=External module compiler output (%s)::%s\n' "$name" "$escaped"
+    done < <(grep -n -E 'error:|fatal error:|No such file' .cache/p291-clean/report/ext-*.log | tail -n 20 || true)
+    echo "::error title=External module build failed (${name})::exit ${status}; inspect ext-*.log compiler annotations and summary"
+    exit "$status"
   fi
 done
 set -e
