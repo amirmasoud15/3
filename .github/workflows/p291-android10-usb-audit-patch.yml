@@ -175,13 +175,27 @@ jobs:
           BOOT_ASSET: ${{ inputs.boot_asset || 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' }}
         run: |
           set -euo pipefail
+          audit_log=reports/p291-usb/audit-source-images.log
+          set +e
           PATH="/usr/sbin:/sbin:$PATH" python3 tools/audit_p291_android10_release.py \
             --kernel .cache/p291-usb/input/kernel-ARM64-EXPERIMENTAL.Image \
             --modules .cache/p291-usb/input/modules-ARM64-stripped.tar.gz \
             --boot ".cache/p291-usb/input/$BOOT_ASSET" \
             --system .cache/p291-usb/raw/system.img \
             --vendor .cache/p291-usb/raw/vendor.img \
-            --output reports/p291-usb/audit-source-images.json
+            --output reports/p291-usb/audit-source-images.json > "$audit_log" 2>&1
+          audit_status=$?
+          set -e
+          cat "$audit_log"
+          if [ "$audit_status" -ne 0 ]; then
+            python3 - "$audit_log" "$audit_status" <<'PYERR'
+          import pathlib, sys
+          log=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-6000:]
+          safe=log.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+          print('::error title=Source audit failed::exit='+sys.argv[2]+'; tail='+safe)
+          PYERR
+            exit "$audit_status"
+          fi
           python3 - <<'PY'
           import json
           p='reports/p291-usb/audit-source-images.json'
