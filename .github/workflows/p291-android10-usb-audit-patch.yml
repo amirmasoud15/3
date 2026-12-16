@@ -1,6 +1,11 @@
 name: P291 Android 10 ARM64 USB audit and patch candidates
 
 on:
+  push:
+    branches:
+      - arena/fdde1362-3
+    paths:
+      - .github/workflows/p291-android10-usb-audit-patch.yml
   workflow_dispatch:
     inputs:
       release_tag:
