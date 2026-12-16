@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+LOG="${RUNNER_TEMP:-/tmp}/p291-kernel-build.log"
+exec > >(tee -a "$LOG") 2>&1
+on_error() {
+  local rc=$? cmd="$BASH_COMMAND"
+  trap - ERR
+  { printf '## Kernel/module build failed (exit %s)\n\n```text\n' "$rc"; tail -n 40 "$LOG" || true; printf '```\n'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  local detail
+  detail=$(tail -n 1 "$LOG" 2>/dev/null | tr '%\r\n' '   ' || true)
+  printf '::error title=Kernel/module build failed::exit %s at: %s\n' "$rc" "$cmd"
+  if [[ -n "$detail" ]]; then printf '::error title=Last failing output::%s\n' "$detail"; fi
+  exit "$rc"
+}
+trap on_error ERR
+printf '## Kernel/module build started\n' >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+K="$PWD/.cache/p291-clean/src/kernel"
+O="$PWD/.cache/p291-clean/out"
+P="$PWD/.cache/p291-clean/src/drivers"
+mkdir -p "$P"
+mkdir -p "$O"
+make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \\
+  LOCALVERSION= gxlx2_p291_2g_defconfig
+"$K/scripts/config" --file "$O/.config" --enable 64BIT --enable MODULES --enable MODVERSIONS \
+  --enable COMPAT --enable AMLOGIC_WDT --enable PSTORE --enable PSTORE_CONSOLE --enable PSTORE_RAM \
+  --enable ANDROID_BINDER_IPC --disable ANDROID_BINDER_IPC_32BIT --set-str LOCALVERSION '' \
+  --enable USB --enable USB_STORAGE --enable SCSI --enable BLK_DEV_SD \
+  --enable USB_DWC2 --enable USB_DWC_OTG_HCD --enable USB_XHCI_HCD --enable USB_EHCI_HCD --enable USB_OHCI_HCD
+make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+  LOCALVERSION= olddefconfig
+cp "$O/.config" .cache/p291-clean/report/kernel.config
+for symbol in CONFIG_AMLOGIC_WDT CONFIG_PSTORE CONFIG_PSTORE_CONSOLE CONFIG_PSTORE_RAM \
+             CONFIG_ANDROID_BINDER_IPC CONFIG_USB_STORAGE CONFIG_USB_DWC_OTG_HCD CONFIG_USB_XHCI_HCD CONFIG_USB_EHCI_HCD CONFIG_USB_OHCI_HCD; do
+  grep -qx "$symbol=y" "$O/.config" || { echo "::error::$symbol missing/not built-in"; exit 1; }
+done
+! grep -qx 'CONFIG_ANDROID_BINDER_IPC_32BIT=y' "$O/.config"
+export KCFLAGS='-Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion'
+make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+  LOCALVERSION= -j"$JOBS" Image.gz modules
+make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+  LOCALVERSION= -j"$JOBS" modules_prepare
+
+python3 tools/download_p291_external_sources.py
+
+python3 tools/prepare_mt7668_arm64.py --archive .cache/p291-clean/mt7668.tar.gz --output "$P/wifi"
+python3 tools/prepare_btmtk_arm64.py --archive .cache/p291-clean/btmtk.tar.gz --output "$P/bluetooth"
+git clone --filter=blob:none --no-checkout https://github.com/khadas/android_hardware_arm_gpu.git .cache/p291-clean/src/mali-git
+git -C .cache/p291-clean/src/mali-git checkout --detach be29f1f274e3798d3ab2d7c489e47f8de20e8cf3
+git -C .cache/p291-clean/src/mali-git sparse-checkout init --cone
+git -C .cache/p291-clean/src/mali-git sparse-checkout set mali utgard/platform
+python3 tools/prepare_mali_arm64.py --source .cache/p291-clean/src/mali-git --output "$P/mali"
+
+set +e
+for pair in 'btmtksdio:.cache/p291-clean/src/drivers/bluetooth' \
+            'wlan_mt76x8_sdio:.cache/p291-clean/src/drivers/wifi' \
+            'mali:.cache/p291-clean/src/drivers/mali'; do
+  name=${pair%%:*}; dir=${pair#*:}
+  if [ "$name" = mali ]; then
+    make -C "$dir" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- KDIR="$O" \
+      TARGET_PLATFORM=meson_bu MALI_PLATFORM=meson_bu USING_UMP=0 USING_PROFILING=0 \
+      USING_INTERNAL_PROFILING=0 USING_GPU_UTILIZATION=1 USING_DVFS=0 USING_DMA_BUF_FENCE=0 \
+      MALI_UPPER_HALF_SCHEDULING=1 OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16 BUILD=release -j"$JOBS" \
+      2>&1 | tee ".cache/p291-clean/report/ext-${name}.log"
+  else
+    make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+      LOCALVERSION= M="$dir" -j"$JOBS" modules \
+      2>&1 | tee ".cache/p291-clean/report/ext-${name}.log"
+  fi
+  status=${PIPESTATUS[0]}
+  if [ "$status" -ne 0 ]; then
+    grep -n -C 3 -E 'error:|Error|No such file|undefined' ".cache/p291-clean/report/ext-${name}.log" | tail -n 60 | tee -a "$GITHUB_STEP_SUMMARY" || true
+    echo "::error title=External module build failed (${name})::See ext-${name}.log and summary"; exit "$status"
+  fi
+done
+set -e
+
+python3 - <<'PY'
+import pathlib,re
+d=pathlib.Path('ports/android10-arm64/dts/gxlx2_p291_2g.arm64-draft.dts').read_text()
+assert 'firmware_timeout = <0x00000006>' in d
+assert 'ramoops@0x07400000' in d and 'linux,secos {' in d
+out=pathlib.Path('.cache/p291-clean/out')
+release=(out/'include/config/kernel.release').read_text().strip()
+uts=(out/'include/generated/utsrelease.h').read_text()
+m=re.search(r'#define UTS_RELEASE "([^"]+)"',uts)
+if not m or m.group(1)!=release: raise SystemExit('kernel.release / UTS_RELEASE mismatch')
+pathlib.Path('.cache/p291-clean/report/kernel.release').write_text(release+'\\n')
+print('::notice title=Unified kernel release::'+release)
+PY
+python3 - <<'PYDT'
+import pathlib,re
+src=pathlib.Path('ports/android10-arm64/dts/gxlx2_p291_2g.arm64-draft.dts').read_text()
+src=re.sub(r'(linux,secos\s*\{[^}]*?status\s*=\s*)"disable"',r'\1"disabled"',src,flags=re.S)
+src=re.sub(r'(ramoops@0x07400000\s*\{)',r'\1\n            status = "okay";',src,count=1)
+if 'status = "disabled";' not in src: raise SystemExit('linux,secos status edit failed')
+pathlib.Path('.cache/p291-clean/gxlx2_p291_2g.dts').write_text(src)
+PYDT
+dtc -I dts -O dtb -o .cache/p291-clean/gxlx2_p291_2g.dtb \
+  .cache/p291-clean/gxlx2_p291_2g.dts
+mkdir -p .cache/p291-clean/modules
+find "$O" "$P" -type f -name '*.ko' -print0 | while IFS= read -r -d '' f; do cp "$f" ".cache/p291-clean/modules/$(basename "$f")"; done
+python3 - <<'PY'
+import pathlib,tarfile,json,subprocess,os
+root=pathlib.Path('.cache/p291-clean/modules'); rows=sorted(root.glob('*.ko'))
+names=[p.name for p in rows]
+required={'mali.ko','wlan_mt76x8_sdio.ko','btmtksdio.ko'}
+if not required.issubset(names): raise SystemExit('missing required modules: '+str(sorted(required-set(names))))
+rel=pathlib.Path('.cache/p291-clean/report/kernel.release').read_text().strip()
+bad=[]; vms={}
+for p in rows:
+  vm=subprocess.check_output(['modinfo','-F','vermagic',str(p)],text=True).strip(); vms[p.name]=vm
+  if vm.split()[0]!=rel: bad.append({'module':p.name,'vermagic':vm})
+report={'kernel_release':rel,'module_count':len(rows),'modules':vms,'mismatches':bad,
+        'Module.symvers_sha256':__import__('hashlib').sha256(pathlib.Path('.cache/p291-clean/out/Module.symvers').read_bytes()).hexdigest()}
+pathlib.Path('.cache/p291-clean/report/modules.json').write_text(json.dumps(report,indent=2)+'\\n')
+pathlib.Path('.cache/p291-clean/report/modules.tar.gz').parent.mkdir(parents=True,exist_ok=True)
+with tarfile.open('.cache/p291-clean/modules.tar.gz','w:gz') as t:
+  for p in rows:t.add(p,arcname=p.name)
+with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+  f.write('## Same-tree kernel/module ABI\\n\\n```json\\n'+json.dumps(report,indent=2)+'\\n```\\n')
+if bad: raise SystemExit('fresh modules do not share the exact KDIR UTS_RELEASE')
+PY
+cp "$O/arch/arm64/boot/Image.gz" .cache/p291-clean/Image.gz
+cp "$O/Module.symvers" .cache/p291-clean/Module.symvers

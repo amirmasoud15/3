@@ -1,337 +1,62 @@
 name: P291 LineageOS 17.1 ARM64 USB image build
-
-on:
+true:
   push:
-    branches: [arena/fdde1362-3]
-  workflow_dispatch:
-
+    branches:
+    - arena/fdde1362-3
+  workflow_dispatch: null
 permissions:
   contents: write
-
 concurrency:
   group: p291-lineage17-arm64-usb-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-
-      - name: Install isolated kernel/image build dependencies
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install --no-install-recommends -y \
-            android-sdk-libsparse-utils bc bison build-essential cpio device-tree-compiler e2fsprogs flex gcc-aarch64-linux-gnu git gzip kmod libelf-dev libssl-dev make python3 python3-pip rsync u-boot-tools xz-utils
-          python3 -m pip install --disable-pip-version-check --break-system-packages pyelftools==0.32
-          mkdir -p .cache/p291-clean/{src,assets,images,modules,report}
-          echo "$GITHUB_WORKSPACE/.cache/p291-clean/venv/bin" >> "$GITHUB_PATH"
-
-      - name: Fetch pinned LineageOS 17.1 source images and verify release metadata
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SOURCE_RELEASE: android10-arm64-boot-vendor-p291-30m-from-49338197758
-        run: |
-          set -Eeuo pipefail
-          LOG="$RUNNER_TEMP/p291-fetch.log"
-          exec > >(tee -a "$LOG") 2>&1
-          trap 'rc=$?; { echo "## Fetch step failure (exit $rc)"; echo "```text"; tail -n 40 "$LOG"; echo "```"; echo "::error title=Fetch step failed::Step 4 command failed (exit $rc); last 40 log lines are in the summary."; } >> "$GITHUB_STEP_SUMMARY"; exit "$rc"' ERR
-          echo "## Fetch step started" >> "$GITHUB_STEP_SUMMARY"
-          gh release view "$SOURCE_RELEASE" --repo "$REPO" --json assets > "$RUNNER_TEMP/p291-assets.json"
-          python3 - "$RUNNER_TEMP/p291-assets.json" <<'PYASSETS'
-          import json,sys
-          names={a['name'] for a in json.load(open(sys.argv[1]))['assets']}
-          required={'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img','vendor-ARM64-EXPERIMENTAL.img.xz','system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz','SHA256SUMS'}
-          missing=required-names
-          if missing: raise SystemExit('release missing required asset(s): '+', '.join(sorted(missing)))
-          print('Verified required release assets: '+', '.join(sorted(required)))
-          PYASSETS
-          gh release download "$SOURCE_RELEASE" --repo "$REPO" --dir .cache/p291-clean/assets \
-            --pattern 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' \
-            --pattern 'vendor-ARM64-EXPERIMENTAL.img.xz' \
-            --pattern 'system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz' \
-            --pattern 'SHA256SUMS'
-          python3 - <<'PY'
-          import hashlib,pathlib,re
-          root=pathlib.Path('.cache/p291-clean/assets'); sums=root/'SHA256SUMS'
-          if not sums.is_file(): raise SystemExit('published SHA256SUMS asset is missing')
-          entries={}
-          for line in sums.read_text().splitlines():
-            m=re.fullmatch(r'([0-9a-fA-F]{64})\s+\*?(.+)',line.strip())
-            if m: entries[m.group(2)]=m.group(1).lower()
-          expected={'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img','vendor-ARM64-EXPERIMENTAL.img.xz','system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz'}
-          if not expected.issubset(entries): raise SystemExit('SHA256SUMS lacks entries: '+', '.join(sorted(expected-set(entries))))
-          for name in sorted(expected):
-            p=root/name
-            if not p.is_file(): raise SystemExit(f'required downloaded asset missing: {name}')
-            h=hashlib.sha256(p.read_bytes()).hexdigest()
-            if h!=entries[name]: raise SystemExit(f'SHA256 mismatch for {name}: expected {entries[name]}, got {h}')
-            print(f'SHA256 verified {name}: {h}')
-          PY
-          sha256sum .cache/p291-clean/assets/* | tee .cache/p291-clean/report/downloaded-assets.sha256
-
-      - name: Checkout the requested unified LineageOS kernel tree
-        run: |
-          set -euo pipefail
-          git clone --filter=blob:none --single-branch --branch lineage-22.2 \
-            https://github.com/LineageOS/android_kernel_amlogic_linux-4.9.git \
-            .cache/p291-clean/src/kernel
-          git -C .cache/p291-clean/src/kernel rev-parse HEAD | tee .cache/p291-clean/report/kernel-commit.txt
-          test -f .cache/p291-clean/src/kernel/Makefile
-          cp deliverables/stock-arm64-4.9.113/gxlx2_p291_droidspaces_arm64_defconfig \
-            .cache/p291-clean/src/kernel/arch/arm64/configs/gxlx2_p291_2g_defconfig
-
-      - name: Configure and build 64-bit kernel, DTB, in-tree and pinned external modules
-        env:
-          ARCH: arm64
-          CROSS_COMPILE: aarch64-linux-gnu-
-          LOCALVERSION: ''
-          KBUILD_BUILD_USER: arena
-          KBUILD_BUILD_HOST: p291-lineage17-arm64
-          KBUILD_BUILD_VERSION: '1'
-          KBUILD_BUILD_TIMESTAMP: '2026-12-14 00:00:00 UTC'
-          JOBS: '4'
-        run: |
-          set -Eeuo pipefail
-          LOG="$RUNNER_TEMP/p291-kernel-build.log"
-          exec > >(tee -a "$LOG") 2>&1
-          trap 'rc=$?; { echo "## Kernel/module build failure (exit $rc)"; echo "```text"; tail -n 40 "$LOG"; echo "```"; echo "::error title=Kernel/module build failed::Build command failed (exit $rc); last 40 log lines are in the summary."; } >> "$GITHUB_STEP_SUMMARY"; exit "$rc"' ERR
-          echo "## Kernel/module build started" >> "$GITHUB_STEP_SUMMARY"
-          K="$PWD/.cache/p291-clean/src/kernel"
-          O="$PWD/.cache/p291-clean/out"
-          P="$PWD/.cache/p291-clean/src/drivers"
-          mkdir -p "$P"
-          mkdir -p "$O"
-          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \\
-            LOCALVERSION= gxlx2_p291_2g_defconfig
-          "$K/scripts/config" --file "$O/.config" --enable 64BIT --enable MODULES --enable MODVERSIONS \
-            --enable COMPAT --enable AMLOGIC_WDT --enable PSTORE --enable PSTORE_CONSOLE --enable PSTORE_RAM \
-            --enable ANDROID_BINDER_IPC --disable ANDROID_BINDER_IPC_32BIT --set-str LOCALVERSION '' \
-            --enable USB --enable USB_STORAGE --enable SCSI --enable BLK_DEV_SD \
-            --enable USB_DWC2 --enable USB_DWC_OTG_HCD --enable USB_XHCI_HCD --enable USB_EHCI_HCD --enable USB_OHCI_HCD
-          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            LOCALVERSION= olddefconfig
-          cp "$O/.config" .cache/p291-clean/report/kernel.config
-          for symbol in CONFIG_AMLOGIC_WDT CONFIG_PSTORE CONFIG_PSTORE_CONSOLE CONFIG_PSTORE_RAM \
-                       CONFIG_ANDROID_BINDER_IPC CONFIG_USB_STORAGE CONFIG_USB_DWC_OTG_HCD CONFIG_USB_XHCI_HCD CONFIG_USB_EHCI_HCD CONFIG_USB_OHCI_HCD; do
-            grep -qx "$symbol=y" "$O/.config" || { echo "::error::$symbol missing/not built-in"; exit 1; }
-          done
-          ! grep -qx 'CONFIG_ANDROID_BINDER_IPC_32BIT=y' "$O/.config"
-          export KCFLAGS='-Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion'
-          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            LOCALVERSION= -j"$JOBS" Image.gz modules
-          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            LOCALVERSION= -j"$JOBS" modules_prepare
-
-          python3 - <<'PYDL'
-          import pathlib,time,urllib.request
-          assets={
-            'https://codeload.github.com/veltlion/MT7668/tar.gz/f43a2914328c9504a9913bc549e073a14aa8d5c7':pathlib.Path('.cache/p291-clean/mt7668.tar.gz'),
-            'https://codeload.github.com/feryw/mt7668-bluetooth-mod/tar.gz/0b3cfd4b7d7a39ee33b590a5d380f63924a93940':pathlib.Path('.cache/p291-clean/btmtk.tar.gz'),
-          }
-          for url,path in assets.items():
-            error=None
-            for attempt in range(1,4):
-              try:
-                request=urllib.request.Request(url,headers={'User-Agent':'p291-clean-build/1'})
-                with urllib.request.urlopen(request,timeout=60) as response:
-                  if response.status != 200: raise RuntimeError(f'HTTP {response.status}: {url}')
-                  data=response.read()
-                if not data: raise RuntimeError(f'empty response from {url}')
-                path.write_bytes(data)
-                print(f'Downloaded {url} -> {path} ({len(data)} bytes)')
-                error=None
-                break
-              except Exception as exc:
-                error=exc
-                print(f'Download attempt {attempt}/3 failed for {url}: {exc}')
-                time.sleep(attempt)
-            if error is not None: raise SystemExit(f'External source download failed: {url}: {error}')
-          PYDL
-          python3 tools/prepare_mt7668_arm64.py --archive .cache/p291-clean/mt7668.tar.gz --output "$P/wifi"
-          python3 tools/prepare_btmtk_arm64.py --archive .cache/p291-clean/btmtk.tar.gz --output "$P/bluetooth"
-          git clone --filter=blob:none --no-checkout https://github.com/khadas/android_hardware_arm_gpu.git .cache/p291-clean/src/mali-git
-          git -C .cache/p291-clean/src/mali-git checkout --detach be29f1f274e3798d3ab2d7c489e47f8de20e8cf3
-          git -C .cache/p291-clean/src/mali-git sparse-checkout init --cone
-          git -C .cache/p291-clean/src/mali-git sparse-checkout set mali utgard/platform
-          python3 tools/prepare_mali_arm64.py --source .cache/p291-clean/src/mali-git --output "$P/mali"
-
-          set +e
-          for pair in 'btmtksdio:.cache/p291-clean/src/drivers/bluetooth' \
-                      'wlan_mt76x8_sdio:.cache/p291-clean/src/drivers/wifi' \
-                      'mali:.cache/p291-clean/src/drivers/mali'; do
-            name=${pair%%:*}; dir=${pair#*:}
-            if [ "$name" = mali ]; then
-              make -C "$dir" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- KDIR="$O" \
-                TARGET_PLATFORM=meson_bu MALI_PLATFORM=meson_bu USING_UMP=0 USING_PROFILING=0 \
-                USING_INTERNAL_PROFILING=0 USING_GPU_UTILIZATION=1 USING_DVFS=0 USING_DMA_BUF_FENCE=0 \
-                MALI_UPPER_HALF_SCHEDULING=1 OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16 BUILD=release -j"$JOBS" \
-                2>&1 | tee ".cache/p291-clean/report/ext-${name}.log"
-            else
-              make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-                LOCALVERSION= M="$dir" -j"$JOBS" modules \
-                2>&1 | tee ".cache/p291-clean/report/ext-${name}.log"
-            fi
-            status=${PIPESTATUS[0]}
-            if [ "$status" -ne 0 ]; then
-              grep -n -C 3 -E 'error:|Error|No such file|undefined' ".cache/p291-clean/report/ext-${name}.log" | tail -n 60 | tee -a "$GITHUB_STEP_SUMMARY" || true
-              echo "::error title=External module build failed (${name})::See ext-${name}.log and summary"; exit "$status"
-            fi
-          done
-          set -e
-
-          python3 - <<'PY'
-          import pathlib,re
-          d=pathlib.Path('ports/android10-arm64/dts/gxlx2_p291_2g.arm64-draft.dts').read_text()
-          assert 'firmware_timeout = <0x00000006>' in d
-          assert 'ramoops@0x07400000' in d and 'linux,secos {' in d
-          out=pathlib.Path('.cache/p291-clean/out')
-          release=(out/'include/config/kernel.release').read_text().strip()
-          uts=(out/'include/generated/utsrelease.h').read_text()
-          m=re.search(r'#define UTS_RELEASE "([^"]+)"',uts)
-          if not m or m.group(1)!=release: raise SystemExit('kernel.release / UTS_RELEASE mismatch')
-          pathlib.Path('.cache/p291-clean/report/kernel.release').write_text(release+'\\n')
-          print('::notice title=Unified kernel release::'+release)
-          PY
-          python3 - <<'PYDT'
-          import pathlib,re
-          src=pathlib.Path('ports/android10-arm64/dts/gxlx2_p291_2g.arm64-draft.dts').read_text()
-          src=re.sub(r'(linux,secos\s*\{[^}]*?status\s*=\s*)"disable"',r'\1"disabled"',src,flags=re.S)
-          src=re.sub(r'(ramoops@0x07400000\s*\{)',r'\1\n            status = "okay";',src,count=1)
-          if 'status = "disabled";' not in src: raise SystemExit('linux,secos status edit failed')
-          pathlib.Path('.cache/p291-clean/gxlx2_p291_2g.dts').write_text(src)
-          PYDT
-          dtc -I dts -O dtb -o .cache/p291-clean/gxlx2_p291_2g.dtb \
-            .cache/p291-clean/gxlx2_p291_2g.dts
-          mkdir -p .cache/p291-clean/modules
-          find "$O" "$P" -type f -name '*.ko' -print0 | while IFS= read -r -d '' f; do cp "$f" ".cache/p291-clean/modules/$(basename "$f")"; done
-          python3 - <<'PY'
-          import pathlib,tarfile,json,subprocess,os
-          root=pathlib.Path('.cache/p291-clean/modules'); rows=sorted(root.glob('*.ko'))
-          names=[p.name for p in rows]
-          required={'mali.ko','wlan_mt76x8_sdio.ko','btmtksdio.ko'}
-          if not required.issubset(names): raise SystemExit('missing required modules: '+str(sorted(required-set(names))))
-          rel=pathlib.Path('.cache/p291-clean/report/kernel.release').read_text().strip()
-          bad=[]; vms={}
-          for p in rows:
-            vm=subprocess.check_output(['modinfo','-F','vermagic',str(p)],text=True).strip(); vms[p.name]=vm
-            if vm.split()[0]!=rel: bad.append({'module':p.name,'vermagic':vm})
-          report={'kernel_release':rel,'module_count':len(rows),'modules':vms,'mismatches':bad,
-                  'Module.symvers_sha256':__import__('hashlib').sha256(pathlib.Path('.cache/p291-clean/out/Module.symvers').read_bytes()).hexdigest()}
-          pathlib.Path('.cache/p291-clean/report/modules.json').write_text(json.dumps(report,indent=2)+'\\n')
-          pathlib.Path('.cache/p291-clean/report/modules.tar.gz').parent.mkdir(parents=True,exist_ok=True)
-          with tarfile.open('.cache/p291-clean/modules.tar.gz','w:gz') as t:
-            for p in rows:t.add(p,arcname=p.name)
-          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-            f.write('## Same-tree kernel/module ABI\\n\\n```json\\n'+json.dumps(report,indent=2)+'\\n```\\n')
-          if bad: raise SystemExit('fresh modules do not share the exact KDIR UTS_RELEASE')
-          PY
-          cp "$O/arch/arm64/boot/Image.gz" .cache/p291-clean/Image.gz
-          cp "$O/Module.symvers" .cache/p291-clean/Module.symvers
-
-      - name: Audit inputs, build USB-only images and verify filesystem
-        env:
-          BOOT_ASSET: boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img
-        run: |
-          set -euo pipefail
-          xz -dc .cache/p291-clean/assets/vendor-ARM64-EXPERIMENTAL.img.xz > .cache/p291-clean/images/vendor-source.img
-          xz -dc .cache/p291-clean/assets/system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz > .cache/p291-clean/images/system-source.img
-          for name in vendor-source system-source; do
-            if [ "$(head -c4 .cache/p291-clean/images/$name.img | od -An -tx1 | tr -d ' \\n')" = 3aff26ed ]; then
-              simg2img .cache/p291-clean/images/$name.img .cache/p291-clean/images/${name%.img}-raw.img
-              mv .cache/p291-clean/images/${name%.img}-raw.img .cache/p291-clean/images/$name.img
-            fi
-          done
-          cp .cache/p291-clean/images/vendor-source.img .cache/p291-clean/images/vendor-working.img
-          PATH="/usr/sbin:/sbin:$PATH" e2fsck -fn .cache/p291-clean/images/vendor-working.img > .cache/p291-clean/report/vendor-source-fsck.txt 2>&1 || true
-          KREL=$(cat .cache/p291-clean/out/include/config/kernel.release)
-          python3 tools/audit_p291_android10_release.py \
-            --kernel .cache/p291-clean/Image.gz --modules .cache/p291-clean/modules.tar.gz \
-            --boot .cache/p291-clean/assets/$BOOT_ASSET \
-            --system .cache/p291-clean/images/system-source.img --vendor .cache/p291-clean/images/vendor-source.img \
-            --expected-kernel-release "$KREL" --output .cache/p291-clean/report/source-audit.json
-          python3 tools/prepare_p291_usb_boot.py \
-            --boot .cache/p291-clean/assets/$BOOT_ASSET \
-            --vendor .cache/p291-clean/images/vendor-working.img \
-            --kernel-release "$KREL" --kernel-image .cache/p291-clean/Image.gz \
-            --dtb .cache/p291-clean/gxlx2_p291_2g.dtb \
-            --source-audit .cache/p291-clean/report/source-audit.json \
-            --modules-root .cache/p291-clean/modules --output-dir .cache/p291-clean/images/patched
-          mv .cache/p291-clean/images/patched/boot-usb-patched.img .cache/p291-clean/boot-usb.img
-          mv .cache/p291-clean/images/patched/vendor-usb-patched.img .cache/p291-clean/vendor-usb.img
-          set +e
-          PATH="/usr/sbin:/sbin:$PATH" e2fsck -fy .cache/p291-clean/vendor-usb.img > .cache/p291-clean/report/vendor-e2fsck-repair.txt 2>&1
-          repair=$?
-          PATH="/usr/sbin:/sbin:$PATH" e2fsck -fn .cache/p291-clean/vendor-usb.img > .cache/p291-clean/report/vendor-e2fsck-readonly.txt 2>&1
-          readonly=$?
-          set -e
-          cat .cache/p291-clean/report/vendor-e2fsck-readonly.txt
-          python3 - "$repair" "$readonly" <<'PY'
-          import os,sys,pathlib
-          repair,readonly=map(int,sys.argv[1:])
-          summary=pathlib.Path(os.environ['GITHUB_STEP_SUMMARY'])
-          summary.write_text(summary.read_text()+'## Vendor filesystem repair/verification\\n\\n- e2fsck -fy exit: '+str(repair)+'\\n- e2fsck -fn exit: '+str(readonly)+'\\n')
-          if repair>3 or readonly!=0: raise SystemExit('vendor e2fsck gate failed')
-          PY
-          test -s .cache/p291-clean/boot-usb.img
-          test -s .cache/p291-clean/vendor-usb.img
-          cp .cache/p291-clean/images/system-source.img .cache/p291-clean/system.img
-          # Source audit and patched-pair linkage/VINTF summaries; no relaxed allowlist.
-          python3 tools/audit_p291_android10_release.py \
-            --kernel .cache/p291-clean/Image.gz --modules .cache/p291-clean/modules.tar.gz \
-            --boot .cache/p291-clean/boot-usb.img --system .cache/p291-clean/system.img \
-            --vendor .cache/p291-clean/vendor-usb.img --dtb .cache/p291-clean/gxlx2_p291_2g.dtb \
-            --expected-kernel-release "$KREL" --output .cache/p291-clean/report/patched-audit.json
-          python3 - <<'PY'
-          import json,pathlib,os
-          p=pathlib.Path('.cache/p291-clean/report/patched-audit.json'); x=json.loads(p.read_text())
-          elf=x.get('elf_dependency_audit',{}); modules=x.get('modules',{}); vintf=x.get('vintf',{})
-          result={'kernel_release':x.get('expected_kernel_release'),'module_mismatch_count':len(modules.get('modules_with_mismatched_release',[])),
-                  'dt_needed_missing':elf.get('missing_direct_needed_count'),'scan_roots':elf.get('scan_roots',{}),
-                  'vintf_formal_checkvintf_run':vintf.get('formal_checkvintf_run'),
-                  'vendor_fstab_usb_mapping':x.get('fstab',{}).get('vendor_usb_mapping_check')}
-          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('## Final static audits\\n\\n```json\\n'+json.dumps(result,indent=2)+'\\n```\\n')
-          if result['module_mismatch_count'] or not result['vendor_fstab_usb_mapping'].get('all_three_expected_mappings_present'):
-            raise SystemExit('final module or vendor USB fstab gate failed')
-          # Missing proprietary 64-bit libraries are never represented as supplied. The patcher disables only mapped services.
-          report=json.loads(pathlib.Path('.cache/p291-clean/images/patched/usb-patch-report.json').read_text())
-          missed=report.get('vendor_optional_services',{}).get('unmatched_targets',[])
-          if missed: raise SystemExit('unmatched missing-library services: '+json.dumps(missed))
-          PY
-          cp .cache/p291-clean/report/patched-audit.json .cache/p291-clean/report/audit-report.json
-          cat .cache/p291-clean/report/vendor-e2fsck-readonly.txt >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Release only after all static build and image gates pass
-        if: success() && github.ref == 'refs/heads/arena/fdde1362-3'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          tag="p291-lineage17.1-arm64-usb-${GITHUB_RUN_NUMBER}"
-          report=.cache/p291-clean/report/audit-report.json
-          # GitHub Release assets have a hard per-file limit; never silently omit the requested system image.
-          size=$(stat -c '%s' .cache/p291-clean/system.img)
-          if [ "$size" -ge 2000000000 ]; then
-            echo "::error title=Release blocked::system.img is ${size} bytes; this exceeds the GitHub Release per-asset limit. No release created."
-            exit 1
-          fi
-          gh release create "$tag" \
-            .cache/p291-clean/boot-usb.img \
-            .cache/p291-clean/vendor-usb.img \
-            .cache/p291-clean/system.img \
-            "$report" \
-            --title "P291 LineageOS 17.1 ARM64 USB images (UNTESTED)" \
-            --notes "Pure USB-boot image set for GXLX2 P291 2GB. Static CI gates passed; hardware/device testing has NOT been performed. These images do not authorize eMMC writes or flashing. Confirm USB enumeration, partitions, bootloader flow, and boot compatibility on hardware before use."
-          echo "Release: https://github.com/$GH_REPO/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload build report even when gates fail
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: p291-lineage17-arm64-usb-build-${{ github.run_number }}-NOT-FOR-FLASH
-          path: .cache/p291-clean/report/
-          if-no-files-found: warn
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+    - name: Install isolated kernel/image build dependencies
+      run: "set -euo pipefail\nsudo apt-get update -qq\nsudo apt-get install --no-install-recommends -y \\\n  android-sdk-libsparse-utils bc bison build-essential cpio device-tree-compiler e2fsprogs flex gcc-aarch64-linux-gnu git gzip kmod libelf-dev libssl-dev make python3 python3-pip rsync u-boot-tools xz-utils\npython3 -m pip install --disable-pip-version-check --break-system-packages pyelftools==0.32\nmkdir -p .cache/p291-clean/{src,assets,images,modules,report}\necho \"$GITHUB_WORKSPACE/.cache/p291-clean/venv/bin\" >> \"$GITHUB_PATH\"\n"
+    - name: Fetch pinned LineageOS 17.1 source images and verify release metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        SOURCE_RELEASE: android10-arm64-boot-vendor-p291-30m-from-49338197758
+      run: "set -Eeuo pipefail\nLOG=\"$RUNNER_TEMP/p291-fetch.log\"\nexec > >(tee -a \"$LOG\") 2>&1\ntrap 'rc=$?; { echo \"## Fetch step failure (exit $rc)\"; echo \"```text\"; tail -n 40 \"$LOG\"; echo \"```\"; echo \"::error title=Fetch step failed::Step 4 command failed (exit $rc); last 40 log lines are in the summary.\"; } >> \"$GITHUB_STEP_SUMMARY\"; exit \"$rc\"' ERR\necho \"## Fetch step started\" >> \"$GITHUB_STEP_SUMMARY\"\ngh release view \"$SOURCE_RELEASE\" --repo \"$REPO\" --json assets > \"$RUNNER_TEMP/p291-assets.json\"\npython3 - \"$RUNNER_TEMP/p291-assets.json\" <<'PYASSETS'\nimport json,sys\nnames={a['name'] for a in json.load(open(sys.argv[1]))['assets']}\nrequired={'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img','vendor-ARM64-EXPERIMENTAL.img.xz','system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz','SHA256SUMS'}\nmissing=required-names\nif missing: raise SystemExit('release missing required asset(s): '+', '.join(sorted(missing)))\nprint('Verified required release\
+        \ assets: '+', '.join(sorted(required)))\nPYASSETS\ngh release download \"$SOURCE_RELEASE\" --repo \"$REPO\" --dir .cache/p291-clean/assets \\\n  --pattern 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' \\\n  --pattern 'vendor-ARM64-EXPERIMENTAL.img.xz' \\\n  --pattern 'system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz' \\\n  --pattern 'SHA256SUMS'\npython3 - <<'PY'\nimport hashlib,pathlib,re\nroot=pathlib.Path('.cache/p291-clean/assets'); sums=root/'SHA256SUMS'\nif not sums.is_file(): raise SystemExit('published SHA256SUMS asset is missing')\nentries={}\nfor line in sums.read_text().splitlines():\n  m=re.fullmatch(r'([0-9a-fA-F]{64})\\s+\\*?(.+)',line.strip())\n  if m: entries[m.group(2)]=m.group(1).lower()\nexpected={'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img','vendor-ARM64-EXPERIMENTAL.img.xz','system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz'}\nif not expected.issubset(entries): raise SystemExit('SHA256SUMS lacks entries: '+', '.join(sorted(expected-set(entries))))\n\
+        for name in sorted(expected):\n  p=root/name\n  if not p.is_file(): raise SystemExit(f'required downloaded asset missing: {name}')\n  h=hashlib.sha256(p.read_bytes()).hexdigest()\n  if h!=entries[name]: raise SystemExit(f'SHA256 mismatch for {name}: expected {entries[name]}, got {h}')\n  print(f'SHA256 verified {name}: {h}')\nPY\nsha256sum .cache/p291-clean/assets/* | tee .cache/p291-clean/report/downloaded-assets.sha256\n"
+    - name: Checkout the requested unified LineageOS kernel tree
+      run: "set -euo pipefail\ngit clone --filter=blob:none --single-branch --branch lineage-22.2 \\\n  https://github.com/LineageOS/android_kernel_amlogic_linux-4.9.git \\\n  .cache/p291-clean/src/kernel\ngit -C .cache/p291-clean/src/kernel rev-parse HEAD | tee .cache/p291-clean/report/kernel-commit.txt\ntest -f .cache/p291-clean/src/kernel/Makefile\ncp deliverables/stock-arm64-4.9.113/gxlx2_p291_droidspaces_arm64_defconfig \\\n  .cache/p291-clean/src/kernel/arch/arm64/configs/gxlx2_p291_2g_defconfig\n"
+    - name: Configure and build 64-bit kernel, DTB, in-tree and pinned external modules
+      env:
+        ARCH: arm64
+        CROSS_COMPILE: aarch64-linux-gnu-
+        LOCALVERSION: ''
+        KBUILD_BUILD_USER: arena
+        KBUILD_BUILD_HOST: p291-lineage17-arm64
+        KBUILD_BUILD_VERSION: '1'
+        KBUILD_BUILD_TIMESTAMP: 2026-12-14 00:00:00 UTC
+        JOBS: '4'
+      run: bash tools/build_p291_lineage17_arm64.sh
+    - name: Audit inputs, build USB-only images and verify filesystem
+      env:
+        BOOT_ASSET: boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img
+      run: "set -euo pipefail\nxz -dc .cache/p291-clean/assets/vendor-ARM64-EXPERIMENTAL.img.xz > .cache/p291-clean/images/vendor-source.img\nxz -dc .cache/p291-clean/assets/system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz > .cache/p291-clean/images/system-source.img\nfor name in vendor-source system-source; do\n  if [ \"$(head -c4 .cache/p291-clean/images/$name.img | od -An -tx1 | tr -d ' \\\\n')\" = 3aff26ed ]; then\n    simg2img .cache/p291-clean/images/$name.img .cache/p291-clean/images/${name%.img}-raw.img\n    mv .cache/p291-clean/images/${name%.img}-raw.img .cache/p291-clean/images/$name.img\n  fi\ndone\ncp .cache/p291-clean/images/vendor-source.img .cache/p291-clean/images/vendor-working.img\nPATH=\"/usr/sbin:/sbin:$PATH\" e2fsck -fn .cache/p291-clean/images/vendor-working.img > .cache/p291-clean/report/vendor-source-fsck.txt 2>&1 || true\nKREL=$(cat .cache/p291-clean/out/include/config/kernel.release)\npython3 tools/audit_p291_android10_release.py \\\n  --kernel .cache/p291-clean/Image.gz\
+        \ --modules .cache/p291-clean/modules.tar.gz \\\n  --boot .cache/p291-clean/assets/$BOOT_ASSET \\\n  --system .cache/p291-clean/images/system-source.img --vendor .cache/p291-clean/images/vendor-source.img \\\n  --expected-kernel-release \"$KREL\" --output .cache/p291-clean/report/source-audit.json\npython3 tools/prepare_p291_usb_boot.py \\\n  --boot .cache/p291-clean/assets/$BOOT_ASSET \\\n  --vendor .cache/p291-clean/images/vendor-working.img \\\n  --kernel-release \"$KREL\" --kernel-image .cache/p291-clean/Image.gz \\\n  --dtb .cache/p291-clean/gxlx2_p291_2g.dtb \\\n  --source-audit .cache/p291-clean/report/source-audit.json \\\n  --modules-root .cache/p291-clean/modules --output-dir .cache/p291-clean/images/patched\nmv .cache/p291-clean/images/patched/boot-usb-patched.img .cache/p291-clean/boot-usb.img\nmv .cache/p291-clean/images/patched/vendor-usb-patched.img .cache/p291-clean/vendor-usb.img\nset +e\nPATH=\"/usr/sbin:/sbin:$PATH\" e2fsck -fy .cache/p291-clean/vendor-usb.img\
+        \ > .cache/p291-clean/report/vendor-e2fsck-repair.txt 2>&1\nrepair=$?\nPATH=\"/usr/sbin:/sbin:$PATH\" e2fsck -fn .cache/p291-clean/vendor-usb.img > .cache/p291-clean/report/vendor-e2fsck-readonly.txt 2>&1\nreadonly=$?\nset -e\ncat .cache/p291-clean/report/vendor-e2fsck-readonly.txt\npython3 - \"$repair\" \"$readonly\" <<'PY'\nimport os,sys,pathlib\nrepair,readonly=map(int,sys.argv[1:])\nsummary=pathlib.Path(os.environ['GITHUB_STEP_SUMMARY'])\nsummary.write_text(summary.read_text()+'## Vendor filesystem repair/verification\\\\n\\\\n- e2fsck -fy exit: '+str(repair)+'\\\\n- e2fsck -fn exit: '+str(readonly)+'\\\\n')\nif repair>3 or readonly!=0: raise SystemExit('vendor e2fsck gate failed')\nPY\ntest -s .cache/p291-clean/boot-usb.img\ntest -s .cache/p291-clean/vendor-usb.img\ncp .cache/p291-clean/images/system-source.img .cache/p291-clean/system.img\n# Source audit and patched-pair linkage/VINTF summaries; no relaxed allowlist.\npython3 tools/audit_p291_android10_release.py \\\n  --kernel\
+        \ .cache/p291-clean/Image.gz --modules .cache/p291-clean/modules.tar.gz \\\n  --boot .cache/p291-clean/boot-usb.img --system .cache/p291-clean/system.img \\\n  --vendor .cache/p291-clean/vendor-usb.img --dtb .cache/p291-clean/gxlx2_p291_2g.dtb \\\n  --expected-kernel-release \"$KREL\" --output .cache/p291-clean/report/patched-audit.json\npython3 - <<'PY'\nimport json,pathlib,os\np=pathlib.Path('.cache/p291-clean/report/patched-audit.json'); x=json.loads(p.read_text())\nelf=x.get('elf_dependency_audit',{}); modules=x.get('modules',{}); vintf=x.get('vintf',{})\nresult={'kernel_release':x.get('expected_kernel_release'),'module_mismatch_count':len(modules.get('modules_with_mismatched_release',[])),\n        'dt_needed_missing':elf.get('missing_direct_needed_count'),'scan_roots':elf.get('scan_roots',{}),\n        'vintf_formal_checkvintf_run':vintf.get('formal_checkvintf_run'),\n        'vendor_fstab_usb_mapping':x.get('fstab',{}).get('vendor_usb_mapping_check')}\nwith open(os.environ['GITHUB_STEP_SUMMARY'],'a')\
+        \ as f:f.write('## Final static audits\\\\n\\\\n```json\\\\n'+json.dumps(result,indent=2)+'\\\\n```\\\\n')\nif result['module_mismatch_count'] or not result['vendor_fstab_usb_mapping'].get('all_three_expected_mappings_present'):\n  raise SystemExit('final module or vendor USB fstab gate failed')\n# Missing proprietary 64-bit libraries are never represented as supplied. The patcher disables only mapped services.\nreport=json.loads(pathlib.Path('.cache/p291-clean/images/patched/usb-patch-report.json').read_text())\nmissed=report.get('vendor_optional_services',{}).get('unmatched_targets',[])\nif missed: raise SystemExit('unmatched missing-library services: '+json.dumps(missed))\nPY\ncp .cache/p291-clean/report/patched-audit.json .cache/p291-clean/report/audit-report.json\ncat .cache/p291-clean/report/vendor-e2fsck-readonly.txt >> \"$GITHUB_STEP_SUMMARY\"\n"
+    - name: Release only after all static build and image gates pass
+      if: success() && github.ref == 'refs/heads/arena/fdde1362-3'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      run: "set -euo pipefail\ntag=\"p291-lineage17.1-arm64-usb-${GITHUB_RUN_NUMBER}\"\nreport=.cache/p291-clean/report/audit-report.json\n# GitHub Release assets have a hard per-file limit; never silently omit the requested system image.\nsize=$(stat -c '%s' .cache/p291-clean/system.img)\nif [ \"$size\" -ge 2000000000 ]; then\n  echo \"::error title=Release blocked::system.img is ${size} bytes; this exceeds the GitHub Release per-asset limit. No release created.\"\n  exit 1\nfi\ngh release create \"$tag\" \\\n  .cache/p291-clean/boot-usb.img \\\n  .cache/p291-clean/vendor-usb.img \\\n  .cache/p291-clean/system.img \\\n  \"$report\" \\\n  --title \"P291 LineageOS 17.1 ARM64 USB images (UNTESTED)\" \\\n  --notes \"Pure USB-boot image set for GXLX2 P291 2GB. Static CI gates passed; hardware/device testing has NOT been performed. These images do not authorize eMMC writes or flashing. Confirm USB enumeration, partitions, bootloader flow, and boot compatibility on hardware before use.\"\necho\
+        \ \"Release: https://github.com/$GH_REPO/releases/tag/$tag\" >> \"$GITHUB_STEP_SUMMARY\"\n"
+    - name: Upload build report even when gates fail
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: p291-lineage17-arm64-usb-build-${{ github.run_number }}-NOT-FOR-FLASH
+        path: .cache/p291-clean/report/
+        if-no-files-found: warn
