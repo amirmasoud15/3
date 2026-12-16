@@ -57,16 +57,17 @@ git -C .cache/p291-clean/src/mali-git sparse-checkout set mali utgard/platform
 python3 tools/prepare_mali_arm64.py --source .cache/p291-clean/src/mali-git --output "$P/mali"
 
 set +e
+trap - ERR
 for pair in 'btmtk:.cache/p291-clean/src/drivers/bluetooth' \
             'mt7668:.cache/p291-clean/src/drivers/wifi' \
             'mali:.cache/p291-clean/src/drivers/mali'; do
   name=${pair%%:*}; dir=${pair#*:}
   if [ "$name" = mali ]; then
-    make -C "$dir" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- KDIR="$O" \
+    make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$dir" \
       TARGET_PLATFORM=meson_bu MALI_PLATFORM=meson_bu USING_UMP=0 USING_PROFILING=0 \
       USING_INTERNAL_PROFILING=0 USING_GPU_UTILIZATION=1 USING_DVFS=0 USING_DMA_BUF_FENCE=0 \
-      MALI_UPPER_HALF_SCHEDULING=1 OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16 BUILD=release -j"$JOBS" \
-      2>&1 | tee ".cache/p291-clean/report/ext-${name}.log"
+      MALI_UPPER_HALF_SCHEDULING=1 OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16 BUILD=release \
+      -j"$JOBS" modules 2>&1 | tee ".cache/p291-clean/report/ext-${name}.log"
   else
     make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
       LOCALVERSION= M="$dir" -j"$JOBS" modules \
@@ -86,6 +87,7 @@ for pair in 'btmtk:.cache/p291-clean/src/drivers/bluetooth' \
   fi
 done
 set -e
+trap on_error ERR
 
 python3 - <<'PY'
 import pathlib,re
