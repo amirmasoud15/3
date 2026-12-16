@@ -557,10 +557,10 @@ jobs:
           if len(image) < 64 or image[56:60] != b'ARM\x64':
               raise SystemExit('Decompressed kernel lacks the ARM64 Linux Image magic')
 
-          out = Path('zImage')
+          out = Path('Image')
           out.write_bytes(image)
           print(f'output={out} bytes={len(image)} sha256={hashlib.sha256(image).hexdigest()}')
-          print('format=uncompressed ARM64 Linux Image (filename requested as zImage)')
+          print('format=uncompressed ARM64 Linux Image (filename requested as Image)')
           def align(value, page):
               return (value + page - 1) // page * page
 
@@ -632,8 +632,13 @@ jobs:
           print(f'boot_output={out_boot} bytes={len(repacked_boot)} sha256={hashlib.sha256(repacked_boot).hexdigest()}')
           print(f'preserved=/init ramdisk bytes={ramdisk_size}; DTB/second bytes={second_size}')
           PY
-      - name: Publish zImage and repacked boot to the existing Release
-        run: gh release upload "$RELEASE_TAG" zImage boot.img boot-ARM64-android10-P291-2G-MPT30MiB-ZIMAGE-REPACK-UNTESTED.img --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Publish ARM64 Image and repacked boot to the existing Release
+        run: gh release upload "$RELEASE_TAG" Image boot.img boot-ARM64-android10-P291-2G-MPT30MiB-ZIMAGE-REPACK-UNTESTED.img --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Remove the misleading legacy zImage asset
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq 'zImage'; then
+            gh release delete-asset "$RELEASE_TAG" zImage --repo "$GITHUB_REPOSITORY" --yes
+          fi
 
   publish-existing-boot-vendor:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_existing_boot_vendor_run_id != ''
