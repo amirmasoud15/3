@@ -203,8 +203,15 @@ jobs:
           boot=x.get('boot_ramdisk',{}).get('embedded_kernel',{})
           expected=boot.get('linux_version_banner')
           print('embedded boot kernel release:', expected)
-          for item in x.get('vendor_module_abi',{}).get('modules_with_mismatched_release',[]):
-              print('::warning title=Vendor module vermagic mismatch::'+item+' does not match '+str(expected))
+          abi=x.get('vendor_module_abi',{})
+          mods=abi.get('modules',[])
+          focus=[{'path':m.get('path'),'vermagic':m.get('vermagic'),'matches_4_9_113':m.get('vermagic_release_matches_expected')}
+                 for m in mods if any(k in (m.get('path','').lower()) for k in ('mali','wifi','wlan','rtl','brcm','bcm','dhd','mtk','7668','8188','8723','cfg80211','mac80211'))]
+          print('::notice title=Vendor vermagic focus::'+json.dumps({'expected_kernel_release':expected,'module_count':abi.get('module_count'),'mismatch_count':len(abi.get('modules_with_mismatched_release',[])),'focus_modules':focus},separators=(',',':')))
+          elf=x.get('elf_dependency_audit',{})
+          print('::notice title=DT_NEEDED linkage summary::'+json.dumps({'target_elf_count':elf.get('target_elf_count'),'missing_direct_needed_count':elf.get('missing_direct_needed_count'),'target_elfs':[{'path':q.get('path'),'missing':q.get('direct_needed_names_missing_from_scanned_images',[])} for q in elf.get('target_elfs',[])]},separators=(',',':')))
+          vintf=x.get('vintf',{})
+          print('::notice title=VINTF inventory result::'+json.dumps({'formal_checkvintf_run':vintf.get('formal_checkvintf_run'),'assessment':vintf.get('assessment'),'system_matrices':vintf.get('system_matrices'),'vendor_manifests':vintf.get('vendor_manifests')},separators=(',',':')))
           if not x.get('boot_ramdisk',{}).get('selected_p291_2g_dtb'):
               print('::warning title=Selected P291 2G DTB not found::embedded boot multi-DTB did not yield exactly one gxlx2/p291/2g selector')
           PY
@@ -214,6 +221,8 @@ jobs:
           BOOT_ASSET: ${{ inputs.boot_asset || 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' }}
         run: |
           set -euo pipefail
+          patch_log=reports/p291-usb/usb-patcher.log
+          set +e
           python3 tools/prepare_p291_usb_boot.py \
             --boot ".cache/p291-usb/input/$BOOT_ASSET" \
             --vendor .cache/p291-usb/raw/vendor.img \
@@ -224,7 +233,19 @@ jobs:
           print(x.get('boot_ramdisk',{}).get('embedded_kernel',{}).get('linux_version_banner') or '')
           PY
           )" \
-            --output-dir .cache/p291-usb/output
+            --output-dir .cache/p291-usb/output > "$patch_log" 2>&1
+          patch_status=$?
+          set -e
+          cat "$patch_log"
+          if [ "$patch_status" -ne 0 ]; then
+            python3 - "$patch_log" "$patch_status" <<'PYERR'
+          import pathlib, sys
+          log=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-6000:]
+          safe=log.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+          print('::error title=USB patcher failed::exit='+sys.argv[2]+'; tail='+safe)
+          PYERR
+            exit "$patch_status"
+          fi
           PATH="/usr/sbin:/sbin:$PATH" e2fsck -fn .cache/p291-usb/output/vendor-usb-patched.img \
             > reports/p291-usb/vendor-usb-patched-e2fsck-readonly.txt 2>&1
           sha256sum .cache/p291-usb/output/boot-usb-patched.img .cache/p291-usb/output/vendor-usb-patched.img \
