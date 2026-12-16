@@ -23,6 +23,7 @@ import tempfile
 import resource
 import shutil
 import xml.etree.ElementTree as ET
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DEBUGFS = shutil.which("debugfs") or next((p for p in ("/usr/sbin/debugfs", "/sbin/debugfs") if Path(p).is_file()), "debugfs")
@@ -308,14 +309,75 @@ def _image_inventory(image: Path, origin: str, directories: tuple[str, ...]) -> 
         for name in names:
             if directory in ("/lib64/hw", "/bin/hw") and (directory.endswith("/hw") and name.endswith(".so") or directory == "/bin/hw"):
                 files[directory + "/" + name] = (origin, image)
-            elif directory in ("/lib64", "/lib64/egl", "/lib64/vndk-29", "/lib64/vndk-sp-29", "/lib64/vndk-28", "/lib64/vndk-sp-28") and name.endswith(".so"):
+            elif name.endswith(".so") and (directory in ("/lib64", "/lib64/egl", "/lib64/vndk-29", "/lib64/vndk-sp-29", "/lib64/vndk-28", "/lib64/vndk-sp-28") or
+                                             directory.startswith(("/apex/", "/system/apex/")) and directory.endswith("/lib64")):
                 files[directory + "/" + name] = (origin, image)
     return inventory, files
+
+
+def _vndk_apex_inventory(system: Path) -> tuple[dict, dict, list[dict]]:
+    """Inventory VNDK libraries both in expanded APEX mounts and packaged payloads."""
+    inventory = {}
+    files = {}
+    packages = []
+    for parent in ("/apex", "/system/apex"):
+        try:
+            names = _ls(system, parent)
+        except (ValueError, subprocess.TimeoutExpired) as exc:
+            inventory[parent] = {"present": False, "entries": [], "error": type(exc).__name__}
+            continue
+        inventory[parent] = {"present": True, "entries": names}
+        for name in names:
+            if "vndk" not in name.lower():
+                continue
+            path = parent.rstrip("/") + "/" + name
+            if name.endswith(".apex"):
+                status = {"path": path, "format": "apex-package", "scanned": False}
+                try:
+                    blob = _cat(system, path, 64 * 1024**2)
+                    with zipfile.ZipFile(io.BytesIO(blob)) as package:
+                        info = package.getinfo("apex_payload.img")
+                        if info.file_size > 512 * 1024**2:
+                            raise ValueError("APEX payload exceeds 512 MiB audit cap")
+                        payload = package.read(info)
+                    with tempfile.TemporaryDirectory(prefix="p291-vndk-apex-") as tmp:
+                        image = Path(tmp) / "apex_payload.img"
+                        image.write_bytes(payload)
+                        rows, found = _image_inventory(image, "system-vndk-apex", ("/lib64",))
+                        inventory[path + "!/lib64"] = rows["/lib64"]
+                        prefix = path + "!/lib64/"
+                        for libpath, source in found.items():
+                            files[prefix + PurePosixPath(libpath).name] = source
+                    status.update({"scanned": True, "payload_bytes": len(payload),
+                                   "library_count": len(found),
+                                   "payload_sha256": sha256(payload)})
+                except (ValueError, OSError, KeyError, zipfile.BadZipFile, subprocess.TimeoutExpired) as exc:
+                    status["error"] = str(exc)[:400]
+                packages.append(status)
+            else:
+                # Some images expose an already-expanded runtime mount tree.
+                try:
+                    details = _debugfs(system, "stat " + _validate_img_path(path), timeout=30).decode("ascii", "replace")
+                    if re.search(r"\bType:\s+directory\b", details):
+                        libdir = path.rstrip("/") + "/lib64"
+                        rows, found = _image_inventory(system, "system-vndk-apex", (libdir,))
+                        inventory.update(rows)
+                        for libpath, source in found.items():
+                            files[libpath] = source
+                        packages.append({"path": path, "format": "expanded-directory", "scanned": rows[libdir]["present"],
+                                         "library_count": len(found)})
+                except (ValueError, subprocess.TimeoutExpired) as exc:
+                    packages.append({"path": path, "format": "expanded-directory", "scanned": False,
+                                     "error": type(exc).__name__})
+    return inventory, files, packages
 
 
 def elf_dependency_audit(system: Path, vendor: Path) -> dict:
     vendor_inventory, vendor_files = _image_inventory(vendor, "vendor", VENDOR_LIB_DIRS + ("/bin/hw",))
     system_inventory, system_files = _image_inventory(system, "system", SYSTEM_LIB_DIRS)
+    apex_inventory, apex_files, apex_packages = _vndk_apex_inventory(system)
+    system_inventory.update(apex_inventory)
+    system_files.update(apex_files)
     candidates: dict[str, list[str]] = {}
     for path in sorted(set(vendor_files) | set(system_files)):
         candidates.setdefault(PurePosixPath(path).name, []).append(path)
@@ -334,6 +396,7 @@ def elf_dependency_audit(system: Path, vendor: Path) -> dict:
         probes.append({"path": path, "elf": info, "dependencies": deps,
                        "direct_needed_names_missing_from_scanned_images": [d["soname"] for d in deps if not d["candidate_present"]]})
     return {"scan_roots": {"vendor": vendor_inventory, "system_and_apex": system_inventory},
+            "vndk_apex_packages": apex_packages,
             "target_elf_count": len(targets), "target_elfs": probes,
             "missing_direct_needed_count": sum(len(p.get("direct_needed_names_missing_from_scanned_images", [])) for p in probes),
             "limitations": ["Filename matching finds potential providers only; linker namespaces, symbol versions, SONAME/symlink resolution, vendor/system isolation, VNDK rules, and transitive dependency closure are not proven.",

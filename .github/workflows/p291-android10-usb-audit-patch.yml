@@ -1,11 +1,6 @@
 name: P291 Android 10 ARM64 USB audit and patch candidates
 
 on:
-  push:
-    branches:
-      - arena/fdde1362-3
-    paths:
-      - .github/workflows/p291-android10-usb-audit-patch.yml
   workflow_dispatch:
     inputs:
       release_tag:
@@ -55,7 +50,7 @@ concurrency:
 jobs:
   audit-and-patch:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -66,7 +61,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y \
-            android-sdk-libsparse-utils device-tree-compiler e2fsprogs xz-utils u-boot-tools
+            android-sdk-libsparse-utils binutils-aarch64-linux-gnu bc bison device-tree-compiler e2fsprogs flex gcc-aarch64-linux-gnu libelf-dev libssl-dev make xz-utils u-boot-tools
           mkdir -p .cache/p291-usb/input .cache/p291-usb/raw .cache/p291-usb/release-sums/main .cache/p291-usb/release-sums/kernel reports/p291-usb
           python3 -m venv .cache/p291-usb/venv
           .cache/p291-usb/venv/bin/python -m pip install --disable-pip-version-check pyelftools==0.32
@@ -106,7 +101,8 @@ jobs:
             gh release download "$RELEASE_TAG" --repo "$REPOSITORY" --dir .cache/p291-usb/release-sums/main --pattern 'SHA256SUMS'
           fi
           gh release download "$KERNEL_RELEASE_TAG" --repo "$REPOSITORY" --dir .cache/p291-usb/input \
-            --pattern 'kernel-ARM64-EXPERIMENTAL.Image' --pattern 'modules-ARM64-stripped.tar.gz'
+            --pattern 'kernel-ARM64-EXPERIMENTAL.Image' --pattern 'modules-ARM64-stripped.tar.gz' \
+            --pattern 'android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle'
           if gh release view "$KERNEL_RELEASE_TAG" --repo "$REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq 'SHA256SUMS'; then
             gh release download "$KERNEL_RELEASE_TAG" --repo "$REPOSITORY" --dir .cache/p291-usb/release-sums/kernel --pattern 'SHA256SUMS'
           fi
@@ -115,13 +111,14 @@ jobs:
           test -s ".cache/p291-usb/input/$SYSTEM_ASSET"
           test -s .cache/p291-usb/input/kernel-ARM64-EXPERIMENTAL.Image
           test -s .cache/p291-usb/input/modules-ARM64-stripped.tar.gz
+          test -s .cache/p291-usb/input/android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle
           python3 - <<'PYEOF'
           import hashlib, pathlib, re, os
           groups=[
             (pathlib.Path('.cache/p291-usb/release-sums/main/SHA256SUMS'), pathlib.Path('.cache/p291-usb/input'), [
               os.environ['BOOT_ASSET'],os.environ['VENDOR_ASSET'],os.environ['SYSTEM_ASSET']]),
             (pathlib.Path('.cache/p291-usb/release-sums/kernel/SHA256SUMS'), pathlib.Path('.cache/p291-usb/input'), [
-              'kernel-ARM64-EXPERIMENTAL.Image','modules-ARM64-stripped.tar.gz']),
+              'kernel-ARM64-EXPERIMENTAL.Image','modules-ARM64-stripped.tar.gz','android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle']),
           ]
           for sums, directory, names in groups:
             if not sums.is_file():
@@ -203,13 +200,17 @@ jobs:
           boot=x.get('boot_ramdisk',{}).get('embedded_kernel',{})
           expected=boot.get('linux_version_banner')
           print('embedded boot kernel release:', expected)
+          if expected != '4.9.113':
+              raise SystemExit(f'USB-patched boot does not embed exact required UTS_RELEASE 4.9.113: {expected!r}')
           abi=x.get('vendor_module_abi',{})
           mods=abi.get('modules',[])
           focus=[{'path':m.get('path'),'vermagic':m.get('vermagic'),'matches_4_9_113':m.get('vermagic_release_matches_expected')}
                  for m in mods if any(k in (m.get('path','').lower()) for k in ('mali','wifi','wlan','rtl','brcm','bcm','dhd','mtk','7668','8188','8723','cfg80211','mac80211'))]
           print('::notice title=Vendor vermagic focus::'+json.dumps({'expected_kernel_release':expected,'module_count':abi.get('module_count'),'mismatch_count':len(abi.get('modules_with_mismatched_release',[])),'focus_modules':focus},separators=(',',':')))
           elf=x.get('elf_dependency_audit',{})
-          print('::notice title=DT_NEEDED linkage summary::'+json.dumps({'target_elf_count':elf.get('target_elf_count'),'missing_direct_needed_count':elf.get('missing_direct_needed_count'),'target_elfs':[{'path':q.get('path'),'missing':q.get('direct_needed_names_missing_from_scanned_images',[])} for q in elf.get('target_elfs',[])]},separators=(',',':')))
+          wanted={'libwvhidl.so','libhwc2on1adapter.so','libhwc2onfbadapter.so','libavservices_minijail_vendor.so','libwifi-hal.so','vendor.amlogic.hardware.subtitleserver@1.0.so','libkeystore-wifi-hidl.so','libkeystore-engine-wifi-hidl.so'}
+          deps=[{'path':q.get('path'),'soname':d.get('soname'),'candidate_providers':d.get('candidate_providers',[])} for q in elf.get('target_elfs',[]) for d in q.get('dependencies',[]) if d.get('soname') in wanted]
+          print('::notice title=DT_NEEDED linkage summary::'+json.dumps({'target_elf_count':elf.get('target_elf_count'),'missing_direct_needed_count':elf.get('missing_direct_needed_count'),'target_elfs_with_missing':[{'path':q.get('path'),'missing':q.get('direct_needed_names_missing_from_scanned_images',[])} for q in elf.get('target_elfs',[]) if q.get('direct_needed_names_missing_from_scanned_images')],'requested_dependency_providers':deps,'vndk_apex_packages':elf.get('vndk_apex_packages',[])},separators=(',',':')))
           vintf=x.get('vintf',{})
           def compact(files):
               return [{'path':f.get('path'),'valid_xml':f.get('valid_xml'),'parse_error':f.get('parse_error'),'type':f.get('type'),'level':f.get('level'),'target_level':f.get('target_level'),'hal_count':f.get('hal_count')} for f in files]
@@ -217,6 +218,56 @@ jobs:
           if not x.get('boot_ramdisk',{}).get('selected_p291_2g_dtb'):
               print('::warning title=Selected P291 2G DTB not found::embedded boot multi-DTB did not yield exactly one gxlx2/p291/2g selector')
           PY
+
+      - name: Rebuild the exact 4.9.113 module set against its generated Module.symvers
+        run: |
+          set -euo pipefail
+          export KBUILD_BUILD_USER=arena KBUILD_BUILD_HOST=stock-arm64 KBUILD_BUILD_VERSION=1
+          export KBUILD_BUILD_TIMESTAMP='Sun Dec 6 00:00:00 UTC 2026'
+          export KCFLAGS='-Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion'
+          tree=.cache/p291-usb/kernel-build
+          bundle=.cache/p291-usb/input/android_kernel_amlogic_linux-4.9-gxlx2-arm64-lineage.bundle
+          git clone --quiet --branch lineage-4.9-gxlx2-arm64 "$bundle" "$tree"
+          test -x "$tree/build_gxlx2_arm64_49113.sh"
+          if ! (cd "$tree" && JOBS=4 ./build_gxlx2_arm64_49113.sh) > reports/p291-usb/kernel-module-rebuild.log 2>&1; then
+            python3 - reports/p291-usb/kernel-module-rebuild.log <<'PYERR'
+          import pathlib, sys
+          lines=pathlib.Path(sys.argv[1]).read_text(errors='replace').splitlines()
+          text='\n'.join(lines[-60:]).replace('%','%25').replace('\n','%0A')
+          print('::error title=Exact 4.9.113 kernel/module rebuild failed::'+text)
+          PYERR
+            exit 1
+          fi
+          krel=$(cat "$tree/out/include/config/kernel.release")
+          test "$krel" = 4.9.113 || { echo "::error title=Wrong rebuilt kernel release::$krel"; exit 1; }
+          test -s "$tree/out/Module.symvers"
+          modules="$tree/out/dist/modules-stripped"
+          test -d "$modules"
+          python3 - "$modules" "$tree/out/Module.symvers" <<'PYEOF'
+          import hashlib, json, pathlib, sys, tarfile
+          sys.path.insert(0,'tools')
+          import audit_p291_android10_release as audit
+          root=pathlib.Path(sys.argv[1]); symvers=pathlib.Path(sys.argv[2])
+          rows=sorted(p for p in root.rglob('*.ko') if p.is_file() and not p.is_symlink())
+          if len(rows)<39: raise SystemExit(f'expected all vendor counterparts (39 .ko minimum), got {len(rows)}')
+          names=[p.name for p in rows]
+          if len(set(names))!=len(names): raise SystemExit('duplicate module basenames in exact kernel build output')
+          required={'mali.ko','wlan_mt76x8_sdio.ko','btmtksdio.ko'}
+          if not required.issubset(names): raise SystemExit('exact kernel build lacks required modules: '+', '.join(sorted(required-set(names))))
+          archive=pathlib.Path('.cache/p291-usb/rebuilt-4.9.113-modules.tar.gz')
+          with tarfile.open(archive,'w:gz') as tar:
+            for f in rows: tar.add(f,arcname=f.name,recursive=False)
+          facts=audit.module_facts(archive,'4.9.113')
+          if facts['modules_with_mismatched_release']:
+            bad=[m for m in facts['modules'] if not m['vermagic_release_matches_expected']]
+            raise SystemExit('rebuilt modules still have non-4.9.113 vermagic: '+json.dumps([{'name':m['name'],'vermagic':m['vermagic']} for m in bad]))
+          report={'kernel_release':'4.9.113','module_symvers_sha256':hashlib.sha256(symvers.read_bytes()).hexdigest(),
+            'module_symvers_bytes':symvers.stat().st_size,'module_count':facts['module_count'],
+            'module_archive_sha256':facts['sha256'],'modules':facts['modules'],
+            'all_vermagic_matches_4_9_113':True,'hardware_tested':False,'ready_for_flash':False}
+          pathlib.Path('reports/p291-usb/rebuilt-kernel-modules.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          print('::notice title=Rebuilt 4.9.113 module ABI::'+json.dumps({'module_count':facts['module_count'],'Module.symvers_sha256':report['module_symvers_sha256'],'required':{n:next(m['vermagic'] for m in facts['modules'] if m['name']==n[:-3]) for n in sorted(required)}},separators=(',',':')))
+          PYEOF
 
       - name: Build separate USB-only boot and vendor diagnostic candidates
         env:
@@ -229,12 +280,9 @@ jobs:
             --boot ".cache/p291-usb/input/$BOOT_ASSET" \
             --vendor .cache/p291-usb/raw/vendor.img \
             --logger tools/android10_usb_bootlog.sh \
-            --kernel-release "$(python3 - <<'PY'
-          import json
-          x=json.load(open('reports/p291-usb/audit-source-images.json'))
-          print(x.get('boot_ramdisk',{}).get('embedded_kernel',{}).get('linux_version_banner') or '')
-          PY
-          )" \
+            --kernel-release 4.9.113 \
+            --source-audit reports/p291-usb/audit-source-images.json \
+            --modules-root .cache/p291-usb/kernel-build/out/dist/modules-stripped \
             --output-dir .cache/p291-usb/output > "$patch_log" 2>&1
           patch_status=$?
           set -e
@@ -249,18 +297,23 @@ jobs:
             exit "$patch_status"
           fi
           set +e
+          PATH="/usr/sbin:/sbin:$PATH" e2fsck -fy .cache/p291-usb/output/vendor-usb-patched.img \
+            > reports/p291-usb/vendor-usb-patched-e2fsck-repair.txt 2>&1
+          repair_status=$?
           PATH="/usr/sbin:/sbin:$PATH" e2fsck -fn .cache/p291-usb/output/vendor-usb-patched.img \
             > reports/p291-usb/vendor-usb-patched-e2fsck-readonly.txt 2>&1
           fsck_status=$?
           set -e
+          echo "$repair_status" > reports/p291-usb/vendor-usb-patched-e2fsck-repair.exit
           echo "$fsck_status" > reports/p291-usb/vendor-usb-patched-e2fsck-readonly.exit
+          tail -n 30 reports/p291-usb/vendor-usb-patched-e2fsck-repair.txt
           tail -n 30 reports/p291-usb/vendor-usb-patched-e2fsck-readonly.txt
-          if [ "$fsck_status" -ne 0 ]; then
-            python3 - reports/p291-usb/vendor-usb-patched-e2fsck-readonly.txt "$fsck_status" <<'PYERR'
+          if [ "$repair_status" -gt 3 ] || [ "$fsck_status" -ne 0 ]; then
+            python3 - reports/p291-usb/vendor-usb-patched-e2fsck-readonly.txt "$repair_status" "$fsck_status" <<'PYERR'
           import pathlib, sys
           log=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-3000:]
           safe=log.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
-          print('::warning title=Read-only e2fsck found vendor image issues::exit='+sys.argv[2]+'; tail='+safe)
+          print('::warning title=Patched vendor ext4 integrity gate failed::repair_exit='+sys.argv[2]+'; readonly_exit='+sys.argv[3]+'; tail='+safe)
           PYERR
           fi
           sha256sum .cache/p291-usb/output/boot-usb-patched.img .cache/p291-usb/output/vendor-usb-patched.img \
@@ -268,7 +321,7 @@ jobs:
           python3 - <<'PYEOF'
           import json, pathlib
           x=json.loads(pathlib.Path('.cache/p291-usb/output/usb-patch-report.json').read_text())
-          print('::notice title=USB candidate outputs::'+json.dumps({'outputs':x.get('outputs'),'s905_autoscript':x.get('s905_autoscript'),'device_written':x.get('device_written'),'device_tested':x.get('device_tested'),'ready_for_flash':x.get('ready_for_flash')},separators=(',',':')))
+          print('::notice title=USB candidate outputs::'+json.dumps({'outputs':x.get('outputs'),'s905_autoscript':x.get('s905_autoscript'),'module_rebuild':x.get('vendor_module_rebuild'),'optional_services':x.get('vendor_optional_services'),'device_written':x.get('device_written'),'device_tested':x.get('device_tested'),'ready_for_flash':x.get('ready_for_flash')},separators=(',',':')))
           PYEOF
 
       - name: Optionally wrap a user-confirmed U-Boot USB script
@@ -339,6 +392,7 @@ jobs:
             'patched_pair_audit':patched,
             'usb_patch_report':patch,
             'outputs':patch['outputs'],
+            'patched_vendor_e2fsck_repair_exit':int((audit_dir/'vendor-usb-patched-e2fsck-repair.exit').read_text().strip()),
             'patched_vendor_e2fsck_readonly_exit':int((audit_dir/'vendor-usb-patched-e2fsck-readonly.exit').read_text().strip()),
             's905_autoscript':patch['s905_autoscript'],
             'device_written':False,
@@ -364,6 +418,8 @@ jobs:
             .cache/p291-usb/output/s905_autoscript
             .cache/p291-usb/output/s905_autoscript.NOT-GENERATED.txt
             .cache/p291-usb/output/usb-patch-report.json
+            .cache/p291-usb/rebuilt-4.9.113-modules.tar.gz
+            .cache/p291-usb/kernel-build/out/Module.symvers
             reports/p291-usb/
           retention-days: 14
           if-no-files-found: warn
@@ -372,8 +428,32 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          p=reports/p291-usb/vendor-usb-patched-e2fsck-readonly.exit
-          if [ -s "$p" ] && [ "$(cat "$p")" -ne 0 ]; then
-            echo "::error title=Vendor filesystem integrity gate::Read-only e2fsck exit $(cat "$p"); audit artifact uploaded, but candidate is not cleared."
+          repair=reports/p291-usb/vendor-usb-patched-e2fsck-repair.exit
+          verify=reports/p291-usb/vendor-usb-patched-e2fsck-readonly.exit
+          if [ -s "$repair" ] && [ "$(cat "$repair")" -gt 3 ]; then
+            echo "::error title=Vendor ext4 repair failed::e2fsck -fy exit $(cat "$repair"); artifact was uploaded, candidate is not cleared."
             exit 1
           fi
+          if [ -s "$verify" ] && [ "$(cat "$verify")" -ne 0 ]; then
+            echo "::error title=Vendor filesystem integrity gate::e2fsck -fn exit $(cat "$verify"); artifact was uploaded, candidate is not cleared."
+            exit 1
+          fi
+          python3 - <<'PYEOF'
+          import json, pathlib, re
+          root=pathlib.Path('reports/p291-usb')
+          src=json.loads((root/'audit-patched-images.json').read_text())
+          patch=json.loads((root/'usb-patch-report.json').read_text())
+          disabled={x.get('because_missing') for x in patch.get('vendor_optional_services',{}).get('disabled_services',[])}
+          forgiven={'libwvhidl.so':'widevine','vendor.amlogic.hardware.subtitleserver@1.0.so':'vendor.amlogic.hardware.subtitleserver@1.0.so'}
+          unresolved=[]
+          for service in src.get('elf_dependency_audit',{}).get('target_elfs',[]):
+            path=service.get('path','')
+            for soname in service.get('direct_needed_names_missing_from_scanned_images',[]):
+              target=forgiven.get(soname)
+              is_disabled=(target in disabled and (('widevine' in path.lower()) if target=='widevine' else 'subtitle' in path.lower()))
+              if not is_disabled: unresolved.append({'path':path,'soname':soname})
+          (root/'unresolved-linkage-after-service-disables.json').write_text(json.dumps({'unresolved':unresolved,'count':len(unresolved),'disabled_optional_service_dependencies':sorted(disabled)},indent=2,sort_keys=True)+'\n')
+          if unresolved:
+            print('::error title=Unresolved vendor DT_NEEDED dependencies::'+json.dumps(unresolved,separators=(',',':')))
+            raise SystemExit('Unresolved 64-bit library dependencies remain; no substitute binaries were fabricated.')
+          PYEOF

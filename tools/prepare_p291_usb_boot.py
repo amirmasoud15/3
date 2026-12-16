@@ -308,6 +308,72 @@ def _vendor_fstab_paths(image: Path) -> list[str]:
     return found
 
 
+def _debugfs_write_command(image: Path, command: str, context: str) -> None:
+    tool = shutil.which("debugfs") or next((p for p in ("/usr/sbin/debugfs", "/sbin/debugfs") if Path(p).is_file()), None)
+    if not tool:
+        raise RuntimeError("debugfs is required")
+    proc = subprocess.run([tool, "-w", "-R", command, str(image)], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, timeout=90, check=False)
+    output = (proc.stdout + proc.stderr).decode("utf-8", "replace")
+    if proc.returncode or "error" in output.lower() or "not found" in output.lower():
+        raise ValueError("debugfs vendor update failed for " + context + ": " + output[-400:])
+
+
+def _debugfs_xattr_names(output: bytes) -> list[str]:
+    names = []
+    for line in output.decode("utf-8", "replace").splitlines():
+        match = re.match(r"\s*(?:\[\d+\]\s*)?([A-Za-z0-9_.-]+)\s+\(\d+\)\s*=", line)
+        if match:
+            names.append(match.group(1))
+    return sorted(set(names))
+
+
+def _debugfs_metadata(image: Path, path: str) -> dict:
+    stat = _debugfs(image, "stat " + path).decode("ascii", "replace")
+    uid = re.search(r"\bUser:\s*(\d+)", stat)
+    gid = re.search(r"\bGroup:\s*(\d+)", stat)
+    mode = re.search(r"\bMode:\s*([0-7]{3,6})", stat)
+    if not (uid and gid and mode):
+        raise ValueError("cannot read vendor file ownership/mode for " + path)
+    return {"uid": uid.group(1), "gid": gid.group(1), "mode": mode.group(1),
+            "xattr_names": _debugfs_xattr_names(_debugfs(image, "ea_list " + path))}
+
+
+def _debugfs_replace_file(image: Path, path: str, data: bytes, temp_dir: Path) -> dict:
+    temp_dir.mkdir(parents=True, exist_ok=True)
+    metadata = _debugfs_metadata(image, path)
+    tool = shutil.which("debugfs") or next((p for p in ("/usr/sbin/debugfs", "/sbin/debugfs") if Path(p).is_file()), None)
+    if not tool:
+        raise RuntimeError("debugfs is required")
+    saved_attrs = []
+    for index, attr in enumerate(metadata["xattr_names"]):
+        attr_file = temp_dir / f"xattr-{index}.bin"
+        _debugfs_write_command(image, f"ea_get -f {attr_file} {path} {attr}", path + " xattr " + attr)
+        if not attr_file.is_file():
+            raise ValueError("debugfs did not export extended attribute " + attr + " on " + path)
+        saved_attrs.append((attr, attr_file, attr_file.read_bytes()))
+    data_file = temp_dir / "replacement.bin"
+    data_file.write_bytes(data)
+    _debugfs_write_command(image, "rm " + path, path)
+    _debugfs_write_command(image, "write " + str(data_file) + " " + path, path)
+    for field in ("uid", "gid", "mode"):
+        _debugfs_write_command(image, f"set_inode_field {path} {field} {metadata[field]}", path)
+    for attr, attr_file, _ in saved_attrs:
+        _debugfs_write_command(image, f"ea_set -f {attr_file} {path} {attr}", path + " xattr " + attr)
+    if _debugfs(image, "cat " + path) != data:
+        raise ValueError("vendor file readback mismatch: " + path)
+    current_attrs = _debugfs_xattr_names(_debugfs(image, "ea_list " + path))
+    if current_attrs != metadata["xattr_names"]:
+        raise ValueError("vendor xattr names changed while replacing " + path)
+    for index, (attr, _, expected) in enumerate(saved_attrs):
+        verify_file = temp_dir / f"verify-{index}.bin"
+        _debugfs_write_command(image, f"ea_get -f {verify_file} {path} {attr}", path + " xattr readback " + attr)
+        if not verify_file.is_file() or verify_file.read_bytes() != expected:
+            raise ValueError("vendor extended attribute readback mismatch: " + path + " " + attr)
+    return {"uid": metadata["uid"], "gid": metadata["gid"], "mode": metadata["mode"],
+            "preserved_xattrs": metadata["xattr_names"], "readback_verified": True}
+
+
 def _replace_vendor_fstabs(source: Path, destination: Path) -> dict:
     shutil.copyfile(source, destination)
     paths = _vendor_fstab_paths(destination)
@@ -316,31 +382,128 @@ def _replace_vendor_fstabs(source: Path, destination: Path) -> dict:
     report = {}
     with tempfile.TemporaryDirectory(prefix="p291-usb-fstab-", dir=destination.parent) as temp:
         for index, path in enumerate(paths):
-            original = _debugfs(destination, "cat " + path)
-            changed, facts = patch_fstab(original)
-            temp_file = Path(temp) / f"fstab-{index}.txt"
-            temp_file.write_bytes(changed)
-            def command(cmd):
-                tool = shutil.which("debugfs") or next(p for p in ("/usr/sbin/debugfs", "/sbin/debugfs") if Path(p).is_file())
-                proc = subprocess.run([tool, "-w", "-R", cmd, str(destination)], stdout=subprocess.PIPE,
-                                      stderr=subprocess.PIPE, timeout=90, check=False)
-                output = (proc.stdout + proc.stderr).decode("utf-8", "replace")
-                if proc.returncode or "error" in output.lower() or "not found" in output.lower():
-                    raise ValueError("debugfs vendor update failed for " + path + ": " + output[-400:])
-            command("rm " + path)
-            command("write " + str(temp_file) + " " + path)
-            for field, value in (("uid", "0"), ("gid", "0"), ("mode", "0100644")):
-                command(f"set_inode_field {path} {field} {value}")
-            verified = _debugfs(destination, "cat " + path)
-            if verified != changed:
-                raise ValueError("vendor fstab readback mismatch: " + path)
-            facts["readback_verified"] = True
+            changed, facts = patch_fstab(_debugfs(destination, "cat " + path))
+            facts.update(_debugfs_replace_file(destination, path, changed, Path(temp) / str(index)))
             report[path] = facts
     return report
 
 
+def _vendor_init_rc_paths(image: Path) -> list[str]:
+    result = []
+    queue = [(root, 0) for root in ("/etc/init", "/vendor/etc/init")]
+    visited = set()
+    while queue and len(visited) < 128:
+        directory, depth = queue.pop(0)
+        if directory in visited or depth > 3:
+            continue
+        visited.add(directory)
+        try:
+            children = audit._ls(image, directory)
+        except (ValueError, subprocess.TimeoutExpired):
+            continue
+        for child in children:
+            path = directory.rstrip("/") + "/" + child
+            if child.endswith(".rc"):
+                result.append(path)
+            elif depth < 3 and re.fullmatch(r"[A-Za-z0-9_.@+-]{1,120}", child):
+                try:
+                    stat = audit._debugfs(image, "stat " + audit._validate_img_path(path), timeout=30).decode("ascii", "replace")
+                    if re.search(r"\bType:\s+directory\b", stat):
+                        queue.append((path, depth + 1))
+                except (ValueError, subprocess.TimeoutExpired):
+                    continue
+    return sorted(set(result))
+
+
+def _disable_optional_missing_services(image: Path, source_audit: dict) -> dict:
+    elf = source_audit.get("elf_dependency_audit", {})
+    missing = {name for row in elf.get("target_elfs", [])
+               for name in row.get("direct_needed_names_missing_from_scanned_images", [])}
+    targets = []
+    if "libwvhidl.so" in missing:
+        targets.append(("libwvhidl.so", re.compile(r"widevine", re.I)))
+    subtitle_lib = "vendor.amlogic.hardware.subtitleserver@1.0.so"
+    if subtitle_lib in missing:
+        targets.append((subtitle_lib, re.compile(r"subtitle(?:server)?", re.I)))
+    report = {"missing_libraries": sorted(missing), "disabled_services": [], "unmatched_targets": []}
+    if not targets:
+        return report
+    paths = _vendor_init_rc_paths(image)
+    with tempfile.TemporaryDirectory(prefix="p291-usb-init-", dir=image.parent) as temp:
+        temp_dir = Path(temp)
+        for path in paths:
+            original = _debugfs(image, "cat " + path)
+            lines = original.decode("utf-8", "replace").splitlines(keepends=True)
+            output = []
+            changed_services = []
+            index = 0
+            while index < len(lines):
+                match = re.match(r"^service\s+(\S+)\s+(\S+)(?:\s|$)", lines[index])
+                if not match:
+                    output.append(lines[index]); index += 1; continue
+                service_name, binary = match.group(1), match.group(2)
+                end = index + 1
+                while end < len(lines) and (not lines[end].strip() or lines[end].startswith((" ", "\t")) or lines[end].lstrip().startswith("#")):
+                    end += 1
+                reason = next((lib for lib, pattern in targets if pattern.search(service_name + " " + binary)), None)
+                if reason:
+                    for row in lines[index:end]:
+                        output.append("# p291-usb-disabled-missing-lib(" + reason + "): " + row)
+                    changed_services.append({"name": service_name, "binary": binary, "because_missing": reason, "rc_path": path})
+                else:
+                    output.extend(lines[index:end])
+                index = end
+            if changed_services:
+                changed = "".join(output).encode("utf-8")
+                facts = _debugfs_replace_file(image, path, changed, temp_dir / str(len(report["disabled_services"])))
+                report["disabled_services"].extend(changed_services)
+                for service in changed_services:
+                    service["rc_metadata"] = facts
+    for lib, _ in targets:
+        if not any(item["because_missing"] == lib for item in report["disabled_services"]):
+            report["unmatched_targets"].append({"missing_library": lib, "reason": "no matching vendor init service definition found; no unrelated service was disabled"})
+    return report
+
+
+def _replace_vendor_modules(image: Path, modules_root: Path, source_audit: dict, expected_release: str) -> dict:
+    rows = source_audit.get("vendor_module_abi", {}).get("modules", [])
+    if not rows:
+        raise ValueError("source audit contains no vendor module inventory")
+    by_name = {p.name: p for p in modules_root.glob("*.ko") if p.is_file() and not p.is_symlink()}
+    changes = []
+    missing = []
+    with tempfile.TemporaryDirectory(prefix="p291-usb-modules-", dir=image.parent) as temp:
+        temp_dir = Path(temp)
+        for row in rows:
+            path = row.get("path")
+            name = PurePosixPath(path or "").name
+            if not name.endswith(".ko"):
+                continue
+            rebuilt = by_name.get(name)
+            if rebuilt is None:
+                if row.get("vermagic_release_matches_expected") is False:
+                    missing.append(path)
+                continue
+            data = rebuilt.read_bytes()
+            vm = re.search(rb"(?:^|\0)vermagic=([^\0]+)", data)
+            vermagic = vm.group(1).decode("utf-8", "replace") if vm else ""
+            if not data.startswith(b"\x7fELF\x02\x01") or not vm or vermagic.split(" ", 1)[0] != expected_release:
+                raise ValueError("rebuilt module failed ARM64/exact vermagic verification: " + name + " " + vermagic)
+            if row.get("vermagic_release_matches_expected") is False:
+                _debugfs_replace_file(image, path, data, temp_dir / str(len(changes)))
+                changes.append({"path": path, "vermagic": vermagic, "sha256": digest(data),
+                                "preserved_mode_uid_gid_and_xattrs": True})
+    if missing:
+        raise ValueError("no exact 4.9.113 rebuilt module for vendor paths: " + ", ".join(sorted(missing)))
+    after = audit._vendor_module_facts(image, expected_release)
+    if after.get("modules_with_mismatched_release"):
+        raise ValueError("vendor module vermagic mismatches remain: " + ", ".join(after["modules_with_mismatched_release"]))
+    return {"rebuilt_modules": changes, "remaining_mismatched_paths": after.get("modules_with_mismatched_release", []),
+            "expected_kernel_release": expected_release, "all_vendor_module_vermagic_matches": True}
+
 def prepare(boot_path: Path, vendor_path: Path, logger_path: Path, out_dir: Path,
-            kernel_release: str | None = None) -> dict:
+            kernel_release: str | None = None, source_audit_path: Path | None = None,
+            modules_root: Path | None = None) -> dict:
     if out_dir.exists():
         raise ValueError("output directory already exists; choose a fresh path")
     out_dir.mkdir(parents=True)
@@ -352,6 +515,15 @@ def prepare(boot_path: Path, vendor_path: Path, logger_path: Path, out_dir: Path
     boot_file.write_bytes(boot_out)
     vendor_file = out_dir / "vendor-usb-patched.img"
     vendor_fstabs = _replace_vendor_fstabs(vendor_path, vendor_file)
+    if bool(source_audit_path) != bool(modules_root):
+        raise ValueError("source audit report and rebuilt module root must be supplied together")
+    source_audit = json.loads(source_audit_path.read_text()) if source_audit_path else {}
+    vendor_services = _disable_optional_missing_services(vendor_file, source_audit) if source_audit_path else {
+        "missing_libraries": [], "disabled_services": [], "unmatched_targets": []}
+    vendor_modules = _replace_vendor_modules(vendor_file, modules_root, source_audit,
+                                              kernel_release or "") if modules_root else {
+        "rebuilt_modules": [], "remaining_mismatched_paths": [],
+        "expected_kernel_release": kernel_release, "all_vendor_module_vermagic_matches": None}
     patched_report = {
         "schema_version": 1,
         "scope": "Offline USB-boot patch candidate only; source images copied/read, never modified; no block device or eMMC accessed.",
@@ -364,6 +536,8 @@ def prepare(boot_path: Path, vendor_path: Path, logger_path: Path, out_dir: Path
         "boot_patch": boot_report,
         "boot_repacked_bytes_used": used,
         "vendor_fstabs": vendor_fstabs,
+        "vendor_optional_services": vendor_services,
+        "vendor_module_rebuild": vendor_modules,
         "outputs": {"boot": {"name": boot_file.name, "bytes": boot_file.stat().st_size,
                               "sha256": audit.sha256_file(boot_file)},
                     "vendor": {"name": vendor_file.name, "bytes": vendor_file.stat().st_size,
@@ -385,9 +559,12 @@ def main() -> int:
     parser.add_argument("--vendor", type=Path, required=True, help="raw ext4 vendor image, unsparsed if needed")
     parser.add_argument("--logger", type=Path, default=ROOT / "tools/android10_usb_bootlog.sh")
     parser.add_argument("--kernel-release", help="release of the kernel embedded in boot, e.g. 4.9.113")
+    parser.add_argument("--source-audit", type=Path, help="source audit JSON used to target missing-library init services and vendor modules")
+    parser.add_argument("--modules-root", type=Path, help="exact kernel-build .ko output directory verified for --kernel-release")
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
-    result = prepare(args.boot, args.vendor, args.logger, args.output_dir, args.kernel_release)
+    result = prepare(args.boot, args.vendor, args.logger, args.output_dir, args.kernel_release,
+                     args.source_audit, args.modules_root)
     print(json.dumps(result, indent=2))
     return 0
 

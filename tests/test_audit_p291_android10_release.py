@@ -5,6 +5,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,6 +72,29 @@ class ModuleTests(unittest.TestCase):
                 tar.addfile(info, io.BytesIO(data))
             with self.assertRaisesRegex(ValueError, "unsafe module archive path"):
                 audit.module_facts(archive)
+
+
+class VndkApexTests(unittest.TestCase):
+    def test_vndk_apex_payload_libraries_are_included_as_candidates(self):
+        from io import BytesIO
+        stream=BytesIO()
+        with zipfile.ZipFile(stream,'w') as z:
+            z.writestr('apex_payload.img',b'payload')
+        def listing(image, directory):
+            if directory == '/apex': return ['com.android.vndk.v29.apex']
+            if directory == '/system/apex': return []
+            return []
+        def inventory(image, origin, directories):
+            return ({directories[0]: {'present': True, 'entries': ['libwifi-hal.so']}},
+                    {'/lib64/libwifi-hal.so': (origin, image)})
+        with (patch.object(audit, '_ls', side_effect=listing),
+              patch.object(audit, '_cat', return_value=stream.getvalue()),
+              patch.object(audit, '_image_inventory', side_effect=inventory)):
+            directories, files, packages = audit._vndk_apex_inventory(Path('system.img'))
+        self.assertTrue(packages[0]['scanned'])
+        self.assertIn('libwifi-hal.so', [Path(x).name for x in files])
+        self.assertIn('/lib64/vndk-29', audit.SYSTEM_LIB_DIRS)
+        self.assertIn('/lib64/vndk-sp-29', audit.SYSTEM_LIB_DIRS)
 
 
 class VintfTests(unittest.TestCase):

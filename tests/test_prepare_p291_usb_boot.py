@@ -37,6 +37,49 @@ class FstabPatchTests(unittest.TestCase):
         self.assertEqual(report["added_missing_mountpoint_rows"], ["/system", "/vendor", "/data"])
 
 
+class VendorRepairTests(unittest.TestCase):
+    def test_debugfs_xattr_names_are_parsed_for_context_preservation(self):
+        rows=b'Extended attributes:\n  security.selinux (23) = "u:object_r:vendor_file:s0"\n  system.posix_acl_access (28) = 0x0102\n'
+        self.assertEqual(patcher._debugfs_xattr_names(rows), ["security.selinux", "system.posix_acl_access"])
+
+    def test_only_disables_noncritical_services_for_missing_libraries(self):
+        rc=(b'service widevine /vendor/bin/hw/android.hardware.drm@1.1-service.widevine\n'
+            b'    class hal\n    user drm\n'
+            b'service subtitleserver /vendor/bin/hw/subtitleserver\n'
+            b'    class hal\n'
+            b'service composer /vendor/bin/hw/android.hardware.graphics.composer@2.2-service\n'
+            b'    class hal\n')
+        written={}
+        source={"elf_dependency_audit":{"target_elfs":[
+            {"direct_needed_names_missing_from_scanned_images":["libwvhidl.so","vendor.amlogic.hardware.subtitleserver@1.0.so","libhwc2on1adapter.so"]}]}}
+        with (patch.object(patcher, "_vendor_init_rc_paths", return_value=["/etc/init/vendor.rc"]),
+              patch.object(patcher, "_debugfs", return_value=rc),
+              patch.object(patcher, "_debugfs_replace_file", side_effect=lambda img,path,data,tmp: (written.__setitem__(path,data), {"readback_verified":True})[1])):
+            report=patcher._disable_optional_missing_services(Path("vendor.img"),source)
+        self.assertEqual([x["name"] for x in report["disabled_services"]], ["widevine","subtitleserver"])
+        self.assertEqual(len(report["unmatched_targets"]),0)
+        patched=written["/etc/init/vendor.rc"]
+        self.assertIn(b"# p291-usb-disabled-missing-lib(libwvhidl.so): service widevine",patched)
+        self.assertIn(b"# p291-usb-disabled-missing-lib(vendor.amlogic.hardware.subtitleserver@1.0.so): service subtitleserver",patched)
+        self.assertIn(b"service composer",patched)
+
+    def test_replaces_only_vendor_modules_that_mismatch_expected_release(self):
+        import tempfile
+        import struct
+        module=bytearray(96)
+        module[:6]=b'\x7fELF\x02\x01'
+        struct.pack_into("<H",module,18,183)
+        module.extend(b'\0vermagic=4.9.113 SMP preempt modversions aarch64\0')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); (root/"mali.ko").write_bytes(module)
+            src={"vendor_module_abi":{"modules":[{"path":"/lib/modules/mali.ko","vermagic":"4.9.y","vermagic_release_matches_expected":False}]}}
+            with (patch.object(patcher,"_debugfs_replace_file",return_value={"readback_verified":True}),
+                  patch.object(patcher.audit,"_vendor_module_facts",return_value={"modules_with_mismatched_release":[]})):
+                result=patcher._replace_vendor_modules(Path("vendor.img"),root,src,"4.9.113")
+        self.assertTrue(result["all_vendor_module_vermagic_matches"])
+        self.assertEqual(result["rebuilt_modules"][0]["path"],"/lib/modules/mali.ko")
+
+
 class BootPatchTests(unittest.TestCase):
     def test_multidtb_patch_rewrites_only_system_vendor_first_stage_paths(self):
         old = b"old-dtb"
