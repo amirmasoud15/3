@@ -239,28 +239,40 @@ jobs:
             exit 1
           fi
           krel=$(cat "$tree/out/include/config/kernel.release")
-          test "$krel" = 4.9.113 || { echo "::error title=Wrong rebuilt kernel release::$krel"; exit 1; }
-          test -s "$tree/out/Module.symvers"
+          test "$krel" = 4.9.113 || { echo "::error title=Wrong rebuilt kernel release::expected 4.9.113, got '$krel'"; exit 1; }
+          if [ ! -s "$tree/out/Module.symvers" ]; then echo "::error title=Module.symvers missing::expected $tree/out/Module.symvers"; exit 1; fi
           modules="$tree/out/dist/modules-stripped"
-          test -d "$modules"
+          if [ ! -d "$modules" ]; then echo "::error title=Built modules directory missing::$modules"; exit 1; fi
           python3 - "$modules" "$tree/out/Module.symvers" <<'PYEOF'
           import hashlib, json, pathlib, sys, tarfile
           sys.path.insert(0,'tools')
           import audit_p291_android10_release as audit
           root=pathlib.Path(sys.argv[1]); symvers=pathlib.Path(sys.argv[2])
           rows=sorted(p for p in root.rglob('*.ko') if p.is_file() and not p.is_symlink())
-          if len(rows)<39: raise SystemExit(f'expected all vendor counterparts (39 .ko minimum), got {len(rows)}')
           names=[p.name for p in rows]
-          if len(set(names))!=len(names): raise SystemExit('duplicate module basenames in exact kernel build output')
+          if len(rows)<39:
+            print('::error title=Incomplete 4.9.113 module build::expected >=39 .ko counterparts, got '+str(len(rows))+': '+', '.join(names))
+            raise SystemExit('incomplete module set')
+          if len(set(names))!=len(names):
+            print('::error title=Duplicate module basenames::exact kernel build output contains duplicate .ko basenames')
+            raise SystemExit('duplicate module basename')
           required={'mali.ko','wlan_mt76x8_sdio.ko','btmtksdio.ko'}
-          if not required.issubset(names): raise SystemExit('exact kernel build lacks required modules: '+', '.join(sorted(required-set(names))))
+          if not required.issubset(names):
+            print('::error title=Required rebuilt driver missing::'+', '.join(sorted(required-set(names))))
+            raise SystemExit('exact kernel build lacks required modules')
           archive=pathlib.Path('.cache/p291-usb/rebuilt-4.9.113-modules.tar.gz')
           with tarfile.open(archive,'w:gz') as tar:
             for f in rows: tar.add(f,arcname=f.name,recursive=False)
-          facts=audit.module_facts(archive,'4.9.113')
+          try:
+            facts=audit.module_facts(archive,'4.9.113')
+          except Exception as exc:
+            print('::error title=Rebuilt module ELF verification failed::'+type(exc).__name__+': '+str(exc))
+            raise
           if facts['modules_with_mismatched_release']:
             bad=[m for m in facts['modules'] if not m['vermagic_release_matches_expected']]
-            raise SystemExit('rebuilt modules still have non-4.9.113 vermagic: '+json.dumps([{'name':m['name'],'vermagic':m['vermagic']} for m in bad]))
+            details=json.dumps([{'name':m['name'],'vermagic':m['vermagic']} for m in bad])
+            print('::error title=Rebuilt module UTS_RELEASE mismatch::'+details)
+            raise SystemExit('rebuilt modules still have non-4.9.113 vermagic')
           report={'kernel_release':'4.9.113','module_symvers_sha256':hashlib.sha256(symvers.read_bytes()).hexdigest(),
             'module_symvers_bytes':symvers.stat().st_size,'module_count':facts['module_count'],
             'module_archive_sha256':facts['sha256'],'modules':facts['modules'],
@@ -407,6 +419,76 @@ jobs:
           PY
           cp .cache/p291-usb/output/usb-patch-report.json reports/p291-usb/
 
+
+      - name: Evaluate and record filesystem, linkage, and module gates
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import json, pathlib
+          root=pathlib.Path('reports/p291-usb')
+          root.mkdir(parents=True, exist_ok=True)
+          failures=[]
+          def read_json(path):
+              p=root/path
+              return json.loads(p.read_text()) if p.is_file() else None
+          repair=root/'vendor-usb-patched-e2fsck-repair.exit'
+          verify=root/'vendor-usb-patched-e2fsck-readonly.exit'
+          fsck={'repair_exit':None,'readonly_exit':None,'passed':False}
+          if repair.is_file() and verify.is_file():
+              fsck['repair_exit']=int(repair.read_text().strip())
+              fsck['readonly_exit']=int(verify.read_text().strip())
+              fsck['passed']=fsck['repair_exit'] <= 3 and fsck['readonly_exit'] == 0
+              if not fsck['passed']: failures.append('patched vendor e2fsck -fy/-fn integrity gate failed')
+          else:
+              failures.append('patched vendor filesystem repair/readonly verification did not run')
+          modules=read_json('rebuilt-kernel-modules.json')
+          if not modules:
+              failures.append('exact kernel rebuild/Module.symvers report was not produced')
+              module_gate={'passed':False,'status':'not completed'}
+          else:
+              module_gate={'passed':modules.get('all_vermagic_matches_4_9_113') is True,
+                           'kernel_release':modules.get('kernel_release'),
+                           'module_count':modules.get('module_count'),
+                           'Module.symvers_sha256':modules.get('module_symvers_sha256')}
+              if not module_gate['passed'] or module_gate['kernel_release']!='4.9.113':
+                  failures.append('rebuilt module ABI does not prove exact 4.9.113')
+          patch=read_json('usb-patch-report.json')
+          patched=read_json('audit-patched-images.json')
+          source=read_json('audit-source-images.json')
+          if patch and patched:
+              disabled={x.get('because_missing') for x in patch.get('vendor_optional_services',{}).get('disabled_services',[])}
+              forgiven={'libwvhidl.so':'widevine','vendor.amlogic.hardware.subtitleserver@1.0.so':'vendor.amlogic.hardware.subtitleserver@1.0.so'}
+              unresolved=[]
+              for row in patched.get('elf_dependency_audit',{}).get('target_elfs',[]):
+                  path=row.get('path','')
+                  for soname in row.get('direct_needed_names_missing_from_scanned_images',[]):
+                      target=forgiven.get(soname)
+                      is_disabled=(target in disabled and (('widevine' in path.lower()) if target=='widevine' else 'subtitle' in path.lower()))
+                      if not is_disabled: unresolved.append({'path':path,'soname':soname})
+              (root/'unresolved-linkage-after-service-disables.json').write_text(json.dumps(
+                  {'unresolved':unresolved,'count':len(unresolved),'disabled_optional_service_dependencies':sorted(x for x in disabled if x)},indent=2,sort_keys=True)+'\n')
+              linkage={'passed':not unresolved,'unresolved':unresolved,'disabled_optional_service_dependencies':sorted(x for x in disabled if x)}
+              if unresolved: failures.append(f'{len(unresolved)} vendor DT_NEEDED dependencies remain unresolved after optional service handling')
+          else:
+              missing=[]
+              if source:
+                  missing=[{'path':row.get('path'),'soname':soname}
+                           for row in source.get('elf_dependency_audit',{}).get('target_elfs',[])
+                           for soname in row.get('direct_needed_names_missing_from_scanned_images',[])]
+              linkage={'passed':False,'status':'patched dependency audit not completed',
+                       'source_missing_count':len(missing),'source_missing':missing}
+              failures.append('patched-pair dependency gate did not run')
+          result={'all_gates_passed':not failures,'fsck':fsck,'module_rebuild':module_gate,
+                  'linkage':linkage,'failures':failures,'device_written':False,
+                  'device_tested':False,'ready_for_flash':False}
+          (root/'gate-results.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+          print('::notice title=P291 blocker gate results::'+json.dumps(result,separators=(',',':')))
+          if failures:
+              print('::error title=P291 acceptance gates failed::'+'; '.join(failures))
+              raise SystemExit('One or more gates failed or were not run; see gate-results.json')
+          PYEOF
+
       - name: Upload static audit and USB patch candidates (NOT FOR FLASH)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -423,37 +505,3 @@ jobs:
             reports/p291-usb/
           retention-days: 14
           if-no-files-found: warn
-
-      - name: Fail closed if patched vendor filesystem check found errors
-        if: always()
-        run: |
-          set -euo pipefail
-          repair=reports/p291-usb/vendor-usb-patched-e2fsck-repair.exit
-          verify=reports/p291-usb/vendor-usb-patched-e2fsck-readonly.exit
-          if [ -s "$repair" ] && [ "$(cat "$repair")" -gt 3 ]; then
-            echo "::error title=Vendor ext4 repair failed::e2fsck -fy exit $(cat "$repair"); artifact was uploaded, candidate is not cleared."
-            exit 1
-          fi
-          if [ -s "$verify" ] && [ "$(cat "$verify")" -ne 0 ]; then
-            echo "::error title=Vendor filesystem integrity gate::e2fsck -fn exit $(cat "$verify"); artifact was uploaded, candidate is not cleared."
-            exit 1
-          fi
-          python3 - <<'PYEOF'
-          import json, pathlib, re
-          root=pathlib.Path('reports/p291-usb')
-          src=json.loads((root/'audit-patched-images.json').read_text())
-          patch=json.loads((root/'usb-patch-report.json').read_text())
-          disabled={x.get('because_missing') for x in patch.get('vendor_optional_services',{}).get('disabled_services',[])}
-          forgiven={'libwvhidl.so':'widevine','vendor.amlogic.hardware.subtitleserver@1.0.so':'vendor.amlogic.hardware.subtitleserver@1.0.so'}
-          unresolved=[]
-          for service in src.get('elf_dependency_audit',{}).get('target_elfs',[]):
-            path=service.get('path','')
-            for soname in service.get('direct_needed_names_missing_from_scanned_images',[]):
-              target=forgiven.get(soname)
-              is_disabled=(target in disabled and (('widevine' in path.lower()) if target=='widevine' else 'subtitle' in path.lower()))
-              if not is_disabled: unresolved.append({'path':path,'soname':soname})
-          (root/'unresolved-linkage-after-service-disables.json').write_text(json.dumps({'unresolved':unresolved,'count':len(unresolved),'disabled_optional_service_dependencies':sorted(disabled)},indent=2,sort_keys=True)+'\n')
-          if unresolved:
-            print('::error title=Unresolved vendor DT_NEEDED dependencies::'+json.dumps(unresolved,separators=(',',':')))
-            raise SystemExit('Unresolved 64-bit library dependencies remain; no substitute binaries were fabricated.')
-          PYEOF
