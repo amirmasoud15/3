@@ -425,6 +425,20 @@ def _disable_optional_missing_services(image: Path, source_audit: dict) -> dict:
     subtitle_lib = "vendor.amlogic.hardware.subtitleserver@1.0.so"
     if subtitle_lib in missing:
         targets.append((subtitle_lib, re.compile(r"subtitle(?:server)?", re.I)))
+    # Initial USB bring-up is deliberately headless and offline when Android 10
+    # vendor-only providers are absent. Disable only the service owning each
+    # unresolved DT_NEEDED edge; do not synthesize or copy incompatible blobs.
+    service_by_library = {
+        "libhwc2on1adapter.so": r"graphics\.composer",
+        "libhwc2onfbadapter.so": r"graphics\.composer",
+        "libavservices_minijail_vendor.so": r"media\.omx",
+        "libwifi-hal.so": r"wifi@1\.0-service",
+        "libkeystore-wifi-hidl.so": r"wpa_supplicant",
+        "libkeystore-engine-wifi-hidl.so": r"wpa_supplicant",
+    }
+    for library, pattern in service_by_library.items():
+        if library in missing:
+            targets.append((library, re.compile(pattern, re.I)))
     report = {"missing_libraries": sorted(missing), "disabled_services": [], "unmatched_targets": []}
     if not targets:
         return report
@@ -445,11 +459,12 @@ def _disable_optional_missing_services(image: Path, source_audit: dict) -> dict:
                 end = index + 1
                 while end < len(lines) and (not lines[end].strip() or lines[end].startswith((" ", "\t")) or lines[end].lstrip().startswith("#")):
                     end += 1
-                reason = next((lib for lib, pattern in targets if pattern.search(service_name + " " + binary)), None)
-                if reason:
+                reasons = [lib for lib, pattern in targets if pattern.search(service_name + " " + binary)]
+                if reasons:
                     for row in lines[index:end]:
-                        output.append("# p291-usb-disabled-missing-lib(" + reason + "): " + row)
-                    changed_services.append({"name": service_name, "binary": binary, "because_missing": reason, "rc_path": path})
+                        output.append("# p291-usb-disabled-missing-lib(" + ",".join(reasons) + "): " + row)
+                    for reason in reasons:
+                        changed_services.append({"name": service_name, "binary": binary, "because_missing": reason, "rc_path": path})
                 else:
                     output.extend(lines[index:end])
                 index = end

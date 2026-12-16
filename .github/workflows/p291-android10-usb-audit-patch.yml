@@ -260,6 +260,43 @@ jobs:
           print('Pinned kernel Makefile VERSION=4 PATCHLEVEL=9 SUBLEVEL=113')
           PYVER
           test -x "$tree/build_gxlx2_arm64_49113.sh"
+          # The downloaded bundle predates the repo-side generator changes; patch
+          # its actual external-driver commands so each driver's compiler log and
+          # actionable diagnostics survive artifact/log-service failures.
+          python3 - "$tree/build_gxlx2_arm64_49113.sh" <<'PYEXT'
+          import pathlib,sys
+          p=pathlib.Path(sys.argv[1]); s=p.read_text()
+          marker='echo "==> [3/3] Building patched external drivers (external-modules/)"\n'
+          helper='''run_external_make() {
+            local label="$1"; shift
+            local log="$OUT_DIR/ext_build_${label}.log" status=0 diagnostics safe
+            "$@" 2>&1 | tee "$log" || status=${PIPESTATUS[0]}
+            if [ "$status" -ne 0 ]; then
+              diagnostics="$(grep -n -C 3 -E 'error:|Error|No such file|undefined' "$log" | tail -n 60 || true)"
+              [ -n "$diagnostics" ] || diagnostics="$(tail -n 60 "$log")"
+              if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+                { printf '## External driver build failed: %s (exit %s)\\n\\n' "$label" "$status"; printf '```text\\n%s\\n```\\n' "$diagnostics"; } >> "$GITHUB_STEP_SUMMARY"
+              fi
+              safe="$(printf '%s' "$diagnostics" | sed -e 's/%/%25/g' -e 's/\\r/%0D/g' -e ':a;N;$!ba;s/\\n/%0A/g')"
+              echo "::error title=External driver build failed ($label), exit $status::$safe"
+              return "$status"
+            fi
+          }
+          '''
+          if marker not in s: raise SystemExit('external module section marker missing in release bundle build script')
+          before, external=s.split(marker,1)
+          for label in ('bluetooth','media','wifi','tb_detect','hdr10_tmo_alg'):
+            if f'run_external_make {label} make -C "$ROOT_DIR"' in external: continue
+            needle='  make -C "$ROOT_DIR"'
+            if needle not in external: raise SystemExit(f'expected {label} external make command missing')
+            external=external.replace(needle,f'  run_external_make {label} make -C "$ROOT_DIR"',1)
+          if 'run_external_make mali make -C "$EXT_ROOT/mali"' not in external:
+            needle='  make -C "$EXT_ROOT/mali"'
+            if needle not in external: raise SystemExit('expected mali external make command missing')
+            external=external.replace(needle,'  run_external_make mali make -C "$EXT_ROOT/mali"',1)
+          p.write_text(before+marker+helper+external)
+          print('Instrumented 6 external driver make invocations in exact release build script')
+          PYEXT
           # Intercept the build script's make invocations so pinning happens in
           # whichever source tree it actually uses (including a later clone).
           mkdir -p .cache/p291-usb/make-shim
@@ -548,13 +585,21 @@ jobs:
           source=read_json('audit-source-images.json')
           if patch and patched:
               disabled={x.get('because_missing') for x in patch.get('vendor_optional_services',{}).get('disabled_services',[])}
-              forgiven={'libwvhidl.so':'widevine','vendor.amlogic.hardware.subtitleserver@1.0.so':'vendor.amlogic.hardware.subtitleserver@1.0.so'}
+              service_patterns={
+                  'libwvhidl.so':('widevine',),
+                  'vendor.amlogic.hardware.subtitleserver@1.0.so':('subtitle',),
+                  'libhwc2on1adapter.so':('composer',),
+                  'libhwc2onfbadapter.so':('composer',),
+                  'libavservices_minijail_vendor.so':('omx',),
+                  'libwifi-hal.so':('wifi@1.0-service',),
+                  'libkeystore-wifi-hidl.so':('wpa_supplicant',),
+                  'libkeystore-engine-wifi-hidl.so':('wpa_supplicant',),
+              }
               unresolved=[]
               for row in patched.get('elf_dependency_audit',{}).get('target_elfs',[]):
-                  path=row.get('path','')
+                  path=row.get('path','').lower()
                   for soname in row.get('direct_needed_names_missing_from_scanned_images',[]):
-                      target=forgiven.get(soname)
-                      is_disabled=(target in disabled and (('widevine' in path.lower()) if target=='widevine' else 'subtitle' in path.lower()))
+                      is_disabled=(soname in disabled and any(token in path for token in service_patterns.get(soname,())))
                       if not is_disabled: unresolved.append({'path':path,'soname':soname})
               (root/'unresolved-linkage-after-service-disables.json').write_text(json.dumps(
                   {'unresolved':unresolved,'count':len(unresolved),'disabled_optional_service_dependencies':sorted(x for x in disabled if x)},indent=2,sort_keys=True)+'\n')

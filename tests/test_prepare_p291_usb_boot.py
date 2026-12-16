@@ -56,7 +56,7 @@ class VendorRepairTests(unittest.TestCase):
               patch.object(patcher, "_debugfs", return_value=rc),
               patch.object(patcher, "_debugfs_replace_file", side_effect=lambda img,path,data,tmp: (written.__setitem__(path,data), {"readback_verified":True})[1])):
             report=patcher._disable_optional_missing_services(Path("vendor.img"),source)
-        self.assertEqual([x["name"] for x in report["disabled_services"]], ["widevine","subtitleserver"])
+        self.assertEqual([x["name"] for x in report["disabled_services"]], ["widevine","subtitleserver","composer"])
         self.assertEqual(len(report["unmatched_targets"]),0)
         patched=written["/etc/init/vendor.rc"]
         self.assertIn(b"# p291-usb-disabled-missing-lib(libwvhidl.so): service widevine",patched)
