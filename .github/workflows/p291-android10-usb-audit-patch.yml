@@ -75,11 +75,11 @@ jobs:
       - name: Validate input names and download pinned release assets
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-          BOOT_ASSET: ${{ inputs.boot_asset }}
-          VENDOR_ASSET: ${{ inputs.vendor_asset }}
-          SYSTEM_ASSET: ${{ inputs.system_asset }}
-          KERNEL_RELEASE_TAG: ${{ inputs.kernel_release_tag }}
+          RELEASE_TAG: ${{ inputs.release_tag || 'android10-arm64-boot-vendor-p291-30m-from-49338197758' }}
+          BOOT_ASSET: ${{ inputs.boot_asset || 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' }}
+          VENDOR_ASSET: ${{ inputs.vendor_asset || 'vendor-ARM64-EXPERIMENTAL.img.xz' }}
+          SYSTEM_ASSET: ${{ inputs.system_asset || 'system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz' }}
+          KERNEL_RELEASE_TAG: ${{ inputs.kernel_release_tag || 'arm64-4.9.113-gxlx2-48806519647-1' }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -141,9 +141,9 @@ jobs:
 
       - name: Decompress and unsparse images into separate scratch inputs
         env:
-          BOOT_ASSET: ${{ inputs.boot_asset }}
-          VENDOR_ASSET: ${{ inputs.vendor_asset }}
-          SYSTEM_ASSET: ${{ inputs.system_asset }}
+          BOOT_ASSET: ${{ inputs.boot_asset || 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' }}
+          VENDOR_ASSET: ${{ inputs.vendor_asset || 'vendor-ARM64-EXPERIMENTAL.img.xz' }}
+          SYSTEM_ASSET: ${{ inputs.system_asset || 'system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz' }}
         run: |
           set -euo pipefail
           xz -dc ".cache/p291-usb/input/$VENDOR_ASSET" > .cache/p291-usb/raw/vendor-decompressed.img
@@ -172,7 +172,7 @@ jobs:
 
       - name: Run full source-image audit (kernel, embedded DTB/ramdisk, vendor modules, ELF, VINTF, fstab)
         env:
-          BOOT_ASSET: ${{ inputs.boot_asset }}
+          BOOT_ASSET: ${{ inputs.boot_asset || 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' }}
         run: |
           set -euo pipefail
           PATH="/usr/sbin:/sbin:$PATH" python3 tools/audit_p291_android10_release.py \
@@ -197,7 +197,7 @@ jobs:
 
       - name: Build separate USB-only boot and vendor diagnostic candidates
         env:
-          BOOT_ASSET: ${{ inputs.boot_asset }}
+          BOOT_ASSET: ${{ inputs.boot_asset || 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' }}
         run: |
           set -euo pipefail
           python3 tools/prepare_p291_usb_boot.py \
@@ -253,10 +253,10 @@ jobs:
 
       - name: Audit patched boot/vendor pair and assemble complete report
         env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
-          BOOT_ASSET: ${{ inputs.boot_asset }}
-          VENDOR_ASSET: ${{ inputs.vendor_asset }}
-          SYSTEM_ASSET: ${{ inputs.system_asset }}
+          RELEASE_TAG: ${{ inputs.release_tag || 'android10-arm64-boot-vendor-p291-30m-from-49338197758' }}
+          BOOT_ASSET: ${{ inputs.boot_asset || 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' }}
+          VENDOR_ASSET: ${{ inputs.vendor_asset || 'vendor-ARM64-EXPERIMENTAL.img.xz' }}
+          SYSTEM_ASSET: ${{ inputs.system_asset || 'system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz' }}
         run: |
           set -euo pipefail
           PATH="/usr/sbin:/sbin:$PATH" python3 tools/audit_p291_android10_release.py \
