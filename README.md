@@ -1,3 +1,9 @@
+dont use
+dont use dont usedont use dont use dont use dont use dont use
+dont use
+
+
+
 # Stock Android firmware investigation
 
 Read-only tooling for investigating the stock Amlogic Android images and experimental LineageOS 17.1 / Android 10 preparation.
