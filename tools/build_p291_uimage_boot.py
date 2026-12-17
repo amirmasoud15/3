@@ -79,7 +79,18 @@ def main():
         subprocess.run([tool,'-A','arm64','-O','linux','-T','kernel','-C','none','-a',hex(LOAD),'-e',hex(LOAD),'-n','Linux-4.9.337','-d',str(src),str(target)],check=True,timeout=120)
         uimage=target.read_bytes()
     ufacts=verify_uimage(uimage,image_payload)
-    image,old,used=repack(stock,uimage)
+    preflight={'source_boot_bytes':len(stock),'source_gzip_kernel_bytes':len(parts['kernel']),
+               'raw_Image_bytes':len(image_payload),'uimage_bytes':len(uimage),
+               'ramdisk_bytes':len(parts['ramdisk']),'second_dtb_bytes':len(parts['second']),
+               'uimage_header':ufacts}
+    (a.output_dir/'uimage-preflight.json').write_text(json.dumps(preflight,indent=2)+'\\n')
+    print('uImage preflight: '+json.dumps(preflight),flush=True)
+    try:
+        image,old,used=repack(stock,uimage)
+    except Exception as exc:
+        preflight['repack_error']=str(exc)
+        (a.output_dir/'uimage-preflight.json').write_text(json.dumps(preflight,indent=2)+'\\n')
+        raise
     output=a.output_dir/'boot-uimage.img'; output.write_bytes(image)
     meta={'android_boot_version':1,'page_size':PAGE,'partition_bytes':len(stock),'used_padded_bytes':used,
           'preserved_header_parameters':{'kernel_addr':old['fields'][1],'ramdisk_size':old['fields'][2],

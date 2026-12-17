@@ -26,3 +26,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: bash tools/publish_p291_uimage_boot.sh
+      - name: Preserve uImage preflight diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p291-uimage-preflight-${{ github.run_number }}
+          path: .cache/p291-uimage-release/out/
+          if-no-files-found: warn
