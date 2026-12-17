@@ -38,21 +38,46 @@ jobs:
         KBUILD_BUILD_TIMESTAMP: 2026-12-14 00:00:00 UTC
         JOBS: '4'
       run: bash tools/build_p291_lineage17_arm64.sh
-    - name: Audit inputs, build USB-only images and verify filesystem
-      env:
-        BOOT_ASSET: boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img
-      run: "set -euo pipefail\nxz -dc .cache/p291-clean/assets/vendor-ARM64-EXPERIMENTAL.img.xz > .cache/p291-clean/images/vendor-source.img\nxz -dc .cache/p291-clean/assets/system-lineage17.1-arm64-avS-aonly-UNTESTED.img.xz > .cache/p291-clean/images/system-source.img\nfor name in vendor-source system-source; do\n  if [ \"$(head -c4 .cache/p291-clean/images/$name.img | od -An -tx1 | tr -d ' \\\\n')\" = 3aff26ed ]; then\n    simg2img .cache/p291-clean/images/$name.img .cache/p291-clean/images/${name%.img}-raw.img\n    mv .cache/p291-clean/images/${name%.img}-raw.img .cache/p291-clean/images/$name.img\n  fi\ndone\ncp .cache/p291-clean/images/vendor-source.img .cache/p291-clean/images/vendor-working.img\nPATH=\"/usr/sbin:/sbin:$PATH\" e2fsck -fn .cache/p291-clean/images/vendor-working.img > .cache/p291-clean/report/vendor-source-fsck.txt 2>&1 || true\nKREL=$(cat .cache/p291-clean/out/include/config/kernel.release)\npython3 tools/audit_p291_android10_release.py \\\n  --kernel .cache/p291-clean/Image.gz\
-        \ --modules .cache/p291-clean/modules.tar.gz \\\n  --boot .cache/p291-clean/assets/$BOOT_ASSET \\\n  --system .cache/p291-clean/images/system-source.img --vendor .cache/p291-clean/images/vendor-source.img \\\n  --expected-kernel-release \"$KREL\" --output .cache/p291-clean/report/source-audit.json\npython3 tools/prepare_p291_usb_boot.py \\\n  --boot .cache/p291-clean/assets/$BOOT_ASSET \\\n  --vendor .cache/p291-clean/images/vendor-working.img \\\n  --kernel-release \"$KREL\" --kernel-image .cache/p291-clean/Image.gz \\\n  --dtb .cache/p291-clean/gxlx2_p291_2g.dtb \\\n  --source-audit .cache/p291-clean/report/source-audit.json \\\n  --modules-root .cache/p291-clean/modules --output-dir .cache/p291-clean/images/patched\nmv .cache/p291-clean/images/patched/boot-usb-patched.img .cache/p291-clean/boot-usb.img\nmv .cache/p291-clean/images/patched/vendor-usb-patched.img .cache/p291-clean/vendor-usb.img\nset +e\nPATH=\"/usr/sbin:/sbin:$PATH\" e2fsck -fy .cache/p291-clean/vendor-usb.img\
-        \ > .cache/p291-clean/report/vendor-e2fsck-repair.txt 2>&1\nrepair=$?\nPATH=\"/usr/sbin:/sbin:$PATH\" e2fsck -fn .cache/p291-clean/vendor-usb.img > .cache/p291-clean/report/vendor-e2fsck-readonly.txt 2>&1\nreadonly=$?\nset -e\ncat .cache/p291-clean/report/vendor-e2fsck-readonly.txt\npython3 - \"$repair\" \"$readonly\" <<'PY'\nimport os,sys,pathlib\nrepair,readonly=map(int,sys.argv[1:])\nsummary=pathlib.Path(os.environ['GITHUB_STEP_SUMMARY'])\nsummary.write_text(summary.read_text()+'## Vendor filesystem repair/verification\\\\n\\\\n- e2fsck -fy exit: '+str(repair)+'\\\\n- e2fsck -fn exit: '+str(readonly)+'\\\\n')\nif repair>3 or readonly!=0: raise SystemExit('vendor e2fsck gate failed')\nPY\ntest -s .cache/p291-clean/boot-usb.img\ntest -s .cache/p291-clean/vendor-usb.img\ncp .cache/p291-clean/images/system-source.img .cache/p291-clean/system.img\n# Source audit and patched-pair linkage/VINTF summaries; no relaxed allowlist.\npython3 tools/audit_p291_android10_release.py \\\n  --kernel\
-        \ .cache/p291-clean/Image.gz --modules .cache/p291-clean/modules.tar.gz \\\n  --boot .cache/p291-clean/boot-usb.img --system .cache/p291-clean/system.img \\\n  --vendor .cache/p291-clean/vendor-usb.img --dtb .cache/p291-clean/gxlx2_p291_2g.dtb \\\n  --expected-kernel-release \"$KREL\" --output .cache/p291-clean/report/patched-audit.json\npython3 - <<'PY'\nimport json,pathlib,os\np=pathlib.Path('.cache/p291-clean/report/patched-audit.json'); x=json.loads(p.read_text())\nelf=x.get('elf_dependency_audit',{}); modules=x.get('modules',{}); vintf=x.get('vintf',{})\nresult={'kernel_release':x.get('expected_kernel_release'),'module_mismatch_count':len(modules.get('modules_with_mismatched_release',[])),\n        'dt_needed_missing':elf.get('missing_direct_needed_count'),'scan_roots':elf.get('scan_roots',{}),\n        'vintf_formal_checkvintf_run':vintf.get('formal_checkvintf_run'),\n        'vendor_fstab_usb_mapping':x.get('fstab',{}).get('vendor_usb_mapping_check')}\nwith open(os.environ['GITHUB_STEP_SUMMARY'],'a')\
-        \ as f:f.write('## Final static audits\\\\n\\\\n```json\\\\n'+json.dumps(result,indent=2)+'\\\\n```\\\\n')\nif result['module_mismatch_count'] or not result['vendor_fstab_usb_mapping'].get('all_three_expected_mappings_present'):\n  raise SystemExit('final module or vendor USB fstab gate failed')\n# Missing proprietary 64-bit libraries are never represented as supplied. The patcher disables only mapped services.\nreport=json.loads(pathlib.Path('.cache/p291-clean/images/patched/usb-patch-report.json').read_text())\nmissed=report.get('vendor_optional_services',{}).get('unmatched_targets',[])\nif missed: raise SystemExit('unmatched missing-library services: '+json.dumps(missed))\nPY\ncp .cache/p291-clean/report/patched-audit.json .cache/p291-clean/report/audit-report.json\ncat .cache/p291-clean/report/vendor-e2fsck-readonly.txt >> \"$GITHUB_STEP_SUMMARY\"\n"
+    - name: Build and verify clean ARM64 boot image
+      run: |
+        set -euo pipefail
+        KREL=$(cat .cache/p291-clean/report/kernel.release)
+        test "$KREL" = 4.9.337
+        python3 tools/build_p291_clean_arm64_boot.py \
+          --template .cache/p291-clean/assets/boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img \
+          --kernel .cache/p291-clean/Image.gz \
+          --dtb .cache/p291-clean/gxlx2_p291_2g.dtb \
+          --output .cache/p291-clean/boot.img \
+          --report .cache/p291-clean/report/boot-report.json
+        python3 - <<'PYMOD'
+        import json,pathlib,sys
+        p=pathlib.Path('.cache/p291-clean/report/modules.json')
+        data=json.loads(p.read_text())
+        if data.get('kernel_release')!='4.9.337' or data.get('module_count')!=11 or data.get('mismatches'):
+            raise SystemExit('Expected exactly 11 modules with matching 4.9.337 vermagic')
+        print('Verified 11 modules against 4.9.337')
+        PYMOD
+        cat .cache/p291-clean/report/boot-report.json >> "$GITHUB_STEP_SUMMARY"
+        cat .cache/p291-clean/report/modules.json >> "$GITHUB_STEP_SUMMARY"
     - name: Release only after all static build and image gates pass
       if: success() && github.ref == 'refs/heads/arena/fdde1362-3'
       env:
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
-      run: "set -euo pipefail\ntag=\"p291-lineage17.1-arm64-usb-${GITHUB_RUN_NUMBER}\"\nreport=.cache/p291-clean/report/audit-report.json\n# GitHub Release assets have a hard per-file limit; never silently omit the requested system image.\nsize=$(stat -c '%s' .cache/p291-clean/system.img)\nif [ \"$size\" -ge 2000000000 ]; then\n  echo \"::error title=Release blocked::system.img is ${size} bytes; this exceeds the GitHub Release per-asset limit. No release created.\"\n  exit 1\nfi\ngh release create \"$tag\" \\\n  .cache/p291-clean/boot-usb.img \\\n  .cache/p291-clean/vendor-usb.img \\\n  .cache/p291-clean/system.img \\\n  \"$report\" \\\n  --title \"P291 LineageOS 17.1 ARM64 USB images (UNTESTED)\" \\\n  --notes \"Pure USB-boot image set for GXLX2 P291 2GB. Static CI gates passed; hardware/device testing has NOT been performed. These images do not authorize eMMC writes or flashing. Confirm USB enumeration, partitions, bootloader flow, and boot compatibility on hardware before use.\"\necho\
-        \ \"Release: https://github.com/$GH_REPO/releases/tag/$tag\" >> \"$GITHUB_STEP_SUMMARY\"\n"
+      run: |
+        set -euo pipefail
+        tag="p291-lineage17.1-arm64-boot-4.9.337-${GITHUB_RUN_NUMBER}"
+        cp .cache/p291-clean/report/modules.json .cache/p291-clean/modules.json
+        gh release create "$tag" \
+          .cache/p291-clean/boot.img \
+          .cache/p291-clean/gxlx2_p291_2g.dtb \
+          .cache/p291-clean/modules.tar.gz \
+          .cache/p291-clean/modules.json \
+          .cache/p291-clean/report/boot-report.json \
+          --title "P291 LineageOS 17.1 ARM64 clean boot (4.9.337)" \
+          --notes "Verified Android v1 ARM64 boot image and matching 4.9.337 modules. Stock ramdisk preserved; no USB fstab/logging or vendor image changes. Static verification only; not device tested."
+        echo "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${tag}" >> "$GITHUB_STEP_SUMMARY"
+
     - name: Upload build report even when gates fail
       if: always()
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
