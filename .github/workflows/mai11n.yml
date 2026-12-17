@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - arena/fdde1362-3
+      - main
     paths:
       - ".github/workflows/p291-clean-boot-release.yml"
   workflow_dispatch:
@@ -24,6 +25,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: arena/fdde1362-3
 
       - name: Install build dependencies
         run: |
