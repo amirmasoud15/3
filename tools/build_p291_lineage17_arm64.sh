@@ -145,12 +145,12 @@ for p in rows:
   if vm.split()[0]!=rel: bad.append({'module':p.name,'vermagic':vm})
 report={'kernel_release':rel,'module_count':len(rows),'modules':vms,'mismatches':bad,
         'Module.symvers_sha256':__import__('hashlib').sha256(pathlib.Path('.cache/p291-clean/out/Module.symvers').read_bytes()).hexdigest()}
-pathlib.Path('.cache/p291-clean/report/modules.json').write_text(json.dumps(report,indent=2)+'\\n')
+pathlib.Path('.cache/p291-clean/report/modules.json').write_text(json.dumps(report,indent=2)+'\n')
 pathlib.Path('.cache/p291-clean/report/modules.tar.gz').parent.mkdir(parents=True,exist_ok=True)
 with tarfile.open('.cache/p291-clean/modules.tar.gz','w:gz') as t:
   for p in rows:t.add(p,arcname=p.name)
 with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-  f.write('## Same-tree kernel/module ABI\\n\\n```json\\n'+json.dumps(report,indent=2)+'\\n```\\n')
+  f.write('## Same-tree kernel/module ABI\n\n```json\n'+json.dumps(report,indent=2)+'\n```\n')
 for item in bad:
   print(f"::error::vermagic mismatch: {item['module']} -> {item['vermagic']} (expected {rel})")
 if bad: raise SystemExit('fresh modules do not share the exact KDIR UTS_RELEASE')
