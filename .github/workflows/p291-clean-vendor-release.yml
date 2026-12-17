@@ -1,0 +1,37 @@
+name: P291 clean ARM64 vendor release
+on:
+  push:
+    branches:
+      - arena/fdde1362-3
+      - main
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: p291-clean-vendor-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  vendor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fdde1362-3
+      - name: Install image audit dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y android-sdk-libsparse-utils e2fsprogs xz-utils python3 python3-pip
+          python3 -m pip install --disable-pip-version-check --break-system-packages pyelftools==0.32
+      - name: Build, audit, and publish clean vendor image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: bash tools/build_p291_clean_vendor_release.sh
+      - name: Upload vendor audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p291-clean-vendor-audit-${{ github.run_number }}
+          path: .cache/p291-vendor/report/
+          if-no-files-found: warn
