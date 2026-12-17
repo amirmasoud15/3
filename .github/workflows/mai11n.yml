@@ -48,6 +48,16 @@ jobs:
             --dir .cache/p291-clean/input --clobber
           ls -lh .cache/p291-clean/input
 
+      - name: Clone LineageOS 4.9 kernel source
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/p291-clean/src
+          if [ ! -d .cache/p291-clean/src/kernel/.git ]; then
+            git clone --depth 1 --branch lineage-22.2 \
+              https://github.com/LineageOS/android_kernel_amlogic_linux-4.9.git \
+              .cache/p291-clean/src/kernel
+          fi
+
       - name: Build unified 4.9.337 kernel, 11 modules, and DTB
         run: bash tools/build_p291_lineage17_arm64.sh
 
