@@ -124,6 +124,7 @@ def _pack_boot(original: bytes, kernel: bytes, ramdisk: bytes, second: bytes) ->
     parts = _boot_sections(original)
     page = parts["page"]
     header = bytearray(parts["header"])
+    struct.pack_into("<I", header, 8, len(kernel))
     struct.pack_into("<I", header, 16, len(ramdisk))
     struct.pack_into("<I", header, 24, len(second))
     ident = hashlib.sha1()
@@ -141,8 +142,20 @@ def _pack_boot(original: bytes, kernel: bytes, ramdisk: bytes, second: bytes) ->
     output.extend(b"\0" * (len(original) - used))
     result = bytes(output)
     checked = _boot_sections(result)
-    if checked["kernel"] != kernel or checked["ramdisk"] != ramdisk or checked["second"] != second:
-        raise ValueError("repacked boot component readback mismatch")
+    for name, expected in (("kernel", kernel), ("ramdisk", ramdisk), ("second/DTB", second)):
+        actual = checked["second"] if name == "second/DTB" else checked[name]
+        if actual != expected:
+            raise ValueError(
+                f"repacked boot {name} readback mismatch: "
+                f"len(expected)={len(expected)} sha256(expected)={digest(expected)}; "
+                f"len(actual)={len(actual)} sha256(actual)={digest(actual)}"
+            )
+    expected_sizes = (len(kernel), len(ramdisk), len(second))
+    actual_sizes = (checked["header_values"][0], checked["header_values"][2], checked["header_values"][4])
+    if actual_sizes != expected_sizes:
+        raise ValueError(
+            f"repacked boot header size readback mismatch: expected={expected_sizes}; actual={actual_sizes}"
+        )
     return result, used
 
 

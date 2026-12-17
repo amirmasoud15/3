@@ -133,6 +133,19 @@ class BootPatchTests(unittest.TestCase):
         image.extend(b"\0" * (65536 - len(image)))
         return bytes(image)
 
+    def test_pack_boot_updates_kernel_size_and_reads_back_all_declared_components(self):
+        original = self.android_v1_boot([])
+        parts = patcher._boot_sections(original)
+        kernel = gzip.compress(b"fresh Image.gz with a different declared size", mtime=0)
+        ramdisk = parts["ramdisk"]
+        second = parts["second"]
+        packed, _ = patcher._pack_boot(original, kernel, ramdisk, second)
+        checked = patcher._boot_sections(packed)
+        self.assertEqual(checked["kernel"], kernel)
+        self.assertEqual(checked["header_values"][0], len(kernel))
+        self.assertEqual(checked["ramdisk"], ramdisk)
+        self.assertEqual(checked["second"], second)
+
     def test_ramdisk_service_is_imported_and_cpio_repacked(self):
         entries = [
             {"name": "init.rc", "mode": 0o100644, "uid": 0, "gid": 0,
