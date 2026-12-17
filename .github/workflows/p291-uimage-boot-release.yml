@@ -1,0 +1,28 @@
+name: P291 ARM64 uImage boot release
+on:
+  push:
+    branches:
+      - arena/fdde1362-3
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: p291-uimage-boot-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/fdde1362-3
+      - name: Install U-Boot image tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y u-boot-tools python3
+      - name: Build, verify, and publish boot-uimage.img
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: bash tools/publish_p291_uimage_boot.sh
