@@ -114,7 +114,7 @@ release=(out/'include/config/kernel.release').read_text().strip()
 uts=(out/'include/generated/utsrelease.h').read_text()
 m=re.search(r'#define UTS_RELEASE "([^"]+)"',uts)
 if not m or m.group(1)!=release: raise SystemExit('kernel.release / UTS_RELEASE mismatch')
-pathlib.Path('.cache/p291-clean/report/kernel.release').write_text(release+'\\n')
+pathlib.Path('.cache/p291-clean/report/kernel.release').write_text(release)
 print('::notice title=Unified kernel release::'+release)
 PY
 python3 - <<'PYDT'
