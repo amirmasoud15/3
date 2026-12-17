@@ -1,0 +1,92 @@
+name: P291 Clean ARM64 Boot Release
+
+on:
+  push:
+    branches:
+      - arena/fdde1362-3
+    paths:
+      - ".github/workflows/p291-clean-boot-release.yml"
+  workflow_dispatch:
+    inputs:
+      source_release_tag:
+        description: "Source release tag containing stock/base boot image"
+        required: false
+        default: "android10-arm64-boot-vendor-p291-30m-from-49338197758"
+
+permissions:
+  contents: write
+
+jobs:
+  build-clean-boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential cpio curl device-tree-compiler flex \
+            gcc-aarch64-linux-gnu git kmod libelf-dev libncurses-dev \
+            libssl-dev lz4 lzop python3 u-boot-tools xz-utils zip
+
+      - name: Fetch base boot image from source release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.source_release_tag || 'android10-arm64-boot-vendor-p291-30m-from-49338197758' }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/p291-clean/input .cache/p291-clean/report
+          gh release download "$TAG" --repo "${{ github.repository }}" \
+            --pattern "boot*.img" \
+            --dir .cache/p291-clean/input --clobber
+          ls -lh .cache/p291-clean/input
+
+      - name: Build unified 4.9.337 kernel, 11 modules, and DTB
+        run: bash tools/build_p291_lineage17_arm64.sh
+
+      - name: Pack clean 64-bit boot.img
+        run: |
+          set -euo pipefail
+          OUT=".cache/p291-clean/release"
+          mkdir -p "$OUT"
+          BASE_BOOT=$(find .cache/p291-clean/input -maxdepth 1 -name 'boot*.img' | head -n 1)
+          KERNEL=".cache/p291-clean/out/arch/arm64/boot/Image.gz"
+          DTB=".cache/p291-clean/gxlx2_p291_2g.dtb"
+          test -f "$BASE_BOOT" && test -f "$KERNEL" && test -f "$DTB"
+
+          python3 tools/prepare_p291_usb_boot.py \
+            --stock-boot "$BASE_BOOT" \
+            --kernel "$KERNEL" \
+            --dtb "$DTB" \
+            --output-boot "$OUT/boot.img" \
+            --skip-usb-fstab
+
+          cp "$DTB" "$OUT/gxlx2_p291_2g.dtb"
+          cp .cache/p291-clean/modules.tar.gz "$OUT/modules.tar.gz"
+          cp .cache/p291-clean/report/modules.json "$OUT/modules.json"
+          cp .cache/p291-clean/report/kernel.release "$OUT/kernel.release"
+          (cd "$OUT" && sha256sum * > SHA256SUMS)
+          ls -lh "$OUT"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: p291-clean-arm64-boot-4.9.337-${{ github.run_number }}
+          path: .cache/p291-clean/release/*
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="p291-lineage17.1-arm64-boot-4.9.337-${{ github.run_number }}"
+          NOTES="Clean 64-bit boot image and matching 4.9.337 modules built from LineageOS/android_kernel_amlogic_linux-4.9 (lineage-22.2) for gxlx2_p291_2g. Ready for testing before vendor stage."
+          gh release create "$TAG" .cache/p291-clean/release/* \
+            --repo "${{ github.repository }}" \
+            --title "$TAG" \
+            --notes "$NOTES" \
+            --prerelease
