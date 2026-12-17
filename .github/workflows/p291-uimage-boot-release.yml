@@ -1,4 +1,4 @@
-name: P291 ARM64 uImage boot release
+name: P291 ARM64 uImage containing Image release
 on:
   push:
     branches:
