@@ -56,6 +56,8 @@ git -C .cache/p291-clean/src/mali-git sparse-checkout init --cone
 git -C .cache/p291-clean/src/mali-git sparse-checkout set mali utgard/platform
 python3 tools/prepare_mali_arm64.py --source .cache/p291-clean/src/mali-git --output "$P/mali"
 
+rm -rf .cache/p291-clean/modules
+mkdir -p .cache/p291-clean/modules
 set +e
 trap - ERR
 for pair in 'btmtk:.cache/p291-clean/src/drivers/bluetooth' \
@@ -64,7 +66,7 @@ for pair in 'btmtk:.cache/p291-clean/src/drivers/bluetooth' \
   name=${pair%%:*}; dir=${pair#*:}
   if [ "$name" = mali ]; then
     make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/$dir" \
-      CONFIG_MALI400=m CONFIG_MALI450=y CONFIG_MALI400_UMP=n \
+      LOCALVERSION= CONFIG_MALI400=m CONFIG_MALI450=y CONFIG_MALI400_UMP=n \
       TARGET_PLATFORM=meson_bu MALI_PLATFORM=meson_bu USING_UMP=0 USING_PROFILING=0 \
       USING_INTERNAL_PROFILING=0 USING_GPU_UTILIZATION=1 USING_DVFS=0 USING_DMA_BUF_FENCE=0 \
       MALI_UPPER_HALF_SCHEDULING=1 OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16 BUILD=release \
@@ -125,7 +127,6 @@ pathlib.Path('.cache/p291-clean/gxlx2_p291_2g.dts').write_text(src)
 PYDT
 dtc -I dts -O dtb -o .cache/p291-clean/gxlx2_p291_2g.dtb \
   .cache/p291-clean/gxlx2_p291_2g.dts
-mkdir -p .cache/p291-clean/modules
 find "$O" "$P" -type f -name '*.ko' -print0 | while IFS= read -r -d '' f; do cp "$f" ".cache/p291-clean/modules/$(basename "$f")"; done
 python3 - <<'PY'
 import pathlib,tarfile,json,subprocess,os
@@ -146,6 +147,8 @@ with tarfile.open('.cache/p291-clean/modules.tar.gz','w:gz') as t:
   for p in rows:t.add(p,arcname=p.name)
 with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
   f.write('## Same-tree kernel/module ABI\\n\\n```json\\n'+json.dumps(report,indent=2)+'\\n```\\n')
+for item in bad:
+  print(f"::error::vermagic mismatch: {item['module']} -> {item['vermagic']} (expected {rel})")
 if bad: raise SystemExit('fresh modules do not share the exact KDIR UTS_RELEASE')
 PY
 cp "$O/arch/arm64/boot/Image.gz" .cache/p291-clean/Image.gz

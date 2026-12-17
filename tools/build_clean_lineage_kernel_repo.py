@@ -490,31 +490,15 @@ make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
         script += f'''
 echo "==> [3/3] Building patched external drivers (external-modules/)"
 EXT_ROOT="$ROOT_DIR/external-modules"
-run_external_make() {{
-  local label="$1"; shift
-  local log="$OUT_DIR/ext_build_${{label}}.log"
-  local status=0 diagnostics safe
-  "$@" 2>&1 | tee "$log" || status=${{PIPESTATUS[0]}}
-  if [ "$status" -ne 0 ]; then
-    diagnostics="$(grep -n -C 3 -E 'error:|Error|No such file|undefined' "$log" | tail -n 60 || true)"
-    [ -n "$diagnostics" ] || diagnostics="$(tail -n 60 "$log")"
-    if [ -n "${{GITHUB_STEP_SUMMARY:-}}" ]; then
-      {{ printf '## External driver build failed: %s (exit %s)\\n\\n' "$label" "$status"; printf '\\`\\`\\`text\\n%s\\n\\`\\`\\`\\n' "$diagnostics"; }} >> "$GITHUB_STEP_SUMMARY"
-    fi
-    safe="$(printf '%s' "$diagnostics" | sed -e 's/%/%25/g' -e 's/\\r/%0D/g' -e ':a;N;$!ba;s/\\n/%0A/g')"
-    echo "::error title=External driver build failed ($label), exit $status::$safe"
-    return "$status"
-  fi
-}}
 if [ -d "$EXT_ROOT/bluetooth" ]; then
-  run_external_make bluetooth make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/bluetooth" \\
     AUTOCONF_H="$OUT_DIR/include/generated/autoconf.h" \\
     -j"$JOBS" modules
 fi
 
 if [ -d "$EXT_ROOT/media/drivers" ]; then
-  run_external_make media make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/media/drivers" \\
     EXTRA_CFLAGS="-I$EXT_ROOT/media/drivers/include" \\
     CONFIG_AMLOGIC_MEDIA_VDEC_MPEG12=m \\
@@ -539,7 +523,7 @@ if [ -d "$EXT_ROOT/media/drivers" ]; then
 fi
 
 if [ -d "$EXT_ROOT/mali" ]; then
-  run_external_make mali make -C "$EXT_ROOT/mali" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$EXT_ROOT/mali" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     KDIR="$OUT_DIR" \\
     TARGET_PLATFORM=meson_bu \\
     MALI_PLATFORM=meson_bu \\
@@ -556,20 +540,20 @@ if [ -d "$EXT_ROOT/mali" ]; then
 fi
 
 if [ -d "$EXT_ROOT/wifi/drv_wlan/MT6632/wlan" ]; then
-  run_external_make wifi make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/wifi/drv_wlan/MT6632/wlan" \\
     -j"$JOBS" modules
 fi
 
 if [ -d "$EXT_ROOT/tb_detect" ]; then
-  run_external_make tb_detect make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/tb_detect" \\
     CONFIG_TB_DETECT=m \\
     -j"$JOBS" modules
 fi
 
 if [ -d "$EXT_ROOT/hdr10_tmo_alg" ]; then
-  run_external_make hdr10_tmo_alg make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
+  make -C "$ROOT_DIR" O="$OUT_DIR" ARCH={arch} CROSS_COMPILE="$CROSS_COMPILE" \\
     M="$EXT_ROOT/hdr10_tmo_alg" \\
     -j"$JOBS" modules
 fi
