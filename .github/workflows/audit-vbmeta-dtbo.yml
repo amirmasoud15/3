@@ -1,0 +1,63 @@
+name: Read-only vbmeta and DTBO audit
+on:
+  workflow_dispatch:
+    inputs:
+      vbmeta_file_id:
+        description: Google Drive file ID for the selected vbmeta.img only
+        required: true
+        type: string
+      dtbo_file_id:
+        description: Google Drive file ID for the selected dtbo.img only
+        required: true
+        type: string
+      download_mode:
+        description: Use public links, or authenticate with the configured read-only service account
+        required: true
+        default: public
+        type: choice
+        options:
+          - public
+          - private
+permissions:
+  contents: read
+concurrency:
+  group: avb-dtbo-audit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install read-only Drive download dependencies
+        run: python -m pip install 'google-auth>=2.40,<3' 'requests>=2.32.4,<3' 'gdown==5.2.0'
+      - name: Check service account for private-link mode
+        if: inputs.download_mode == 'private'
+        env:
+          HAS_DRIVE_CREDENTIALS: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON != '' }}
+        run: |
+          if [ "$HAS_DRIVE_CREDENTIALS" != true ]; then
+            echo 'Private mode requires Actions secret GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON.' >&2
+            exit 1
+          fi
+      - name: Download exactly vbmeta.img and dtbo.img; parse locally in runner
+        env:
+          GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON }}
+          VBMETA_FILE_ID: ${{ inputs.vbmeta_file_id }}
+          DTBO_FILE_ID: ${{ inputs.dtbo_file_id }}
+          DOWNLOAD_MODE: ${{ inputs.download_mode }}
+        run: |
+          set -euo pipefail
+          args=(--vbmeta-file-id "$VBMETA_FILE_ID" --dtbo-file-id "$DTBO_FILE_ID" --output .cache/nonboot-audit/input)
+          if [ "$DOWNLOAD_MODE" = public ]; then
+            args+=(--public)
+          fi
+          python tools/audit_vbmeta_dtbo.py "${args[@]}"
+      - name: Remove downloaded Drive binaries
+        if: always()
+        run: rm -rf -- .cache/nonboot-audit

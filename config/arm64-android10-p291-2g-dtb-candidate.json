@@ -1,0 +1,173 @@
+{
+  "target_selector": [
+    "gxlx2",
+    "p291",
+    "2g"
+  ],
+  "dtb": {
+    "amlogic_dt_id": "gxlx2_p291_2g",
+    "compatible": "amlogic, Gxl",
+    "memory_base": 0,
+    "memory_bytes": 2013265920,
+    "bytes": 60576,
+    "sha256": "666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3"
+  },
+  "kernel": {
+    "bytes": 9213228,
+    "sha256": "24d1333ec843ea081d7d815cc45b69289ade66a7741d8631a0d42dd0283ece0d",
+    "uncompressed_bytes": 24223752,
+    "uncompressed_sha256": "e4ec1c73c997864a8eb6d03a2986f394fba71b0634b34dcd147b6dc588ea3b59"
+  },
+  "ramdisk": {
+    "bytes": 413664,
+    "sha256": "cf25149624423f685e1fb1fb4704f8fb402deabc6c7c3bbc22965119dbc54e5a",
+    "init": {
+      "bits": 64,
+      "e_type": 2,
+      "e_machine": 183,
+      "has_interp": false,
+      "has_dynamic": false,
+      "ph_count": 10,
+      "sha256": "962fe9fb5d2b8ea1a83055fb9b18f2dfc6b43bbee9b8aeb349a16f6f24f376f7"
+    }
+  },
+  "second": {
+    "original_bytes": 180224,
+    "new_bytes": 182272,
+    "sha256": "162076aac81321d723adf55f7e0cc604559ab83ef28a4453c2c0719d35dc3542",
+    "entries": [
+      {
+        "ids": [
+          "gxlx",
+          "p271",
+          "2g"
+        ],
+        "offset": 2048,
+        "size": 59392,
+        "sha256": "5959183ca0703679c7188955071466d14565ef9f590132e1f68b327b6c1550dc"
+      },
+      {
+        "ids": [
+          "gxlx2",
+          "p291",
+          "1g"
+        ],
+        "offset": 61440,
+        "size": 59392,
+        "sha256": "61143d35c4c1b527e27d12d518a53b6b0673ca59d16305d6c69abcf1357f30b0"
+      },
+      {
+        "ids": [
+          "gxlx2",
+          "p291",
+          "2g"
+        ],
+        "offset": 120832,
+        "size": 61440,
+        "sha256": "666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3"
+      }
+    ],
+    "untouched_entries": [
+      {
+        "ids": [
+          "gxlx",
+          "p271",
+          "2g"
+        ],
+        "sha256": "5959183ca0703679c7188955071466d14565ef9f590132e1f68b327b6c1550dc",
+        "bytes": 59351
+      },
+      {
+        "ids": [
+          "gxlx2",
+          "p291",
+          "1g"
+        ],
+        "sha256": "61143d35c4c1b527e27d12d518a53b6b0673ca59d16305d6c69abcf1357f30b0",
+        "bytes": 59202
+      }
+    ]
+  },
+  "partition_bytes": 16777216,
+  "used_padded_bytes": 9811968,
+  "fits_partition": true,
+  "mpt_modified": false,
+  "device_written": false,
+  "device_tested": false,
+  "ready_for_flash": false,
+  "template": {
+    "name": "emmc-boot-before-change.img",
+    "sha256": "e9a17b0d811e12c2d345608c55935e80cb9287a0208fcbd9aa3720802f1c258d"
+  },
+  "output": {
+    "name": "boot-ARM64-android10-P291-2G-DTB-CANDIDATE.img",
+    "sha256": "cec92f175bc1db5c563ee22022f6957d5a9e49bd58c26ee372591f39c20b86a5",
+    "bytes": 16777216
+  },
+  "scope": "Static, offline candidate packaging from user-provided Google Drive artifacts. No Drive content modified, no physical MPT changed, and no device boot or flash performed.",
+  "reviewed_at_utc": "2026-12-14",
+  "drive_artifact_fingerprints": {
+    "boot.img": {
+      "bytes": 16777216,
+      "sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+      "finding": "Matches repository stock boot profile exactly."
+    },
+    "emmc-boot-before-change.img": {
+      "bytes": 16777216,
+      "sha256": "e9a17b0d811e12c2d345608c55935e80cb9287a0208fcbd9aa3720802f1c258d",
+      "finding": "Android v1 boot-sized candidate; gzip AArch64 Image and static ELF64 /init; carries the original three-entry multi-DTB."
+    },
+    "boot-ARM64-fixed-debug.img": {
+      "bytes": 31457280,
+      "sha256": "3d85f2b7ea506048f9beeeab8f1a5228711616b10f1dc0c5becfe5fe105e1ebe",
+      "finding": "Raw kernel payload is 24223752 bytes; does not fit the 16777216-byte stock boot partition. Its three multi-DTB labels carry identical P291-2G-class FDT content."
+    },
+    "dtb_a10.img": {
+      "bytes": 60576,
+      "sha256": "666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3",
+      "finding": "Single FDT with amlogic-dt-id gxlx2_p291_2g, 64-bit address/size cells, and 1.875-GiB usable memory range; its fstab names stock by-name partitions but defines no MPT offsets/sizes."
+    },
+    "reserved-dtb-copy-original.bin": {
+      "bytes": 262144,
+      "sha256": "e03ae43adbd5319e5f65c71f526705fb323ecfd38e55405424f18d76aae96fd3",
+      "finding": "Contains the stock multi-DTB payloads; no updated MPT."
+    },
+    "stock-boot-second-multidtb.img": {
+      "bytes": 180224,
+      "sha256": "3064a4783e0c50162260f0ebc3c0b080374acb0d9f2c90b3d260307434c986c4",
+      "finding": "Matches stock boot second-component hash."
+    },
+    "dtbo.img": {
+      "bytes": 8388608,
+      "sha256": "7af6b84add6c287ae86e371a58a91c72a7f77f1fe6690e25f472dd59e19679df",
+      "finding": "Original DTBO fingerprint from the existing intake record; not modified or integrated by this change."
+    },
+    "vendor.img": {
+      "bytes": 335544320,
+      "locally_downloaded": false,
+      "finding": "320-MiB Drive object exceeds the connector 100-MiB per-file download cap; repo has prior selected-HAL ELF64 build evidence, not a complete newly built 64-bit vendor partition."
+    },
+    "system.img": {
+      "bytes": 1610612736,
+      "locally_downloaded": false,
+      "finding": "1.5-GiB Drive object; no complete LineageOS 17.1 ARM64 system image was built in this turn."
+    }
+  },
+  "stock_partition_layout": {
+    "source": "config/stock-emmc-layout.json",
+    "partition_count": 20,
+    "boot_bytes": 16777216,
+    "vendor_bytes": 335544320,
+    "system_bytes": 1610612736,
+    "updated_mpt_report_received": false,
+    "full_emmc_backup_available_to_this_review": false,
+    "physical_partition_table_changed": false
+  },
+  "android10_lineage17_1_status": {
+    "arm64_kernel_and_static_init_candidate_packaged": true,
+    "complete_lineage17_1_system_image_built": false,
+    "complete_arm64_vendor_partition_built": false,
+    "device_boot_tested": false,
+    "ready_for_flash": false
+  }
+}

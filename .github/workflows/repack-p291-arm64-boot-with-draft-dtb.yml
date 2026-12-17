@@ -1,0 +1,151 @@
+name: Repack P291 ARM64 boot with factory-derived DTB draft
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/fdde1362-3"]
+    paths:
+      - ".github/workflows/repack-p291-arm64-boot-with-draft-dtb.yml"
+      - "tools/repack_android10_arm64_dtb.py"
+      - "ports/android10-arm64/dts/release-assets/gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.dtb"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repack-p291-arm64-boot-with-draft-dtb
+  cancel-in-progress: false
+
+jobs:
+  repack-boot:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Fetch and pin existing boot and the reviewed DTB draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=android10-arm64-boot-vendor-p291-30m-from-49338197758
+          mkdir -p .cache/p291-boot/template .cache/p291-boot/dtb .cache/p291-boot/download candidate-output
+          gh release view "$TAG" --json isDraft,isPrerelease > .cache/p291-boot/release-state.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open('.cache/p291-boot/release-state.json'))
+          if x.get('isDraft') or not x.get('isPrerelease'):
+              raise SystemExit('Refusing to change a draft or stable release')
+          PY
+          gh release download "$TAG" \
+            --pattern 'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img' \
+            --pattern 'gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.dtb' \
+            --dir .cache/p291-boot/download
+          mv .cache/p291-boot/download/boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img .cache/p291-boot/template/source-boot.img
+          mv .cache/p291-boot/download/gxlx2_p291_2g-arm64-dtb-DRAFT-UNTESTED.dtb .cache/p291-boot/dtb/target.dtb
+          echo '0a463b6c4a6be62c6c053f4321ab6a8c4af239544a22f3fd249ded1d32123319  .cache/p291-boot/template/source-boot.img' | sha256sum -c -
+          echo 'ae0d1b0a0d3fa42b95aa310f36d30323db90b0bbabb8ff8f41155ac47393dcbd  .cache/p291-boot/dtb/target.dtb' | sha256sum -c -
+
+      - name: Repack only the selected multi-DTB entry and verify Android boot header
+        run: |
+          set -euo pipefail
+          python3 tools/repack_android10_arm64_dtb.py \
+            --template .cache/p291-boot/template/source-boot.img \
+            --dtb .cache/p291-boot/dtb/target.dtb \
+            --partition-bytes 31457280 \
+            --output candidate-output/boot-ARM64-android10-P291-2G-MPT30MiB-DTB-DRAFT-UNTESTED.img \
+            --report candidate-output/boot-p291-gxlx2-arm64-dtb-draft-report.json
+          python3 - <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          import repack_android10_arm64_dtb as r
+          template=Path('.cache/p291-boot/template/source-boot.img').read_bytes()
+          output=Path('candidate-output/boot-ARM64-android10-P291-2G-MPT30MiB-DTB-DRAFT-UNTESTED.img').read_bytes()
+          report=json.loads(Path('candidate-output/boot-p291-gxlx2-arm64-dtb-draft-report.json').read_text())
+          old=r._read_android_v1(template, 31457280)
+          new=r._read_android_v1(output, 31457280)
+          if len(output)!=31457280 or output[:8]!=b'ANDROID!': raise SystemExit('boot length/magic validation failed')
+          if old['kernel']!=new['kernel'] or old['ramdisk']!=new['ramdisk']:
+              raise SystemExit('kernel or ramdisk changed while replacing DTB')
+          if report['dtb']['sha256']!='ae0d1b0a0d3fa42b95aa310f36d30323db90b0bbabb8ff8f41155ac47393dcbd':
+              raise SystemExit('wrong DTB embedded')
+          if report['dtb']['amlogic_dt_id']!='gxlx2_p291_2g' or report['dtb']['memory_base']!=0x100000 or report['dtb']['memory_bytes']!=0x7ff00000:
+              raise SystemExit('target selector or factory memory interval mismatch')
+          if len(report['second']['untouched_entries'])!=2 or report['ready_for_flash'] or report['device_tested']:
+              raise SystemExit('unexpected multi-DTB changes or safety flags')
+          _, old_records=r.parse_multi_dtb(old['second'])
+          _, new_records=r.parse_multi_dtb(new['second'])
+          old_map={x['ids']:x['fdt'] for x in old_records}; new_map={x['ids']:x['fdt'] for x in new_records}
+          target=('gxlx2','p291','2g')
+          if set(old_map)!=set(new_map) or any(old_map[k]!=new_map[k] for k in old_map if k!=target):
+              raise SystemExit('non-target DTB selector contents changed')
+          if new_map[target]!=Path('.cache/p291-boot/dtb/target.dtb').read_bytes():
+              raise SystemExit('embedded target FDT does not exactly match reviewed standalone DTB')
+          print(json.dumps({'output_bytes':len(output),'output_sha256':hashlib.sha256(output).hexdigest(),
+            'kernel_sha256':hashlib.sha256(new['kernel']).hexdigest(),
+            'ramdisk_sha256':hashlib.sha256(new['ramdisk']).hexdigest(),
+            'dtb_sha256':report['dtb']['sha256'],'selector':report['target_selector'],
+            'device_tested':False,'ready_for_flash':False},indent=2))
+          PY
+
+      - name: Create provenance manifest and checksums
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root=Path('candidate-output')
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          boot=root/'boot-ARM64-android10-P291-2G-MPT30MiB-DTB-DRAFT-UNTESTED.img'
+          report=root/'boot-p291-gxlx2-arm64-dtb-draft-report.json'
+          r=json.loads(report.read_text())
+          manifest={
+            'target':'GXLX2 P291 2G ARM64, Android v1 2048-byte page, 30-MiB boot partition',
+            'status':'experimental boot-image repack; no hardware boot test; NOT FOR FLASH',
+            'source_release_tag':'android10-arm64-boot-vendor-p291-30m-from-49338197758',
+            'source_boot_sha256':'0a463b6c4a6be62c6c053f4321ab6a8c4af239544a22f3fd249ded1d32123319',
+            'target_dtb_sha256':'ae0d1b0a0d3fa42b95aa310f36d30323db90b0bbabb8ff8f41155ac47393dcbd',
+            'output':{'name':boot.name,'bytes':boot.stat().st_size,'sha256':sha(boot)},
+            'kernel_sha256':r['kernel']['sha256'],'ramdisk_sha256':r['ramdisk']['sha256'],
+            'target_selector':r['target_selector'],'factory_memory_interval_preserved':True,
+            'non_target_multi_dtb_entries_unchanged':True,
+            'android_v1_boot_id_recomputed':True,'mpt_modified':False,
+            'device_written':False,'device_tested':False,'ready_for_flash':False,
+            'limitations':['Static package checks only; board boot, serial/pstore logs, driver binding, and system/vendor integration are untested.',
+              'The DTB draft carries 45 legacy DTC warnings and remains unvalidated on physical GXLX2 P291 hardware.',
+              'This asset is not a claim that it boots on every device or is safe to flash.']
+          }
+          (root/'boot-p291-gxlx2-arm64-dtb-draft-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          files=[boot,report,root/'boot-p291-gxlx2-arm64-dtb-draft-manifest.json']
+          (root/'SHA256SUMS-BOOT-DTB-DRAFT.txt').write_text(''.join(f'{sha(p)}  {p.name}\n' for p in files))
+          PY
+          (cd candidate-output && sha256sum -c SHA256SUMS-BOOT-DTB-DRAFT.txt)
+
+      - name: Append the new test boot image to the existing prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=android10-arm64-boot-vendor-p291-30m-from-49338197758
+          gh release view "$TAG" --json assets --jq '[.assets[].name] | .[]' > /tmp/assets.txt
+          ASSETS=(
+            candidate-output/boot-ARM64-android10-P291-2G-MPT30MiB-DTB-DRAFT-UNTESTED.img
+            candidate-output/boot-p291-gxlx2-arm64-dtb-draft-report.json
+            candidate-output/boot-p291-gxlx2-arm64-dtb-draft-manifest.json
+            candidate-output/SHA256SUMS-BOOT-DTB-DRAFT.txt
+          )
+          for path in "${ASSETS[@]}"; do
+            name="${path##*/}"
+            if grep -Fxq "$name" /tmp/assets.txt; then
+              echo "Refusing to overwrite release asset: $name" >&2
+              exit 1
+            fi
+          done
+          gh release upload "$TAG" "${ASSETS[@]}"
+          gh release view "$TAG" --json body --jq .body > /tmp/notes.md
+          if ! grep -Fq 'P291 30-MiB boot repacked with the factory-derived DTB draft' /tmp/notes.md; then
+            printf '%s\n' '' '## P291 30-MiB boot repacked with the factory-derived DTB draft' '' 'A separate Android v1 boot image is attached with the P291/GXLX2 2G factory-derived ARM64 DTB draft embedded in the matching multi-DTB selector. The kernel and ramdisk are byte-identical to the existing boot candidate; only the selected DTB entry and the required Android v1 second-component size/ID fields were repacked. This is a static test candidate, NOT FOR FLASH: no physical boot has been performed and the DTB remains unvalidated on hardware. Check the attached manifest and SHA256SUMS.' >> /tmp/notes.md
+            gh release edit "$TAG" --notes-file /tmp/notes.md
+          fi

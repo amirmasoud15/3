@@ -1,0 +1,135 @@
+{
+  "target_selector": [
+    "gxlx2",
+    "p291",
+    "2g"
+  ],
+  "dtb": {
+    "amlogic_dt_id": "gxlx2_p291_2g",
+    "compatible": "amlogic, Gxl",
+    "memory_base": 0,
+    "memory_bytes": 2013265920,
+    "bytes": 60576,
+    "sha256": "666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3"
+  },
+  "kernel": {
+    "bytes": 9213228,
+    "sha256": "24d1333ec843ea081d7d815cc45b69289ade66a7741d8631a0d42dd0283ece0d",
+    "uncompressed_bytes": 24223752,
+    "uncompressed_sha256": "e4ec1c73c997864a8eb6d03a2986f394fba71b0634b34dcd147b6dc588ea3b59"
+  },
+  "ramdisk": {
+    "bytes": 413664,
+    "sha256": "cf25149624423f685e1fb1fb4704f8fb402deabc6c7c3bbc22965119dbc54e5a",
+    "init": {
+      "bits": 64,
+      "e_type": 2,
+      "e_machine": 183,
+      "has_interp": false,
+      "has_dynamic": false,
+      "ph_count": 10,
+      "sha256": "962fe9fb5d2b8ea1a83055fb9b18f2dfc6b43bbee9b8aeb349a16f6f24f376f7"
+    }
+  },
+  "second": {
+    "original_bytes": 180224,
+    "new_bytes": 182272,
+    "sha256": "162076aac81321d723adf55f7e0cc604559ab83ef28a4453c2c0719d35dc3542",
+    "entries": [
+      {
+        "ids": [
+          "gxlx",
+          "p271",
+          "2g"
+        ],
+        "offset": 2048,
+        "size": 59392,
+        "sha256": "5959183ca0703679c7188955071466d14565ef9f590132e1f68b327b6c1550dc"
+      },
+      {
+        "ids": [
+          "gxlx2",
+          "p291",
+          "1g"
+        ],
+        "offset": 61440,
+        "size": 59392,
+        "sha256": "61143d35c4c1b527e27d12d518a53b6b0673ca59d16305d6c69abcf1357f30b0"
+      },
+      {
+        "ids": [
+          "gxlx2",
+          "p291",
+          "2g"
+        ],
+        "offset": 120832,
+        "size": 61440,
+        "sha256": "666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3"
+      }
+    ],
+    "untouched_entries": [
+      {
+        "ids": [
+          "gxlx",
+          "p271",
+          "2g"
+        ],
+        "sha256": "5959183ca0703679c7188955071466d14565ef9f590132e1f68b327b6c1550dc",
+        "bytes": 59351
+      },
+      {
+        "ids": [
+          "gxlx2",
+          "p291",
+          "1g"
+        ],
+        "sha256": "61143d35c4c1b527e27d12d518a53b6b0673ca59d16305d6c69abcf1357f30b0",
+        "bytes": 59202
+      }
+    ]
+  },
+  "partition_bytes": 31457280,
+  "used_padded_bytes": 9811968,
+  "fits_partition": true,
+  "mpt_modified": false,
+  "device_written": false,
+  "device_tested": false,
+  "ready_for_flash": false,
+  "schema_version": 1,
+  "scope": "Offline 30-MiB boot candidate built from the audited local Drive artifact and user-confirmed reported layout; no device access or writes.",
+  "input_source": {
+    "file": "emmc-boot-before-change.img",
+    "bytes": 16777216,
+    "sha256": "e9a17b0d811e12c2d345608c55935e80cb9287a0208fcbd9aa3720802f1c258d",
+    "original_partition_bytes": 16777216,
+    "expanded_template_bytes": 31457280,
+    "expansion": "zero padding only; no kernel, ramdisk, header address, or source MPT changed before DTB repack",
+    "kernel_aarch64_image_header": "ARMd"
+  },
+  "layout_context": {
+    "layout_file": "target-emmc-layout-user-reported.json",
+    "layout_sha256": "b1cf27105647e6a8f0424b348ff967241f5117045de66382ab8143164d8a39a2",
+    "boot_offset_bytes": 1438646272,
+    "boot_partition_bytes": 31457280,
+    "vendor_offset_bytes": 1581252608,
+    "vendor_partition_bytes": 335544320,
+    "system_offset_bytes": 2067791872,
+    "system_partition_bytes": 3221225472,
+    "address_table_sector_size_bytes": 512,
+    "raw_mpt_readback_verified": false
+  },
+  "android_v1_id_sha1": "d97694ce174b227b054771bd19aa25829624a4cb",
+  "output": {
+    "file": "boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img",
+    "bytes": 31457280,
+    "sha256": "f423b23eb1a8265eb1774b18660d5f97d1acfe9f3bfe223d6d17c8bb8e80eb0c"
+  },
+  "source_init_static_elf64": {
+    "bits": 64,
+    "e_type": 2,
+    "e_machine": 183,
+    "has_interp": false,
+    "has_dynamic": false,
+    "ph_count": 10
+  }
+}
