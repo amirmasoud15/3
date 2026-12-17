@@ -64,6 +64,7 @@ for pair in 'btmtk:.cache/p291-clean/src/drivers/bluetooth' \
   name=${pair%%:*}; dir=${pair#*:}
   if [ "$name" = mali ]; then
     make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M="$PWD/$dir" \
+      CONFIG_MALI400=m CONFIG_MALI450=y CONFIG_MALI400_UMP=n \
       TARGET_PLATFORM=meson_bu MALI_PLATFORM=meson_bu USING_UMP=0 USING_PROFILING=0 \
       USING_INTERNAL_PROFILING=0 USING_GPU_UTILIZATION=1 USING_DVFS=0 USING_DMA_BUF_FENCE=0 \
       MALI_UPPER_HALF_SCHEDULING=1 OS_MEMORY_KERNEL_BUFFER_SIZE_IN_MB=16 BUILD=release \
@@ -74,6 +75,18 @@ for pair in 'btmtk:.cache/p291-clean/src/drivers/bluetooth' \
       2>&1 | tee ".cache/p291-clean/report/ext-${name}.log"
   fi
   status=${PIPESTATUS[0]}
+  if [ "$status" -eq 0 ] && [ "$name" = mali ]; then
+    mali_module=$(find "$PWD/$dir" -type f -name mali.ko -print -quit)
+    if [ -z "$mali_module" ]; then
+      ls -la "$PWD/$dir" >&2 || true
+      printf '::error title=Mali module missing::Build exited successfully but find did not locate mali.ko under %s\\n' "$PWD/$dir"
+      exit 1
+    fi
+    mkdir -p .cache/p291-clean/modules
+    cp "$mali_module" .cache/p291-clean/modules/mali.ko
+    test -s .cache/p291-clean/modules/mali.ko || { ls -la "$PWD/$dir" >&2; echo '::error title=Mali module copy failed::mali.ko was not copied'; exit 1; }
+    echo "Located and staged Mali module: $mali_module"
+  fi
   if [ "$status" -ne 0 ]; then
     printf '## External module failure: %s (exit %s)\n\n' "$name" "$status" >> "$GITHUB_STEP_SUMMARY"
     while IFS= read -r line; do
