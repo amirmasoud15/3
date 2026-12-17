@@ -1,4 +1,4 @@
-name: P291 ARM64 uImage containing Image release
+name: P291 ARM64 uImage with zImage label release
 on:
   push:
     branches:

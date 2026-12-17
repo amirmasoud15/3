@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Wrap the decompressed ARM64 Image in a no-compression legacy uImage and repack Android boot v1."""
-import argparse, gzip, hashlib, json, os, shutil, struct, subprocess, tempfile, zlib
+"""Put gzip-compressed ARM64 Image.gz in a legacy uImage with the requested zImage label."""
+import argparse, hashlib, json, os, shutil, struct, subprocess, tempfile, zlib
 from pathlib import Path
 
 PAGE=2048
 UIMAGE_MAGIC=0x27051956
 UIMAGE_ARCH_ARM64=22
-UIMAGE_COMP_NONE=0
+UIMAGE_COMP_GZIP=1
 LOAD=0x01080000
 
 
@@ -32,15 +32,15 @@ def verify_uimage(data, expected_payload):
     payload=data[64:]
     zeroed=bytearray(data[:64]); zeroed[4:8]=b'\0'*4
     if magic!=UIMAGE_MAGIC: raise ValueError(f'uImage magic mismatch: {magic:#x}')
-    if arch!=UIMAGE_ARCH_ARM64 or comp!=UIMAGE_COMP_NONE: raise ValueError(f'uImage arch/comp mismatch: {arch}/{comp}')
+    if arch!=UIMAGE_ARCH_ARM64 or comp!=UIMAGE_COMP_GZIP: raise ValueError(f'uImage arch/comp mismatch: {arch}/{comp}')
     if load!=LOAD or entry!=LOAD: raise ValueError(f'uImage load/entry mismatch: {load:#x}/{entry:#x}')
     if size!=len(payload) or payload!=expected_payload: raise ValueError('uImage payload length/readback mismatch')
     if zlib.crc32(payload)&0xffffffff != dcrc: raise ValueError('uImage data CRC mismatch')
     if zlib.crc32(zeroed)&0xffffffff != hcrc: raise ValueError('uImage header CRC mismatch')
-    if name.split(b'\0',1)[0]!=b'Linux-4.9.337': raise ValueError('uImage name mismatch')
+    if name.split(b'\0',1)[0]!=b'zImage': raise ValueError('uImage label is not the requested fake zImage name')
     return {'magic':f'0x{magic:08x}','arch':arch,'comp':comp,'load':f'0x{load:08x}',
             'entry':f'0x{entry:08x}','payload_bytes':size,'payload_sha256':sha(payload),
-            'header_crc_verified':True,'data_crc_verified':True,'name':'Linux-4.9.337'}
+            'header_crc_verified':True,'data_crc_verified':True,'name':'zImage','name_is_label_only':True}
 
 def repack(original,uimage):
     part=sections(original); header=bytearray(part['header'])
@@ -69,18 +69,18 @@ def main():
     p.add_argument('--boot',type=Path,required=True); p.add_argument('--output-dir',type=Path,required=True)
     a=p.parse_args(); stock=a.boot.read_bytes(); parts=sections(stock)
     if not parts['kernel'].startswith(b'\x1f\x8b'): raise SystemExit('Phase 1 kernel payload is not gzip Image.gz')
-    image_payload=gzip.decompress(parts['kernel'])
-    if len(image_payload)<64 or image_payload[56:60]!=b'ARM\x64': raise SystemExit('decompressed payload is not an ARM64 Linux Image')
+    image_payload=parts['kernel']
     a.output_dir.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='p291-uimage-') as td:
-        src=Path(td)/'Image'; target=Path(td)/'uImage'; src.write_bytes(image_payload)
+        src=Path(td)/'zImage'; target=Path(td)/'uImage'; src.write_bytes(image_payload)
         tool=shutil.which('mkimage')
         if not tool: raise SystemExit('mkimage from u-boot-tools is required')
-        subprocess.run([tool,'-A','arm64','-O','linux','-T','kernel','-C','none','-a',hex(LOAD),'-e',hex(LOAD),'-n','Linux-4.9.337','-d',str(src),str(target)],check=True,timeout=120)
+        subprocess.run([tool,'-A','arm64','-O','linux','-T','kernel','-C','gzip','-a',hex(LOAD),'-e',hex(LOAD),'-n','zImage','-d',str(src),str(target)],check=True,timeout=120)
         uimage=target.read_bytes()
     ufacts=verify_uimage(uimage,image_payload)
     preflight={'source_boot_bytes':len(stock),'source_gzip_kernel_bytes':len(parts['kernel']),
-               'raw_Image_bytes':len(image_payload),'uimage_bytes':len(uimage),
+               'uimage_bytes':len(uimage),'payload_is_gzip_compressed_arm64_Image':True,
+               'zImage_is_label_not_arm32_format':True,
                'ramdisk_bytes':len(parts['ramdisk']),'second_dtb_bytes':len(parts['second']),
                'uimage_header':ufacts}
     (a.output_dir/'uimage-preflight.json').write_text(json.dumps(preflight,indent=2)+'\\n')
@@ -97,7 +97,7 @@ def main():
           'ramdisk_addr':old['fields'][3],'second_size':old['fields'][4],'second_addr':old['fields'][5],
           'tags_addr':old['fields'][6],'page_size':old['fields'][7],'version':old['fields'][8],
           'cmdline':old['header'][64:608].split(b'\0',1)[0].decode('ascii','replace')},
-          'kernel_payload_format':'uncompressed ARM64 Image inside uImage','uimage':ufacts,'ramdisk_bytes':len(old['ramdisk']),'ramdisk_sha256':sha(old['ramdisk']),
+          'kernel_payload_format':'gzip-compressed ARM64 Image.gz; zImage is only the uImage label','uimage':ufacts,'ramdisk_bytes':len(old['ramdisk']),'ramdisk_sha256':sha(old['ramdisk']),
           'second_dtb_bytes':len(old['second']),'second_dtb_sha256':sha(old['second']),
           'readback_verified':True,'boot_bytes':len(image),'boot_sha256':sha(image)}
     (a.output_dir/'uimage-report.json').write_text(json.dumps(meta,indent=2)+'\n')
