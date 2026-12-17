@@ -1481,6 +1481,7 @@
         #size-cells = <0x00000002>;
         ranges;
         ramoops@0x07400000 {
+            status = "okay";
             compatible = "ramoops";
             reg = <0x00000000 0x07400000 0x00000000 0x00100000>;
             record-size = <0x00008000>;

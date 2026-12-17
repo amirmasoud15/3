@@ -121,8 +121,12 @@ python3 - <<'PYDT'
 import pathlib,re
 src=pathlib.Path('ports/android10-arm64/dts/gxlx2_p291_2g.arm64-draft.dts').read_text()
 src=re.sub(r'(linux,secos\s*\{[^}]*?status\s*=\s*)"disable"',r'\1"disabled"',src,flags=re.S)
-src=re.sub(r'(ramoops@0x07400000\s*\{)',r'\1\n            status = "okay";',src,count=1)
-if 'status = "disabled";' not in src: raise SystemExit('linux,secos status edit failed')
+if not re.search(r'ramoops@0x07400000\s*\{[^}]*?status\s*=\s*"okay"\s*;',src,re.S):
+  raise SystemExit('ramoops@0x07400000 must explicitly be enabled in the source DTS')
+if not re.search(r'watchdog@0xffd0f0d0\s*\{[^}]*?reg\s*=\s*<\s*0x[0-9a-fA-F]+\s+0x[0-9a-fA-F]+\s+0x[0-9a-fA-F]+\s+0x[0-9a-fA-F]+\s*>',src,re.S):
+  raise SystemExit('watchdog must have a 64-bit address and size in reg')
+if not re.search(r'linux,secos\s*\{[^}]*?status\s*=\s*"disabled"\s*;',src,re.S):
+  raise SystemExit('linux,secos must be disabled')
 pathlib.Path('.cache/p291-clean/gxlx2_p291_2g.dts').write_text(src)
 PYDT
 dtc -I dts -O dtb -o .cache/p291-clean/gxlx2_p291_2g.dtb \

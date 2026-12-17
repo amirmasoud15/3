@@ -21,7 +21,7 @@ def main():
   raise SystemExit('linux,secos node is not disabled')
  wd=nodes.get('/watchdog@0xffd0f0d0')
  if wd is None or len(wd.get('reg',b'')) != 16: raise SystemExit('watchdog reg is not a 64-bit address/size pair')
- rp=nodes.get('/ramoops@0x07400000')
+ rp=nodes.get('/reserved-memory/ramoops@0x07400000')
  if rp is None or rp.get('status',b'').rstrip(b'\0') != b'okay': raise SystemExit('ramoops is not enabled')
  # Replace the selected selector's FDT while preserving all other multi-DTB entries.
  from repack_android10_arm64_dtb import _round_page, PAGE_SIZE
