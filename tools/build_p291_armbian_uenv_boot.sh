@@ -101,7 +101,7 @@ PY
   find . -type f ! -name SHA256SUMS ! -name audit-uenv-boot.json -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
   sha256sum -c SHA256SUMS
 )
-for name in boot.ini uEnv.txt Image zImage uInitrd-ok uInitrd gxlx2_p291_2g.dtb aml_autoscript s905_autoscript u-boot.ext logs/.keep README_UENV.txt audit-uenv-boot.json SHA256SUMS; do
+for name in boot.ini uEnv.txt Image zImage uInitrd-ok uInitrd gxlx2_p291_2g.dtb aml_autoscript s905_autoscript u-boot.ext README_UENV.txt audit-uenv-boot.json SHA256SUMS; do
   [[ -s "$PKG/$name" ]] || fail "package output missing or empty: $name"
 done
 [[ -f "$PKG/logs/.keep" ]] || fail "logs/.keep missing"
