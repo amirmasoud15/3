@@ -5,8 +5,8 @@ IFS=$'\n\t'
 
 REPO=${GITHUB_REPOSITORY:-amirmasoud15/3}
 SOURCE_TAG=p291-lineage17.1-arm64-boot-4.9.337-36
-RELEASE_TAG=p291-arm64-usb-chainload-4.9.337-r2
-PACKAGE_NAME=p291-arm64-usb-chainload-4.9.337-r2
+RELEASE_TAG=p291-arm64-usb-chainload-4.9.337-r3
+PACKAGE_NAME=p291-arm64-usb-chainload-4.9.337-r3
 WORK=${WORK_DIR:-.cache/p291-usb-chainload}
 INPUT=${INPUT_DIR:-$WORK/input}
 DIST=${DIST_DIR:-$WORK/dist}
@@ -39,7 +39,8 @@ for cmd in gh git python3 gzip sha256sum mkimage dtc tar; do need "$cmd"; done
 
 mkdir -p "$INPUT" "$DIST" "$HELPER_SRC"
 rm -rf "$PKG" "$UNPACK"
-mkdir -p "$PKG/extlinux" "$UNPACK"
+mkdir -p "$PKG/extlinux" "$PKG/logs" "$UNPACK"
+: > "$PKG/logs/.keep"
 
 if [[ -n ${INPUT_DIR:-} ]]; then
   BOOT="$INPUT/boot.img"
@@ -64,6 +65,115 @@ fi
 [[ $(git -C "$HELPER_SRC" rev-parse HEAD) == "$MKBOOTIMG_COMMIT" ]] || fail "unpack_bootimg helper revision mismatch"
 python3 "$HELPER_SRC/unpack_bootimg.py" --boot_img "$BOOT" --out "$UNPACK" --format info > "$WORK/unpack-bootimg.txt"
 [[ -s $UNPACK/kernel && -f $UNPACK/ramdisk && -f $UNPACK/second ]] || fail "unpack_bootimg did not produce kernel, ramdisk, and second components"
+cat > "$WORK/usb_logger.sh" <<'EOF_USB_LOGGER'
+#!/system/bin/sh
+# Best-effort logger only: never formats, deletes, or writes to eMMC.
+PATH=/system/bin:/system/xbin:/sbin:/bin
+export PATH
+LOGROOT=/mnt/usb_log/logs
+DEV=
+tries=0
+while [ "$tries" -lt 8 ]; do
+  for candidate in /dev/block/sd*1; do
+    [ -b "$candidate" ] || continue
+    DEV=$candidate
+    break
+  done
+  [ -n "$DEV" ] && break
+  sleep 1
+  tries=$((tries + 1))
+done
+[ -n "$DEV" ] || { command -v log >/dev/null 2>&1 && log -t usb_logger "USB partition not found within 8 seconds; continuing boot without USB logs"; exit 0; }
+mkdir -p /mnt/usb_log || exit 0
+mount -t vfat -o rw,utf8,uid=0,gid=0,fmask=0000,dmask=0000 "$DEV" /mnt/usb_log >/dev/null 2>&1 || {
+  command -v log >/dev/null 2>&1 && log -t usb_logger "Could not mount $DEV; continuing boot without USB logs"
+  exit 0
+}
+mkdir -p "$LOGROOT" || exit 0
+: > "$LOGROOT/pstore-dump.txt"
+for item in /sys/fs/pstore/*; do
+  [ -f "$item" ] || continue
+  { printf '\n===== %s =====\n' "$item"; cat "$item"; } >> "$LOGROOT/pstore-dump.txt" 2>/dev/null
+ done
+cat /proc/cmdline > "$LOGROOT/cmdline.txt" 2>/dev/null
+cat /proc/partitions > "$LOGROOT/partitions.txt" 2>/dev/null
+dmesg > "$LOGROOT/dmesg-boot.txt" 2>/dev/null
+# Follow the kernel ring buffer where supported, and sync all log data every 2 seconds.
+(
+  while :; do dmesg -w >> "$LOGROOT/dmesg-boot.txt" 2>/dev/null; sleep 2; done
+) &
+(
+  while :; do
+    if [ -x /system/bin/logcat ]; then /system/bin/logcat -v time >> "$LOGROOT/logcat-boot.txt" 2>/dev/null
+    elif command -v logcat >/dev/null 2>&1; then logcat -v time >> "$LOGROOT/logcat-boot.txt" 2>/dev/null
+    else sleep 2; fi
+    sleep 2
+  done
+) &
+while :; do
+  sync
+  sleep 2
+done
+EOF_USB_LOGGER
+chmod 0755 "$WORK/usb_logger.sh"
+python3 - "$UNPACK/ramdisk" "$WORK/usb_logger.sh" "$WORK/ramdisk-augmented.gz" "$WORK/usb-logger-audit.json" <<'PY_INJECT_LOGGER'
+import gzip, json, pathlib, stat, sys
+src, script_path, out_path, audit_path = map(pathlib.Path, sys.argv[1:])
+raw=gzip.decompress(src.read_bytes()) if src.read_bytes().startswith(b'\x1f\x8b') else src.read_bytes()
+def align4(n): return (n+3)&~3
+def parse(data):
+    entries=[]; pos=0
+    while pos+110<=len(data):
+        magic=data[pos:pos+6]
+        if magic not in (b'070701',b'070702'): raise SystemExit('ramdisk is not a supported newc cpio archive')
+        fields=[int(data[pos+6+i*8:pos+14+i*8],16) for i in range(13)]
+        namesize=fields[11]; size=fields[6]; name_start=pos+110
+        name=data[name_start:name_start+namesize-1].decode('utf-8','surrogateescape')
+        body_start=align4(name_start+namesize); body=data[body_start:body_start+size]
+        if len(body)!=size: raise SystemExit('truncated newc ramdisk member '+name)
+        entries.append({'name':name,'fields':fields,'data':body,'magic':magic})
+        pos=align4(body_start+size)
+        if name=='TRAILER!!!': break
+    if not entries or entries[-1]['name']!='TRAILER!!!': raise SystemExit('newc ramdisk trailer missing')
+    return entries
+entries=parse(raw)
+def clean(name): return name.lstrip('./')
+byname={clean(e['name']):e for e in entries if clean(e['name'])!='TRAILER!!!'}
+init=byname.get('init.rc')
+if init is None: raise SystemExit('ramdisk lacks init.rc; cannot install fail-open logger hook')
+old=init['data'].decode('utf-8','replace')
+import_line='import /init.usb_logger.rc'
+if import_line not in old: init['data']=(import_line+'\n'+old).encode()
+rc=b'''on post-fs\n    start usb_logger\n\nservice usb_logger /system/bin/sh /sbin/usb_logger.sh\n    class core\n    user root\n    group root\n    disabled\n    oneshot\n'''
+if 'init.usb_logger.rc' in byname or 'sbin/usb_logger.sh' in byname:
+    raise SystemExit('logger paths already exist in source ramdisk; refusing ambiguous overwrite')
+def new_entry(name, mode, data, ino):
+    # newc fields: ino, mode, uid, gid, nlink, mtime, filesize, dev/rdev pairs, namesize, check
+    fields=[ino,mode,0,0,1,int(init['fields'][5]),len(data),0,0,0,0,len(name.encode())+1,0]
+    return {'name':name,'fields':fields,'data':data,'magic':b'070701'}
+if 'sbin' not in byname:
+    entries.insert(-1,new_entry('sbin',stat.S_IFDIR|0o755,b'',max(e['fields'][0] for e in entries)+1))
+next_ino=max(e['fields'][0] for e in entries)+1
+entries.insert(-1,new_entry('init.usb_logger.rc',stat.S_IFREG|0o644,rc,next_ino))
+entries.insert(-1,new_entry('sbin/usb_logger.sh',stat.S_IFREG|0o755,script_path.read_bytes(),next_ino+1))
+def emit(es):
+    out=bytearray()
+    for e in es:
+        name=e['name'].encode('utf-8','surrogateescape')+b'\0'; data=e['data']; f=list(e['fields']); f[6]=len(data); f[11]=len(name)
+        out.extend(b'070701'+b''.join(f'{v:08x}'.encode() for v in f)); out.extend(name); out.extend(b'\0'*((-len(out))&3)); out.extend(data); out.extend(b'\0'*((-len(out))&3))
+    return bytes(out)
+packed=gzip.compress(emit(entries),compresslevel=9,mtime=0); out_path.write_bytes(packed)
+runtime=[n for n in ('bin/busybox','sbin/busybox','system/bin/busybox','system/xbin/busybox','bin/toybox','sbin/toybox','system/bin/toybox','system/xbin/toybox') if n in byname and byname[n]['fields'][1]&0o111]
+audit_path.write_text(json.dumps({'injected':True,'hook':'init.usb_logger.rc','script':'sbin/usb_logger.sh','init_rc_import_added':import_line in init['data'].decode('utf-8','replace'),'ramdisk_input_bytes':len(raw),'ramdisk_output_gzip_bytes':len(packed),'busybox_or_toybox_in_ramdisk':bool(runtime),'runtime_candidates':runtime,'runtime_note':('No executable busybox/toybox in source initrd; hook uses Android /system/bin/sh and system toolbox after post-fs.' if not runtime else 'Executable helper found in source initrd.'),'mount_wait_seconds':8,'mount_type':'vfat','mount_options':'rw,utf8,uid=0,gid=0,fmask=0000,dmask=0000','log_paths':['/logs/pstore-dump.txt','/logs/cmdline.txt','/logs/partitions.txt','/logs/dmesg-boot.txt','/logs/logcat-boot.txt'],'pstore_empty_is_nonfatal':True,'usb_missing_or_mount_failure_is_nonfatal':True,'sync_interval_seconds':2},indent=2)+'\n')
+PY_INJECT_LOGGER
+python3 - "$WORK/ramdisk-augmented.gz" "$WORK/usb-logger-audit.json" <<'PY_VERIFY_LOGGER'
+import gzip,json,pathlib,sys
+raw=gzip.decompress(pathlib.Path(sys.argv[1]).read_bytes()); audit=json.loads(pathlib.Path(sys.argv[2]).read_text())
+for wanted in (b'init.usb_logger.rc',b'sbin/usb_logger.sh',b'import /init.usb_logger.rc',b'/sys/fs/pstore',b'logcat -v time'):
+    if wanted not in raw: raise SystemExit('logger content missing from augmented ramdisk: '+repr(wanted))
+audit['ramdisk_members_verified']=['init.usb_logger.rc','sbin/usb_logger.sh']
+pathlib.Path(sys.argv[2]).write_text(json.dumps(audit,indent=2)+'\n')
+PY_VERIFY_LOGGER
 python3 - "$UNPACK/second" "$DTB" "$WORK/embedded-dtb-check.json" <<'PY_EMBEDDED_DTB'
 import hashlib, json, pathlib, struct, sys
 second, dtb, output = map(pathlib.Path, sys.argv[1:])
@@ -138,7 +248,7 @@ gzip -dc "$WORK/Image.gz" > "$PKG/Image"
 
 # Normalize a gzip or raw newc ramdisk for legacy uInitrd. Empty input is represented
 # safely as an empty gzip stream and explicitly marked non-bootable in the audit.
-python3 - "$UNPACK/ramdisk" "$WORK/ramdisk-for-uinitrd.gz" "$WORK/ramdisk-audit.json" <<'PY_RAMDISK'
+python3 - "$WORK/ramdisk-augmented.gz" "$WORK/ramdisk-for-uinitrd.gz" "$WORK/ramdisk-audit.json" <<'PY_RAMDISK'
 import gzip, hashlib, json, pathlib, sys
 src, dst, facts_path = map(pathlib.Path, sys.argv[1:])
 data = src.read_bytes()
@@ -175,7 +285,7 @@ facts_path.write_text(json.dumps({'source_bytes':len(data),'source_sha256':sha(d
     'init_marker_present':init_present,'ramdisk_looks_bootable':bootable,
     'empty_input_handled_without_failure':not data}, indent=2)+'\n')
 PY_RAMDISK
-mkimage -A arm64 -O linux -T ramdisk -C gzip -n uInitrd -d "$WORK/ramdisk-for-uinitrd.gz" "$PKG/uInitrd" >/dev/null
+mkimage -A arm64 -O linux -T ramdisk -C gzip -n "uInitrd" -d "$WORK/ramdisk-for-uinitrd.gz" "$PKG/uInitrd" >/dev/null
 mkimage -l "$PKG/uInitrd" > "$WORK/mkimage-uInitrd.txt"
 grep -Eiq 'AArch64|ARM64' "$WORK/mkimage-uInitrd.txt" || fail "uInitrd header is not AArch64"
 grep -Eiq 'ramdisk' "$WORK/mkimage-uInitrd.txt" || fail "uInitrd header is not a ramdisk"
@@ -330,7 +440,7 @@ LABEL p291-android-arm64
   LINUX /Image
   INITRD /uInitrd
   FDT /gxlx2_p291_2g.dtb
-  APPEND console=ttyS0,115200n8 earlycon=aml_uart,0xc81004c0 no_console_suspend androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x8000 ramoops.console_size=0x4000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz
+  APPEND console=ttyS0,115200n8 console=tty0 earlycon=aml_uart,0xc81004c0 no_console_suspend ignore_loglevel loglevel=8 keep_bootcon panic=30 androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x10000 ramoops.console_size=0x40000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz
 EOF
 ! grep -Eiq 'root=/dev/sda1' "$PKG/extlinux/extlinux.conf" || fail "forbidden root=/dev/sda1 present"
 
@@ -357,7 +467,7 @@ cat > "$PKG/s905_autoscript.cmd" <<'EOF'
 setenv kernel_addr_r 0x01080000
 setenv fdt_addr_r 0x04000000
 setenv ramdisk_addr_r 0x05000000
-setenv bootargs 'console=ttyS0,115200n8 earlycon=aml_uart,0xc81004c0 no_console_suspend androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x8000 ramoops.console_size=0x4000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz'
+setenv bootargs 'console=ttyS0,115200n8 console=tty0 earlycon=aml_uart,0xc81004c0 no_console_suspend ignore_loglevel loglevel=8 keep_bootcon panic=30 androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x10000 ramoops.console_size=0x40000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz'
 setenv bootdev ''
 if usb start; then
   if fatload usb 0 ${kernel_addr_r} Image && fatload usb 0 ${fdt_addr_r} gxlx2_p291_2g.dtb && fatload usb 0 ${ramdisk_addr_r} uInitrd; then
@@ -374,6 +484,11 @@ booti 0x01080000 0x05000000 0x04000000
 EOF
 mkimage -A arm64 -O linux -T script -C none -d "$PKG/s905_autoscript.cmd" "$PKG/s905_autoscript" >/dev/null
 [[ -s "$PKG/s905_autoscript" ]] || fail "mkimage failed to create custom s905_autoscript"
+EXPECTED_BOOTARGS=$(sed -n 's/^  APPEND //p' "$PKG/extlinux/extlinux.conf")
+grep -Fqx "setenv bootargs '$EXPECTED_BOOTARGS'" "$PKG/s905_autoscript.cmd" || fail "U-Boot script bootargs differ from extlinux reference"
+grep -Fqx 'booti 0x01080000 0x05000000 0x04000000' "$PKG/s905_autoscript.cmd" || fail "U-Boot script booti addresses are incorrect"
+mkimage -l "$PKG/s905_autoscript" > "$WORK/mkimage-s905-autoscript.txt"
+grep -Eiq 'script' "$WORK/mkimage-s905-autoscript.txt" || fail "custom s905_autoscript header is not a script"
 
 cat > "$PKG/USB_BOOT_README.txt" <<EOF
 P291 USB ARM64 chainload package — experimental / not hardware-validated
@@ -393,6 +508,7 @@ USB root layout (copy the CONTENTS of this package directory to the FAT32 root):
   /aml_autoscript             (when present)
   /s905_autoscript            (custom ARM64 boot script)
   /s905_autoscript.cmd        (readable source for the custom script)
+  /logs/.keep                 (placeholder; logger creates files here)
 
 Boot procedure
   1. Format one USB partition as FAT32 and copy the package contents to its root.
@@ -407,6 +523,19 @@ Boot procedure
   4. Android init is expected to mount the existing eMMC partitions using its
      fstab. extlinux.conf intentionally has no root=/dev/sda1.
 
+USB log collection
+  The initrd hook starts at post-fs and is best-effort: it waits up to 8 seconds
+  for /dev/block/sd*1, mounts the FAT32 partition rw at /mnt/usb_log, and writes
+  to the USB root's /logs/ folder. Expected files are pstore-dump.txt,
+  cmdline.txt, partitions.txt, dmesg-boot.txt, and logcat-boot.txt. dmesg and
+  logcat are followed in the background and synced about every 2 seconds. If the
+  USB device, mount, or an Android logging utility is unavailable, boot continues;
+  audit-usb-boot.json records whether busybox/toybox was found in the source initrd.
+  Remove the USB drive after power-off and read /logs/ on a computer.
+  The first 0–5 seconds before Android init cannot be written directly to USB;
+  those early crash messages rely on ramoops/pstore being saved on the next
+  successful boot, or on UART capture from power-on.
+
 Important limits and eMMC behavior
   This package is static-only and not confirmed to boot this hardware. It does
   not write system/vendor/odm/product/data. However, Armbian aml_autoscript may
@@ -418,7 +547,8 @@ Important limits and eMMC behavior
 Kernel/ramdisk formats
   Image is an uncompressed AArch64 Linux Image for booti. uInitrd is a legacy
   U-Boot ARM64 gzip RAMDisk image. audit-usb-boot.json records the exact source
-  ramdisk type and sizes. An empty or non-cpio ramdisk is marked as non-bootable.
+  ramdisk type and sizes. The source initrd is augmented with an Android init
+  logger hook; see the logger audit and /logs/ notes above.
 
 Armbian helper fetch status for this build: $helper_status
 Pinned helper sources and expected SHA-256 (use the GitHub file page's Raw download):
@@ -450,6 +580,7 @@ source={
 }
 kernel=json.loads((work/'kernel-extract.json').read_text())
 ramdisk=json.loads((work/'ramdisk-audit.json').read_text())
+ramdisk['usb_logger_hook']=json.loads((work/'usb-logger-audit.json').read_text())
 dtb_audit=json.loads((work/'dtb-audit.json').read_text())
 embedded_dtb=json.loads((work/'embedded-dtb-check.json').read_text())
 helpers=[]
@@ -466,7 +597,7 @@ def helper(name, repo, commit, path, blob, expected_sha256):
     helpers.append(row)
 helper('u-boot.ext','ophub/u-boot','8bd482373bbcb28b5b663277bb228bbcd6867597','u-boot/amlogic/overload/u-boot-s905x-s912.bin','a8cecaab64af337816daff24d35c2c54c7baef5a','207cdbe16145bea4602d62cde4c5e1083f30c5742beef714bec259d15c94545c')
 helper('aml_autoscript','ophub/amlogic-s9xxx-armbian','39ddbaef0d21087ed8efed95205db1b8b67fe9d6','build-armbian/armbian-files/platform-files/amlogic/bootfs/aml_autoscript','1a8ae1f7f0bc7b68ff035ff6b2a09eac5a364c70','8410022cf2f8c6a64df490d1f489915bbd019dad99730d8b09852661ce7e6e91')
-custom_s905={'name':'s905_autoscript','generated_from':'s905_autoscript.cmd','generator':'mkimage -A arm64 -O linux -T script -C none','binary':rec(pkg/'s905_autoscript'),'source':rec(pkg/'s905_autoscript.cmd'),'kernel_addr':'0x01080000','fdt_addr':'0x04000000','ramdisk_addr':'0x05000000','usb_first_mmc0_fallback':True,'bootargs':(pkg/'extlinux/extlinux.conf').read_text().split('APPEND ',1)[1].strip(),'boot_command':'booti 0x01080000 0x05000000 0x04000000'}
+custom_s905={'name':'s905_autoscript','generated_from':'s905_autoscript.cmd','generator':'mkimage -A arm64 -O linux -T script -C none','binary':rec(pkg/'s905_autoscript'),'source':rec(pkg/'s905_autoscript.cmd'),'kernel_addr':'0x01080000','fdt_addr':'0x04000000','ramdisk_addr':'0x05000000','usb_first_mmc0_fallback':True,'bootargs':(pkg/'extlinux/extlinux.conf').read_text().split('APPEND ',1)[1].strip(),'boot_command':'booti 0x01080000 0x05000000 0x04000000','mkimage_l_output':(work/'mkimage-s905-autoscript.txt').read_text(errors='replace')}
 partition_audit=json.loads((work/'partition-audit.json').read_text())
 partition_audit['dtc_recompile_diagnostics']=(work/'dtc-recompile.stderr').read_text(errors='replace')
 if helper_status == 'complete' and not all(x['fetched_and_bundled'] for x in helpers):
@@ -476,7 +607,7 @@ files=[]
 for p in sorted(pkg.rglob('*')):
     if p.is_file() and p.name not in ('audit-usb-boot.json','SHA256SUMS'):
         files.append(rec(p))
-audit={'schema_version':1,'package': 'p291-arm64-usb-chainload-4.9.337-r2','source':source,
+audit={'schema_version':1,'package': 'p291-arm64-usb-chainload-4.9.337-r3','source':source,
        'outputs':{'Image':rec(pkg/'Image'),'Image_gz_source_facts':kernel,
                   'uInitrd':rec(pkg/'uInitrd'),'ramdisk':ramdisk,
                   'dtb':rec(pkg/'gxlx2_p291_2g.dtb'),'extlinux_conf':rec(pkg/'extlinux/extlinux.conf'),
@@ -514,7 +645,7 @@ if gh release view "$RELEASE_TAG" --repo "$REPO" >/dev/null 2>&1; then
 else
   gh release create "$RELEASE_TAG" --repo "$REPO" \
     "$DIST/$PACKAGE_NAME.tar.gz" "$DIST/audit-usb-boot.json" "$DIST/SHA256SUMS" \
-    --title "P291 ARM64 USB chainload (4.9.337-r2)" \
-    --notes "Experimental FAT32 USB chainload package using Armbian Amlogic reset-button multiboot. Contains an uncompressed ARM64 Image, uInitrd, P291/2G DTB, and extlinux config; Android partitions stay on eMMC. Static audit only, not device-tested. aml_autoscript may persist a U-Boot environment change; see USB_BOOT_README.txt."
+    --title "P291 ARM64 USB chainload (4.9.337-r3)" \
+    --notes "Experimental FAT32 USB chainload package using Armbian Amlogic reset-button multiboot. Adds best-effort boot/pstore/dmesg/logcat capture under the USB root /logs/ directory. Android partitions stay on eMMC. Static audit only, not device-tested. aml_autoscript may persist a U-Boot environment change; read USB_BOOT_README.txt before use."
 fi
 echo "Published release: https://github.com/$REPO/releases/tag/$RELEASE_TAG"
