@@ -10,6 +10,7 @@ RELEASE_TAG=p291-txt-config-boot-r1
 PACKAGE_NAME=p291-txt-config-boot-r1
 BASE_PACKAGE=p291-arm64-usb-chainload-4.9.337-r4
 WORK=${WORK_DIR:-.cache/p291-txt-config-boot}
+[[ $WORK == /* ]] || WORK="$PWD/$WORK"
 INPUT=$WORK/input
 BASE_DIR=$WORK/base
 PKG=$WORK/$PACKAGE_NAME
