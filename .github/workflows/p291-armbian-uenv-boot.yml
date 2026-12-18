@@ -1,0 +1,35 @@
+name: P291 Armbian uEnv USB boot bundle
+
+on:
+  push:
+    branches:
+      - arena/fdde1362-3
+    paths:
+      - tools/build_p291_armbian_uenv_boot.sh
+      - .github/workflows/p291-armbian-uenv-boot.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: p291-armbian-uenv-boot-r1
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+
+      - name: Install release tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y gh python3 tar gzip coreutils
+
+      - name: Build and publish Armbian uEnv USB bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: bash tools/build_p291_armbian_uenv_boot.sh
