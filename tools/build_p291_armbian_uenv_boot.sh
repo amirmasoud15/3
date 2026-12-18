@@ -16,7 +16,7 @@ BASE=$WORK/base
 OK=$WORK/ok
 PKG=$WORK/$PACKAGE
 DIST=${DIST_DIR:-$WORK/dist}
-fail() { echo "ERROR: $*" >&2; exit 1; }
+fail() { echo "::error title=Armbian uEnv bundle validation failed::$*" >&2; exit 1; }
 trap 'status=$?; echo "::error title=Armbian uEnv bundle failed::line ${BASH_LINENO[0]}: ${BASH_COMMAND} (exit ${status})" >&2; exit "$status"' ERR
 need() { command -v "$1" >/dev/null 2>&1 || fail "missing command: $1"; }
 for cmd in gh sha256sum tar python3; do need "$cmd"; done
