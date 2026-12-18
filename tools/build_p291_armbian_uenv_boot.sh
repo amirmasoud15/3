@@ -17,6 +17,7 @@ OK=$WORK/ok
 PKG=$WORK/$PACKAGE
 DIST=${DIST_DIR:-$WORK/dist}
 fail() { echo "ERROR: $*" >&2; exit 1; }
+trap 'status=$?; echo "::error title=Armbian uEnv bundle failed::line ${BASH_LINENO[0]}: ${BASH_COMMAND} (exit ${status})" >&2; exit "$status"' ERR
 need() { command -v "$1" >/dev/null 2>&1 || fail "missing command: $1"; }
 for cmd in gh sha256sum tar python3; do need "$cmd"; done
 [[ ${GITHUB_REF:-refs/heads/arena/fdde1362-3} == refs/heads/arena/fdde1362-3 ]] || fail "run only on arena/fdde1362-3"
