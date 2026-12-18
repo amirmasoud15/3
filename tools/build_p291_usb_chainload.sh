@@ -5,7 +5,8 @@ IFS=$'\n\t'
 
 REPO=${GITHUB_REPOSITORY:-amirmasoud15/3}
 SOURCE_TAG=p291-lineage17.1-arm64-boot-4.9.337-36
-RELEASE_TAG=p291-arm64-usb-chainload-4.9.337
+RELEASE_TAG=p291-arm64-usb-chainload-4.9.337-r2
+PACKAGE_NAME=p291-arm64-usb-chainload-4.9.337-r2
 WORK=${WORK_DIR:-.cache/p291-usb-chainload}
 INPUT=${INPUT_DIR:-$WORK/input}
 DIST=${DIST_DIR:-$WORK/dist}
@@ -181,7 +182,79 @@ grep -Eiq 'ramdisk' "$WORK/mkimage-uInitrd.txt" || fail "uInitrd header is not a
 grep -Eiq 'gzip' "$WORK/mkimage-uInitrd.txt" || fail "uInitrd header is not gzip"
 
 cp "$DTB" "$PKG/gxlx2_p291_2g.dtb"
-# Read-only FDT audit: decompile with dtc, then parse node paths/status/reg values.
+# Decompile source DTB, audit every /partitions child, and apply only the requested legacy sizes.
+dtc -I dtb -O dts -o "$WORK/gxlx2_p291_2g.dts" "$PKG/gxlx2_p291_2g.dtb" 2> "$WORK/dtc.stderr"
+python3 - "$WORK/gxlx2_p291_2g.dts" "$WORK/partition-audit.json" <<'PY_PARTITIONS'
+import json, pathlib, re, sys
+path, audit_path = map(pathlib.Path, sys.argv[1:])
+text=path.read_text(errors='replace')
+match_node=re.search(r'(?m)^\s*partitions\s*\{',text)
+start=match_node.start() if match_node else -1
+if start < 0:
+    result={'node_present':False,'partitions':[],'changes':[]}
+    audit_path.write_text(json.dumps(result,indent=2)+'\n'); raise SystemExit(0)
+# Isolate the node by counting braces, then parse child blocks by name.
+open_at=text.find('{',start); depth=0; end=None
+for i in range(open_at,len(text)):
+    if text[i]=='{': depth+=1
+    elif text[i]=='}':
+        depth-=1
+        if depth==0: end=i+1; break
+if end is None: raise SystemExit('malformed /partitions node')
+block=text[start:end]
+children=[]; changes=[]
+child_re=re.compile(r'(?m)^\s*([A-Za-z0-9_,.-]+)\s*\{')
+for m in list(child_re.finditer(block)):
+    name=m.group(1)
+    if name == 'partitions': continue
+    brace=block.find('{',m.start()); d=0; close=None
+    for j in range(brace,len(block)):
+        if block[j]=='{': d+=1
+        elif block[j]=='}':
+            d-=1
+            if d==0: close=j+1; break
+    if close is None: continue
+    child=block[brace:close]
+    pname=re.search(r'(?m)^\s*pname\s*=\s*"([^"]+)"',child)
+    size=re.search(r'(?m)^\s*size\s*=\s*<([^>]+)>',child)
+    if not pname or not size: continue
+    cells=[int(x,16) for x in re.findall(r'0x([0-9a-fA-F]+)',size.group(1))]
+    value=0
+    for cell in cells: value=(value<<32)|cell
+    row={'node':name,'name':pname.group(1),'size_hex':f'0x{value:x}','size_bytes':value,'size_MiB':value/(1024*1024),'size_MB':value/1e6}
+    children.append(row)
+    target={'boot':0x1e00000,'system':0xc0000000}.get(pname.group(1))
+    should_change=(pname.group(1)=='boot' and value==0x1000000) or (pname.group(1)=='system' and value==0x60000000)
+    if target and should_change:
+        hi=(target>>32)&0xffffffff; lo=target&0xffffffff
+        newcells=f'<0x{hi:08x} 0x{lo:08x}>'
+        newchild=re.sub(r'(?m)(size\s*=\s*)<[^>]+>',lambda x:x.group(1)+newcells,child,count=1)
+        block=block[:brace]+newchild+block[close:]
+        changes.append({'name':pname.group(1),'before_hex':f'0x{value:x}','before_bytes':value,'after_hex':f'0x{target:x}','after_bytes':target,'after_MiB':target/(1024*1024),'after_MB':target/1e6})
+text=text[:start]+block+text[end:]
+path.write_text(text)
+# sizes after patch recorded exactly from transformed source text
+post=[]
+for m in child_re.finditer(block):
+    name=m.group(1)
+    if name == 'partitions': continue
+    brace=block.find('{',m.start()); d=0; close=None
+    for j in range(brace,len(block)):
+        if block[j]=='{': d+=1
+        elif block[j]=='}':
+            d-=1
+            if d==0: close=j+1; break
+    child=block[brace:close]
+    pn=re.search(r'(?m)^\s*pname\s*=\s*"([^"]+)"',child); sm=re.search(r'(?m)^\s*size\s*=\s*<([^>]+)>',child)
+    if pn and sm:
+        cells=[int(x,16) for x in re.findall(r'0x([0-9a-fA-F]+)',sm.group(1))]; n=0
+        for c in cells:n=(n<<32)|c
+        post.append({'node':name,'name':pn.group(1),'size_hex':f'0x{n:x}','size_bytes':n,'size_MiB':n/(1024*1024),'size_MB':n/1e6})
+audit_path.write_text(json.dumps({'node_present':True,'partitions_before':children,'partitions_after':post,'changes':changes},indent=2)+'\n')
+PY_PARTITIONS
+dtc -I dts -O dtb -o "$PKG/gxlx2_p291_2g.dtb" "$WORK/gxlx2_p291_2g.dts" 2> "$WORK/dtc-recompile.stderr"
+[[ ! -s "$WORK/dtc-recompile.stderr" ]] || fail "DTB recompile produced diagnostics"
+# Re-decompile the generated DTB so all following audits describe shipped bytes.
 dtc -I dtb -O dts -o "$WORK/gxlx2_p291_2g.dts" "$PKG/gxlx2_p291_2g.dtb" 2> "$WORK/dtc.stderr"
 python3 - "$WORK/gxlx2_p291_2g.dts" "$WORK/dtb-audit.json" <<'PY_DTB'
 import json, pathlib, re, sys
@@ -277,10 +350,30 @@ fetch_pinned_blob() {
 helper_status=complete
 if ! fetch_pinned_blob "$UBOOT_REPO" "$UBOOT_PATH" "$UBOOT_COMMIT" "$UBOOT_BLOB" "$PKG/u-boot.ext"; then helper_status=incomplete; fi
 if ! fetch_pinned_blob "$ARMBIAN_REPO" "$AML_PATH" "$ARMBIAN_COMMIT" "$AML_BLOB" "$PKG/aml_autoscript"; then helper_status=incomplete; fi
-if ! fetch_pinned_blob "$ARMBIAN_REPO" "$S905_PATH" "$ARMBIAN_COMMIT" "$S905_BLOB" "$PKG/s905_autoscript"; then helper_status=incomplete; fi
 if [[ $helper_status != complete ]]; then
-  rm -f "$PKG/u-boot.ext" "$PKG/aml_autoscript" "$PKG/s905_autoscript"
+  rm -f "$PKG/u-boot.ext" "$PKG/aml_autoscript"
 fi
+cat > "$PKG/s905_autoscript.cmd" <<'EOF'
+setenv kernel_addr_r 0x01080000
+setenv fdt_addr_r 0x04000000
+setenv ramdisk_addr_r 0x05000000
+setenv bootargs 'console=ttyS0,115200n8 earlycon=aml_uart,0xc81004c0 no_console_suspend androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x8000 ramoops.console_size=0x4000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz'
+setenv bootdev ''
+if usb start; then
+  if fatload usb 0 ${kernel_addr_r} Image && fatload usb 0 ${fdt_addr_r} gxlx2_p291_2g.dtb && fatload usb 0 ${ramdisk_addr_r} uInitrd; then
+    setenv bootdev usb
+  fi
+fi
+if test -z "${bootdev}"; then
+  mmc dev 0 || exit
+  fatload mmc 0 ${kernel_addr_r} Image || exit
+  fatload mmc 0 ${fdt_addr_r} gxlx2_p291_2g.dtb || exit
+  fatload mmc 0 ${ramdisk_addr_r} uInitrd || exit
+fi
+booti 0x01080000 0x05000000 0x04000000
+EOF
+mkimage -A arm64 -O linux -T script -C none -d "$PKG/s905_autoscript.cmd" "$PKG/s905_autoscript" >/dev/null
+[[ -s "$PKG/s905_autoscript" ]] || fail "mkimage failed to create custom s905_autoscript"
 
 cat > "$PKG/USB_BOOT_README.txt" <<EOF
 P291 USB ARM64 chainload package — experimental / not hardware-validated
@@ -298,7 +391,8 @@ USB root layout (copy the CONTENTS of this package directory to the FAT32 root):
   /extlinux/extlinux.conf
   /u-boot.ext                 (when present)
   /aml_autoscript             (when present)
-  /s905_autoscript            (when present)
+  /s905_autoscript            (custom ARM64 boot script)
+  /s905_autoscript.cmd        (readable source for the custom script)
 
 Boot procedure
   1. Format one USB partition as FAT32 and copy the package contents to its root.
@@ -308,7 +402,8 @@ Boot procedure
      indication/reboot, then release it. Button location/timing is board-specific;
      do not probe unknown pins.
   3. Capture UART from power-on at 115200 8N1. The USB chainloader should select
-     u-boot.ext, then extlinux.conf should load Image, uInitrd, and the DTB.
+     u-boot.ext and the custom s905_autoscript load Image, uInitrd, and DTB
+     (USB first, then mmc 0 fallback). extlinux.conf is included as reference.
   4. Android init is expected to mount the existing eMMC partitions using its
      fstab. extlinux.conf intentionally has no root=/dev/sda1.
 
@@ -331,12 +426,10 @@ Pinned helper sources and expected SHA-256 (use the GitHub file page's Raw downl
     SHA-256 $UBOOT_SHA256
   aml_autoscript <- https://github.com/$ARMBIAN_REPO/blob/$ARMBIAN_COMMIT/$AML_PATH
     SHA-256 $AML_SHA256
-  s905_autoscript <- https://github.com/$ARMBIAN_REPO/blob/$ARMBIAN_COMMIT/$S905_PATH
-    SHA-256 $S905_SHA256
-If helper fetch was incomplete, save u-boot-s905x-s912.bin as u-boot.ext, keep
-both autoscript filenames unchanged, place all three at the USB root, and verify
-these SHA-256 values before trying multiboot. Do not run or install any eMMC
-flashing command from an Armbian image.
+  s905_autoscript is a custom locally generated script; inspect s905_autoscript.cmd.
+If helper fetch was incomplete, save u-boot-s905x-s912.bin as u-boot.ext and
+aml_autoscript from its pinned source, verify the SHA-256 values above, and place
+both at the USB root. Do not run any eMMC flashing command from an Armbian image.
 EOF
 
 # Build helper audit and source/output manifest after all data is staged.
@@ -373,7 +466,8 @@ def helper(name, repo, commit, path, blob, expected_sha256):
     helpers.append(row)
 helper('u-boot.ext','ophub/u-boot','8bd482373bbcb28b5b663277bb228bbcd6867597','u-boot/amlogic/overload/u-boot-s905x-s912.bin','a8cecaab64af337816daff24d35c2c54c7baef5a','207cdbe16145bea4602d62cde4c5e1083f30c5742beef714bec259d15c94545c')
 helper('aml_autoscript','ophub/amlogic-s9xxx-armbian','39ddbaef0d21087ed8efed95205db1b8b67fe9d6','build-armbian/armbian-files/platform-files/amlogic/bootfs/aml_autoscript','1a8ae1f7f0bc7b68ff035ff6b2a09eac5a364c70','8410022cf2f8c6a64df490d1f489915bbd019dad99730d8b09852661ce7e6e91')
-helper('s905_autoscript','ophub/amlogic-s9xxx-armbian','39ddbaef0d21087ed8efed95205db1b8b67fe9d6','build-armbian/armbian-files/platform-files/amlogic/bootfs/s905_autoscript','12cbc879afd31a16d53dcbf2c9c5c2fafff80d58','61fd96c0eb9913b3eb376c3805a2cda58e55fba69fae9bb8ff794b96daebc7c1')
+custom_s905={'name':'s905_autoscript','generated_from':'s905_autoscript.cmd','generator':'mkimage -A arm64 -O linux -T script -C none','binary':rec(pkg/'s905_autoscript'),'source':rec(pkg/'s905_autoscript.cmd'),'kernel_addr':'0x01080000','fdt_addr':'0x04000000','ramdisk_addr':'0x05000000','usb_first_mmc0_fallback':True,'bootargs':(pkg/'extlinux/extlinux.conf').read_text().split('APPEND ',1)[1].strip(),'boot_command':'booti 0x01080000 0x05000000 0x04000000'}
+partition_audit=json.loads((work/'partition-audit.json').read_text())
 if helper_status == 'complete' and not all(x['fetched_and_bundled'] for x in helpers):
     raise SystemExit('helper fetch status inconsistent with package contents')
 mklog=(work/'mkimage-uInitrd.txt').read_text(errors='replace')
@@ -381,12 +475,13 @@ files=[]
 for p in sorted(pkg.rglob('*')):
     if p.is_file() and p.name not in ('audit-usb-boot.json','SHA256SUMS'):
         files.append(rec(p))
-audit={'schema_version':1,'package':'p291-arm64-usb-chainload-4.9.337','source':source,
+audit={'schema_version':1,'package': 'p291-arm64-usb-chainload-4.9.337-r2','source':source,
        'outputs':{'Image':rec(pkg/'Image'),'Image_gz_source_facts':kernel,
                   'uInitrd':rec(pkg/'uInitrd'),'ramdisk':ramdisk,
                   'dtb':rec(pkg/'gxlx2_p291_2g.dtb'),'extlinux_conf':rec(pkg/'extlinux/extlinux.conf'),
                   'extlinux_root_sda1_present':False,'mkimage_l_uInitrd':mklog},
-       'embedded_dtb_crosscheck':embedded_dtb,'dtb_audit':dtb_audit,
+       'embedded_dtb_crosscheck':embedded_dtb,'dtb_audit':dtb_audit,'partitions':partition_audit,
+       'custom_s905_autoscript':custom_s905,
        'armbian_helpers':{'fetch_status':helper_status,'items':helpers,
                           'manual_steps_included_in_readme':helper_status!='complete'},
        'package_files':files,'device_written':False,'hardware_tested':False,
@@ -401,23 +496,24 @@ PY_AUDIT
   find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
 )
 mkdir -p "$DIST"
-rm -f "$DIST/p291-arm64-usb-chainload-4.9.337.tar.gz" "$DIST/SHA256SUMS"
-mv "$WORK/package" "$WORK/p291-arm64-usb-chainload-4.9.337"
-tar -C "$WORK" -czf "$DIST/p291-arm64-usb-chainload-4.9.337.tar.gz" p291-arm64-usb-chainload-4.9.337
+rm -f "$DIST/$PACKAGE_NAME.tar.gz" "$DIST/audit-usb-boot.json" "$DIST/SHA256SUMS"
+mv "$WORK/package" "$WORK/$PACKAGE_NAME"
+tar -C "$WORK" -czf "$DIST/$PACKAGE_NAME.tar.gz" "$PACKAGE_NAME"
+cp "$WORK/$PACKAGE_NAME/audit-usb-boot.json" "$DIST/audit-usb-boot.json"
 (
   cd "$DIST"
-  sha256sum p291-arm64-usb-chainload-4.9.337.tar.gz > SHA256SUMS
+  sha256sum "$PACKAGE_NAME.tar.gz" audit-usb-boot.json > SHA256SUMS
 )
 
 [[ ${GITHUB_ACTIONS:-false} == true ]] || { echo "Built locally in $DIST (release publishing runs only in GitHub Actions)."; exit 0; }
 command -v gh >/dev/null 2>&1 || fail "gh is required to publish"
 if gh release view "$RELEASE_TAG" --repo "$REPO" >/dev/null 2>&1; then
   gh release upload "$RELEASE_TAG" --repo "$REPO" --clobber \
-    "$DIST/p291-arm64-usb-chainload-4.9.337.tar.gz" "$DIST/SHA256SUMS"
+    "$DIST/$PACKAGE_NAME.tar.gz" "$DIST/audit-usb-boot.json" "$DIST/SHA256SUMS"
 else
   gh release create "$RELEASE_TAG" --repo "$REPO" \
-    "$DIST/p291-arm64-usb-chainload-4.9.337.tar.gz" "$DIST/SHA256SUMS" \
-    --title "P291 ARM64 USB chainload (4.9.337)" \
+    "$DIST/$PACKAGE_NAME.tar.gz" "$DIST/audit-usb-boot.json" "$DIST/SHA256SUMS" \
+    --title "P291 ARM64 USB chainload (4.9.337-r2)" \
     --notes "Experimental FAT32 USB chainload package using Armbian Amlogic reset-button multiboot. Contains an uncompressed ARM64 Image, uInitrd, P291/2G DTB, and extlinux config; Android partitions stay on eMMC. Static audit only, not device-tested. aml_autoscript may persist a U-Boot environment change; see USB_BOOT_README.txt."
 fi
 echo "Published release: https://github.com/$REPO/releases/tag/$RELEASE_TAG"
