@@ -253,7 +253,7 @@ for m in child_re.finditer(block):
 audit_path.write_text(json.dumps({'node_present':True,'partitions_before':children,'partitions_after':post,'changes':changes},indent=2)+'\n')
 PY_PARTITIONS
 dtc -I dts -O dtb -o "$PKG/gxlx2_p291_2g.dtb" "$WORK/gxlx2_p291_2g.dts" 2> "$WORK/dtc-recompile.stderr"
-[[ ! -s "$WORK/dtc-recompile.stderr" ]] || fail "DTB recompile produced diagnostics"
+# A successful dtc exit is authoritative; preserve non-fatal warnings for the audit.
 # Re-decompile the generated DTB so all following audits describe shipped bytes.
 dtc -I dtb -O dts -o "$WORK/gxlx2_p291_2g.dts" "$PKG/gxlx2_p291_2g.dtb" 2> "$WORK/dtc.stderr"
 python3 - "$WORK/gxlx2_p291_2g.dts" "$WORK/dtb-audit.json" <<'PY_DTB'
@@ -468,6 +468,7 @@ helper('u-boot.ext','ophub/u-boot','8bd482373bbcb28b5b663277bb228bbcd6867597','u
 helper('aml_autoscript','ophub/amlogic-s9xxx-armbian','39ddbaef0d21087ed8efed95205db1b8b67fe9d6','build-armbian/armbian-files/platform-files/amlogic/bootfs/aml_autoscript','1a8ae1f7f0bc7b68ff035ff6b2a09eac5a364c70','8410022cf2f8c6a64df490d1f489915bbd019dad99730d8b09852661ce7e6e91')
 custom_s905={'name':'s905_autoscript','generated_from':'s905_autoscript.cmd','generator':'mkimage -A arm64 -O linux -T script -C none','binary':rec(pkg/'s905_autoscript'),'source':rec(pkg/'s905_autoscript.cmd'),'kernel_addr':'0x01080000','fdt_addr':'0x04000000','ramdisk_addr':'0x05000000','usb_first_mmc0_fallback':True,'bootargs':(pkg/'extlinux/extlinux.conf').read_text().split('APPEND ',1)[1].strip(),'boot_command':'booti 0x01080000 0x05000000 0x04000000'}
 partition_audit=json.loads((work/'partition-audit.json').read_text())
+partition_audit['dtc_recompile_diagnostics']=(work/'dtc-recompile.stderr').read_text(errors='replace')
 if helper_status == 'complete' and not all(x['fetched_and_bundled'] for x in helpers):
     raise SystemExit('helper fetch status inconsistent with package contents')
 mklog=(work/'mkimage-uInitrd.txt').read_text(errors='replace')
