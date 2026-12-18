@@ -77,6 +77,17 @@ cat > "$WORK/init.c" <<'EOF_C'
 
 static const char banner[] = "=== KERNEL OK: P291 ARM64 4.9.337 BOOTED ===\n";
 
+static void write_all(int fd, const void *data, size_t len) {
+    const char *p = (const char *)data;
+    while (len > 0) {
+        ssize_t n = write(fd, p, len);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) break;
+        p += n;
+        len -= (size_t)n;
+    }
+}
+
 static void make_dir(const char *path, mode_t mode) {
     if (mkdir(path, mode) < 0 && errno != EEXIST) { /* best effort */ }
 }
@@ -84,7 +95,7 @@ static void make_dir(const char *path, mode_t mode) {
 static void say_to(const char *path, const char *text) {
     int fd = open(path, O_WRONLY | O_NOCTTY | O_CLOEXEC);
     if (fd < 0) return;
-    (void)write(fd, text, strlen(text));
+    write_all(fd, text, strlen(text));
     close(fd);
 }
 
@@ -184,17 +195,17 @@ static int mount_usb_once(void) {
 static void append_proc(int out, const char *label, const char *path) {
     char buffer[4096];
     int n = snprintf(buffer, sizeof(buffer), "\n--- %s ---\n", label);
-    if (n > 0) (void)write(out, buffer, (size_t)n);
+    if (n > 0) write_all(out, buffer, (size_t)n);
     int in = open(path, O_RDONLY | O_CLOEXEC);
     if (in < 0) {
         const char missing[] = "(unavailable)\n";
-        (void)write(out, missing, sizeof(missing) - 1);
+        write_all(out, missing, sizeof(missing) - 1);
         return;
     }
     for (;;) {
         ssize_t got = read(in, buffer, sizeof(buffer));
         if (got <= 0) break;
-        (void)write(out, buffer, (size_t)got);
+        write_all(out, buffer, (size_t)got);
     }
     close(in);
 }
@@ -202,7 +213,7 @@ static void append_proc(int out, const char *label, const char *path) {
 static void save_kernel_ok(void) {
     int out = open("/mnt/usb/KERNEL_OK.txt", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     if (out >= 0) {
-        (void)write(out, banner, sizeof(banner) - 1);
+        write_all(out, banner, sizeof(banner) - 1);
         append_proc(out, "proc/version", "/proc/version");
         append_proc(out, "proc/cmdline", "/proc/cmdline");
         append_proc(out, "proc/partitions", "/proc/partitions");
@@ -216,7 +227,7 @@ static void save_kernel_ok(void) {
         int got = klogctl(SYSLOG_ACTION_READ_ALL, buffer, size);
         int logfd = open("/mnt/usb/KERNEL_OK_dmesg.txt", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
         if (logfd >= 0) {
-            if (got > 0) (void)write(logfd, buffer, (size_t)got);
+            if (got > 0) write_all(logfd, buffer, (size_t)got);
             close(logfd);
         }
         free(buffer);
