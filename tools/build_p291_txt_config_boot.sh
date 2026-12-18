@@ -16,6 +16,7 @@ PKG=$WORK/$PACKAGE_NAME
 DIST=${DIST_DIR:-$WORK/dist}
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
+trap 'status=$?; echo "::error title=Package builder failed::line ${BASH_LINENO[0]}: ${BASH_COMMAND} (exit ${status})" >&2; exit "$status"' ERR
 need() { command -v "$1" >/dev/null 2>&1 || fail "missing required command: $1"; }
 for cmd in gh python3 sha256sum mkimage tar; do need "$cmd"; done
 [[ ${GITHUB_REF:-refs/heads/arena/fdde1362-3} == refs/heads/arena/fdde1362-3 ]] || fail "run only on arena/fdde1362-3"
