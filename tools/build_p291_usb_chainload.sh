@@ -5,8 +5,8 @@ IFS=$'\n\t'
 
 REPO=${GITHUB_REPOSITORY:-amirmasoud15/3}
 SOURCE_TAG=p291-lineage17.1-arm64-boot-4.9.337-36
-RELEASE_TAG=p291-arm64-usb-chainload-4.9.337-r3
-PACKAGE_NAME=p291-arm64-usb-chainload-4.9.337-r3
+RELEASE_TAG=p291-arm64-usb-chainload-4.9.337-r4
+PACKAGE_NAME=p291-arm64-usb-chainload-4.9.337-r4
 WORK=${WORK_DIR:-.cache/p291-usb-chainload}
 INPUT=${INPUT_DIR:-$WORK/input}
 DIST=${DIST_DIR:-$WORK/dist}
@@ -245,6 +245,28 @@ PY_KERNEL
 gzip -t "$WORK/Image.gz"
 gzip -dc "$WORK/Image.gz" > "$PKG/Image"
 [[ $(stat -c %s "$PKG/Image") -gt 0 ]] || fail "empty uncompressed Image"
+cp "$PKG/Image" "$PKG/zImage"
+python3 - "$PKG/Image" "$PKG/zImage" "$WORK/kernel-magic-audit.json" <<'PY_KERNEL_MAGIC'
+import hashlib,json,pathlib,sys
+image,zimage,out=map(pathlib.Path,sys.argv[1:])
+def record(p):
+ b=p.read_bytes()
+ if len(b)<60 or b[56:60]!=b'ARMd': raise SystemExit(f'{p.name} is not uncompressed ARM64 Image (ARMd magic missing)')
+ return {'path':p.name,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'magic_ascii':b[56:60].decode('ascii')}
+a=record(image); z=record(zimage)
+if image.read_bytes()!=zimage.read_bytes(): raise SystemExit('zImage is not an exact copy of Image')
+out.write_text(json.dumps({'Image':a,'zImage':z,'zImage_exact_copy_of_Image':True},indent=2)+'\n')
+PY_KERNEL_MAGIC
+mkimage -A arm64 -O linux -T kernel -C gzip -a 0x01080000 -e 0x01080000 -n "Linux-4.9.337" -d "$WORK/Image.gz" "$PKG/uImage" >/dev/null
+mkimage -A arm64 -O linux -T kernel -C none -a 0x01080000 -e 0x01080000 -n "Linux-4.9.337" -d "$PKG/Image" "$PKG/uImage-raw" >/dev/null
+mkimage -l "$PKG/uImage" > "$WORK/mkimage-uImage.txt"
+mkimage -l "$PKG/uImage-raw" > "$WORK/mkimage-uImage-raw.txt"
+grep -Eiq 'AArch64|ARM64' "$WORK/mkimage-uImage.txt" || fail "uImage is not identified as ARM64"
+grep -Eiq 'AArch64|ARM64' "$WORK/mkimage-uImage-raw.txt" || fail "uImage-raw is not identified as ARM64"
+grep -Eiq 'kernel' "$WORK/mkimage-uImage.txt" || fail "uImage header is not a kernel image"
+grep -Eiq 'kernel' "$WORK/mkimage-uImage-raw.txt" || fail "uImage-raw header is not a kernel image"
+grep -Eiq 'gzip|compressed' "$WORK/mkimage-uImage.txt" || fail "uImage is not identified as gzip-compressed"
+grep -Eiq 'uncompressed|none' "$WORK/mkimage-uImage-raw.txt" || fail "uImage-raw is not identified as uncompressed"
 
 # Normalize a gzip or raw newc ramdisk for legacy uInitrd. Empty input is represented
 # safely as an empty gzip stream and explicitly marked non-bootable in the audit.
@@ -434,18 +456,33 @@ if result['root_amlogic_dt_id'] != 'gxlx2_p291_2g':
 PY_DTB
 
 cat > "$PKG/extlinux/extlinux.conf" <<'EOF'
-DEFAULT p291-android-arm64
+DEFAULT p291-zImage
 TIMEOUT 10
-LABEL p291-android-arm64
+LABEL p291-zImage
+  LINUX /zImage
+  INITRD /uInitrd
+  FDT /gxlx2_p291_2g.dtb
+  APPEND console=ttyS0,115200n8 console=tty0 earlycon=aml_uart,0xc81004c0 no_console_suspend ignore_loglevel loglevel=8 keep_bootcon panic=30 androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x10000 ramoops.console_size=0x40000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz
+LABEL p291-Image
   LINUX /Image
+  INITRD /uInitrd
+  FDT /gxlx2_p291_2g.dtb
+  APPEND console=ttyS0,115200n8 console=tty0 earlycon=aml_uart,0xc81004c0 no_console_suspend ignore_loglevel loglevel=8 keep_bootcon panic=30 androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x10000 ramoops.console_size=0x40000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz
+LABEL p291-uImage-gz
+  LINUX /uImage
+  INITRD /uInitrd
+  FDT /gxlx2_p291_2g.dtb
+  APPEND console=ttyS0,115200n8 console=tty0 earlycon=aml_uart,0xc81004c0 no_console_suspend ignore_loglevel loglevel=8 keep_bootcon panic=30 androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x10000 ramoops.console_size=0x40000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz
+LABEL p291-uImage-raw
+  LINUX /uImage-raw
   INITRD /uInitrd
   FDT /gxlx2_p291_2g.dtb
   APPEND console=ttyS0,115200n8 console=tty0 earlycon=aml_uart,0xc81004c0 no_console_suspend ignore_loglevel loglevel=8 keep_bootcon panic=30 androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x10000 ramoops.console_size=0x40000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz
 EOF
 ! grep -Eiq 'root=/dev/sda1' "$PKG/extlinux/extlinux.conf" || fail "forbidden root=/dev/sda1 present"
 
-# Fetch and pin upstream Armbian Amlogic helpers. All three are bundled only as
-# a complete set; on any fetch/integrity failure, README contains exact manual steps.
+# Fetch and pin upstream U-Boot/Armbian chainload helpers. Both are bundled only
+# as a complete set; on any fetch/integrity failure, README contains manual steps.
 fetch_pinned_blob() {
   local repo=$1 path=$2 commit=$3 blob=$4 destination=$5 temporary="$5.part"
   if gh api -H 'Accept: application/vnd.github.raw' "repos/$repo/contents/$path?ref=$commit" > "$temporary" 2>/dev/null; then
@@ -463,32 +500,89 @@ if ! fetch_pinned_blob "$ARMBIAN_REPO" "$AML_PATH" "$ARMBIAN_COMMIT" "$AML_BLOB"
 if [[ $helper_status != complete ]]; then
   rm -f "$PKG/u-boot.ext" "$PKG/aml_autoscript"
 fi
-cat > "$PKG/s905_autoscript.cmd" <<'EOF'
+BOOTARGS='console=ttyS0,115200n8 console=tty0 earlycon=aml_uart,0xc81004c0 no_console_suspend ignore_loglevel loglevel=8 keep_bootcon panic=30 androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x10000 ramoops.console_size=0x40000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz'
+write_script_header() {
+  cat <<EOF_SCRIPT_HEADER
 setenv kernel_addr_r 0x01080000
 setenv fdt_addr_r 0x04000000
 setenv ramdisk_addr_r 0x05000000
-setenv bootargs 'console=ttyS0,115200n8 console=tty0 earlycon=aml_uart,0xc81004c0 no_console_suspend ignore_loglevel loglevel=8 keep_bootcon panic=30 androidboot.hardware=amlogic androidboot.selinux=permissive androidboot.dtbo_idx=0 ramoops.pstore_en=1 ramoops.record_size=0x10000 ramoops.console_size=0x40000 logo=osd0,loaded,0x3d800000,720p50hz vout=720p50hz,enable hdmimode=720p50hz'
+setenv bootargs '$BOOTARGS'
 setenv bootdev ''
 if usb start; then
-  if fatload usb 0 ${kernel_addr_r} Image && fatload usb 0 ${fdt_addr_r} gxlx2_p291_2g.dtb && fatload usb 0 ${ramdisk_addr_r} uInitrd; then
+  if fatload usb 0 \${fdt_addr_r} gxlx2_p291_2g.dtb && fatload usb 0 \${ramdisk_addr_r} uInitrd; then
     setenv bootdev usb
   fi
 fi
-if test -z "${bootdev}"; then
-  mmc dev 0 || exit
-  fatload mmc 0 ${kernel_addr_r} Image || exit
-  fatload mmc 0 ${fdt_addr_r} gxlx2_p291_2g.dtb || exit
-  fatload mmc 0 ${ramdisk_addr_r} uInitrd || exit
+if test -z "\${bootdev}"; then
+  if mmc dev 0 && fatload mmc 0 \${fdt_addr_r} gxlx2_p291_2g.dtb && fatload mmc 0 \${ramdisk_addr_r} uInitrd; then
+    setenv bootdev mmc
+  else
+    echo 'No usable DTB and uInitrd on USB or mmc 0'
+    exit
+  fi
 fi
-booti 0x01080000 0x05000000 0x04000000
-EOF
-mkimage -A arm64 -O linux -T script -C none -d "$PKG/s905_autoscript.cmd" "$PKG/s905_autoscript" >/dev/null
-[[ -s "$PKG/s905_autoscript" ]] || fail "mkimage failed to create custom s905_autoscript"
-EXPECTED_BOOTARGS=$(sed -n 's/^  APPEND //p' "$PKG/extlinux/extlinux.conf")
+EOF_SCRIPT_HEADER
+}
+compile_script() {
+  local rel=$1 cmd=$2
+  mkimage -A arm64 -O linux -T script -C none -d "$cmd" "$PKG/$rel" >/dev/null
+  [[ -s "$PKG/$rel" ]] || fail "mkimage failed to create $rel"
+  mkimage -l "$PKG/$rel" > "$WORK/$(basename "$rel").mkimage.txt"
+  grep -Eiq 'script' "$WORK/$(basename "$rel").mkimage.txt" || fail "$rel is not a U-Boot script image"
+}
+write_mode_script() {
+  local rel=$1 kernel=$2 method=$3 cmd="$PKG/$1.cmd"
+  mkdir -p "$(dirname "$PKG/$rel")"
+  { write_script_header; } > "$cmd"
+  if [[ $method == bootm ]]; then
+    cat >> "$cmd" <<EOF_MODE
+if fatload \${bootdev} 0 \${kernel_addr_r} $kernel && iminfo \${kernel_addr_r}; then
+  bootm \${kernel_addr_r} \${ramdisk_addr_r} \${fdt_addr_r}
+fi
+echo 'Selected kernel failed to load or validate'
+EOF_MODE
+  else
+    cat >> "$cmd" <<EOF_MODE
+if fatload \${bootdev} 0 \${kernel_addr_r} $kernel; then
+  booti \${kernel_addr_r} \${ramdisk_addr_r} \${fdt_addr_r}
+fi
+echo 'Selected kernel failed to load or validate'
+EOF_MODE
+  fi
+  compile_script "$rel" "$cmd"
+}
+mkdir -p "$PKG/boot_modes"
+write_mode_script boot_modes/s905_autoscript_1_Image Image booti
+write_mode_script boot_modes/s905_autoscript_2_zImage zImage booti
+write_mode_script boot_modes/s905_autoscript_3_uImage_gz uImage bootm
+write_mode_script boot_modes/s905_autoscript_4_uImage_raw uImage-raw bootm
+cat > "$PKG/s905_autoscript.cmd" <<EOF_DEFAULT_SCRIPT
+$(write_script_header)
+# Try zImage, then Image, then the two legacy uImage containers.
+if fatload \${bootdev} 0 \${kernel_addr_r} zImage; then
+  booti \${kernel_addr_r} \${ramdisk_addr_r} \${fdt_addr_r}
+fi
+if fatload \${bootdev} 0 \${kernel_addr_r} Image; then
+  booti \${kernel_addr_r} \${ramdisk_addr_r} \${fdt_addr_r}
+fi
+if fatload \${bootdev} 0 \${kernel_addr_r} uImage && iminfo \${kernel_addr_r}; then
+  bootm \${kernel_addr_r} \${ramdisk_addr_r} \${fdt_addr_r}
+fi
+if fatload \${bootdev} 0 \${kernel_addr_r} uImage-raw && iminfo \${kernel_addr_r}; then
+  bootm \${kernel_addr_r} \${ramdisk_addr_r} \${fdt_addr_r}
+fi
+echo 'All four kernel formats failed to load or validate'
+EOF_DEFAULT_SCRIPT
+compile_script s905_autoscript "$PKG/s905_autoscript.cmd"
+EXPECTED_BOOTARGS=$BOOTARGS
+grep -Fqx "  APPEND $EXPECTED_BOOTARGS" "$PKG/extlinux/extlinux.conf" || fail "extlinux bootargs differ from requested verbose command line"
+grep -Fxq 'DEFAULT p291-zImage' "$PKG/extlinux/extlinux.conf" || fail "extlinux default is not p291-zImage"
+[[ $(grep -c '^LABEL ' "$PKG/extlinux/extlinux.conf") == 4 ]] || fail "extlinux.conf must have exactly four kernel labels"
+[[ $(grep -c '^  APPEND ' "$PKG/extlinux/extlinux.conf") == 4 ]] || fail "extlinux entries must all carry the verbose bootargs"
 grep -Fqx "setenv bootargs '$EXPECTED_BOOTARGS'" "$PKG/s905_autoscript.cmd" || fail "U-Boot script bootargs differ from extlinux reference"
-grep -Fqx 'booti 0x01080000 0x05000000 0x04000000' "$PKG/s905_autoscript.cmd" || fail "U-Boot script booti addresses are incorrect"
-mkimage -l "$PKG/s905_autoscript" > "$WORK/mkimage-s905-autoscript.txt"
-grep -Eiq 'script' "$WORK/mkimage-s905-autoscript.txt" || fail "custom s905_autoscript header is not a script"
+grep -Fq 'booti ${kernel_addr_r} ${ramdisk_addr_r} ${fdt_addr_r}' "$PKG/s905_autoscript.cmd" || fail "default script lacks booti fallback"
+grep -Fq 'bootm ${kernel_addr_r} ${ramdisk_addr_r} ${fdt_addr_r}' "$PKG/s905_autoscript.cmd" || fail "default script lacks bootm fallback"
+[[ $(grep -Fc 'fatload ${bootdev} 0 ${kernel_addr_r}' "$PKG/s905_autoscript.cmd") == 4 ]] || fail "default script does not try exactly four kernel files"
 
 cat > "$PKG/USB_BOOT_README.txt" <<EOF
 P291 USB ARM64 chainload package — experimental / not hardware-validated
@@ -501,9 +595,13 @@ Purpose
 
 USB root layout (copy the CONTENTS of this package directory to the FAT32 root):
   /Image
+  /zImage
+  /uImage
+  /uImage-raw
   /uInitrd
   /gxlx2_p291_2g.dtb
   /extlinux/extlinux.conf
+  /boot_modes/<compiled script> and matching .cmd source
   /u-boot.ext                 (when present)
   /aml_autoscript             (when present)
   /s905_autoscript            (custom ARM64 boot script)
@@ -517,11 +615,27 @@ Boot procedure
      power. Keep the button held until the device shows the documented multiboot
      indication/reboot, then release it. Button location/timing is board-specific;
      do not probe unknown pins.
-  3. Capture UART from power-on at 115200 8N1. The USB chainloader should select
-     u-boot.ext and the custom s905_autoscript load Image, uInitrd, and DTB
-     (USB first, then mmc 0 fallback). extlinux.conf is included as reference.
-  4. Android init is expected to mount the existing eMMC partitions using its
-     fstab. extlinux.conf intentionally has no root=/dev/sda1.
+  3. Capture UART from power-on at 115200 8N1. u-boot.ext loads root
+     s905_autoscript; by default it tries zImage/Image with booti, then uImage
+     and uImage-raw with bootm. Shared DTB/uInitrd are loaded USB-first, with
+     mmc 0 fallback if those files are unavailable. extlinux.conf is a reference.
+  4. Android init is expected to mount existing eMMC partitions using its fstab.
+     extlinux.conf intentionally has no root=/dev/sda1.
+
+Kernel-format quick swap
+  A kernel panic after boot starts cannot return to U-Boot for automatic fallback.
+  Power off, then on a computer copy the selected compiled file from boot_modes/
+  over the USB root's s905_autoscript (keep that exact destination name, no suffix).
+  Matching .cmd files are readable source only. Reinsert and power on to test.
+
+  Mode                         Compiled file to copy to root s905_autoscript
+  Image, booti                 boot_modes/s905_autoscript_1_Image
+  zImage, booti                boot_modes/s905_autoscript_2_zImage
+  gzip uImage, bootm           boot_modes/s905_autoscript_3_uImage_gz
+  raw uImage, bootm             boot_modes/s905_autoscript_4_uImage_raw
+
+  Restore the automatic zImage -> Image -> uImage -> uImage-raw sequence by
+  copying the package-root s905_autoscript back to the USB root.
 
 USB log collection
   The initrd hook starts at post-fs and is best-effort: it waits up to 8 seconds
@@ -597,7 +711,21 @@ def helper(name, repo, commit, path, blob, expected_sha256):
     helpers.append(row)
 helper('u-boot.ext','ophub/u-boot','8bd482373bbcb28b5b663277bb228bbcd6867597','u-boot/amlogic/overload/u-boot-s905x-s912.bin','a8cecaab64af337816daff24d35c2c54c7baef5a','207cdbe16145bea4602d62cde4c5e1083f30c5742beef714bec259d15c94545c')
 helper('aml_autoscript','ophub/amlogic-s9xxx-armbian','39ddbaef0d21087ed8efed95205db1b8b67fe9d6','build-armbian/armbian-files/platform-files/amlogic/bootfs/aml_autoscript','1a8ae1f7f0bc7b68ff035ff6b2a09eac5a364c70','8410022cf2f8c6a64df490d1f489915bbd019dad99730d8b09852661ce7e6e91')
-custom_s905={'name':'s905_autoscript','generated_from':'s905_autoscript.cmd','generator':'mkimage -A arm64 -O linux -T script -C none','binary':rec(pkg/'s905_autoscript'),'source':rec(pkg/'s905_autoscript.cmd'),'kernel_addr':'0x01080000','fdt_addr':'0x04000000','ramdisk_addr':'0x05000000','usb_first_mmc0_fallback':True,'bootargs':(pkg/'extlinux/extlinux.conf').read_text().split('APPEND ',1)[1].strip(),'boot_command':'booti 0x01080000 0x05000000 0x04000000','mkimage_l_output':(work/'mkimage-s905-autoscript.txt').read_text(errors='replace')}
+kernel_magic=json.loads((work/'kernel-magic-audit.json').read_text())
+image_end=0x01080000+(pkg/'Image').stat().st_size
+if image_end > 0x04000000: raise SystemExit('uncompressed kernel overlaps the FDT load address')
+kernel_formats={
+ 'Image':{'file':rec(pkg/'Image'),'boot_command':'booti','magic':kernel_magic['Image']['magic_ascii']},
+ 'zImage':{'file':rec(pkg/'zImage'),'boot_command':'booti','magic':kernel_magic['zImage']['magic_ascii'],'exact_copy_of':'Image'},
+ 'uImage':{'file':rec(pkg/'uImage'),'boot_command':'bootm','compression':'gzip','mkimage_l_output':(work/'mkimage-uImage.txt').read_text(errors='replace')},
+ 'uImage-raw':{'file':rec(pkg/'uImage-raw'),'boot_command':'bootm','compression':'none','mkimage_l_output':(work/'mkimage-uImage-raw.txt').read_text(errors='replace')}
+}
+mode_table=[('s905_autoscript_1_Image','Image','booti'),('s905_autoscript_2_zImage','zImage','booti'),('s905_autoscript_3_uImage_gz','uImage','bootm'),('s905_autoscript_4_uImage_raw','uImage-raw','bootm')]
+boot_modes=[]
+for name,kernel_name,method in mode_table:
+    binary=pkg/'boot_modes'/name; source_cmd=pkg/'boot_modes'/(name+'.cmd')
+    boot_modes.append({'name':name,'kernel':kernel_name,'method':method,'compiled':rec(binary),'source':rec(source_cmd),'mkimage_l_output':(work/(name+'.mkimage.txt')).read_text(errors='replace')})
+custom_s905={'name':'s905_autoscript','generated_from':'s905_autoscript.cmd','generator':'mkimage -A arm64 -O linux -T script -C none','binary':rec(pkg/'s905_autoscript'),'source':rec(pkg/'s905_autoscript.cmd'),'kernel_addr':'0x01080000','fdt_addr':'0x04000000','ramdisk_addr':'0x05000000','usb_first_mmc0_fallback_for_common_files':True,'fallback_order':['zImage: booti','Image: booti','uImage: iminfo + bootm','uImage-raw: iminfo + bootm'],'bootargs':next(line.split('APPEND ',1)[1].strip() for line in (pkg/'extlinux/extlinux.conf').read_text().splitlines() if line.startswith('  APPEND ')),'mkimage_l_output':(work/'s905_autoscript.mkimage.txt').read_text(errors='replace')}
 partition_audit=json.loads((work/'partition-audit.json').read_text())
 partition_audit['dtc_recompile_diagnostics']=(work/'dtc-recompile.stderr').read_text(errors='replace')
 if helper_status == 'complete' and not all(x['fetched_and_bundled'] for x in helpers):
@@ -607,13 +735,14 @@ files=[]
 for p in sorted(pkg.rglob('*')):
     if p.is_file() and p.name not in ('audit-usb-boot.json','SHA256SUMS'):
         files.append(rec(p))
-audit={'schema_version':1,'package': 'p291-arm64-usb-chainload-4.9.337-r3','source':source,
-       'outputs':{'Image':rec(pkg/'Image'),'Image_gz_source_facts':kernel,
+audit={'schema_version':1,'package': 'p291-arm64-usb-chainload-4.9.337-r4','source':source,
+       'outputs':{'Image':rec(pkg/'Image'),'zImage':rec(pkg/'zImage'),'uImage':rec(pkg/'uImage'),'uImage-raw':rec(pkg/'uImage-raw'),'Image_gz_source_facts':kernel,
                   'uInitrd':rec(pkg/'uInitrd'),'ramdisk':ramdisk,
                   'dtb':rec(pkg/'gxlx2_p291_2g.dtb'),'extlinux_conf':rec(pkg/'extlinux/extlinux.conf'),
                   'extlinux_root_sda1_present':False,'mkimage_l_uInitrd':mklog},
        'embedded_dtb_crosscheck':embedded_dtb,'dtb_audit':dtb_audit,'partitions':partition_audit,
-       'custom_s905_autoscript':custom_s905,
+       'kernel_formats':kernel_formats,'safe_load_addresses':{'kernel':'0x01080000','image_end_exclusive':hex(image_end),'fdt':'0x04000000','ramdisk':'0x05000000','kernel_fdt_non_overlap':True},
+       'boot_modes':boot_modes,'default_boot_script':custom_s905,
        'armbian_helpers':{'fetch_status':helper_status,'items':helpers,
                           'manual_steps_included_in_readme':helper_status!='complete'},
        'package_files':files,'device_written':False,'hardware_tested':False,
@@ -645,7 +774,7 @@ if gh release view "$RELEASE_TAG" --repo "$REPO" >/dev/null 2>&1; then
 else
   gh release create "$RELEASE_TAG" --repo "$REPO" \
     "$DIST/$PACKAGE_NAME.tar.gz" "$DIST/audit-usb-boot.json" "$DIST/SHA256SUMS" \
-    --title "P291 ARM64 USB chainload (4.9.337-r3)" \
-    --notes "Experimental FAT32 USB chainload package using Armbian Amlogic reset-button multiboot. Adds best-effort boot/pstore/dmesg/logcat capture under the USB root /logs/ directory. Android partitions stay on eMMC. Static audit only, not device-tested. aml_autoscript may persist a U-Boot environment change; read USB_BOOT_README.txt before use."
+    --title "P291 ARM64 USB chainload (4.9.337-r4)" \
+    --notes "Experimental FAT32 USB chainload test package using Armbian Amlogic reset-button multiboot. Includes Image, zImage, gzip uImage, raw uImage, four ready-to-swap scripts, and automatic load/header fallback. Preserves best-effort boot/pstore/dmesg/logcat capture under /logs/. Android partitions stay on eMMC. Static audit only, not device-tested. Read USB_BOOT_README.txt before use."
 fi
 echo "Published release: https://github.com/$REPO/releases/tag/$RELEASE_TAG"
