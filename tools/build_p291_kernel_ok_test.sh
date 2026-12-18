@@ -258,7 +258,11 @@ int main(void) {
 EOF_C
 
 mkdir -p "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/mnt" "$ROOTFS/tmp"
-aarch64-linux-gnu-gcc -static -Os -s -Wall -Wextra -Werror -o "$ROOTFS/init" "$WORK/init.c"
+if ! aarch64-linux-gnu-gcc -static -Os -s -Wall -Wextra -Werror -o "$ROOTFS/init" "$WORK/init.c" > "$WORK/init-compile.log" 2>&1; then
+  compiler_details=$(tr '\n' ';' < "$WORK/init-compile.log")
+  echo "::error title=Static AArch64 compilation failed::$compiler_details" >&2
+  fail "static AArch64 /init compilation failed"
+fi
 aarch64-linux-gnu-readelf -l "$ROOTFS/init" > "$WORK/init-program-headers.txt"
 ! grep -q 'INTERP' "$WORK/init-program-headers.txt" || fail "init has a dynamic interpreter; static binary required"
 chmod 0755 "$ROOTFS/init"
