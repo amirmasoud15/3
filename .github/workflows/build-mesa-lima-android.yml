@@ -34,7 +34,7 @@ jobs:
       - name: Install Meson 1.4+
         run: |
           python3 -m venv "$RUNNER_TEMP/meson-venv"
-          "$RUNNER_TEMP/meson-venv/bin/pip" install 'meson>=1.4,<2'
+          "$RUNNER_TEMP/meson-venv/bin/pip" install 'meson>=1.4,<2' packaging Mako PyYAML
           echo "$RUNNER_TEMP/meson-venv/bin" >> "$GITHUB_PATH"
 
       - name: Install Android NDK r26d
