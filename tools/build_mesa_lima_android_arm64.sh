@@ -153,11 +153,20 @@ strings "$PKG/lib64/dri/libgallium_dri.so" | grep -qi kmsro || fail "kmsro strin
 {
   echo '===== DRI dynamic symbols'
   "$NM" -D "$PKG/lib64/dri/libgallium_dri.so" | grep -E '__driDriverGetExtensions_(lima|kmsro)|__driDriverGetExtensions' || true
-  echo '===== EGL/GLES dynamic symbols'
+  echo '===== EGL dynamic symbols'
   "$NM" -D "$PKG/lib64/egl/libEGL_mesa.so" | grep -E ' egl(GetDisplay|Initialize|GetProcAddress)$' || true
+  echo '===== GLES1 dynamic symbols'
   "$NM" -D "$PKG/lib64/egl/libGLESv1_CM_mesa.so" | grep -E ' gl(AlphaFunc|Clear)$' || true
+  echo '===== GLES2 dynamic symbols'
   "$NM" -D "$PKG/lib64/egl/libGLESv2_mesa.so" | grep -E ' gl(BindBuffer|Clear)$' || true
 } | tee -a "$REPORT"
+for pair in \
+  "$PKG/lib64/egl/libEGL_mesa.so|eglGetDisplay" \
+  "$PKG/lib64/egl/libGLESv1_CM_mesa.so|glAlphaFunc" \
+  "$PKG/lib64/egl/libGLESv2_mesa.so|glBindBuffer"; do
+  lib=${pair%%|*}; symbol=${pair#*|}
+  "$NM" -D "$lib" | grep -Eq "[[:space:]]${symbol}$" || fail "required exported symbol missing: $symbol in $lib"
+done
 
 # Do not ship GloDroid's wrapper/gralloc, and do not rename/patch SONAMEs.
 [[ ! -e "$PKG/lib64/libgbm_mesa_wrapper.so" ]] || fail "unexpected wrapper in package"
@@ -173,4 +182,18 @@ echo "===== archive checksum"
 cat "$ARCHIVE.sha256"
 echo "===== full verification report: $REPORT"
 cat "$REPORT"
+if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
+  {
+    echo '## Mesa Lima/KMSRO Android arm64 build verification'
+    echo
+    echo 'The complete `file`, ELF header/dynamic dependency, Gallium string, and exported-symbol checks follow.'
+    echo
+    echo '```text'
+    cat "$REPORT"
+    echo '```'
+    echo
+    archive_sha=$(cut -d' ' -f1 "$ARCHIVE.sha256")
+    echo "Package: \`mesa-lima-android-arm64.tar.gz\`; SHA-256: $archive_sha."
+  } >> "$GITHUB_STEP_SUMMARY"
+fi
 echo "PACKAGE=$ARCHIVE"
