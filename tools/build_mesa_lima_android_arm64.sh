@@ -25,11 +25,11 @@ trap 'status=$?; echo "::error title=Mesa Android command failed::line ${BASH_LI
 for c in git meson ninja pkg-config python3 file strings tar sha256sum; do
   command -v "$c" >/dev/null 2>&1 || fail "missing host tool: $c"
 done
-for c in aarch64-linux-android${API}-clang aarch64-linux-android${API}-clang++ \
-         aarch64-linux-android-ar aarch64-linux-android-strip; do
+for c in aarch64-linux-android${API}-clang aarch64-linux-android${API}-clang++; do
   [[ -x "$TOOL/$c" ]] || fail "missing NDK tool: $TOOL/$c"
 done
-[[ -x "$READELF" && -x "$NM" ]] || fail "NDK llvm-readelf/llvm-nm missing under $TOOL"
+[[ -x "$TOOL/llvm-ar" && -x "$TOOL/llvm-strip" && -x "$READELF" && -x "$NM" ]] || \
+  fail "NDK llvm-ar/llvm-strip/llvm-readelf/llvm-nm missing under $TOOL"
 
 rm -rf "$WORK"
 mkdir -p "$WORK"
@@ -40,8 +40,8 @@ cat > "$WORK/android-aarch64.ini" <<EOF_CROSS
 [binaries]
 c = '$TOOL/aarch64-linux-android${API}-clang'
 cpp = ['$TOOL/aarch64-linux-android${API}-clang++', '-static-libstdc++']
-ar = '$TOOL/aarch64-linux-android-ar'
-strip = '$TOOL/aarch64-linux-android-strip'
+ar = '$TOOL/llvm-ar'
+strip = '$TOOL/llvm-strip'
 pkgconfig = '/usr/bin/pkg-config'
 
 [host_machine]
