@@ -123,8 +123,12 @@ def validate_target_dtb(dtb, target):
     if len(memory_nodes) != 1 or len(memory_nodes[0].get("reg", b"")) != 16:
         raise ValueError("Target DTB must contain one 64-bit memory reg tuple")
     base, size = struct.unpack(">QQ", memory_nodes[0]["reg"])
-    if base != 0 or size < 0x70000000:
-        raise ValueError("Target DTB memory range does not describe the expected 2-GiB-class board")
+    allowed_memory_maps = {
+        (0x00000000, 0x78000000),  # earlier 1.875-GiB P291 candidate
+        (0x00100000, 0x7FF00000),  # factory-derived P291 2-GiB usable interval
+    }
+    if (base, size) not in allowed_memory_maps:
+        raise ValueError("Target DTB memory tuple is not one of the explicitly reviewed P291/2G maps")
     for part in ("system", "vendor", "odm", "product"):
         path = f"/firmware/android/fstab/{part}"
         props = nodes.get(path, {})

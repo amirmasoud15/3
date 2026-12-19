@@ -7,13 +7,14 @@ preflight. During build, data is copied to a private temporary file, checked as
 ext4, safely shrunk with e2fsck/resize2fs, and inserted only if all checks pass.
 """
 from __future__ import annotations
-import argparse, contextlib, gzip, hashlib, json, lzma, os, shutil, stat, struct, subprocess, sys, tempfile
+import argparse, contextlib, gzip, hashlib, json, lzma, os, re, shutil, stat, struct, subprocess, sys, tempfile
 from pathlib import Path
 
 CHUNK = 4 * 1024 * 1024
 VERSION = "emmc-mpt-remapper-1.0"
 RELEASE_HASHES = {
-    "boot": "0a463b6c4a6be62c6c053f4321ab6a8c4af239544a22f3fd249ded1d32123319",
+    # Draft boot with the factory-derived P291/2G ARM64 DTB; still untested on hardware.
+    "boot": "323d5eb3479d43f6328c18839efe8e88ed5b1df26be33e72c8a41de76872c7aa",
     "vendor": "58d32570838e50e2d2c1064252dc9cb5a273869966a97fa7c5f612f0b8a433e6",
     "system": "e56bd765069603ff317ce3f9e6ef9ae1ca6939b5ac136290bfc635f11336fca8",
 }
@@ -221,6 +222,53 @@ def skip_source(src,n):
         if not b:raise Stop("truncated source while skipping old partition")
         n-=len(b)
 
+def update_embedded_dtb(raw_image):
+    """Regenerate all reserved-partition DTB partition nodes from the target EPT."""
+    if not shutil.which("ampart"):
+        raise Stop("ampart is required to update/verify the reserved multi-DTB entries")
+    run_tool(["ampart", "--content", "disk", "--strict-device", "--mode", "etod", str(raw_image)])
+    report = run_tool(["ampart", "--content", "disk", "--strict-device", "--mode", "webreport", str(raw_image)])
+    # The reserved DTB contains three board entries. Require every one to expose
+    # the target sizes; otherwise never publish a mismatched disk image.
+    boots = len(re.findall(r"\bboot\s+1e00000\s+\(\s*30\.00M\)", report))
+    systems = len(re.findall(r"\bsystem\s+c0000000\s+\(\s*3\.00G\)", report))
+    if boots < 3 or systems < 3:
+        raise Stop(f"ampart did not verify all 3 DTBs at boot=30MiB/system=3GiB (boot={boots}, system={systems})")
+    return {"method": "ampart-etod", "multi_dtb_entries_verified": 3,
+            "boot_bytes": 31457280, "system_bytes": 3221225472}
+
+def patch_embedded_dtb(gzip_image, workdir):
+    """Patch DTB nodes in a scratch raw copy, then replace gzip_image atomically."""
+    raw = workdir / (gzip_image.name + ".dtb.raw")
+    compressed = workdir / (gzip_image.name + ".dtb.gz.partial")
+    if raw.exists() or compressed.exists():
+        raise Stop("refusing to overwrite DTB patch temporary files")
+    try:
+        with raw.open("xb") as out, raw_stream(gzip_image) as src:
+            shutil.copyfileobj(src, out, length=CHUNK)
+            out.flush(); os.fsync(out.fileno())
+        if raw.stat().st_size != norm(TARGET)[0]:
+            raise Stop("scratch raw image size mismatch before DTB update")
+        dtb_report = update_embedded_dtb(raw)
+        with raw.open("rb") as src, compressed.open("xb") as out:
+            with gzip.GzipFile(filename="", mode="wb", fileobj=out, compresslevel=1, mtime=0) as gz:
+                shutil.copyfileobj(src, gz, length=CHUNK)
+            out.flush(); os.fsync(out.fileno())
+        # Validate the new gzip stream before replacing the first candidate.
+        with raw_stream(compressed) as verify:
+            total = 0
+            while True:
+                block = verify.read(CHUNK)
+                if not block: break
+                total += len(block)
+            if total != norm(TARGET)[0]:
+                raise Stop("DTB-patched gzip readback size mismatch")
+        os.replace(compressed, gzip_image)
+        return dtb_report
+    finally:
+        raw.unlink(missing_ok=True)
+        compressed.unlink(missing_ok=True)
+
 def build(input_path,outpath,old,new,images,dataimg,mpt_bytes,source_bytes,source_identity):
     if not outpath.name.endswith(".img.gz") or not outpath.parent.is_dir():raise Stop("output must be a new .img.gz in an existing directory")
     report_path=outpath.with_name(outpath.name+".REPORT.json");sums_path=outpath.with_name(outpath.name+".SHA256SUMS")
@@ -248,6 +296,7 @@ def build(input_path,outpath,old,new,images,dataimg,mpt_bytes,source_bytes,sourc
               patch=(norm(TARGET)[1],mpt_bytes) if name=="reserved" else None
               emit_source(gz,src,a["size_bytes"],h,"partition:"+name,segments,patch)
          if h["pos"]!=norm(TARGET)[0]:raise Stop("remapped output does not equal target eMMC capacity")
+      dtb_report = patch_embedded_dtb(partial, outpath.parent)
       # Full decompression validates gzip CRC and each relocated segment.
       hashes={x["name"]:hashlib.sha256() for x in segments};total=0;whole=hashlib.sha256();mpt=bytearray();mptoff=norm(TARGET)[1];mptsize=len(mpt_bytes)
       with raw_stream(partial) as stream:
@@ -263,13 +312,16 @@ def build(input_path,outpath,old,new,images,dataimg,mpt_bytes,source_bytes,sourc
         total+=len(b)
       if total!=norm(TARGET)[0]:raise Stop("output raw size mismatch")
       for seg in segments:
+       # reserved is intentionally rewritten by ampart-etod; its MPT and all
+       # three DTB partition tables are validated independently below.
+       if seg["name"] == "partition:reserved": continue
        if hashes[seg["name"]].hexdigest()!=seg["sha256"]:raise Stop("output readback mismatch: "+seg["name"])
       target_report=mpt_parse(bytes(mpt),TARGET,total)
       current=os.stat(input_path,follow_symlinks=False)
       if (current.st_ino,current.st_size,current.st_mtime_ns,current.st_ctime_ns)!=source_identity:
        raise Stop("source backup changed while the new dump was being built")
       outsha=sha_file(partial)
-      report={"status":"created-unverified-on-device","output":str(outpath),"output_sha256":outsha,"target_mpt":target_report,"input":source_bytes,"segments_verified":len(segments),"data_filesystem_shrunk_on_temporary_copy":source_bytes["data_resize"]["filesystem_resized"],"source_modified":False,"device_written":False,"device_tested":False,"ready_for_flash":False}
+      report={"status":"created-unverified-on-device","output":str(outpath),"output_sha256":outsha,"target_mpt":target_report,"embedded_dtb":dtb_report,"input":source_bytes,"segments_verified":len(segments)-1,"data_filesystem_shrunk_on_temporary_copy":source_bytes["data_resize"]["filesystem_resized"],"source_modified":False,"device_written":False,"device_tested":False,"ready_for_flash":False}
       report_partial.write_text(json.dumps(report,indent=2)+"\n")
       sums_partial.write_text(f"{outsha}  {outpath.name}\n")
       published=[]
@@ -299,9 +351,12 @@ def main():
    if sha_file(path)!=RELEASE_HASHES[key]:raise Stop(f"{key} release SHA-256 mismatch")
   if not shutil.which("e2fsck") or not shutil.which("resize2fs") or not shutil.which("dumpe2fs") or not shutil.which("debugfs"):
    raise Stop("install e2fsprogs (e2fsck, resize2fs, dumpe2fs, debugfs) first")
+  if a.build and not shutil.which("ampart"):
+   raise Stop("ampart is required to rewrite and verify all reserved multi-DTB partition nodes")
   outdir=a.output.parent if a.output else Path("/ddbr")
   if not outdir.is_dir():raise Stop("working/output directory does not exist")
   need=norm(SOURCE)[0]+old["data"]["size_bytes"]+sum(new[k]["size_bytes"] for k in ("boot","vendor","system"))+1024**3
+  if a.build: need += norm(TARGET)[0]+1024**3  # scratch raw image for offline ampart DTB update
   if shutil.disk_usage(outdir).free<need:raise Stop(f"need at least {need} free bytes on work/output filesystem")
   with tempfile.TemporaryDirectory(prefix="emmc-remap-",dir=outdir) as td:
    work=Path(td);datafile,vendorfile,backup_report=prepare_input(a.input,work,old)

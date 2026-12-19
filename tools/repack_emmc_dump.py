@@ -19,10 +19,12 @@ import hashlib
 import json
 import lzma
 import os
+import re
 from pathlib import Path
 import shutil
 import stat
 import struct
+import subprocess
 import sys
 import tempfile
 from typing import BinaryIO, Iterator
@@ -32,19 +34,45 @@ XZ_MAGIC = b"\xfd7zXZ\x00"
 GZIP_MAGIC = b"\x1f\x8b"
 ANDROID_BOOT_MAGIC = b"ANDROID!"
 EXT4_MAGIC = b"\x53\xef"
-VERSION = "repack-emmc-dump-1.0"
+VERSION = "repack-emmc-dump-1.2-p291-dtb"
 TARGET_PARTITIONS = ("boot", "vendor", "system")
 # Archive SHA-256 values for the three selected assets in the published
 # untested release. The vendor/system checksums are for the .xz containers.
 DEFAULT_TARGET_LAYOUT = json.loads('{"schema_version":1,"scope":"Arithmetic normalization of user-pasted ampart layout string; this is not a raw MPT dump and its checksum/version were not supplied.","provenance":"User messages, 2026-12-14: ampart partition string followed by a full per-partition offset/size/hex/end/512-byte-sector table pasted in chat.","units":{"M":"MiB","G":"GiB","inferred_from":"All entries align to MiB and the end exactly matches the known 14,910-MiB backup/device capacity. Confirm with ampart on the target device."},"device_capacity_bytes":15634268160,"mpt_offset_bytes":37748736,"partition_count":20,"partitions":[{"name":"bootloader","offset_bytes":0,"size_bytes":4194304,"flags":0},{"name":"reserved","offset_bytes":37748736,"size_bytes":67108864,"flags":0},{"name":"cache","offset_bytes":113246208,"size_bytes":1174405120,"flags":2},{"name":"env","offset_bytes":1296039936,"size_bytes":8388608,"flags":0},{"name":"logo","offset_bytes":1312817152,"size_bytes":8388608,"flags":1},{"name":"recovery","offset_bytes":1329594368,"size_bytes":25165824,"flags":1},{"name":"misc","offset_bytes":1363148800,"size_bytes":8388608,"flags":1},{"name":"dtbo","offset_bytes":1379926016,"size_bytes":8388608,"flags":1},{"name":"cri_data","offset_bytes":1396703232,"size_bytes":8388608,"flags":2},{"name":"param","offset_bytes":1413480448,"size_bytes":16777216,"flags":2},{"name":"boot","offset_bytes":1438646272,"size_bytes":31457280,"flags":1},{"name":"rsv","offset_bytes":1478492160,"size_bytes":16777216,"flags":1},{"name":"metadata","offset_bytes":1503657984,"size_bytes":16777216,"flags":1},{"name":"vbmeta","offset_bytes":1528823808,"size_bytes":2097152,"flags":1},{"name":"tee","offset_bytes":1539309568,"size_bytes":33554432,"flags":1},{"name":"vendor","offset_bytes":1581252608,"size_bytes":335544320,"flags":1},{"name":"odm","offset_bytes":1925185536,"size_bytes":134217728,"flags":1},{"name":"system","offset_bytes":2067791872,"size_bytes":3221225472,"flags":1},{"name":"product","offset_bytes":5297405952,"size_bytes":134217728,"flags":1},{"name":"data","offset_bytes":5440012288,"size_bytes":10194255872,"flags":4}],"layout_sha256":"b1cf27105647e6a8f0424b348ff967241f5117045de66382ab8143164d8a39a2","arithmetic_checks":{"unique_names":true,"non_overlapping":true,"all_offsets_and_sizes_mib_aligned":true,"last_partition_end_bytes":15634268160,"slack_bytes":0},"target_sizes":{"boot_bytes":31457280,"system_bytes":3221225472,"vendor_bytes":335544320,"boot_offset_bytes":1438646272,"system_offset_bytes":2067791872,"vendor_offset_bytes":1581252608},"mpt_metadata":{"version":null,"checksum":null,"raw_table_sha256":null,"sector_size_bytes_from_user_table":512,"partition_addresses_cross_checked_against_user_table":true,"validated_from_raw_device":false,"physical_device_identity_confirmed":false},"writes_performed":false,"repartition_approved":false,"flash_approved":false}')
 
 PINNED_ARCHIVE_SHA256 = {
-    "boot": "0a463b6c4a6be62c6c053f4321ab6a8c4af239544a22f3fd249ded1d32123319",
+    "boot": "323d5eb3479d43f6328c18839efe8e88ed5b1df26be33e72c8a41de76872c7aa",
     "vendor": "58d32570838e50e2d2c1064252dc9cb5a273869966a97fa7c5f612f0b8a433e6",
     "system": "e56bd765069603ff317ce3f9e6ef9ae1ca6939b5ac136290bfc635f11336fca8",
 }
 class RepackError(Exception):
     """An input or safety check failed; no final output is published."""
+
+
+_PROGRESS_BUCKETS: dict[str, int] = {}
+
+def show_progress(stage: str, done: int, total: int) -> None:
+    """Print throttled 5-percent progress updates to stderr."""
+    if total <= 0:
+        return
+    percent = min(100, (done * 100) // total)
+    bucket = min(100, (percent // 5) * 5)
+    if _PROGRESS_BUCKETS.get(stage) != bucket or done >= total:
+        _PROGRESS_BUCKETS[stage] = bucket
+        print(f"[{stage}] {percent:3d}% ({done:,}/{total:,} bytes)", file=sys.stderr, flush=True)
+
+def copy_stream_progress(source: BinaryIO, target: BinaryIO, total: int, stage: str) -> int:
+    done = 0
+    while True:
+        chunk = source.read(CHUNK)
+        if not chunk:
+            break
+        target.write(chunk)
+        done += len(chunk)
+        show_progress(stage, done, total)
+    if done != total:
+        raise RepackError(f"{stage}: copied {done} bytes, expected {total}")
+    return done
 
 
 def open_regular(path: Path) -> BinaryIO:
@@ -209,10 +237,30 @@ def target_ranges(parts: dict[str, dict]) -> list[tuple[int, int, str]]:
     return ranges
 
 
-def preserved_ranges(total: int, replaced: list[tuple[int, int, str]]) -> list[tuple[int, int]]:
+def dtb_mutable_range(layout: dict, parts: dict[str, dict]) -> tuple[int, int] | None:
+    """The embedded multi-DTB starts 4 MiB into reserved; ampart may resize it."""
+    reserved = parts.get("reserved")
+    if reserved is None:
+        return None
+    start = reserved["offset_bytes"] + 4 * 1024**2
+    size = 512 * 1024  # ampart writes two 256-KiB DTB partition copies
+    if start + size > reserved["offset_bytes"] + reserved["size_bytes"]:
+        raise RepackError("DTB mutable range lies outside reserved partition")
+    return start, size
+
+
+def preserved_ranges(total: int, replaced: list[tuple[int, int, str]],
+                     additionally_mutable: list[tuple[int, int]] | None = None) -> list[tuple[int, int]]:
+    spans = [(start, end) for start, end, _ in replaced]
+    spans.extend((start, start + size) for start, size in (additionally_mutable or []))
+    spans.sort()
     cursor = 0
     out = []
-    for start, end, _ in replaced:
+    for start, end in spans:
+        if start < cursor:
+            if end <= cursor:
+                continue
+            start = cursor
         if start > cursor:
             out.append((cursor, start - cursor))
         cursor = end
@@ -234,7 +282,8 @@ def read_and_validate_backup(path: Path, layout: dict, parts: dict[str, dict]) -
     mpt_offset = layout["mpt_offset_bytes"]
     mpt_size = 24 + 40 * len(layout["partitions"])
     targets = target_ranges(parts)
-    keep = preserved_ranges(total_expected, targets)
+    mutable_dtb = dtb_mutable_range(layout, parts)
+    keep = preserved_ranges(total_expected, targets, [mutable_dtb] if mutable_dtb else [])
     kept_hashes = [hashlib.sha256() for _ in keep]
     whole = hashlib.sha256()
     mpt = bytearray()
@@ -252,6 +301,7 @@ def read_and_validate_backup(path: Path, layout: dict, parts: dict[str, dict]) -
             if lo < hi:
                 mpt.extend(chunk[lo - total:hi - total])
             total += len(chunk)
+            show_progress("Validate input dump", total, total_expected)
     mpt_info = mpt_bytes_check(bytes(mpt), layout, parts, total)
     return {
         "raw_bytes": total,
@@ -289,6 +339,7 @@ def unpack_payload(source_path: Path, dest_path: Path, partition_size: int, kind
                         raise RepackError(f"{kind} image is larger than its partition ({count} > {partition_size})")
                     out.write(chunk)
                     digest.update(chunk)
+                    show_progress(f"Decode {kind} image", count, partition_size)
         except (lzma.LZMAError, EOFError) as exc:
             raise RepackError(f"Could not decode {kind} image: {exc}") from exc
         finally:
@@ -381,12 +432,63 @@ def stream_patched(source_path: Path, output_partial: Path, layout: dict,
                         compressed.write(data)
                         raw_out_hash.update(data)
                         total += len(original)
+                        show_progress("Write patched dump", total, total_expected)
                 if total != total_expected:
                     raise RepackError(f"Input ended at {total} bytes, expected {total_expected}")
         return {"raw_bytes": total, "raw_sha256": raw_out_hash.hexdigest()}
     finally:
         for stream in payloads.values():
             stream.close()
+
+
+def run_ampart(arguments: list[str]) -> str:
+    try:
+        completed = subprocess.run(arguments, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   text=True, check=False)
+    except OSError as exc:
+        raise RepackError(f"Cannot execute ampart: {exc}") from exc
+    combined = completed.stdout + "\n" + completed.stderr
+    if completed.returncode:
+        raise RepackError(f"ampart failed ({completed.returncode}): {combined[-1200:]}")
+    return combined
+
+
+def sync_embedded_dtb(output_partial: Path, work: Path, layout: dict,
+                      parts: dict[str, dict]) -> dict:
+    """Regenerate the reserved multi-DTB partition nodes from the target MPT."""
+    if not shutil.which("ampart"):
+        raise RepackError("ampart is required to sync and verify reserved DTB entries")
+    raw = work / "candidate-dtb.raw"
+    compressed = work / "candidate-dtb.img.gz"
+    with decode_stream(output_partial) as source, raw.open("xb") as target:
+        copy_stream_progress(source, target, layout["device_capacity_bytes"], "Create raw DTB scratch")
+        target.flush(); os.fsync(target.fileno())
+    if raw.stat().st_size != layout["device_capacity_bytes"]:
+        raise RepackError("scratch raw image size mismatch before DTB sync")
+    print("[ampart] Synchronizing reserved DTB entries...", file=sys.stderr, flush=True)
+    run_ampart(["ampart", "--content", "disk", "--strict-device", "--mode", "etod", str(raw)])
+    report = run_ampart(["ampart", "--content", "disk", "--strict-device", "--mode", "webreport", str(raw)])
+    boots = len(re.findall(r"\bboot\s+1e00000\s+\(\s*30\.00M\)", report))
+    systems = len(re.findall(r"\bsystem\s+c0000000\s+\(\s*3\.00G\)", report))
+    if boots < 3 or systems < 3:
+        raise RepackError(f"reserved DTBs do not all report boot=30MiB/system=3GiB (boot={boots}, system={systems})")
+    with raw.open("rb") as source, compressed.open("xb") as target:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=target, compresslevel=1, mtime=0) as gz:
+            copy_stream_progress(source, gz, layout["device_capacity_bytes"], "Recompress DTB-synced dump")
+        target.flush(); os.fsync(target.fileno())
+    with decode_stream(compressed) as check:
+        decoded = 0
+        while True:
+            chunk = check.read(CHUNK)
+            if not chunk: break
+            decoded += len(chunk)
+            show_progress("Verify DTB-synced gzip", decoded, layout["device_capacity_bytes"])
+        if decoded != layout["device_capacity_bytes"]:
+            raise RepackError("DTB-synced gzip readback size mismatch")
+    os.replace(compressed, output_partial)
+    return {"method": "ampart-etod", "multi_dtb_entries_verified": 3,
+            "boot_bytes": parts["boot"]["size_bytes"],
+            "system_bytes": parts["system"]["size_bytes"]}
 
 
 def verify_output(output_path: Path, layout: dict, parts: dict[str, dict],
@@ -418,6 +520,7 @@ def verify_output(output_path: Path, layout: dict, parts: dict[str, dict],
             if lo < hi:
                 mpt.extend(chunk[lo - total:hi - total])
             total += len(chunk)
+            show_progress("Verify final image", total, total_expected)
     mpt_info = mpt_bytes_check(bytes(mpt), layout, parts, total)
     for index, item in enumerate(expected_preserved):
         if kept_hashes[index].hexdigest() != item["sha256"]:
@@ -498,6 +601,8 @@ def run(args: argparse.Namespace) -> dict:
 
     if not args.output:
         raise RepackError("--output is required with --build")
+    if not shutil.which("ampart"):
+        raise RepackError("ampart is required to synchronize and verify the embedded reserved DTBs")
     output = args.output.absolute()
     if output.suffix != ".gz" or not output.name.endswith(".img.gz"):
         raise RepackError("Output name must end with .img.gz")
@@ -510,7 +615,9 @@ def run(args: argparse.Namespace) -> dict:
             raise RepackError(f"Refusing to overwrite existing path: {path}")
 
     free = shutil.disk_usage(output.parent).free
-    required = layout["device_capacity_bytes"] + sum(parts[name]["size_bytes"] for name in TARGET_PARTITIONS) + 1024**3
+    required = (2 * layout["device_capacity_bytes"]
+                + sum(parts[name]["size_bytes"] for name in TARGET_PARTITIONS)
+                + 2 * 1024**3)  # raw scratch image for ampart etod + compressed candidate
     if free < required:
         raise RepackError(f"Need at least {required} free bytes in output filesystem for temp partition images")
 
@@ -524,6 +631,8 @@ def run(args: argparse.Namespace) -> dict:
         report["status"] = "building-new-compressed-image"
         build_info = stream_patched(args.input, partial, layout, parts, images)
         report["build"] = build_info
+        dtb_sync = sync_embedded_dtb(partial, work, layout, parts)
+        report["embedded_dtb_sync"] = dtb_sync
         readback = verify_output(partial, layout, parts, backup_info["preserved_ranges"], image_info)
         report["readback"] = readback
 
@@ -535,15 +644,20 @@ def run(args: argparse.Namespace) -> dict:
         # Ensure checksum is over compressed artifact, while readback above checked
         # every decompressed byte and the gzip CRC/trailer.
         artifact_hash = hashlib.sha256()
+        artifact_size = partial.stat().st_size
+        artifact_done = 0
         with open_regular(partial) as stream:
             for chunk in iter(lambda: stream.read(CHUNK), b""):
                 artifact_hash.update(chunk)
+                artifact_done += len(chunk)
+                show_progress("Hash final gzip", artifact_done, artifact_size)
         report.update({
             "status": "created-unverified-on-device",
             "output_path": str(output),
             "output_sha256": artifact_hash.hexdigest(),
             "changed_partitions": list(TARGET_PARTITIONS),
-            "all_other_bytes_preserved": True,
+            "dtb_mutable_range_bytes": dtb_mutable_range(layout, parts),
+            "all_bytes_outside_replacement_partitions_and_dtb_range_preserved": True,
             "full_gzip_readback_verified": True,
         })
         report_partial = report_path.with_name(report_path.name + ".partial")
