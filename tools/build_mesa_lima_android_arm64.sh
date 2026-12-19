@@ -51,9 +51,24 @@ cpu = 'armv8'
 endian = 'little'
 EOF_CROSS
 
+run_logged() {
+  local label=$1; shift
+  local log="$WORK/$label.log"
+  echo "===== $label: $*"
+  if "$@" >"$log" 2>&1; then
+    cat "$log"
+  else
+    cat "$log"
+    local detail
+    detail=$(tail -n 45 "$log" | tr '\n' ';')
+    echo "::error title=$label failed::$detail" >&2
+    return 1
+  fi
+}
+
 # Current Mesa names the Amlogic KMS/render-only bridge "kmsro"; "meson"
 # is the kernel DRM driver, not a Gallium driver. 25.3.x accepts kmsro.
-meson setup "$BUILD" "$SRC" \
+run_logged meson-setup meson setup "$BUILD" "$SRC" \
   --cross-file "$WORK/android-aarch64.ini" \
   --prefix "$STAGE" --libdir lib64 --buildtype release \
   -Dplatforms=android \
@@ -65,8 +80,8 @@ meson setup "$BUILD" "$SRC" \
   -Degl=enabled -Dgles1=enabled -Dgles2=enabled -Dgbm=enabled \
   -Degl-lib-suffix=_mesa -Dgles-lib-suffix=_mesa \
   -Dallow-fallback-for=libdrm
-meson compile -C "$BUILD"
-meson install -C "$BUILD"
+run_logged meson-compile meson compile -C "$BUILD"
+run_logged meson-install meson install -C "$BUILD"
 
 find_one() {
   local base=$1 name=$2 p
