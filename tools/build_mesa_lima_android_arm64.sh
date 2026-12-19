@@ -20,7 +20,8 @@ PKG="$WORK/package"
 ARCHIVE="$WORK/mesa-lima-android-arm64.tar.gz"
 REPORT="$WORK/verification.txt"
 
-fail() { echo "ERROR: $*" >&2; exit 1; }
+fail() { echo "::error title=Mesa Android build failed::$*" >&2; exit 1; }
+trap 'status=$?; echo "::error title=Mesa Android command failed::line ${BASH_LINENO[0]}: ${BASH_COMMAND} (exit ${status})" >&2; exit "$status"' ERR
 for c in git meson ninja pkg-config python3 file strings tar sha256sum; do
   command -v "$c" >/dev/null 2>&1 || fail "missing host tool: $c"
 done

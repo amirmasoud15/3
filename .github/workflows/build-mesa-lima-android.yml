@@ -42,7 +42,11 @@ jobs:
         env:
           MESA_TAG: mesa-25.3.4
         run: |
+          set -euxo pipefail
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+          ls -la "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin" | head -20
           bash tools/build_mesa_lima_android_arm64.sh
 
       - name: Upload verified Mesa package and full report
