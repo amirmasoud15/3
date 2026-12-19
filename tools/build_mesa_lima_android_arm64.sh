@@ -95,7 +95,8 @@ DRI=$(find_one "$STAGE" libgallium_dri.so)
 EGL=$(find_one "$STAGE" libEGL_mesa.so)
 GLES1=$(find_one "$STAGE" libGLESv1_CM_mesa.so)
 GLES2=$(find_one "$STAGE" libGLESv2_mesa.so)
-GBM=$(find "$STAGE" \( -type f -o -type l \) -name 'libgbm.so*' -print -quit)
+GBM=$(find "$STAGE" \( -type f -o -type l \) \
+  \( -name 'libgbm.so*' -o -name 'libgbm_mesa.so*' \) -print -quit)
 if [[ -z "$GBM" || ! -s "$GBM" ]]; then
   candidates=$(find "$STAGE" -type f -print | grep -Ei 'gbm|egl|gles|gallium' | paste -sd ',' - || true)
   fail "Mesa install did not produce a GBM shared library; related installed files: ${candidates:-none}"
@@ -108,7 +109,11 @@ install -m 0644 "$DRI" "$PKG/lib64/dri/libgallium_dri.so"
 install -m 0644 "$EGL" "$PKG/lib64/egl/libEGL_mesa.so"
 install -m 0644 "$GLES1" "$PKG/lib64/egl/libGLESv1_CM_mesa.so"
 install -m 0644 "$GLES2" "$PKG/lib64/egl/libGLESv2_mesa.so"
-install -m 0644 "$GBM" "$PKG/lib64/libgbm.so"
+GBM_BASE=${GBM##*/}
+install -m 0644 "$GBM" "$PKG/lib64/$GBM_BASE"
+if [[ "$GBM_BASE" != libgbm.so ]]; then
+  ln -s "$GBM_BASE" "$PKG/lib64/libgbm.so"
+fi
 ln -s libgallium_dri.so "$PKG/lib64/dri/lima_dri.so"
 ln -s libgallium_dri.so "$PKG/lib64/dri/meson_dri.so"
 ln -s libgallium_dri.so "$PKG/lib64/dri/libgallium_dri.so.0"
