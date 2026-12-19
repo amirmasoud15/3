@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Build and verify Android/Bionic Mesa Gallium lima+KMSRO, then package it.
+# Host: Linux x86_64. Requires NDK r26d+ and standard Mesa build host tools.
+set -Eeuo pipefail
+IFS=$'\n\t'
+
+: "${ANDROID_NDK_HOME:?Set ANDROID_NDK_HOME to an installed Android NDK r26d+}"
+NDK=$(cd "$ANDROID_NDK_HOME" && pwd)
+HOST_TAG=${NDK_HOST_TAG:-linux-x86_64}
+TOOL="$NDK/toolchains/llvm/prebuilt/$HOST_TAG/bin"
+READELF="$TOOL/llvm-readelf"
+NM="$TOOL/llvm-nm"
+API=33
+MESA_TAG=${MESA_TAG:-mesa-25.3.4}
+WORK=${WORK:-"$PWD/.cache/mesa-lima-android-arm64"}
+SRC="$WORK/mesa"
+BUILD="$WORK/build"
+STAGE="$WORK/stage"
+PKG="$WORK/package"
+ARCHIVE="$WORK/mesa-lima-android-arm64.tar.gz"
+REPORT="$WORK/verification.txt"
+
+fail() { echo "ERROR: $*" >&2; exit 1; }
+for c in git meson ninja pkg-config python3 file strings tar sha256sum; do
+  command -v "$c" >/dev/null 2>&1 || fail "missing host tool: $c"
+done
+for c in aarch64-linux-android${API}-clang aarch64-linux-android${API}-clang++ \
+         aarch64-linux-android-ar aarch64-linux-android-strip; do
+  [[ -x "$TOOL/$c" ]] || fail "missing NDK tool: $TOOL/$c"
+done
+[[ -x "$READELF" && -x "$NM" ]] || fail "NDK llvm-readelf/llvm-nm missing under $TOOL"
+
+rm -rf "$WORK"
+mkdir -p "$WORK"
+git clone --depth 1 --branch "$MESA_TAG" \
+  https://gitlab.freedesktop.org/mesa/mesa.git "$SRC"
+
+cat > "$WORK/android-aarch64.ini" <<EOF_CROSS
+[binaries]
+c = '$TOOL/aarch64-linux-android${API}-clang'
+cpp = ['$TOOL/aarch64-linux-android${API}-clang++', '-static-libstdc++']
+ar = '$TOOL/aarch64-linux-android-ar'
+strip = '$TOOL/aarch64-linux-android-strip'
+pkgconfig = '/usr/bin/pkg-config'
+
+[host_machine]
+system = 'android'
+cpu_family = 'aarch64'
+cpu = 'armv8'
+endian = 'little'
+EOF_CROSS
+
+# Current Mesa names the Amlogic KMS/render-only bridge "kmsro"; "meson"
+# is the kernel DRM driver, not a Gallium driver. 25.3.x accepts kmsro.
+meson setup "$BUILD" "$SRC" \
+  --cross-file "$WORK/android-aarch64.ini" \
+  --prefix "$STAGE" --libdir lib64 --buildtype release \
+  -Dplatforms=android \
+  -Dplatform-sdk-version="$API" \
+  -Dandroid-stub=true \
+  -Dandroid-libbacktrace=disabled \
+  -Dgallium-drivers=lima,kmsro \
+  -Dvulkan-drivers= \
+  -Degl=enabled -Dgles1=enabled -Dgles2=enabled -Dgbm=enabled \
+  -Degl-lib-suffix=_mesa -Dgles-lib-suffix=_mesa \
+  -Dallow-fallback-for=libdrm
+meson compile -C "$BUILD"
+meson install -C "$BUILD"
+
+find_one() {
+  local base=$1 name=$2 p
+  p=$(find "$base" \( -type f -o -type l \) -name "$name" -print -quit)
+  [[ -n "$p" && -s "$p" ]] || fail "Mesa install did not produce $name"
+  printf '%s\n' "$p"
+}
+DRI=$(find_one "$STAGE" libgallium_dri.so)
+EGL=$(find_one "$STAGE" libEGL_mesa.so)
+GLES1=$(find_one "$STAGE" libGLESv1_CM_mesa.so)
+GLES2=$(find_one "$STAGE" libGLESv2_mesa.so)
+GBM=$(find_one "$STAGE" libgbm.so)
+
+# Fail closed: no ELF rewriting. Android libdrm's upstream Meson build emits
+# an unversioned SONAME; Mesa must therefore record the same unversioned NEEDED.
+mkdir -p "$PKG/lib64/dri" "$PKG/lib64/egl"
+install -m 0644 "$DRI" "$PKG/lib64/dri/libgallium_dri.so"
+install -m 0644 "$EGL" "$PKG/lib64/egl/libEGL_mesa.so"
+install -m 0644 "$GLES1" "$PKG/lib64/egl/libGLESv1_CM_mesa.so"
+install -m 0644 "$GLES2" "$PKG/lib64/egl/libGLESv2_mesa.so"
+install -m 0644 "$GBM" "$PKG/lib64/libgbm.so"
+ln -s libgallium_dri.so "$PKG/lib64/dri/lima_dri.so"
+ln -s libgallium_dri.so "$PKG/lib64/dri/meson_dri.so"
+ln -s libgallium_dri.so "$PKG/lib64/dri/libgallium_dri.so.0"
+ln -s libEGL_mesa.so "$PKG/lib64/egl/libEGL_mesa.so.1"
+ln -s libGLESv1_CM_mesa.so "$PKG/lib64/egl/libGLESv1_CM_mesa.so.1"
+ln -s libGLESv2_mesa.so "$PKG/lib64/egl/libGLESv2_mesa.so.2"
+
+# Verify machine, Android/Bionic-shaped dependencies, and exact libdrm ABI.
+: > "$REPORT"
+for f in \
+  "$PKG/lib64/dri/libgallium_dri.so" \
+  "$PKG/lib64/egl/libEGL_mesa.so" \
+  "$PKG/lib64/egl/libGLESv1_CM_mesa.so" \
+  "$PKG/lib64/egl/libGLESv2_mesa.so" \
+  "$PKG/lib64/libgbm.so"; do
+  {
+    echo "===== file $f"
+    file "$f"
+    echo "===== llvm-readelf -h $f"
+    "$READELF" -h "$f"
+    echo "===== llvm-readelf -d $f"
+    "$READELF" -d "$f"
+  } | tee -a "$REPORT"
+  "$READELF" -h "$f" | grep -q 'AArch64' || fail "not AArch64 ELF: $f"
+  if "$READELF" -d "$f" | grep -Eq 'libc\.so\.6|libdrm\.so\.2'; then
+    fail "glibc or versioned libdrm dependency in $f; refusing to patch SONAME/NEEDED"
+  fi
+done
+
+DRI_DYN=$("$READELF" -d "$PKG/lib64/dri/libgallium_dri.so")
+echo "$DRI_DYN" | grep -q 'Shared library: \[libdrm.so\]' || \
+  fail "libgallium_dri.so must need unversioned libdrm.so; refusing patchelf workaround"
+strings "$PKG/lib64/dri/libgallium_dri.so" | grep -Ei 'lima|kmsro' | sort -u | tee -a "$REPORT"
+strings "$PKG/lib64/dri/libgallium_dri.so" | grep -qi lima || fail "lima strings absent"
+strings "$PKG/lib64/dri/libgallium_dri.so" | grep -qi kmsro || fail "kmsro strings absent"
+
+{
+  echo '===== DRI dynamic symbols'
+  "$NM" -D "$PKG/lib64/dri/libgallium_dri.so" | grep -E '__driDriverGetExtensions_(lima|kmsro)|__driDriverGetExtensions' || true
+  echo '===== EGL/GLES dynamic symbols'
+  "$NM" -D "$PKG/lib64/egl/libEGL_mesa.so" | grep -E ' egl(GetDisplay|Initialize|GetProcAddress)$' || true
+  "$NM" -D "$PKG/lib64/egl/libGLESv1_CM_mesa.so" | grep -E ' gl(AlphaFunc|Clear)$' || true
+  "$NM" -D "$PKG/lib64/egl/libGLESv2_mesa.so" | grep -E ' gl(BindBuffer|Clear)$' || true
+} | tee -a "$REPORT"
+
+# Do not ship GloDroid's wrapper/gralloc, and do not rename/patch SONAMEs.
+[[ ! -e "$PKG/lib64/libgbm_mesa_wrapper.so" ]] || fail "unexpected wrapper in package"
+[[ ! -e "$PKG/lib64/libminigbm_gralloc_gbm_mesa.so" ]] || fail "unexpected minigbm gralloc in package"
+(
+  cd "$WORK"
+  tar --sort=name --owner=0 --group=0 --numeric-owner -czf "$ARCHIVE" package
+  sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+)
+echo "===== archive contents"
+tar -tzf "$ARCHIVE"
+echo "===== archive checksum"
+cat "$ARCHIVE.sha256"
+echo "===== full verification report: $REPORT"
+cat "$REPORT"
+echo "PACKAGE=$ARCHIVE"
