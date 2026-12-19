@@ -32,7 +32,7 @@ done
   fail "NDK llvm-ar/llvm-strip/llvm-readelf/llvm-nm missing under $TOOL"
 
 rm -rf "$WORK"
-mkdir -p "$WORK"
+mkdir -p "$WORK" "$WORK/empty-pkgconfig"
 git clone --depth 1 --branch "$MESA_TAG" \
   https://gitlab.freedesktop.org/mesa/mesa.git "$SRC"
 
@@ -42,7 +42,7 @@ c = '$TOOL/aarch64-linux-android${API}-clang'
 cpp = ['$TOOL/aarch64-linux-android${API}-clang++', '-static-libstdc++']
 ar = '$TOOL/llvm-ar'
 strip = '$TOOL/llvm-strip'
-pkg-config = '/usr/bin/pkg-config'
+pkg-config = ['/usr/bin/env', 'PKG_CONFIG_LIBDIR=$WORK/empty-pkgconfig', '/usr/bin/pkg-config']
 
 [host_machine]
 system = 'android'
