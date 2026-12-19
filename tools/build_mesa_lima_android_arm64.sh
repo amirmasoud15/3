@@ -42,7 +42,7 @@ c = '$TOOL/aarch64-linux-android${API}-clang'
 cpp = ['$TOOL/aarch64-linux-android${API}-clang++', '-static-libstdc++']
 ar = '$TOOL/llvm-ar'
 strip = '$TOOL/llvm-strip'
-pkgconfig = '/usr/bin/pkg-config'
+pkg-config = '/usr/bin/pkg-config'
 
 [host_machine]
 system = 'android'

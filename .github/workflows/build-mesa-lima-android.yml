@@ -27,9 +27,15 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y \
-            git meson ninja-build pkg-config python3 python3-mako python3-yaml \
-            python3-ply python3-packaging python3-jinja2 flex bison file binutils \
-            tar gzip coreutils
+            git meson ninja-build pkg-config python3 python3-venv python3-pip \
+            python3-mako python3-yaml python3-ply python3-packaging python3-jinja2 \
+            flex bison file binutils tar gzip coreutils
+
+      - name: Install Meson 1.4+
+        run: |
+          python3 -m venv "$RUNNER_TEMP/meson-venv"
+          "$RUNNER_TEMP/meson-venv/bin/pip" install 'meson>=1.4,<2'
+          echo "$RUNNER_TEMP/meson-venv/bin" >> "$GITHUB_PATH"
 
       - name: Install Android NDK r26d
         uses: android-actions/setup-android@v3
