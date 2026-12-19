@@ -66,8 +66,9 @@ run_logged() {
   fi
 }
 
-# Current Mesa names the Amlogic KMS/render-only bridge "kmsro"; "meson"
-# is the kernel DRM driver, not a Gallium driver. 25.3.x accepts kmsro.
+# In Mesa 25.3.4, kmsro is not a user-selectable Gallium driver; enabling
+# lima causes Mesa to enable its KMSRO support implicitly. "meson" is the
+# kernel DRM driver, not a Gallium driver.
 run_logged meson-setup meson setup "$BUILD" "$SRC" \
   --cross-file "$WORK/android-aarch64.ini" \
   --prefix "$STAGE" --libdir lib64 --buildtype release \
@@ -75,7 +76,7 @@ run_logged meson-setup meson setup "$BUILD" "$SRC" \
   -Dplatform-sdk-version="$API" \
   -Dandroid-stub=true \
   -Dandroid-libbacktrace=disabled \
-  -Dgallium-drivers=lima,kmsro \
+  -Dgallium-drivers=lima \
   -Dvulkan-drivers= \
   -Degl=enabled -Dgles1=enabled -Dgles2=enabled -Dgbm=enabled \
   -Degl-lib-suffix=_mesa -Dgles-lib-suffix=_mesa \
