@@ -95,7 +95,8 @@ DRI=$(find_one "$STAGE" libgallium_dri.so)
 EGL=$(find_one "$STAGE" libEGL_mesa.so)
 GLES1=$(find_one "$STAGE" libGLESv1_CM_mesa.so)
 GLES2=$(find_one "$STAGE" libGLESv2_mesa.so)
-GBM=$(find_one "$STAGE" libgbm.so)
+GBM=$(find "$STAGE" \( -type f -o -type l \) -name 'libgbm.so*' -print -quit)
+[[ -n "$GBM" && -s "$GBM" ]] || { find "$STAGE" -iname '*gbm*' -print >&2; fail "Mesa install did not produce a GBM shared library"; }
 
 # Fail closed: no ELF rewriting. Android libdrm's upstream Meson build emits
 # an unversioned SONAME; Mesa must therefore record the same unversioned NEEDED.
