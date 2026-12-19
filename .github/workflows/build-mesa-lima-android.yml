@@ -33,9 +33,10 @@ jobs:
 
       - name: Install Android NDK r26d
         uses: android-actions/setup-android@v3
-
-      - name: Install NDK package
-        run: sdkmanager --install "ndk;26.3.11579264"
+        with:
+          cmdline-tools-version: 12266719
+          accept-android-sdk-licenses: true
+          packages: ndk;26.3.11579264
 
       - name: Build, verify, and package Bionic Mesa
         env:
