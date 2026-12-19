@@ -60,7 +60,8 @@ run_logged() {
   else
     cat "$log"
     local detail
-    detail=$(tail -n 45 "$log" | tr '\n' ';')
+    detail=$(grep -E '(^FAILED:|error:|fatal error:|undefined reference|Error:)' "$log" | tail -n 12 | cut -c1-500 | tr '\n' ';')
+    [[ -n "$detail" ]] || detail=$(tail -n 8 "$log" | cut -c1-500 | tr '\n' ';')
     echo "::error title=$label failed::$detail" >&2
     return 1
   fi
