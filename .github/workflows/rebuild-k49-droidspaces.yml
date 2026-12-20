@@ -46,18 +46,19 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          git clone --depth=1 --branch "$KERNEL_BRANCH" "$KERNEL_REPO" kernel
-          git -C kernel rev-parse HEAD | tee kernel-commit.txt
-          test -f kernel/Makefile
-          grep -q 'VERSION = 4' kernel/Makefile
-          grep -q 'PATCHLEVEL = 9' kernel/Makefile
-          grep -q 'SUBLEVEL = 337' kernel/Makefile
+          mkdir -p .cache/k49
+          git clone --depth=1 --branch "$KERNEL_BRANCH" "$KERNEL_REPO" .cache/k49/source
+          git -C .cache/k49/source rev-parse HEAD | tee kernel-commit.txt
+          test -f .cache/k49/source/Makefile
+          grep -q 'VERSION = 4' .cache/k49/source/Makefile
+          grep -q 'PATCHLEVEL = 9' .cache/k49/source/Makefile
+          grep -q 'SUBLEVEL = 337' .cache/k49/source/Makefile
 
       - name: Configure, build ARM64 Image and matching P291 DTB, and report
         shell: bash
         run: |
           set -euxo pipefail
-          K="$GITHUB_WORKSPACE/kernel"
+          K="$GITHUB_WORKSPACE/.cache/k49/source"
           O="$GITHUB_WORKSPACE/out"
           mkdir -p "$O" deliverables
           cp ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
@@ -122,7 +123,7 @@ jobs:
 
           python3 - <<'PY'
           import pathlib, re, subprocess
-          k=pathlib.Path('kernel'); cfg=pathlib.Path('deliverables/.config').read_text().splitlines()
+          k=pathlib.Path('.cache/k49/source'); cfg=pathlib.Path('deliverables/.config').read_text().splitlines()
           image=pathlib.Path('deliverables/Image').read_bytes()
           gcc=subprocess.check_output(['aarch64-linux-gnu-gcc','--version'],text=True).splitlines()[0]
           symbols='''VT VT_CONSOLE FB FRAMEBUFFER_CONSOLE LOGO AMLOGIC_VOUT AMLOGIC_OSD AMLOGIC_FB AMLOGIC_HDMITX EARLY_PRINTK PRINTK_TIME IKCONFIG IKCONFIG_PROC BLK_DEV_INITRD RD_GZIP DEVTMPFS DEVTMPFS_MOUNT AMLOGIC_SERIAL_MESON_CONSOLE AMLOGIC_USB AMLOGIC_USB_DWC_OTG_HCD AMLOGIC_USBPHY AMLOGIC_USB2PHY AMLOGIC_USB3PHY USB_DWC3 USB_DWC3_HOST USB_XHCI_HCD USB_STORAGE BLK_DEV_SD VFAT_FS NLS_CODEPAGE_437 NLS_ISO8859_1 EXT4_FS EXT4_FS_POSIX_ACL EXT4_FS_SECURITY EXT4_FS_ENCRYPTION BLK_DEV_LOOP DM_VERITY DM_VERITY_FEC DM_VERITY_AVB PSTORE PSTORE_RAM PSTORE_CONSOLE PSTORE_PMSG ARM_PSCI_FW STAGING ANDROID ANDROID_BINDER_IPC ANDROID_BINDER_DEVICES ANDROID_BINDERFS ASHMEM SYNC_FILE SW_SYNC NAMESPACES UTS_NS IPC_NS USER_NS PID_NS NET_NS POSIX_MQUEUE FHANDLE CGROUPS CGROUP_CPUACCT CGROUP_DEVICE CGROUP_FREEZER CGROUP_SCHED FAIR_GROUP_SCHED MEMCG CPUSETS CGROUP_PIDS BLK_CGROUP CGROUP_NET_PRIO CGROUP_NET_CLASSID CGROUP_BPF OVERLAY_FS TMPFS TMPFS_POSIX_ACL TMPFS_XATTR SQUASHFS FUSE_FS SECCOMP SECCOMP_FILTER SECURITY SECURITY_SELINUX SECURITY_NETWORK AUDIT BRIDGE VETH MACVLAN TUN NETFILTER NF_CONNTRACK NF_NAT IP_NF_IPTABLES IP_NF_FILTER IP_NF_NAT IP_NF_TARGET_MASQUERADE IP_NF_TARGET_REJECT IP6_NF_IPTABLES IP6_NF_FILTER IP6_NF_TARGET_REJECT NETFILTER_XT_MATCH_ADDRTYPE NETFILTER_XT_MATCH_CONNTRACK NETFILTER_XT_MATCH_COMMENT NETFILTER_XT_MATCH_MARK NETFILTER_XT_TARGET_MARK IP_ADVANCED_ROUTER IP_MULTIPLE_TABLES IPV6 IPV6_MULTIPLE_TABLES CHECKPOINT_RESTORE MALI400 MALI450'''.split()
