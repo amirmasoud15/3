@@ -72,7 +72,7 @@ jobs:
         run: |
           set +e
           if [[ -s .cache/minigbm-build.log ]]; then
-            detail=$(grep -E 'error:|undefined reference|fatal error:|FAILED:|ERROR:' .cache/minigbm-build.log | tail -n 20 | tr '\n' ' ' | sed -e 's/%/%25/g' -e 's/\r/%0D/g')
+            detail=$(grep -E 'error:|undefined reference|fatal error:|FAILED:|ERROR:|Shared library:' .cache/minigbm-build.log | tail -n 35 | tr '\n' ' ' | sed -e 's/%/%25/g' -e 's/\r/%0D/g')
             if [[ -z "$detail" ]]; then detail=$(tail -n 8 .cache/minigbm-build.log | tr '\n' ' ' | sed -e 's/%/%25/g' -e 's/\r/%0D/g'); fi
             echo "::error title=Minigbm cross-build failure::$detail"
             tail -n 80 .cache/minigbm-build.log >> "$GITHUB_STEP_SUMMARY"
