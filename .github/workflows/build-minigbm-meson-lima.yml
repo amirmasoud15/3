@@ -50,13 +50,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/mesa/extracted"
-          tar -xzf "$RUNNER_TEMP/mesa/mesa-lima-android-arm64.tar.gz" \
-            -C "$RUNNER_TEMP/mesa/extracted"
-          test -s "$RUNNER_TEMP/mesa/extracted/package/lib64/libgbm_mesa.so"
+          archive=$(find "$RUNNER_TEMP/mesa" -maxdepth 3 -type f -name 'mesa-lima-android-arm64.tar.gz' -print -quit)
+          test -n "$archive" || { find "$RUNNER_TEMP/mesa" -maxdepth 4 -type f -print; exit 1; }
+          tar -tzf "$archive" | head -30
+          tar -xzf "$archive" -C "$RUNNER_TEMP/mesa/extracted"
+          gbm=$(find "$RUNNER_TEMP/mesa/extracted" \( -type f -o -type l \) -name 'libgbm_mesa.so' -print -quit)
+          test -n "$gbm" && test -s "$gbm"
+          echo "MINIGBM_DEPS=$(dirname "$gbm")" >> "$GITHUB_ENV"
       - name: Build and verify patched Bionic allocator
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
-          MINIGBM_DEPS: ${{ runner.temp }}/mesa/extracted/package/lib64
         run: |
           set -euo pipefail
           chmod +x tools/build_minigbm_meson_lima.sh

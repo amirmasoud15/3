@@ -60,7 +60,7 @@ EOF
 # Build libdrm for Bionic using the NDK cross toolchain. Mesa GBM comes from
 # the previously verified Mesa Actions artifact, matching this target ABI.
 DEPS=${MINIGBM_DEPS:?Set MINIGBM_DEPS to a directory containing libgbm_mesa.so}
-GBM=$(find "$DEPS" -maxdepth 3 -type f \( -name 'libgbm_mesa.so' -o -name 'libgbm_mesa.so.1' \) -print -quit)
+GBM=$(find "$DEPS" -maxdepth 3 \( -type f -o -type l \) \( -name 'libgbm_mesa.so' -o -name 'libgbm_mesa.so.1' \) -print -quit)
 test -n "$GBM" && test -s "$GBM"
 install -m 0644 "$GBM" "$OUT/libgbm_mesa.so.1"
 python3 -m pip install --quiet 'meson>=1.4,<2' ninja
