@@ -60,6 +60,7 @@ jobs:
           set -Eeuo pipefail
           mkdir -p .cache/k49 "$GITHUB_WORKSPACE/out" deliverables
           exec > >(tee -a build.log) 2>&1
+          set -x
           K="$GITHUB_WORKSPACE/.cache/k49/source"
           O="$GITHUB_WORKSPACE/out"
           JOBS=4
