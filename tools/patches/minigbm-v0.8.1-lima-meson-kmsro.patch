@@ -7,6 +7,11 @@ while retaining the Lima render node as the GPU device.
 
 --- a/gbm_mesa_driver/gbm_mesa_internals.cpp
 +++ b/gbm_mesa_driver/gbm_mesa_internals.cpp
+@@ -28,3 +28,4 @@
+ #include <algorithm>
+ #include <array>
++#include <assert.h>
+ #include <cutils/properties.h>
 @@ -208,10 +208,11 @@
  static std::array<std::string, 6> separate_dc_gpu_list = { "v3d",      "vc4",  "etnaviv",
  							   "panfrost", "lima", "freedreno" };
