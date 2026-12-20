@@ -123,7 +123,9 @@ done
  echo '===== NEEDED entries'
  "$READELF" -d "$PKG/libminigbm_gralloc_gbm_mesa.so" | grep 'Shared library'
  echo '===== exported gbm_mesa symbols'
- "$NM" -D --defined-only "$PKG/libminigbm_gralloc_gbm_mesa.so" | grep '_Z.*gbm_mesa' || true
+ "$NM" -D --defined-only "$PKG/libminigbm_gralloc_gbm_mesa.so" | grep 'gbm_mesa' || true
+ echo '===== all dynamic exports'
+ "$NM" -D --defined-only "$PKG/libminigbm_gralloc_gbm_mesa.so"
 } | tee "$REPORT"
 file "$PKG/libminigbm_gralloc_gbm_mesa.so" | grep -q 'ARM aarch64' || { echo 'wrong ELF architecture' >&2; exit 1; }
 DYN=$("$READELF" -d "$PKG/libminigbm_gralloc_gbm_mesa.so")
