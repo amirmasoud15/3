@@ -46,6 +46,10 @@ int property_get(const char *key, char *value, const char *default_value);
 }
 #endif
 EOF
+cat > "$WORK/stubs/cutils/log.h" <<'EOF'
+#pragma once
+#include <android/log.h>
+EOF
 cat > "$WORK/property_stub.c" <<'EOF'
 #include <stdlib.h>
 #include <string.h>
@@ -97,12 +101,12 @@ INCLUDES=(-I"$WORK/stubs" -I"$OUT/include" -I"$OUT/include/libdrm" -I. -Igbm_mes
 CORE_OBJECTS=()
 for source in drv.c drv_helpers.c drv_array_helpers.c gbm.c gbm_helpers.c minigbm_helpers.c; do
   object="$OUT/${source%.c}.o"
-  "$CC" -std=c11 -O2 -fPIC -D_GNU_SOURCE -DDRV_EXTERNAL -DHAS_DMABUF_SYSTEM_HEAP "${INCLUDES[@]}" -c "$source" -o "$object"
+  "$CC" -std=c11 -O2 -fPIC -D_GNU_SOURCE -D__ANDROID__ -DDRV_EXTERNAL -DHAS_DMABUF_SYSTEM_HEAP "${INCLUDES[@]}" -c "$source" -o "$object"
   CORE_OBJECTS+=("$object")
 done
 # The target is the GloDroid module's two backend sources plus minigbm's shared
 # core C implementation (the same core normally supplied by Soong defaults).
-"$CXX" -std=c++17 -O2 -fPIC -fvisibility=default -DDRV_EXTERNAL -DHAS_DMABUF_SYSTEM_HEAP \
+"$CXX" -std=c++17 -O2 -fPIC -fvisibility=default -D__ANDROID__ -DDRV_EXTERNAL -DHAS_DMABUF_SYSTEM_HEAP \
   "${INCLUDES[@]}" -shared gbm_mesa_driver/gbm_mesa_driver.cpp gbm_mesa_driver/gbm_mesa_internals.cpp \
   "${CORE_OBJECTS[@]}" -L"$OUT/lib64" -L"$OUT" -Wl,-rpath,'$ORIGIN' -Wl,--no-undefined \
   -Wl,-soname,libminigbm_gralloc_gbm_mesa.so \
