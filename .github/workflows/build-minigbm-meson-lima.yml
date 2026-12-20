@@ -23,8 +23,9 @@ jobs:
           python-version: '3.12'
       - name: Install Android NDK r26d
         uses: android-actions/setup-android@v3
-        with:
-          packages: ndk;26.3.11579264
+      - name: Install pinned NDK package
+        run: |
+          sdkmanager --install 'ndk;26.3.11579264'
       - name: Set NDK path
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
       - name: Locate the latest verified Mesa GBM artifact
