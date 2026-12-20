@@ -125,10 +125,10 @@ jobs:
           cp "$O/.config" deliverables/.config
 
           export KCFLAGS='-Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion'
-          KBUILD_BUILD_USER=arena KBUILD_BUILD_HOST=p291-lineage17-arm64 \
-            KBUILD_BUILD_VERSION=1 'KBUILD_BUILD_TIMESTAMP=2026-12-14 00:00:00 UTC' \
-            make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-              LOCALVERSION= -j"$JOBS" Image dtbs
+          export KBUILD_BUILD_USER=arena KBUILD_BUILD_HOST=p291-lineage17-arm64 KBUILD_BUILD_VERSION=1
+          export KBUILD_BUILD_TIMESTAMP='2026-12-14 00:00:00 UTC'
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            LOCALVERSION= -j"$JOBS" Image dtbs
           install -m 0644 "$O/arch/arm64/boot/Image" deliverables/Image
           DTB=$(find "$O/arch/arm64/boot/dts" -type f -name 'gxlx2_p291_2g.dtb' -print -quit)
           if [[ -z "$DTB" ]]; then
