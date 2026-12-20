@@ -22,7 +22,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +69,7 @@ jobs:
           O="$GITHUB_WORKSPACE/out"
           JOBS=4
           echo "ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE CC=$CC"
-          for tool in "$CC" "${CROSS_COMPILE}gcc-10" "${CROSS_COMPILE}ld" make bison flex bc python3 lzop dtc; do
+          for tool in "$CC" "${CROSS_COMPILE}gcc-10" "${CROSS_COMPILE}ld" gcc cc make bison flex bc python3 perl git lzop dtc; do
             echo "===== $tool ====="
             which "$tool"
             case "$tool" in
