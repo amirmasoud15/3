@@ -66,7 +66,7 @@ EOF
 DEPS=${MINIGBM_DEPS:?Set MINIGBM_DEPS to a directory containing libgbm_mesa.so}
 GBM=$(find "$DEPS" -maxdepth 3 \( -type f -o -type l \) \( -name 'libgbm_mesa.so' -o -name 'libgbm_mesa.so.1' \) -print -quit)
 test -n "$GBM" && test -s "$GBM"
-install -m 0644 "$GBM" "$OUT/libgbm_mesa.so.1"
+install -m 0644 "$GBM" "$OUT/libgbm_mesa.so"
 python3 -m pip install --quiet 'meson>=1.4,<2' ninja
 LIBDRM_SRC="$WORK/libdrm-src"
 git clone --quiet https://github.com/waydroid/android_external_libdrm.git "$LIBDRM_SRC"
@@ -109,13 +109,13 @@ done
 "$CXX" -std=c++17 -O2 -fPIC -fvisibility=default -D__ANDROID__ -DDRV_EXTERNAL -DHAS_DMABUF_SYSTEM_HEAP \
   "${INCLUDES[@]}" -shared gbm_mesa_driver/gbm_mesa_driver.cpp gbm_mesa_driver/gbm_mesa_internals.cpp \
   "${CORE_OBJECTS[@]}" -L"$OUT/lib64" -L"$OUT" -Wl,-rpath,'$ORIGIN' -Wl,--no-undefined \
-  -Wl,-soname,libminigbm_gralloc_gbm_mesa.so \
-  -Wl,--no-as-needed -l:libgbm_mesa.so.1 -ldrm -lcutils -llog -lm -ldl \
+  -Wl,-soname,libminigbm_gralloc_gbm_mesa.so -static-libstdc++ \
+  -Wl,--no-as-needed -l:libgbm_mesa.so -ldrm -lcutils -llog -lm -ldl \
   -o "$PKG/libminigbm_gralloc_gbm_mesa.so"
 
 {
  echo '===== file'
- file "$PKG/libminigbm_gralloc_gbm_mesa.so" "$OUT/libdrm.so" "$OUT/libgbm_mesa.so.1"
+ file "$PKG/libminigbm_gralloc_gbm_mesa.so" "$OUT/libdrm.so" "$OUT/libgbm_mesa.so"
  echo '===== ELF header'
  "$READELF" -h "$PKG/libminigbm_gralloc_gbm_mesa.so"
  echo '===== dynamic section'
@@ -128,10 +128,13 @@ done
 file "$PKG/libminigbm_gralloc_gbm_mesa.so" | grep -q 'ARM aarch64' || { echo 'wrong ELF architecture' >&2; exit 1; }
 DYN=$("$READELF" -d "$PKG/libminigbm_gralloc_gbm_mesa.so")
 grep -Fq 'Library soname: [libminigbm_gralloc_gbm_mesa.so]' <<<"$DYN" || { echo 'wrong SONAME' >&2; exit 1; }
-for dep in libgbm_mesa.so.1 libdrm.so libcutils.so liblog.so libc.so libm.so libdl.so; do
+for dep in libgbm_mesa.so libdrm.so libcutils.so liblog.so libc.so libm.so libdl.so; do
  grep -Fq "Shared library: [$dep]" <<<"$DYN" || { echo "missing NEEDED $dep" >&2; exit 1; }
 done
-if grep -Eq 'libc\.so\.6|libdrm\.so\.2' <<<"$DYN"; then echo 'forbidden glibc/versioned libdrm dependency' >&2; exit 1; fi
+if grep -Eq 'libc\.so\.6|libdrm\.so\.2|libc\+\+_shared\.so' <<<"$DYN"; then
+ echo 'forbidden glibc, versioned libdrm, or shared C++ runtime dependency' >&2
+ exit 1
+fi
 "$NM" -D --defined-only "$PKG/libminigbm_gralloc_gbm_mesa.so" | grep -q '_Z.*gbm_mesa' || { echo 'no gbm_mesa C++ exports found' >&2; exit 1; }
 sha256sum "$PKG/libminigbm_gralloc_gbm_mesa.so" > "$WORK/minigbm-meson-lima-arm64.sha256"
 cp "$WORK/minigbm-meson-lima-arm64.sha256" "$PKG/SHA256SUMS"
