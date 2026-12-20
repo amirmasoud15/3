@@ -164,7 +164,16 @@ jobs:
             echo '### Compiler/linker errors'
             echo '```text'
             if [[ -f build.log ]]; then
-              grep -E "error:|undefined reference|Error " build.log | tail -n 80 || true
+              errors=$(grep -E "error:|undefined reference|Error " build.log | tail -n 80 || true)
+              if [[ -n "$errors" ]]; then
+                printf '%s\n' "$errors"
+                while IFS= read -r line; do
+                  escaped=${line//'%'/'%25'}
+                  printf '::error title=Build compiler/linker diagnostic::%s\n' "$escaped"
+                done <<< "$errors"
+              else
+                echo 'No lines matched the compiler/linker error filter.'
+              fi
               echo
               echo '### Last 80 build-log lines'
               tail -n 80 build.log
