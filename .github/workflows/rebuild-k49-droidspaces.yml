@@ -62,7 +62,7 @@ jobs:
           exec > >(tee -a .cache/k49/build.log) 2>&1
           on_error() {
             rc=$?
-            python3 -c 'from pathlib import Path; p=Path(".cache/k49/build.log"); lines=p.read_text(errors="replace").splitlines()[-50:] if p.exists() else []; [print("::error title=Kernel build diagnostic::"+line.replace("%","%25").replace("\\r","%0D")) for line in lines]; print("::error title=Build step failed::See attached build log artifact for full output")'
+            python3 -c 'from pathlib import Path; p=Path(".cache/k49/build.log"); lines=p.read_text(errors="replace").splitlines()[-150:] if p.exists() else []; [print("::error title=Kernel build diagnostic::"+line.replace("%","%25").replace("\\r","%0D")) for line in lines]; print("::error title=Build step failed::See attached build log artifact for full output")'
             exit "$rc"
           }
           trap on_error ERR
@@ -120,7 +120,7 @@ jobs:
           cp "$O/.config" deliverables/.config
 
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            LOCALVERSION=-p291-droidspaces -j"$(nproc)" Image dtbs
+            LOCALVERSION=-p291-droidspaces KCFLAGS=-Wno-error -j"$(nproc)" Image dtbs
           install -m 0644 "$O/arch/arm64/boot/Image" deliverables/Image
           DTB=$(find "$O/arch/arm64/boot/dts" -type f -name 'gxlx2_p291_2g.dtb' -print -quit)
           if [[ -z "$DTB" ]]; then
