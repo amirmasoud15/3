@@ -120,6 +120,8 @@ done
  "$READELF" -h "$PKG/libminigbm_gralloc_gbm_mesa.so"
  echo '===== dynamic section'
  "$READELF" -d "$PKG/libminigbm_gralloc_gbm_mesa.so"
+ echo '===== NEEDED entries'
+ "$READELF" -d "$PKG/libminigbm_gralloc_gbm_mesa.so" | grep 'Shared library'
  echo '===== exported gbm_mesa symbols'
  "$NM" -D --defined-only "$PKG/libminigbm_gralloc_gbm_mesa.so" | grep '_Z.*gbm_mesa' || true
 } | tee "$REPORT"
