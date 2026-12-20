@@ -60,10 +60,9 @@ jobs:
       - name: Configure, build ARM64 Image and matching P291 DTB, and report
         shell: bash
         run: |
-          set -Eeuo pipefail
+          set -o pipefail
+          bash -Eeuo pipefail -x <<'BUILD_STEP' 2>&1 | tee -a build.log
           mkdir -p .cache/k49 "$GITHUB_WORKSPACE/out" deliverables
-          exec > >(tee -a build.log) 2>&1
-          set -x
           K="$GITHUB_WORKSPACE/.cache/k49/source"
           O="$GITHUB_WORKSPACE/out"
           JOBS=4
@@ -168,6 +167,7 @@ jobs:
               for s,v in values.items(): f.write(f'{s}={v}\n')
           if len(image)<64 or image[56:60]!=b'ARMd': raise SystemExit('Bad ARM64 Image magic')
           PY
+          BUILD_STEP
 
       - name: Emit final build-log lines as error annotations
         if: failure()
