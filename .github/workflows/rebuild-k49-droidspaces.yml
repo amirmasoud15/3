@@ -17,7 +17,6 @@ env:
   KERNEL_BRANCH: lineage-22.2
   ARCH: arm64
   CROSS_COMPILE: aarch64-linux-gnu-
-  CC: aarch64-linux-gnu-gcc
   KERNELRELEASE: 4.9.337-p291-droidspaces
 
 jobs:
@@ -68,8 +67,8 @@ jobs:
           K="$GITHUB_WORKSPACE/.cache/k49/source"
           O="$GITHUB_WORKSPACE/out"
           JOBS=4
-          echo "ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE CC=$CC"
-          for tool in "$CC" "${CROSS_COMPILE}gcc-10" "${CROSS_COMPILE}ld" gcc cc make bison flex bc python3 perl git lzop dtc; do
+          echo "ARCH=$ARCH CROSS_COMPILE=$CROSS_COMPILE CC=<Kbuild default: ${CROSS_COMPILE}gcc>"
+          for tool in "${CROSS_COMPILE}gcc" "${CROSS_COMPILE}gcc-10" "${CROSS_COMPILE}ld" gcc cc make bison flex bc python3 perl git lzop dtc; do
             echo "===== $tool ====="
             which "$tool"
             case "$tool" in
