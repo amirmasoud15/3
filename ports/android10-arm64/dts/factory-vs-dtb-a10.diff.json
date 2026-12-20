@@ -1,0 +1,3068 @@
+{
+  "candidate": {
+    "drive_file_id": "1KKuSgOQA-YyO5X_5RFPtt_zzLJiSMidq",
+    "fdt_bytes": 60576,
+    "name": "dtb_a10.img",
+    "sha256": "666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3"
+  },
+  "changes": [
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c810023c000000000000000400000000c81000000000000000000200",
+        "values": [
+          "0x00000000",
+          "0xc810023c",
+          "0x00000000",
+          "0x00000004",
+          "0x00000000",
+          "0xc8100000",
+          "0x00000000",
+          "0x00000200"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c810023c00000004c810000000000200",
+        "values": [
+          "0xc810023c",
+          "0x00000004",
+          "0xc8100000",
+          "0x00000200"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/aocec",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "61726d2c61726d76382d706d75763300",
+        "values": [
+          "arm,armv8-pmuv3"
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "61726d2c636f727465782d6131352d706d7500",
+        "values": [
+          "arm,cortex-a15-pmu"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/arm_pmu",
+      "property": "compatible"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000f",
+        "values": [
+          "0x0000000f"
+        ]
+      },
+      "factory": null,
+      "kind": "property_changed",
+      "path": "/arm_pmu",
+      "property": "cpumasks"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000000000008900000004",
+        "values": [
+          "0x00000000",
+          "0x00000089",
+          "0x00000004"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000000000008900000004000000000000008a00000004000000000000009900000004000000000000009a00000004",
+        "values": [
+          "0x00000000",
+          "0x00000089",
+          "0x00000004",
+          "0x00000000",
+          "0x0000008a",
+          "0x00000004",
+          "0x00000000",
+          "0x00000099",
+          "0x00000004",
+          "0x00000000",
+          "0x0000009a",
+          "0x00000004"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/arm_pmu",
+      "property": "interrupts"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00002710",
+        "values": [
+          "0x00002710"
+        ]
+      },
+      "factory": null,
+      "kind": "property_changed",
+      "path": "/arm_pmu",
+      "property": "max-wait-cnt"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c88346800000000000000004",
+        "values": [
+          "0x00000000",
+          "0xc8834680",
+          "0x00000000",
+          "0x00000004"
+        ]
+      },
+      "factory": null,
+      "kind": "property_changed",
+      "path": "/arm_pmu",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00989680",
+        "values": [
+          "0x00989680"
+        ]
+      },
+      "factory": null,
+      "kind": "property_changed",
+      "path": "/arm_pmu",
+      "property": "relax-timer-ns"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c88380000000000000000400",
+        "values": [
+          "0x00000000",
+          "0xc8838000",
+          "0x00000000",
+          "0x00000400"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883800000000400",
+        "values": [
+          "0xc8838000",
+          "0x00000400"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/canvas",
+      "property": "reg"
+    },
+    {
+      "candidate_properties": {},
+      "kind": "added_node",
+      "path": "/chosen"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/codec_io",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/codec_io",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c81000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0xc8100000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c810000000100000",
+        "values": [
+          "0xc8100000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/codec_io/io_aobus_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c11000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0xc1100000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c110000000100000",
+        "values": [
+          "0xc1100000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/codec_io/io_cbus_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c88380000000000000000400",
+        "values": [
+          "0x00000000",
+          "0xc8838000",
+          "0x00000000",
+          "0x00000400"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883800000000400",
+        "values": [
+          "0xc8838000",
+          "0x00000400"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/codec_io/io_dmc_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c88200000000000000010000",
+        "values": [
+          "0x00000000",
+          "0xc8820000",
+          "0x00000000",
+          "0x00010000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c882000000010000",
+        "values": [
+          "0xc8820000",
+          "0x00010000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/codec_io/io_dos_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c883c0000000000000002000",
+        "values": [
+          "0x00000000",
+          "0xc883c000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883c00000002000",
+        "values": [
+          "0xc883c000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/codec_io/io_hiubus_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d01000000000000000040000",
+        "values": [
+          "0x00000000",
+          "0xd0100000",
+          "0x00000000",
+          "0x00040000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d010000000040000",
+        "values": [
+          "0xd0100000",
+          "0x00040000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/codec_io/io_vcbus_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpu_iomap",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpu_iomap",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c81000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0xc8100000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c810000000100000",
+        "values": [
+          "0xc8100000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpu_iomap/io_aobus_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d00000000000000000200000",
+        "values": [
+          "0x00000000",
+          "0xd0000000",
+          "0x00000000",
+          "0x00200000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d000000000200000",
+        "values": [
+          "0xd0000000",
+          "0x00200000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpu_iomap/io_apb_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c11000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0xc1100000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c110000000100000",
+        "values": [
+          "0xc1100000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpu_iomap/io_cbus_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c883c0000000000000002000",
+        "values": [
+          "0x00000000",
+          "0xc883c000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883c00000002000",
+        "values": [
+          "0xc883c000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpu_iomap/io_hiu_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d01000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0xd0100000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d010000000100000",
+        "values": [
+          "0xd0100000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpu_iomap/io_vapb_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpus",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000000000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00000000",
+        "values": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpus/cpu@0",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000000000001",
+        "values": [
+          "0x00000000",
+          "0x00000001"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpus/cpu@1",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000000000002",
+        "values": [
+          "0x00000000",
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpus/cpu@2",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000000000003",
+        "values": [
+          "0x00000000",
+          "0x00000003"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000003",
+        "values": [
+          "0x00000003"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/cpus/cpu@3",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c8838000000000000000010000000000c88370000000000000000100",
+        "values": [
+          "0x00000000",
+          "0xc8838000",
+          "0x00000000",
+          "0x00000100",
+          "0x00000000",
+          "0xc8837000",
+          "0x00000000",
+          "0x00000100"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883800000000100c883700000000100",
+        "values": [
+          "0xc8838000",
+          "0x00000100",
+          "0xc8837000",
+          "0x00000100"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/ddr_bandwidth",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c88345000000000000000004",
+        "values": [
+          "0x00000000",
+          "0xc8834500",
+          "0x00000000",
+          "0x00000004"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883450000000004",
+        "values": [
+          "0xc8834500",
+          "0x00000004"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/defendkey",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c91000000000000000040000",
+        "values": [
+          "0x00000000",
+          "0xc9100000",
+          "0x00000000",
+          "0x00040000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c910000000040000",
+        "values": [
+          "0xc9100000",
+          "0x00040000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/dwc2_a",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c90000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0xc9000000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c900000000100000",
+        "values": [
+          "0xc9000000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/dwc3@c9000000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d00740000000000000002000",
+        "values": [
+          "0x00000000",
+          "0xd0074000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d007400000002000",
+        "values": [
+          "0xd0074000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/emmc@d0074000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c9410000000000000001000000000000c8834540000000000000000800000000c8834558000000000000000c00000000c11044080000000000000004",
+        "values": [
+          "0x00000000",
+          "0xc9410000",
+          "0x00000000",
+          "0x00010000",
+          "0x00000000",
+          "0xc8834540",
+          "0x00000000",
+          "0x00000008",
+          "0x00000000",
+          "0xc8834558",
+          "0x00000000",
+          "0x0000000c",
+          "0x00000000",
+          "0xc1104408",
+          "0x00000000",
+          "0x00000004"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c941000000010000c883454000000008c88345580000000cc110440800000004",
+        "values": [
+          "0xc9410000",
+          "0x00010000",
+          "0xc8834540",
+          "0x00000008",
+          "0xc8834558",
+          "0x0000000c",
+          "0xc1104408",
+          "0x00000004"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/ethernet@0xc9410000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/hevc_enc",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/hevc_enc",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c88100000000000000004000",
+        "values": [
+          "0x00000000",
+          "0xc8810000",
+          "0x00000000",
+          "0x00004000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c881000000004000",
+        "values": [
+          "0xc8810000",
+          "0x00004000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/hevc_enc/io_reg_base",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c4301000000000000000100000000000c43020000000000000000100",
+        "values": [
+          "0x00000000",
+          "0xc4301000",
+          "0x00000000",
+          "0x00001000",
+          "0x00000000",
+          "0xc4302000",
+          "0x00000000",
+          "0x00000100"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c430100000001000c430200000000100",
+        "values": [
+          "0xc4301000",
+          "0x00001000",
+          "0xc4302000",
+          "0x00000100"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/interrupt-controller@2c001000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d00c0000000000000004000000000000c1104440000000000000100000000000c8100000000000000000100000000000c883c000000000000000100000000000c11044400000000000001000",
+        "values": [
+          "0x00000000",
+          "0xd00c0000",
+          "0x00000000",
+          "0x00040000",
+          "0x00000000",
+          "0xc1104440",
+          "0x00000000",
+          "0x00001000",
+          "0x00000000",
+          "0xc8100000",
+          "0x00000000",
+          "0x00001000",
+          "0x00000000",
+          "0xc883c000",
+          "0x00000000",
+          "0x00001000",
+          "0x00000000",
+          "0xc1104440",
+          "0x00000000",
+          "0x00001000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d00c000000040000c110444000001000c810000000001000c883c00000001000c110444000001000",
+        "values": [
+          "0xd00c0000",
+          "0x00040000",
+          "0xc1104440",
+          "0x00001000",
+          "0xc8100000",
+          "0x00001000",
+          "0xc883c000",
+          "0x00001000",
+          "0xc1104440",
+          "0x00001000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/mali@d00c0000",
+      "property": "reg"
+    },
+    {
+      "candidate_properties": {
+        "device_type": {
+          "format": "string-or-string-list",
+          "raw_hex": "6d656d6f727900",
+          "values": [
+            "memory"
+          ]
+        },
+        "reg": {
+          "format": "string-or-string-list",
+          "raw_hex": "00000000000000000000000078000000",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "x",
+            "",
+            ""
+          ]
+        }
+      },
+      "kind": "added_node",
+      "path": "/memory@0"
+    },
+    {
+      "factory_properties": {
+        "device_type": {
+          "format": "string-or-string-list",
+          "raw_hex": "6d656d6f727900",
+          "values": [
+            "memory"
+          ]
+        },
+        "linux,usable-memory": {
+          "format": "32-bit cells (heuristic)",
+          "raw_hex": "001000007ff00000",
+          "values": [
+            "0x00100000",
+            "0x7ff00000"
+          ]
+        }
+      },
+      "kind": "removed_node",
+      "path": "/memory@00000000"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "3078373738303030303000",
+        "values": [
+          "0x77800000"
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "3078376638303030303000",
+        "values": [
+          "0x7f800000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/meson-fb",
+      "property": "logo_addr"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c883c400000000000000004c00000000c80130000000000000000800",
+        "values": [
+          "0x00000000",
+          "0xc883c400",
+          "0x00000000",
+          "0x0000004c",
+          "0x00000000",
+          "0xc8013000",
+          "0x00000000",
+          "0x00000800"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883c4000000004cc801300000000800",
+        "values": [
+          "0xc883c400",
+          "0x0000004c",
+          "0xc8013000",
+          "0x00000800"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/mhu@c883c400",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d00748000000000000000200",
+        "values": [
+          "0x00000000",
+          "0xd0074800",
+          "0x00000000",
+          "0x00000200"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d007480000000200",
+        "values": [
+          "0xd0074800",
+          "0x00000200"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/mtd_nand",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/pinctrl@14",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/pinctrl@14",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c8100014000000000000000800000000c810002c000000000000000400000000c81000240000000000000008",
+        "values": [
+          "0x00000000",
+          "0xc8100014",
+          "0x00000000",
+          "0x00000008",
+          "0x00000000",
+          "0xc810002c",
+          "0x00000000",
+          "0x00000004",
+          "0x00000000",
+          "0xc8100024",
+          "0x00000000",
+          "0x00000008"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c810001400000008c810002c00000004c810002400000008",
+        "values": [
+          "0xc8100014",
+          "0x00000008",
+          "0xc810002c",
+          "0x00000004",
+          "0xc8100024",
+          "0x00000008"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/pinctrl@14/bank@14",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/pinctrl@4b0",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/pinctrl@4b0",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c88344b0000000000000002800000000c88344e8000000000000001400000000c8834520000000000000001400000000c88344300000000000000040",
+        "values": [
+          "0x00000000",
+          "0xc88344b0",
+          "0x00000000",
+          "0x00000028",
+          "0x00000000",
+          "0xc88344e8",
+          "0x00000000",
+          "0x00000014",
+          "0x00000000",
+          "0xc8834520",
+          "0x00000000",
+          "0x00000014",
+          "0x00000000",
+          "0xc8834430",
+          "0x00000000",
+          "0x00000040"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c88344b000000028c88344e800000014c883452000000014c883443000000040",
+        "values": [
+          "0xc88344b0",
+          "0x00000028",
+          "0xc88344e8",
+          "0x00000014",
+          "0xc8834520",
+          "0x00000014",
+          "0xc8834430",
+          "0x00000040"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/pinctrl@4b0/bank@4b0",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c8100580000000000000004400000000c81004800000000000000020",
+        "values": [
+          "0x00000000",
+          "0xc8100580",
+          "0x00000000",
+          "0x00000044",
+          "0x00000000",
+          "0xc8100480",
+          "0x00000000",
+          "0x00000020"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c810058000000044c810048000000020",
+        "values": [
+          "0xc8100580",
+          "0x00000044",
+          "0xc8100480",
+          "0x00000020"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/rc@c8100580",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory",
+      "property": "#size-cells"
+    },
+    {
+      "candidate_properties": {
+        "no-map": {
+          "byte_count": 0,
+          "format": "raw bytes",
+          "raw_hex": ""
+        },
+        "reg": {
+          "format": "32-bit cells (heuristic)",
+          "raw_hex": "00000000000000000000000001000000",
+          "values": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x01000000"
+          ]
+        }
+      },
+      "kind": "added_node",
+      "path": "/reserved-memory/hwrom@0"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000400000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "@",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00400000",
+        "values": [
+          "",
+          "@",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,codec_mm_cma",
+      "property": "alignment"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000010400000",
+        "values": [
+          "0x00000000",
+          "0x10400000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "10400000",
+        "values": [
+          "0x10400000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,codec_mm_cma",
+      "property": "size"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000000100000",
+        "values": [
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00100000",
+        "values": [
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,codec_mm_reserved",
+      "property": "alignment"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000000000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00000000",
+        "values": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,codec_mm_reserved",
+      "property": "size"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000400000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "@",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00400000",
+        "values": [
+          "",
+          "@",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,di_cma",
+      "property": "alignment"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000004400000",
+        "values": [
+          "0x00000000",
+          "0x04400000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "04400000",
+        "values": [
+          "0x04400000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,di_cma",
+      "property": "size"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000400000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "@",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00400000",
+        "values": [
+          "",
+          "@",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,ion-dev",
+      "property": "alignment"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000300000000000000047800000",
+        "values": [
+          "0x00000000",
+          "0x30000000",
+          "0x00000000",
+          "0x47800000"
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "3000000050000000",
+        "values": [
+          "0",
+          "",
+          "",
+          "P",
+          "",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,ion-dev",
+      "property": "alloc-ranges"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000007c00000",
+        "values": [
+          "0x00000000",
+          "0x07c00000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "07c00000",
+        "values": [
+          "0x07c00000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,ion-dev",
+      "property": "size"
+    },
+    {
+      "dtb_a10": null,
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00400000",
+        "values": [
+          "",
+          "@",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,meson-fb",
+      "property": "alignment"
+    },
+    {
+      "dtb_a10": null,
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "7f80000000800000",
+        "values": [
+          "0x7f800000",
+          "0x00800000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,meson-fb",
+      "property": "alloc-ranges"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000778000000000000000800000",
+        "values": [
+          "0x00000000",
+          "0x77800000",
+          "0x00000000",
+          "0x00800000"
+        ]
+      },
+      "factory": null,
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,meson-fb",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": null,
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00800000",
+        "values": [
+          "0x00800000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,meson-fb",
+      "property": "size"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000000000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00000000",
+        "values": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,picdec",
+      "property": "alignment"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000000000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00000000",
+        "values": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,picdec",
+      "property": "size"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000000000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00000000",
+        "values": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,ppmgr",
+      "property": "size"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000400000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "@",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00400000",
+        "values": [
+          "",
+          "@",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,secmon",
+      "property": "alignment"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000104000000000000000400000",
+        "values": [
+          "0x00000000",
+          "0x10400000",
+          "0x00000000",
+          "0x00400000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "1000000000400000",
+        "values": [
+          "0x10000000",
+          "0x00400000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,secmon",
+      "property": "alloc-ranges"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000400000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "@",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00400000",
+        "values": [
+          "",
+          "@",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,secmon",
+      "property": "size"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000053000000000000002000000",
+        "values": [
+          "0x00000000",
+          "0x05300000",
+          "0x00000000",
+          "0x02000000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0530000002000000",
+        "values": [
+          "0x05300000",
+          "0x02000000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,secos",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "6f6b617900",
+        "values": [
+          "okay"
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "64697361626c6500",
+        "values": [
+          "disable"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,secos",
+      "property": "status"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "0000000000400000",
+        "values": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "@",
+          ""
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "00400000",
+        "values": [
+          "",
+          "@",
+          ""
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,vdin1_cma",
+      "property": "alignment"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000001000000",
+        "values": [
+          "0x00000000",
+          "0x01000000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "01000000",
+        "values": [
+          "0x01000000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/linux,vdin1_cma",
+      "property": "size"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000074000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0x07400000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0740000000100000",
+        "values": [
+          "0x07400000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/reserved-memory/ramoops@0x07400000",
+      "property": "reg"
+    },
+    {
+      "candidate_properties": {
+        "no-map": {
+          "byte_count": 0,
+          "format": "raw bytes",
+          "raw_hex": ""
+        },
+        "reg": {
+          "format": "32-bit cells (heuristic)",
+          "raw_hex": "00000000100000000000000000200000",
+          "values": [
+            "0x00000000",
+            "0x10000000",
+            "0x00000000",
+            "0x00200000"
+          ]
+        }
+      },
+      "kind": "added_node",
+      "path": "/reserved-memory/secmon@10000000"
+    },
+    {
+      "candidate_properties": {
+        "no-map": {
+          "byte_count": 0,
+          "format": "raw bytes",
+          "raw_hex": ""
+        },
+        "reg": {
+          "format": "32-bit cells (heuristic)",
+          "raw_hex": "00000000050000000000000000300000",
+          "values": [
+            "0x00000000",
+            "0x05000000",
+            "0x00000000",
+            "0x00300000"
+          ]
+        }
+      },
+      "kind": "added_node",
+      "path": "/reserved-memory/secmon@5000000"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d00720000000000000002000",
+        "values": [
+          "0x00000000",
+          "0xd0072000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d007200000002000",
+        "values": [
+          "0xd0072000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/sd@d0072000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d00700000000000000002000",
+        "values": [
+          "0x00000000",
+          "0xd0070000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d007000000002000",
+        "values": [
+          "0xd0070000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/sdio@d0070000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d00420000000000000002000",
+        "values": [
+          "0x00000000",
+          "0xd0042000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d004200000002000",
+        "values": [
+          "0xd0042000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/snd_dmic",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/aobus@c8100000",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/aobus@c8100000",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000000000000000000000c81000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0x00000000",
+          "0x00000000",
+          "0xc8100000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c810000000100000",
+        "values": [
+          "0x00000000",
+          "0xc8100000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/aobus@c8100000",
+      "property": "ranges"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c81000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0xc8100000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c810000000100000",
+        "values": [
+          "0xc8100000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/aobus@c8100000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000002200000000000000004",
+        "values": [
+          "0x00000000",
+          "0x00000220",
+          "0x00000000",
+          "0x00000004"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000022000000004",
+        "values": [
+          "0x00000220",
+          "0x00000004"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/aobus@c8100000/cpu_version",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000000000550000000000000001c",
+        "values": [
+          "0x00000000",
+          "0x00000550",
+          "0x00000000",
+          "0x0000001c"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000005500000001c",
+        "values": [
+          "0x00000550",
+          "0x0000001c"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/aobus@c8100000/pwm@550",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000004c00000000000000018",
+        "values": [
+          "0x00000000",
+          "0x000004c0",
+          "0x00000000",
+          "0x00000018"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000004c000000018",
+        "values": [
+          "0x000004c0",
+          "0x00000018"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/aobus@c8100000/serial@4c0",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000004e00000000000000018",
+        "values": [
+          "0x00000000",
+          "0x000004e0",
+          "0x00000000",
+          "0x00000018"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000004e000000018",
+        "values": [
+          "0x000004e0",
+          "0x00000018"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/aobus@c8100000/serial@4e0",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000000000000000000000c11000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0x00000000",
+          "0x00000000",
+          "0xc1100000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c110000000100000",
+        "values": [
+          "0x00000000",
+          "0xc1100000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000",
+      "property": "ranges"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c11000000000000000100000",
+        "values": [
+          "0x00000000",
+          "0xc1100000",
+          "0x00000000",
+          "0x00100000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c110000000100000",
+        "values": [
+          "0xc1100000",
+          "0x00100000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000085000000000000000020",
+        "values": [
+          "0x00000000",
+          "0x00008500",
+          "0x00000000",
+          "0x00000020"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000850000000020",
+        "values": [
+          "0x00008500",
+          "0x00000020"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/i2c@8500",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000087c00000000000000020",
+        "values": [
+          "0x00000000",
+          "0x000087c0",
+          "0x00000000",
+          "0x00000020"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000087c000000020",
+        "values": [
+          "0x000087c0",
+          "0x00000020"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/i2c@87c0",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000087e00000000000000020",
+        "values": [
+          "0x00000000",
+          "0x000087e0",
+          "0x00000000",
+          "0x00000020"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000087e000000020",
+        "values": [
+          "0x000087e0",
+          "0x00000020"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/i2c@87e0",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000000008d200000000000000020",
+        "values": [
+          "0x00000000",
+          "0x00008d20",
+          "0x00000000",
+          "0x00000020"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00008d2000000020",
+        "values": [
+          "0x00008d20",
+          "0x00000020"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/i2c@8d20",
+      "property": "reg"
+    },
+    {
+      "candidate_properties": {
+        "#interrupt-cells": {
+          "format": "32-bit cells (heuristic)",
+          "raw_hex": "00000002",
+          "values": [
+            "0x00000002"
+          ]
+        },
+        "amlogic,channel-interrupts": {
+          "format": "32-bit cells (heuristic)",
+          "raw_hex": "0000004000000041000000420000004300000044000000450000004600000047",
+          "values": [
+            "0x00000040",
+            "0x00000041",
+            "0x00000042",
+            "0x00000043",
+            "0x00000044",
+            "0x00000045",
+            "0x00000046",
+            "0x00000047"
+          ]
+        },
+        "compatible": {
+          "format": "string-or-string-list",
+          "raw_hex": "616d6c6f6769632c6d65736f6e2d6770696f2d696e746300616d6c6f6769632c6d65736f6e2d67786c2d6770696f2d696e746300",
+          "values": [
+            "amlogic,meson-gpio-intc",
+            "amlogic,meson-gxl-gpio-intc"
+          ]
+        },
+        "interrupt-controller": {
+          "byte_count": 0,
+          "format": "raw bytes",
+          "raw_hex": ""
+        },
+        "phandle": {
+          "format": "32-bit cells (heuristic)",
+          "raw_hex": "000000d4",
+          "values": [
+            "0x000000d4"
+          ]
+        },
+        "reg": {
+          "format": "32-bit cells (heuristic)",
+          "raw_hex": "00000000000098800000000000000010",
+          "values": [
+            "0x00000000",
+            "0x00009880",
+            "0x00000000",
+            "0x00000010"
+          ]
+        },
+        "status": {
+          "format": "string-or-string-list",
+          "raw_hex": "6f6b617900",
+          "values": [
+            "okay"
+          ]
+        }
+      },
+      "kind": "added_node",
+      "path": "/soc/cbus@c1100000/interrupt-controller@9880"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000000000875c000000000000000400000000000087640000000000000004",
+        "values": [
+          "0x00000000",
+          "0x0000875c",
+          "0x00000000",
+          "0x00000004",
+          "0x00000000",
+          "0x00008764",
+          "0x00000000",
+          "0x00000004"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000875c000000040000876400000004",
+        "values": [
+          "0x0000875c",
+          "0x00000004",
+          "0x00008764",
+          "0x00000004"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/meson_clk_msr",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000000008550000000000000001c",
+        "values": [
+          "0x00000000",
+          "0x00008550",
+          "0x00000000",
+          "0x0000001c"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000085500000001c",
+        "values": [
+          "0x00008550",
+          "0x0000001c"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/pwm@8550",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000000008640000000000000001c",
+        "values": [
+          "0x00000000",
+          "0x00008640",
+          "0x00000000",
+          "0x0000001c"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000086400000001c",
+        "values": [
+          "0x00008640",
+          "0x0000001c"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/pwm@8640",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000086c0000000000000001c",
+        "values": [
+          "0x00000000",
+          "0x000086c0",
+          "0x00000000",
+          "0x0000001c"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000086c00000001c",
+        "values": [
+          "0x000086c0",
+          "0x0000001c"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/pwm@86c0",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000084c00000000000000018",
+        "values": [
+          "0x00000000",
+          "0x000084c0",
+          "0x00000000",
+          "0x00000018"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000084c000000018",
+        "values": [
+          "0x000084c0",
+          "0x00000018"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/serial@84c0",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000084dc0000000000000018",
+        "values": [
+          "0x00000000",
+          "0x000084dc",
+          "0x00000000",
+          "0x00000018"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000084dc00000018",
+        "values": [
+          "0x000084dc",
+          "0x00000018"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/serial@84dc",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000087000000000000000018",
+        "values": [
+          "0x00000000",
+          "0x00008700",
+          "0x00000000",
+          "0x00000018"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000870000000018",
+        "values": [
+          "0x00008700",
+          "0x00000018"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/cbus@c1100000/serial@8700",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/hiubus@c883c000",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/hiubus@c883c000",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000000000000000000000c883c0000000000000002000",
+        "values": [
+          "0x00000000",
+          "0x00000000",
+          "0x00000000",
+          "0xc883c000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c883c00000002000",
+        "values": [
+          "0x00000000",
+          "0xc883c000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/hiubus@c883c000",
+      "property": "ranges"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c883c0000000000000002000",
+        "values": [
+          "0x00000000",
+          "0xc883c000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883c00000002000",
+        "values": [
+          "0xc883c000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/hiubus@c883c000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000000000000000000000000003db",
+        "values": [
+          "0x00000000",
+          "0x00000000",
+          "0x00000000",
+          "0x000003db"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000003db",
+        "values": [
+          "0x00000000",
+          "0x000003db"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/hiubus@c883c000/clock-controller@0",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/periphs@c8834000",
+      "property": "#address-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000002",
+        "values": [
+          "0x00000002"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000001",
+        "values": [
+          "0x00000001"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/periphs@c8834000",
+      "property": "#size-cells"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000000000000000000000c88340000000000000002000",
+        "values": [
+          "0x00000000",
+          "0x00000000",
+          "0x00000000",
+          "0xc8834000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c883400000002000",
+        "values": [
+          "0x00000000",
+          "0xc8834000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/periphs@c8834000",
+      "property": "ranges"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c88340000000000000002000",
+        "values": [
+          "0x00000000",
+          "0xc8834000",
+          "0x00000000",
+          "0x00002000"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883400000002000",
+        "values": [
+          "0xc8834000",
+          "0x00002000"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/periphs@c8834000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000000000000000000000000004",
+        "values": [
+          "0x00000000",
+          "0x00000000",
+          "0x00000000",
+          "0x00000004"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "0000000000000004",
+        "values": [
+          "0x00000000",
+          "0x00000004"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/soc/periphs@c8834000/rng",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c1108d80000000000000003c",
+        "values": [
+          "0x00000000",
+          "0xc1108d80",
+          "0x00000000",
+          "0x0000003c"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c1108d800000003c",
+        "values": [
+          "0xc1108d80",
+          "0x0000003c"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/spicc",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c1108c800000000000000080",
+        "values": [
+          "0x00000000",
+          "0xc1108c80",
+          "0x00000000",
+          "0x00000080"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c1108c8000000080",
+        "values": [
+          "0xc1108c80",
+          "0x00000080"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/spifc@c1108c80",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c88320000000000000000014",
+        "values": [
+          "0x00000000",
+          "0xc8832000",
+          "0x00000000",
+          "0x00000014"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c883200000000014",
+        "values": [
+          "0xc8832000",
+          "0x00000014"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/t9015",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "string-or-string-list",
+        "raw_hex": "61726d2c61726d76382d74696d657200",
+        "values": [
+          "arm,armv8-timer"
+        ]
+      },
+      "factory": {
+        "format": "string-or-string-list",
+        "raw_hex": "61726d2c61726d76372d74696d657200",
+        "values": [
+          "arm,armv7-timer"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/timer",
+      "property": "compatible"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000010000000d0000ff08000000010000000e0000ff08000000010000000b0000ff08000000010000000a0000ff08",
+        "values": [
+          "0x00000001",
+          "0x0000000d",
+          "0x0000ff08",
+          "0x00000001",
+          "0x0000000e",
+          "0x0000ff08",
+          "0x00000001",
+          "0x0000000b",
+          "0x0000ff08",
+          "0x00000001",
+          "0x0000000a",
+          "0x0000ff08"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "000000010000000d0000ff01000000010000000e0000ff01000000010000000b0000ff01000000010000000a0000ff01",
+        "values": [
+          "0x00000001",
+          "0x0000000d",
+          "0x0000ff01",
+          "0x00000001",
+          "0x0000000e",
+          "0x0000ff01",
+          "0x00000001",
+          "0x0000000b",
+          "0x0000ff01",
+          "0x00000001",
+          "0x0000000a",
+          "0x0000ff01"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/timer",
+      "property": "interrupts"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c1109990000000000000000400000000c11099940000000000000004",
+        "values": [
+          "0x00000000",
+          "0xc1109990",
+          "0x00000000",
+          "0x00000004",
+          "0x00000000",
+          "0xc1109994",
+          "0x00000000",
+          "0x00000004"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c110999000000004c110999400000004",
+        "values": [
+          "0xc1109990",
+          "0x00000004",
+          "0xc1109994",
+          "0x00000004"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/timer_bc",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d0078000000000000000008000000000c11044080000000000000004",
+        "values": [
+          "0x00000000",
+          "0xd0078000",
+          "0x00000000",
+          "0x00000080",
+          "0x00000000",
+          "0xc1104408",
+          "0x00000000",
+          "0x00000004"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d007800000000080c110440800000004",
+        "values": [
+          "0xd0078000",
+          "0x00000080",
+          "0xc1104408",
+          "0x00000004"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/usb2phy@d0078000",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000d00780800000000000000020",
+        "values": [
+          "0x00000000",
+          "0xd0078080",
+          "0x00000000",
+          "0x00000020"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "d007808000000020",
+        "values": [
+          "0xd0078080",
+          "0x00000020"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/usb3phy@d0078080",
+      "property": "reg"
+    },
+    {
+      "dtb_a10": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "00000000c11098d00000000000000010",
+        "values": [
+          "0x00000000",
+          "0xc11098d0",
+          "0x00000000",
+          "0x00000010"
+        ]
+      },
+      "factory": {
+        "format": "32-bit cells (heuristic)",
+        "raw_hex": "c11098d000000010",
+        "values": [
+          "0xc11098d0",
+          "0x00000010"
+        ]
+      },
+      "kind": "property_changed",
+      "path": "/watchdog@0xffd0f0d0",
+      "property": "reg"
+    }
+  ],
+  "counts": {
+    "added_nodes": 6,
+    "candidate_nodes": 400,
+    "factory_nodes": 395,
+    "property_changes": 124,
+    "removed_nodes": 1
+  },
+  "factory": {
+    "boot_sha256": "90e23cfff387d53c78fde95276c24d87a0b6baef3de97cc2241ca37336c13a47",
+    "fdt_bytes": 59164,
+    "fdt_sha256": "48efaa246e2b4d38c7954eff5ab34c4328dfd01ebb07a4cf82ec1f0ffce79c0a"
+  },
+  "note": "Descriptive diff only; it does not establish that any candidate value is required or compatible."
+}

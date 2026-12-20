@@ -1,0 +1,60 @@
+From: Arena build patch
+Subject: [PATCH] gbm_mesa: select KMS allocation device for Lima
+
+GloDroid mapper_sphal skips KMSRO selection. On GXLX2 Lima cannot allocate
+scanout dumb buffers, so use the separate Meson KMS card as the GBM device
+while retaining the Lima render node as the GPU device.
+
+--- a/gbm_mesa_driver/gbm_mesa_internals.cpp
++++ b/gbm_mesa_driver/gbm_mesa_internals.cpp
+@@ -28,3 +28,4 @@
+ #include <algorithm>
+ #include <array>
++#include <assert.h>
+ #include <cutils/properties.h>
+@@ -208,10 +208,11 @@
+ static std::array<std::string, 6> separate_dc_gpu_list = { "v3d",      "vc4",  "etnaviv",
+ 							   "panfrost", "lima", "freedreno" };
+ 
+-static bool is_separate_dc_gpu(UniqueFd *out_gpu_fd)
++static bool is_separate_dc_gpu(UniqueFd *out_gpu_fd, bool *out_is_lima)
+ {
+ 	UniqueFd gpu_fd;
+ 	bool separate_dc = false;
++	bool is_lima = false;
+ 	std::string gpu_name;
+ 
+ 	open_drm_dev(false, [&](int fd, bool is_kms, std::string drm_name) -> bool {
+@@ -219,8 +220,10 @@
+ 			return false;
+ 
+ 		for (const auto &name : separate_dc_gpu_list) {
+-			if (drm_name == std::string(name))
++			if (drm_name == std::string(name)) {
+ 				separate_dc = true;
++				is_lima = drm_name == "lima";
++			}
+ 		}
+ 		gpu_fd = UniqueFd(fd);
+ 		gpu_name = drm_name;
+@@ -229,6 +232,7 @@
+ 	});
+ 
+ 	*out_gpu_fd = std::move(gpu_fd);
++	*out_is_lima = is_lima;
+ 
+ 	drv_logi("Found GPU %s\n", gpu_name.c_str());
+ 
+@@ -243,9 +247,10 @@
+ 	if (!drv->priv) {
+ 		gbm_mesa_drv = std::make_unique<GbmMesaDriver>();
+ 
+-		bool look_for_kms = is_separate_dc_gpu(&gbm_mesa_drv->gpu_node_fd);
++		bool is_lima = false;
++		bool look_for_kms = is_separate_dc_gpu(&gbm_mesa_drv->gpu_node_fd, &is_lima);
+ 
+-		if (look_for_kms && !mapper_sphal) {
++		if (look_for_kms && (!mapper_sphal || is_lima)) {
+ 			drv_logi("GPU require KMSRO entry, searching for separate KMS driver...\n");
+ 			open_drm_dev(true, [&](int fd, bool is_kms, std::string drm_name) -> bool {
+ 				if (!is_kms || gbm_mesa_drv->gbm_node_fd)

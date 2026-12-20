@@ -1,8 +1,13 @@
+import hashlib
 import struct
+import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from tools import audit_vbmeta_dtbo as audit
 from tools.audit_vbmeta_dtbo import inspect_dtbo, inspect_vbmeta
 
 
@@ -47,6 +52,51 @@ class VbmetaDtboTests(unittest.TestCase):
             path.write_bytes(bytes(256))
             result = inspect_vbmeta(path)
         self.assertFalse(result["avb_header_valid"])
+
+    def test_public_download_pins_sizes_and_md5_without_credentials(self):
+        payloads = {"vbmeta-id-123456": b"vbmeta fixture",
+                    "dtbo-id-1234567": b"dtbo fixture"}
+        expected = {
+            "vbmeta": {"size": len(payloads["vbmeta-id-123456"]),
+                       "md5": hashlib.md5(payloads["vbmeta-id-123456"]).hexdigest()},
+            "dtbo": {"size": len(payloads["dtbo-id-1234567"]),
+                     "md5": hashlib.md5(payloads["dtbo-id-1234567"]).hexdigest()},
+        }
+
+        def fake_download(id, output, **kwargs):
+            Path(output).write_bytes(payloads[id])
+            return output
+
+        fake_gdown = types.SimpleNamespace(download=fake_download)
+        with tempfile.TemporaryDirectory() as td, \
+                patch.object(audit, "EXPECTED", expected), \
+                patch.dict(sys.modules, {"gdown": fake_gdown}):
+            out, report = audit.download_public_pair(
+                "vbmeta-id-123456", "dtbo-id-1234567", Path(td) / "input")
+            self.assertEqual((out / "vbmeta.img").read_bytes(), payloads["vbmeta-id-123456"])
+            self.assertEqual((out / "dtbo.img").read_bytes(), payloads["dtbo-id-1234567"])
+            self.assertTrue(report["vbmeta"]["matches_pinned_drive_metadata"])
+            self.assertIn("no credentials", report["dtbo"]["download_mode"])
+
+    def test_public_download_rejects_wrong_checksum(self):
+        payloads = {"vbmeta-id-123456": b"tampered", "dtbo-id-1234567": b"dtbo"}
+        expected = {
+            "vbmeta": {"size": 8, "md5": hashlib.md5(b"expected").hexdigest()},
+            "dtbo": {"size": 4, "md5": hashlib.md5(b"dtbo").hexdigest()},
+        }
+
+        def fake_download(id, output, **kwargs):
+            Path(output).write_bytes(payloads[id])
+            return output
+
+        fake_gdown = types.SimpleNamespace(download=fake_download)
+        with tempfile.TemporaryDirectory() as td, \
+                patch.object(audit, "EXPECTED", expected), \
+                patch.dict(sys.modules, {"gdown": fake_gdown}):
+            with self.assertRaisesRegex(RuntimeError, "MD5"):
+                audit.download_public_pair(
+                    "vbmeta-id-123456", "dtbo-id-1234567", Path(td) / "input")
+            self.assertFalse((Path(td) / "input" / "vbmeta.img").exists())
 
 
 if __name__ == "__main__":

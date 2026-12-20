@@ -11,30 +11,16 @@ on:
         description: "Publish prerelease with experimental boot, ramdisk, and vendor images"
         required: false
         type: boolean
-        default: false
-      publish_existing_boot_vendor_run_id:
-        description: "Publish the already-built 30 MiB boot and two vendor variants from an Actions run (for example the verified stage-4 run)"
-        required: false
-        type: string
-        default: ""
-      target_dtb_file_id:
-        description: "Optional public Drive file ID for the P291/2G DTB to package a 30-MiB matched boot candidate"
-        required: false
-        type: string
-      target_dtb_gzip_base64:
-        description: "Optional gzip-compressed, base64 P291/2G DTB payload for private Drive inputs; exact size and SHA-256 are checked"
-        required: false
-        type: string
+        default: true
   push:
-    branches: ["arena/fdde1362-3"]
+    branches: ["arena/cf209408-3"]
     paths:
       - "ports/android10-arm64/bootstrap/first_stage_init.c"
       - "tools/build_android10_arm64_ramdisk_boot.py"
-      - "tools/build_android10_arm64_action_boot_for_layout.py"
       - "tools/compile_arm64_vendor_hals.sh"
       - "tools/build_vendor_arm64.py"
       - "tests/test_android10_arm64_stack.py"
-      - "tests/test_build_android10_arm64_action_boot_for_layout.py"
+      - ".github/workflows/build-android10-arm64-stack.yml"
 
 permissions:
   contents: write
@@ -46,7 +32,6 @@ concurrency:
 
 jobs:
   build-stack:
-    if: github.event_name != 'workflow_dispatch' || inputs.publish_existing_boot_vendor_run_id == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -195,70 +180,6 @@ jobs:
             exit 1
           }
           cat .cache/a10/logs/05-boot.log
-
-      - name: Repack matched ARM64 kernel and modules for the 30 MiB P291/2G boot partition
-        if: github.event.inputs.target_dtb_file_id != '' || github.event.inputs.target_dtb_gzip_base64 != ''
-        env:
-          TARGET_DTB_FILE_ID: ${{ github.event.inputs.target_dtb_file_id || '' }}
-          TARGET_DTB_GZIP_BASE64: ${{ github.event.inputs.target_dtb_gzip_base64 || '' }}
-        run: |
-          set -euo pipefail
-          mkdir -p .cache/a10/inputs
-          DTB_PATH=.cache/a10/inputs/dtb_a10.img
-          if [[ -n "$TARGET_DTB_GZIP_BASE64" ]]; then
-            printf '%s' "$TARGET_DTB_GZIP_BASE64" | base64 --decode | gzip -dc > "$DTB_PATH"
-          elif [[ -n "$TARGET_DTB_FILE_ID" ]]; then
-            python3 - <<'PY'
-          import os
-          from pathlib import Path
-          import gdown
-
-          file_id = os.environ['TARGET_DTB_FILE_ID']
-          print('::add-mask::' + file_id)
-          path = Path('.cache/a10/inputs/dtb_a10.img')
-          result = gdown.download(id=file_id, output=str(path), quiet=True, use_cookies=False)
-          if result is None:
-              raise SystemExit('Could not download the selected target DTB')
-          PY
-          else
-            echo "No target DTB supplied"
-            exit 1
-          fi
-          python3 - <<'PY'
-          import hashlib
-          from pathlib import Path
-
-          data = Path('.cache/a10/inputs/dtb_a10.img').read_bytes()
-          digest = hashlib.sha256(data).hexdigest()
-          if len(data) != 60576 or digest != '666e29f537f1f22d94dd5852284ab3028328f726653717e173cd7acdd2029af3':
-              raise SystemExit('Target DTB size or SHA-256 does not match the audited P291/2G input')
-          print('Verified target DTB size and SHA-256')
-          PY
-          python3 tools/build_android10_arm64_action_boot_for_layout.py \
-            --template .cache/a10/out/boot-ARM64-android10-EXPERIMENTAL.img \
-            --dtb .cache/a10/inputs/dtb_a10.img \
-            --layout config/target-emmc-layout-user-reported.json \
-            --output .cache/a10/out/boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img \
-            --report .cache/a10/out/boot-arm64-android10-mpt30-evidence.json \
-            > .cache/a10/logs/05c-mpt30-boot.log 2>&1 || {
-            python3 -c "from pathlib import Path; s='\\n'.join(Path('.cache/a10/logs/05c-mpt30-boot.log').read_text(errors='replace').splitlines()[-60:]); print('::error title=05c-mpt30-boot::'+s.replace('%','%25').replace('\\n','%0A'))"
-            cat .cache/a10/logs/05c-mpt30-boot.log
-            exit 1
-          }
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          report = json.loads(Path('.cache/a10/out/boot-arm64-android10-mpt30-evidence.json').read_text())
-          print('::notice title=30-MiB matched boot::' + json.dumps({
-              'bytes': report['output']['bytes'],
-              'sha256': report['output']['sha256'],
-              'kernel_raw_sha256': report['input']['kernel_raw_sha256'],
-              'elf64_module_count': report['input']['elf64_module_count'],
-              'target_dt_id': report['packaging']['dtb']['amlogic_dt_id'],
-              'device_tested': report['device_tested'],
-              'ready_for_flash': report['ready_for_flash'],
-          }, separators=(',', ':')))
-          PY
 
       - name: Audit ELF64 HAL overlays against slim system.img DT_NEEDED
         run: |
@@ -509,126 +430,3 @@ jobs:
       - name: Cleanup caches
         if: always()
         run: rm -rf -- .cache/a10
-
-  publish-existing-boot-vendor:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_existing_boot_vendor_run_id != ''
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Download the selected successful build artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          github-token: ${{ github.token }}
-          repository: amirmasoud15/3
-          run-id: ${{ inputs.publish_existing_boot_vendor_run_id }}
-          name: Android10-ARM64-Experimental-Stack-NOT-FOR-FLASH
-          path: .cache/publish/source
-      - name: Verify exact boot and vendor artifacts and stage release contents
-        env:
-          SOURCE_RUN_ID: ${{ inputs.publish_existing_boot_vendor_run_id }}
-        run: |
-          set -euo pipefail
-          mkdir -p .cache/publish/release
-          cd .cache/publish/source
-          test -f SHA256SUMS
-          sha256sum -c SHA256SUMS
-          python3 - <<'PY'
-          import hashlib
-          from pathlib import Path
-          import shutil
-
-          source = Path('.')
-          release = Path('../release')
-          expected = {
-              'boot-ARM64-android10-P291-2G-MPT30MiB-CANDIDATE.img': ('0a463b6c4a6be62c6c053f4321ab6a8c4af239544a22f3fd249ded1d32123319', 31457280),
-              'vendor-ARM64-EXPERIMENTAL.img.xz': ('58d32570838e50e2d2c1064252dc9cb5a273869966a97fa7c5f612f0b8a433e6', None),
-              'vendor-ARM64-STRICT-EXPERIMENTAL.img.xz': ('59da495362430320d5c16d2ba40957a34693b146b97dcef0e1bf48143673dbeb', None),
-          }
-          supporting = (
-              'boot-arm64-android10-mpt30-evidence.json',
-              'boot-arm64-android10-report.json',
-              'vendor-arm64-audit.json',
-              'vendor-arm64-strict-audit.json',
-          )
-          for name, (wanted, size) in expected.items():
-              path = source / name
-              if not path.is_file():
-                  raise SystemExit(f'Missing required artifact: {name}')
-              h = hashlib.sha256()
-              with path.open('rb') as stream:
-                  for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b''):
-                      h.update(chunk)
-              digest = h.hexdigest()
-              if digest != wanted or (size is not None and path.stat().st_size != size):
-                  raise SystemExit(f'Build artifact identity/size mismatch: {name}')
-              shutil.copy2(path, release / name)
-          for name in supporting:
-              path = source / name
-              if not path.is_file():
-                  raise SystemExit(f'Missing required supporting report: {name}')
-              shutil.copy2(path, release / name)
-          PY
-          cd ../release
-          cat > README-RELEASE.txt <<'EOF'
-          Android 10 ARM64 / P291 experimental boot + vendor artifacts
-          NOT FOR FLASH — NO DEVICE BOOT TEST HAS BEEN PERFORMED.
-
-          This prerelease contains one 30 MiB boot candidate and two alternative 320 MiB vendor candidates:
-          - vendor-ARM64-EXPERIMENTAL.img.xz: dual-ABI mode
-          - vendor-ARM64-STRICT-EXPERIMENTAL.img.xz: strict ARM64 mode
-
-          These artifacts came from the successful source Actions build. Static build/ELF audits do not prove bootability or hardware function. The vendor audit used a slim AOSP 10 system as its dependency reference, not the separately investigated LineageOS 17.1 system. Do not assume these files are a tested, matched boot/vendor/system set. The system image is intentionally not included here.
-
-          No image has been written to or booted on the device. ready_for_flash=false; device_tested=false. Preserve both vendor modes; strict ARM64 may omit 32-bit HAL functionality.
-          EOF
-          SOURCE_RUN_ID="$SOURCE_RUN_ID" python3 - <<'PY'
-          import hashlib, json, os
-          from pathlib import Path
-
-          root = Path('.')
-          def digest(path):
-              h = hashlib.sha256()
-              with path.open('rb') as stream:
-                  for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b''):
-                      h.update(chunk)
-              return h.hexdigest()
-
-          files = sorted(p for p in root.iterdir() if p.is_file())
-          hashes = {p.name: {'bytes': p.stat().st_size, 'sha256': digest(p)} for p in files}
-          manifest = {
-              'schema_version': 1,
-              'source_workflow_run_id': int(os.environ['SOURCE_RUN_ID']),
-              'target': 'Android 10 ARM64 / GXLX2 P291 2G',
-              'boot_partition_bytes': 31457280,
-              'vendor_partition_bytes': 335544320,
-              'vendor_variants': ['dual-abi', 'strict-arm64'],
-              'ready_for_flash': False,
-              'device_tested': False,
-              'device_written': False,
-              'system_included': False,
-              'important_scope_note': 'Vendor static dependency audit used slim AOSP 10 as reference; no tested LineageOS 17.1 integration or device boot is claimed.',
-              'files': hashes,
-          }
-          Path('android10-arm64-boot-vendor-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-          (root / 'SHA256SUMS').write_text(''.join(f"{digest(p)}  {p.name}\n" for p in sorted(root.iterdir()) if p.is_file() and p.name != 'SHA256SUMS'))
-          PY
-          sha256sum -c SHA256SUMS
-      - name: Publish boot and vendor-only GitHub prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: ${{ inputs.publish_existing_boot_vendor_run_id }}
-        run: |
-          set -euo pipefail
-          [[ "$SOURCE_RUN_ID" =~ ^[0-9]{1,20}$ ]]
-          TAG="android10-arm64-boot-vendor-p291-30m-from-${SOURCE_RUN_ID}"
-          TITLE="Android 10 ARM64 P291 30 MiB Boot + Dual Vendor Modes [UNTESTED]"
-          NOTES="Experimental boot and both vendor candidates from source Actions run ${SOURCE_RUN_ID}. These files are static experimental artifacts only: NOT FOR FLASH; no device boot or hardware validation. The vendor dependency audit was checked against slim AOSP 10, not LineageOS 17.1. No system image is included. See the attached manifest and SHA256SUMS."
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" .cache/publish/release/* --clobber
-          else
-            gh release create "$TAG" .cache/publish/release/* --target "$GITHUB_SHA" --prerelease --title "$TITLE" --notes "$NOTES"
-          fi
-          echo "Published $TAG"

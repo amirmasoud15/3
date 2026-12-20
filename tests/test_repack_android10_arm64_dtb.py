@@ -19,7 +19,7 @@ def _align4(data):
     return data + b"\0" * ((-len(data)) % 4)
 
 
-def make_fdt(board_id, memory_bytes, marker):
+def make_fdt(board_id, memory_bytes, marker, memory_base=0):
     """Small valid v17 FDT with the properties the offline packer requires."""
     strings = bytearray()
     string_offsets = {}
@@ -53,7 +53,7 @@ def make_fdt(board_id, memory_bytes, marker):
     prop("#size-cells", struct.pack(">I", 2))
     begin("memory@0")
     prop("device_type", b"memory\0")
-    prop("reg", struct.pack(">QQ", 0, memory_bytes))
+    prop("reg", struct.pack(">QQ", memory_base, memory_bytes))
     token(2)
     begin("firmware")
     begin("android")
@@ -188,6 +188,17 @@ class TestArm64Android10DtbRepack(unittest.TestCase):
         self.assertFalse(evidence["stock_partition_layout"]["updated_mpt_report_received"])
         self.assertFalse(evidence["android10_lineage17_1_status"]["complete_lineage17_1_system_image_built"])
         self.assertEqual(evidence["output"]["bytes"], evidence["partition_bytes"])
+
+    def test_accepts_factory_derived_p291_memory_interval(self):
+        dtb = make_fdt("gxlx2_p291_2g", 0x7FF00000, "factory-derived", memory_base=0x00100000)
+        info = repacker.validate_target_dtb(dtb, ("gxlx2", "p291", "2g"))
+        self.assertEqual(info["memory_base"], 0x00100000)
+        self.assertEqual(info["memory_bytes"], 0x7FF00000)
+
+    def test_rejects_unreviewed_memory_tuple(self):
+        dtb = make_fdt("gxlx2_p291_2g", 0x7FE00000, "unreviewed")
+        with self.assertRaisesRegex(ValueError, "not one of the explicitly reviewed"):
+            repacker.validate_target_dtb(dtb, ("gxlx2", "p291", "2g"))
 
     def test_rejects_selector_mismatch_without_modifying_template(self):
         template, _, _ = make_arm64_template()

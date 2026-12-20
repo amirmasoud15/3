@@ -1,4 +1,4 @@
-# وضعیت پروژه و هدف فعلی — ۲۰۲۶-۱۲-۱۴
+# وضعیت پروژه و هدف فعلی — ۲۰۲۶-۱۲-۱۰
 
 این صفحه تصویر واحدِ «کجای کار هستیم» است. همهٔ ادعاها از JSON/گزارش‌های همین مخزن
 گرفته شده‌اند و تاریخ آخرین اجرای CI هر مسیر کنارش آمده است.
@@ -18,27 +18,6 @@
 پرچم‌های وضعیت در همان فایل: `stock_equivalent_arm64_kernel_complete=false`,
 `android10_boot_image_created=false`, `device_written=false`,
 `working_v1_3_modified=false`, `flash_approved=false`.
-
-### الحاقیهٔ بررسی Drive — ۱۴ دسامبر ۲۰۲۶
-
-یک کاندیدای boot شانزده‌مگابایتی، با کرنل فشردهٔ AArch64 و `/init` استاتیک ELF64،
-از فایل‌های Drive ساخته شد. فقط selector `gxlx2/p291/2g` با `dtb_a10.img` جایگزین شد؛
-دو variant دیگر DTB استوک بدون تغییر ماندند. اندازهٔ کاندیدا `16 MiB` و SHA-256 آن
-`cec92f17…c20b86a5` است. فایل خصوصی و خارج Git در
-`candidate-output/boot-ARM64-android10-P291-2G-DTB-CANDIDATE.img` قرار دارد؛
-**بوت دستگاه، فلش و سازگاری سخت‌افزار تأیید نشده‌اند** (`ready_for_flash=false`).
-
-فایل `boot-ARM64-fixed-debug.img` در Drive سی MiB است و در پارتیشن boot استوک شانزده
-MiB جا نمی‌شود. فایل `emmc-boot-before-change.img` فقط تصویر پارتیشن boot است، نه دامپ
-eMMC یا MPT جدید؛ بنابراین اندازه/offset تازه‌ای برای پارتیشن‌ها در این نوبت اعمال نشد.
-همچنین یک submodule تمیز و مستقل برای سورس LineageOS 4.9.113 در
-`kernel/lineageos-4.9-android10/` با pin روی commit
-`01f2925df36b70f0c250f9636ad811ee2d1e8bac` اضافه شد؛ این سورس هنوز در این نوبت کامپایل
-نشده و branch رسمی LineageOS 17.1 محسوب نمی‌شود. کاندیدای boot نیز system کامل
-LineageOS 17.1 یا پارتیشن کامل vendor64 نیست. شرح و اثر انگشت‌ها در
-[گزارش کاندیدای DTB](arm64-android10-dtb-candidate.fa.md)،
-[گزارش خط پایهٔ کرنل](lineageos-4.9-kernel-baseline.fa.md) و
-`config/arm64-android10-p291-2g-dtb-candidate.json` آمده‌اند.
 
 ## سه مسیر موازی، نه یک مسیر
 
