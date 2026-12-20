@@ -62,7 +62,17 @@ jobs:
           exec > >(tee -a .cache/k49/build.log) 2>&1
           on_error() {
             rc=$?
-            python3 -c 'from pathlib import Path; p=Path(".cache/k49/build.log"); lines=p.read_text(errors="replace").splitlines()[-150:] if p.exists() else []; [print("::error title=Kernel build diagnostic::"+line.replace("%","%25").replace("\\r","%0D")) for line in lines]; print("::error title=Build step failed::See attached build log artifact for full output")'
+            python3 - <<'PYERR'
+          from pathlib import Path
+          import re
+          p=Path('.cache/k49/build.log')
+          lines=p.read_text(errors='replace').splitlines() if p.exists() else []
+          matches=[line for line in lines if re.search(r'(error:|fatal error:|Error [0-9]+|Killed|undefined reference|No such file|not found)',line,re.I)]
+          selected=(matches[-40:] if matches else lines[-40:])
+          for line in selected:
+              print('::error title=Kernel build diagnostic::'+line.replace('%','%25').replace('\\r','%0D'))
+          print('::error title=Build step failed::See attached build log artifact for full output')
+          PYERR
             exit "$rc"
           }
           trap on_error ERR
