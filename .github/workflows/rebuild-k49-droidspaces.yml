@@ -7,7 +7,7 @@ on:
       - arena/fdde1362-3
     paths:
       - .github/workflows/rebuild-k49-droidspaces.yml
-      - ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig
+      - deliverables/stock-arm64-4.9.113/gxlx2_p291_droidspaces_arm64_defconfig
 
 permissions:
   contents: read
@@ -58,53 +58,34 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          mkdir -p .cache/k49
-          exec > >(tee -a .cache/k49/build.log) 2>&1
-          on_error() {
-            rc=$?
-            python3 - <<'PYERR'
-          from pathlib import Path
-          import re
-          p=Path('.cache/k49/build.log')
-          lines=p.read_text(errors='replace').splitlines() if p.exists() else []
-          matches=[line for line in lines if re.search(r'(error:|fatal error:|Error [0-9]+|Killed|undefined reference|No such file|not found)',line,re.I)]
-          selected=(matches[-40:] if matches else lines[-40:])
-          for line in selected:
-              print('::error title=Kernel build diagnostic::'+line.replace('%','%25').replace('\\r','%0D'))
-          print('::error title=Build step failed::See attached build log artifact for full output')
-          PYERR
-            exit "$rc"
-          }
-          trap on_error ERR
-          set -x
+          mkdir -p .cache/k49 "$GITHUB_WORKSPACE/out" deliverables
+          exec > >(tee -a build.log) 2>&1
           K="$GITHUB_WORKSPACE/.cache/k49/source"
           O="$GITHUB_WORKSPACE/out"
-          mkdir -p "$O" deliverables
-          cp ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
+          JOBS=4
+          cp deliverables/stock-arm64-4.9.113/gxlx2_p291_droidspaces_arm64_defconfig \
             "$K/arch/arm64/configs/gxlx2_p291_2g_defconfig"
-          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            LOCALVERSION=-p291-droidspaces KBUILD_BUILD_HOST=arena-p291-lineage17-arm64 \
-            gxlx2_p291_2g_defconfig
 
-          # Request the complete HDMI visibility, boot/storage, Android, container,
-          # filesystem/security, and networking configuration. Kconfig's olddefconfig
-          # resolves dependencies; unavailable symbols are reported rather than hidden.
+          # Match the known-clean p291-lineage17-arm64 workflow's base config and
+          # feature/mitigation settings before layering only Android/Droidspaces
+          # and display/console requirements requested for this build.
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            LOCALVERSION= gxlx2_p291_2g_defconfig
+          "$K/scripts/config" --file "$O/.config" \
+            --enable 64BIT --enable MODULES --enable MODVERSIONS --enable COMPAT \
+            --enable AMLOGIC_WDT --enable PSTORE --enable PSTORE_CONSOLE --enable PSTORE_RAM \
+            --enable ANDROID_BINDER_IPC --disable ANDROID_BINDER_IPC_32BIT \
+            --set-str LOCALVERSION '' \
+            --enable AMLOGIC_VOUT --enable AMLOGIC_VOUT_CLK_SERVE \
+            --disable HARDEN_BRANCH_PREDICTOR --disable MITIGATE_SPECTRE_BRANCH_HISTORY \
+            --enable USB --enable USB_STORAGE --enable SCSI --enable BLK_DEV_SD \
+            --enable USB_DWC3 --enable USB_DWC3_HOST --enable USB_XHCI_HCD \
+            --enable USB_EHCI_HCD --enable USB_OHCI_HCD
+
           "$K/scripts/config" --file "$O/.config" \
             --enable VT --enable VT_CONSOLE --enable FB --enable FRAMEBUFFER_CONSOLE \
-            --enable LOGO --enable AMLOGIC_VOUT --enable AMLOGIC_VOUT_CLK_SERVE \
-            --enable AMLOGIC_OSD --enable AMLOGIC_FB \
-            --enable AMLOGIC_HDMITX --enable EARLY_PRINTK --enable PRINTK_TIME \
-            --enable IKCONFIG --enable IKCONFIG_PROC \
-            --enable BLK_DEV_INITRD --enable RD_GZIP --enable DEVTMPFS --enable DEVTMPFS_MOUNT \
-            --enable AMLOGIC_SERIAL_MESON_CONSOLE --enable AMLOGIC_USB \
-            --enable AMLOGIC_USB_DWC_OTG_HCD --enable AMLOGIC_USBPHY --enable AMLOGIC_USB2PHY \
-            --enable AMLOGIC_USB3PHY --enable USB_DWC3 --enable USB_DWC3_HOST \
-            --enable USB_XHCI_HCD --enable USB_STORAGE --enable BLK_DEV_SD --enable VFAT_FS \
-            --enable NLS_CODEPAGE_437 --enable NLS_ISO8859_1 --enable EXT4_FS \
-            --enable EXT4_FS_POSIX_ACL --enable EXT4_FS_SECURITY --enable EXT4_FS_ENCRYPTION \
-            --enable BLK_DEV_LOOP --enable DM_VERITY --enable DM_VERITY_FEC --enable DM_VERITY_AVB \
-            --enable PSTORE --enable PSTORE_RAM --enable PSTORE_CONSOLE --enable PSTORE_PMSG \
-            --enable ARM_PSCI_FW \
+            --enable LOGO --enable AMLOGIC_OSD --enable AMLOGIC_FB --enable AMLOGIC_HDMITX \
+            --enable EARLY_PRINTK --enable PRINTK_TIME --enable IKCONFIG --enable IKCONFIG_PROC \
             --enable STAGING --enable ANDROID --enable ANDROID_BINDER_IPC \
             --set-str ANDROID_BINDER_DEVICES 'binder,hwbinder,vndbinder' \
             --enable ANDROID_BINDERFS --enable ASHMEM --enable SYNC_FILE --enable SW_SYNC \
@@ -125,14 +106,16 @@ jobs:
             --enable NETFILTER_XT_MATCH_COMMENT --enable NETFILTER_XT_MATCH_MARK \
             --enable NETFILTER_XT_TARGET_MARK --enable IP_ADVANCED_ROUTER \
             --enable IP_MULTIPLE_TABLES --enable IPV6 --enable IPV6_MULTIPLE_TABLES \
-            --enable CHECKPOINT_RESTORE --enable MALI400 --enable MALI450 \
-            --disable HARDEN_BRANCH_PREDICTOR --disable MITIGATE_SPECTRE_BRANCH_HISTORY
+            --enable CHECKPOINT_RESTORE
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            LOCALVERSION=-p291-droidspaces olddefconfig
+            LOCALVERSION= olddefconfig
           cp "$O/.config" deliverables/.config
 
-          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            LOCALVERSION=-p291-droidspaces KCFLAGS=-Wno-error -j"$(nproc)" Image dtbs
+          export KCFLAGS='-Wno-error -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=int-conversion'
+          KBUILD_BUILD_USER=arena KBUILD_BUILD_HOST=p291-lineage17-arm64 \
+            KBUILD_BUILD_VERSION=1 'KBUILD_BUILD_TIMESTAMP=2026-12-14 00:00:00 UTC' \
+            make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+              LOCALVERSION= -j"$JOBS" Image dtbs
           install -m 0644 "$O/arch/arm64/boot/Image" deliverables/Image
           DTB=$(find "$O/arch/arm64/boot/dts" -type f -name 'gxlx2_p291_2g.dtb' -print -quit)
           if [[ -z "$DTB" ]]; then
@@ -172,6 +155,25 @@ jobs:
           if len(image)<64 or image[56:60]!=b'ARMd': raise SystemExit('Bad ARM64 Image magic')
           PY
 
+      - name: Print compiler and linker diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          {
+            echo '### Compiler/linker errors'
+            echo '```text'
+            if [[ -f build.log ]]; then
+              grep -E "error:|undefined reference|Error " build.log | tail -n 80 || true
+              echo
+              echo '### Last 80 build-log lines'
+              tail -n 80 build.log
+            else
+              echo 'build.log was not created.'
+            fi
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Upload build outputs
         uses: actions/upload-artifact@v4
         with:
@@ -189,4 +191,4 @@ jobs:
         with:
           name: p291-k49-droidspaces-log-${{ github.run_number }}
           if-no-files-found: warn
-          path: .cache/k49/build.log
+          path: build.log
