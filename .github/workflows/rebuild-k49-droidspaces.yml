@@ -57,7 +57,16 @@ jobs:
       - name: Configure, build ARM64 Image and matching P291 DTB, and report
         shell: bash
         run: |
-          set -euxo pipefail
+          set -Eeuo pipefail
+          mkdir -p .cache/k49
+          exec > >(tee -a .cache/k49/build.log) 2>&1
+          on_error() {
+            rc=$?
+            python3 -c 'from pathlib import Path; p=Path(".cache/k49/build.log"); lines=p.read_text(errors="replace").splitlines()[-50:] if p.exists() else []; [print("::error title=Kernel build diagnostic::"+line.replace("%","%25").replace("\\r","%0D")) for line in lines]; print("::error title=Build step failed::See attached build log artifact for full output")'
+            exit "$rc"
+          }
+          trap on_error ERR
+          set -x
           K="$GITHUB_WORKSPACE/.cache/k49/source"
           O="$GITHUB_WORKSPACE/out"
           mkdir -p "$O" deliverables
@@ -161,3 +170,11 @@ jobs:
             deliverables/gxlx2_p291_2g.dtb
             deliverables/.config
             deliverables/build_report.txt
+
+      - name: Upload build log for diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p291-k49-droidspaces-log-${{ github.run_number }}
+          if-no-files-found: warn
+          path: .cache/k49/build.log
