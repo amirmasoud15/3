@@ -138,10 +138,10 @@ if grep -Eq 'libc\.so\.6|libdrm\.so\.2|libc\+\+_shared\.so' <<<"$DYN"; then
  exit 1
 fi
 "$NM" -D --defined-only "$PKG/libminigbm_gralloc_gbm_mesa.so" | grep -q '_Z.*gbm_mesa' || { echo 'no gbm_mesa C++ exports found' >&2; exit 1; }
-sha256sum "$PKG/libminigbm_gralloc_gbm_mesa.so" > "$WORK/minigbm-meson-lima-arm64.sha256"
-cp "$WORK/minigbm-meson-lima-arm64.sha256" "$PKG/SHA256SUMS"
+(cd "$PKG" && sha256sum libminigbm_gralloc_gbm_mesa.so > SHA256SUMS)
+cp "$PKG/SHA256SUMS" "$WORK/minigbm-meson-lima-arm64.sha256"
 cp "$REPORT" "$PKG/verification.txt"
 tar -C "$WORK" --sort=name --owner=0 --group=0 --numeric-owner -czf "$ARCHIVE" package
-sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+(cd "$WORK" && sha256sum "${ARCHIVE##*/}" > "${ARCHIVE##*/}.sha256")
 echo "ARCHIVE=$ARCHIVE"
 echo "SHA256=$(cut -d' ' -f1 "$ARCHIVE.sha256")"
