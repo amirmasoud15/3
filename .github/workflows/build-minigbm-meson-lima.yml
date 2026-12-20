@@ -1,0 +1,68 @@
+name: Build patched GloDroid minigbm Mesa allocator
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/fdde1362-3]
+    paths:
+      - tools/build_minigbm_meson_lima.sh
+      - tools/patches/minigbm-v0.8.1-lima-meson-kmsro.patch
+      - .github/workflows/build-minigbm-meson-lima.yml
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Android NDK r26d
+        uses: android-actions/setup-android@v3
+        with:
+          ndk-version: 26.3.11579264
+      - name: Set NDK path
+        run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+      - name: Locate the latest verified Mesa GBM artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" \
+            --workflow build-mesa-lima-android.yml --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$run_id" -a "$run_id" != null
+          echo "MESA_RUN_ID=$run_id" >> "$GITHUB_ENV"
+      - name: Download verified Mesa GBM dependency
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mesa/extracted"
+          gh run download "$MESA_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name mesa-lima-android-arm64 --dir "$RUNNER_TEMP/mesa"
+          tar -xzf "$RUNNER_TEMP/mesa/mesa-lima-android-arm64.tar.gz" \
+            -C "$RUNNER_TEMP/mesa/extracted"
+          test -s "$RUNNER_TEMP/mesa/extracted/package/lib64/libgbm_mesa.so"
+      - name: Build and verify patched Bionic allocator
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+          MINIGBM_DEPS: ${{ runner.temp }}/mesa/extracted/package/lib64
+        run: |
+          set -euo pipefail
+          chmod +x tools/build_minigbm_meson_lima.sh
+          tools/build_minigbm_meson_lima.sh
+          mkdir -p dist
+          cp .cache/minigbm-meson-lima/minigbm-meson-lima-arm64.tar.gz* dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minigbm-meson-lima-arm64
+          path: |
+            dist/minigbm-meson-lima-arm64.tar.gz
+            dist/minigbm-meson-lima-arm64.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 14
