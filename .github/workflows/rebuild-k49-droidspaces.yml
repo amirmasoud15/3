@@ -1,0 +1,162 @@
+name: Rebuild P291 Amlogic 4.9.337 ARM64 Droidspaces kernel
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/fdde1362-3
+    paths:
+      - .github/workflows/rebuild-k49-droidspaces.yml
+      - ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig
+
+permissions:
+  contents: read
+
+env:
+  KERNEL_REPO: https://github.com/LineageOS/android_kernel_amlogic_linux-4.9.git
+  KERNEL_BRANCH: lineage-22.2
+  ARCH: arm64
+  CROSS_COMPILE: aarch64-linux-gnu-
+  KERNELRELEASE: 4.9.337-p291-droidspaces
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GCC 10 AArch64 toolchain and build dependencies
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            bc bison build-essential device-tree-compiler flex gcc-10-aarch64-linux-gnu \
+            binutils-aarch64-linux-gnu libelf-dev libssl-dev make python3
+          aarch64-linux-gnu-gcc-10 --version | tee gcc-version.txt
+          grep -Eq '^aarch64-linux-gnu-gcc-10 \(.*\) 10\.' gcc-version.txt
+          echo "CROSS_COMPILE=aarch64-linux-gnu-" >> "$GITHUB_ENV"
+          sudo update-alternatives --install /usr/bin/aarch64-linux-gnu-gcc \
+            aarch64-linux-gnu-gcc /usr/bin/aarch64-linux-gnu-gcc-10 100
+          aarch64-linux-gnu-gcc --version | tee -a gcc-version.txt
+          aarch64-linux-gnu-gcc -dumpversion | grep -Eq '^10(\.|$)'
+
+      - name: Clone the referenced LineageOS Amlogic 4.9 source branch
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git clone --depth=1 --branch "$KERNEL_BRANCH" "$KERNEL_REPO" kernel
+          git -C kernel rev-parse HEAD | tee kernel-commit.txt
+          test -f kernel/Makefile
+          grep -q 'VERSION = 4' kernel/Makefile
+          grep -q 'PATCHLEVEL = 9' kernel/Makefile
+          grep -q 'SUBLEVEL = 337' kernel/Makefile
+
+      - name: Configure, build ARM64 Image and matching P291 DTB, and report
+        shell: bash
+        run: |
+          set -euxo pipefail
+          K="$GITHUB_WORKSPACE/kernel"
+          O="$GITHUB_WORKSPACE/out"
+          mkdir -p "$O" deliverables
+          cp ports/stock-arm64-droidspaces/gxlx2_p291_droidspaces_arm64_defconfig \
+            "$K/arch/arm64/configs/gxlx2_p291_2g_defconfig"
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            LOCALVERSION=-p291-droidspaces KBUILD_BUILD_HOST=arena-p291-lineage17-arm64 \
+            gxlx2_p291_2g_defconfig
+
+          # Request the complete HDMI visibility, boot/storage, Android, container,
+          # filesystem/security, and networking configuration. Kconfig's olddefconfig
+          # resolves dependencies; unavailable symbols are reported rather than hidden.
+          "$K/scripts/config" --file "$O/.config" \
+            --enable VT --enable VT_CONSOLE --enable FB --enable FRAMEBUFFER_CONSOLE \
+            --enable LOGO --enable AMLOGIC_VOUT --enable AMLOGIC_OSD --enable AMLOGIC_FB \
+            --enable AMLOGIC_HDMITX --enable EARLY_PRINTK --enable PRINTK_TIME \
+            --enable IKCONFIG --enable IKCONFIG_PROC \
+            --enable BLK_DEV_INITRD --enable RD_GZIP --enable DEVTMPFS --enable DEVTMPFS_MOUNT \
+            --enable AMLOGIC_SERIAL_MESON_CONSOLE --enable AMLOGIC_USB \
+            --enable AMLOGIC_USB_DWC_OTG_HCD --enable AMLOGIC_USBPHY --enable AMLOGIC_USB2PHY \
+            --enable AMLOGIC_USB3PHY --enable USB_DWC3 --enable USB_DWC3_HOST \
+            --enable USB_XHCI_HCD --enable USB_STORAGE --enable BLK_DEV_SD --enable VFAT_FS \
+            --enable NLS_CODEPAGE_437 --enable NLS_ISO8859_1 --enable EXT4_FS \
+            --enable EXT4_FS_POSIX_ACL --enable EXT4_FS_SECURITY --enable EXT4_FS_ENCRYPTION \
+            --enable BLK_DEV_LOOP --enable DM_VERITY --enable DM_VERITY_FEC --enable DM_VERITY_AVB \
+            --enable PSTORE --enable PSTORE_RAM --enable PSTORE_CONSOLE --enable PSTORE_PMSG \
+            --enable ARM_PSCI_FW \
+            --enable STAGING --enable ANDROID --enable ANDROID_BINDER_IPC \
+            --set-str ANDROID_BINDER_DEVICES 'binder,hwbinder,vndbinder' \
+            --enable ANDROID_BINDERFS --enable ASHMEM --enable SYNC_FILE --enable SW_SYNC \
+            --enable NAMESPACES --enable UTS_NS --enable IPC_NS --enable USER_NS --enable PID_NS \
+            --enable NET_NS --enable POSIX_MQUEUE --enable FHANDLE \
+            --enable CGROUPS --enable CGROUP_CPUACCT --enable CGROUP_DEVICE --enable CGROUP_FREEZER \
+            --enable CGROUP_SCHED --enable FAIR_GROUP_SCHED --enable MEMCG --enable CPUSETS \
+            --enable CGROUP_PIDS --enable BLK_CGROUP --enable CGROUP_NET_PRIO \
+            --enable CGROUP_NET_CLASSID --enable CGROUP_BPF \
+            --enable OVERLAY_FS --enable TMPFS --enable TMPFS_POSIX_ACL --enable TMPFS_XATTR \
+            --enable SQUASHFS --enable FUSE_FS --enable SECCOMP --enable SECCOMP_FILTER \
+            --enable SECURITY --enable SECURITY_SELINUX --enable SECURITY_NETWORK --enable AUDIT \
+            --enable BRIDGE --enable VETH --enable MACVLAN --enable TUN --enable NETFILTER \
+            --enable NF_CONNTRACK --enable NF_NAT --enable IP_NF_IPTABLES --enable IP_NF_FILTER \
+            --enable IP_NF_NAT --enable IP_NF_TARGET_MASQUERADE --enable IP_NF_TARGET_REJECT \
+            --enable IP6_NF_IPTABLES --enable IP6_NF_FILTER --enable IP6_NF_TARGET_REJECT \
+            --enable NETFILTER_XT_MATCH_ADDRTYPE --enable NETFILTER_XT_MATCH_CONNTRACK \
+            --enable NETFILTER_XT_MATCH_COMMENT --enable NETFILTER_XT_MATCH_MARK \
+            --enable NETFILTER_XT_TARGET_MARK --enable IP_ADVANCED_ROUTER \
+            --enable IP_MULTIPLE_TABLES --enable IPV6 --enable IPV6_MULTIPLE_TABLES \
+            --enable CHECKPOINT_RESTORE --enable MALI400 --enable MALI450
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            LOCALVERSION=-p291-droidspaces olddefconfig
+          cp "$O/.config" deliverables/.config
+
+          make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            LOCALVERSION=-p291-droidspaces -j"$(nproc)" Image dtbs
+          install -m 0644 "$O/arch/arm64/boot/Image" deliverables/Image
+          DTB=$(find "$O/arch/arm64/boot/dts" -type f -name 'gxlx2_p291_2g.dtb' -print -quit)
+          if [[ -z "$DTB" ]]; then
+            echo 'No gxlx2_p291_2g.dtb emitted by this exact kernel tree.' >&2
+            find "$O/arch/arm64/boot/dts" -type f -iname '*p291*.dtb' -print >&2 || true
+            exit 1
+          fi
+          install -m 0644 "$DTB" deliverables/gxlx2_p291_2g.dtb
+
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          k=pathlib.Path('kernel'); cfg=pathlib.Path('deliverables/.config').read_text().splitlines()
+          image=pathlib.Path('deliverables/Image').read_bytes()
+          gcc=subprocess.check_output(['aarch64-linux-gnu-gcc','--version'],text=True).splitlines()[0]
+          symbols='''VT VT_CONSOLE FB FRAMEBUFFER_CONSOLE LOGO AMLOGIC_VOUT AMLOGIC_OSD AMLOGIC_FB AMLOGIC_HDMITX EARLY_PRINTK PRINTK_TIME IKCONFIG IKCONFIG_PROC BLK_DEV_INITRD RD_GZIP DEVTMPFS DEVTMPFS_MOUNT AMLOGIC_SERIAL_MESON_CONSOLE AMLOGIC_USB AMLOGIC_USB_DWC_OTG_HCD AMLOGIC_USBPHY AMLOGIC_USB2PHY AMLOGIC_USB3PHY USB_DWC3 USB_DWC3_HOST USB_XHCI_HCD USB_STORAGE BLK_DEV_SD VFAT_FS NLS_CODEPAGE_437 NLS_ISO8859_1 EXT4_FS EXT4_FS_POSIX_ACL EXT4_FS_SECURITY EXT4_FS_ENCRYPTION BLK_DEV_LOOP DM_VERITY DM_VERITY_FEC DM_VERITY_AVB PSTORE PSTORE_RAM PSTORE_CONSOLE PSTORE_PMSG ARM_PSCI_FW STAGING ANDROID ANDROID_BINDER_IPC ANDROID_BINDER_DEVICES ANDROID_BINDERFS ASHMEM SYNC_FILE SW_SYNC NAMESPACES UTS_NS IPC_NS USER_NS PID_NS NET_NS POSIX_MQUEUE FHANDLE CGROUPS CGROUP_CPUACCT CGROUP_DEVICE CGROUP_FREEZER CGROUP_SCHED FAIR_GROUP_SCHED MEMCG CPUSETS CGROUP_PIDS BLK_CGROUP CGROUP_NET_PRIO CGROUP_NET_CLASSID CGROUP_BPF OVERLAY_FS TMPFS TMPFS_POSIX_ACL TMPFS_XATTR SQUASHFS FUSE_FS SECCOMP SECCOMP_FILTER SECURITY SECURITY_SELINUX SECURITY_NETWORK AUDIT BRIDGE VETH MACVLAN TUN NETFILTER NF_CONNTRACK NF_NAT IP_NF_IPTABLES IP_NF_FILTER IP_NF_NAT IP_NF_TARGET_MASQUERADE IP_NF_TARGET_REJECT IP6_NF_IPTABLES IP6_NF_FILTER IP6_NF_TARGET_REJECT NETFILTER_XT_MATCH_ADDRTYPE NETFILTER_XT_MATCH_CONNTRACK NETFILTER_XT_MATCH_COMMENT NETFILTER_XT_MATCH_MARK NETFILTER_XT_TARGET_MARK IP_ADVANCED_ROUTER IP_MULTIPLE_TABLES IPV6 IPV6_MULTIPLE_TABLES CHECKPOINT_RESTORE MALI400 MALI450'''.split()
+          values={}
+          for s in symbols:
+              m=next((x for x in cfg if x.startswith('CONFIG_'+s+'=')),None)
+              if m: v=m.split('=',1)[1]
+              elif 'CONFIG_'+s+' is not set' in cfg: v='n'
+              else:
+                  # Distinguish Kconfig symbols absent from this source tree from a disabled setting.
+                  found=subprocess.run(['grep','-RIl', '--include=Kconfig*', '--include=Makefile', 'config '+s, str(k)],capture_output=True,text=True).stdout.strip()
+                  v='n (disabled/dependency)' if found else 'unavailable in this tree'
+              values['CONFIG_'+s]=v
+          text_offset=int.from_bytes(image[8:16],'little')
+          image_size=int.from_bytes(image[16:24],'little')
+          magic=int.from_bytes(image[56:60],'little')
+          with open('deliverables/build_report.txt','w') as f:
+              f.write('P291 Amlogic 4.9 ARM64 Droidspaces build report\n')
+              f.write(f'Source: https://github.com/LineageOS/android_kernel_amlogic_linux-4.9.git\nBranch: lineage-22.2\nCommit: {subprocess.check_output(["git","-C",str(k),"rev-parse","HEAD"],text=True).strip()}\n')
+              f.write(f'Compiler: {gcc}\n')
+              f.write(f'Image bytes: {len(image)}\nImage magic: 0x{magic:08x} (expected ARM64 Image magic 0x644d5241)\n')
+              f.write(f'text_offset: 0x{text_offset:x}\nimage_size: 0x{image_size:x}\nflags: 0x{int.from_bytes(image[24:32],"little"):x}\n')
+              f.write('Requested CONFIG values (final .config):\n')
+              for s,v in values.items(): f.write(f'{s}={v}\n')
+          if len(image)<64 or image[56:60]!=b'ARMd': raise SystemExit('Bad ARM64 Image magic')
+          PY
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: p291-k49-droidspaces-${{ github.run_number }}
+          if-no-files-found: error
+          path: |
+            deliverables/Image
+            deliverables/gxlx2_p291_2g.dtb
+            deliverables/.config
+            deliverables/build_report.txt
