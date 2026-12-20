@@ -96,7 +96,8 @@ cd "$SRC"
 # Build the exact two GloDroid gbm_mesa backend sources. Android minigbm core
 # entry points are left dynamic for the enclosing gralloc runtime, as in Soong.
 "$CXX" -std=c++17 -O2 -fPIC -fvisibility=default -DDRV_EXTERNAL -DHAS_DMABUF_SYSTEM_HEAP \
-  -I"$WORK/stubs" -I. -Igbm_mesa_driver -Icros_gralloc -Iexternal \
+  -I"$WORK/stubs" -I"$OUT/include" -I"$OUT/include/libdrm" \
+  -I. -Igbm_mesa_driver -Icros_gralloc -Iexternal \
   -shared gbm_mesa_driver/gbm_mesa_driver.cpp gbm_mesa_driver/gbm_mesa_internals.cpp \
   -L"$OUT/lib64" -L"$OUT" -Wl,-rpath,'$ORIGIN' -Wl,--no-undefined \
   -Wl,-soname,libminigbm_gralloc_gbm_mesa.so \
