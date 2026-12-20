@@ -15,17 +15,18 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install Android NDK r26d
         uses: android-actions/setup-android@v3
-      - name: Install pinned NDK package
-        run: |
-          sdkmanager --install 'ndk;26.3.11579264'
+        with:
+          cmdline-tools-version: 12266719
+          accept-android-sdk-licenses: true
+          packages: ndk;26.3.11579264
       - name: Set NDK path
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
       - name: Locate the latest verified Mesa GBM artifact
