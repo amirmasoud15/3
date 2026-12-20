@@ -177,6 +177,10 @@ jobs:
               echo
               echo '### Last 80 build-log lines'
               tail -n 80 build.log
+              while IFS= read -r line; do
+                escaped=${line//'%'/'%25'}
+                printf '::error title=Build log tail::%s\n' "$escaped"
+              done < <(tail -n 80 build.log)
             else
               echo 'build.log was not created.'
             fi
