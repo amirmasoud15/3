@@ -39,14 +39,17 @@ jobs:
             --limit 1 --json databaseId --jq '.[0].databaseId')
           test -n "$run_id" -a "$run_id" != null
           echo "MESA_RUN_ID=$run_id" >> "$GITHUB_ENV"
-      - name: Download verified Mesa GBM dependency
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Download verified Mesa GBM artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: mesa-lima-android-arm64
+          path: ${{ runner.temp }}/mesa
+          run-id: ${{ env.MESA_RUN_ID }}
+          github-token: ${{ github.token }}
+      - name: Extract the Mesa GBM dependency
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/mesa/extracted"
-          gh run download "$MESA_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-            --name mesa-lima-android-arm64 --dir "$RUNNER_TEMP/mesa"
           tar -xzf "$RUNNER_TEMP/mesa/mesa-lima-android-arm64.tar.gz" \
             -C "$RUNNER_TEMP/mesa/extracted"
           test -s "$RUNNER_TEMP/mesa/extracted/package/lib64/libgbm_mesa.so"
