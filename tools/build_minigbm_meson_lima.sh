@@ -93,13 +93,18 @@ DRM="$OUT/lib64/libdrm.so"
 test -s "$DRM" && cp -L "$DRM" "$OUT/libdrm.so"
 
 cd "$SRC"
-# Build the exact two GloDroid gbm_mesa backend sources. Android minigbm core
-# entry points are left dynamic for the enclosing gralloc runtime, as in Soong.
+INCLUDES=(-I"$WORK/stubs" -I"$OUT/include" -I"$OUT/include/libdrm" -I. -Igbm_mesa_driver -Icros_gralloc -Iexternal)
+CORE_OBJECTS=()
+for source in drv.c drv_helpers.c drv_array_helpers.c gbm.c gbm_helpers.c minigbm_helpers.c; do
+  object="$OUT/${source%.c}.o"
+  "$CC" -std=c11 -O2 -fPIC -D_GNU_SOURCE -DDRV_EXTERNAL -DHAS_DMABUF_SYSTEM_HEAP "${INCLUDES[@]}" -c "$source" -o "$object"
+  CORE_OBJECTS+=("$object")
+done
+# The target is the GloDroid module's two backend sources plus minigbm's shared
+# core C implementation (the same core normally supplied by Soong defaults).
 "$CXX" -std=c++17 -O2 -fPIC -fvisibility=default -DDRV_EXTERNAL -DHAS_DMABUF_SYSTEM_HEAP \
-  -I"$WORK/stubs" -I"$OUT/include" -I"$OUT/include/libdrm" \
-  -I. -Igbm_mesa_driver -Icros_gralloc -Iexternal \
-  -shared gbm_mesa_driver/gbm_mesa_driver.cpp gbm_mesa_driver/gbm_mesa_internals.cpp \
-  -L"$OUT/lib64" -L"$OUT" -Wl,-rpath,'$ORIGIN' -Wl,--no-undefined \
+  "${INCLUDES[@]}" -shared gbm_mesa_driver/gbm_mesa_driver.cpp gbm_mesa_driver/gbm_mesa_internals.cpp \
+  "${CORE_OBJECTS[@]}" -L"$OUT/lib64" -L"$OUT" -Wl,-rpath,'$ORIGIN' -Wl,--no-undefined \
   -Wl,-soname,libminigbm_gralloc_gbm_mesa.so \
   -Wl,--no-as-needed -l:libgbm_mesa.so.1 -ldrm -lcutils -llog -lm -ldl \
   -o "$PKG/libminigbm_gralloc_gbm_mesa.so"
