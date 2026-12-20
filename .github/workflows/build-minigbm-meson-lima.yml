@@ -67,6 +67,17 @@ jobs:
           bash -x tools/build_minigbm_meson_lima.sh 2>&1 | tee .cache/minigbm-build.log
           mkdir -p dist
           cp .cache/minigbm-meson-lima/minigbm-meson-lima-arm64.tar.gz* dist/
+      - name: Annotate build failure details
+        if: failure()
+        run: |
+          set +e
+          if [[ -s .cache/minigbm-build.log ]]; then
+            detail=$(tail -n 35 .cache/minigbm-build.log | tr '\n' ' ' | sed -e 's/%/%25/g' -e 's/\r/%0D/g')
+            echo "::error title=Minigbm cross-build failure::$detail"
+            tail -n 80 .cache/minigbm-build.log >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No build log was produced.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload build diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v4
