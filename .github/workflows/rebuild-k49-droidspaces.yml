@@ -125,7 +125,8 @@ jobs:
             --enable NETFILTER_XT_MATCH_COMMENT --enable NETFILTER_XT_MATCH_MARK \
             --enable NETFILTER_XT_TARGET_MARK --enable IP_ADVANCED_ROUTER \
             --enable IP_MULTIPLE_TABLES --enable IPV6 --enable IPV6_MULTIPLE_TABLES \
-            --enable CHECKPOINT_RESTORE --enable MALI400 --enable MALI450
+            --enable CHECKPOINT_RESTORE --enable MALI400 --enable MALI450 \
+            --disable HARDEN_BRANCH_PREDICTOR --disable MITIGATE_SPECTRE_BRANCH_HISTORY
           make -C "$K" O="$O" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             LOCALVERSION=-p291-droidspaces olddefconfig
           cp "$O/.config" deliverables/.config
