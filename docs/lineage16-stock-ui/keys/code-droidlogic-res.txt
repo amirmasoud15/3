@@ -1,0 +1,147 @@
+### Lcom/droidlogic/GlobalKeyReceiver; <init>()V
+    0 call BroadcastReceiver.<init>(v0)
+    3 return
+
+### Lcom/droidlogic/GlobalKeyReceiver; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 call Intent.getAction(v7)
+    3 v0 = result
+    4 v1 = 'android.intent.action.GLOBAL_BUTTON'
+    6 call String.equals(v0,v1)
+    9 v1 = result
+   10 if v1 eq 0 goto 37
+   12 v1 = new Landroid/content/Intent;
+   14 call Intent.<init>(v1)
+   17 v2 = new Landroid/content/ComponentName;
+   19 v3 = 'com.nes.blerc'
+   21 v4 = 'com.nes.blerc.MainActivity'
+   23 call ComponentName.<init>(v2,v3,v4)
+   26 call Intent.setComponent(v1,v2)
+   29 v3 = 0x10000000
+   31 call Intent.addFlags(v1,v3)
+   34 call Context.startActivity(v6,v1)
+   37 return
+
+### Lcom/droidlogic/OneTouchPlayService$ScreenBroadcastReceiver; <init>(Lcom/droidlogic/OneTouchPlayService;)V
+    0 put v1 OneTouchPlayService$ScreenBroadcastReceiver.this$0
+    2 call BroadcastReceiver.<init>(v0)
+    5 return
+
+### Lcom/droidlogic/OneTouchPlayService$ScreenBroadcastReceiver; <init>(Lcom/droidlogic/OneTouchPlayService;Lcom/droidlogic/OneTouchPlayService$1;)V
+    0 call OneTouchPlayService$ScreenBroadcastReceiver.<init>(v0,v1)
+    3 return
+
+### Lcom/droidlogic/OneTouchPlayService$ScreenBroadcastReceiver; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 v0 = 'OneTouchPlayService'
+    2 v1 = new Ljava/lang/StringBuilder;
+    4 call StringBuilder.<init>(v1)
+    7 v2 = 'onReceive:'
+    9 call StringBuilder.append(v1,v2)
+   12 call Intent.getAction(v6)
+   15 v2 = result
+   16 call StringBuilder.append(v1,v2)
+   19 call StringBuilder.toString(v1)
+   22 v1 = result
+   23 call Log.d(v0,v1)
+   26 call Intent.getAction(v6)
+   29 v0 = result
+   30 call String.hashCode(v0)
+   33 v1 = result
+   34 v2 = -2128145023
+   37 if v1 eq v2 goto 55
+   39 v2 = -1454123155
+   42 if v1 eq v2 goto 45
+   44 goto 65
+   45 v1 = 'android.intent.action.SCREEN_ON'
+   47 call String.equals(v0,v1)
+   50 v0 = result
+   51 if v0 eq 0 goto 65
+   53 v0 = 1
+   54 goto 66
+   55 v1 = 'android.intent.action.SCREEN_OFF'
+   57 call String.equals(v0,v1)
+   60 v0 = result
+   61 if v0 eq 0 goto 65
+   63 v0 = 0
+   64 goto 66
+   65 v0 = -1
+   66 switch v0 at 66, table 98
+   69 goto 97
+   70 get v0 OneTouchPlayService$ScreenBroadcastReceiver.this$0
+   72 call OneTouchPlayService.access$100(v0)
+   75 v0 = result
+   76 if v0 eq 0 goto 97
+   78 get v0 OneTouchPlayService$ScreenBroadcastReceiver.this$0
+   80 call OneTouchPlayService.access$300(v0)
+   83 v0 = result
+   84 get v1 OneTouchPlayService$ScreenBroadcastReceiver.this$0
+   86 call OneTouchPlayService.access$200(v1)
+   89 v1 = result
+   90 v2 = 1000
+   92 call Handler.postDelayed(v0,v1,v2,v3)
+   95 goto 97
+   97 return
+   98 table 0:+30 1:+4
+
+### Lcom/droidlogic/StubKeyguardService; <init>()V
+    0 call Service.<init>(v0)
+    3 return
+
+### Lcom/droidlogic/StubKeyguardService; checkPermission()V
+    0 call Binder.getCallingUid()
+    3 v0 = result
+    4 v1 = 1000
+    6 if v0 ne v1 goto 9
+    8 return
+    9 return
+
+### Lcom/droidlogic/StubKeyguardService; onBind(Landroid/content/Intent;)Landroid/os/IBinder;
+    0 v0 = 0
+    1 return v0
+
+### Lcom/droidlogic/StubKeyguardService; onCreate()V
+    0 return
+
+### Lcom/droidlogic/StubKeyguardService; stateCallback_l()V
+    0 return
+
+### Lcom/droidlogic/UsbCameraReceiver; <init>()V
+    0 call BroadcastReceiver.<init>(v0)
+    3 return
+
+### Lcom/droidlogic/UsbCameraReceiver; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 call Intent.getAction(v6)
+    3 v0 = result
+    4 v1 = 'UsbCameraReceiver'
+    6 v2 = new Ljava/lang/StringBuilder;
+    8 call StringBuilder.<init>(v2)
+   11 v3 = 'action: '
+   13 call StringBuilder.append(v2,v3)
+   16 call StringBuilder.append(v2,v0)
+   19 call StringBuilder.toString(v2)
+   22 v2 = result
+   23 call Log.i(v1,v2)
+   26 v1 = 'android.hardware.usb.action.USB_DEVICE_ATTACHED'
+   28 call String.equals(v1,v0)
+   31 v1 = result
+   32 if v1 eq 0 goto 52
+   34 v1 = 'device'
+   36 call Intent.getParcelableExtra(v6,v1)
+   39 v1 = result
+   42 v2 = new Lcom/droidlogic/app/UsbCameraManager;
+   44 call UsbCameraManager.<init>(v2,v5)
+   47 v3 = 1
+   48 call UsbCameraManager.UsbDeviceAttach(v2,v1,v3)
+   51 goto 77
+   52 v1 = 'android.hardware.usb.action.USB_DEVICE_DETACHED'
+   54 call String.equals(v1,v0)
+   57 v1 = result
+   58 if v1 eq 0 goto 77
+   60 v1 = 'device'
+   62 call Intent.getParcelableExtra(v6,v1)
+   65 v1 = result
+   68 v2 = new Lcom/droidlogic/app/UsbCameraManager;
+   70 call UsbCameraManager.<init>(v2,v5)
+   73 v3 = 0
+   74 call UsbCameraManager.UsbDeviceAttach(v2,v1,v3)
+   77 return
+

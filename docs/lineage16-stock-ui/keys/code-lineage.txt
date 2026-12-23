@@ -1,0 +1,4834 @@
+### Lcom/android/internal/policy/PhoneFallbackEventHandler; dispatchKeyEvent(Landroid/view/KeyEvent;)Z
+    0 call KeyEvent.getAction(v3)
+    3 v0 = result
+    4 call KeyEvent.getKeyCode(v3)
+    7 v1 = result
+    8 if v0 ne 0 goto 15
+   10 call PhoneFallbackEventHandler.onKeyDown(v2,v1,v3)
+   13 v3 = result
+   14 return v3
+   15 call PhoneFallbackEventHandler.onKeyUp(v2,v1,v3)
+   18 v3 = result
+   19 return v3
+
+### Lcom/android/internal/policy/PhoneFallbackEventHandler; getKeyguardManager()Landroid/app/KeyguardManager;
+    0 get v0 PhoneFallbackEventHandler.mKeyguardManager
+    2 if v0 ne 0 goto 16
+    4 get v0 PhoneFallbackEventHandler.mContext
+    6 v1 = 'keyguard'
+    8 call Context.getSystemService(v0,v1)
+   11 v0 = result
+   14 put v0 PhoneFallbackEventHandler.mKeyguardManager
+   16 get v0 PhoneFallbackEventHandler.mKeyguardManager
+   18 return v0
+
+### Lcom/android/internal/policy/PhoneFallbackEventHandler; handleMediaKeyEvent(Landroid/view/KeyEvent;)V
+    0 call PhoneFallbackEventHandler.getMediaSessionManager(v1)
+    3 v0 = result
+    4 call MediaSessionManager.dispatchMediaKeyEventAsSystemService(v0,v2)
+    7 return
+
+### Lcom/android/internal/policy/PhoneFallbackEventHandler; handleVolumeKeyEvent(Landroid/view/KeyEvent;)V
+    0 call PhoneFallbackEventHandler.getMediaSessionManager(v2)
+    3 v0 = result
+    4 v1 = 0x80000000
+    6 call MediaSessionManager.dispatchVolumeKeyEventAsSystemService(v0,v3,v1)
+    9 return
+
+### Lcom/android/internal/policy/PhoneFallbackEventHandler; isNotInstantAppAndKeyguardRestricted(Landroid/view/KeyEvent$DispatcherState;)Z
+    0 get v0 PhoneFallbackEventHandler.mContext
+    2 call Context.getPackageManager(v0)
+    5 v0 = result
+    6 call PackageManager.isInstantApp(v0)
+    9 v0 = result
+   10 if v0 ne 0 goto 26
+   12 call PhoneFallbackEventHandler.getKeyguardManager(v1)
+   15 v0 = result
+   16 call KeyguardManager.inKeyguardRestrictedInputMode(v0)
+   19 v0 = result
+   20 if v0 ne 0 goto 24
+   22 if v2 ne 0 goto 26
+   24 v2 = 1
+   25 goto 27
+   26 v2 = 0
+   27 return v2
+
+### Lcom/android/internal/policy/PhoneFallbackEventHandler; onKeyDown(ILandroid/view/KeyEvent;)Z
+    6 get v3 PhoneFallbackEventHandler.mView
+    8 call View.getKeyDispatcherState(v3)
+   11 v3 = result
+   12 v4 = 5
+   13 v5 = 0x10000000
+   15 v6 = 0
+   16 v7 = 1
+   17 if v0 eq v4 goto 254
+   19 v4 = 27
+   21 if v0 eq v4 goto 169
+   23 v4 = 79
+   25 if v0 eq v4 goto 165
+   27 v4 = 130
+   29 if v0 eq v4 goto 165
+   31 v4 = 164
+   33 if v0 eq v4 goto 161
+   35 v4 = 222
+   37 if v0 eq v4 goto 165
+   39 switch v0 at 39, table 330
+   42 switch v0 at 42, table 338
+   45 switch v0 at 45, table 358
+   48 goto 261
+   50 call PhoneFallbackEventHandler.getTelephonyManager(v17..v17)
+   53 v0 = result
+   54 call TelephonyManager.getCallState(v0)
+   57 v0 = result
+   58 if v0 eq 0 goto 165
+   60 return v7
+   61 call PhoneFallbackEventHandler.isNotInstantAppAndKeyguardRestricted(v1,v3)
+   64 v0 = result
+   65 if v0 eq 0 goto 69
+   67 goto 261
+   69 call KeyEvent.getRepeatCount(v19..v19)
+   72 v0 = result
+   73 if v0 ne 0 goto 80
+   75 call KeyEvent$DispatcherState.startTracking(v3,v2,v1)
+   78 goto 261
+   80 call KeyEvent.isLongPress(v19..v19)
+   83 v0 = result
+   84 if v0 eq 0 goto 261
+   86 call KeyEvent$DispatcherState.isTracking(v3,v2)
+   89 v0 = result
+   90 if v0 eq 0 goto 261
+   92 get v0 PhoneFallbackEventHandler.mContext
+   94 call Context.getResources(v0)
+   97 v0 = result
+   98 call Resources.getConfiguration(v0)
+  101 v0 = result
+  102 get v4 Configuration.keyboard
+  104 if v4 eq v7 goto 111
+  106 get v0 Configuration.hardKeyboardHidden
+  108 v4 = 2
+  109 if v0 ne v4 goto 261
+  111 call PhoneFallbackEventHandler.isUserSetupComplete(v17..v17)
+  114 v0 = result
+  115 if v0 eq 0 goto 153
+  117 v0 = new Landroid/content/Intent;
+  119 v4 = 'android.intent.action.SEARCH_LONG_PRESS'
+  121 call Intent.<init>(v0,v4)
+  124 call Intent.setFlags(v0,v5)
+  127 get v4 PhoneFallbackEventHandler.mView
+  129 call View.performHapticFeedback(v4,v6)
+  132 call PhoneFallbackEventHandler.sendCloseSystemWindows(v17..v17)
+  135 call PhoneFallbackEventHandler.getSearchManager(v17..v17)
+  138 v4 = result
+  139 call SearchManager.stopSearch(v4)
+  142 get v1 PhoneFallbackEventHandler.mContext
+  144 call Context.startActivity(v1,v0)
+  147 call KeyEvent$DispatcherState.performedLongPress(v3,v2)
+  150 return v7
+  152 goto 261
+  153 get v0 PhoneFallbackEventHandler.TAG
+  155 v1 = 'Not dispatching SEARCH long press because user setup is in progress.'
+  157 call Log.i(v0,v1)
+  160 goto 261
+  161 call PhoneFallbackEventHandler.handleVolumeKeyEvent(v1,v2)
+  164 return v7
+  165 call PhoneFallbackEventHandler.handleMediaKeyEvent(v1,v2)
+  168 return v7
+  169 call PhoneFallbackEventHandler.isNotInstantAppAndKeyguardRestricted(v1,v3)
+  172 v0 = result
+  173 if v0 eq 0 goto 176
+  175 goto 261
+  176 call KeyEvent.getRepeatCount(v19..v19)
+  179 v0 = result
+  180 if v0 ne 0 goto 186
+  182 call KeyEvent$DispatcherState.startTracking(v3,v2,v1)
+  185 goto 253
+  186 call KeyEvent.isLongPress(v19..v19)
+  189 v0 = result
+  190 if v0 eq 0 goto 253
+  192 call KeyEvent$DispatcherState.isTracking(v3,v2)
+  195 v0 = result
+  196 if v0 eq 0 goto 253
+  198 call KeyEvent$DispatcherState.performedLongPress(v3,v2)
+  201 call PhoneFallbackEventHandler.isUserSetupComplete(v17..v17)
+  204 v0 = result
+  205 if v0 eq 0 goto 246
+  207 get v0 PhoneFallbackEventHandler.mView
+  209 call View.performHapticFeedback(v0,v6)
+  212 call PhoneFallbackEventHandler.sendCloseSystemWindows(v17..v17)
+  215 v9 = new Landroid/content/Intent;
+  217 v0 = 'android.intent.action.CAMERA_BUTTON'
+  219 v3 = 0
+  220 call Intent.<init>(v9,v0,v3)
+  223 call Intent.addFlags(v9,v5)
+  226 v0 = 'android.intent.extra.KEY_EVENT'
+  228 call Intent.putExtra(v9,v0,v2)
+  231 get v8 PhoneFallbackEventHandler.mContext
+  233 get v10 UserHandle.CURRENT_OR_SELF
+  235 v11 = 0
+  236 v12 = 0
+  237 v13 = 0
+  238 v14 = 0
+  239 v15 = 0
+  240 v16 = 0
+  242 call Context.sendOrderedBroadcastAsUser(v8..v16)
+  245 goto 253
+  246 get v0 PhoneFallbackEventHandler.TAG
+  248 v1 = 'Not dispatching CAMERA long press because user setup is in progress.'
+  250 call Log.i(v0,v1)
+  253 return v7
+  254 call PhoneFallbackEventHandler.isNotInstantAppAndKeyguardRestricted(v1,v3)
+  257 v0 = result
+  258 if v0 eq 0 goto 262
+  261 return v6
+  262 call KeyEvent.getRepeatCount(v19..v19)
+  265 v0 = result
+  266 if v0 ne 0 goto 272
+  268 call KeyEvent$DispatcherState.startTracking(v3,v2,v1)
+  271 goto 329
+  272 call KeyEvent.isLongPress(v19..v19)
+  275 v0 = result
+  276 if v0 eq 0 goto 329
+  278 call KeyEvent$DispatcherState.isTracking(v3,v2)
+  281 v0 = result
+  282 if v0 eq 0 goto 329
+  284 call KeyEvent$DispatcherState.performedLongPress(v3,v2)
+  287 call PhoneFallbackEventHandler.isUserSetupComplete(v17..v17)
+  290 v0 = result
+  291 if v0 eq 0 goto 322
+  293 get v0 PhoneFallbackEventHandler.mView
+  295 call View.performHapticFeedback(v0,v6)
+  298 v0 = new Landroid/content/Intent;
+  300 v2 = 'android.intent.action.VOICE_COMMAND'
+  302 call Intent.<init>(v0,v2)
+  305 call Intent.setFlags(v0,v5)
+  308 call PhoneFallbackEventHandler.sendCloseSystemWindows(v17..v17)
+  311 get v2 PhoneFallbackEventHandler.mContext
+  313 call Context.startActivity(v2,v0)
+  316 goto 321
+  318 call PhoneFallbackEventHandler.startCallActivity(v17..v17)
+  321 goto 329
+  322 get v0 PhoneFallbackEventHandler.TAG
+  324 v1 = 'Not starting call activity because user setup is in progress.'
+  326 call Log.i(v0,v1)
+  329 return v7
+  330 table 24:+122 25:+122
+  338 table 84:+19 85:+8 86:+123 87:+123 88:+123 89:+123 90:+123 91:+123
+  358 table 126:+5 127:+5
+
+### Lcom/android/internal/policy/PhoneFallbackEventHandler; onKeyUp(ILandroid/view/KeyEvent;)Z
+    0 get v0 PhoneFallbackEventHandler.mView
+    2 call View.getKeyDispatcherState(v0)
+    5 v0 = result
+    6 if v0 eq 0 goto 11
+    8 call KeyEvent$DispatcherState.handleUpEvent(v0,v5)
+   11 v1 = 5
+   12 v2 = 1
+   13 if v4 eq v1 goto 76
+   15 v1 = 27
+   17 if v4 eq v1 goto 59
+   19 v0 = 79
+   21 if v4 eq v0 goto 55
+   23 v0 = 130
+   25 if v4 eq v0 goto 55
+   27 v0 = 164
+   29 if v4 eq v0 goto 45
+   31 v0 = 222
+   33 if v4 eq v0 goto 55
+   35 switch v4 at 35, table 116
+   38 switch v4 at 38, table 124
+   41 switch v4 at 41, table 142
+   44 goto 83
+   45 call KeyEvent.isCanceled(v5)
+   48 v4 = result
+   49 if v4 ne 0 goto 54
+   51 call PhoneFallbackEventHandler.handleVolumeKeyEvent(v3,v5)
+   54 return v2
+   55 call PhoneFallbackEventHandler.handleMediaKeyEvent(v3,v5)
+   58 return v2
+   59 call PhoneFallbackEventHandler.isNotInstantAppAndKeyguardRestricted(v3,v0)
+   62 v4 = result
+   63 if v4 eq 0 goto 66
+   65 goto 83
+   66 call KeyEvent.isTracking(v5)
+   69 v4 = result
+   70 if v4 eq 0 goto 75
+   72 call KeyEvent.isCanceled(v5)
+   75 return v2
+   76 call PhoneFallbackEventHandler.isNotInstantAppAndKeyguardRestricted(v3,v0)
+   79 v4 = result
+   80 if v4 eq 0 goto 85
+   83 v4 = 0
+   84 return v4
+   85 call KeyEvent.isTracking(v5)
+   88 v4 = result
+   89 if v4 eq 0 goto 114
+   91 call KeyEvent.isCanceled(v5)
+   94 v4 = result
+   95 if v4 ne 0 goto 114
+   97 call PhoneFallbackEventHandler.isUserSetupComplete(v3)
+  100 v4 = result
+  101 if v4 eq 0 goto 107
+  103 call PhoneFallbackEventHandler.startCallActivity(v3)
+  106 goto 114
+  107 get v4 PhoneFallbackEventHandler.TAG
+  109 v5 = 'Not starting call activity because user setup is in progress.'
+  111 call Log.i(v4,v5)
+  114 return v2
+  116 table 24:+10 25:+10
+  124 table 85:+17 86:+17 87:+17 88:+17 89:+17 90:+17 91:+17
+  142 table 126:+14 127:+14
+
+### Lcom/android/internal/policy/PhoneFallbackEventHandler; preDispatchKeyEvent(Landroid/view/KeyEvent;)V
+    0 call PhoneFallbackEventHandler.getAudioManager(v2)
+    3 v0 = result
+    4 v1 = 0x80000000
+    6 call AudioManager.preDispatchKeyEvent(v0,v3,v1)
+    9 return
+
+### Lcom/android/internal/policy/PhoneFallbackEventHandler; startCallActivity()V
+    0 call PhoneFallbackEventHandler.sendCloseSystemWindows(v2)
+    3 v0 = new Landroid/content/Intent;
+    5 v1 = 'android.intent.action.CALL_BUTTON'
+    7 call Intent.<init>(v0,v1)
+   10 v1 = 0x10000000
+   12 call Intent.setFlags(v0,v1)
+   15 get v1 PhoneFallbackEventHandler.mContext
+   17 call Context.startActivity(v1,v0)
+   20 goto 29
+   22 get v0 PhoneFallbackEventHandler.TAG
+   24 v1 = 'No activity found for android.intent.action.CALL_BUTTON.'
+   26 call Log.w(v0,v1)
+   29 return
+
+### Lcom/android/server/input/InputManagerService; addKeyboardLayoutForInputDevice(Landroid/hardware/input/InputDeviceIdentifier;Ljava/lang/String;)V
+    0 v0 = 'android.permission.SET_KEYBOARD_LAYOUT'
+    2 v1 = 'addKeyboardLayoutForInputDevice()'
+    4 call InputManagerService.checkCallingPermission(v4,v0,v1)
+    7 v0 = result
+    8 if v0 eq 0 goto 99
+   10 if v6 eq 0 goto 91
+   12 call InputManagerService.getLayoutDescriptor(v4,v5)
+   15 v0 = result
+   16 get v1 InputManagerService.mDataStore
+   19 get v2 InputManagerService.mDataStore
+   21 call PersistentDataStore.getCurrentKeyboardLayout(v2,v0)
+   24 v2 = result
+   25 if v2 ne 0 goto 47
+   27 call InputDeviceIdentifier.getDescriptor(v5)
+   30 v3 = result
+   31 call String.equals(v0,v3)
+   34 v3 = result
+   35 if v3 ne 0 goto 47
+   37 get v2 InputManagerService.mDataStore
+   39 call InputDeviceIdentifier.getDescriptor(v5)
+   42 v5 = result
+   43 call PersistentDataStore.getCurrentKeyboardLayout(v2,v5)
+   46 v2 = result
+   47 get v5 InputManagerService.mDataStore
+   49 call PersistentDataStore.addKeyboardLayout(v5,v0,v6)
+   52 v5 = result
+   53 if v5 eq 0 goto 73
+   55 get v5 InputManagerService.mDataStore
+   57 call PersistentDataStore.getCurrentKeyboardLayout(v5,v0)
+   60 v5 = result
+   61 call Objects.equals(v2,v5)
+   64 v5 = result
+   65 if v5 ne 0 goto 73
+   67 get v5 InputManagerService.mHandler
+   69 v6 = 3
+   70 call InputManagerService$InputManagerHandler.sendEmptyMessage(v5,v6)
+   73 get v5 InputManagerService.mDataStore
+   75 call PersistentDataStore.saveIfNeeded(v5)
+   80 return
+   82 get v6 InputManagerService.mDataStore
+   84 call PersistentDataStore.saveIfNeeded(v6)
+   91 v5 = new Ljava/lang/IllegalArgumentException;
+   93 v6 = 'keyboardLayoutDescriptor must not be null'
+   95 call IllegalArgumentException.<init>(v5,v6)
+   99 v5 = new Ljava/lang/SecurityException;
+  101 v6 = 'Requires SET_KEYBOARD_LAYOUT permission'
+  103 call SecurityException.<init>(v5,v6)
+
+### Lcom/android/server/input/InputManagerService; dispatchUnhandledKey(Lcom/android/server/input/InputWindowHandle;Landroid/view/KeyEvent;I)Landroid/view/KeyEvent;
+    0 get v0 InputManagerService.mWindowManagerCallbacks
+    2 call InputManagerService$WindowManagerCallbacks.dispatchUnhandledKey(v0,v2,v3,v4)
+    5 v2 = result
+    6 return v2
+
+### Lcom/android/server/input/InputManagerService; getCurrentKeyboardLayoutForInputDevice(Landroid/hardware/input/InputDeviceIdentifier;)Ljava/lang/String;
+    0 call InputManagerService.getLayoutDescriptor(v4,v5)
+    3 v0 = result
+    4 get v1 InputManagerService.mDataStore
+    8 get v2 InputManagerService.mDataStore
+   10 call PersistentDataStore.getCurrentKeyboardLayout(v2,v0)
+   13 v2 = result
+   14 if v2 ne 0 goto 36
+   16 call InputDeviceIdentifier.getDescriptor(v5)
+   19 v3 = result
+   20 call String.equals(v0,v3)
+   23 v0 = result
+   24 if v0 ne 0 goto 36
+   26 get v0 InputManagerService.mDataStore
+   28 call InputDeviceIdentifier.getDescriptor(v5)
+   31 v5 = result
+   32 call PersistentDataStore.getCurrentKeyboardLayout(v0,v5)
+   35 v2 = result
+   37 return v2
+
+### Lcom/android/server/input/InputManagerService; getDefaultKeyboardLayout(Landroid/view/InputDevice;)Ljava/lang/String;
+    0 get v0 InputManagerService.mContext
+    2 call Context.getResources(v0)
+    5 v0 = result
+    6 call Resources.getConfiguration(v0)
+    9 v0 = result
+   10 get v0 Configuration.locale
+   12 call Locale.getLanguage(v0)
+   15 v1 = result
+   16 call TextUtils.isEmpty(v1)
+   19 v1 = result
+   20 v2 = 0
+   21 if v1 eq 0 goto 24
+   23 return v2
+   24 v1 = new Ljava/util/ArrayList;
+   26 call ArrayList.<init>(v1)
+   29 v3 = new Lcom/android/server/input/InputManagerService$4;
+   31 call InputManagerService$4.<init>(v3,v11,v12,v0,v1)
+   34 call InputManagerService.visitAllKeyboardLayouts(v11,v3)
+   37 call List.isEmpty(v1)
+   40 v12 = result
+   41 if v12 eq 0 goto 44
+   43 return v2
+   44 call Collections.sort(v1)
+   47 call List.size(v1)
+   50 v12 = result
+   51 v2 = 0
+   53 if v3 ge v12 goto 115
+   55 call List.get(v1,v3)
+   58 v4 = result
+   61 call KeyboardLayout.getLocales(v4)
+   64 v5 = result
+   65 call LocaleList.size(v5)
+   68 v6 = result
+   70 if v7 ge v6 goto 112
+   72 call LocaleList.get(v5,v7)
+   75 v8 = result
+   76 call Locale.getCountry(v8)
+   79 v9 = result
+   80 call Locale.getCountry(v0)
+   83 v10 = result
+   84 call String.equals(v9,v10)
+   87 v9 = result
+   88 if v9 eq 0 goto 109
+   90 call Locale.getVariant(v8)
+   93 v8 = result
+   94 call Locale.getVariant(v0)
+   97 v9 = result
+   98 call String.equals(v8,v9)
+  101 v8 = result
+  102 if v8 eq 0 goto 109
+  104 call KeyboardLayout.getDescriptor(v4)
+  107 v12 = result
+  108 return v12
+  111 goto 70
+  114 goto 53
+  116 if v3 ge v12 goto 164
+  118 call List.get(v1,v3)
+  121 v4 = result
+  124 call KeyboardLayout.getLocales(v4)
+  127 v5 = result
+  128 call LocaleList.size(v5)
+  131 v6 = result
+  133 if v7 ge v6 goto 161
+  135 call LocaleList.get(v5,v7)
+  138 v8 = result
+  139 call Locale.getCountry(v8)
+  142 v8 = result
+  143 call Locale.getCountry(v0)
+  146 v9 = result
+  147 call String.equals(v8,v9)
+  150 v8 = result
+  151 if v8 eq 0 goto 158
+  153 call KeyboardLayout.getDescriptor(v4)
+  156 v12 = result
+  157 return v12
+  160 goto 133
+  163 goto 116
+  164 call List.get(v1,v2)
+  167 v12 = result
+  170 call KeyboardLayout.getDescriptor(v12)
+  173 v12 = result
+  174 return v12
+
+### Lcom/android/server/input/InputManagerService; getEnabledKeyboardLayoutsForInputDevice(Landroid/hardware/input/InputDeviceIdentifier;)[Ljava/lang/String;
+    0 call InputManagerService.getLayoutDescriptor(v4,v5)
+    3 v0 = result
+    4 get v1 InputManagerService.mDataStore
+    7 get v2 InputManagerService.mDataStore
+    9 call PersistentDataStore.getKeyboardLayouts(v2,v0)
+   12 v2 = result
+   13 if v2 eq 0 goto 18
+   16 if v3 ne 0 goto 38
+   18 call InputDeviceIdentifier.getDescriptor(v5)
+   21 v3 = result
+   22 call String.equals(v0,v3)
+   25 v0 = result
+   26 if v0 ne 0 goto 38
+   28 get v0 InputManagerService.mDataStore
+   30 call InputDeviceIdentifier.getDescriptor(v5)
+   33 v5 = result
+   34 call PersistentDataStore.getKeyboardLayouts(v0,v5)
+   37 v2 = result
+   39 return v2
+
+### Lcom/android/server/input/InputManagerService; getKeyCodeState(III)I
+    0 get v0 InputManagerService.mPtr
+    2 call InputManagerService.nativeGetKeyCodeState(v0,v1,v3,v4,v5)
+    5 v3 = result
+    6 return v3
+
+### Lcom/android/server/input/InputManagerService; getKeyRepeatDelay()I
+    0 call ViewConfiguration.getKeyRepeatDelay()
+    3 v0 = result
+    4 return v0
+
+### Lcom/android/server/input/InputManagerService; getKeyRepeatTimeout()I
+    0 call ViewConfiguration.getKeyRepeatTimeout()
+    3 v0 = result
+    4 return v0
+
+### Lcom/android/server/input/InputManagerService; getKeyboardLayout(Ljava/lang/String;)Landroid/hardware/input/KeyboardLayout;
+    0 if v6 eq 0 goto 48
+    2 v0 = 1
+    5 v1 = new Lcom/android/server/input/InputManagerService$8;
+    7 call InputManagerService$8.<init>(v1,v5,v0)
+   10 call InputManagerService.visitKeyboardLayout(v5,v6,v1)
+   13 v1 = 0
+   16 if v2 ne 0 goto 45
+   18 v2 = 'InputManager'
+   20 v3 = new Ljava/lang/StringBuilder;
+   22 call StringBuilder.<init>(v3)
+   25 v4 = "Could not get keyboard layout with descriptor '"
+   27 call StringBuilder.append(v3,v4)
+   30 call StringBuilder.append(v3,v6)
+   33 v6 = "'."
+   35 call StringBuilder.append(v3,v6)
+   38 call StringBuilder.toString(v3)
+   41 v6 = result
+   42 call Slog.w(v2,v6)
+   47 return v6
+   48 v6 = new Ljava/lang/IllegalArgumentException;
+   50 v0 = 'keyboardLayoutDescriptor must not be null'
+   52 call IllegalArgumentException.<init>(v6,v0)
+
+### Lcom/android/server/input/InputManagerService; getKeyboardLayoutOverlay(Landroid/hardware/input/InputDeviceIdentifier;)[Ljava/lang/String;
+    0 get v0 InputManagerService.mSystemReady
+    2 v1 = 0
+    3 if v0 ne 0 goto 6
+    5 return v1
+    6 call InputManagerService.getCurrentKeyboardLayoutForInputDevice(v4,v5)
+    9 v5 = result
+   10 if v5 ne 0 goto 13
+   12 return v1
+   13 v0 = 2
+   16 v2 = new Lcom/android/server/input/InputManagerService$13;
+   18 call InputManagerService$13.<init>(v2,v4,v0)
+   21 call InputManagerService.visitKeyboardLayout(v4,v5,v2)
+   24 v2 = 0
+   27 if v2 ne 0 goto 57
+   29 v0 = 'InputManager'
+   31 v2 = new Ljava/lang/StringBuilder;
+   33 call StringBuilder.<init>(v2)
+   36 v3 = "Could not get keyboard layout with descriptor '"
+   38 call StringBuilder.append(v2,v3)
+   41 call StringBuilder.append(v2,v5)
+   44 v5 = "'."
+   46 call StringBuilder.append(v2,v5)
+   49 call StringBuilder.toString(v2)
+   52 v5 = result
+   53 call Slog.w(v0,v5)
+   56 return v1
+   57 return v0
+
+### Lcom/android/server/input/InputManagerService; getKeyboardLayouts()[Landroid/hardware/input/KeyboardLayout;
+    0 v0 = new Ljava/util/ArrayList;
+    2 call ArrayList.<init>(v0)
+    5 v1 = new Lcom/android/server/input/InputManagerService$6;
+    7 call InputManagerService$6.<init>(v1,v2,v0)
+   10 call InputManagerService.visitAllKeyboardLayouts(v2,v1)
+   13 call ArrayList.size(v0)
+   16 v1 = result
+   19 call ArrayList.toArray(v0,v1)
+   22 v0 = result
+   25 return v0
+
+### Lcom/android/server/input/InputManagerService; getKeyboardLayoutsForInputDevice(Landroid/hardware/input/InputDeviceIdentifier;)[Landroid/hardware/input/KeyboardLayout;
+    1 call InputManagerService.getEnabledKeyboardLayoutsForInputDevice(v9,v10)
+    4 v2 = result
+    5 v6 = new Ljava/util/ArrayList;
+    8 call ArrayList.<init>(v6,v0)
+   11 v7 = new Ljava/util/ArrayList;
+   13 call ArrayList.<init>(v7)
+   16 v8 = new Lcom/android/server/input/InputManagerService$7;
+   23 call InputManagerService$7.<init>(v0..v5)
+   26 call InputManagerService.visitAllKeyboardLayouts(v9,v8)
+   29 call ArrayList.size(v6)
+   32 v10 = result
+   33 call ArrayList.size(v7)
+   36 v0 = result
+   41 call ArrayList.toArray(v6,v1)
+   44 v2 = 0
+   45 if v2 ge v0 goto 60
+   49 call ArrayList.get(v7,v2)
+   52 v4 = result
+   59 goto 45
+   60 return v1
+
+### Lcom/android/server/input/InputManagerService; getVirtualKeyQuietTimeMillis()I
+    0 get v0 InputManagerService.mContext
+    2 call Context.getResources(v0)
+    5 v0 = result
+    6 v1 = 17694881
+    9 call Resources.getInteger(v0,v1)
+   12 v0 = result
+   13 return v0
+
+### Lcom/android/server/input/InputManagerService; getVolumeKeysRotationSetting(I)I
+    1 get v0 InputManagerService.mContext
+    3 call Context.getContentResolver(v0)
+    6 v0 = result
+    7 v1 = 'swap_volume_keys_on_rotation'
+   10 v2 = -2
+   11 call LineageSettings$System.getIntForUser(v0,v1,v2)
+   14 v0 = result
+   17 goto 19
+   19 return v4
+
+### Lcom/android/server/input/InputManagerService; handleSwitchKeyboardLayout(II)V
+    0 call InputManagerService.getInputDevice(v2,v3)
+    3 v3 = result
+    4 if v3 eq 0 goto 90
+    6 call InputDevice.getIdentifier(v3)
+    9 v3 = result
+   10 call InputManagerService.getLayoutDescriptor(v2,v3)
+   13 v3 = result
+   14 get v0 InputManagerService.mDataStore
+   17 get v1 InputManagerService.mDataStore
+   19 call PersistentDataStore.switchKeyboardLayout(v1,v3,v4)
+   22 v4 = result
+   23 get v1 InputManagerService.mDataStore
+   25 call PersistentDataStore.getCurrentKeyboardLayout(v1,v3)
+   28 v3 = result
+   29 get v1 InputManagerService.mDataStore
+   31 call PersistentDataStore.saveIfNeeded(v1)
+   36 if v4 eq 0 goto 90
+   38 get v4 InputManagerService.mSwitchedKeyboardLayoutToast
+   40 if v4 eq 0 goto 50
+   42 get v4 InputManagerService.mSwitchedKeyboardLayoutToast
+   44 call Toast.cancel(v4)
+   47 v4 = 0
+   48 put v4 InputManagerService.mSwitchedKeyboardLayoutToast
+   50 if v3 eq 0 goto 76
+   52 call InputManagerService.getKeyboardLayout(v2,v3)
+   55 v3 = result
+   56 if v3 eq 0 goto 76
+   58 get v4 InputManagerService.mContext
+   60 call KeyboardLayout.getLabel(v3)
+   63 v3 = result
+   64 v0 = 0
+   65 call Toast.makeText(v4,v3,v0)
+   68 v3 = result
+   69 put v3 InputManagerService.mSwitchedKeyboardLayoutToast
+   71 get v3 InputManagerService.mSwitchedKeyboardLayoutToast
+   73 call Toast.show(v3)
+   76 call InputManagerService.reloadKeyboardLayouts(v2)
+   79 goto 90
+   81 get v4 InputManagerService.mDataStore
+   83 call PersistentDataStore.saveIfNeeded(v4)
+   90 return
+
+### Lcom/android/server/input/InputManagerService; hasKeys(II[I[Z)Z
+    0 if v11 eq 0 goto 27
+    2 if v12 eq 0 goto 19
+    6 if v0 lt v1 goto 19
+    8 get v2 InputManagerService.mPtr
+   14 call InputManagerService.nativeHasKeys(v2..v7)
+   17 v9 = result
+   18 return v9
+   19 v9 = new Ljava/lang/IllegalArgumentException;
+   21 v10 = 'keyExists must not be null and must be at least as large as keyCodes.'
+   23 call IllegalArgumentException.<init>(v9,v10)
+   27 v9 = new Ljava/lang/IllegalArgumentException;
+   29 v10 = 'keyCodes must not be null.'
+   31 call IllegalArgumentException.<init>(v9,v10)
+
+### Lcom/android/server/input/InputManagerService; hideMissingKeyboardLayoutNotification()V
+    0 get v0 InputManagerService.mKeyboardLayoutNotificationShown
+    2 if v0 eq 0 goto 17
+    4 v0 = 0
+    5 put v0 InputManagerService.mKeyboardLayoutNotificationShown
+    7 get v0 InputManagerService.mNotificationManager
+    9 v1 = 0
+   10 v2 = 19
+   12 get v3 UserHandle.ALL
+   14 call NotificationManager.cancelAsUser(v0,v1,v2,v3)
+   17 return
+
+### Lcom/android/server/input/InputManagerService; interceptKeyBeforeDispatching(Lcom/android/server/input/InputWindowHandle;Landroid/view/KeyEvent;I)J
+    0 get v0 InputManagerService.mWindowManagerCallbacks
+    2 call InputManagerService$WindowManagerCallbacks.interceptKeyBeforeDispatching(v0,v2,v3,v4)
+    5 v2 = result
+    6 return v2
+
+### Lcom/android/server/input/InputManagerService; interceptKeyBeforeQueueing(Landroid/view/KeyEvent;I)I
+    0 get v0 InputManagerService.mWindowManagerCallbacks
+    2 call InputManagerService$WindowManagerCallbacks.interceptKeyBeforeQueueing(v0,v2,v3)
+    5 v2 = result
+    6 return v2
+
+### Lcom/android/server/input/InputManagerService; registerVolumeKeysRotationSettingObserver()V
+    0 get v0 InputManagerService.mContext
+    2 call Context.getContentResolver(v0)
+    5 v0 = result
+    6 v1 = 'swap_volume_keys_on_rotation'
+    9 call LineageSettings$System.getUriFor(v1)
+   12 v1 = result
+   13 v2 = new Lcom/android/server/input/InputManagerService$12;
+   15 get v3 InputManagerService.mHandler
+   17 call InputManagerService$12.<init>(v2,v4,v3)
+   20 v3 = 0
+   21 call ContentResolver.registerContentObserver(v0,v1,v3,v2)
+   24 return
+
+### Lcom/android/server/input/InputManagerService; reloadKeyboardLayouts()V
+    0 get v0 InputManagerService.mPtr
+    2 call InputManagerService.nativeReloadKeyboardLayouts(v0,v1)
+    5 return
+
+### Lcom/android/server/input/InputManagerService; removeKeyboardLayoutForInputDevice(Landroid/hardware/input/InputDeviceIdentifier;Ljava/lang/String;)V
+    0 v0 = 'android.permission.SET_KEYBOARD_LAYOUT'
+    2 v1 = 'removeKeyboardLayoutForInputDevice()'
+    5 call InputManagerService.checkCallingPermission(v5,v0,v1)
+    8 v0 = result
+    9 if v0 eq 0 goto 121
+   11 if v7 eq 0 goto 113
+   13 call InputManagerService.getLayoutDescriptor(v5,v6)
+   16 v0 = result
+   17 get v1 InputManagerService.mDataStore
+   20 get v2 InputManagerService.mDataStore
+   22 call PersistentDataStore.getCurrentKeyboardLayout(v2,v0)
+   25 v2 = result
+   26 if v2 ne 0 goto 48
+   28 call InputDeviceIdentifier.getDescriptor(v6)
+   31 v3 = result
+   32 call String.equals(v0,v3)
+   35 v3 = result
+   36 if v3 ne 0 goto 48
+   38 get v2 InputManagerService.mDataStore
+   40 call InputDeviceIdentifier.getDescriptor(v6)
+   43 v3 = result
+   44 call PersistentDataStore.getCurrentKeyboardLayout(v2,v3)
+   47 v2 = result
+   48 get v3 InputManagerService.mDataStore
+   50 call PersistentDataStore.removeKeyboardLayout(v3,v0,v7)
+   53 v3 = result
+   54 call InputDeviceIdentifier.getDescriptor(v6)
+   57 v4 = result
+   58 call String.equals(v0,v4)
+   61 v4 = result
+   62 if v4 ne 0 goto 75
+   64 get v4 InputManagerService.mDataStore
+   66 call InputDeviceIdentifier.getDescriptor(v6)
+   69 v6 = result
+   70 call PersistentDataStore.removeKeyboardLayout(v4,v6,v7)
+   73 v6 = result
+   75 if v3 eq 0 goto 95
+   77 get v6 InputManagerService.mDataStore
+   79 call PersistentDataStore.getCurrentKeyboardLayout(v6,v0)
+   82 v6 = result
+   83 call Objects.equals(v2,v6)
+   86 v6 = result
+   87 if v6 ne 0 goto 95
+   89 get v6 InputManagerService.mHandler
+   91 v7 = 3
+   92 call InputManagerService$InputManagerHandler.sendEmptyMessage(v6,v7)
+   95 get v6 InputManagerService.mDataStore
+   97 call PersistentDataStore.saveIfNeeded(v6)
+  102 return
+  104 get v7 InputManagerService.mDataStore
+  106 call PersistentDataStore.saveIfNeeded(v7)
+  113 v6 = new Ljava/lang/IllegalArgumentException;
+  115 v7 = 'keyboardLayoutDescriptor must not be null'
+  117 call IllegalArgumentException.<init>(v6,v7)
+  121 v6 = new Ljava/lang/SecurityException;
+  123 v7 = 'Requires SET_KEYBOARD_LAYOUT permission'
+  125 call SecurityException.<init>(v6,v7)
+
+### Lcom/android/server/input/InputManagerService; setCurrentKeyboardLayoutForInputDevice(Landroid/hardware/input/InputDeviceIdentifier;Ljava/lang/String;)V
+    0 v0 = 'android.permission.SET_KEYBOARD_LAYOUT'
+    2 v1 = 'setCurrentKeyboardLayoutForInputDevice()'
+    5 call InputManagerService.checkCallingPermission(v2,v0,v1)
+    8 v0 = result
+    9 if v0 eq 0 goto 60
+   11 if v4 eq 0 goto 52
+   13 call InputManagerService.getLayoutDescriptor(v2,v3)
+   16 v3 = result
+   17 get v0 InputManagerService.mDataStore
+   20 get v1 InputManagerService.mDataStore
+   22 call PersistentDataStore.setCurrentKeyboardLayout(v1,v3,v4)
+   25 v3 = result
+   26 if v3 eq 0 goto 34
+   28 get v3 InputManagerService.mHandler
+   30 v4 = 3
+   31 call InputManagerService$InputManagerHandler.sendEmptyMessage(v3,v4)
+   34 get v3 InputManagerService.mDataStore
+   36 call PersistentDataStore.saveIfNeeded(v3)
+   41 return
+   43 get v4 InputManagerService.mDataStore
+   45 call PersistentDataStore.saveIfNeeded(v4)
+   52 v3 = new Ljava/lang/IllegalArgumentException;
+   54 v4 = 'keyboardLayoutDescriptor must not be null'
+   56 call IllegalArgumentException.<init>(v3,v4)
+   60 v3 = new Ljava/lang/SecurityException;
+   62 v4 = 'Requires SET_KEYBOARD_LAYOUT permission'
+   64 call SecurityException.<init>(v3,v4)
+
+### Lcom/android/server/input/InputManagerService; showMissingKeyboardLayoutNotification(Landroid/view/InputDevice;)V
+    0 get v0 InputManagerService.mKeyboardLayoutNotificationShown
+    2 if v0 ne 0 goto 116
+    4 v3 = new Landroid/content/Intent;
+    6 v0 = 'android.settings.HARD_KEYBOARD_SETTINGS'
+    8 call Intent.<init>(v3,v0)
+   11 if v8 eq 0 goto 22
+   13 v0 = 'input_device_identifier'
+   15 call InputDevice.getIdentifier(v8)
+   18 v8 = result
+   19 call Intent.putExtra(v3,v0,v8)
+   22 v8 = 0x14200000
+   24 call Intent.setFlags(v3,v8)
+   27 get v1 InputManagerService.mContext
+   29 v2 = 0
+   30 v4 = 0
+   31 v5 = 0
+   32 get v6 UserHandle.CURRENT
+   34 call PendingIntent.getActivityAsUser(v1..v6)
+   37 v8 = result
+   38 get v0 InputManagerService.mContext
+   40 call Context.getResources(v0)
+   43 v0 = result
+   44 v1 = new Landroid/app/Notification$Builder;
+   46 get v2 InputManagerService.mContext
+   48 get v3 SystemNotificationChannels.PHYSICAL_KEYBOARD
+   50 call Notification$Builder.<init>(v1,v2,v3)
+   53 v2 = 17040926
+   56 call Resources.getString(v0,v2)
+   59 v2 = result
+   60 call Notification$Builder.setContentTitle(v1,v2)
+   63 v1 = result
+   64 v2 = 17040925
+   67 call Resources.getString(v0,v2)
+   70 v0 = result
+   71 call Notification$Builder.setContentText(v1,v0)
+   74 v0 = result
+   75 call Notification$Builder.setContentIntent(v0,v8)
+   78 v8 = result
+   79 v0 = 17302741
+   82 call Notification$Builder.setSmallIcon(v8,v0)
+   85 v8 = result
+   86 get v0 InputManagerService.mContext
+   88 v1 = 17170775
+   91 call Context.getColor(v0,v1)
+   94 v0 = result
+   95 call Notification$Builder.setColor(v8,v0)
+   98 v8 = result
+   99 call Notification$Builder.build(v8)
+  102 v8 = result
+  103 get v0 InputManagerService.mNotificationManager
+  105 v1 = 0
+  106 v2 = 19
+  108 get v3 UserHandle.ALL
+  110 call NotificationManager.notifyAsUser(v0,v1,v2,v8,v3)
+  113 v8 = 1
+  114 put v8 InputManagerService.mKeyboardLayoutNotificationShown
+  116 return
+
+### Lcom/android/server/input/InputManagerService; start()V
+    0 v0 = 'InputManager'
+    2 v1 = 'Starting input manager'
+    4 call Slog.i(v0,v1)
+    7 get v0 InputManagerService.mPtr
+    9 call InputManagerService.nativeStart(v0,v1)
+   12 call Watchdog.getInstance()
+   15 v0 = result
+   16 call Watchdog.addMonitor(v0,v5)
+   19 call InputManagerService.registerPointerSpeedSettingObserver(v5)
+   22 call InputManagerService.registerShowTouchesSettingObserver(v5)
+   25 call InputManagerService.registerAccessibilityLargePointerSettingObserver(v5)
+   28 call InputManagerService.registerVolumeKeysRotationSettingObserver(v5)
+   31 get v0 InputManagerService.mContext
+   33 v1 = new Lcom/android/server/input/InputManagerService$1;
+   35 call InputManagerService$1.<init>(v1,v5)
+   38 v2 = new Landroid/content/IntentFilter;
+   40 v3 = 'android.intent.action.USER_SWITCHED'
+   42 call IntentFilter.<init>(v2,v3)
+   45 get v3 InputManagerService.mHandler
+   47 v4 = 0
+   48 call Context.registerReceiver(v0,v1,v2,v4,v3)
+   51 call InputManagerService.updatePointerSpeedFromSettings(v5)
+   54 call InputManagerService.updateShowTouchesFromSettings(v5)
+   57 call InputManagerService.updateAccessibilityLargePointerFromSettings(v5)
+   60 call InputManagerService.updateVolumeKeysRotationFromSettings(v5)
+   63 return
+
+### Lcom/android/server/input/InputManagerService; switchKeyboardLayout(II)V
+    0 get v0 InputManagerService.mHandler
+    2 v1 = 2
+    3 call InputManagerService$InputManagerHandler.obtainMessage(v0,v1,v3,v4)
+    6 v3 = result
+    7 call Message.sendToTarget(v3)
+   10 return
+
+### Lcom/android/server/input/InputManagerService; updateAccessibilityLargePointerFromSettings()V
+    0 get v0 InputManagerService.mContext
+    2 call Context.getContentResolver(v0)
+    5 v0 = result
+    6 v1 = 'accessibility_large_pointer_icon'
+    8 v2 = 0
+    9 v3 = -2
+   10 call Settings$Secure.getIntForUser(v0,v1,v2,v3)
+   13 v0 = result
+   14 v1 = 1
+   15 if v0 ne v1 goto 18
+   17 goto 19
+   19 call PointerIcon.setUseLargeIcons(v1)
+   22 get v0 InputManagerService.mPtr
+   24 call InputManagerService.nativeReloadPointerIcons(v0,v1)
+   27 return
+
+### Lcom/android/server/input/InputManagerService; updateKeyboardLayouts()V
+    0 v0 = new Ljava/util/HashSet;
+    2 call HashSet.<init>(v0)
+    5 v1 = new Lcom/android/server/input/InputManagerService$5;
+    7 call InputManagerService$5.<init>(v1,v3,v0)
+   10 call InputManagerService.visitAllKeyboardLayouts(v3,v1)
+   13 get v1 InputManagerService.mDataStore
+   16 get v2 InputManagerService.mDataStore
+   18 call PersistentDataStore.removeUninstalledKeyboardLayouts(v2,v0)
+   21 get v0 InputManagerService.mDataStore
+   23 call PersistentDataStore.saveIfNeeded(v0)
+   28 call InputManagerService.reloadKeyboardLayouts(v3)
+   31 return
+   33 get v2 InputManagerService.mDataStore
+   35 call PersistentDataStore.saveIfNeeded(v2)
+
+### Lcom/android/server/input/InputManagerService; updatePointerSpeedFromSettings()V
+    0 call InputManagerService.getPointerSpeedSetting(v1)
+    3 v0 = result
+    4 call InputManagerService.setPointerSpeedUnchecked(v1,v0)
+    7 return
+
+### Lcom/android/server/input/InputManagerService; updateShowTouchesFromSettings()V
+    0 v0 = 0
+    1 call InputManagerService.getShowTouchesSetting(v4,v0)
+    4 v1 = result
+    5 get v2 InputManagerService.mPtr
+    7 if v1 eq 0 goto 11
+    9 v0 = 1
+   11 call InputManagerService.nativeSetShowTouches(v2,v3,v0)
+   14 return
+
+### Lcom/android/server/input/InputManagerService; updateVolumeKeysRotationFromSettings()V
+    0 v0 = 0
+    1 call InputManagerService.getVolumeKeysRotationSetting(v3,v0)
+    4 v0 = result
+    5 get v1 InputManagerService.mPtr
+    7 call InputManagerService.nativeSetVolumeKeysRotation(v1,v2,v0)
+   10 return
+
+### Lcom/android/server/input/InputManagerService; visitAllKeyboardLayouts(Lcom/android/server/input/InputManagerService$KeyboardLayoutVisitor;)V
+    0 get v0 InputManagerService.mContext
+    2 call Context.getPackageManager(v0)
+    5 v0 = result
+    6 v1 = new Landroid/content/Intent;
+    8 v2 = 'android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS'
+   10 call Intent.<init>(v1,v2)
+   13 v2 = 786560
+   16 call PackageManager.queryBroadcastReceivers(v0,v1,v2)
+   19 v1 = result
+   20 call List.iterator(v1)
+   23 v7 = result
+   24 call Iterator.hasNext(v7)
+   27 v1 = result
+   28 if v1 eq 0 goto 48
+   30 call Iterator.next(v7)
+   33 v1 = result
+   36 get v3 ResolveInfo.activityInfo
+   38 get v5 ResolveInfo.priority
+   40 v4 = 0
+   44 call InputManagerService.visitKeyboardLayoutsInPackage(v1..v6)
+   47 goto 24
+   48 return
+
+### Lcom/android/server/input/InputManagerService; visitKeyboardLayout(Ljava/lang/String;Lcom/android/server/input/InputManagerService$KeyboardLayoutVisitor;)V
+    0 call InputManagerService$KeyboardLayoutDescriptor.parse(v8)
+    3 v8 = result
+    4 if v8 eq 0 goto 38
+    6 get v0 InputManagerService.mContext
+    8 call Context.getPackageManager(v0)
+   11 v2 = result
+   12 v0 = new Landroid/content/ComponentName;
+   14 get v1 InputManagerService$KeyboardLayoutDescriptor.packageName
+   16 get v3 InputManagerService$KeyboardLayoutDescriptor.receiverName
+   18 call ComponentName.<init>(v0,v1,v3)
+   21 v1 = 786560
+   24 call PackageManager.getReceiverInfo(v2,v0,v1)
+   27 v3 = result
+   28 get v4 InputManagerService$KeyboardLayoutDescriptor.keyboardLayoutName
+   30 v5 = 0
+   33 call InputManagerService.visitKeyboardLayoutsInPackage(v1..v6)
+   36 goto 38
+   38 return
+
+### Lcom/android/server/input/InputManagerService; visitKeyboardLayoutsInPackage(Landroid/content/pm/PackageManager;Landroid/content/pm/ActivityInfo;Ljava/lang/String;ILcom/android/server/input/InputManagerService$KeyboardLayoutVisitor;)V
+    6 get v3 ActivityInfo.metaData
+    8 if v3 ne 0 goto 11
+   10 return
+   11 v4 = 'android.hardware.input.metadata.KEYBOARD_LAYOUTS'
+   13 call Bundle.getInt(v3,v4)
+   16 v3 = result
+   17 if v3 ne 0 goto 54
+   19 v0 = 'InputManager'
+   21 v2 = new Ljava/lang/StringBuilder;
+   23 call StringBuilder.<init>(v2)
+   26 v3 = "Missing meta-data 'android.hardware.input.metadata.KEYBOARD_LAYOUTS' on receiver "
+   28 call StringBuilder.append(v2,v3)
+   31 get v3 ActivityInfo.packageName
+   33 call StringBuilder.append(v2,v3)
+   36 v3 = '/'
+   38 call StringBuilder.append(v2,v3)
+   41 get v1 ActivityInfo.name
+   43 call StringBuilder.append(v2,v1)
+   46 call StringBuilder.toString(v2)
+   49 v1 = result
+   50 call Slog.w(v0,v1)
+   53 return
+   54 call ActivityInfo.loadLabel(v1,v0)
+   57 v4 = result
+   58 if v4 eq 0 goto 65
+   60 call CharSequence.toString(v4)
+   63 v4 = result
+   64 goto 67
+   65 v4 = ''
+   67 get v5 ActivityInfo.applicationInfo
+   69 get v5 ApplicationInfo.flags
+   71 v13 = 1
+   73 v14 = 0
+   74 if v5 eq 0 goto 80
+   79 goto 82
+   82 get v5 ActivityInfo.applicationInfo
+   84 call PackageManager.getResourcesForApplication(v0,v5)
+   87 v0 = result
+   88 call Resources.getXml(v0,v3)
+   91 v3 = result
+   92 v5 = 'keyboard-layouts'
+   94 call XmlUtils.beginDocument(v3,v5)
+   97 call XmlUtils.nextElement(v3)
+  100 call XmlResourceParser.getName(v3)
+  103 v5 = result
+  104 if v5 ne 0 goto 113
+  107 call XmlResourceParser.close(v3)
+  111 goto 350
+  113 v6 = 'keyboard-layout'
+  115 call String.equals(v5,v6)
+  118 v6 = result
+  119 if v6 eq 0 goto 259
+  121 get v5 R$styleable.KeyboardLayout
+  123 call Resources.obtainAttributes(v0,v3,v5)
+  126 v12 = result
+  127 call TypedArray.getString(v12,v13)
+  130 v5 = result
+  131 call TypedArray.getString(v12,v14)
+  134 v7 = result
+  135 v6 = 2
+  136 call TypedArray.getResourceId(v12,v6,v14)
+  139 v11 = result
+  140 v6 = 3
+  141 call TypedArray.getString(v12,v6)
+  144 v6 = result
+  145 call InputManagerService.getLocalesFromLanguageTags(v6)
+  148 v10 = result
+  149 v6 = 5
+  150 v8 = -1
+  151 call TypedArray.getInt(v12,v6,v8)
+  154 v16 = result
+  155 v6 = 4
+  156 call TypedArray.getInt(v12,v6,v8)
+  159 v17 = result
+  160 if v5 eq 0 goto 209
+  162 if v7 eq 0 goto 209
+  164 if v11 ne 0 goto 167
+  166 goto 209
+  167 get v6 ActivityInfo.packageName
+  169 get v8 ActivityInfo.name
+  171 call InputManagerService$KeyboardLayoutDescriptor.format(v6,v8,v5)
+  174 v6 = result
+  175 if v2 eq 0 goto 188
+  177 call String.equals(v5,v2)
+  180 v5 = result
+  181 if v5 eq 0 goto 184
+  183 goto 188
+  187 goto 246
+  188 v9 = new Landroid/hardware/input/KeyboardLayout;
+  200 call KeyboardLayout.<init>(v5..v12)
+  205 call InputManagerService$KeyboardLayoutVisitor.visitKeyboardLayout(v6,v0,v14,v13)
+  208 goto 246
+  212 v5 = 'InputManager'
+  214 v7 = new Ljava/lang/StringBuilder;
+  216 call StringBuilder.<init>(v7)
+  219 v8 = "Missing required 'name', 'label' or 'keyboardLayout' attributes in keyboard layout resource from receiver "
+  221 call StringBuilder.append(v7,v8)
+  224 get v8 ActivityInfo.packageName
+  226 call StringBuilder.append(v7,v8)
+  229 v8 = '/'
+  231 call StringBuilder.append(v7,v8)
+  234 get v8 ActivityInfo.name
+  236 call StringBuilder.append(v7,v8)
+  239 call StringBuilder.toString(v7)
+  242 v7 = result
+  243 call Slog.w(v5,v7)
+  246 call TypedArray.recycle(v2)
+  250 goto 303
+  252 goto 255
+  255 call TypedArray.recycle(v2)
+  261 v2 = 'InputManager'
+  263 v7 = new Ljava/lang/StringBuilder;
+  265 call StringBuilder.<init>(v7)
+  268 v8 = "Skipping unrecognized element '"
+  270 call StringBuilder.append(v7,v8)
+  273 call StringBuilder.append(v7,v5)
+  276 v5 = "' in keyboard layout resource from receiver "
+  278 call StringBuilder.append(v7,v5)
+  281 get v5 ActivityInfo.packageName
+  283 call StringBuilder.append(v7,v5)
+  286 v5 = '/'
+  288 call StringBuilder.append(v7,v5)
+  291 get v5 ActivityInfo.name
+  293 call StringBuilder.append(v7,v5)
+  296 call StringBuilder.toString(v7)
+  299 v5 = result
+  300 call Slog.w(v2,v5)
+  306 v13 = 1
+  307 v14 = 0
+  308 goto 97
+  311 call XmlResourceParser.close(v3)
+  316 v2 = 'InputManager'
+  318 v3 = new Ljava/lang/StringBuilder;
+  320 call StringBuilder.<init>(v3)
+  323 v4 = 'Could not parse keyboard layout resource from receiver '
+  325 call StringBuilder.append(v3,v4)
+  328 get v4 ActivityInfo.packageName
+  330 call StringBuilder.append(v3,v4)
+  333 v4 = '/'
+  335 call StringBuilder.append(v3,v4)
+  338 get v1 ActivityInfo.name
+  340 call StringBuilder.append(v3,v1)
+  343 call StringBuilder.toString(v3)
+  346 v1 = result
+  347 call Slog.w(v2,v1,v0)
+  350 return
+
+### Lcom/android/server/policy/GlobalKeyManager; handleGlobalKey(Landroid/content/Context;ILandroid/view/KeyEvent;)Z
+    0 get v0 GlobalKeyManager.mKeyMapping
+    2 call SparseArray.size(v0)
+    5 v0 = result
+    6 if v0 le 0 goto 49
+    8 get v0 GlobalKeyManager.mKeyMapping
+   10 call SparseArray.get(v0,v4)
+   13 v4 = result
+   16 if v4 eq 0 goto 49
+   18 v0 = new Landroid/content/Intent;
+   20 v1 = 'android.intent.action.GLOBAL_BUTTON'
+   22 call Intent.<init>(v0,v1)
+   25 call Intent.setComponent(v0,v4)
+   28 v4 = result
+   29 v0 = 0x10000000
+   31 call Intent.setFlags(v4,v0)
+   34 v4 = result
+   35 v0 = 'android.intent.extra.KEY_EVENT'
+   37 call Intent.putExtra(v4,v0,v5)
+   40 v4 = result
+   41 get v5 UserHandle.CURRENT
+   43 v0 = 0
+   44 call Context.sendBroadcastAsUser(v3,v4,v5,v0)
+   47 v3 = 1
+   48 return v3
+   49 v3 = 0
+   50 return v3
+
+### Lcom/android/server/policy/GlobalKeyManager; loadGlobalKeys(Landroid/content/Context;)V
+    1 v0 = 0
+    2 call Context.getResources(v6)
+    5 v6 = result
+    6 v1 = 18284552
+    9 call Resources.getXml(v6,v1)
+   12 v6 = result
+   13 v1 = 'global_keys'
+   15 call XmlUtils.beginDocument(v6,v1)
+   18 v1 = 'version'
+   21 v2 = 0
+   22 call XmlResourceParser.getAttributeIntValue(v6,v0,v1,v2)
+   25 v1 = result
+   26 v2 = 1
+   27 if v2 ne v1 goto 75
+   29 call XmlUtils.nextElement(v6)
+   32 call XmlResourceParser.getName(v6)
+   35 v1 = result
+   36 if v1 ne 0 goto 39
+   38 goto 75
+   39 v2 = 'key'
+   41 call String.equals(v2,v1)
+   44 v1 = result
+   45 if v1 eq 0 goto 74
+   47 v1 = 'keyCode'
+   49 call XmlResourceParser.getAttributeValue(v6,v0,v1)
+   52 v1 = result
+   53 v2 = 'component'
+   55 call XmlResourceParser.getAttributeValue(v6,v0,v2)
+   58 v2 = result
+   59 call KeyEvent.keyCodeFromString(v1)
+   62 v1 = result
+   63 if v1 eq 0 goto 74
+   65 get v3 GlobalKeyManager.mKeyMapping
+   67 call ComponentName.unflattenFromString(v2)
+   70 v2 = result
+   71 call SparseArray.put(v3,v1,v2)
+   74 goto 29
+   75 if v6 eq 0 goto 133
+   77 goto 130
+   79 goto 93
+   81 goto 107
+   83 goto 121
+   88 goto 135
+   93 v1 = 'GlobalKeyManager'
+   95 v2 = 'I/O exception reading global keys file'
+   97 call Log.w(v1,v2,v0)
+  100 if v6 eq 0 goto 133
+  102 goto 130
+  107 v1 = 'GlobalKeyManager'
+  109 v2 = 'XML parser exception reading global keys file'
+  111 call Log.w(v1,v2,v0)
+  114 if v6 eq 0 goto 133
+  116 goto 130
+  121 v1 = 'GlobalKeyManager'
+  123 v2 = 'global keys file not found'
+  125 call Log.w(v1,v2,v0)
+  128 if v6 eq 0 goto 133
+  130 call XmlResourceParser.close(v6)
+  133 return
+  135 if v6 eq 0 goto 140
+  137 call XmlResourceParser.close(v6)
+
+### Lcom/android/server/policy/GlobalKeyManager; shouldHandleGlobalKey(ILandroid/view/KeyEvent;)Z
+    0 get v2 GlobalKeyManager.mKeyMapping
+    2 call SparseArray.get(v2,v1)
+    5 v1 = result
+    6 if v1 eq 0 goto 10
+    8 v1 = 1
+    9 goto 11
+   10 v1 = 0
+   11 return v1
+
+### Lcom/android/server/policy/PhoneWindowManager$12; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 get v1 PhoneWindowManager$12.this$0
+    2 v2 = 0
+    3 call PhoneWindowManager.access$3902(v1,v2)
+    6 get v1 PhoneWindowManager$12.this$0
+    8 call PhoneWindowManager.access$4000(v1)
+   11 v1 = result
+   12 if v1 eq 0 goto 38
+   14 get v1 PhoneWindowManager$12.this$0
+   16 get v1 PhoneWindowManager.mHandler
+   18 v2 = 31
+   20 call Handler.removeMessages(v1,v2)
+   23 get v1 PhoneWindowManager$12.this$0
+   25 get v1 PhoneWindowManager.mHandler
+   27 call Handler.obtainMessage(v1,v2)
+   30 v1 = result
+   31 v2 = 1
+   32 call Message.setAsynchronous(v1,v2)
+   35 call Message.sendToTarget(v1)
+   38 return
+
+### Lcom/android/server/policy/PhoneWindowManager$14; run()V
+    0 get v0 PhoneWindowManager$14.this$0
+    2 get v0 PhoneWindowManager.mWindowManagerFuncs
+    4 call WindowManagerPolicy$WindowManagerFuncs.getWindowManagerLock(v0)
+    7 v0 = result
+    9 get v1 PhoneWindowManager$14.this$0
+   11 get v2 PhoneWindowManager.mForceClearedSystemUiFlags
+   15 put v2 PhoneWindowManager.mForceClearedSystemUiFlags
+   18 get v0 PhoneWindowManager$14.this$0
+   20 get v0 PhoneWindowManager.mWindowManagerFuncs
+   22 call WindowManagerPolicy$WindowManagerFuncs.reevaluateStatusBarVisibility(v0)
+   25 return
+
+### Lcom/android/server/policy/PhoneWindowManager$15; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 v3 = 'android.intent.action.DOCK_EVENT'
+    2 call Intent.getAction(v4)
+    5 v0 = result
+    6 call String.equals(v3,v0)
+    9 v3 = result
+   10 if v3 eq 0 goto 24
+   12 get v3 PhoneWindowManager$15.this$0
+   14 v0 = 'android.intent.extra.DOCK_STATE'
+   16 v1 = 0
+   17 call Intent.getIntExtra(v4,v0,v1)
+   20 v4 = result
+   21 put v4 PhoneWindowManager.mDockMode
+   23 goto 45
+   24 v3 = 'uimode'
+   27 call ServiceManager.getService(v3)
+   30 v3 = result
+   31 call IUiModeManager$Stub.asInterface(v3)
+   34 v3 = result
+   35 get v4 PhoneWindowManager$15.this$0
+   37 call IUiModeManager.getCurrentModeType(v3)
+   40 v3 = result
+   41 put v3 PhoneWindowManager.mUiMode
+   43 goto 45
+   45 get v3 PhoneWindowManager$15.this$0
+   47 v4 = 1
+   48 call PhoneWindowManager.updateRotation(v3,v4)
+   51 get v3 PhoneWindowManager$15.this$0
+   53 call PhoneWindowManager.access$2400(v3)
+   56 v3 = result
+   58 get v4 PhoneWindowManager$15.this$0
+   60 call PhoneWindowManager.updateOrientationListenerLp(v4)
+   64 return
+
+### Lcom/android/server/policy/PhoneWindowManager$16; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 v2 = 'android.intent.action.DREAMING_STARTED'
+    2 call Intent.getAction(v3)
+    5 v0 = result
+    6 call String.equals(v2,v0)
+    9 v2 = result
+   10 if v2 eq 0 goto 26
+   12 get v2 PhoneWindowManager$16.this$0
+   14 get v2 PhoneWindowManager.mKeyguardDelegate
+   16 if v2 eq 0 goto 51
+   18 get v2 PhoneWindowManager$16.this$0
+   20 get v2 PhoneWindowManager.mKeyguardDelegate
+   22 call KeyguardServiceDelegate.onDreamingStarted(v2)
+   25 goto 51
+   26 v2 = 'android.intent.action.DREAMING_STOPPED'
+   28 call Intent.getAction(v3)
+   31 v3 = result
+   32 call String.equals(v2,v3)
+   35 v2 = result
+   36 if v2 eq 0 goto 51
+   38 get v2 PhoneWindowManager$16.this$0
+   40 get v2 PhoneWindowManager.mKeyguardDelegate
+   42 if v2 eq 0 goto 51
+   44 get v2 PhoneWindowManager$16.this$0
+   46 get v2 PhoneWindowManager.mKeyguardDelegate
+   48 call KeyguardServiceDelegate.onDreamingStopped(v2)
+   51 return
+
+### Lcom/android/server/policy/PhoneWindowManager$17; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 v2 = 'android.intent.action.USER_SWITCHED'
+    2 call Intent.getAction(v3)
+    5 v3 = result
+    6 call String.equals(v2,v3)
+    9 v2 = result
+   10 if v2 eq 0 goto 43
+   12 get v2 PhoneWindowManager$17.this$0
+   14 get v2 PhoneWindowManager.mSettingsObserver
+   16 v3 = 0
+   17 call PhoneWindowManager$SettingsObserver.onChange(v2,v3)
+   20 get v2 PhoneWindowManager$17.this$0
+   22 get v2 PhoneWindowManager.mWindowManagerFuncs
+   24 call WindowManagerPolicy$WindowManagerFuncs.getWindowManagerLock(v2)
+   27 v2 = result
+   29 get v0 PhoneWindowManager$17.this$0
+   31 put v3 PhoneWindowManager.mLastSystemUiFlags
+   33 get v3 PhoneWindowManager$17.this$0
+   35 call PhoneWindowManager.access$4200(v3)
+   39 goto 43
+   43 return
+
+### Lcom/android/server/policy/PhoneWindowManager$18; run()V
+    0 get v0 PhoneWindowManager$18.this$0
+    2 get v0 PhoneWindowManager.mWindowManagerFuncs
+    4 call WindowManagerPolicy$WindowManagerFuncs.getWindowManagerLock(v0)
+    7 v0 = result
+    9 get v1 PhoneWindowManager$18.this$0
+   11 call PhoneWindowManager.isUserSetupComplete(v1)
+   14 v1 = result
+   15 if v1 ne 0 goto 19
+   18 return
+   19 get v1 PhoneWindowManager$18.this$0
+   21 call SystemClock.uptimeMillis()
+   24 v2 = result
+   25 call PhoneWindowManager.access$4302(v1,v2,v3)
+   28 get v1 PhoneWindowManager$18.this$0
+   30 get v1 PhoneWindowManager.mLastSystemUiFlags
+   32 call PhoneWindowManager.access$4400(v1)
+   35 v1 = result
+   36 if v1 ne 0 goto 47
+   38 get v1 PhoneWindowManager$18.this$0
+   40 call PhoneWindowManager.access$4500(v1)
+   43 v1 = result
+   44 call BarController.showTransient(v1)
+   48 return
+
+### Lcom/android/server/policy/PhoneWindowManager$19; run()V
+    0 get v0 PhoneWindowManager$19.this$0
+    2 call PhoneWindowManager.updateSettings(v0)
+    5 return
+
+### Lcom/android/server/policy/PhoneWindowManager$1; run()V
+    0 get v0 PhoneWindowManager$1.this$0
+    2 get v0 PhoneWindowManager.mHandler
+    4 v1 = 7
+    5 call Handler.sendEmptyMessage(v0,v1)
+    8 return
+
+### Lcom/android/server/policy/PhoneWindowManager$20; run()V
+    0 get v0 PhoneWindowManager$20.this$0
+    2 get v0 PhoneWindowManager.mBootMsgDialog
+    4 if v0 ne 0 goto 171
+    6 get v0 PhoneWindowManager$20.this$0
+    8 get v0 PhoneWindowManager.mContext
+   10 call Context.getPackageManager(v0)
+   13 v0 = result
+   14 v1 = 'android.software.leanback'
+   16 call PackageManager.hasSystemFeature(v0,v1)
+   19 v0 = result
+   20 v1 = 0
+   21 if v0 eq 0 goto 27
+   23 v0 = 16974829
+   26 goto 29
+   29 get v2 PhoneWindowManager$20.this$0
+   31 v3 = new Lcom/android/server/policy/PhoneWindowManager$20$1;
+   33 get v4 PhoneWindowManager$20.this$0
+   35 get v4 PhoneWindowManager.mContext
+   37 call PhoneWindowManager$20$1.<init>(v3,v5,v4,v0)
+   40 put v3 PhoneWindowManager.mBootMsgDialog
+   42 get v0 PhoneWindowManager$20.this$0
+   44 get v0 PhoneWindowManager.mContext
+   46 call Context.getPackageManager(v0)
+   49 v0 = result
+   50 call PackageManager.isUpgrade(v0)
+   53 v0 = result
+   54 if v0 eq 0 goto 67
+   56 get v0 PhoneWindowManager$20.this$0
+   58 get v0 PhoneWindowManager.mBootMsgDialog
+   60 v2 = 17039482
+   63 call ProgressDialog.setTitle(v0,v2)
+   66 goto 77
+   67 get v0 PhoneWindowManager$20.this$0
+   69 get v0 PhoneWindowManager.mBootMsgDialog
+   71 v2 = 17039475
+   74 call ProgressDialog.setTitle(v0,v2)
+   77 get v0 PhoneWindowManager$20.this$0
+   79 get v0 PhoneWindowManager.mBootMsgDialog
+   81 call ProgressDialog.setProgressStyle(v0,v1)
+   84 get v0 PhoneWindowManager$20.this$0
+   86 get v0 PhoneWindowManager.mBootMsgDialog
+   88 v2 = 1
+   89 call ProgressDialog.setIndeterminate(v0,v2)
+   92 get v0 PhoneWindowManager$20.this$0
+   94 get v0 PhoneWindowManager.mBootMsgDialog
+   96 call ProgressDialog.getWindow(v0)
+   99 v0 = result
+  100 v2 = 2021
+  102 call Window.setType(v0,v2)
+  105 get v0 PhoneWindowManager$20.this$0
+  107 get v0 PhoneWindowManager.mBootMsgDialog
+  109 call ProgressDialog.getWindow(v0)
+  112 v0 = result
+  113 v2 = 258
+  115 call Window.addFlags(v0,v2)
+  118 get v0 PhoneWindowManager$20.this$0
+  120 get v0 PhoneWindowManager.mBootMsgDialog
+  122 call ProgressDialog.getWindow(v0)
+  125 v0 = result
+  126 v2 = 0x3f800000
+  128 call Window.setDimAmount(v0,v2)
+  131 get v0 PhoneWindowManager$20.this$0
+  133 get v0 PhoneWindowManager.mBootMsgDialog
+  135 call ProgressDialog.getWindow(v0)
+  138 v0 = result
+  139 call Window.getAttributes(v0)
+  142 v0 = result
+  143 v2 = 5
+  144 put v2 WindowManager$LayoutParams.screenOrientation
+  146 get v2 PhoneWindowManager$20.this$0
+  148 get v2 PhoneWindowManager.mBootMsgDialog
+  150 call ProgressDialog.getWindow(v2)
+  153 v2 = result
+  154 call Window.setAttributes(v2,v0)
+  157 get v0 PhoneWindowManager$20.this$0
+  159 get v0 PhoneWindowManager.mBootMsgDialog
+  161 call ProgressDialog.setCancelable(v0,v1)
+  164 get v0 PhoneWindowManager$20.this$0
+  166 get v0 PhoneWindowManager.mBootMsgDialog
+  168 call ProgressDialog.show(v0)
+  171 get v0 PhoneWindowManager$20.this$0
+  173 get v0 PhoneWindowManager.mBootMsgDialog
+  175 get v1 PhoneWindowManager$20.val$msg
+  177 call ProgressDialog.setMessage(v0,v1)
+  180 return
+
+### Lcom/android/server/policy/PhoneWindowManager$21; run()V
+    0 get v0 PhoneWindowManager$21.this$0
+    2 call PhoneWindowManager.getStatusBarManagerInternal(v0)
+    5 v0 = result
+    6 if v0 eq 0 goto 34
+    8 get v2 PhoneWindowManager$21.val$visibility
+   10 get v3 PhoneWindowManager$21.val$fullscreenVisibility
+   12 get v4 PhoneWindowManager$21.val$dockedVisibility
+   14 v5 = -1
+   15 get v6 PhoneWindowManager$21.val$fullscreenStackBounds
+   17 get v7 PhoneWindowManager$21.val$dockedStackBounds
+   19 get v1 PhoneWindowManager$21.val$win
+   21 call Object.toString(v1)
+   24 v8 = result
+   26 call StatusBarManagerInternal.setSystemUiVisibility(v1..v8)
+   29 get v1 PhoneWindowManager$21.val$needsMenu
+   31 call StatusBarManagerInternal.topAppWindowChanged(v0,v1)
+   34 return
+
+### Lcom/android/server/policy/PhoneWindowManager$6; run()V
+    0 get v0 PhoneWindowManager$6.this$0
+    2 v1 = 1
+    3 put v1 PhoneWindowManager.mEndCallKeyHandled
+    5 get v0 PhoneWindowManager$6.this$0
+    7 v1 = 0
+    8 v2 = 0
+    9 call PhoneWindowManager.performHapticFeedbackLw(v0,v2,v1,v1)
+   12 get v0 PhoneWindowManager$6.this$0
+   14 call PhoneWindowManager.showGlobalActionsInternal(v0)
+   17 return
+
+### Lcom/android/server/policy/PhoneWindowManager$7; run()V
+    0 get v0 PhoneWindowManager$7.this$0
+    2 v1 = 0
+    3 call PhoneWindowManager.access$3200(v0,v1)
+    6 v0 = result
+    7 if v0 eq 0 goto 10
+    9 return
+   10 get v0 PhoneWindowManager$7.this$0
+   12 get v0 PhoneWindowManager.mContext
+   14 get v2 PhoneWindowManager$7.this$0
+   16 call PhoneWindowManager.access$3300(v2)
+   19 v2 = result
+   20 call ActionUtils.killForegroundApp(v0,v2)
+   23 v0 = result
+   24 if v0 eq 0 goto 46
+   26 get v0 PhoneWindowManager$7.this$0
+   28 v2 = 0
+   29 call PhoneWindowManager.performHapticFeedbackLw(v0,v2,v1,v1)
+   32 get v0 PhoneWindowManager$7.this$0
+   34 get v0 PhoneWindowManager.mContext
+   36 v2 = 1057554452
+   39 call Toast.makeText(v0,v2,v1)
+   42 v0 = result
+   43 call Toast.show(v0)
+   46 return
+
+### Lcom/android/server/policy/PhoneWindowManager$8; run()V
+    0 get v0 PhoneWindowManager$8.this$0
+    2 get v0 PhoneWindowManager.mHomeDoubleTapPending
+    4 if v0 eq 0 goto 16
+    6 get v0 PhoneWindowManager$8.this$0
+    8 v1 = 0
+    9 put v1 PhoneWindowManager.mHomeDoubleTapPending
+   11 get v0 PhoneWindowManager$8.this$0
+   13 call PhoneWindowManager.access$3500(v0)
+   16 return
+
+### Lcom/android/server/policy/PhoneWindowManager$MyOrientationListener$UpdateRunnable; run()V
+    0 get v0 PhoneWindowManager$MyOrientationListener$UpdateRunnable.this$1
+    2 get v0 PhoneWindowManager$MyOrientationListener.this$0
+    4 get v0 PhoneWindowManager.mPowerManagerInternal
+    6 v1 = 0
+    7 v2 = 2
+    8 call PowerManagerInternal.powerHint(v0,v2,v1)
+   11 get v0 PhoneWindowManager$MyOrientationListener$UpdateRunnable.this$1
+   13 get v0 PhoneWindowManager$MyOrientationListener.this$0
+   15 get v2 PhoneWindowManager$MyOrientationListener$UpdateRunnable.this$1
+   17 get v2 PhoneWindowManager$MyOrientationListener.this$0
+   19 get v2 PhoneWindowManager.mCurrentAppOrientation
+   21 call PhoneWindowManager.isRotationChoicePossible(v0,v2)
+   24 v0 = result
+   25 if v0 eq 0 goto 53
+   27 get v0 PhoneWindowManager$MyOrientationListener$UpdateRunnable.this$1
+   29 get v0 PhoneWindowManager$MyOrientationListener.this$0
+   31 get v1 PhoneWindowManager$MyOrientationListener$UpdateRunnable.this$1
+   33 get v1 PhoneWindowManager$MyOrientationListener.this$0
+   35 get v1 PhoneWindowManager.mCurrentAppOrientation
+   37 get v2 PhoneWindowManager$MyOrientationListener$UpdateRunnable.mRotation
+   39 call PhoneWindowManager.isValidRotationChoice(v0,v1,v2)
+   42 v0 = result
+   43 get v1 PhoneWindowManager$MyOrientationListener$UpdateRunnable.this$1
+   45 get v1 PhoneWindowManager$MyOrientationListener.this$0
+   47 get v2 PhoneWindowManager$MyOrientationListener$UpdateRunnable.mRotation
+   49 call PhoneWindowManager.access$2800(v1,v2,v0)
+   52 goto 60
+   53 get v0 PhoneWindowManager$MyOrientationListener$UpdateRunnable.this$1
+   55 get v0 PhoneWindowManager$MyOrientationListener.this$0
+   57 call PhoneWindowManager.updateRotation(v0,v1)
+   60 return
+
+### Lcom/android/server/policy/PhoneWindowManager$PolicyHandler; handleMessage(Landroid/os/Message;)V
+    0 get v0 Message.what
+    2 v1 = 1
+    3 v2 = 0
+    4 switch v0 at 4, table 322
+    7 goto 321
+    9 get v7 Message.obj
+   13 get v7 PhoneWindowManager$PolicyHandler.this$0
+   15 put v1 PhoneWindowManager.mIsLongPress
+   17 goto 321
+   19 get v7 PhoneWindowManager$PolicyHandler.this$0
+   21 call PhoneWindowManager.access$2300(v7)
+   24 goto 321
+   26 v7 = 29
+   28 call PhoneWindowManager$PolicyHandler.removeMessages(v6,v7)
+   31 v7 = new Landroid/content/Intent;
+   33 v0 = 'android.intent.action.USER_ACTIVITY_NOTIFICATION'
+   35 call Intent.<init>(v7,v0)
+   38 v0 = 0x40000000
+   40 call Intent.addFlags(v7,v0)
+   43 get v0 PhoneWindowManager$PolicyHandler.this$0
+   45 get v0 PhoneWindowManager.mContext
+   47 get v1 UserHandle.ALL
+   49 v2 = 'android.permission.USER_ACTIVITY'
+   51 call Context.sendBroadcastAsUser(v0,v7,v1,v2)
+   54 get v7 PhoneWindowManager$PolicyHandler.this$0
+   56 call PhoneWindowManager.access$2200(v7)
+   59 goto 321
+   61 get v7 PhoneWindowManager$PolicyHandler.this$0
+   63 call PhoneWindowManager.access$1100(v7)
+   66 goto 321
+   68 get v7 PhoneWindowManager$PolicyHandler.this$0
+   70 call PhoneWindowManager.access$700(v7)
+   73 goto 321
+   75 get v0 Message.arg1
+   77 get v7 Message.obj
+   81 get v1 PhoneWindowManager$PolicyHandler.this$0
+   83 call PhoneWindowManager.access$600(v1,v7,v0)
+   86 goto 321
+   88 get v7 PhoneWindowManager$PolicyHandler.this$0
+   90 call PhoneWindowManager.access$2100(v7)
+   93 goto 321
+   95 get v0 PhoneWindowManager$PolicyHandler.this$0
+   97 get v7 Message.arg1
+   99 call PhoneWindowManager.access$2000(v0,v7)
+  102 goto 321
+  104 get v7 PhoneWindowManager$PolicyHandler.this$0
+  106 get v7 PhoneWindowManager.mAutofillManagerInternal
+  108 call AutofillManagerInternal.onBackKeyPressed(v7)
+  111 goto 321
+  113 get v7 PhoneWindowManager$PolicyHandler.this$0
+  115 call PhoneWindowManager.access$1900(v7)
+  118 v7 = result
+  119 call AccessibilityShortcutController.isAccessibilityShortcutAvailable(v7,v2)
+  122 v7 = result
+  123 if v7 eq 0 goto 321
+  125 get v7 PhoneWindowManager$PolicyHandler.this$0
+  127 call PhoneWindowManager.access$1700(v7)
+  130 goto 321
+  132 get v7 PhoneWindowManager$PolicyHandler.this$0
+  134 call PhoneWindowManager.access$1800(v7)
+  137 goto 321
+  139 get v7 PhoneWindowManager$PolicyHandler.this$0
+  141 call PhoneWindowManager.access$1700(v7)
+  144 goto 321
+  146 get v0 PhoneWindowManager$PolicyHandler.this$0
+  148 get v7 Message.obj
+  152 call PhoneWindowManager.access$1600(v0,v7)
+  155 goto 321
+  157 get v7 PhoneWindowManager$PolicyHandler.this$0
+  159 call PhoneWindowManager.access$1500(v7)
+  162 goto 321
+  164 get v7 PhoneWindowManager$PolicyHandler.this$0
+  166 call PhoneWindowManager.access$1400(v7)
+  169 goto 321
+  171 get v7 Message.arg1
+  173 if v7 ne 0 goto 180
+  175 get v7 PhoneWindowManager$PolicyHandler.this$0
+  177 get v7 PhoneWindowManager.mStatusBar
+  179 goto 184
+  180 get v7 PhoneWindowManager$PolicyHandler.this$0
+  182 get v7 PhoneWindowManager.mNavigationBar
+  184 if v7 eq 0 goto 321
+  186 get v0 PhoneWindowManager$PolicyHandler.this$0
+  188 call PhoneWindowManager.access$1300(v0,v7)
+  191 goto 321
+  193 get v0 PhoneWindowManager$PolicyHandler.this$0
+  195 get v7 Message.arg1
+  197 if v7 eq 0 goto 200
+  199 goto 201
+  201 call PhoneWindowManager.access$1200(v0,v1)
+  204 goto 321
+  206 get v7 PhoneWindowManager$PolicyHandler.this$0
+  208 call PhoneWindowManager.access$1000(v7)
+  211 goto 321
+  213 get v0 PhoneWindowManager$PolicyHandler.this$0
+  215 get v3 Message.obj
+  219 call Long.longValue(v3)
+  222 v3 = result
+  223 get v5 Message.arg1
+  225 if v5 eq 0 goto 228
+  227 goto 229
+  229 get v7 Message.arg2
+  231 call PhoneWindowManager.access$800(v0,v3,v4,v1,v7)
+  234 get v7 PhoneWindowManager$PolicyHandler.this$0
+  236 call PhoneWindowManager.access$900(v7)
+  239 goto 321
+  240 get v7 PhoneWindowManager$PolicyHandler.this$0
+  242 call PhoneWindowManager.launchVoiceAssistWithWakeLock(v7)
+  245 goto 321
+  246 get v7 PhoneWindowManager$PolicyHandler.this$0
+  248 call PhoneWindowManager.access$500(v7)
+  251 goto 321
+  252 get v7 PhoneWindowManager$PolicyHandler.this$0
+  254 call PhoneWindowManager.showGlobalActionsInternal(v7)
+  257 goto 321
+  258 get v7 PhoneWindowManager$PolicyHandler.this$0
+  260 call PhoneWindowManager.access$200(v7,v2)
+  263 goto 321
+  264 get v7 PhoneWindowManager$PolicyHandler.this$0
+  266 call PhoneWindowManager.access$400(v7)
+  269 goto 321
+  270 v7 = 'WindowManager'
+  272 v0 = 'Keyguard drawn timeout. Setting mKeyguardDrawComplete'
+  274 call Slog.w(v7,v0)
+  277 get v7 PhoneWindowManager$PolicyHandler.this$0
+  279 call PhoneWindowManager.access$300(v7)
+  282 goto 321
+  283 get v7 PhoneWindowManager$PolicyHandler.this$0
+  285 call PhoneWindowManager.access$300(v7)
+  288 goto 321
+  289 get v0 PhoneWindowManager$PolicyHandler.this$0
+  291 get v7 Message.obj
+  295 call PhoneWindowManager.dispatchMediaKeyRepeatWithWakeLock(v0,v7)
+  298 goto 321
+  299 get v0 PhoneWindowManager$PolicyHandler.this$0
+  301 get v7 Message.obj
+  305 call PhoneWindowManager.dispatchMediaKeyWithWakeLock(v0,v7)
+  308 goto 321
+  309 get v7 PhoneWindowManager$PolicyHandler.this$0
+  311 call PhoneWindowManager.access$100(v7)
+  314 goto 321
+  315 get v7 PhoneWindowManager$PolicyHandler.this$0
+  317 call PhoneWindowManager.access$000(v7)
+  321 return
+  322 table 1:+311 2:+305 3:+295 4:+285 5:+279 6:+266 7:+260 8:+3 9:+254 10:+248 11:+242 12:+236 13:+209 14:+202 15:+189 16:+167 17:+160 18:+153 19:+142 20:+135 21:+128 22:+109 23:+100 24:+91 25:+84 26:+71 27:+64 28:+57 29:+22 30:+50 31:+15 32:+5
+
+### Lcom/android/server/policy/PhoneWindowManager$ScreenLockTimeout; run()V
+    1 get v0 PhoneWindowManager$ScreenLockTimeout.this$0
+    3 get v0 PhoneWindowManager.mKeyguardDelegate
+    5 if v0 eq 0 goto 16
+    7 get v0 PhoneWindowManager$ScreenLockTimeout.this$0
+    9 get v0 PhoneWindowManager.mKeyguardDelegate
+   11 get v1 PhoneWindowManager$ScreenLockTimeout.options
+   13 call KeyguardServiceDelegate.doKeyguardTimeout(v0,v1)
+   16 get v0 PhoneWindowManager$ScreenLockTimeout.this$0
+   18 v1 = 0
+   19 put v1 PhoneWindowManager.mLockScreenTimerActive
+   21 v0 = 0
+   22 put v0 PhoneWindowManager$ScreenLockTimeout.options
+   25 return
+
+### Lcom/android/server/policy/PhoneWindowManager$ScreenshotRunnable; run()V
+    0 get v0 PhoneWindowManager$ScreenshotRunnable.this$0
+    2 call PhoneWindowManager.access$3000(v0)
+    5 v0 = result
+    6 get v1 PhoneWindowManager$ScreenshotRunnable.mScreenshotType
+    8 get v2 PhoneWindowManager$ScreenshotRunnable.this$0
+   10 get v2 PhoneWindowManager.mStatusBar
+   12 v3 = 0
+   13 v4 = 1
+   14 if v2 eq 0 goto 28
+   16 get v2 PhoneWindowManager$ScreenshotRunnable.this$0
+   18 get v2 PhoneWindowManager.mStatusBar
+   20 call WindowManagerPolicy$WindowState.isVisibleLw(v2)
+   23 v2 = result
+   24 if v2 eq 0 goto 28
+   27 goto 29
+   29 get v5 PhoneWindowManager$ScreenshotRunnable.this$0
+   31 get v5 PhoneWindowManager.mNavigationBar
+   33 if v5 eq 0 goto 47
+   35 get v5 PhoneWindowManager$ScreenshotRunnable.this$0
+   37 get v5 PhoneWindowManager.mNavigationBar
+   39 call WindowManagerPolicy$WindowState.isVisibleLw(v5)
+   42 v5 = result
+   43 if v5 eq 0 goto 47
+   47 get v4 PhoneWindowManager$ScreenshotRunnable.this$0
+   49 get v4 PhoneWindowManager.mHandler
+   51 call ScreenshotHelper.takeScreenshot(v0,v1,v2,v3,v4)
+   54 return
+
+### Lcom/android/server/policy/PhoneWindowManager; applyKeyguardPolicyLw(Lcom/android/server/policy/WindowManagerPolicy$WindowState;Lcom/android/server/policy/WindowManagerPolicy$WindowState;)V
+    0 call PhoneWindowManager.canBeHiddenByKeyguardLw(v1,v2)
+    3 v0 = result
+    4 if v0 eq 0 goto 20
+    6 call PhoneWindowManager.shouldBeHiddenByKeyguard(v1,v2,v3)
+    9 v3 = result
+   10 v0 = 0
+   11 if v3 eq 0 goto 17
+   13 call WindowManagerPolicy$WindowState.hideLw(v2,v0)
+   16 goto 20
+   17 call WindowManagerPolicy$WindowState.showLw(v2,v0)
+   20 return
+
+### Lcom/android/server/policy/PhoneWindowManager; bindKeyguard()V
+    0 get v0 PhoneWindowManager.mLock
+    3 get v1 PhoneWindowManager.mKeyguardBound
+    5 if v1 eq 0 goto 9
+    8 return
+    9 v1 = 1
+   10 put v1 PhoneWindowManager.mKeyguardBound
+   13 get v0 PhoneWindowManager.mKeyguardDelegate
+   15 get v1 PhoneWindowManager.mContext
+   17 call KeyguardServiceDelegate.bindService(v0,v1)
+   20 return
+
+### Lcom/android/server/policy/PhoneWindowManager; canBeHiddenByKeyguardLw(Lcom/android/server/policy/WindowManagerPolicy$WindowState;)Z
+    0 call WindowManagerPolicy$WindowState.getAttrs(v5)
+    3 v0 = result
+    4 get v0 WindowManager$LayoutParams.type
+    6 v1 = 0
+    7 v2 = 2000
+    9 if v0 eq v2 goto 36
+   11 v3 = 2013
+   13 if v0 eq v3 goto 36
+   15 v3 = 2019
+   17 if v0 eq v3 goto 36
+   19 v3 = 2023
+   21 if v0 eq v3 goto 36
+   23 call PhoneWindowManager.getWindowLayerLw(v4,v5)
+   26 v5 = result
+   27 call PhoneWindowManager.getWindowLayerFromTypeLw(v4,v2)
+   30 v0 = result
+   31 if v5 ge v0 goto 35
+   33 v1 = 1
+   35 return v1
+   36 return v1
+
+### Lcom/android/server/policy/PhoneWindowManager; cancelPendingBackKeyAction()V
+    0 get v0 PhoneWindowManager.mBackKeyHandled
+    2 if v0 ne 0 goto 14
+    4 v0 = 1
+    5 put v0 PhoneWindowManager.mBackKeyHandled
+    7 get v0 PhoneWindowManager.mHandler
+    9 v1 = 18
+   11 call Handler.removeMessages(v0,v1)
+   14 return
+
+### Lcom/android/server/policy/PhoneWindowManager; cancelPendingPowerKeyAction()V
+    0 get v0 PhoneWindowManager.mPowerKeyHandled
+    2 if v0 ne 0 goto 38
+    4 v0 = 1
+    5 put v0 PhoneWindowManager.mPowerKeyHandled
+    7 get v0 PhoneWindowManager.mHandler
+    9 v1 = 14
+   11 call Handler.removeMessages(v0,v1)
+   14 get v0 PhoneWindowManager.mResolvedLongPressOnPowerBehavior
+   16 v1 = 5
+   17 if v0 ne v1 goto 38
+   19 call PhoneWindowManager.isScreenOn(v2)
+   22 v0 = result
+   23 if v0 eq 0 goto 31
+   25 call PhoneWindowManager.isDozeMode(v2)
+   28 v0 = result
+   29 if v0 eq 0 goto 38
+   31 call SystemClock.uptimeMillis()
+   34 v0 = result
+   35 call PhoneWindowManager.wakeUpFromPowerKey(v2,v0,v1)
+   38 call PhoneWindowManager.hasVeryLongPressOnPowerBehavior(v2)
+   41 v0 = result
+   42 if v0 eq 0 goto 51
+   44 get v0 PhoneWindowManager.mHandler
+   46 v1 = 28
+   48 call Handler.removeMessages(v0,v1)
+   51 return
+
+### Lcom/android/server/policy/PhoneWindowManager; createHiddenByKeyguardExit(ZZ)Landroid/view/animation/Animation;
+    0 if v5 eq 0 goto 12
+    2 get v4 PhoneWindowManager.mContext
+    4 v5 = 17432665
+    7 call AnimationUtils.loadAnimation(v4,v5)
+   10 v4 = result
+   11 return v4
+   12 get v5 PhoneWindowManager.mContext
+   14 if v4 eq 0 goto 20
+   16 v4 = 17432666
+   19 goto 23
+   20 v4 = 17432664
+   23 call AnimationUtils.loadAnimation(v5,v4)
+   26 v4 = result
+   29 call AnimationSet.getAnimations(v4)
+   32 v5 = result
+   33 call List.size(v5)
+   36 v0 = result
+   39 if v0 lt 0 goto 55
+   41 call List.get(v5,v0)
+   44 v1 = result
+   47 get v2 PhoneWindowManager.mLogDecelerateInterpolator
+   49 call Animation.setInterpolator(v1,v2)
+   54 goto 39
+   55 return v4
+
+### Lcom/android/server/policy/PhoneWindowManager; createKeyguardWallpaperExit(Z)Landroid/view/animation/Animation;
+    0 if v2 eq 0 goto 4
+    2 v2 = 0
+    3 return v2
+    4 get v2 PhoneWindowManager.mContext
+    6 v0 = 17432669
+    9 call AnimationUtils.loadAnimation(v2,v0)
+   12 v2 = result
+   13 return v2
+
+### Lcom/android/server/policy/PhoneWindowManager; dismissKeyboardShortcutsMenu()V
+    0 call PhoneWindowManager.getStatusBarManagerInternal(v1)
+    3 v0 = result
+    4 if v0 eq 0 goto 9
+    6 call StatusBarManagerInternal.dismissKeyboardShortcutsMenu(v0)
+    9 return
+
+### Lcom/android/server/policy/PhoneWindowManager; dismissKeyguardLw(Lcom/android/internal/policy/IKeyguardDismissCallback;Ljava/lang/CharSequence;)V
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 if v0 eq 0 goto 18
+    4 get v0 PhoneWindowManager.mKeyguardDelegate
+    6 call KeyguardServiceDelegate.isShowing(v0)
+    9 v0 = result
+   10 if v0 eq 0 goto 18
+   12 get v0 PhoneWindowManager.mKeyguardDelegate
+   14 call KeyguardServiceDelegate.dismiss(v0,v2,v3)
+   17 goto 32
+   18 if v2 eq 0 goto 32
+   20 call IKeyguardDismissCallback.onDismissError(v2)
+   23 goto 32
+   25 v3 = 'WindowManager'
+   27 v0 = 'Failed to call callback'
+   29 call Slog.w(v3,v0,v2)
+   32 return
+
+### Lcom/android/server/policy/PhoneWindowManager; dispatchKeyToKeyHandlers(Landroid/view/KeyEvent;)Z
+    0 get v0 PhoneWindowManager.mDeviceKeyHandlers
+    2 call List.iterator(v0)
+    5 v0 = result
+    6 call Iterator.hasNext(v0)
+    9 v1 = result
+   10 if v1 eq 0 goto 38
+   12 call Iterator.next(v0)
+   15 v1 = result
+   18 call DeviceKeyHandler.handleKeyEvent(v1,v5)
+   21 v1 = result
+   22 if v1 ne 0 goto 26
+   24 v5 = 1
+   25 return v5
+   28 goto 37
+   30 v2 = 'WindowManager'
+   32 v3 = 'Could not dispatch event to device key handler'
+   34 call Slog.w(v2,v3,v1)
+   37 goto 6
+   38 v5 = 0
+   39 return v5
+
+### Lcom/android/server/policy/PhoneWindowManager; dispatchMediaKeyRepeatWithWakeLock(Landroid/view/KeyEvent;)V
+    0 v0 = 0
+    1 put v0 PhoneWindowManager.mHavePendingMediaKeyRepeatWithWakeLock
+    4 call SystemClock.uptimeMillis()
+    7 v0 = result
+    8 call KeyEvent.getFlags(v5)
+   11 v2 = result
+   14 v3 = 1
+   15 call KeyEvent.changeTimeRepeat(v5,v0,v1,v3,v2)
+   18 v5 = result
+   19 call PhoneWindowManager.dispatchMediaKeyWithWakeLockToAudioService(v4,v5)
+   22 get v5 PhoneWindowManager.mBroadcastWakeLock
+   24 call PowerManager$WakeLock.release(v5)
+   27 return
+
+### Lcom/android/server/policy/PhoneWindowManager; dispatchMediaKeyWithWakeLock(Landroid/view/KeyEvent;)V
+    0 get v0 PhoneWindowManager.mHavePendingMediaKeyRepeatWithWakeLock
+    2 v1 = 4
+    3 if v0 eq 0 goto 18
+    5 get v0 PhoneWindowManager.mHandler
+    7 call Handler.removeMessages(v0,v1)
+   10 v0 = 0
+   11 put v0 PhoneWindowManager.mHavePendingMediaKeyRepeatWithWakeLock
+   13 get v0 PhoneWindowManager.mBroadcastWakeLock
+   15 call PowerManager$WakeLock.release(v0)
+   18 call PhoneWindowManager.dispatchMediaKeyWithWakeLockToAudioService(v3,v4)
+   21 call KeyEvent.getAction(v4)
+   24 v0 = result
+   25 if v0 ne 0 goto 56
+   27 call KeyEvent.getRepeatCount(v4)
+   30 v0 = result
+   31 if v0 ne 0 goto 56
+   33 v0 = 1
+   34 put v0 PhoneWindowManager.mHavePendingMediaKeyRepeatWithWakeLock
+   36 get v2 PhoneWindowManager.mHandler
+   38 call Handler.obtainMessage(v2,v1,v4)
+   41 v4 = result
+   42 call Message.setAsynchronous(v4,v0)
+   45 get v0 PhoneWindowManager.mHandler
+   47 call ViewConfiguration.getKeyRepeatTimeout()
+   50 v1 = result
+   52 call Handler.sendMessageDelayed(v0,v4,v1,v2)
+   55 goto 61
+   56 get v4 PhoneWindowManager.mBroadcastWakeLock
+   58 call PowerManager$WakeLock.release(v4)
+   61 return
+
+### Lcom/android/server/policy/PhoneWindowManager; dispatchMediaKeyWithWakeLockToAudioService(Landroid/view/KeyEvent;)V
+    0 get v0 PhoneWindowManager.mActivityManagerInternal
+    2 call ActivityManagerInternal.isSystemReady(v0)
+    5 v0 = result
+    6 if v0 eq 0 goto 18
+    8 get v0 PhoneWindowManager.mContext
+   10 call MediaSessionLegacyHelper.getHelper(v0)
+   13 v0 = result
+   14 v1 = 1
+   15 call MediaSessionLegacyHelper.sendMediaButtonEvent(v0,v3,v1)
+   18 return
+
+### Lcom/android/server/policy/PhoneWindowManager; dispatchUnhandledKey(Lcom/android/server/policy/WindowManagerPolicy$WindowState;Landroid/view/KeyEvent;I)Landroid/view/KeyEvent;
+    3 call KeyEvent.getFlags(v22..v22)
+    6 v1 = result
+    9 v2 = 0
+   10 if v1 ne 0 goto 141
+   12 call KeyEvent.getKeyCharacterMap(v22..v22)
+   15 v1 = result
+   16 call KeyEvent.getKeyCode(v22..v22)
+   19 v3 = result
+   20 call KeyEvent.getMetaState(v22..v22)
+   23 v4 = result
+   24 call KeyEvent.getAction(v22..v22)
+   27 v5 = result
+   28 v6 = 1
+   29 if v5 ne 0 goto 39
+   31 call KeyEvent.getRepeatCount(v22..v22)
+   34 v5 = result
+   35 if v5 ne 0 goto 39
+   38 goto 40
+   39 v5 = 0
+   40 if v5 eq 0 goto 47
+   42 call KeyCharacterMap.getFallbackAction(v1,v3,v4)
+   45 v1 = result
+   46 goto 55
+   47 get v1 PhoneWindowManager.mFallbackActions
+   49 call SparseArray.get(v1,v3)
+   52 v1 = result
+   55 if v1 eq 0 goto 141
+   57 call KeyEvent.getFlags(v22..v22)
+   60 v4 = result
+   64 call KeyEvent.getDownTime(v22..v22)
+   67 v7 = result
+   68 call KeyEvent.getEventTime(v22..v22)
+   71 v9 = result
+   72 call KeyEvent.getAction(v22..v22)
+   75 v11 = result
+   76 get v12 KeyCharacterMap$FallbackAction.keyCode
+   78 call KeyEvent.getRepeatCount(v22..v22)
+   81 v13 = result
+   82 get v14 KeyCharacterMap$FallbackAction.metaState
+   84 call KeyEvent.getDeviceId(v22..v22)
+   87 v15 = result
+   88 call KeyEvent.getScanCode(v22..v22)
+   91 v16 = result
+   92 call KeyEvent.getSource(v22..v22)
+   95 v18 = result
+   96 v19 = 0
+  100 call KeyEvent.obtain(v7..v19)
+  103 v4 = result
+  108 call PhoneWindowManager.interceptFallback(v0,v7,v4,v8)
+  111 v7 = result
+  112 if v7 ne 0 goto 118
+  114 call KeyEvent.recycle(v4)
+  117 goto 119
+  119 if v5 eq 0 goto 127
+  121 get v0 PhoneWindowManager.mFallbackActions
+  123 call SparseArray.put(v0,v3,v1)
+  126 goto 141
+  127 call KeyEvent.getAction(v22..v22)
+  130 v4 = result
+  131 if v4 ne v6 goto 141
+  133 get v0 PhoneWindowManager.mFallbackActions
+  135 call SparseArray.remove(v0,v3)
+  138 call KeyCharacterMap$FallbackAction.recycle(v1)
+  141 return v2
+
+### Lcom/android/server/policy/PhoneWindowManager; enableKeyguard(Z)V
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 if v0 eq 0 goto 9
+    4 get v0 PhoneWindowManager.mKeyguardDelegate
+    6 call KeyguardServiceDelegate.setKeyguardEnabled(v0,v2)
+    9 return
+
+### Lcom/android/server/policy/PhoneWindowManager; exitKeyguardSecurely(Lcom/android/server/policy/WindowManagerPolicy$OnKeyguardExitResult;)V
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 if v0 eq 0 goto 9
+    4 get v0 PhoneWindowManager.mKeyguardDelegate
+    6 call KeyguardServiceDelegate.verifyUnlock(v0,v2)
+    9 return
+
+### Lcom/android/server/policy/PhoneWindowManager; finishKeyguardDrawn()V
+    0 get v0 PhoneWindowManager.mLock
+    3 get v1 PhoneWindowManager.mScreenOnEarly
+    5 if v1 eq 0 goto 39
+    7 get v1 PhoneWindowManager.mKeyguardDrawComplete
+    9 if v1 eq 0 goto 12
+   11 goto 39
+   12 v1 = 1
+   13 put v1 PhoneWindowManager.mKeyguardDrawComplete
+   15 get v1 PhoneWindowManager.mKeyguardDelegate
+   17 if v1 eq 0 goto 25
+   19 get v1 PhoneWindowManager.mHandler
+   21 v2 = 6
+   22 call Handler.removeMessages(v1,v2)
+   25 v1 = 0
+   26 put v1 PhoneWindowManager.mWindowManagerDrawComplete
+   29 get v0 PhoneWindowManager.mWindowManagerInternal
+   31 get v1 PhoneWindowManager.mWindowManagerDrawCallback
+   33 v2 = 1000
+   35 call WindowManagerInternal.waitForAllWindowsDrawn(v0,v1,v2,v3)
+   38 return
+   40 return
+
+### Lcom/android/server/policy/PhoneWindowManager; finishPowerKeyPress()V
+    0 v0 = 0
+    1 put v0 PhoneWindowManager.mBeganFromNonInteractive
+    3 put v0 PhoneWindowManager.mPowerKeyPressCounter
+    5 get v0 PhoneWindowManager.mPowerKeyWakeLock
+    7 call PowerManager$WakeLock.isHeld(v0)
+   10 v0 = result
+   11 if v0 eq 0 goto 18
+   13 get v0 PhoneWindowManager.mPowerKeyWakeLock
+   15 call PowerManager$WakeLock.release(v0)
+   18 return
+
+### Lcom/android/server/policy/PhoneWindowManager; getKeyguardDrawnTimeout()J
+    0 v0 = class Lcom/android/server/SystemServiceManager;
+    2 call LocalServices.getService(v0)
+    5 v0 = result
+    8 call SystemServiceManager.isBootCompleted(v0)
+   11 v0 = result
+   12 if v0 eq 0 goto 17
+   14 v0 = 1000
+   16 goto 19
+   17 v0 = 5000
+   19 return v0
+
+### Lcom/android/server/policy/PhoneWindowManager; handleStartTransitionForKeyguardLw(IJ)I
+    0 get v0 PhoneWindowManager.mKeyguardOccludedChanged
+    2 v1 = 0
+    3 if v0 eq 0 goto 17
+    5 put v1 PhoneWindowManager.mKeyguardOccludedChanged
+    7 get v0 PhoneWindowManager.mPendingKeyguardOccluded
+    9 call PhoneWindowManager.setKeyguardOccludedLw(v4,v0,v1)
+   12 v0 = result
+   13 if v0 eq 0 goto 17
+   15 v5 = 5
+   16 return v5
+   17 call AppTransition.isKeyguardGoingAwayTransit(v5)
+   20 v5 = result
+   21 if v5 eq 0 goto 30
+   23 call SystemClock.uptimeMillis()
+   26 v2 = result
+   27 call PhoneWindowManager.startKeyguardExitAnimation(v4,v2,v3,v6,v7)
+   30 return v1
+
+### Lcom/android/server/policy/PhoneWindowManager; inKeyguardRestrictedKeyInputMode()Z
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 if v0 ne 0 goto 6
+    4 v0 = 0
+    5 return v0
+    6 get v0 PhoneWindowManager.mKeyguardDelegate
+    8 call KeyguardServiceDelegate.isInputRestricted(v0)
+   11 v0 = result
+   12 return v0
+
+### Lcom/android/server/policy/PhoneWindowManager; interceptBackKeyDown()V
+    0 get v0 PhoneWindowManager.mContext
+    2 v1 = 'key_back_down'
+    4 v2 = 1
+    5 call MetricsLogger.count(v0,v1,v2)
+    8 v0 = 0
+    9 put v0 PhoneWindowManager.mBackKeyHandled
+   11 call PhoneWindowManager.hasLongPressOnBackBehavior(v4)
+   14 v0 = result
+   15 if v0 eq 0 goto 43
+   17 get v0 PhoneWindowManager.mHandler
+   19 v1 = 18
+   21 call Handler.obtainMessage(v0,v1)
+   24 v0 = result
+   25 call Message.setAsynchronous(v0,v2)
+   28 get v1 PhoneWindowManager.mHandler
+   30 get v2 PhoneWindowManager.mContext
+   32 call ViewConfiguration.get(v2)
+   35 v2 = result
+   36 call ViewConfiguration.getDeviceGlobalActionKeyTimeout(v2)
+   39 v2 = result
+   40 call Handler.sendMessageDelayed(v1,v0,v2,v3)
+   43 return
+
+### Lcom/android/server/policy/PhoneWindowManager; interceptBackKeyUp(Landroid/view/KeyEvent;)Z
+    0 get v0 PhoneWindowManager.mBackKeyHandled
+    2 call PhoneWindowManager.cancelPendingBackKeyAction(v3)
+    5 get v1 PhoneWindowManager.mHasFeatureWatch
+    7 if v1 eq 0 goto 43
+    9 call PhoneWindowManager.getTelecommService(v3)
+   12 v1 = result
+   13 if v1 eq 0 goto 43
+   15 call TelecomManager.isRinging(v1)
+   18 v2 = result
+   19 if v2 eq 0 goto 26
+   21 call TelecomManager.silenceRinger(v1)
+   24 v4 = 0
+   25 return v4
+   26 get v2 PhoneWindowManager.mIncallBackBehavior
+   30 if v2 eq 0 goto 43
+   32 call TelecomManager.isInCall(v1)
+   35 v2 = result
+   36 if v2 eq 0 goto 43
+   38 call TelecomManager.endCall(v1)
+   41 v4 = result
+   42 return v4
+   43 get v1 PhoneWindowManager.mAutofillManagerInternal
+   45 if v1 eq 0 goto 67
+   47 call KeyEvent.getKeyCode(v4)
+   50 v4 = result
+   51 v1 = 4
+   52 if v4 ne v1 goto 67
+   54 get v4 PhoneWindowManager.mHandler
+   56 get v1 PhoneWindowManager.mHandler
+   58 v2 = 23
+   60 call Handler.obtainMessage(v1,v2)
+   63 v1 = result
+   64 call Handler.sendMessage(v4,v1)
+   67 return v0
+
+### Lcom/android/server/policy/PhoneWindowManager; interceptKeyBeforeDispatching(Lcom/android/server/policy/WindowManagerPolicy$WindowState;Landroid/view/KeyEvent;I)J
+    4 call PhoneWindowManager.keyguardOn(v31..v31)
+    7 v3 = result
+    8 call KeyEvent.getKeyCode(v33..v33)
+   11 v4 = result
+   12 call KeyEvent.getRepeatCount(v33..v33)
+   15 v5 = result
+   16 call KeyEvent.getMetaState(v33..v33)
+   19 v6 = result
+   20 call KeyEvent.getFlags(v33..v33)
+   23 v0 = result
+   24 call KeyEvent.getAction(v33..v33)
+   27 v7 = result
+   28 if v7 ne 0 goto 32
+   30 v7 = 1
+   31 goto 34
+   33 v7 = 0
+   34 call KeyEvent.isCanceled(v33..v33)
+   37 v10 = result
+   40 if v11 eq 0 goto 44
+   42 v11 = 1
+   43 goto 46
+   45 v11 = 0
+   46 call KeyEvent.getDeviceId(v33..v33)
+   49 v12 = result
+   50 v13 = -1
+   51 if v12 ne v13 goto 55
+   53 v12 = 1
+   54 goto 57
+   56 v12 = 0
+   57 get v14 PhoneWindowManager.mScreenshotChordEnabled
+   59 v15 = 150
+   61 v13 = 25
+   63 v18 = -1
+   65 if v14 eq 0 goto 105
+   69 if v14 ne 0 goto 105
+   71 get v14 PhoneWindowManager.mScreenshotChordVolumeDownKeyTriggered
+   73 if v14 eq 0 goto 93
+   75 get v14 PhoneWindowManager.mScreenshotChordPowerKeyTriggered
+   77 if v14 ne 0 goto 93
+   79 call SystemClock.uptimeMillis()
+   82 v20 = result
+   83 get v8 PhoneWindowManager.mScreenshotChordVolumeDownKeyTime
+   88 if v14 ge 0 goto 93
+   92 return v8
+   93 if v4 ne v13 goto 105
+   95 get v8 PhoneWindowManager.mScreenshotChordVolumeDownKeyConsumed
+   97 if v8 eq 0 goto 105
+   99 if v7 ne 0 goto 104
+  101 v8 = 0
+  102 put v8 PhoneWindowManager.mScreenshotChordVolumeDownKeyConsumed
+  104 return v18
+  105 v8 = 0
+  106 get v9 PhoneWindowManager.mAccessibilityShortcutController
+  108 call AccessibilityShortcutController.isAccessibilityShortcutAvailable(v9,v8)
+  111 v9 = result
+  112 if v9 eq 0 goto 172
+  116 if v9 ne 0 goto 172
+  118 get v9 PhoneWindowManager.mScreenshotChordVolumeDownKeyTriggered
+  120 get v14 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyTriggered
+  123 if v9 eq 0 goto 146
+  125 call SystemClock.uptimeMillis()
+  128 v20 = result
+  129 get v9 PhoneWindowManager.mScreenshotChordVolumeDownKeyTriggered
+  131 if v9 eq 0 goto 136
+  133 get v8 PhoneWindowManager.mScreenshotChordVolumeDownKeyTime
+  135 goto 138
+  136 get v8 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyTime
+  141 if v14 ge 0 goto 146
+  145 return v8
+  146 if v4 ne v13 goto 158
+  148 get v8 PhoneWindowManager.mScreenshotChordVolumeDownKeyConsumed
+  150 if v8 eq 0 goto 158
+  152 if v7 ne 0 goto 157
+  154 v2 = 0
+  155 put v2 PhoneWindowManager.mScreenshotChordVolumeDownKeyConsumed
+  157 return v18
+  158 v8 = 24
+  160 if v4 ne v8 goto 172
+  162 get v8 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyConsumed
+  164 if v8 eq 0 goto 172
+  166 if v7 ne 0 goto 171
+  168 v2 = 0
+  169 put v2 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyConsumed
+  171 return v18
+  172 get v8 PhoneWindowManager.mRingerToggleChord
+  174 if v8 eq 0 goto 215
+  178 if v0 ne 0 goto 215
+  180 get v0 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyTriggered
+  182 if v0 eq 0 goto 201
+  184 get v0 PhoneWindowManager.mScreenshotChordPowerKeyTriggered
+  186 if v0 ne 0 goto 201
+  188 call SystemClock.uptimeMillis()
+  191 v8 = result
+  192 get v13 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyTime
+  197 if v0 ge 0 goto 201
+  200 return v13
+  201 v0 = 24
+  203 if v4 ne v0 goto 215
+  205 get v0 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyConsumed
+  207 if v0 eq 0 goto 215
+  209 if v7 ne 0 goto 214
+  211 v2 = 0
+  212 put v2 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyConsumed
+  214 return v18
+  215 get v0 PhoneWindowManager.mPendingMetaAction
+  217 if v0 eq 0 goto 228
+  219 call KeyEvent.isMetaKey(v4)
+  222 v0 = result
+  223 if v0 ne 0 goto 228
+  225 v8 = 0
+  226 put v8 PhoneWindowManager.mPendingMetaAction
+  228 get v0 PhoneWindowManager.mPendingCapsLockToggle
+  230 if v0 eq 0 goto 247
+  232 call KeyEvent.isMetaKey(v4)
+  235 v0 = result
+  236 if v0 ne 0 goto 247
+  238 call KeyEvent.isAltKey(v4)
+  241 v0 = result
+  242 if v0 ne 0 goto 247
+  244 v8 = 0
+  245 put v8 PhoneWindowManager.mPendingCapsLockToggle
+  247 v8 = 4
+  248 if v4 ne v8 goto 259
+  250 if v7 ne 0 goto 259
+  252 get v0 PhoneWindowManager.mHandler
+  254 get v9 PhoneWindowManager.mBackLongPress
+  256 call Handler.removeCallbacks(v0,v9)
+  259 v0 = 3
+  260 v9 = 2
+  261 v13 = 0
+  262 v14 = 0
+  264 if v4 ne v0 goto 485
+  266 if v7 ne 0 goto 351
+  268 get v0 PhoneWindowManager.mHomeDoubleTapAction
+  270 get v2 DeviceKeysConstants$Action.APP_SWITCH
+  272 if v0 eq v2 goto 277
+  274 call PhoneWindowManager.cancelPreloadRecentApps(v31..v31)
+  277 v2 = 0
+  278 put v2 PhoneWindowManager.mHomePressed
+  280 get v0 PhoneWindowManager.mHomeConsumed
+  282 if v0 eq 0 goto 287
+  284 put v2 PhoneWindowManager.mHomeConsumed
+  286 return v18
+  287 if v10 eq 0 goto 297
+  289 v0 = 'WindowManager'
+  291 v1 = 'Ignoring HOME; event canceled.'
+  293 call Log.i(v0,v1)
+  296 return v18
+  297 get v0 PhoneWindowManager.mRingHomeBehavior
+  300 if v0 eq 0 goto 318
+  302 call PhoneWindowManager.getTelecommService(v31..v31)
+  305 v0 = result
+  306 if v0 eq 0 goto 318
+  308 call TelecomManager.isRinging(v0)
+  311 v2 = result
+  312 if v2 eq 0 goto 318
+  314 call TelecomManager.acceptRingingCall(v0)
+  317 return v18
+  318 get v0 PhoneWindowManager.mHomeDoubleTapAction
+  320 get v2 DeviceKeysConstants$Action.NOTHING
+  322 if v0 eq v2 goto 347
+  324 get v0 PhoneWindowManager.mHandler
+  326 get v2 PhoneWindowManager.mHomeDoubleTapTimeoutRunnable
+  328 call Handler.removeCallbacks(v0,v2)
+  331 v2 = 1
+  332 put v2 PhoneWindowManager.mHomeDoubleTapPending
+  334 get v0 PhoneWindowManager.mHandler
+  336 get v1 PhoneWindowManager.mHomeDoubleTapTimeoutRunnable
+  338 call ViewConfiguration.getDoubleTapTimeout()
+  341 v2 = result
+  343 call Handler.postDelayed(v0,v1,v2,v3)
+  346 return v18
+  347 call PhoneWindowManager.handleShortPressOnHome(v31..v31)
+  350 return v18
+  351 if v32 eq 0 goto 358
+  353 call WindowManagerPolicy$WindowState.getAttrs(v32..v32)
+  356 v0 = result
+  357 goto 359
+  359 if v0 eq 0 goto 391
+  361 get v4 WindowManager$LayoutParams.type
+  363 v6 = 2009
+  365 if v4 eq v6 goto 390
+  367 get v0 WindowManager$LayoutParams.privateFlags
+  371 if v0 eq 0 goto 374
+  373 goto 390
+  374 get v0 PhoneWindowManager.WINDOW_TYPES_WHERE_HOME_DOESNT_WORK
+  377 v6 = 0
+  378 if v6 ge v0 goto 391
+  380 get v7 PhoneWindowManager.WINDOW_TYPES_WHERE_HOME_DOESNT_WORK
+  384 if v4 ne v7 goto 387
+  386 return v18
+  389 goto 378
+  390 return v14
+  391 if v5 ne 0 goto 441
+  393 v3 = 1
+  394 put v3 PhoneWindowManager.mHomePressed
+  396 get v0 PhoneWindowManager.mHomeDoubleTapPending
+  398 if v0 eq 0 goto 425
+  400 v3 = 0
+  401 put v3 PhoneWindowManager.mHomeDoubleTapPending
+  403 get v0 PhoneWindowManager.mHandler
+  405 get v3 PhoneWindowManager.mHomeDoubleTapTimeoutRunnable
+  407 call Handler.removeCallbacks(v0,v3)
+  410 get v0 PhoneWindowManager.mHomeDoubleTapAction
+  412 call PhoneWindowManager.performKeyAction(v1,v0,v2)
+  415 get v0 PhoneWindowManager.mHomeDoubleTapAction
+  417 get v2 DeviceKeysConstants$Action.SLEEP
+  419 if v0 eq v2 goto 484
+  421 v2 = 1
+  422 put v2 PhoneWindowManager.mHomeConsumed
+  424 goto 484
+  425 get v0 PhoneWindowManager.mHomeLongPressAction
+  427 get v2 DeviceKeysConstants$Action.APP_SWITCH
+  429 if v0 eq v2 goto 437
+  431 get v0 PhoneWindowManager.mHomeDoubleTapAction
+  433 get v2 DeviceKeysConstants$Action.APP_SWITCH
+  435 if v0 ne v2 goto 484
+  437 call PhoneWindowManager.preloadRecentApps(v31..v31)
+  440 goto 484
+  441 if v11 eq 0 goto 484
+  443 if v3 ne 0 goto 484
+  445 get v0 PhoneWindowManager.mHomeConsumed
+  447 if v0 ne 0 goto 484
+  449 get v0 PhoneWindowManager.mHomeLongPressAction
+  451 get v3 DeviceKeysConstants$Action.NOTHING
+  453 if v0 eq v3 goto 484
+  455 get v0 PhoneWindowManager.mHomeLongPressAction
+  457 get v3 DeviceKeysConstants$Action.APP_SWITCH
+  459 if v0 eq v3 goto 464
+  461 call PhoneWindowManager.cancelPreloadRecentApps(v31..v31)
+  464 v3 = 1
+  465 put v3 PhoneWindowManager.mHomePressed
+  467 v4 = 0
+  468 call PhoneWindowManager.performHapticFeedbackLw(v1,v13,v4,v4)
+  471 get v0 PhoneWindowManager.mHomeLongPressAction
+  473 call PhoneWindowManager.performKeyAction(v1,v0,v2)
+  476 get v0 PhoneWindowManager.mHomeLongPressAction
+  478 get v2 DeviceKeysConstants$Action.SLEEP
+  480 if v0 eq v2 goto 484
+  482 put v3 PhoneWindowManager.mHomeConsumed
+  484 return v18
+  485 v0 = 82
+  487 if v4 ne v0 goto 614
+  489 if v12 ne 0 goto 613
+  491 if v3 eq 0 goto 495
+  493 goto 613
+  495 if v7 eq 0 goto 587
+  497 get v0 PhoneWindowManager.mMenuPressAction
+  499 get v4 DeviceKeysConstants$Action.APP_SWITCH
+  501 if v0 eq v4 goto 509
+  503 get v0 PhoneWindowManager.mMenuLongPressAction
+  505 get v4 DeviceKeysConstants$Action.APP_SWITCH
+  507 if v0 ne v4 goto 512
+  509 call PhoneWindowManager.preloadRecentApps(v31..v31)
+  512 if v5 ne 0 goto 556
+  514 v3 = 1
+  515 put v3 PhoneWindowManager.mMenuPressed
+  517 get v0 PhoneWindowManager.mEnableShiftMenuBugReports
+  519 if v0 eq 0 goto 587
+  523 if v0 ne v3 goto 587
+  525 v0 = new Landroid/content/Intent;
+  527 v2 = 'android.intent.action.BUG_REPORT'
+  529 call Intent.<init>(v0,v2)
+  532 get v1 PhoneWindowManager.mContext
+  534 get v24 UserHandle.CURRENT
+  536 v25 = 0
+  538 v26 = 0
+  540 v27 = 0
+  542 v28 = 0
+  544 v29 = 0
+  546 v30 = 0
+  552 call Context.sendOrderedBroadcastAsUser(v22..v30)
+  555 return v18
+  556 if v11 eq 0 goto 587
+  558 if v3 ne 0 goto 587
+  560 get v0 PhoneWindowManager.mMenuLongPressAction
+  562 get v3 DeviceKeysConstants$Action.NOTHING
+  564 if v0 eq v3 goto 587
+  566 get v0 PhoneWindowManager.mMenuLongPressAction
+  568 get v3 DeviceKeysConstants$Action.APP_SWITCH
+  570 if v0 eq v3 goto 575
+  572 call PhoneWindowManager.cancelPreloadRecentApps(v31..v31)
+  575 v3 = 0
+  576 call PhoneWindowManager.performHapticFeedbackLw(v1,v13,v3,v3)
+  579 get v0 PhoneWindowManager.mMenuLongPressAction
+  581 call PhoneWindowManager.performKeyAction(v1,v0,v2)
+  584 put v3 PhoneWindowManager.mMenuPressed
+  586 return v18
+  587 if v7 ne 0 goto 612
+  589 get v0 PhoneWindowManager.mMenuPressed
+  591 if v0 eq 0 goto 612
+  593 get v0 PhoneWindowManager.mMenuPressAction
+  595 get v3 DeviceKeysConstants$Action.APP_SWITCH
+  597 if v0 eq v3 goto 602
+  599 call PhoneWindowManager.cancelPreloadRecentApps(v31..v31)
+  602 v3 = 0
+  603 put v3 PhoneWindowManager.mMenuPressed
+  605 if v10 ne 0 goto 612
+  607 get v0 PhoneWindowManager.mMenuPressAction
+  609 call PhoneWindowManager.performKeyAction(v1,v0,v2)
+  612 return v18
+  613 return v14
+  614 v0 = 84
+  616 if v4 ne v0 goto 640
+  618 if v7 eq 0 goto 629
+  620 if v5 ne 0 goto 639
+  622 v2 = 1
+  623 put v2 PhoneWindowManager.mSearchKeyShortcutPending
+  625 v2 = 0
+  626 put v2 PhoneWindowManager.mConsumeSearchKeyUp
+  628 goto 639
+  629 v2 = 0
+  630 put v2 PhoneWindowManager.mSearchKeyShortcutPending
+  632 get v0 PhoneWindowManager.mConsumeSearchKeyUp
+  634 if v0 eq 0 goto 639
+  636 put v2 PhoneWindowManager.mConsumeSearchKeyUp
+  638 return v18
+  639 return v14
+  640 v0 = 187
+  642 if v4 ne v0 goto 726
+  644 if v3 ne 0 goto 725
+  646 if v7 eq 0 goto 701
+  648 get v0 PhoneWindowManager.mAppSwitchPressAction
+  650 get v4 DeviceKeysConstants$Action.APP_SWITCH
+  652 if v0 eq v4 goto 660
+  654 get v0 PhoneWindowManager.mAppSwitchLongPressAction
+  656 get v4 DeviceKeysConstants$Action.APP_SWITCH
+  658 if v0 ne v4 goto 663
+  660 call PhoneWindowManager.preloadRecentApps(v31..v31)
+  663 if v5 ne 0 goto 669
+  665 v2 = 0
+  666 put v2 PhoneWindowManager.mAppSwitchLongPressed
+  668 goto 725
+  669 if v11 eq 0 goto 725
+  671 if v3 ne 0 goto 725
+  673 get v0 PhoneWindowManager.mAppSwitchLongPressAction
+  675 get v3 DeviceKeysConstants$Action.NOTHING
+  677 if v0 eq v3 goto 725
+  679 get v0 PhoneWindowManager.mAppSwitchLongPressAction
+  681 get v3 DeviceKeysConstants$Action.APP_SWITCH
+  683 if v0 eq v3 goto 688
+  685 call PhoneWindowManager.cancelPreloadRecentApps(v31..v31)
+  688 v3 = 0
+  689 call PhoneWindowManager.performHapticFeedbackLw(v1,v13,v3,v3)
+  692 get v0 PhoneWindowManager.mAppSwitchLongPressAction
+  694 call PhoneWindowManager.performKeyAction(v1,v0,v2)
+  697 v2 = 1
+  698 put v2 PhoneWindowManager.mAppSwitchLongPressed
+  700 goto 725
+  701 get v0 PhoneWindowManager.mAppSwitchLongPressed
+  703 if v0 eq 0 goto 709
+  705 v2 = 0
+  706 put v2 PhoneWindowManager.mAppSwitchLongPressed
+  708 goto 725
+  709 get v0 PhoneWindowManager.mAppSwitchPressAction
+  711 get v3 DeviceKeysConstants$Action.APP_SWITCH
+  713 if v0 eq v3 goto 718
+  715 call PhoneWindowManager.cancelPreloadRecentApps(v31..v31)
+  718 if v10 ne 0 goto 725
+  720 get v0 PhoneWindowManager.mAppSwitchPressAction
+  722 call PhoneWindowManager.performKeyAction(v1,v0,v2)
+  725 return v18
+  726 v0 = 42
+  728 if v4 ne v0 goto 751
+  730 call KeyEvent.isMetaPressed(v33..v33)
+  733 v0 = result
+  734 if v0 eq 0 goto 751
+  736 if v7 eq 0 goto 979
+  738 call PhoneWindowManager.getStatusBarService(v31..v31)
+  741 v0 = result
+  742 if v0 eq 0 goto 749
+  744 call IStatusBarService.expandNotificationsPanel(v0)
+  747 goto 749
+  749 goto 979
+  751 v0 = 47
+  753 if v4 ne v0 goto 793
+  755 call KeyEvent.isMetaPressed(v33..v33)
+  758 v0 = result
+  759 if v0 eq 0 goto 793
+  761 call KeyEvent.isCtrlPressed(v33..v33)
+  764 v0 = result
+  765 if v0 eq 0 goto 793
+  767 if v7 eq 0 goto 979
+  769 if v5 ne 0 goto 979
+  771 call KeyEvent.isShiftPressed(v33..v33)
+  774 v0 = result
+  775 if v0 eq 0 goto 778
+  777 goto 780
+  779 v9 = 1
+  780 get v0 PhoneWindowManager.mScreenshotRunnable
+  782 call PhoneWindowManager$ScreenshotRunnable.setScreenshotType(v0,v9)
+  785 get v0 PhoneWindowManager.mHandler
+  787 get v1 PhoneWindowManager.mScreenshotRunnable
+  789 call Handler.post(v0,v1)
+  792 return v18
+  793 v0 = 76
+  795 if v4 ne v0 goto 822
+  797 call KeyEvent.isMetaPressed(v33..v33)
+  800 v0 = result
+  801 if v0 eq 0 goto 822
+  803 if v7 eq 0 goto 979
+  805 if v5 ne 0 goto 979
+  807 call PhoneWindowManager.isKeyguardLocked(v31..v31)
+  810 v0 = result
+  811 if v0 ne 0 goto 979
+  813 call KeyEvent.getDeviceId(v33..v33)
+  816 v0 = result
+  817 call PhoneWindowManager.toggleKeyboardShortcutsMenu(v1,v0)
+  820 goto 979
+  822 v0 = 219
+  824 if v4 ne v0 goto 834
+  826 v0 = 'WindowManager'
+  828 v1 = 'KEYCODE_ASSIST should be handled in interceptKeyBeforeQueueing'
+  830 call Slog.wtf(v0,v1)
+  833 return v18
+  834 v0 = 231
+  836 if v4 ne v0 goto 846
+  838 v0 = 'WindowManager'
+  840 v1 = 'KEYCODE_VOICE_ASSIST should be handled in interceptKeyBeforeQueueing'
+  842 call Slog.wtf(v0,v1)
+  845 return v18
+  846 v0 = 120
+  848 if v4 ne v0 goto 868
+  850 if v7 eq 0 goto 867
+  852 if v5 ne 0 goto 867
+  854 get v0 PhoneWindowManager.mScreenshotRunnable
+  856 v2 = 1
+  857 call PhoneWindowManager$ScreenshotRunnable.setScreenshotType(v0,v2)
+  860 get v0 PhoneWindowManager.mHandler
+  862 get v1 PhoneWindowManager.mScreenshotRunnable
+  864 call Handler.post(v0,v1)
+  867 return v18
+  868 v0 = 221
+  870 if v4 eq v0 goto 1588
+  872 v0 = 220
+  874 if v4 ne v0 goto 878
+  876 goto 1588
+  878 v0 = 24
+  880 if v4 eq v0 goto 951
+  882 v0 = 25
+  884 if v4 eq v0 goto 951
+  886 v0 = 164
+  888 if v4 ne v0 goto 891
+  890 goto 951
+  891 v0 = 61
+  893 if v4 ne v0 goto 902
+  895 call KeyEvent.isMetaPressed(v33..v33)
+  898 v0 = result
+  899 if v0 eq 0 goto 902
+  901 return v14
+  902 get v0 PhoneWindowManager.mHasFeatureLeanback
+  904 if v0 eq 0 goto 913
+  906 call PhoneWindowManager.interceptBugreportGestureTv(v1,v4,v7)
+  909 v0 = result
+  910 if v0 eq 0 goto 913
+  912 return v18
+  913 get v0 PhoneWindowManager.mHasFeatureLeanback
+  915 if v0 eq 0 goto 924
+  917 call PhoneWindowManager.interceptAccessibilityGestureTv(v1,v4,v7)
+  920 v0 = result
+  921 if v0 eq 0 goto 924
+  923 return v18
+  924 v0 = 284
+  926 if v4 ne v0 goto 979
+  928 if v7 ne 0 goto 950
+  930 get v0 PhoneWindowManager.mHandler
+  932 v2 = 25
+  934 call Handler.removeMessages(v0,v2)
+  937 get v0 PhoneWindowManager.mHandler
+  939 call Handler.obtainMessage(v0,v2)
+  942 v0 = result
+  943 v1 = 1
+  944 call Message.setAsynchronous(v0,v1)
+  947 call Message.sendToTarget(v0)
+  950 return v18
+  951 get v0 PhoneWindowManager.mUseTvRouting
+  953 if v0 ne 0 goto 1584
+  955 get v0 PhoneWindowManager.mHandleVolumeKeysInWM
+  957 if v0 eq 0 goto 961
+  959 goto 1584
+  961 get v0 PhoneWindowManager.mPersistentVrModeEnabled
+  963 if v0 eq 0 goto 979
+  965 call KeyEvent.getDevice(v33..v33)
+  968 v0 = result
+  969 if v0 eq 0 goto 978
+  971 call InputDevice.isExternal(v0)
+  974 v0 = result
+  975 if v0 ne 0 goto 978
+  977 return v18
+  980 call KeyEvent.isModifierKey(v4)
+  983 v0 = result
+  984 if v0 eq 0 goto 1043
+  986 get v0 PhoneWindowManager.mPendingCapsLockToggle
+  988 if v0 ne 0 goto 998
+  990 get v0 PhoneWindowManager.mMetaState
+  992 put v0 PhoneWindowManager.mInitialMetaState
+  994 v10 = 1
+  995 put v10 PhoneWindowManager.mPendingCapsLockToggle
+  997 goto 1043
+  998 v10 = 1
+  999 call KeyEvent.getAction(v33..v33)
+ 1002 v0 = result
+ 1003 if v0 ne v10 goto 1043
+ 1005 get v0 PhoneWindowManager.mMetaState
+ 1009 get v10 PhoneWindowManager.mMetaState
+ 1011 v11 = 0x70000
+ 1014 if v10 eq 0 goto 1038
+ 1016 if v0 eq 0 goto 1038
+ 1018 get v11 PhoneWindowManager.mInitialMetaState
+ 1020 get v12 PhoneWindowManager.mMetaState
+ 1024 if v11 ne v0 goto 1038
+ 1026 get v0 PhoneWindowManager.mInputManagerInternal
+ 1028 call KeyEvent.getDeviceId(v33..v33)
+ 1031 v10 = result
+ 1032 call InputManagerInternal.toggleCapsLock(v0,v10)
+ 1036 v0 = 1
+ 1037 goto 1039
+ 1038 v0 = 0
+ 1039 v10 = 0
+ 1040 put v10 PhoneWindowManager.mPendingCapsLockToggle
+ 1042 goto 1044
+ 1043 v0 = 0
+ 1044 put v6 PhoneWindowManager.mMetaState
+ 1046 if v0 eq 0 goto 1049
+ 1048 return v18
+ 1049 call KeyEvent.isMetaKey(v4)
+ 1052 v0 = result
+ 1053 if v0 eq 0 goto 1075
+ 1055 if v7 eq 0 goto 1061
+ 1057 v2 = 1
+ 1058 put v2 PhoneWindowManager.mPendingMetaAction
+ 1060 goto 1074
+ 1061 get v0 PhoneWindowManager.mPendingMetaAction
+ 1063 if v0 eq 0 goto 1074
+ 1065 v0 = 'android.intent.extra.ASSIST_INPUT_HINT_KEYBOARD'
+ 1067 call KeyEvent.getDeviceId(v33..v33)
+ 1070 v2 = result
+ 1071 call PhoneWindowManager.launchAssistAction(v1,v0,v2)
+ 1074 return v18
+ 1075 if v4 ne v8 goto 1102
+ 1077 get v0 PhoneWindowManager.mKillAppLongpressBack
+ 1079 if v0 ne 0 goto 1088
+ 1081 v8 = 1
+ 1082 call PhoneWindowManager.unpinActivity(v1,v8)
+ 1085 v0 = result
+ 1086 if v0 eq 0 goto 1102
+ 1088 if v7 eq 0 goto 1102
+ 1090 if v5 ne 0 goto 1102
+ 1092 get v0 PhoneWindowManager.mHandler
+ 1094 get v8 PhoneWindowManager.mBackLongPress
+ 1096 get v10 PhoneWindowManager.mBackKillTimeout
+ 1099 call Handler.postDelayed(v0,v8,v10,v11)
+ 1102 get v0 PhoneWindowManager.mSearchKeyShortcutPending
+ 1104 v8 = 0x10000000
+ 1106 if v0 eq 0 goto 1205
+ 1108 call KeyEvent.getKeyCharacterMap(v33..v33)
+ 1111 v0 = result
+ 1112 call KeyCharacterMap.isPrintingKey(v0,v4)
+ 1115 v10 = result
+ 1116 if v10 eq 0 goto 1205
+ 1118 v2 = 1
+ 1119 put v2 PhoneWindowManager.mConsumeSearchKeyUp
+ 1121 v2 = 0
+ 1122 put v2 PhoneWindowManager.mSearchKeyShortcutPending
+ 1124 if v7 eq 0 goto 1204
+ 1126 if v5 ne 0 goto 1204
+ 1128 if v3 ne 0 goto 1204
+ 1130 get v2 PhoneWindowManager.mShortcutManager
+ 1132 call ShortcutManager.getIntent(v2,v0,v4,v6)
+ 1135 v0 = result
+ 1136 if v0 eq 0 goto 1178
+ 1138 call Intent.addFlags(v0,v8)
+ 1141 get v2 UserHandle.CURRENT
+ 1143 call PhoneWindowManager.startActivityAsUser(v1,v0,v2)
+ 1146 call PhoneWindowManager.dismissKeyboardShortcutsMenu(v31..v31)
+ 1149 goto 1177
+ 1151 v1 = 'WindowManager'
+ 1153 v2 = new Ljava/lang/StringBuilder;
+ 1155 call StringBuilder.<init>(v2)
+ 1158 v3 = 'Dropping shortcut key combination because the activity to which it is registered was not found: SEARCH+'
+ 1160 call StringBuilder.append(v2,v3)
+ 1163 call KeyEvent.keyCodeToString(v4)
+ 1166 v3 = result
+ 1167 call StringBuilder.append(v2,v3)
+ 1170 call StringBuilder.toString(v2)
+ 1173 v2 = result
+ 1174 call Slog.w(v1,v2,v0)
+ 1177 goto 1204
+ 1178 v0 = 'WindowManager'
+ 1180 v1 = new Ljava/lang/StringBuilder;
+ 1182 call StringBuilder.<init>(v1)
+ 1185 v2 = 'Dropping unregistered shortcut key combination: SEARCH+'
+ 1187 call StringBuilder.append(v1,v2)
+ 1190 call KeyEvent.keyCodeToString(v4)
+ 1193 v2 = result
+ 1194 call StringBuilder.append(v1,v2)
+ 1197 call StringBuilder.toString(v1)
+ 1200 v1 = result
+ 1201 call Slog.i(v0,v1)
+ 1204 return v18
+ 1205 if v7 eq 0 goto 1278
+ 1207 if v5 ne 0 goto 1278
+ 1209 if v3 ne 0 goto 1278
+ 1211 v0 = 0x10000
+ 1214 if v0 eq 0 goto 1278
+ 1216 call KeyEvent.getKeyCharacterMap(v33..v33)
+ 1219 v0 = result
+ 1220 call KeyCharacterMap.isPrintingKey(v0,v4)
+ 1223 v10 = result
+ 1224 if v10 eq 0 goto 1278
+ 1226 get v10 PhoneWindowManager.mShortcutManager
+ 1228 v11 = -458753
+ 1232 call ShortcutManager.getIntent(v10,v0,v4,v11)
+ 1235 v0 = result
+ 1236 if v0 eq 0 goto 1278
+ 1238 call Intent.addFlags(v0,v8)
+ 1241 get v2 UserHandle.CURRENT
+ 1243 call PhoneWindowManager.startActivityAsUser(v1,v0,v2)
+ 1246 call PhoneWindowManager.dismissKeyboardShortcutsMenu(v31..v31)
+ 1249 goto 1277
+ 1251 v1 = 'WindowManager'
+ 1253 v2 = new Ljava/lang/StringBuilder;
+ 1255 call StringBuilder.<init>(v2)
+ 1258 v3 = 'Dropping shortcut key combination because the activity to which it is registered was not found: META+'
+ 1260 call StringBuilder.append(v2,v3)
+ 1263 call KeyEvent.keyCodeToString(v4)
+ 1266 v3 = result
+ 1267 call StringBuilder.append(v2,v3)
+ 1270 call StringBuilder.toString(v2)
+ 1273 v2 = result
+ 1274 call Slog.w(v1,v2,v0)
+ 1277 return v18
+ 1278 if v7 eq 0 goto 1345
+ 1280 if v5 ne 0 goto 1345
+ 1282 if v3 ne 0 goto 1345
+ 1284 get v0 PhoneWindowManager.sApplicationLaunchKeyCategories
+ 1286 call SparseArray.get(v0,v4)
+ 1289 v0 = result
+ 1293 if v10 eq 0 goto 1345
+ 1295 v0 = 'android.intent.action.MAIN'
+ 1297 call Intent.makeMainSelectorActivity(v0,v10)
+ 1300 v0 = result
+ 1301 call Intent.setFlags(v0,v8)
+ 1304 get v2 UserHandle.CURRENT
+ 1306 call PhoneWindowManager.startActivityAsUser(v1,v0,v2)
+ 1309 call PhoneWindowManager.dismissKeyboardShortcutsMenu(v31..v31)
+ 1312 goto 1344
+ 1314 v1 = 'WindowManager'
+ 1316 v2 = new Ljava/lang/StringBuilder;
+ 1318 call StringBuilder.<init>(v2)
+ 1321 v3 = 'Dropping application launch key because the activity to which it is registered was not found: keyCode='
+ 1323 call StringBuilder.append(v2,v3)
+ 1326 call StringBuilder.append(v2,v4)
+ 1329 v3 = ', category='
+ 1331 call StringBuilder.append(v2,v3)
+ 1334 call StringBuilder.append(v2,v10)
+ 1337 call StringBuilder.toString(v2)
+ 1340 v2 = result
+ 1341 call Slog.w(v1,v2,v0)
+ 1344 return v18
+ 1345 if v7 eq 0 goto 1385
+ 1347 if v5 ne 0 goto 1385
+ 1349 v0 = 61
+ 1351 if v4 ne v0 goto 1385
+ 1353 get v0 PhoneWindowManager.mRecentAppsHeldModifiers
+ 1355 if v0 ne 0 goto 1403
+ 1357 if v3 ne 0 goto 1403
+ 1359 call PhoneWindowManager.isUserSetupComplete(v31..v31)
+ 1362 v0 = result
+ 1363 if v0 eq 0 goto 1403
+ 1365 call KeyEvent.getModifiers(v33..v33)
+ 1368 v0 = result
+ 1371 call KeyEvent.metaStateHasModifiers(v0,v9)
+ 1374 v3 = result
+ 1375 if v3 eq 0 goto 1384
+ 1377 put v0 PhoneWindowManager.mRecentAppsHeldModifiers
+ 1379 v2 = 1
+ 1380 call PhoneWindowManager.showRecentApps(v1,v2)
+ 1383 return v18
+ 1384 goto 1403
+ 1385 if v7 ne 0 goto 1403
+ 1387 get v0 PhoneWindowManager.mRecentAppsHeldModifiers
+ 1389 if v0 eq 0 goto 1403
+ 1391 get v0 PhoneWindowManager.mRecentAppsHeldModifiers
+ 1394 if v0 ne 0 goto 1403
+ 1396 v3 = 0
+ 1397 put v3 PhoneWindowManager.mRecentAppsHeldModifiers
+ 1399 v8 = 1
+ 1400 call PhoneWindowManager.hideRecentApps(v1,v8,v3)
+ 1403 v0 = 62
+ 1405 if v7 eq 0 goto 1433
+ 1407 if v5 ne 0 goto 1433
+ 1409 if v4 ne v0 goto 1433
+ 1413 if v3 eq 0 goto 1433
+ 1417 if v0 eq 0 goto 1421
+ 1419 v0 = -1
+ 1420 goto 1423
+ 1422 v0 = 1
+ 1423 get v1 PhoneWindowManager.mWindowManagerFuncs
+ 1425 call KeyEvent.getDeviceId(v33..v33)
+ 1428 v2 = result
+ 1429 call WindowManagerPolicy$WindowManagerFuncs.switchKeyboardLayout(v1,v2,v0)
+ 1432 return v18
+ 1433 if v7 eq 0 goto 1462
+ 1435 if v5 ne 0 goto 1462
+ 1437 v3 = 204
+ 1439 if v4 eq v3 goto 1448
+ 1441 if v4 ne v0 goto 1462
+ 1443 v3 = 0x70000
+ 1446 if v3 eq 0 goto 1462
+ 1450 if v0 ne 0 goto 1454
+ 1452 v0 = 1
+ 1453 goto 1456
+ 1455 v0 = 0
+ 1456 get v1 PhoneWindowManager.mWindowManagerFuncs
+ 1458 call WindowManagerPolicy$WindowManagerFuncs.switchInputMethod(v1,v0)
+ 1461 return v18
+ 1462 get v3 PhoneWindowManager.mLanguageSwitchKeyPressed
+ 1464 if v3 eq 0 goto 1478
+ 1466 if v7 ne 0 goto 1478
+ 1468 v3 = 204
+ 1470 if v4 eq v3 goto 1474
+ 1472 if v4 ne v0 goto 1478
+ 1474 v2 = 0
+ 1475 put v2 PhoneWindowManager.mLanguageSwitchKeyPressed
+ 1477 return v18
+ 1478 call PhoneWindowManager.isValidGlobalKey(v4)
+ 1481 v0 = result
+ 1482 if v0 eq 0 goto 1495
+ 1484 get v0 PhoneWindowManager.mGlobalKeyManager
+ 1486 get v3 PhoneWindowManager.mContext
+ 1488 call GlobalKeyManager.handleGlobalKey(v0,v3,v4,v2)
+ 1491 v0 = result
+ 1492 if v0 eq 0 goto 1495
+ 1494 return v18
+ 1495 call PhoneWindowManager.dispatchKeyToKeyHandlers(v1,v2)
+ 1498 v0 = result
+ 1499 if v0 eq 0 goto 1502
+ 1501 return v18
+ 1502 if v7 eq 0 goto 1577
+ 1505 call KeyEvent.isCtrlPressed(v33..v33)
+ 1508 v0 = result
+ 1509 if v0 eq 0 goto 1517
+ 1517 call KeyEvent.isAltPressed(v33..v33)
+ 1520 v0 = result
+ 1521 if v0 eq 0 goto 1529
+ 1529 call KeyEvent.isShiftPressed(v33..v33)
+ 1532 v0 = result
+ 1533 if v0 eq 0 goto 1541
+ 1541 call KeyEvent.isMetaPressed(v33..v33)
+ 1544 v0 = result
+ 1545 if v0 eq 0 goto 1550
+ 1550 get v0 PhoneWindowManager.mShortcutKeyServices
+ 1552 call LongSparseArray.get(v0,v3,v4)
+ 1555 v0 = result
+ 1558 if v0 eq 0 goto 1577
+ 1560 call PhoneWindowManager.isUserSetupComplete(v31..v31)
+ 1563 v2 = result
+ 1564 if v2 eq 0 goto 1569
+ 1566 call IShortcutService.notifyShortcutKeyPressed(v0,v3,v4)
+ 1569 goto 1576
+ 1571 get v0 PhoneWindowManager.mShortcutKeyServices
+ 1573 call LongSparseArray.delete(v0,v3,v4)
+ 1576 return v18
+ 1577 v0 = 0x10000
+ 1580 if v0 eq 0 goto 1583
+ 1582 return v18
+ 1583 return v14
+ 1584 call PhoneWindowManager.dispatchDirectAudioEvent(v1,v2)
+ 1587 return v18
+ 1588 if v7 eq 0 goto 1703
+ 1590 v0 = 221
+ 1592 if v4 ne v0 goto 1597
+ 1594 v17 = 1
+ 1596 goto 1600
+ 1598 v17 = -1
+ 1600 get v0 PhoneWindowManager.mContext
+ 1602 call Context.getContentResolver(v0)
+ 1605 v0 = result
+ 1606 v2 = 'screen_brightness_mode'
+ 1609 v3 = -3
+ 1610 v4 = 0
+ 1611 call Settings$System.getIntForUser(v0,v2,v4,v3)
+ 1614 v0 = result
+ 1615 if v0 eq 0 goto 1629
+ 1617 get v0 PhoneWindowManager.mContext
+ 1619 call Context.getContentResolver(v0)
+ 1622 v0 = result
+ 1623 v2 = 'screen_brightness_mode'
+ 1626 call Settings$System.putIntForUser(v0,v2,v4,v3)
+ 1629 get v0 PhoneWindowManager.mPowerManager
+ 1631 call PowerManager.getMinimumScreenBrightnessSetting(v0)
+ 1634 v0 = result
+ 1635 get v2 PhoneWindowManager.mPowerManager
+ 1637 call PowerManager.getMaximumScreenBrightnessSetting(v2)
+ 1640 v2 = result
+ 1645 v5 = 1
+ 1651 get v5 PhoneWindowManager.mContext
+ 1653 call Context.getContentResolver(v5)
+ 1656 v5 = result
+ 1657 v6 = 'screen_brightness'
+ 1660 get v7 PhoneWindowManager.mPowerManager
+ 1662 call PowerManager.getDefaultScreenBrightnessSetting(v7)
+ 1665 v7 = result
+ 1666 call Settings$System.getIntForUser(v5,v6,v7,v3)
+ 1669 v5 = result
+ 1671 call Math.min(v2,v5)
+ 1674 v2 = result
+ 1675 call Math.max(v0,v2)
+ 1678 v0 = result
+ 1679 get v2 PhoneWindowManager.mContext
+ 1681 call Context.getContentResolver(v2)
+ 1684 v2 = result
+ 1685 v4 = 'screen_brightness'
+ 1688 call Settings$System.putIntForUser(v2,v4,v0,v3)
+ 1691 v0 = new Landroid/content/Intent;
+ 1693 v2 = 'com.android.intent.action.SHOW_BRIGHTNESS_DIALOG'
+ 1695 call Intent.<init>(v0,v2)
+ 1698 get v2 UserHandle.CURRENT_OR_SELF
+ 1700 call PhoneWindowManager.startActivityAsUser(v1,v0,v2)
+ 1703 return v18
+
+### Lcom/android/server/policy/PhoneWindowManager; interceptKeyBeforeQueueing(Landroid/view/KeyEvent;I)I
+    4 get v3 PhoneWindowManager.mSystemBooted
+    6 v4 = 0
+    7 if v3 ne 0 goto 10
+    9 return v4
+   10 v3 = 0x20000000
+   14 v6 = 1
+   15 if v5 eq 0 goto 19
+   18 goto 21
+   21 call KeyEvent.getAction(v21..v21)
+   24 v7 = result
+   25 if v7 ne 0 goto 29
+   28 goto 31
+   31 call KeyEvent.isCanceled(v21..v21)
+   34 v8 = result
+   35 call KeyEvent.getKeyCode(v21..v21)
+   38 v15 = result
+   39 v9 = 0x1000000
+   43 if v9 eq 0 goto 47
+   46 goto 49
+   49 get v10 PhoneWindowManager.mKeyguardDelegate
+   51 if v10 ne 0 goto 55
+   54 goto 68
+   55 if v5 eq 0 goto 62
+   57 call PhoneWindowManager.isKeyguardShowingAndNotOccluded(v20..v20)
+   60 v10 = result
+   61 goto 68
+   62 get v10 PhoneWindowManager.mKeyguardDelegate
+   64 call KeyguardServiceDelegate.isShowing(v10)
+   67 v10 = result
+   70 if v11 ne 0 goto 81
+   72 call KeyEvent.isWakeKey(v21..v21)
+   75 v11 = result
+   76 if v11 eq 0 goto 79
+   78 goto 81
+   80 goto 83
+   83 v12 = -1
+   84 if v5 ne 0 goto 143
+   86 if v9 eq 0 goto 91
+   88 if v11 ne 0 goto 91
+   90 goto 143
+   91 if v5 ne 0 goto 119
+   93 call PhoneWindowManager.shouldDispatchInputWhenNonInteractive(v20..v21)
+   96 v9 = result
+   97 if v9 eq 0 goto 119
+  100 if v11 eq 0 goto 110
+  102 call PhoneWindowManager.isWakeKeyEnabled(v1,v15)
+  105 v9 = result
+  106 if v9 eq 0 goto 110
+  109 goto 112
+  112 put v12 PhoneWindowManager.mPendingWakeKey
+  118 goto 168
+  120 if v11 eq 0 goto 132
+  122 if v7 eq 0 goto 130
+  124 call PhoneWindowManager.isWakeKeyWhenScreenOff(v1,v15)
+  127 v9 = result
+  128 if v9 ne 0 goto 132
+  132 if v11 eq 0 goto 138
+  134 if v7 eq 0 goto 138
+  136 put v15 PhoneWindowManager.mPendingWakeKey
+  142 goto 168
+  145 if v5 eq 0 goto 164
+  147 get v9 PhoneWindowManager.mPendingWakeKey
+  149 if v15 ne v9 goto 156
+  151 if v7 ne 0 goto 156
+  155 goto 157
+  157 put v12 PhoneWindowManager.mPendingWakeKey
+  163 goto 168
+  168 call PhoneWindowManager.isValidGlobalKey(v15)
+  171 v9 = result
+  172 if v9 eq 0 goto 197
+  174 get v9 PhoneWindowManager.mGlobalKeyManager
+  176 call GlobalKeyManager.shouldHandleGlobalKey(v9,v15,v2)
+  179 v9 = result
+  180 if v9 eq 0 goto 197
+  182 if v17 eq 0 goto 196
+  184 call KeyEvent.getEventTime(v21..v21)
+  187 v2 = result
+  188 get v4 PhoneWindowManager.mAllowTheaterModeWakeFromKey
+  190 v5 = 'android.policy:KEY'
+  192 v6 = 1
+  193 call PhoneWindowManager.wakeUp(v1..v6)
+  196 return v18
+  197 call KeyEvent.getFlags(v21..v21)
+  200 v9 = result
+  203 if v9 eq 0 goto 207
+  206 goto 209
+  209 if v7 eq 0 goto 230
+  213 if v0 eq 0 goto 230
+  215 if v9 eq 0 goto 221
+  217 get v0 PhoneWindowManager.mNavBarVirtualKeyHapticFeedbackEnabled
+  219 if v0 eq 0 goto 230
+  221 call KeyEvent.getRepeatCount(v21..v21)
+  224 v0 = result
+  225 if v0 ne 0 goto 230
+  229 goto 233
+  233 call PhoneWindowManager.dispatchKeyToKeyHandlers(v20..v21)
+  236 v0 = result
+  237 if v0 eq 0 goto 240
+  239 return v4
+  240 v14 = 0
+  241 switch v15 at 241, table 1132
+  244 v9 = 3
+  245 switch v15 at 245, table 1144
+  248 switch v15 at 248, table 1156
+  251 switch v15 at 251, table 1164
+  254 switch v15 at 254, table 1182
+  257 switch v15 at 257, table 1190
+  260 switch v15 at 260, table 1200
+  263 switch v15 at 263, table 1212
+  266 goto 421
+  271 if v7 ne 0 goto 278
+  273 get v0 PhoneWindowManager.mPowerManagerInternal
+  275 call PowerManagerInternal.setUserInactiveOverrideFromWindowManager(v0)
+  280 goto 421
+  282 if v7 ne 0 goto 303
+  284 get v0 PhoneWindowManager.mBroadcastWakeLock
+  286 call PowerManager$WakeLock.acquire(v0)
+  289 get v0 PhoneWindowManager.mHandler
+  291 v3 = 12
+  293 call Handler.obtainMessage(v0,v3)
+  296 v0 = result
+  297 call Message.setAsynchronous(v0,v6)
+  300 call Message.sendToTarget(v0)
+  305 goto 421
+  307 call KeyEvent.getRepeatCount(v21..v21)
+  310 v0 = result
+  311 if v0 le 0 goto 315
+  314 goto 317
+  317 if v7 eq 0 goto 334
+  319 get v3 PhoneWindowManager.mAssistPressAction
+  321 get v5 DeviceKeysConstants$Action.APP_SWITCH
+  323 if v3 eq v5 goto 331
+  325 get v3 PhoneWindowManager.mAssistLongPressAction
+  327 get v5 DeviceKeysConstants$Action.APP_SWITCH
+  329 if v3 ne v5 goto 334
+  331 call PhoneWindowManager.preloadRecentApps(v20..v20)
+  334 if v7 eq 0 goto 367
+  336 if v0 eq 0 goto 367
+  338 call PhoneWindowManager.keyguardOn(v20..v20)
+  341 v3 = result
+  342 if v3 ne 0 goto 367
+  344 get v3 PhoneWindowManager.mAssistLongPressAction
+  346 get v5 DeviceKeysConstants$Action.NOTHING
+  348 if v3 eq v5 goto 367
+  350 get v3 PhoneWindowManager.mAssistLongPressAction
+  352 get v5 DeviceKeysConstants$Action.APP_SWITCH
+  354 if v3 eq v5 goto 359
+  356 call PhoneWindowManager.cancelPreloadRecentApps(v20..v20)
+  359 call PhoneWindowManager.performHapticFeedbackLw(v1,v14,v4,v4)
+  362 get v3 PhoneWindowManager.mAssistLongPressAction
+  364 call PhoneWindowManager.performKeyAction(v1,v3,v2)
+  367 if v7 ne 0 goto 387
+  369 if v0 ne 0 goto 387
+  371 get v0 PhoneWindowManager.mAssistPressAction
+  373 get v3 DeviceKeysConstants$Action.APP_SWITCH
+  375 if v0 eq v3 goto 380
+  377 call PhoneWindowManager.cancelPreloadRecentApps(v20..v20)
+  380 if v8 ne 0 goto 387
+  382 get v0 PhoneWindowManager.mAssistPressAction
+  384 call PhoneWindowManager.performKeyAction(v1,v0,v2)
+  389 goto 421
+  390 get v0 PhoneWindowManager.mShortPressOnWindowBehavior
+  392 if v0 ne v6 goto 421
+  394 get v0 PhoneWindowManager.mPictureInPictureVisible
+  396 if v0 eq 0 goto 421
+  398 if v7 ne 0 goto 403
+  400 call PhoneWindowManager.showPictureInPictureMenu(v20..v21)
+  405 goto 421
+  407 goto 677
+  411 call PhoneWindowManager.interceptSystemNavigationKey(v20..v21)
+  414 goto 421
+  422 goto 1100
+  427 get v0 PhoneWindowManager.mPowerManager
+  429 call PowerManager.isInteractive(v0)
+  432 v0 = result
+  433 if v0 ne 0 goto 438
+  438 if v7 eq 0 goto 445
+  440 call PhoneWindowManager.sleepPress(v20..v20)
+  443 goto 278
+  445 call KeyEvent.getEventTime(v21..v21)
+  448 v7 = result
+  449 call PhoneWindowManager.sleepRelease(v1,v7,v8)
+  452 goto 278
+  454 if v7 eq 0 goto 465
+  456 if v5 ne 0 goto 465
+  458 get v0 PhoneWindowManager.mCameraSleepOnRelease
+  460 if v0 eq 0 goto 465
+  462 put v6 PhoneWindowManager.mIsFocusPressed
+  464 goto 421
+  465 if v7 ne 0 goto 421
+  467 get v0 PhoneWindowManager.mScreenOnFully
+  469 if v0 eq 0 goto 485
+  471 get v0 PhoneWindowManager.mIsFocusPressed
+  473 if v0 eq 0 goto 485
+  475 get v0 PhoneWindowManager.mPowerManager
+  477 call SystemClock.uptimeMillis()
+  480 v7 = result
+  481 call PowerManager.goToSleep(v0,v7,v8)
+  484 goto 493
+  485 if v5 ne 0 goto 493
+  487 get v0 PhoneWindowManager.mCameraSleepOnRelease
+  489 if v0 eq 0 goto 493
+  491 put v6 PhoneWindowManager.mFocusReleasedGoToSleep
+  493 put v4 PhoneWindowManager.mIsFocusPressed
+  495 goto 421
+  496 get v0 PhoneWindowManager.mContext
+  498 call MediaSessionLegacyHelper.getHelper(v0)
+  501 v0 = result
+  502 call MediaSessionLegacyHelper.isGlobalPriorityActive(v0)
+  505 v0 = result
+  506 if v0 eq 0 goto 510
+  512 if v0 ne 0 goto 421
+  514 get v0 PhoneWindowManager.mBroadcastWakeLock
+  516 call PowerManager$WakeLock.acquire(v0)
+  519 get v0 PhoneWindowManager.mHandler
+  521 v3 = new Landroid/view/KeyEvent;
+  523 call KeyEvent.<init>(v3,v2)
+  526 call Handler.obtainMessage(v0,v9,v3)
+  529 v0 = result
+  530 call Message.setAsynchronous(v0,v6)
+  533 call Message.sendToTarget(v0)
+  536 goto 421
+  537 if v7 eq 0 goto 545
+  539 get v0 PhoneWindowManager.mIsFocusPressed
+  541 if v0 eq 0 goto 545
+  543 put v4 PhoneWindowManager.mIsFocusPressed
+  545 v0 = 32
+  547 if v7 eq 0 goto 593
+  549 put v4 PhoneWindowManager.mIsLongPress
+  551 v3 = new Landroid/view/KeyEvent;
+  553 call KeyEvent.getDownTime(v21..v21)
+  556 v10 = result
+  557 call KeyEvent.getEventTime(v21..v21)
+  560 v12 = result
+  561 call KeyEvent.getAction(v21..v21)
+  564 v5 = result
+  565 v16 = 0
+  570 call KeyEvent.<init>(v9..v16)
+  573 get v5 PhoneWindowManager.mHandler
+  575 call Handler.obtainMessage(v5,v0,v3)
+  578 v0 = result
+  579 call Message.setAsynchronous(v0,v6)
+  582 get v3 PhoneWindowManager.mHandler
+  584 call ViewConfiguration.getLongPressTimeout()
+  587 v5 = result
+  589 call Handler.sendMessageDelayed(v3,v0,v8,v9)
+  592 goto 633
+  594 get v3 PhoneWindowManager.mHandler
+  596 call Handler.removeMessages(v3,v0)
+  599 get v0 PhoneWindowManager.mIsLongPress
+  601 if v0 eq 0 goto 633
+  603 get v0 PhoneWindowManager.mCameraLaunch
+  605 if v0 eq 0 goto 633
+  607 if v10 eq 0 goto 617
+  609 v0 = new Landroid/content/Intent;
+  611 v3 = 'android.media.action.STILL_IMAGE_CAMERA_SECURE'
+  613 call Intent.<init>(v0,v3)
+  616 goto 624
+  617 v0 = new Landroid/content/Intent;
+  619 v3 = 'android.media.action.STILL_IMAGE_CAMERA'
+  621 call Intent.<init>(v0,v3)
+  625 get v3 UserHandle.CURRENT_OR_SELF
+  627 call PhoneWindowManager.startActivityAsUser(v1,v0,v3)
+  634 goto 1100
+  637 get v0 PhoneWindowManager.mTopFullscreenOpaqueWindowState
+  639 if v0 eq 0 goto 657
+  641 get v0 PhoneWindowManager.mTopFullscreenOpaqueWindowState
+  643 call WindowManagerPolicy$WindowState.getAttrs(v0)
+  646 v0 = result
+  647 get v0 WindowManager$LayoutParams.privateFlags
+  650 if v0 eq 0 goto 657
+  652 get v0 PhoneWindowManager.mScreenOnFully
+  654 if v0 eq 0 goto 657
+  656 return v18
+  657 call PhoneWindowManager.cancelPendingAccessibilityShortcutAction(v20..v20)
+  663 if v7 eq 0 goto 669
+  665 call PhoneWindowManager.interceptPowerKeyDown(v1,v2,v5)
+  668 goto 673
+  669 call PhoneWindowManager.interceptPowerKeyUp(v1,v2,v5,v8)
+  675 goto 1100
+  677 if v17 eq 0 goto 688
+  679 get v0 PhoneWindowManager.mVolumeWakeScreen
+  681 if v0 eq 0 goto 688
+  683 call PhoneWindowManager.setVolumeWakeTriggered(v1,v15,v6)
+  686 goto 1100
+  688 call PhoneWindowManager.getVolumeWakeTriggered(v1,v15)
+  691 v0 = result
+  692 if v0 eq 0 goto 703
+  694 if v7 ne 0 goto 703
+  698 call PhoneWindowManager.setVolumeWakeTriggered(v1,v15,v4)
+  701 goto 1100
+  703 v0 = 25
+  705 if v15 ne v0 goto 755
+  707 if v7 eq 0 goto 746
+  709 call PhoneWindowManager.cancelPendingRingerToggleChordAction(v20..v20)
+  712 if v5 eq 0 goto 812
+  714 get v0 PhoneWindowManager.mScreenshotChordVolumeDownKeyTriggered
+  716 if v0 ne 0 goto 812
+  718 call KeyEvent.getFlags(v21..v21)
+  721 v0 = result
+  724 if v0 ne 0 goto 812
+  726 put v6 PhoneWindowManager.mScreenshotChordVolumeDownKeyTriggered
+  728 call KeyEvent.getDownTime(v21..v21)
+  731 v11 = result
+  732 put v11 PhoneWindowManager.mScreenshotChordVolumeDownKeyTime
+  734 put v4 PhoneWindowManager.mScreenshotChordVolumeDownKeyConsumed
+  736 call PhoneWindowManager.cancelPendingPowerKeyAction(v20..v20)
+  739 call PhoneWindowManager.interceptScreenshotChord(v20..v20)
+  742 call PhoneWindowManager.interceptAccessibilityShortcutChord(v20..v20)
+  745 goto 812
+  746 put v4 PhoneWindowManager.mScreenshotChordVolumeDownKeyTriggered
+  748 call PhoneWindowManager.cancelPendingScreenshotChordAction(v20..v20)
+  751 call PhoneWindowManager.cancelPendingAccessibilityShortcutAction(v20..v20)
+  754 goto 812
+  755 v0 = 24
+  757 if v15 ne v0 goto 812
+  759 if v7 eq 0 goto 801
+  761 if v5 eq 0 goto 812
+  763 get v0 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyTriggered
+  765 if v0 ne 0 goto 812
+  767 call KeyEvent.getFlags(v21..v21)
+  770 v0 = result
+  773 if v0 ne 0 goto 812
+  775 put v6 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyTriggered
+  777 call KeyEvent.getDownTime(v21..v21)
+  780 v11 = result
+  781 put v11 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyTime
+  783 put v4 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyConsumed
+  785 call PhoneWindowManager.cancelPendingPowerKeyAction(v20..v20)
+  788 call PhoneWindowManager.cancelPendingScreenshotChordAction(v20..v20)
+  791 call PhoneWindowManager.cancelPendingRingerToggleChordAction(v20..v20)
+  794 call PhoneWindowManager.interceptAccessibilityShortcutChord(v20..v20)
+  797 call PhoneWindowManager.interceptRingerToggleChord(v20..v20)
+  800 goto 812
+  801 put v4 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyTriggered
+  803 call PhoneWindowManager.cancelPendingScreenshotChordAction(v20..v20)
+  806 call PhoneWindowManager.cancelPendingAccessibilityShortcutAction(v20..v20)
+  809 call PhoneWindowManager.cancelPendingRingerToggleChordAction(v20..v20)
+  812 v3 = 0x80000000
+  814 if v7 eq 0 goto 910
+  816 call KeyEvent.getKeyCode(v21..v21)
+  819 v0 = result
+  820 call PhoneWindowManager.sendSystemKeyToStatusBarAsync(v1,v0)
+  823 call PhoneWindowManager.getTelecommService(v20..v20)
+  826 v7 = result
+  827 if v7 eq 0 goto 860
+  829 get v0 PhoneWindowManager.mHandleVolumeKeysInWM
+  831 if v0 ne 0 goto 860
+  833 call TelecomManager.isRinging(v7)
+  836 v0 = result
+  837 if v0 eq 0 goto 860
+  839 get v0 PhoneWindowManager.mVolumeAnswerCall
+  841 if v0 eq 0 goto 846
+  843 call TelecomManager.acceptRingingCall(v7)
+  846 v0 = 'WindowManager'
+  848 v3 = 'interceptKeyBeforeQueueing: VOLUME key-down while ringing: Silence ringer!'
+  850 call Log.i(v0,v3)
+  853 call TelecomManager.silenceRinger(v7)
+  858 goto 1100
+  861 call PhoneWindowManager.getAudioService()
+  864 v0 = result
+  865 call IAudioService.getMode(v0)
+  868 v0 = result
+  869 goto 879
+  871 v8 = 'WindowManager'
+  873 v11 = 'Error getting AudioService in interceptKeyBeforeQueueing.'
+  875 call Log.e(v8,v11,v0)
+  879 if v7 eq 0 goto 887
+  881 call TelecomManager.isInCall(v7)
+  884 v7 = result
+  885 if v7 ne 0 goto 889
+  887 if v0 ne v9 goto 891
+  890 goto 893
+  893 if v0 eq 0 goto 910
+  897 if v0 ne 0 goto 910
+  899 get v0 PhoneWindowManager.mContext
+  901 call MediaSessionLegacyHelper.getHelper(v0)
+  904 v0 = result
+  905 call MediaSessionLegacyHelper.sendVolumeKeyEvent(v0,v2,v3,v4)
+  908 goto 1100
+  910 get v0 PhoneWindowManager.mUseTvRouting
+  912 if v0 ne 0 goto 948
+  914 get v0 PhoneWindowManager.mHandleVolumeKeysInWM
+  916 if v0 eq 0 goto 919
+  918 goto 948
+  921 if v0 ne 0 goto 1100
+  923 get v0 PhoneWindowManager.mVolumeWakeScreen
+  925 if v0 ne 0 goto 1100
+  927 get v0 PhoneWindowManager.mLineageButtons
+  929 call LineageButtons.handleVolumeKey(v0,v2,v5)
+  932 v0 = result
+  933 if v0 eq 0 goto 937
+  935 goto 1100
+  937 get v0 PhoneWindowManager.mContext
+  939 call MediaSessionLegacyHelper.getHelper(v0)
+  942 v0 = result
+  943 call MediaSessionLegacyHelper.sendVolumeKeyEvent(v0,v2,v3,v6)
+  946 goto 1100
+  950 goto 1100
+  955 if v7 eq 0 goto 998
+  957 call PhoneWindowManager.getTelecommService(v20..v20)
+  960 v0 = result
+  962 if v0 eq 0 goto 969
+  964 call TelecomManager.endCall(v0)
+  967 v0 = result
+  968 goto 970
+  970 if v5 eq 0 goto 994
+  972 if v0 ne 0 goto 994
+  974 put v4 PhoneWindowManager.mEndCallKeyHandled
+  976 get v0 PhoneWindowManager.mHandler
+  978 get v3 PhoneWindowManager.mEndCallLongPress
+  980 get v5 PhoneWindowManager.mContext
+  982 call ViewConfiguration.get(v5)
+  985 v5 = result
+  986 call ViewConfiguration.getDeviceGlobalActionKeyTimeout(v5)
+  989 v7 = result
+  990 call Handler.postDelayed(v0,v3,v7,v8)
+  993 goto 996
+  994 put v6 PhoneWindowManager.mEndCallKeyHandled
+  996 goto 1100
+  998 get v0 PhoneWindowManager.mEndCallKeyHandled
+ 1000 if v0 ne 0 goto 1100
+ 1002 get v0 PhoneWindowManager.mHandler
+ 1004 get v3 PhoneWindowManager.mEndCallLongPress
+ 1006 call Handler.removeCallbacks(v0,v3)
+ 1009 if v8 ne 0 goto 1100
+ 1011 get v0 PhoneWindowManager.mEndcallBehavior
+ 1014 if v0 eq 0 goto 1023
+ 1016 call PhoneWindowManager.goHome(v20..v20)
+ 1019 v0 = result
+ 1020 if v0 eq 0 goto 1023
+ 1022 goto 1100
+ 1023 get v0 PhoneWindowManager.mEndcallBehavior
+ 1027 if v0 eq 0 goto 1100
+ 1029 call KeyEvent.getEventTime(v21..v21)
+ 1032 v7 = result
+ 1033 v0 = 4
+ 1034 call PhoneWindowManager.goToSleep(v1,v7,v8,v0,v4)
+ 1037 goto 673
+ 1040 if v7 eq 0 goto 1100
+ 1042 call PhoneWindowManager.getTelecommService(v20..v20)
+ 1045 v0 = result
+ 1046 if v0 eq 0 goto 1066
+ 1048 call TelecomManager.isRinging(v0)
+ 1051 v3 = result
+ 1052 if v3 eq 0 goto 1066
+ 1054 v3 = 'WindowManager'
+ 1056 v5 = 'interceptKeyBeforeQueueing: CALL key-down while ringing: Answer the call!'
+ 1058 call Log.i(v3,v5)
+ 1061 call TelecomManager.acceptRingingCall(v0)
+ 1066 goto 1100
+ 1068 if v7 eq 0 goto 1074
+ 1070 call PhoneWindowManager.interceptBackKeyDown(v20..v20)
+ 1073 goto 1100
+ 1074 call PhoneWindowManager.interceptBackKeyUp(v20..v21)
+ 1077 v0 = result
+ 1078 if v0 eq 0 goto 1082
+ 1082 goto 1100
+ 1084 if v7 eq 0 goto 1100
+ 1086 if v5 ne 0 goto 1100
+ 1088 get v0 PhoneWindowManager.mHomeWakeScreen
+ 1090 if v0 ne 0 goto 1098
+ 1097 goto 1100
+ 1100 if v19 eq 0 goto 1105
+ 1102 call PhoneWindowManager.performHapticFeedbackLw(v1,v10,v6,v4)
+ 1105 if v17 eq 0 goto 1130
+ 1107 call KeyEvent.getEventTime(v21..v21)
+ 1110 v7 = result
+ 1111 get v0 PhoneWindowManager.mAllowTheaterModeWakeFromKey
+ 1113 v5 = 'android.policy:KEY'
+ 1115 call KeyEvent.getKeyCode(v21..v21)
+ 1118 v2 = result
+ 1119 v3 = 224
+ 1121 if v2 ne v3 goto 1124
+ 1123 goto 1125
+ 1127 call PhoneWindowManager.wakeUp(v1..v6)
+ 1130 return v18
+ 1132 table 3:+842 4:+826 5:+798 6:+711
+ 1144 table 24:+161 25:+161 26:+391 27:+292
+ 1156 table 79:+248 80:+206
+ 1164 table 85:+245 86:+245 87:+245 88:+245 89:+245 90:+245 91:+245
+ 1182 table 126:+242 127:+242
+ 1190 table 222:+239 223:+167 224:+158
+ 1200 table 280:+149 281:+149 282:+149 283:+149
+ 1212 table 130:+233 164:+143 171:+127 219:+44 231:+19 276:+5
+
+### Lcom/android/server/policy/PhoneWindowManager; interceptPowerKeyDown(Landroid/view/KeyEvent;Z)V
+    0 get v0 PhoneWindowManager.mPowerKeyWakeLock
+    2 call PowerManager$WakeLock.isHeld(v0)
+    5 v0 = result
+    6 if v0 ne 0 goto 13
+    8 get v0 PhoneWindowManager.mPowerKeyWakeLock
+   10 call PowerManager$WakeLock.acquire(v0)
+   13 get v0 PhoneWindowManager.mPowerKeyPressCounter
+   15 if v0 eq 0 goto 24
+   17 get v0 PhoneWindowManager.mHandler
+   19 v1 = 13
+   21 call Handler.removeMessages(v0,v1)
+   24 get v2 PhoneWindowManager.mImmersiveModeConfirmation
+   26 call SystemClock.elapsedRealtime()
+   29 v4 = result
+   30 get v0 PhoneWindowManager.mLastSystemUiFlags
+   32 call PhoneWindowManager.isImmersiveMode(v8,v0)
+   35 v6 = result
+   36 get v0 PhoneWindowManager.mLastSystemUiFlags
+   38 call PhoneWindowManager.isNavBarEmpty(v0)
+   41 v7 = result
+   43 call ImmersiveModeConfirmation.onPowerKeyDown(v2..v7)
+   46 v0 = result
+   47 if v0 eq 0 goto 56
+   49 get v0 PhoneWindowManager.mHandler
+   51 get v1 PhoneWindowManager.mHiddenNavPanic
+   53 call Handler.post(v0,v1)
+   56 get v0 PhoneWindowManager.mHandler
+   58 get v1 PhoneWindowManager.mWindowManagerFuncs
+   60 call Objects.requireNonNull(v1)
+   63 v2 = new Lcom/android/server/policy/-$$Lambda$oXa0y3A-00RiQs6-KTPBgpkGtgw;
+   65 call -$$Lambda$oXa0y3A-00RiQs6-KTPBgpkGtgw.<init>(v2,v1)
+   68 call Handler.post(v0,v2)
+   71 v0 = 1
+   72 if v10 eq 0 goto 100
+   74 get v1 PhoneWindowManager.mScreenshotChordPowerKeyTriggered
+   76 if v1 ne 0 goto 100
+   78 call KeyEvent.getFlags(v9)
+   81 v1 = result
+   84 if v1 ne 0 goto 100
+   86 put v0 PhoneWindowManager.mScreenshotChordPowerKeyTriggered
+   88 call KeyEvent.getDownTime(v9)
+   91 v1 = result
+   92 put v1 PhoneWindowManager.mScreenshotChordPowerKeyTime
+   94 call PhoneWindowManager.interceptScreenshotChord(v8)
+   97 call PhoneWindowManager.interceptRingerToggleChord(v8)
+  100 call PhoneWindowManager.getTelecommService(v8)
+  103 v1 = result
+  105 v2 = 0
+  106 if v1 eq 0 goto 137
+  108 call TelecomManager.isRinging(v1)
+  111 v3 = result
+  112 if v3 eq 0 goto 118
+  114 call TelecomManager.silenceRinger(v1)
+  117 goto 137
+  118 get v3 PhoneWindowManager.mIncallPowerBehavior
+  122 if v3 eq 0 goto 137
+  124 call TelecomManager.isInCall(v1)
+  127 v3 = result
+  128 if v3 eq 0 goto 137
+  130 if v10 eq 0 goto 137
+  132 call TelecomManager.endCall(v1)
+  135 v1 = result
+  136 goto 138
+  138 v3 = class Lcom/android/server/GestureLauncherService;
+  140 call LocalServices.getService(v3)
+  143 v3 = result
+  147 if v3 eq 0 goto 168
+  149 get v4 PhoneWindowManager.mTmpBoolean
+  151 call GestureLauncherService.interceptPowerKeyDown(v3,v9,v10,v4)
+  154 v3 = result
+  155 get v4 PhoneWindowManager.mTmpBoolean
+  157 get v4 MutableBoolean.value
+  159 if v4 eq 0 goto 169
+  161 get v4 PhoneWindowManager.mRequestedOrGoingToSleep
+  163 if v4 eq 0 goto 169
+  165 put v0 PhoneWindowManager.mCameraGestureTriggeredDuringGoingToSleep
+  167 goto 169
+  169 call KeyEvent.getKeyCode(v9)
+  172 v4 = result
+  173 call PhoneWindowManager.sendSystemKeyToStatusBarAsync(v8,v4)
+  176 if v1 ne 0 goto 190
+  178 get v1 PhoneWindowManager.mScreenshotChordVolumeDownKeyTriggered
+  180 if v1 ne 0 goto 190
+  182 get v1 PhoneWindowManager.mA11yShortcutChordVolumeUpKeyTriggered
+  184 if v1 ne 0 goto 190
+  186 if v3 eq 0 goto 189
+  188 goto 190
+  189 goto 191
+  191 put v2 PhoneWindowManager.mPowerKeyHandled
+  193 get v1 PhoneWindowManager.mPowerKeyHandled
+  195 if v1 ne 0 goto 384
+  197 v1 = 28
+  199 v2 = 14
+  201 if v10 eq 0 goto 276
+  203 call PhoneWindowManager.hasLongPressOnPowerBehavior(v8)
+  206 v10 = result
+  207 if v10 eq 0 goto 384
+  209 call KeyEvent.getFlags(v9)
+  212 v9 = result
+  215 if v9 eq 0 goto 222
+  217 call PhoneWindowManager.powerLongPress(v8)
+  220 goto 384
+  222 call PhoneWindowManager.getResolvedLongPressOnPowerBehavior(v8)
+  225 v9 = result
+  226 put v9 PhoneWindowManager.mResolvedLongPressOnPowerBehavior
+  228 get v9 PhoneWindowManager.mHandler
+  230 call Handler.obtainMessage(v9,v2)
+  233 v9 = result
+  234 call Message.setAsynchronous(v9,v0)
+  237 get v10 PhoneWindowManager.mHandler
+  239 get v2 PhoneWindowManager.mContext
+  241 call ViewConfiguration.get(v2)
+  244 v2 = result
+  245 call ViewConfiguration.getDeviceGlobalActionKeyTimeout(v2)
+  248 v2 = result
+  249 call Handler.sendMessageDelayed(v10,v9,v2,v3)
+  252 call PhoneWindowManager.hasVeryLongPressOnPowerBehavior(v8)
+  255 v9 = result
+  256 if v9 eq 0 goto 275
+  258 get v9 PhoneWindowManager.mHandler
+  260 call Handler.obtainMessage(v9,v1)
+  263 v9 = result
+  264 call Message.setAsynchronous(v9,v0)
+  267 get v10 PhoneWindowManager.mHandler
+  269 get v0 PhoneWindowManager.mVeryLongPressTimeout
+  272 call Handler.sendMessageDelayed(v10,v9,v0,v1)
+  275 goto 384
+  276 get v10 PhoneWindowManager.mSupportLongPressPowerWhenNonInteractive
+  278 if v10 eq 0 goto 366
+  280 call PhoneWindowManager.hasLongPressOnPowerBehavior(v8)
+  283 v10 = result
+  284 if v10 eq 0 goto 366
+  286 call KeyEvent.getFlags(v9)
+  289 v10 = result
+  292 if v10 eq 0 goto 298
+  294 call PhoneWindowManager.powerLongPress(v8)
+  297 goto 363
+  298 call PhoneWindowManager.getResolvedLongPressOnPowerBehavior(v8)
+  301 v10 = result
+  302 put v10 PhoneWindowManager.mResolvedLongPressOnPowerBehavior
+  304 get v10 PhoneWindowManager.mResolvedLongPressOnPowerBehavior
+  306 v3 = 5
+  307 if v10 eq v3 goto 316
+  309 call KeyEvent.getDownTime(v9)
+  312 v9 = result
+  313 call PhoneWindowManager.wakeUpFromPowerKey(v8,v9,v10)
+  316 get v9 PhoneWindowManager.mHandler
+  318 call Handler.obtainMessage(v9,v2)
+  321 v9 = result
+  322 call Message.setAsynchronous(v9,v0)
+  325 get v10 PhoneWindowManager.mHandler
+  327 get v2 PhoneWindowManager.mContext
+  329 call ViewConfiguration.get(v2)
+  332 v2 = result
+  333 call ViewConfiguration.getDeviceGlobalActionKeyTimeout(v2)
+  336 v2 = result
+  337 call Handler.sendMessageDelayed(v10,v9,v2,v3)
+  340 call PhoneWindowManager.hasVeryLongPressOnPowerBehavior(v8)
+  343 v9 = result
+  344 if v9 eq 0 goto 363
+  346 get v9 PhoneWindowManager.mHandler
+  348 call Handler.obtainMessage(v9,v1)
+  351 v9 = result
+  352 call Message.setAsynchronous(v9,v0)
+  355 get v10 PhoneWindowManager.mHandler
+  357 get v1 PhoneWindowManager.mVeryLongPressTimeout
+  360 call Handler.sendMessageDelayed(v10,v9,v1,v2)
+  363 put v0 PhoneWindowManager.mBeganFromNonInteractive
+  365 goto 384
+  366 call KeyEvent.getDownTime(v9)
+  369 v9 = result
+  370 call PhoneWindowManager.wakeUpFromPowerKey(v8,v9,v10)
+  373 call PhoneWindowManager.getMaxMultiPressPowerCount(v8)
+  376 v9 = result
+  377 if v9 gt v0 goto 382
+  379 put v0 PhoneWindowManager.mPowerKeyHandled
+  381 goto 384
+  382 put v0 PhoneWindowManager.mBeganFromNonInteractive
+  384 return
+
+### Lcom/android/server/policy/PhoneWindowManager; interceptPowerKeyUp(Landroid/view/KeyEvent;ZZ)V
+    0 v0 = 0
+    1 v1 = 1
+    2 if v7 ne 0 goto 11
+    4 get v7 PhoneWindowManager.mPowerKeyHandled
+    6 if v7 eq 0 goto 9
+    8 goto 11
+   10 goto 13
+   13 put v0 PhoneWindowManager.mScreenshotChordPowerKeyTriggered
+   15 call PhoneWindowManager.cancelPendingScreenshotChordAction(v4)
+   18 call PhoneWindowManager.cancelPendingPowerKeyAction(v4)
+   21 if v7 ne 0 goto 73
+   23 get v7 PhoneWindowManager.mPowerKeyPressCounter
+   26 put v7 PhoneWindowManager.mPowerKeyPressCounter
+   28 call PhoneWindowManager.getMaxMultiPressPowerCount(v4)
+   31 v7 = result
+   32 call KeyEvent.getDownTime(v5)
+   35 v2 = result
+   36 get v5 PhoneWindowManager.mPowerKeyPressCounter
+   38 if v5 ge v7 goto 68
+   40 get v5 PhoneWindowManager.mHandler
+   42 v7 = 13
+   44 get v0 PhoneWindowManager.mPowerKeyPressCounter
+   46 call Long.valueOf(v2,v3)
+   49 v2 = result
+   50 call Handler.obtainMessage(v5,v7,v6,v0,v2)
+   53 v5 = result
+   54 call Message.setAsynchronous(v5,v1)
+   57 get v6 PhoneWindowManager.mHandler
+   59 call ViewConfiguration.getMultiPressTimeout()
+   62 v7 = result
+   64 call Handler.sendMessageDelayed(v6,v5,v0,v1)
+   67 return
+   68 get v5 PhoneWindowManager.mPowerKeyPressCounter
+   70 call PhoneWindowManager.powerPress(v4,v2,v3,v6,v5)
+   73 call PhoneWindowManager.finishPowerKeyPress(v4)
+   76 return
+
+### Lcom/android/server/policy/PhoneWindowManager; interceptSystemNavigationKey(Landroid/view/KeyEvent;)V
+    0 call KeyEvent.getAction(v3)
+    3 v0 = result
+    4 v1 = 1
+    5 if v0 ne v1 goto 38
+    7 get v0 PhoneWindowManager.mAccessibilityManager
+    9 call AccessibilityManager.isEnabled(v0)
+   12 v0 = result
+   13 if v0 eq 0 goto 27
+   15 get v0 PhoneWindowManager.mAccessibilityManager
+   17 call KeyEvent.getKeyCode(v3)
+   20 v1 = result
+   21 call AccessibilityManager.sendFingerprintGesture(v0,v1)
+   24 v0 = result
+   25 if v0 ne 0 goto 38
+   27 get v0 PhoneWindowManager.mSystemNavigationKeysEnabled
+   29 if v0 eq 0 goto 38
+   31 call KeyEvent.getKeyCode(v3)
+   34 v3 = result
+   35 call PhoneWindowManager.sendSystemKeyToStatusBarAsync(v2,v3)
+   38 return
+
+### Lcom/android/server/policy/PhoneWindowManager; isKeyguardDrawnLw()Z
+    0 get v0 PhoneWindowManager.mLock
+    3 get v1 PhoneWindowManager.mKeyguardDrawnOnce
+    6 return v1
+
+### Lcom/android/server/policy/PhoneWindowManager; isKeyguardHostWindow(Landroid/view/WindowManager$LayoutParams;)Z
+    0 get v2 WindowManager$LayoutParams.type
+    2 v0 = 2000
+    4 if v2 ne v0 goto 8
+    6 v2 = 1
+    7 goto 9
+    8 v2 = 0
+    9 return v2
+
+### Lcom/android/server/policy/PhoneWindowManager; isKeyguardLocked()Z
+    0 call PhoneWindowManager.keyguardOn(v1)
+    3 v0 = result
+    4 return v0
+
+### Lcom/android/server/policy/PhoneWindowManager; isKeyguardOccluded()Z
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 if v0 ne 0 goto 6
+    4 v0 = 0
+    5 return v0
+    6 get v0 PhoneWindowManager.mKeyguardOccluded
+    8 return v0
+
+### Lcom/android/server/policy/PhoneWindowManager; isKeyguardSecure(I)Z
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 if v0 ne 0 goto 6
+    4 v2 = 0
+    5 return v2
+    6 get v0 PhoneWindowManager.mKeyguardDelegate
+    8 call KeyguardServiceDelegate.isSecure(v0,v2)
+   11 v2 = result
+   12 return v2
+
+### Lcom/android/server/policy/PhoneWindowManager; isKeyguardShowingAndNotOccluded()Z
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 v1 = 0
+    3 if v0 ne 0 goto 6
+    5 return v1
+    6 get v0 PhoneWindowManager.mKeyguardDelegate
+    8 call KeyguardServiceDelegate.isShowing(v0)
+   11 v0 = result
+   12 if v0 eq 0 goto 20
+   14 get v0 PhoneWindowManager.mKeyguardOccluded
+   16 if v0 ne 0 goto 20
+   18 v1 = 1
+   20 return v1
+
+### Lcom/android/server/policy/PhoneWindowManager; isKeyguardTrustedLw()Z
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 if v0 ne 0 goto 6
+    4 v0 = 0
+    5 return v0
+    6 get v0 PhoneWindowManager.mKeyguardDelegate
+    8 call KeyguardServiceDelegate.isTrusted(v0)
+   11 v0 = result
+   12 return v0
+
+### Lcom/android/server/policy/PhoneWindowManager; isStatusBarKeyguard()Z
+    0 get v0 PhoneWindowManager.mStatusBar
+    2 if v0 eq 0 goto 18
+    4 get v0 PhoneWindowManager.mStatusBar
+    6 call WindowManagerPolicy$WindowState.getAttrs(v0)
+    9 v0 = result
+   10 get v0 WindowManager$LayoutParams.privateFlags
+   14 if v0 eq 0 goto 18
+   16 v0 = 1
+   17 goto 19
+   18 v0 = 0
+   19 return v0
+
+### Lcom/android/server/policy/PhoneWindowManager; isValidGlobalKey(I)Z
+    0 v0 = 26
+    2 if v1 eq v0 goto 9
+    4 switch v1 at 4, table 12
+    7 v1 = 1
+    8 return v1
+    9 v1 = 0
+   10 return v1
+   12 table 223:+5 224:+5
+
+### Lcom/android/server/policy/PhoneWindowManager; isVolumeKey(Landroid/view/KeyEvent;)Z
+    0 call KeyEvent.getKeyCode(v3)
+    3 v0 = result
+    4 v1 = 25
+    6 if v0 eq v1 goto 19
+    8 call KeyEvent.getKeyCode(v3)
+   11 v3 = result
+   12 v0 = 24
+   14 if v3 ne v0 goto 17
+   16 goto 19
+   17 v3 = 0
+   18 goto 20
+   19 v3 = 1
+   20 return v3
+
+### Lcom/android/server/policy/PhoneWindowManager; isWakeKeyEnabled(I)Z
+    0 v0 = 4
+    1 if v3 eq v0 goto 56
+    3 v0 = 27
+    5 if v3 eq v0 goto 53
+    7 v0 = 80
+    9 if v3 eq v0 goto 53
+   11 v0 = 82
+   13 if v3 eq v0 goto 50
+   15 v0 = 164
+   17 v1 = 1
+   18 if v3 eq v0 goto 38
+   20 v0 = 187
+   22 if v3 eq v0 goto 35
+   24 v0 = 219
+   26 if v3 eq v0 goto 32
+   28 switch v3 at 28, table 60
+   31 return v1
+   32 get v3 PhoneWindowManager.mAssistWakeScreen
+   34 return v3
+   35 get v3 PhoneWindowManager.mAppSwitchWakeScreen
+   37 return v3
+   38 get v3 PhoneWindowManager.mVolumeWakeScreen
+   40 if v3 ne 0 goto 49
+   42 get v3 PhoneWindowManager.mDockMode
+   44 if v3 eq 0 goto 47
+   46 goto 49
+   47 v1 = 0
+   49 return v1
+   50 get v3 PhoneWindowManager.mMenuWakeScreen
+   52 return v3
+   53 get v3 PhoneWindowManager.mCameraWakeScreen
+   55 return v3
+   56 get v3 PhoneWindowManager.mBackWakeScreen
+   58 return v3
+   60 table 24:+10 25:+10
+
+### Lcom/android/server/policy/PhoneWindowManager; isWakeKeyWhenScreenOff(I)Z
+    0 v0 = 0
+    1 v1 = 1
+    2 switch v3 at 2, table 34
+    5 return v1
+    6 get v3 PhoneWindowManager.mAssistWakeScreen
+    8 return v3
+    9 get v3 PhoneWindowManager.mAppSwitchWakeScreen
+   11 return v3
+   12 get v3 PhoneWindowManager.mMenuWakeScreen
+   14 return v3
+   15 return v0
+   16 get v3 PhoneWindowManager.mCameraWakeScreen
+   18 return v3
+   19 get v3 PhoneWindowManager.mVolumeWakeScreen
+   21 if v3 ne 0 goto 29
+   23 get v3 PhoneWindowManager.mDockMode
+   25 if v3 eq 0 goto 28
+   27 goto 29
+   28 goto 30
+   30 return v0
+   31 get v3 PhoneWindowManager.mBackWakeScreen
+   33 return v3
+   34 table 4:+29 24:+17 25:+17 27:+14 79:+13 80:+14 82:+10 85:+13 86:+13 87:+13 88:+13 89:+13 90:+13 91:+13 126:+13 127:+13 130:+13 164:+17 187:+7 219:+4 222:+13
+
+### Lcom/android/server/policy/PhoneWindowManager; keyguardOn()Z
+    0 call PhoneWindowManager.isKeyguardShowingAndNotOccluded(v1)
+    3 v0 = result
+    4 if v0 ne 0 goto 15
+    6 call PhoneWindowManager.inKeyguardRestrictedKeyInputMode(v1)
+    9 v0 = result
+   10 if v0 eq 0 goto 13
+   12 goto 15
+   13 v0 = 0
+   14 goto 16
+   15 v0 = 1
+   16 return v0
+
+### Lcom/android/server/policy/PhoneWindowManager; launchAllAppsAction()V
+    0 v0 = new Landroid/content/Intent;
+    2 v1 = 'android.intent.action.ALL_APPS'
+    4 call Intent.<init>(v0,v1)
+    7 get v1 PhoneWindowManager.mHasFeatureLeanback
+    9 if v1 eq 0 goto 46
+   11 get v1 PhoneWindowManager.mContext
+   13 call Context.getPackageManager(v1)
+   16 v1 = result
+   17 v2 = new Landroid/content/Intent;
+   19 v3 = 'android.intent.action.MAIN'
+   21 call Intent.<init>(v2,v3)
+   24 v3 = 'android.intent.category.HOME'
+   26 call Intent.addCategory(v2,v3)
+   29 v3 = 0x100000
+   31 get v4 PhoneWindowManager.mCurrentUserId
+   33 call PackageManager.resolveActivityAsUser(v1,v2,v3,v4)
+   36 v1 = result
+   37 if v1 eq 0 goto 46
+   39 get v1 ResolveInfo.activityInfo
+   41 get v1 ActivityInfo.packageName
+   43 call Intent.setPackage(v0,v1)
+   46 get v1 UserHandle.CURRENT
+   48 call PhoneWindowManager.startActivityAsUser(v5,v0,v1)
+   51 return
+
+### Lcom/android/server/policy/PhoneWindowManager; launchAssistAction(Ljava/lang/String;I)V
+    0 v0 = 'assist'
+    2 call PhoneWindowManager.sendCloseSystemWindows(v2,v0)
+    5 call PhoneWindowManager.isUserSetupComplete(v2)
+    8 v0 = result
+    9 if v0 ne 0 goto 12
+   11 return
+   12 v0 = 0
+   13 v1 = 0x80000000
+   15 if v4 le v1 goto 27
+   17 v0 = new Landroid/os/Bundle;
+   19 call Bundle.<init>(v0)
+   22 v1 = 'android.intent.extra.ASSIST_INPUT_DEVICE_ID'
+   24 call Bundle.putInt(v0,v1,v4)
+   27 get v4 PhoneWindowManager.mContext
+   29 call Context.getResources(v4)
+   32 v4 = result
+   33 call Resources.getConfiguration(v4)
+   36 v4 = result
+   37 get v4 Configuration.uiMode
+   41 v1 = 4
+   42 if v4 ne v1 goto 63
+   44 get v4 PhoneWindowManager.mContext
+   46 v1 = 'search'
+   49 call Context.getSystemService(v4,v1)
+   52 v4 = result
+   55 call UserHandle.myUserId()
+   58 v1 = result
+   59 call SearchManager.launchLegacyAssist(v4,v3,v1,v0)
+   62 goto 85
+   63 if v3 eq 0 goto 76
+   65 if v0 ne 0 goto 72
+   67 v0 = new Landroid/os/Bundle;
+   69 call Bundle.<init>(v0)
+   72 v4 = 1
+   73 call Bundle.putBoolean(v0,v3,v4)
+   76 call PhoneWindowManager.getStatusBarManagerInternal(v2)
+   79 v3 = result
+   80 if v3 eq 0 goto 85
+   82 call StatusBarManagerInternal.startAssist(v3,v0)
+   85 return
+
+### Lcom/android/server/policy/PhoneWindowManager; launchAssistLongPressAction()V
+    0 v0 = 0
+    1 v1 = 0
+    2 call PhoneWindowManager.performHapticFeedbackLw(v3,v1,v0,v0)
+    5 v0 = 'assist'
+    7 call PhoneWindowManager.sendCloseSystemWindows(v3,v0)
+   10 v0 = new Landroid/content/Intent;
+   12 v1 = 'android.intent.action.SEARCH_LONG_PRESS'
+   14 call Intent.<init>(v0,v1)
+   17 v1 = 0x10000000
+   19 call Intent.setFlags(v0,v1)
+   22 call PhoneWindowManager.getSearchManager(v3)
+   25 v1 = result
+   26 if v1 eq 0 goto 31
+   28 call SearchManager.stopSearch(v1)
+   31 get v1 UserHandle.CURRENT
+   33 call PhoneWindowManager.startActivityAsUser(v3,v0,v1)
+   36 goto 45
+   38 v1 = 'WindowManager'
+   40 v2 = 'No activity to handle assist long press action.'
+   42 call Slog.w(v1,v2,v0)
+   45 return
+
+### Lcom/android/server/policy/PhoneWindowManager; launchCameraAction()V
+    0 call PhoneWindowManager.sendCloseSystemWindows(v3)
+    3 v0 = new Landroid/content/Intent;
+    5 v1 = 'lineageos.intent.action.SCREEN_CAMERA_GESTURE'
+    7 call Intent.<init>(v0,v1)
+   10 get v1 PhoneWindowManager.mContext
+   12 v2 = 'android.permission.STATUS_BAR_SERVICE'
+   14 call Context.sendBroadcast(v1,v0,v2)
+   17 return
+
+### Lcom/android/server/policy/PhoneWindowManager; launchHomeFromHotKey()V
+    0 v0 = 1
+    1 call PhoneWindowManager.launchHomeFromHotKey(v1,v0,v0)
+    4 return
+
+### Lcom/android/server/policy/PhoneWindowManager; launchHomeFromHotKey(ZZ)V
+    0 get v0 PhoneWindowManager.mHandler
+    2 get v1 PhoneWindowManager.mWindowManagerFuncs
+    4 call Objects.requireNonNull(v1)
+    7 v2 = new Lcom/android/server/policy/-$$Lambda$oXa0y3A-00RiQs6-KTPBgpkGtgw;
+    9 call -$$Lambda$oXa0y3A-00RiQs6-KTPBgpkGtgw.<init>(v2,v1)
+   12 call Handler.post(v0,v2)
+   15 if v5 eq 0 goto 47
+   17 call PhoneWindowManager.isKeyguardShowingAndNotOccluded(v3)
+   20 v5 = result
+   21 if v5 eq 0 goto 24
+   23 return
+   24 get v5 PhoneWindowManager.mKeyguardOccluded
+   26 if v5 ne 0 goto 47
+   28 get v5 PhoneWindowManager.mKeyguardDelegate
+   30 call KeyguardServiceDelegate.isInputRestricted(v5)
+   33 v5 = result
+   34 if v5 eq 0 goto 47
+   36 get v5 PhoneWindowManager.mKeyguardDelegate
+   38 v0 = new Lcom/android/server/policy/PhoneWindowManager$13;
+   40 call PhoneWindowManager$13.<init>(v0,v3,v4)
+   43 call KeyguardServiceDelegate.verifyUnlock(v5,v0)
+   46 return
+   47 get v5 PhoneWindowManager.mRecentsVisible
+   49 v0 = 1
+   50 if v5 eq 0 goto 71
+   52 call ActivityManager.getService()
+   55 v5 = result
+   56 call IActivityManager.stopAppSwitches(v5)
+   59 goto 61
+   61 if v4 eq 0 goto 66
+   63 call PhoneWindowManager.awakenDreams()
+   66 v4 = 0
+   67 call PhoneWindowManager.hideRecentApps(v3,v4,v0)
+   70 goto 78
+   71 get v5 PhoneWindowManager.mScreenOnFully
+   73 if v5 eq 0 goto 78
+   75 call PhoneWindowManager.startDockOrHome(v3,v0,v4)
+   78 return
+
+### Lcom/android/server/policy/PhoneWindowManager; launchVoiceAssistWithWakeLock()V
+    0 v0 = 'assist'
+    2 call PhoneWindowManager.sendCloseSystemWindows(v3,v0)
+    5 call PhoneWindowManager.keyguardOn(v3)
+    8 v0 = result
+    9 if v0 ne 0 goto 19
+   11 v0 = new Landroid/content/Intent;
+   13 v1 = 'android.speech.action.WEB_SEARCH'
+   15 call Intent.<init>(v0,v1)
+   18 goto 52
+   19 v0 = 'deviceidle'
+   21 call ServiceManager.getService(v0)
+   24 v0 = result
+   25 call IDeviceIdleController$Stub.asInterface(v0)
+   28 v0 = result
+   29 if v0 eq 0 goto 39
+   31 v1 = 'voice-search'
+   34 call IDeviceIdleController.exitIdle(v0,v1)
+   37 goto 39
+   39 v0 = new Landroid/content/Intent;
+   41 v1 = 'android.speech.action.VOICE_SEARCH_HANDS_FREE'
+   43 call Intent.<init>(v0,v1)
+   46 v1 = 'android.speech.extras.EXTRA_SECURE'
+   48 v2 = 1
+   49 call Intent.putExtra(v0,v1,v2)
+   52 get v1 UserHandle.CURRENT_OR_SELF
+   54 call PhoneWindowManager.startActivityAsUser(v3,v0,v1)
+   57 get v0 PhoneWindowManager.mBroadcastWakeLock
+   59 call PowerManager$WakeLock.release(v0)
+   62 return
+
+### Lcom/android/server/policy/PhoneWindowManager; onKeyguardOccludedChangedLw(Z)V
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 if v0 eq 0 goto 18
+    4 get v0 PhoneWindowManager.mKeyguardDelegate
+    6 call KeyguardServiceDelegate.isShowing(v0)
+    9 v0 = result
+   10 if v0 eq 0 goto 18
+   12 put v2 PhoneWindowManager.mPendingKeyguardOccluded
+   14 v2 = 1
+   15 put v2 PhoneWindowManager.mKeyguardOccludedChanged
+   17 goto 22
+   18 v0 = 0
+   19 call PhoneWindowManager.setKeyguardOccludedLw(v1,v2,v0)
+   22 return
+
+### Lcom/android/server/policy/PhoneWindowManager; performKeyAction(Lorg/lineageos/internal/util/DeviceKeysConstants$Action;Landroid/view/KeyEvent;)V
+    0 get v0 PhoneWindowManager$22.$SwitchMap$org$lineageos$internal$util$DeviceKeysConstants$Action
+    2 call DeviceKeysConstants$Action.ordinal(v3)
+    5 v3 = result
+    8 switch v3 at 8, table 70
+   11 goto 68
+   12 call PhoneWindowManager.toggleSplitScreen(v2)
+   15 goto 68
+   16 get v3 PhoneWindowManager.mContext
+   18 get v4 PhoneWindowManager.mCurrentUserId
+   20 call ActionUtils.switchToLastApp(v3,v4)
+   23 goto 68
+   24 get v3 PhoneWindowManager.mPowerManager
+   26 call SystemClock.uptimeMillis()
+   29 v0 = result
+   30 call PowerManager.goToSleep(v3,v0,v1)
+   33 goto 68
+   34 call PhoneWindowManager.launchCameraAction(v2)
+   37 goto 68
+   38 v3 = 84
+   40 call PhoneWindowManager.triggerVirtualKeypress(v2,v3)
+   43 goto 68
+   44 call PhoneWindowManager.launchAssistLongPressAction(v2)
+   47 goto 68
+   48 v3 = 0
+   49 call KeyEvent.getDeviceId(v4)
+   52 v4 = result
+   53 call PhoneWindowManager.launchAssistAction(v2,v3,v4)
+   56 goto 68
+   57 call PhoneWindowManager.toggleRecentApps(v2)
+   60 goto 68
+   61 v3 = 82
+   63 call PhoneWindowManager.triggerVirtualKeypress(v2,v3)
+   66 goto 68
+   68 return
+   70 table 1:+59 2:+53 3:+49 4:+40 5:+36 6:+30 7:+26 8:+16 9:+8 10:+4
+
+### Lcom/android/server/policy/PhoneWindowManager; registerShortcutKey(JLcom/android/internal/policy/IShortcutService;)V
+    0 get v0 PhoneWindowManager.mLock
+    3 get v1 PhoneWindowManager.mShortcutKeyServices
+    5 call LongSparseArray.get(v1,v3,v4)
+    8 v1 = result
+   11 if v1 eq 0 goto 32
+   13 call IShortcutService.asBinder(v1)
+   16 v1 = result
+   17 call IBinder.pingBinder(v1)
+   20 v1 = result
+   21 if v1 ne 0 goto 24
+   23 goto 32
+   24 v3 = new Landroid/os/RemoteException;
+   26 v4 = 'Key already exists.'
+   28 call RemoteException.<init>(v3,v4)
+   32 get v1 PhoneWindowManager.mShortcutKeyServices
+   34 call LongSparseArray.put(v1,v3,v4,v5)
+   38 return
+
+### Lcom/android/server/policy/PhoneWindowManager; sendSystemKeyToStatusBar(I)V
+    0 call PhoneWindowManager.getStatusBarService(v1)
+    3 v0 = result
+    4 if v0 eq 0 goto 11
+    6 call IStatusBarService.handleSystemKey(v0,v2)
+    9 goto 11
+   11 return
+
+### Lcom/android/server/policy/PhoneWindowManager; sendSystemKeyToStatusBarAsync(I)V
+    0 get v0 PhoneWindowManager.mHandler
+    2 v1 = 24
+    4 v2 = 0
+    5 call Handler.obtainMessage(v0,v1,v4,v2)
+    8 v4 = result
+    9 v0 = 1
+   10 call Message.setAsynchronous(v4,v0)
+   13 get v0 PhoneWindowManager.mHandler
+   15 call Handler.sendMessage(v0,v4)
+   18 return
+
+### Lcom/android/server/policy/PhoneWindowManager; setDismissImeOnBackKeyPressed(Z)V
+    0 put v1 PhoneWindowManager.mDismissImeOnBackKeyPressed
+    2 return
+
+### Lcom/android/server/policy/PhoneWindowManager; setKeyguardOccludedLw(ZZ)Z
+    0 get v0 PhoneWindowManager.mKeyguardOccluded
+    2 get v1 PhoneWindowManager.mKeyguardDelegate
+    4 call KeyguardServiceDelegate.isShowing(v1)
+    7 v1 = result
+    8 v2 = 1
+    9 v3 = 0
+   10 if v0 ne v5 goto 17
+   12 if v6 eq 0 goto 15
+   14 goto 17
+   16 goto 19
+   19 if v5 ne 0 goto 70
+   21 if v6 eq 0 goto 70
+   23 if v1 eq 0 goto 70
+   25 put v3 PhoneWindowManager.mKeyguardOccluded
+   27 get v5 PhoneWindowManager.mKeyguardDelegate
+   29 call KeyguardServiceDelegate.setOccluded(v5,v3,v2)
+   32 get v5 PhoneWindowManager.mStatusBar
+   34 if v5 eq 0 goto 69
+   36 get v5 PhoneWindowManager.mStatusBar
+   38 call WindowManagerPolicy$WindowState.getAttrs(v5)
+   41 v5 = result
+   42 get v6 WindowManager$LayoutParams.privateFlags
+   46 put v6 WindowManager$LayoutParams.privateFlags
+   48 get v5 PhoneWindowManager.mKeyguardDelegate
+   50 call KeyguardServiceDelegate.hasLockscreenWallpaper(v5)
+   53 v5 = result
+   54 if v5 ne 0 goto 69
+   56 get v5 PhoneWindowManager.mStatusBar
+   58 call WindowManagerPolicy$WindowState.getAttrs(v5)
+   61 v5 = result
+   62 get v6 WindowManager$LayoutParams.flags
+   64 v0 = 0x100000
+   67 put v6 WindowManager$LayoutParams.flags
+   69 return v2
+   70 if v5 eq 0 goto 114
+   72 if v6 eq 0 goto 114
+   74 if v1 eq 0 goto 114
+   76 put v2 PhoneWindowManager.mKeyguardOccluded
+   78 get v5 PhoneWindowManager.mKeyguardDelegate
+   80 call KeyguardServiceDelegate.setOccluded(v5,v2,v3)
+   83 get v5 PhoneWindowManager.mStatusBar
+   85 if v5 eq 0 goto 113
+   87 get v5 PhoneWindowManager.mStatusBar
+   89 call WindowManagerPolicy$WindowState.getAttrs(v5)
+   92 v5 = result
+   93 get v6 WindowManager$LayoutParams.privateFlags
+   97 put v6 WindowManager$LayoutParams.privateFlags
+   99 get v5 PhoneWindowManager.mStatusBar
+  101 call WindowManagerPolicy$WindowState.getAttrs(v5)
+  104 v5 = result
+  105 get v6 WindowManager$LayoutParams.flags
+  107 v0 = -1048577
+  111 put v6 WindowManager$LayoutParams.flags
+  113 return v2
+  114 if v6 eq 0 goto 124
+  116 put v5 PhoneWindowManager.mKeyguardOccluded
+  118 get v6 PhoneWindowManager.mKeyguardDelegate
+  120 call KeyguardServiceDelegate.setOccluded(v6,v5,v3)
+  123 return v3
+  124 return v3
+
+### Lcom/android/server/policy/PhoneWindowManager; setNavBarVirtualKeyHapticFeedbackEnabledLw(Z)V
+    0 put v1 PhoneWindowManager.mNavBarVirtualKeyHapticFeedbackEnabled
+    2 return
+
+### Lcom/android/server/policy/PhoneWindowManager; shouldBeHiddenByKeyguard(Lcom/android/server/policy/WindowManagerPolicy$WindowState;Lcom/android/server/policy/WindowManagerPolicy$WindowState;)Z
+    0 call WindowManagerPolicy$WindowState.getAppToken(v7)
+    3 v0 = result
+    4 v1 = 0
+    5 if v0 eq 0 goto 8
+    7 return v1
+    8 call WindowManagerPolicy$WindowState.getAttrs(v7)
+   11 v0 = result
+   12 v2 = 0x80000
+   14 v3 = 1
+   15 if v8 eq 0 goto 40
+   17 call WindowManagerPolicy$WindowState.isVisibleLw(v8)
+   20 v4 = result
+   21 if v4 eq 0 goto 40
+   23 call WindowManagerPolicy$WindowState.getAttrs(v8)
+   26 v4 = result
+   27 get v4 WindowManager$LayoutParams.flags
+   30 if v4 ne 0 goto 38
+   32 call PhoneWindowManager.canBeHiddenByKeyguardLw(v6,v8)
+   35 v4 = result
+   36 if v4 ne 0 goto 40
+   39 goto 42
+   42 call WindowManagerPolicy$WindowState.isInputMethodWindow(v7)
+   45 v5 = result
+   46 if v5 ne 0 goto 50
+   48 if v8 ne v6 goto 54
+   50 if v4 eq 0 goto 54
+   53 goto 56
+   56 call PhoneWindowManager.isKeyguardLocked(v6)
+   59 v4 = result
+   60 if v4 eq 0 goto 84
+   62 call PhoneWindowManager.isKeyguardOccluded(v6)
+   65 v4 = result
+   66 if v4 eq 0 goto 84
+   68 get v4 WindowManager$LayoutParams.flags
+   71 if v2 ne 0 goto 82
+   73 get v2 WindowManager$LayoutParams.privateFlags
+   77 if v2 eq 0 goto 80
+   79 goto 82
+   81 goto 83
+   84 call PhoneWindowManager.isKeyguardLocked(v6)
+   87 v2 = result
+   88 get v0 WindowManager$LayoutParams.type
+   90 v4 = 2034
+   92 if v0 ne v4 goto 105
+   94 get v0 PhoneWindowManager.mWindowManagerInternal
+   96 v4 = 3
+   97 call WindowManagerInternal.isStackVisible(v0,v4)
+  100 v0 = result
+  101 if v0 ne 0 goto 105
+  104 goto 107
+  107 call WindowManagerPolicy$WindowState.isInputMethodWindow(v7)
+  110 v4 = result
+  111 if v4 eq 0 goto 123
+  113 get v4 PhoneWindowManager.mAodShowing
+  115 if v4 ne 0 goto 121
+  117 get v4 PhoneWindowManager.mWindowManagerDrawComplete
+  119 if v4 ne 0 goto 123
+  122 goto 125
+  125 if v2 eq 0 goto 135
+  127 if v8 ne 0 goto 135
+  129 call WindowManagerPolicy$WindowState.getDisplayId(v7)
+  132 v7 = result
+  133 if v7 eq 0 goto 141
+  135 if v0 ne 0 goto 141
+  137 if v4 eq 0 goto 140
+  139 goto 141
+  140 goto 142
+  142 return v1
+
+### Lcom/android/server/policy/PhoneWindowManager; startActivityAsUser(Landroid/content/Intent;Landroid/os/UserHandle;)V
+    0 call PhoneWindowManager.isUserSetupComplete(v2)
+    3 v0 = result
+    4 if v0 eq 0 goto 12
+    6 get v0 PhoneWindowManager.mContext
+    8 call Context.startActivityAsUser(v0,v3,v4)
+   11 goto 34
+   12 v4 = 'WindowManager'
+   14 v0 = new Ljava/lang/StringBuilder;
+   16 call StringBuilder.<init>(v0)
+   19 v1 = 'Not starting activity because user setup is in progress: '
+   21 call StringBuilder.append(v0,v1)
+   24 call StringBuilder.append(v0,v3)
+   27 call StringBuilder.toString(v0)
+   30 v3 = result
+   31 call Slog.i(v4,v3)
+   34 return
+
+### Lcom/android/server/policy/PhoneWindowManager; startDockOrHome(ZZ)V
+    0 call ActivityManager.getService()
+    3 v0 = result
+    4 call IActivityManager.stopAppSwitches(v0)
+    7 goto 9
+    9 v0 = 'homekey'
+   11 call PhoneWindowManager.sendCloseSystemWindows(v1,v0)
+   14 if v3 eq 0 goto 19
+   16 call PhoneWindowManager.awakenDreams()
+   19 call PhoneWindowManager.createHomeDockIntent(v1)
+   22 v3 = result
+   23 if v3 eq 0 goto 42
+   25 if v2 eq 0 goto 35
+   27 v0 = 'android.intent.extra.FROM_HOME_KEY'
+   29 call Intent.putExtra(v3,v0,v2)
+   32 goto 35
+   34 goto 41
+   35 get v0 UserHandle.CURRENT
+   37 call PhoneWindowManager.startActivityAsUser(v1,v3,v0)
+   40 return
+   42 if v2 eq 0 goto 57
+   44 v3 = new Landroid/content/Intent;
+   46 get v0 PhoneWindowManager.mHomeIntent
+   48 call Intent.<init>(v3,v0)
+   51 v0 = 'android.intent.extra.FROM_HOME_KEY'
+   53 call Intent.putExtra(v3,v0,v2)
+   56 goto 59
+   57 get v3 PhoneWindowManager.mHomeIntent
+   59 get v2 UserHandle.CURRENT
+   61 call PhoneWindowManager.startActivityAsUser(v1,v3,v2)
+   64 return
+
+### Lcom/android/server/policy/PhoneWindowManager; startKeyguardExitAnimation(JJ)V
+    0 get v0 PhoneWindowManager.mKeyguardDelegate
+    2 if v0 eq 0 goto 9
+    4 get v0 PhoneWindowManager.mKeyguardDelegate
+    6 call KeyguardServiceDelegate.startKeyguardExitAnimation(v0,v2,v3,v4,v5)
+    9 return
+
+### Lcom/android/server/policy/PhoneWindowManager; startedGoingToSleep(I)V
+    0 v0 = 1
+    1 put v0 PhoneWindowManager.mGoingToSleep
+    3 put v0 PhoneWindowManager.mRequestedOrGoingToSleep
+    5 get v0 PhoneWindowManager.mKeyguardDelegate
+    7 if v0 eq 0 goto 14
+    9 get v0 PhoneWindowManager.mKeyguardDelegate
+   11 call KeyguardServiceDelegate.onStartedGoingToSleep(v0,v2)
+   14 return
+
+### Lcom/android/server/policy/PhoneWindowManager; startedWakingUp()V
+    0 v0 = 1
+    1 v1 = 70000
+    4 call EventLog.writeEvent(v1,v0)
+    7 get v1 PhoneWindowManager.mLock
+   10 put v0 PhoneWindowManager.mAwake
+   12 call PhoneWindowManager.updateWakeGestureListenerLp(v2)
+   15 call PhoneWindowManager.updateOrientationListenerLp(v2)
+   18 call PhoneWindowManager.updateLockScreenTimeout(v2)
+   22 get v0 PhoneWindowManager.mKeyguardDelegate
+   24 if v0 eq 0 goto 31
+   26 get v0 PhoneWindowManager.mKeyguardDelegate
+   28 call KeyguardServiceDelegate.onStartedWakingUp(v0)
+   31 return
+
+### Lcom/android/server/policy/PhoneWindowManager; toggleKeyboardShortcutsMenu(I)V
+    0 call PhoneWindowManager.getStatusBarManagerInternal(v1)
+    3 v0 = result
+    4 if v0 eq 0 goto 9
+    6 call StatusBarManagerInternal.toggleKeyboardShortcutsMenu(v0,v2)
+    9 return
+
+### Lcom/android/server/policy/PhoneWindowManager; triggerVirtualKeypress(I)V
+    0 call InputManager.getInstance()
+    3 v0 = result
+    4 call SystemClock.uptimeMillis()
+    7 v4 = result
+    8 v14 = new Landroid/view/KeyEvent;
+   10 v6 = 0
+   11 v8 = 0
+   12 v9 = 0
+   13 v10 = -1
+   14 v11 = 0
+   15 v12 = 8
+   17 v13 = 257
+   23 call KeyEvent.<init>(v1..v13)
+   26 v1 = 1
+   27 call KeyEvent.changeAction(v14,v1)
+   30 v1 = result
+   31 v2 = 0
+   32 call InputManager.injectInputEvent(v0,v14,v2)
+   35 call InputManager.injectInputEvent(v0,v1,v2)
+   38 return
+
+### Lcom/android/server/policy/PhoneWindowManager; updateKeyAssignments()V
+    0 get v0 PhoneWindowManager.mDeviceHardwareKeys
+    2 get v1 PhoneWindowManager.mForceNavbar
+    4 v2 = 0
+    5 v3 = 1
+    6 if v1 ne v3 goto 10
+   12 if v1 eq 0 goto 16
+   15 goto 18
+   20 if v4 eq 0 goto 24
+   23 goto 26
+   28 if v0 eq 0 goto 32
+   31 goto 34
+   34 get v5 PhoneWindowManager.mContext
+   36 call Context.getContentResolver(v5)
+   39 v5 = result
+   40 get v6 PhoneWindowManager.mContext
+   42 call Context.getResources(v6)
+   45 v6 = result
+   46 get v7 DeviceKeysConstants$Action.MENU
+   48 put v7 PhoneWindowManager.mMenuPressAction
+   50 v7 = 1057488905
+   53 call Resources.getInteger(v6,v7)
+   56 v7 = result
+   57 call DeviceKeysConstants$Action.fromIntSafe(v7)
+   60 v7 = result
+   61 put v7 PhoneWindowManager.mMenuLongPressAction
+   63 get v7 PhoneWindowManager.mMenuLongPressAction
+   65 get v8 DeviceKeysConstants$Action.NOTHING
+   67 if v7 ne v8 goto 77
+   69 if v1 eq 0 goto 77
+   71 if v4 ne 0 goto 77
+   73 get v7 DeviceKeysConstants$Action.SEARCH
+   75 put v7 PhoneWindowManager.mMenuLongPressAction
+   77 get v7 DeviceKeysConstants$Action.SEARCH
+   79 put v7 PhoneWindowManager.mAssistPressAction
+   81 get v7 DeviceKeysConstants$Action.VOICE_SEARCH
+   83 put v7 PhoneWindowManager.mAssistLongPressAction
+   85 get v7 DeviceKeysConstants$Action.APP_SWITCH
+   87 put v7 PhoneWindowManager.mAppSwitchPressAction
+   89 v7 = 1057488903
+   92 call Resources.getInteger(v6,v7)
+   95 v7 = result
+   96 call DeviceKeysConstants$Action.fromIntSafe(v7)
+   99 v7 = result
+  100 put v7 PhoneWindowManager.mAppSwitchLongPressAction
+  102 v7 = 1057488904
+  105 call Resources.getInteger(v6,v7)
+  108 v7 = result
+  109 call DeviceKeysConstants$Action.fromIntSafe(v7)
+  112 v7 = result
+  113 put v7 PhoneWindowManager.mHomeLongPressAction
+  115 get v7 PhoneWindowManager.mHomeLongPressAction
+  117 call DeviceKeysConstants$Action.ordinal(v7)
+  120 v7 = result
+  121 get v8 DeviceKeysConstants$Action.SLEEP
+  123 call DeviceKeysConstants$Action.ordinal(v8)
+  126 v8 = result
+  127 if v7 le v8 goto 133
+  129 get v7 DeviceKeysConstants$Action.NOTHING
+  131 put v7 PhoneWindowManager.mHomeLongPressAction
+  133 v7 = 1057488902
+  136 call Resources.getInteger(v6,v7)
+  139 v7 = result
+  140 call DeviceKeysConstants$Action.fromIntSafe(v7)
+  143 v7 = result
+  144 put v7 PhoneWindowManager.mHomeDoubleTapAction
+  146 get v7 PhoneWindowManager.mHomeDoubleTapAction
+  148 call DeviceKeysConstants$Action.ordinal(v7)
+  151 v7 = result
+  152 get v8 DeviceKeysConstants$Action.SLEEP
+  154 call DeviceKeysConstants$Action.ordinal(v8)
+  157 v8 = result
+  158 if v7 le v8 goto 164
+  160 get v7 DeviceKeysConstants$Action.NOTHING
+  162 put v7 PhoneWindowManager.mHomeDoubleTapAction
+  164 v7 = 'key_home_long_press_action'
+  166 get v8 PhoneWindowManager.mHomeLongPressAction
+  168 call DeviceKeysConstants$Action.fromSettings(v5,v7,v8)
+  171 v7 = result
+  172 put v7 PhoneWindowManager.mHomeLongPressAction
+  174 v7 = 'key_home_double_tap_action'
+  176 get v8 PhoneWindowManager.mHomeDoubleTapAction
+  178 call DeviceKeysConstants$Action.fromSettings(v5,v7,v8)
+  181 v7 = result
+  182 put v7 PhoneWindowManager.mHomeDoubleTapAction
+  184 if v1 eq 0 goto 206
+  186 v1 = 'key_menu_action'
+  188 get v7 PhoneWindowManager.mMenuPressAction
+  190 call DeviceKeysConstants$Action.fromSettings(v5,v1,v7)
+  193 v1 = result
+  194 put v1 PhoneWindowManager.mMenuPressAction
+  196 v1 = 'key_menu_long_press_action'
+  198 get v7 PhoneWindowManager.mMenuLongPressAction
+  200 call DeviceKeysConstants$Action.fromSettings(v5,v1,v7)
+  203 v1 = result
+  204 put v1 PhoneWindowManager.mMenuLongPressAction
+  206 if v4 eq 0 goto 228
+  208 v1 = 'key_assist_action'
+  210 get v4 PhoneWindowManager.mAssistPressAction
+  212 call DeviceKeysConstants$Action.fromSettings(v5,v1,v4)
+  215 v1 = result
+  216 put v1 PhoneWindowManager.mAssistPressAction
+  218 v1 = 'key_assist_long_press_action'
+  220 get v4 PhoneWindowManager.mAssistLongPressAction
+  222 call DeviceKeysConstants$Action.fromSettings(v5,v1,v4)
+  225 v1 = result
+  226 put v1 PhoneWindowManager.mAssistLongPressAction
+  228 if v0 eq 0 goto 240
+  230 v0 = 'key_app_switch_action'
+  232 get v1 PhoneWindowManager.mAppSwitchPressAction
+  234 call DeviceKeysConstants$Action.fromSettings(v5,v0,v1)
+  237 v0 = result
+  238 put v0 PhoneWindowManager.mAppSwitchPressAction
+  240 v0 = 'key_app_switch_long_press_action'
+  242 get v1 PhoneWindowManager.mAppSwitchLongPressAction
+  244 call DeviceKeysConstants$Action.fromSettings(v5,v0,v1)
+  247 v0 = result
+  248 put v0 PhoneWindowManager.mAppSwitchLongPressAction
+  250 put v2 PhoneWindowManager.mShortPressOnWindowBehavior
+  252 get v0 PhoneWindowManager.mContext
+  254 call Context.getPackageManager(v0)
+  257 v0 = result
+  258 v1 = 'android.software.picture_in_picture'
+  260 call PackageManager.hasSystemFeature(v0,v1)
+  263 v0 = result
+  264 if v0 eq 0 goto 268
+  266 put v3 PhoneWindowManager.mShortPressOnWindowBehavior
+  268 v0 = 17694825
+  271 call Resources.getInteger(v6,v0)
+  274 v0 = result
+  275 put v0 PhoneWindowManager.mNavBarOpacityMode
+  277 return
+
+### Lcom/android/server/policy/PhoneWindowManager; updateSettings()V
+    0 get v0 PhoneWindowManager.mContext
+    2 call Context.getContentResolver(v0)
+    5 v0 = result
+    7 get v1 PhoneWindowManager.mContext
+    9 call Context.getResources(v1)
+   12 v1 = result
+   13 v2 = 1057488900
+   16 call Resources.getInteger(v1,v2)
+   19 v1 = result
+   20 get v2 PhoneWindowManager.mLock
+   23 v3 = 'end_button_behavior'
+   25 v4 = 2
+   26 v5 = -2
+   27 call Settings$System.getIntForUser(v0,v3,v4,v5)
+   30 v3 = result
+   31 put v3 PhoneWindowManager.mEndcallBehavior
+   33 v3 = 'incall_power_button_behavior'
+   35 v6 = 1
+   36 call Settings$Secure.getIntForUser(v0,v3,v6,v5)
+   39 v3 = result
+   40 put v3 PhoneWindowManager.mIncallPowerBehavior
+   42 v3 = 'incall_back_button_behavior'
+   44 v7 = 0
+   45 call Settings$Secure.getIntForUser(v0,v3,v7,v5)
+   48 v3 = result
+   49 put v3 PhoneWindowManager.mIncallBackBehavior
+   51 v3 = 'ring_home_button_behavior'
+   54 call LineageSettings$Secure.getIntForUser(v0,v3,v6,v5)
+   57 v3 = result
+   58 put v3 PhoneWindowManager.mRingHomeBehavior
+   60 v3 = 'system_navigation_keys_enabled'
+   63 call Settings$Secure.getIntForUser(v0,v3,v7,v5)
+   66 v3 = result
+   67 if v3 ne v6 goto 71
+   70 goto 72
+   72 put v3 PhoneWindowManager.mSystemNavigationKeysEnabled
+   74 v3 = 'volume_hush_gesture'
+   77 call Settings$Secure.getIntForUser(v0,v3,v7,v5)
+   80 v3 = result
+   81 put v3 PhoneWindowManager.mRingerToggleChord
+   83 get v3 PhoneWindowManager.mContext
+   85 call Context.getResources(v3)
+   88 v3 = result
+   89 v8 = 17957079
+   92 call Resources.getBoolean(v3,v8)
+   95 v3 = result
+   96 if v3 ne 0 goto 100
+   98 put v7 PhoneWindowManager.mRingerToggleChord
+  100 v3 = 'show_rotation_suggestions'
+  103 call Settings$Secure.getIntForUser(v0,v3,v6,v5)
+  106 v3 = result
+  107 get v8 PhoneWindowManager.mShowRotationSuggestions
+  109 if v8 eq v3 goto 116
+  111 put v3 PhoneWindowManager.mShowRotationSuggestions
+  113 call PhoneWindowManager.updateOrientationListenerLp(v9)
+  116 v3 = 'torch_long_press_power_gesture'
+  119 call LineageSettings$System.getIntForUser(v0,v3,v7,v5)
+  122 v3 = result
+  123 if v3 ne v6 goto 127
+  126 goto 128
+  128 put v3 PhoneWindowManager.mTorchLongPressPowerEnabled
+  130 v3 = 'torch_long_press_power_timeout'
+  133 call LineageSettings$System.getIntForUser(v0,v3,v7,v5)
+  136 v3 = result
+  137 put v3 PhoneWindowManager.mTorchTimeout
+  139 v3 = 'home_wake_screen'
+  141 call LineageSettings$System.getIntForUser(v0,v3,v6,v5)
+  144 v3 = result
+  145 if v3 ne v6 goto 153
+  149 if v3 eq 0 goto 153
+  152 goto 154
+  154 put v3 PhoneWindowManager.mHomeWakeScreen
+  156 v3 = 'back_wake_screen'
+  158 call LineageSettings$System.getIntForUser(v0,v3,v7,v5)
+  161 v3 = result
+  162 if v3 ne v6 goto 170
+  166 if v3 eq 0 goto 170
+  169 goto 171
+  171 put v3 PhoneWindowManager.mBackWakeScreen
+  173 v3 = 'menu_wake_screen'
+  175 call LineageSettings$System.getIntForUser(v0,v3,v7,v5)
+  178 v3 = result
+  179 if v3 ne v6 goto 187
+  183 if v3 eq 0 goto 187
+  186 goto 188
+  188 put v3 PhoneWindowManager.mMenuWakeScreen
+  190 v3 = 'assist_wake_screen'
+  192 call LineageSettings$System.getIntForUser(v0,v3,v7,v5)
+  195 v3 = result
+  196 if v3 ne v6 goto 204
+  200 if v3 eq 0 goto 204
+  203 goto 205
+  205 put v3 PhoneWindowManager.mAssistWakeScreen
+  207 v3 = 'app_switch_wake_screen'
+  209 call LineageSettings$System.getIntForUser(v0,v3,v7,v5)
+  212 v3 = result
+  213 if v3 ne v6 goto 221
+  217 if v3 eq 0 goto 221
+  220 goto 222
+  222 put v3 PhoneWindowManager.mAppSwitchWakeScreen
+  224 v3 = 'volume_wake_screen'
+  227 call LineageSettings$System.getIntForUser(v0,v3,v7,v5)
+  230 v3 = result
+  231 if v3 ne v6 goto 239
+  235 if v3 eq 0 goto 239
+  238 goto 240
+  240 put v3 PhoneWindowManager.mVolumeWakeScreen
+  242 v3 = 'volume_answer_call'
+  245 call LineageSettings$System.getIntForUser(v0,v3,v7,v5)
+  248 v3 = result
+  249 if v3 ne v6 goto 257
+  253 if v3 eq 0 goto 257
+  256 goto 258
+  258 put v3 PhoneWindowManager.mVolumeAnswerCall
+  260 v3 = 'kill_app_longpress_back'
+  262 call LineageSettings$Secure.getInt(v0,v3,v7)
+  265 v3 = result
+  266 if v3 ne v6 goto 270
+  269 goto 271
+  271 put v3 PhoneWindowManager.mKillAppLongpressBack
+  273 v3 = 'camera_wake_screen'
+  275 call LineageSettings$System.getIntForUser(v0,v3,v7,v5)
+  278 v3 = result
+  279 v8 = 32
+  281 if v3 ne v6 goto 288
+  284 if v1 eq 0 goto 288
+  287 goto 289
+  289 put v1 PhoneWindowManager.mCameraWakeScreen
+  291 v1 = 'camera_sleep_on_release'
+  293 call LineageSettings$System.getIntForUser(v0,v1,v7,v5)
+  296 v1 = result
+  297 if v1 ne v6 goto 301
+  300 goto 302
+  302 put v1 PhoneWindowManager.mCameraSleepOnRelease
+  304 v1 = 'camera_launch'
+  306 call LineageSettings$System.getIntForUser(v0,v1,v7,v5)
+  309 v1 = result
+  310 if v1 ne v6 goto 314
+  313 goto 315
+  315 put v1 PhoneWindowManager.mCameraLaunch
+  317 v1 = 'wake_gesture_enabled'
+  320 call Settings$Secure.getIntForUser(v0,v1,v7,v5)
+  323 v1 = result
+  324 if v1 eq 0 goto 328
+  327 goto 330
+  330 get v3 PhoneWindowManager.mWakeGestureEnabledSetting
+  332 if v3 eq v1 goto 339
+  334 put v1 PhoneWindowManager.mWakeGestureEnabledSetting
+  336 call PhoneWindowManager.updateWakeGestureListenerLp(v9)
+  339 v1 = 'force_show_navbar'
+  341 call LineageSettings$System.getIntForUser(v0,v1,v7,v5)
+  344 v1 = result
+  345 get v3 PhoneWindowManager.mForceNavbar
+  347 if v1 eq v3 goto 385
+  349 put v1 PhoneWindowManager.mForceNavbar
+  351 get v1 PhoneWindowManager.mLineageHardware
+  353 call LineageHardwareManager.isSupported(v1,v8)
+  356 v1 = result
+  357 if v1 eq 0 goto 371
+  359 get v1 PhoneWindowManager.mLineageHardware
+  361 get v3 PhoneWindowManager.mForceNavbar
+  363 if v3 ne v6 goto 367
+  366 goto 368
+  368 call LineageHardwareManager.set(v1,v8,v3)
+  371 get v1 PhoneWindowManager.mNeedsNavigationBar
+  373 if v1 ne 0 goto 382
+  375 get v1 PhoneWindowManager.mForceNavbar
+  377 if v1 ne v6 goto 380
+  379 goto 382
+  381 goto 383
+  383 put v1 PhoneWindowManager.mHasNavigationBar
+  385 call PhoneWindowManager.updateKeyAssignments(v9)
+  388 v1 = 'user_rotation'
+  391 call Settings$System.getIntForUser(v0,v1,v7,v5)
+  394 v1 = result
+  395 get v3 PhoneWindowManager.mUserRotation
+  397 if v3 eq v1 goto 404
+  399 put v1 PhoneWindowManager.mUserRotation
+  403 goto 405
+  405 v3 = 'accelerometer_rotation'
+  407 call Settings$System.getIntForUser(v0,v3,v7,v5)
+  410 v3 = result
+  411 if v3 eq 0 goto 416
+  415 goto 418
+  418 get v8 PhoneWindowManager.mUserRotationMode
+  420 if v8 eq v3 goto 429
+  422 put v3 PhoneWindowManager.mUserRotationMode
+  425 call PhoneWindowManager.updateOrientationListenerLp(v9)
+  429 v3 = 'accelerometer_rotation_angles'
+  431 v8 = -1
+  432 call Settings$System.getInt(v0,v3,v8)
+  435 v3 = result
+  436 put v3 PhoneWindowManager.mUserRotationAngles
+  438 get v3 PhoneWindowManager.mSystemReady
+  440 if v3 eq 0 goto 465
+  442 v3 = 'pointer_location'
+  444 call Settings$System.getIntForUser(v0,v3,v7,v5)
+  447 v3 = result
+  448 get v8 PhoneWindowManager.mPointerLocationMode
+  450 if v8 eq v3 goto 465
+  452 put v3 PhoneWindowManager.mPointerLocationMode
+  454 get v8 PhoneWindowManager.mHandler
+  456 if v3 eq 0 goto 461
+  460 goto 462
+  462 call Handler.sendEmptyMessage(v8,v4)
+  465 v3 = 'screen_off_timeout'
+  468 call Settings$System.getIntForUser(v0,v3,v7,v5)
+  471 v3 = result
+  472 put v3 PhoneWindowManager.mLockScreenTimeout
+  474 v3 = 'default_input_method'
+  476 call Settings$Secure.getStringForUser(v0,v3,v5)
+  479 v0 = result
+  480 if v0 eq 0 goto 490
+  482 call String.length(v0)
+  485 v0 = result
+  486 if v0 le 0 goto 490
+  489 goto 491
+  491 get v0 PhoneWindowManager.mHasSoftInput
+  493 if v0 eq v7 goto 499
+  495 put v7 PhoneWindowManager.mHasSoftInput
+  499 get v0 PhoneWindowManager.mImmersiveModeConfirmation
+  501 if v0 eq 0 goto 510
+  503 get v0 PhoneWindowManager.mImmersiveModeConfirmation
+  505 get v3 PhoneWindowManager.mCurrentUserId
+  507 call ImmersiveModeConfirmation.loadSetting(v0,v3)
+  511 get v0 PhoneWindowManager.mWindowManagerFuncs
+  513 call WindowManagerPolicy$WindowManagerFuncs.getWindowManagerLock(v0)
+  516 v0 = result
+  518 get v2 PhoneWindowManager.mContext
+  520 call WindowManagerPolicyControl.reloadFromSetting(v2)
+  524 if v1 eq 0 goto 529
+  526 call PhoneWindowManager.updateRotation(v9,v6)
+  529 return
+
+### Lcom/android/server/policy/PhoneWindowManager; wakeUpFromPowerKey(J)V
+    0 get v0 PhoneWindowManager.mAllowTheaterModeWakeFromPowerKey
+    2 v1 = 'android.policy:POWER'
+    4 call PhoneWindowManager.wakeUp(v2,v3,v4,v0,v1)
+    7 return
+

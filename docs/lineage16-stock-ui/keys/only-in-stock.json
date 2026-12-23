@@ -1,0 +1,21 @@
+{
+ "Lcom/android/server/policy/PhoneWindowManager;": [
+  "startApp(Ljava/lang/String;Ljava/lang/String;)V",
+  "startKodiApp()V",
+  "startTvApp()V",
+  "startTvSettings()V",
+  "whichPowerKeyDefinition()I"
+ ],
+ "Lcom/android/server/policy/PhoneWindowManager$12;": [
+  "run()V"
+ ],
+ "Lcom/android/server/policy/PhoneWindowManager$13;": [
+  "onReceive(Landroid/content/Context;Landroid/content/Intent;)V"
+ ],
+ "Lcom/android/server/policy/PhoneWindowManager$14;": [
+  "onReceive(Landroid/content/Context;Landroid/content/Intent;)V"
+ ],
+ "Lcom/android/server/policy/PhoneWindowManager$17;": [
+  "run()V"
+ ]
+}

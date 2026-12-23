@@ -1,0 +1,513 @@
+## system:/framework/framework-res.apk res/xml/global_keys.xml (exit 0)
+E: global_keys (line=28)
+  A: version=1
+
+## system:/framework/framework-res.apk res/xml/bookmarks.xml (exit 0)
+E: bookmarks (line=34)
+    E: bookmark (line=35)
+      A: category="android.intent.category.APP_CALCULATOR" (Raw: "android.intent.category.APP_CALCULATOR")
+      A: shortcut="a" (Raw: "a")
+    E: bookmark (line=38)
+      A: category="android.intent.category.APP_BROWSER" (Raw: "android.intent.category.APP_BROWSER")
+      A: shortcut="b" (Raw: "b")
+    E: bookmark (line=41)
+      A: category="android.intent.category.APP_CONTACTS" (Raw: "android.intent.category.APP_CONTACTS")
+      A: shortcut="c" (Raw: "c")
+    E: bookmark (line=44)
+      A: category="android.intent.category.APP_EMAIL" (Raw: "android.intent.category.APP_EMAIL")
+      A: shortcut="e" (Raw: "e")
+    E: bookmark (line=47)
+      A: category="android.intent.category.APP_CALENDAR" (Raw: "android.intent.category.APP_CALENDAR")
+      A: shortcut="l" (Raw: "l")
+    E: bookmark (line=50)
+      A: category="android.intent.category.APP_MAPS" (Raw: "android.intent.category.APP_MAPS")
+      A: shortcut="m" (Raw: "m")
+    E: bookmark (line=53)
+      A: category="android.intent.category.APP_MUSIC" (Raw: "android.intent.category.APP_MUSIC")
+      A: shortcut="p" (Raw: "p")
+    E: bookmark (line=56)
+      A: category="android.intent.category.APP_MESSAGING" (Raw: "android.intent.category.APP_MESSAGING")
+      A: shortcut="s" (Raw: "s")
+
+## lineage:/framework/framework-res.apk res/xml/global_keys.xml (exit 0)
+E: global_keys (line=28)
+  A: version=1
+
+## lineage:/framework/framework-res.apk res/xml/bookmarks.xml (exit 0)
+E: bookmarks (line=34)
+    E: bookmark (line=35)
+      A: category="android.intent.category.APP_CALCULATOR" (Raw: "android.intent.category.APP_CALCULATOR")
+      A: shortcut="a" (Raw: "a")
+    E: bookmark (line=38)
+      A: category="android.intent.category.APP_BROWSER" (Raw: "android.intent.category.APP_BROWSER")
+      A: shortcut="b" (Raw: "b")
+    E: bookmark (line=41)
+      A: category="android.intent.category.APP_CONTACTS" (Raw: "android.intent.category.APP_CONTACTS")
+      A: shortcut="c" (Raw: "c")
+    E: bookmark (line=44)
+      A: category="android.intent.category.APP_EMAIL" (Raw: "android.intent.category.APP_EMAIL")
+      A: shortcut="e" (Raw: "e")
+    E: bookmark (line=47)
+      A: category="android.intent.category.APP_CALENDAR" (Raw: "android.intent.category.APP_CALENDAR")
+      A: shortcut="l" (Raw: "l")
+    E: bookmark (line=50)
+      A: category="android.intent.category.APP_MAPS" (Raw: "android.intent.category.APP_MAPS")
+      A: shortcut="m" (Raw: "m")
+    E: bookmark (line=53)
+      A: category="android.intent.category.APP_MUSIC" (Raw: "android.intent.category.APP_MUSIC")
+      A: shortcut="p" (Raw: "p")
+    E: bookmark (line=56)
+      A: category="android.intent.category.APP_MESSAGING" (Raw: "android.intent.category.APP_MESSAGING")
+      A: shortcut="s" (Raw: "s")
+
+## lineage:/overlay/treble-overlay-NightMode.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-NightMode.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-asus-zenfone5.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-asus-zenfone5.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-asus-zenfone5z.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-asus-zenfone5z.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-asus-zenfonelivel1za550kl.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-asus-zenfonelivel1za550kl.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-bq-jeice.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-bq-jeice.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-caf-ims.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-caf-ims.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-devinputjack.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-devinputjack.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-htc-exodus1.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-htc-exodus1.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-htc-u12plus.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-htc-u12plus.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-ANE.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-ANE.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-ATU.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-ATU.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-AUM.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-AUM.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-BKL.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-BKL.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-BND.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-BND.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-CLT.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-CLT.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-DUK.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-DUK.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-EML.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-EML.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-LLD.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-LLD.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-PRA.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-PRA.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-RNE.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-RNE.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-STF.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-STF.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-VTR.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-VTR.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-WAS.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei-WAS.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-huawei.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lenovo-k5pro.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lenovo-k5pro.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lenovo-s5.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lenovo-s5.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lenovo-z5.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lenovo-z5.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lg-g7.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lg-g7.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lg-v40.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-lg-v40.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-e5plus.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-e5plus.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-g6.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-g6.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-g6play.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-g6play.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-g6plus.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-g6plus.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-g7power.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-moto-g7power.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-nokia-b2n.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-nokia-b2n.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-nokia-ctl.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-nokia-ctl.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-nokia-drg.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-nokia-drg.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-nubia-z17s.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-nubia-z17s.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-oneplus-op6.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-oneplus-op6.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-oneplus-op6t.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-oneplus-op6t.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-razer-cheryl.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-razer-cheryl.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-samsung-s10e.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-samsung-s10e.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-sharp-s2.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-sharp-s2.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-sony-XZ3.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-sony-XZ3.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-webview.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-webview.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-wifi5g.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-wifi5g.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi6x.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi6x.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8ee.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8ee.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8lite.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8lite.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8pro.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8pro.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8se.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi8se.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi9.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi9.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi9se.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mi9se.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mia2.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mia2.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mia2lite.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mia2lite.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mimax3.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mimax3.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mimix2s.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mimix2s.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mimix3.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mimix3.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mipad4.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-mipad4.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-miplay.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-miplay.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-pocof1.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-pocof1.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmi6.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmi6.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmi6a.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmi6a.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmi6pro.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmi6pro.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmi7onc.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmi7onc.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmigo.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmigo.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmik20pro.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmik20pro.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redminote5.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redminote5.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redminote6pro.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redminote6pro.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redminote7.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redminote7.apk res/xml/bookmarks.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmis2.apk res/xml/global_keys.xml (exit 1)
+
+## lineage:/overlay/treble-overlay-xiaomi-redmis2.apk res/xml/bookmarks.xml (exit 1)
+
+## droidlogic-res manifest
+N: android=http://schemas.android.com/apk/res/android (line=2)
+  E: manifest (line=2)
+    A: http://schemas.android.com/apk/res/android:sharedUserId(0x0101000b)="android.uid.system" (Raw: "android.uid.system")
+    A: http://schemas.android.com/apk/res/android:versionCode(0x0101021b)=28
+    A: http://schemas.android.com/apk/res/android:versionName(0x0101021c)="9" (Raw: "9")
+    A: http://schemas.android.com/apk/res/android:compileSdkVersion(0x01010572)=28
+    A: http://schemas.android.com/apk/res/android:compileSdkVersionCodename(0x01010573)="9" (Raw: "9")
+    A: package="com.droidlogic" (Raw: "com.droidlogic")
+    A: platformBuildVersionCode=28 (Raw: "28")
+    A: platformBuildVersionName=9 (Raw: "9")
+      E: uses-sdk (line=0)
+        A: http://schemas.android.com/apk/res/android:minSdkVersion(0x0101020c)=28
+        A: http://schemas.android.com/apk/res/android:targetSdkVersion(0x01010270)=28
+      E: permission-group (line=7)
+        A: http://schemas.android.com/apk/res/android:label(0x01010001)=@0x7f050001
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="droidlogic.permission-group.SYSTEM_CONTROL" (Raw: "droidlogic.permission-group.SYSTEM_CONTROL")
+        A: http://schemas.android.com/apk/res/android:description(0x01010020)=@0x7f050002
+      E: permission (line=12)
+        A: http://schemas.android.com/apk/res/android:label(0x01010001)=@0x7f050003
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="droidlogic.permission.SYSTEM_CONTROL" (Raw: "droidlogic.permission.SYSTEM_CONTROL")
+        A: http://schemas.android.com/apk/res/android:protectionLevel(0x01010009)=0x00000002
+        A: http://schemas.android.com/apk/res/android:permissionGroup(0x0101000a)="droidlogic.permission-group.SYSTEM_CONTROL" (Raw: "droidlogic.permission-group.SYSTEM_CONTROL")
+        A: http://schemas.android.com/apk/res/android:description(0x01010020)=@0x7f050004
+      E: protected-broadcast (line=19)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="droidlogic.intent.action.SYSTEM_CONTROL_EVENT" (Raw: "droidlogic.intent.action.SYSTEM_CONTROL_EVENT")
+      E: protected-broadcast (line=21)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidvold.action.MEDIA_REMOVED" (Raw: "com.droidvold.action.MEDIA_REMOVED")
+      E: protected-broadcast (line=22)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidvold.action.MEDIA_UNMOUNTED" (Raw: "com.droidvold.action.MEDIA_UNMOUNTED")
+      E: protected-broadcast (line=23)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidvold.action.MEDIA_CHECKING" (Raw: "com.droidvold.action.MEDIA_CHECKING")
+      E: protected-broadcast (line=24)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidvold.action.MEDIA_MOUNTED" (Raw: "com.droidvold.action.MEDIA_MOUNTED")
+      E: protected-broadcast (line=25)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidvold.action.MEDIA_BAD_REMOVAL" (Raw: "com.droidvold.action.MEDIA_BAD_REMOVAL")
+      E: protected-broadcast (line=26)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidvold.action.MEDIA_UNMOUNTABLE" (Raw: "com.droidvold.action.MEDIA_UNMOUNTABLE")
+      E: protected-broadcast (line=27)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidvold.action.MEDIA_EJECT" (Raw: "com.droidvold.action.MEDIA_EJECT")
+      E: uses-permission (line=29)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.INTERNET" (Raw: "android.permission.INTERNET")
+      E: uses-permission (line=30)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="droidlogic.permission.SYSTEM_CONTROL" (Raw: "droidlogic.permission.SYSTEM_CONTROL")
+      E: uses-permission (line=31)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.RECEIVE_BOOT_COMPLETED" (Raw: "android.permission.RECEIVE_BOOT_COMPLETED")
+      E: uses-permission (line=32)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.WRITE_SECURE_SETTINGS" (Raw: "android.permission.WRITE_SECURE_SETTINGS")
+      E: uses-permission (line=33)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.KILL_BACKGROUND_PROCESSES" (Raw: "android.permission.KILL_BACKGROUND_PROCESSES")
+      E: uses-permission (line=34)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.GET_TASKS" (Raw: "android.permission.GET_TASKS")
+      E: uses-permission (line=35)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.HDMI_CEC" (Raw: "android.permission.HDMI_CEC")
+      E: uses-permission (line=37)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.MANAGE_USERS" (Raw: "android.permission.MANAGE_USERS")
+      E: uses-permission (line=38)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.INTERACT_ACROSS_USERS_FULL" (Raw: "android.permission.INTERACT_ACROSS_USERS_FULL")
+      E: uses-permission (line=39)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.DISABLE_KEYGUARD" (Raw: "android.permission.DISABLE_KEYGUARD")
+      E: uses-permission (line=40)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.BLUETOOTH" (Raw: "android.permission.BLUETOOTH")
+      E: uses-permission (line=41)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.CONTROL_KEYGUARD" (Raw: "android.permission.CONTROL_KEYGUARD")
+      E: uses-permission (line=42)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.SET_TIME" (Raw: "android.permission.SET_TIME")
+      E: uses-permission (line=43)
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.BLUETOOTH_PRIVILEGED" (Raw: "android.permission.BLUETOOTH_PRIVILEGED")
+      E: application (line=45)
+        A: http://schemas.android.com/apk/res/android:label(0x01010001)=@0x7f050000
+        A: http://schemas.android.com/apk/res/android:icon(0x01010002)=@0x7f020000
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)=".DroidlogicApplication" (Raw: ".DroidlogicApplication")
+        A: http://schemas.android.com/apk/res/android:allowClearUserData(0x01010005)=false
+        A: http://schemas.android.com/apk/res/android:hasCode(0x0101000c)=true
+        A: http://schemas.android.com/apk/res/android:persistent(0x0101000d)=true
+        A: http://schemas.android.com/apk/res/android:killAfterRestore(0x0101029c)=false
+        A: http://schemas.android.com/apk/res/android:supportsRtl(0x010103af)=true
+        A: http://schemas.android.com/apk/res/android:directBootAware(0x01010505)=true
+          E: uses-library (line=55)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="droidlogic.software.core" (Raw: "droidlogic.software.core")
+          E: uses-library (line=56)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="droidlogic.tv.software.core" (Raw: "droidlogic.tv.software.core")
+          E: receiver (line=57)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.UsbCameraReceiver" (Raw: "com.droidlogic.UsbCameraReceiver")
+              E: intent-filter (line=58)
+                  E: action (line=59)
+                    A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.hardware.usb.action.USB_DEVICE_ATTACHED" (Raw: "android.hardware.usb.action.USB_DEVICE_ATTACHED")
+                  E: action (line=60)
+                    A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.hardware.usb.action.USB_DEVICE_DETACHED" (Raw: "android.hardware.usb.action.USB_DEVICE_DETACHED")
+          E: service (line=64)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.Optimization" (Raw: "com.droidlogic.Optimization")
+          E: service (line=65)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.NtpService" (Raw: "com.droidlogic.NtpService")
+          E: service (line=66)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.NetflixService" (Raw: "com.droidlogic.NetflixService")
+          E: service (line=67)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.DialogBluetoothService" (Raw: "com.droidlogic.DialogBluetoothService")
+          E: service (line=68)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.EsmService" (Raw: "com.droidlogic.EsmService")
+          E: service (line=69)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.DDRBandwidthService" (Raw: "com.droidlogic.DDRBandwidthService")
+          E: service (line=70)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.DroidLogicEarcService" (Raw: "com.droidlogic.DroidLogicEarcService")
+          E: service (line=71)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.OneTouchPlayService" (Raw: "com.droidlogic.OneTouchPlayService")
+          E: service (line=72)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.NetworkSwitchService" (Raw: "com.droidlogic.NetworkSwitchService")
+          E: service (line=73)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.DroidLogicPowerService" (Raw: "com.droidlogic.DroidLogicPowerService")
+          E: service (line=74)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.PrebuiltChannelsService" (Raw: "com.droidlogic.PrebuiltChannelsService")
+            A: http://schemas.android.com/apk/res/android:enabled(0x0101000e)=true
+            A: http://schemas.android.com/apk/res/android:exported(0x01010010)=true
+              E: intent-filter (line=77)
+                  E: action (line=78)
+                    A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.PrebuiltChannelsService" (Raw: "com.droidlogic.PrebuiltChannelsService")
+          E: service (line=81)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.DolbyAudioEffectService" (Raw: "com.droidlogic.DolbyAudioEffectService")
+            A: http://schemas.android.com/apk/res/android:enabled(0x0101000e)=true
+            A: http://schemas.android.com/apk/res/android:exported(0x01010010)=true
+              E: intent-filter (line=84)
+                  E: action (line=85)
+                    A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.DolbyAudioEffectService" (Raw: "com.droidlogic.DolbyAudioEffectService")
+          E: receiver (line=88)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.BootComplete" (Raw: "com.droidlogic.BootComplete")
+              E: intent-filter (line=89)
+                A: http://schemas.android.com/apk/res/android:priority(0x0101001c)=1000
+                  E: action (line=90)
+                    A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.intent.action.PRE_BOOT_COMPLETED" (Raw: "android.intent.action.PRE_BOOT_COMPLETED")
+                  E: action (line=91)
+                    A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.intent.action.BOOT_COMPLETED" (Raw: "android.intent.action.BOOT_COMPLETED")
+          E: receiver (line=94)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.FastBootComplete" (Raw: "com.droidlogic.FastBootComplete")
+              E: intent-filter (line=95)
+                A: http://schemas.android.com/apk/res/android:priority(0x0101001c)=2147483647
+                  E: action (line=96)
+                    A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.intent.action.BOOT_COMPLETED" (Raw: "android.intent.action.BOOT_COMPLETED")
+          E: receiver (line=99)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.EthernetWifiSwitch" (Raw: "com.droidlogic.EthernetWifiSwitch")
+              E: intent-filter (line=100)
+                  E: action (line=101)
+                    A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.net.conn.CONNECTIVITY_CHANGE" (Raw: "android.net.conn.CONNECTIVITY_CHANGE")
+          E: receiver (line=104)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.GlobalKeyReceiver" (Raw: "com.droidlogic.GlobalKeyReceiver")
+              E: intent-filter (line=105)
+                  E: action (line=106)
+                    A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.intent.action.GLOBAL_BUTTON" (Raw: "android.intent.action.GLOBAL_BUTTON")
+          E: provider (line=109)
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="com.droidlogic.database.DataProvider" (Raw: "com.droidlogic.database.DataProvider")
+            A: http://schemas.android.com/apk/res/android:exported(0x01010010)=true
+            A: http://schemas.android.com/apk/res/android:authorities(0x01010018)="com.droidlogic.database" (Raw: "com.droidlogic.database")
+              E: grant-uri-permission (line=114)
+                A: http://schemas.android.com/apk/res/android:pathPattern(0x0101002c)="/tv_control_scan" (Raw: "/tv_control_scan")
+              E: grant-uri-permission (line=115)
+                A: http://schemas.android.com/apk/res/android:pathPattern(0x0101002c)="/tv_control_sound" (Raw: "/tv_control_sound")
+              E: grant-uri-permission (line=116)
+                A: http://schemas.android.com/apk/res/android:pathPattern(0x0101002c)="/tv_control_pppoe" (Raw: "/tv_control_pppoe")
+              E: grant-uri-permission (line=117)
+                A: http://schemas.android.com/apk/res/android:pathPattern(0x0101002c)="/tv_control_others" (Raw: "/tv_control_others")
+              E: grant-uri-permission (line=118)
+                A: http://schemas.android.com/apk/res/android:pathPattern(0x0101002c)="/prop_table" (Raw: "/prop_table")
+              E: grant-uri-permission (line=119)
+                A: http://schemas.android.com/apk/res/android:pathPattern(0x0101002c)="/string_table" (Raw: "/string_table")
