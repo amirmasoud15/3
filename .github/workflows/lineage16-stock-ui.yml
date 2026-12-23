@@ -10,7 +10,7 @@ on:
     paths:
       - ".github/workflows/lineage16-stock-ui.yml"
       - "tools/lineage16_*.py"
-      - "tools/stock_keys_probe.py"
+      - "tools/stock_*_probe.py"
       - "tools/dex_link.py"
       - "tools/apk_port.py"
       - "config/lineage16-*"
@@ -201,11 +201,13 @@ jobs:
       # IDs are read from the event file, never interpolated into shell.
       - name: Download and verify the stock images and the Lineage base
         run: python tools/lineage16_probe.py fetch --directory .cache/l16
-      - name: Read the remote button handling
+      - name: Read the remote button and pairing code
         run: |
           set -uo pipefail
           if ! sudo --preserve-env=PATH "$PYTHON" tools/stock_keys_probe.py --directory .cache/l16 \
-              --mounts /mnt/l16 --output .cache/l16-keys --aapt2 "$BUILD_TOOLS/aapt2" 2> keys.err; then
+              --mounts /mnt/l16 --output .cache/l16-keys --aapt2 "$BUILD_TOOLS/aapt2" 2> keys.err \
+            || ! sudo --preserve-env=PATH "$PYTHON" tools/stock_bluetooth_probe.py --directory .cache/l16 \
+              --mounts /mnt/l16 --output .cache/l16-keys/bluetooth --aapt2 "$BUILD_TOOLS/aapt2" 2> keys.err; then
             echo "::error title=Key report failed::$(tail -n 14 keys.err | cut -c1-240 | sed ':a;N;$!ba;s/\n/%0A/g')"
             exit 1
           fi
