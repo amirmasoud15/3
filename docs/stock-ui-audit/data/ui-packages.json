@@ -442,21 +442,21 @@
    },
    "dimen": {
     "abc_action_bar_content_inset_material": {
-     "value": "24dp",
+     "value": "16dp",
      "configs": {
       "": "16dp",
       "sw600dp": "24dp"
      }
     },
     "abc_action_bar_content_inset_with_nav": {
-     "value": "80dp",
+     "value": "72dp",
      "configs": {
       "": "72dp",
       "sw600dp": "80dp"
      }
     },
     "abc_action_bar_default_height_material": {
-     "value": "64dp",
+     "value": "48dp",
      "configs": {
       "": "56dp",
       "sw600dp": "64dp",
@@ -464,14 +464,14 @@
      }
     },
     "abc_action_bar_default_padding_end_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
      }
     },
     "abc_action_bar_default_padding_start_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
@@ -489,7 +489,7 @@
     "abc_action_button_min_width_material": "48dp",
     "abc_action_button_min_width_overflow_material": "36dp",
     "abc_alert_dialog_button_bar_height": {
-     "value": "54dp",
+     "value": "48dp",
      "configs": {
       "": "48dp",
       "h720dp": "54dp"
@@ -502,7 +502,7 @@
     "abc_button_padding_vertical_material": "4dp",
     "abc_cascading_menus_min_smallest_width": "720dp",
     "abc_config_prefDialogWidth": {
-     "value": "580dp",
+     "value": "320dp",
      "configs": {
       "": "320dp",
       "sw600dp": "580dp"
@@ -512,36 +512,36 @@
     "abc_control_inset_material": "4dp",
     "abc_control_padding_material": "4dp",
     "abc_dialog_corner_radius_material": "2dp",
-    "abc_dialog_fixed_height_major": "0.8%",
-    "abc_dialog_fixed_height_minor": "1%",
+    "abc_dialog_fixed_height_major": "80%",
+    "abc_dialog_fixed_height_minor": "100%",
     "abc_dialog_fixed_width_major": {
-     "value": "0.5%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "xlarge": "0.5%"
+      "xlarge": "50%"
      }
     },
     "abc_dialog_fixed_width_minor": {
-     "value": "0.7%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "xlarge": "0.7%"
+      "xlarge": "70%"
      }
     },
     "abc_dialog_list_padding_bottom_no_buttons": "8dp",
     "abc_dialog_list_padding_top_no_title": "8dp",
     "abc_dialog_min_width_major": {
-     "value": "0.45%",
+     "value": "65%",
      "configs": {
-      "": "0.65%",
-      "xlarge": "0.45%"
+      "": "65%",
+      "xlarge": "45%"
      }
     },
     "abc_dialog_min_width_minor": {
-     "value": "0.72%",
+     "value": "95%",
      "configs": {
-      "": "0.95%",
-      "xlarge": "0.72%"
+      "": "95%",
+      "xlarge": "72%"
      }
     },
     "abc_dialog_padding_material": "24dp",
@@ -556,7 +556,7 @@
     "abc_edit_text_inset_horizontal_material": "4dp",
     "abc_edit_text_inset_top_material": "10dp",
     "abc_floating_window_z": "16dp",
-    "abc_list_item_padding_horizontal_material": "24dp",
+    "abc_list_item_padding_horizontal_material": "16dp",
     "abc_panel_menu_list_width": "296dp",
     "abc_progress_bar_height_material": "4dp",
     "abc_search_view_preferred_height": "48dp",
@@ -581,7 +581,7 @@
     "abc_text_size_small_material": "14sp",
     "abc_text_size_subhead_material": "16sp",
     "abc_text_size_subtitle_material_toolbar": {
-     "value": "16dp",
+     "value": "12dp",
      "configs": {
       "": "16dp",
       "sw600dp": "16dp",
@@ -590,7 +590,7 @@
     },
     "abc_text_size_title_material": "20sp",
     "abc_text_size_title_material_toolbar": {
-     "value": "20dp",
+     "value": "14dp",
      "configs": {
       "": "20dp",
       "sw600dp": "20dp",
@@ -951,22 +951,22 @@
     "zen_mode_condition_detail_item_spacing": "12dp"
    },
    "fraction": {
-    "battery_button_height_fraction": "0.105%",
+    "battery_button_height_fraction": "10.5%",
     "battery_subpixel_smoothing_left": "0%",
     "battery_subpixel_smoothing_right": "0%",
-    "bt_battery_button_height_fraction": "0.078%",
-    "bt_battery_ratio_fraction": "0.35%",
-    "bt_battery_scale_fraction": "0.75%",
-    "lb_browse_header_unselect_alpha": "0.5%",
-    "lb_browse_rows_scale": "0.8%",
-    "lb_focus_zoom_factor_large": "1.179993%",
-    "lb_focus_zoom_factor_medium": "1.139984%",
-    "lb_focus_zoom_factor_small": "1.099976%",
-    "lb_focus_zoom_factor_xsmall": "1.059998%",
-    "lb_search_bar_speech_orb_max_level_zoom": "1.439972%",
-    "lb_search_orb_focused_zoom": "1.199982%",
+    "bt_battery_button_height_fraction": "7.8%",
+    "bt_battery_ratio_fraction": "35%",
+    "bt_battery_scale_fraction": "75%",
+    "lb_browse_header_unselect_alpha": "50%",
+    "lb_browse_rows_scale": "80%",
+    "lb_focus_zoom_factor_large": "117.9993%",
+    "lb_focus_zoom_factor_medium": "113.9984%",
+    "lb_focus_zoom_factor_small": "109.9976%",
+    "lb_focus_zoom_factor_xsmall": "105.9998%",
+    "lb_search_bar_speech_orb_max_level_zoom": "143.9972%",
+    "lb_search_orb_focused_zoom": "119.9982%",
     "lb_view_active_level": "0%",
-    "lb_view_dimmed_level": "0.6%"
+    "lb_view_dimmed_level": "60%"
    },
    "color": {
     "abc_background_cache_hint_selector_material_dark": "(file) res/color/abc_background_cache_hint_selector_material_dark.xml type=XML",
@@ -2146,7 +2146,7 @@
    },
    "dimen": {
     "abc_action_bar_default_height_material": {
-     "value": "64dp",
+     "value": "48dp",
      "configs": {
       "": "56dp",
       "sw600dp": "64dp",
@@ -2154,14 +2154,14 @@
      }
     },
     "abc_action_bar_default_padding_end_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
      }
     },
     "abc_action_bar_default_padding_start_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
@@ -2178,7 +2178,7 @@
     "abc_action_button_min_width_material": "48dp",
     "abc_action_button_min_width_overflow_material": "36dp",
     "abc_alert_dialog_button_bar_height": {
-     "value": "54dp",
+     "value": "48dp",
      "configs": {
       "": "48dp",
       "h720dp": "54dp"
@@ -2188,43 +2188,43 @@
     "abc_button_padding_vertical_material": "4dp",
     "abc_cascading_menus_min_smallest_width": "720dp",
     "abc_config_prefDialogWidth": {
-     "value": "580dp",
+     "value": "320dp",
      "configs": {
       "": "320dp",
       "sw600dp": "580dp"
      }
     },
     "abc_control_padding_material": "4dp",
-    "abc_dialog_fixed_height_major": "0.8%",
-    "abc_dialog_fixed_height_minor": "1%",
+    "abc_dialog_fixed_height_major": "80%",
+    "abc_dialog_fixed_height_minor": "100%",
     "abc_dialog_fixed_width_major": {
-     "value": "0.5%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "xlarge": "0.5%"
+      "xlarge": "50%"
      }
     },
     "abc_dialog_fixed_width_minor": {
-     "value": "0.7%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "xlarge": "0.7%"
+      "xlarge": "70%"
      }
     },
     "abc_dialog_list_padding_bottom_no_buttons": "8dp",
     "abc_dialog_list_padding_top_no_title": "8dp",
     "abc_dialog_min_width_major": {
-     "value": "0.45%",
+     "value": "65%",
      "configs": {
-      "": "0.65%",
-      "xlarge": "0.45%"
+      "": "65%",
+      "xlarge": "45%"
      }
     },
     "abc_dialog_min_width_minor": {
-     "value": "0.72%",
+     "value": "95%",
      "configs": {
-      "": "0.95%",
-      "xlarge": "0.72%"
+      "": "95%",
+      "xlarge": "72%"
      }
     },
     "abc_dialog_padding_material": "24dp",
@@ -2235,7 +2235,7 @@
     "abc_dropdownitem_icon_width": "32dp",
     "abc_dropdownitem_text_padding_left": "8dp",
     "abc_dropdownitem_text_padding_right": "8dp",
-    "abc_list_item_padding_horizontal_material": "24dp",
+    "abc_list_item_padding_horizontal_material": "16dp",
     "abc_panel_menu_list_width": "296dp",
     "abc_progress_bar_height_material": "4dp",
     "abc_search_view_preferred_height": "48dp",
@@ -2260,7 +2260,7 @@
     "abc_text_size_small_material": "14sp",
     "abc_text_size_subhead_material": "16sp",
     "abc_text_size_subtitle_material_toolbar": {
-     "value": "16dp",
+     "value": "12dp",
      "configs": {
       "": "16dp",
       "sw600dp": "16dp",
@@ -2269,7 +2269,7 @@
     },
     "abc_text_size_title_material": "20sp",
     "abc_text_size_title_material_toolbar": {
-     "value": "20dp",
+     "value": "14dp",
      "configs": {
       "": "20dp",
       "sw600dp": "20dp",
@@ -2537,13 +2537,13 @@
     "tooltip_vertical_padding": "6.5dp"
    },
    "fraction": {
-    "lb_browse_header_unselect_alpha": "0.5%",
-    "lb_browse_rows_scale": "0.8%",
-    "lb_focus_zoom_factor_large": "1.179993%",
-    "lb_focus_zoom_factor_medium": "1.139984%",
-    "lb_focus_zoom_factor_small": "1.099976%",
-    "lb_focus_zoom_factor_xsmall": "1.059998%",
-    "lb_search_orb_focused_zoom": "1.199982%"
+    "lb_browse_header_unselect_alpha": "50%",
+    "lb_browse_rows_scale": "80%",
+    "lb_focus_zoom_factor_large": "117.9993%",
+    "lb_focus_zoom_factor_medium": "113.9984%",
+    "lb_focus_zoom_factor_small": "109.9976%",
+    "lb_focus_zoom_factor_xsmall": "105.9998%",
+    "lb_search_orb_focused_zoom": "119.9982%"
    },
    "color": {
     "abc_background_cache_hint_selector_material_dark": "(file) res/color/abc_background_cache_hint_selector_material_dark.xml type=XML",
@@ -3032,9 +3032,9 @@
     "def_zen_duration": "0"
    },
    "fraction": {
-    "def_accessibility_display_magnification_scale": "2%",
-    "def_window_animation_scale": "1%",
-    "def_window_transition_scale": "1%"
+    "def_accessibility_display_magnification_scale": "200%",
+    "def_window_animation_scale": "100%",
+    "def_window_transition_scale": "100%"
    },
    "string": {
     "airplane_mode_toggleable_radios": "bluetooth,wifi,nfc",
@@ -3559,7 +3559,7 @@
     "config_enableFullscreenUserSwitcher": "false",
     "config_enableKeyguardService": "false",
     "config_enableLeftNavigationBar": "false",
-    "config_enableLockScreenRotation": "true",
+    "config_enableLockScreenRotation": "false",
     "config_enableLockScreenTranslucentDecor": "true",
     "config_enableNonGroupedNotificationExpand": "true",
     "config_enableNotificationShadeDrag": "true",
@@ -3583,7 +3583,7 @@
     "config_keyguardShowCameraAffordance": "false",
     "config_keyguardShowLeftAffordance": "false",
     "config_keyguardUserSwitcher": {
-     "value": "true",
+     "value": "false",
      "configs": {
       "": "false",
       "sw600dp": "true"
@@ -3639,7 +3639,7 @@
      }
     },
     "car_dialog_column_number": {
-     "value": "8",
+     "value": "10",
      "configs": {
       "": "10",
       "w690dp": "12",
@@ -3664,7 +3664,7 @@
     "car_user_switcher_anim_cascade_delay_ms": "27",
     "carrier_network_change_anim_time": "3000",
     "column_card_default_column_span": {
-     "value": "8",
+     "value": "10",
      "configs": {
       "": "4",
       "w690dp": "12",
@@ -3713,7 +3713,7 @@
     "lb_search_orb_pulse_duration_ms": "1000",
     "lb_search_orb_scale_duration_ms": "150",
     "long_press_dock_anim_duration": {
-     "value": "290",
+     "value": "250",
      "configs": {
       "": "250",
       "sw600dp": "290"
@@ -3728,7 +3728,7 @@
     "navigation_bar_deadzone_decay": "333",
     "navigation_bar_deadzone_hold": "333",
     "navigation_bar_deadzone_orientation": {
-     "value": "0",
+     "value": "1",
      "configs": {
       "": "0",
       "sw600dp": "0",
@@ -3744,14 +3744,14 @@
      }
     },
     "quick_settings_max_rows": {
-     "value": "4",
+     "value": "2",
      "configs": {
       "sw600dp": "4",
       "land": "2"
      }
     },
     "quick_settings_num_columns": {
-     "value": "3",
+     "value": "4",
      "configs": {
       "": "3",
       "land": "4",
@@ -3760,7 +3760,7 @@
      }
     },
     "quick_settings_num_rows": {
-     "value": "3",
+     "value": "2",
      "configs": {
       "": "1",
       "h320dp": "2",
@@ -3786,12 +3786,6 @@
     "speed_bump_lock_out_color_change_start_delay_ms": "5433",
     "speed_bump_lock_out_duration_ms": "5933",
     "speed_bump_translate_y_duration_ms": "300",
-    "status_bar_config_maxNotificationIcons": {
-     "value": "5",
-     "configs": {
-      "sw720dp": "5"
-     }
-    },
     "status_bar_notification_info_maxnum": "999",
     "volume_expand_animation_duration": "300",
     "wired_charging_keyguard_text_animation_distance": "-30",
@@ -3805,7 +3799,7 @@
    },
    "dimen": {
     "abc_action_bar_default_height_material": {
-     "value": "64dp",
+     "value": "48dp",
      "configs": {
       "": "56dp",
       "sw600dp": "64dp",
@@ -3813,14 +3807,14 @@
      }
     },
     "abc_action_bar_default_padding_end_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
      }
     },
     "abc_action_bar_default_padding_start_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
@@ -3837,7 +3831,7 @@
     "abc_action_button_min_width_material": "48dp",
     "abc_action_button_min_width_overflow_material": "36dp",
     "abc_alert_dialog_button_bar_height": {
-     "value": "54dp",
+     "value": "48dp",
      "configs": {
       "": "48dp",
       "h720dp": "54dp"
@@ -3847,43 +3841,43 @@
     "abc_button_padding_vertical_material": "4dp",
     "abc_cascading_menus_min_smallest_width": "720dp",
     "abc_config_prefDialogWidth": {
-     "value": "580dp",
+     "value": "320dp",
      "configs": {
       "": "320dp",
       "sw600dp": "580dp"
      }
     },
     "abc_control_padding_material": "4dp",
-    "abc_dialog_fixed_height_major": "0.8%",
-    "abc_dialog_fixed_height_minor": "1%",
+    "abc_dialog_fixed_height_major": "80%",
+    "abc_dialog_fixed_height_minor": "100%",
     "abc_dialog_fixed_width_major": {
-     "value": "0.5%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "xlarge": "0.5%"
+      "xlarge": "50%"
      }
     },
     "abc_dialog_fixed_width_minor": {
-     "value": "0.7%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "xlarge": "0.7%"
+      "xlarge": "70%"
      }
     },
     "abc_dialog_list_padding_bottom_no_buttons": "8dp",
     "abc_dialog_list_padding_top_no_title": "8dp",
     "abc_dialog_min_width_major": {
-     "value": "0.45%",
+     "value": "65%",
      "configs": {
-      "": "0.65%",
-      "xlarge": "0.45%"
+      "": "65%",
+      "xlarge": "45%"
      }
     },
     "abc_dialog_min_width_minor": {
-     "value": "0.72%",
+     "value": "95%",
      "configs": {
-      "": "0.95%",
-      "xlarge": "0.72%"
+      "": "95%",
+      "xlarge": "72%"
      }
     },
     "abc_dialog_padding_material": "24dp",
@@ -3894,7 +3888,7 @@
     "abc_dropdownitem_icon_width": "32dp",
     "abc_dropdownitem_text_padding_left": "8dp",
     "abc_dropdownitem_text_padding_right": "8dp",
-    "abc_list_item_padding_horizontal_material": "24dp",
+    "abc_list_item_padding_horizontal_material": "16dp",
     "abc_panel_menu_list_width": "296dp",
     "abc_progress_bar_height_material": "4dp",
     "abc_search_view_preferred_height": "48dp",
@@ -3937,7 +3931,7 @@
     "abc_text_size_small_material": "14sp",
     "abc_text_size_subhead_material": "16sp",
     "abc_text_size_subtitle_material_toolbar": {
-     "value": "16dp",
+     "value": "12dp",
      "configs": {
       "": "16dp",
       "sw600dp": "16dp",
@@ -3946,7 +3940,7 @@
     },
     "abc_text_size_title_material": "20sp",
     "abc_text_size_title_material_toolbar": {
-     "value": "20dp",
+     "value": "14dp",
      "configs": {
       "": "20dp",
       "sw600dp": "20dp",
@@ -3984,15 +3978,15 @@
     "car_action_bar_button_height": "128dp",
     "car_action_bar_button_width": "128dp",
     "car_action_bar_height": {
-     "value": "128dp",
+     "value": "96dp",
      "configs": {
       "": "96dp",
       "h668dp": "128dp"
      }
     },
-    "car_alpha_jump_button_size": "76dp",
+    "car_alpha_jump_button_size": "56dp",
     "car_app_bar_height": {
-     "value": "96dp",
+     "value": "80dp",
      "configs": {
       "": "80dp",
       "h668dp": "96dp",
@@ -4005,7 +3999,7 @@
     "car_arrow_thickness": "3dp",
     "car_borderless_button_horizontal_padding": "0dp",
     "car_button_height": "56dp",
-    "car_button_horizontal_padding": "32dp",
+    "car_button_horizontal_padding": "20dp",
     "car_button_min_width": "158dp",
     "car_card_action_bar_height": {
      "value": "76dp",
@@ -4023,11 +4017,11 @@
     },
     "car_dialog_action_bar_height": "76dp",
     "car_dialog_header_height": "76dp",
-    "car_double_line_list_item_height": "116dp",
+    "car_double_line_list_item_height": "96dp",
     "car_drawer_list_item_end_margin": "32dp",
     "car_drawer_list_item_icon_end_margin": "32dp",
     "car_drawer_max_width": {
-     "value": "1200dp",
+     "value": "720dp",
      "configs": {
       "": "720dp",
       "w1280dp": "1200dp"
@@ -4038,7 +4032,7 @@
     "car_list_dialog_title_elevation": "16dp",
     "car_list_divider_height": "1dp",
     "car_margin": {
-     "value": "148dp",
+     "value": "112dp",
      "configs": {
       "": "20dp",
       "w690dp": "112dp",
@@ -4058,35 +4052,35 @@
     "car_padding_0": "4dp",
     "car_padding_1": "10dp",
     "car_padding_2": {
-     "value": "16dp",
+     "value": "12dp",
      "configs": {
       "": "12dp",
       "h668dp": "16dp"
      }
     },
     "car_padding_3": {
-     "value": "28dp",
+     "value": "16dp",
      "configs": {
       "": "16dp",
       "h668dp": "28dp"
      }
     },
     "car_padding_4": {
-     "value": "32dp",
+     "value": "20dp",
      "configs": {
       "": "20dp",
       "h668dp": "32dp"
      }
     },
     "car_padding_5": {
-     "value": "64dp",
+     "value": "40dp",
      "configs": {
       "": "40dp",
       "h668dp": "64dp"
      }
     },
     "car_padding_6": {
-     "value": "96dp",
+     "value": "64dp",
      "configs": {
       "": "64dp",
       "h668dp": "96dp"
@@ -4100,7 +4094,7 @@
     "car_qs_footer_padding_end": "46dp",
     "car_qs_footer_padding_start": "46dp",
     "car_qs_footer_padding_top": "16dp",
-    "car_qs_footer_user_name_text_size": "32sp",
+    "car_qs_footer_user_name_text_size": "26sp",
     "car_qs_footer_user_switch_icon_margin": "5dp",
     "car_qs_footer_user_switch_icon_width": "36dp",
     "car_qs_header_system_icons_area_height": "54dp",
@@ -4110,16 +4104,16 @@
     "car_seekbar_height": "6dp",
     "car_seekbar_padding": "26dp",
     "car_single_line_list_item_height": {
-     "value": "116dp",
+     "value": "96dp",
      "configs": {
       "": "96dp",
       "h668dp": "116dp",
       "h1752dp": "128dp"
      }
     },
-    "car_slide_down_menu_initial_height": "116dp",
+    "car_slide_down_menu_initial_height": "76dp",
     "car_slide_up_menu_initial_height": {
-     "value": "116dp",
+     "value": "76dp",
      "configs": {
       "": "76dp",
       "h668dp": "116dp",
@@ -4154,10 +4148,10 @@
     "car_title_size": "32sp",
     "car_user_switcher_container_anim_height": "16776796dp",
     "car_user_switcher_container_height": "420dp",
-    "car_user_switcher_margin_top": "32dp",
+    "car_user_switcher_margin_top": "20dp",
     "car_user_switcher_name_text_size": "32sp",
     "car_vertical_line_divider_height": {
-     "value": "76dp",
+     "value": "60dp",
      "configs": {
       "": "60dp",
       "h668dp": "76dp",
@@ -4201,7 +4195,7 @@
     "design_navigation_item_horizontal_padding": "16dp",
     "design_navigation_item_icon_padding": "32dp",
     "design_navigation_max_width": {
-     "value": "320dp",
+     "value": "280dp",
      "configs": {
       "": "280dp",
       "sw600dp": "320dp"
@@ -4210,28 +4204,28 @@
     "design_navigation_padding_bottom": "8dp",
     "design_navigation_separator_vertical_padding": "8dp",
     "design_snackbar_action_inline_max_width": {
-     "value": "0dp",
+     "value": "128dp",
      "configs": {
       "": "128dp",
       "sw600dp": "0dp"
      }
     },
     "design_snackbar_background_corner_radius": {
-     "value": "2dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "2dp"
      }
     },
     "design_snackbar_max_width": {
-     "value": "576dp",
+     "value": "16777215px",
      "configs": {
       "": "16777215px",
       "sw600dp": "576dp"
      }
     },
     "design_snackbar_min_width": {
-     "value": "320dp",
+     "value": "16777215px",
      "configs": {
       "": "16777215px",
       "sw600dp": "320dp"
@@ -4240,7 +4234,7 @@
     "design_snackbar_padding_horizontal": "12dp",
     "design_snackbar_padding_vertical": "14dp",
     "design_snackbar_padding_vertical_2lines": {
-     "value": "14dp",
+     "value": "24dp",
      "configs": {
       "": "24dp",
       "sw600dp": "@dimen/design_snackbar_padding_vertical"
@@ -4249,7 +4243,7 @@
     "design_snackbar_text_size": "14sp",
     "design_tab_max_width": "264dp",
     "design_tab_scrollable_min_width": {
-     "value": "160dp",
+     "value": "72dp",
      "configs": {
       "": "72dp",
       "sw600dp": "160dp"
@@ -4276,14 +4270,14 @@
     },
     "edge_margin": "8dp",
     "edge_tap_area_width": {
-     "value": "80dp",
+     "value": "48dp",
      "configs": {
       "": "48dp",
       "sw600dp": "80dp"
      }
     },
     "fab_margin": {
-     "value": "24dp",
+     "value": "16dp",
      "configs": {
       "": "16dp",
       "sw600dp": "24dp"
@@ -4316,7 +4310,7 @@
      }
     },
     "keyguard_affordance_height": {
-     "value": "80dp",
+     "value": "56dp",
      "configs": {
       "": "56dp",
       "sw600dp": "80dp"
@@ -4326,21 +4320,21 @@
     "keyguard_affordance_icon_width": "24dp",
     "keyguard_affordance_min_background_radius": "30dp",
     "keyguard_affordance_width": {
-     "value": "120dp",
+     "value": "56dp",
      "configs": {
       "": "56dp",
       "sw600dp": "120dp"
      }
     },
     "keyguard_carrier_text_margin": {
-     "value": "24dp",
+     "value": "16dp",
      "configs": {
       "": "16dp",
       "sw600dp": "24dp"
      }
     },
     "keyguard_clock_notifications_margin": {
-     "value": "36dp",
+     "value": "30dp",
      "configs": {
       "": "30dp",
       "sw600dp": "44dp",
@@ -4348,7 +4342,7 @@
      }
     },
     "keyguard_clock_top_margin": {
-     "value": "76dp",
+     "value": "36dp",
      "configs": {
       "": "36dp",
       "h800dp": "76dp"
@@ -4356,7 +4350,7 @@
     },
     "keyguard_indication_bottom_padding": "12sp",
     "keyguard_indication_margin_bottom": {
-     "value": "80dp",
+     "value": "65dp",
      "configs": {
       "": "65dp",
       "sw600dp": "90dp",
@@ -4365,7 +4359,7 @@
     },
     "keyguard_indication_margin_bottom_ambient": "16dp",
     "keyguard_security_height": {
-     "value": "420dp",
+     "value": "400dp",
      "configs": {
       "": "400dp",
       "sw320dp": "345dp",
@@ -4377,7 +4371,7 @@
     "keyguard_security_max_height": "450dp",
     "keyguard_security_view_lateral_margin": "36dp",
     "keyguard_security_view_top_margin": {
-     "value": "12dp",
+     "value": "8dp",
      "configs": {
       "": "8dp",
       "sw600dp": "12dp"
@@ -4388,7 +4382,7 @@
     "ksh_item_padding": "4dp",
     "ksh_item_text_size": "14sp",
     "ksh_layout_width": {
-     "value": "488dp",
+     "value": "16777215px",
      "configs": {
       "": "@dimen/match_parent",
       "sw600dp": "488dp"
@@ -4620,19 +4614,19 @@
     },
     "mr_controller_volume_group_list_padding_top": "16dp",
     "mr_dialog_fixed_width_major": {
-     "value": "0.5%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "sw600dp": "0.6%",
-      "sw720dp": "0.5%"
+      "sw600dp": "60%",
+      "sw720dp": "50%"
      }
     },
     "mr_dialog_fixed_width_minor": {
-     "value": "0.7%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "sw600dp": "0.9%",
-      "sw720dp": "0.7%"
+      "sw600dp": "90%",
+      "sw720dp": "70%"
      }
     },
     "mtrl_bottomappbar_height": "56dp",
@@ -4673,7 +4667,7 @@
     "multi_user_switch_collapsed_margin": "13dp",
     "multi_user_switch_expanded_margin": "8dp",
     "multi_user_switch_keyguard_margin": {
-     "value": "6dp",
+     "value": "3dp",
      "configs": {
       "": "3dp",
       "sw600dp": "6dp"
@@ -4682,7 +4676,7 @@
     "multi_user_switch_width_collapsed": "34dp",
     "multi_user_switch_width_expanded": "48dp",
     "multi_user_switch_width_keyguard": {
-     "value": "48dp",
+     "value": "34dp",
      "configs": {
       "": "34dp",
       "sw600dp": "48dp"
@@ -4697,7 +4691,7 @@
     },
     "nav_quick_scrub_track_edge_padding": "24dp",
     "navbar_search_panel_height": {
-     "value": "280dp",
+     "value": "230dp",
      "configs": {
       "": "230dp",
       "sw600dp": "280dp"
@@ -4717,7 +4711,7 @@
      }
     },
     "navigation_extra_key_width": {
-     "value": "48dp",
+     "value": "40dp",
      "configs": {
       "": "36dp",
       "sw360dp": "40dp",
@@ -4726,7 +4720,7 @@
      }
     },
     "navigation_key_padding": {
-     "value": "42dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "25dp",
@@ -4735,7 +4729,7 @@
      }
     },
     "navigation_key_width": {
-     "value": "162dp",
+     "value": "80dp",
      "configs": {
       "": "70dp",
       "sw360dp": "80dp",
@@ -4789,22 +4783,16 @@
     "notification_min_interaction_height": "40dp",
     "notification_panel_margin_bottom": "0dp",
     "notification_panel_margin_top": "0dp",
-    "notification_panel_min_height": {
-     "value": "770dp",
-     "configs": {
-      "sw720dp": "770dp"
-     }
-    },
     "notification_panel_min_height_frac": {
-     "value": "0.4%",
+     "value": "0%",
      "configs": {
       "": "0%",
-      "sw600dp": "0.4%"
+      "sw600dp": "40%"
      }
     },
     "notification_panel_min_side_margin": "48dp",
     "notification_panel_width": {
-     "value": "416dp",
+     "value": "544dp",
      "configs": {
       "": "@dimen/match_parent",
       "sw600dp": "@dimen/standard_notification_panel_width",
@@ -4821,12 +4809,6 @@
     "obstacle_width": "130dp",
     "overflow_icon_dot_padding": "3dp",
     "password_char_padding": "8dp",
-    "peek_height": {
-     "value": "36dp",
-     "configs": {
-      "sw600dp": "@dimen/close_handle_height"
-     }
-    },
     "picker_column_horizontal_padding": "8dp",
     "picker_item_height": "32dp",
     "picker_separator_horizontal_padding": "4dp",
@@ -4863,12 +4845,6 @@
     "preference_seekbar_padding_start": "0dp",
     "preference_seekbar_value_width": "36dp",
     "qs_battery_padding": "2dp",
-    "qs_brightness_padding_top": {
-     "value": "6dp",
-     "configs": {
-      "sw600dp-land": "6dp"
-     }
-    },
     "qs_data_usage_text_size": "14sp",
     "qs_data_usage_usage_text_size": "36sp",
     "qs_detail_back_margin_end": "16dp",
@@ -4895,7 +4871,7 @@
      }
     },
     "qs_detail_margin_top": {
-     "value": "28dp",
+     "value": "0dp",
      "configs": {
       "": "28dp",
       "land": "0dp",
@@ -4941,7 +4917,7 @@
     "qs_panel_padding": "16dp",
     "qs_panel_padding_bottom": "0dp",
     "qs_panel_padding_top": "30dp",
-    "qs_panel_width": "416dp",
+    "qs_panel_width": "544dp",
     "qs_peek_height": "0dp",
     "qs_quick_tile_padding": "12dp",
     "qs_quick_tile_space_width": {
@@ -4956,7 +4932,7 @@
     "qs_tile_layout_margin_side": "6dp",
     "qs_tile_margin_horizontal": "18dp",
     "qs_tile_margin_top": {
-     "value": "32dp",
+     "value": "2dp",
      "configs": {
       "": "18dp",
       "land": "2dp",
@@ -5011,7 +4987,7 @@
     "recents_task_affiliation_color_min_alpha_percentage": "0.6",
     "recents_task_stack_animation_affiliate_enter_offset": "32dp",
     "recents_task_stack_animation_launched_while_docking_offset": {
-     "value": "192dp",
+     "value": "144dp",
      "configs": {
       "": "144dp",
       "sw600dp": "192dp"
@@ -5037,7 +5013,7 @@
     },
     "screen_pinning_request_button_height": "66dp",
     "screen_pinning_request_button_width": {
-     "value": "162dp",
+     "value": "84dp",
      "configs": {
       "": "84dp",
       "sw600dp": "128dp",
@@ -5045,7 +5021,7 @@
      }
     },
     "screen_pinning_request_frame_padding": {
-     "value": "39dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "22dp",
@@ -5057,7 +5033,7 @@
     "screen_pinning_request_nav_side_padding": "7dp",
     "screen_pinning_request_seascape_padding_negative": "16777198dp",
     "screen_pinning_request_side_width": {
-     "value": "2dp",
+     "value": "44dp",
      "configs": {
       "": "34dp",
       "sw400dp": "44dp",
@@ -5066,7 +5042,7 @@
      }
     },
     "screen_pinning_request_width": {
-     "value": "490dp",
+     "value": "16777215px",
      "configs": {
       "": "@dimen/match_parent",
       "sw600dp": "400dp",
@@ -5102,7 +5078,7 @@
     "status_bar_connected_device_signal_margin_end": "16dp",
     "status_bar_header_height_expanded": "124dp",
     "status_bar_header_height_keyguard": {
-     "value": "60dp",
+     "value": "40dp",
      "configs": {
       "": "40dp",
       "sw600dp": "60dp"
@@ -5110,11 +5086,11 @@
     },
     "status_bar_header_padding_bottom": "48dp",
     "status_bar_height": "24dp",
-    "status_bar_icon_drawing_alpha": "0.9%",
+    "status_bar_icon_drawing_alpha": "90%",
     "status_bar_icon_drawing_size": "15dp",
     "status_bar_icon_drawing_size_dark": "20dp",
     "status_bar_icon_padding": {
-     "value": "1dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw720dp": "1dp"
@@ -5132,7 +5108,7 @@
     "subtitle_shadow_offset": "2dp",
     "subtitle_shadow_radius": "2dp",
     "system_icons_keyguard_padding_end": {
-     "value": "2dp",
+     "value": "4dp",
      "configs": {
       "": "4dp",
       "sw600dp": "2dp"
@@ -5203,21 +5179,21 @@
    },
    "fraction": {
     "battery_button_height_fraction": {
-     "value": "0.105%",
+     "value": "10.5%",
      "configs": {
-      "": "0.105%",
-      "hdpi": "0.105%"
+      "": "10.5%",
+      "hdpi": "10.5%"
      }
     },
-    "bt_battery_button_height_fraction": "0.078%",
-    "bt_battery_scale_fraction": "0.75%",
-    "lb_browse_header_unselect_alpha": "0.5%",
-    "lb_browse_rows_scale": "0.8%",
-    "lb_focus_zoom_factor_large": "1.179993%",
-    "lb_focus_zoom_factor_medium": "1.139984%",
-    "lb_focus_zoom_factor_small": "1.099976%",
-    "lb_focus_zoom_factor_xsmall": "1.059998%",
-    "lb_search_orb_focused_zoom": "1.199982%"
+    "bt_battery_button_height_fraction": "7.8%",
+    "bt_battery_scale_fraction": "75%",
+    "lb_browse_header_unselect_alpha": "50%",
+    "lb_browse_rows_scale": "80%",
+    "lb_focus_zoom_factor_large": "117.9993%",
+    "lb_focus_zoom_factor_medium": "113.9984%",
+    "lb_focus_zoom_factor_small": "109.9976%",
+    "lb_focus_zoom_factor_xsmall": "105.9998%",
+    "lb_search_orb_focused_zoom": "119.9982%"
    },
    "color": {
     "abc_background_cache_hint_selector_material_dark": "(file) res/color/abc_background_cache_hint_selector_material_dark.xml type=XML",
@@ -5905,7 +5881,7 @@
    },
    "dimen": {
     "abc_action_bar_default_height_material": {
-     "value": "64dp",
+     "value": "48dp",
      "configs": {
       "": "56dp",
       "sw600dp": "64dp",
@@ -5913,14 +5889,14 @@
      }
     },
     "abc_action_bar_default_padding_end_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
      }
     },
     "abc_action_bar_default_padding_start_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
@@ -5928,7 +5904,7 @@
     },
     "abc_action_bar_subtitle_top_margin_material": "16777213dp",
     "abc_alert_dialog_button_bar_height": {
-     "value": "54dp",
+     "value": "48dp",
      "configs": {
       "": "48dp",
       "h720dp": "54dp"
@@ -5938,7 +5914,7 @@
     "abc_button_padding_vertical_material": "4dp",
     "abc_cascading_menus_min_smallest_width": "720dp",
     "abc_config_prefDialogWidth": {
-     "value": "580dp",
+     "value": "440dp",
      "configs": {
       "": "320dp",
       "sw600dp": "580dp",
@@ -5949,19 +5925,19 @@
     "abc_dialog_list_padding_bottom_no_buttons": "8dp",
     "abc_dialog_list_padding_top_no_title": "8dp",
     "abc_dialog_min_width_major": {
-     "value": "0.45%",
+     "value": "55%",
      "configs": {
-      "": "0.65%",
-      "large": "0.55%",
-      "xlarge": "0.45%"
+      "": "65%",
+      "large": "55%",
+      "xlarge": "45%"
      }
     },
     "abc_dialog_min_width_minor": {
-     "value": "0.72%",
+     "value": "80%",
      "configs": {
-      "": "0.95%",
-      "large": "0.8%",
-      "xlarge": "0.72%"
+      "": "95%",
+      "large": "80%",
+      "xlarge": "72%"
      }
     },
     "abc_dialog_padding_material": "24dp",
@@ -5973,7 +5949,7 @@
     "abc_list_item_height_large_material": "80dp",
     "abc_list_item_height_material": "64dp",
     "abc_list_item_height_small_material": "48dp",
-    "abc_list_item_padding_horizontal_material": "24dp",
+    "abc_list_item_padding_horizontal_material": "16dp",
     "abc_panel_menu_list_width": "296dp",
     "abc_progress_bar_height_material": "4dp",
     "abc_select_dialog_padding_start_material": "20dp",
@@ -6690,23 +6666,23 @@
     "web_view_dialog_width": "686dp"
    },
    "fraction": {
-    "app_banner_focused_scale": "1.154999%",
-    "apps_tab_app_banner_focused_scale": "1.25%",
-    "channel_action_button_focused_scale": "1.25%",
-    "channel_logo_focused_scale": "1.666656%",
-    "entity_action_focused_scale_y": "1.099976%",
-    "entity_action_icon_focused_scale": "1.149994%",
-    "home_app_banner_focused_scale": "1.379974%",
-    "home_app_banner_focused_scale_discover": "1.291992%",
-    "home_background_image_scrim_midpoint_coordinate": "0.5%",
-    "home_configure_channels_button_focused_scale": "1.099976%",
-    "lb_search_orb_focused_zoom": "1.199982%",
-    "program_focused_scale": "1.174988%",
-    "program_focused_scale_discover": "1.199982%",
-    "sponsored_program_focused_scale": "1.399994%",
-    "store_button_focused_scale": "1.109985%",
-    "top_row_item_focused_zoom": "1.199982%",
-    "watch_next_info_card_content_container_focused_scale": "1.049988%"
+    "app_banner_focused_scale": "115.4999%",
+    "apps_tab_app_banner_focused_scale": "125%",
+    "channel_action_button_focused_scale": "125%",
+    "channel_logo_focused_scale": "166.6656%",
+    "entity_action_focused_scale_y": "109.9976%",
+    "entity_action_icon_focused_scale": "114.9994%",
+    "home_app_banner_focused_scale": "137.9974%",
+    "home_app_banner_focused_scale_discover": "129.1992%",
+    "home_background_image_scrim_midpoint_coordinate": "50%",
+    "home_configure_channels_button_focused_scale": "109.9976%",
+    "lb_search_orb_focused_zoom": "119.9982%",
+    "program_focused_scale": "117.4988%",
+    "program_focused_scale_discover": "119.9982%",
+    "sponsored_program_focused_scale": "139.9994%",
+    "store_button_focused_scale": "110.9985%",
+    "top_row_item_focused_zoom": "119.9982%",
+    "watch_next_info_card_content_container_focused_scale": "104.9988%"
    },
    "color": {
     "abc_color_highlight_material": "(file) res/color-v23/abc_color_highlight_material.xml type=XML",
@@ -7175,7 +7151,7 @@
    },
    "dimen": {
     "abc_action_bar_default_height_material": {
-     "value": "64dp",
+     "value": "48dp",
      "configs": {
       "": "56dp",
       "sw600dp": "64dp",
@@ -7183,14 +7159,14 @@
      }
     },
     "abc_action_bar_default_padding_end_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
      }
     },
     "abc_action_bar_default_padding_start_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
@@ -7198,7 +7174,7 @@
     },
     "abc_action_bar_subtitle_top_margin_material": "16777213dp",
     "abc_alert_dialog_button_bar_height": {
-     "value": "54dp",
+     "value": "48dp",
      "configs": {
       "": "48dp",
       "h720dp": "54dp"
@@ -7208,7 +7184,7 @@
     "abc_button_padding_vertical_material": "4dp",
     "abc_cascading_menus_min_smallest_width": "720dp",
     "abc_config_prefDialogWidth": {
-     "value": "580dp",
+     "value": "440dp",
      "configs": {
       "": "320dp",
       "sw600dp": "580dp",
@@ -7219,19 +7195,19 @@
     "abc_dialog_list_padding_bottom_no_buttons": "8dp",
     "abc_dialog_list_padding_top_no_title": "8dp",
     "abc_dialog_min_width_major": {
-     "value": "0.45%",
+     "value": "55%",
      "configs": {
-      "": "0.65%",
-      "large": "0.55%",
-      "xlarge": "0.45%"
+      "": "65%",
+      "large": "55%",
+      "xlarge": "45%"
      }
     },
     "abc_dialog_min_width_minor": {
-     "value": "0.72%",
+     "value": "80%",
      "configs": {
-      "": "0.95%",
-      "large": "0.8%",
-      "xlarge": "0.72%"
+      "": "95%",
+      "large": "80%",
+      "xlarge": "72%"
      }
     },
     "abc_dialog_padding_material": "24dp",
@@ -7243,7 +7219,7 @@
     "abc_list_item_height_large_material": "80dp",
     "abc_list_item_height_material": "64dp",
     "abc_list_item_height_small_material": "48dp",
-    "abc_list_item_padding_horizontal_material": "24dp",
+    "abc_list_item_padding_horizontal_material": "16dp",
     "abc_panel_menu_list_width": "296dp",
     "abc_progress_bar_height_material": "4dp",
     "abc_select_dialog_padding_start_material": "20dp",
@@ -7297,14 +7273,14 @@
     "design_navigation_item_horizontal_padding": "16dp",
     "design_navigation_item_icon_padding": "32dp",
     "design_navigation_max_width": {
-     "value": "320dp",
+     "value": "280dp",
      "configs": {
       "": "280dp",
       "sw600dp": "320dp"
      }
     },
     "design_snackbar_action_inline_max_width": {
-     "value": "0dp",
+     "value": "128dp",
      "configs": {
       "": "128dp",
       "sw600dp": "0dp"
@@ -7312,21 +7288,21 @@
     },
     "design_snackbar_action_text_color_alpha": "1",
     "design_snackbar_background_corner_radius": {
-     "value": "2dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "2dp"
      }
     },
     "design_snackbar_max_width": {
-     "value": "576dp",
+     "value": "16777215px",
      "configs": {
       "": "16777215px",
       "sw600dp": "576dp"
      }
     },
     "design_snackbar_min_width": {
-     "value": "320dp",
+     "value": "16777215px",
      "configs": {
       "": "16777215px",
       "sw600dp": "320dp"
@@ -7335,7 +7311,7 @@
     "design_snackbar_padding_horizontal": "12dp",
     "design_snackbar_padding_vertical": "14dp",
     "design_snackbar_padding_vertical_2lines": {
-     "value": "14dp",
+     "value": "16dp",
      "configs": {
       "": "16dp",
       "sw600dp": "@dimen/design_snackbar_padding_vertical"
@@ -7499,7 +7475,7 @@
     "google_opensearchbar_padding_start": "4dp",
     "google_opensearchbar_text_size": "16sp",
     "google_toolbar_text_size_subtitle": {
-     "value": "16dp",
+     "value": "12dp",
      "configs": {
       "": "16dp",
       "sw600dp": "16dp",
@@ -7507,7 +7483,7 @@
      }
     },
     "google_toolbar_text_size_title": {
-     "value": "20dp",
+     "value": "14dp",
      "configs": {
       "": "20dp",
       "sw600dp": "20dp",
@@ -7665,7 +7641,7 @@
     "mtrl_badge_long_text_horizontal_padding": "4dp",
     "mtrl_bottomappbar_fab_cradle_margin": "5dp",
     "mtrl_bottomappbar_height": {
-     "value": "64dp",
+     "value": "56dp",
      "configs": {
       "": "56dp",
       "sw600dp": "64dp"
@@ -7880,10 +7856,10 @@
     "tv_progress_track_thickness": "4dp"
    },
    "fraction": {
-    "channel_logo_background_darken_factor": "0.7%",
-    "feedback_buttons_disabled_alpha": "0.3%",
-    "feedback_buttons_enabled_alpha": "1%",
-    "lb_search_orb_focused_zoom": "1.199982%"
+    "channel_logo_background_darken_factor": "70%",
+    "feedback_buttons_disabled_alpha": "30%",
+    "feedback_buttons_enabled_alpha": "100%",
+    "lb_search_orb_focused_zoom": "119.9982%"
    },
    "color": {
     "abc_background_cache_hint_selector_material_dark": "(file) res/color/abc_background_cache_hint_selector_material_dark.xml type=XML",
@@ -8829,7 +8805,7 @@
    },
    "dimen": {
     "abc_action_bar_default_height_material": {
-     "value": "64dp",
+     "value": "48dp",
      "configs": {
       "": "56dp",
       "sw600dp": "64dp",
@@ -8837,14 +8813,14 @@
      }
     },
     "abc_action_bar_default_padding_end_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
      }
     },
     "abc_action_bar_default_padding_start_material": {
-     "value": "8dp",
+     "value": "0dp",
      "configs": {
       "": "0dp",
       "sw600dp": "8dp"
@@ -8861,7 +8837,7 @@
     "abc_action_button_min_width_material": "48dp",
     "abc_action_button_min_width_overflow_material": "36dp",
     "abc_alert_dialog_button_bar_height": {
-     "value": "54dp",
+     "value": "48dp",
      "configs": {
       "": "48dp",
       "h720dp": "54dp"
@@ -8871,43 +8847,43 @@
     "abc_button_padding_vertical_material": "4dp",
     "abc_cascading_menus_min_smallest_width": "720dp",
     "abc_config_prefDialogWidth": {
-     "value": "580dp",
+     "value": "320dp",
      "configs": {
       "": "320dp",
       "sw600dp": "580dp"
      }
     },
     "abc_control_padding_material": "4dp",
-    "abc_dialog_fixed_height_major": "0.8%",
-    "abc_dialog_fixed_height_minor": "1%",
+    "abc_dialog_fixed_height_major": "80%",
+    "abc_dialog_fixed_height_minor": "100%",
     "abc_dialog_fixed_width_major": {
-     "value": "0.5%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "xlarge": "0.5%"
+      "xlarge": "50%"
      }
     },
     "abc_dialog_fixed_width_minor": {
-     "value": "0.7%",
+     "value": "320dp",
      "configs": {
       "": "320dp",
-      "xlarge": "0.7%"
+      "xlarge": "70%"
      }
     },
     "abc_dialog_list_padding_bottom_no_buttons": "8dp",
     "abc_dialog_list_padding_top_no_title": "8dp",
     "abc_dialog_min_width_major": {
-     "value": "0.45%",
+     "value": "65%",
      "configs": {
-      "": "0.65%",
-      "xlarge": "0.45%"
+      "": "65%",
+      "xlarge": "45%"
      }
     },
     "abc_dialog_min_width_minor": {
-     "value": "0.72%",
+     "value": "95%",
      "configs": {
-      "": "0.95%",
-      "xlarge": "0.72%"
+      "": "95%",
+      "xlarge": "72%"
      }
     },
     "abc_dialog_padding_material": "24dp",
@@ -8918,7 +8894,7 @@
     "abc_dropdownitem_icon_width": "32dp",
     "abc_dropdownitem_text_padding_left": "8dp",
     "abc_dropdownitem_text_padding_right": "8dp",
-    "abc_list_item_padding_horizontal_material": "24dp",
+    "abc_list_item_padding_horizontal_material": "16dp",
     "abc_panel_menu_list_width": "296dp",
     "abc_progress_bar_height_material": "4dp",
     "abc_search_view_preferred_height": "48dp",
@@ -8943,7 +8919,7 @@
     "abc_text_size_small_material": "14sp",
     "abc_text_size_subhead_material": "16sp",
     "abc_text_size_subtitle_material_toolbar": {
-     "value": "16dp",
+     "value": "12dp",
      "configs": {
       "": "16dp",
       "sw600dp": "16dp",
@@ -8952,7 +8928,7 @@
     },
     "abc_text_size_title_material": "20sp",
     "abc_text_size_title_material_toolbar": {
-     "value": "20dp",
+     "value": "14dp",
      "configs": {
       "": "20dp",
       "sw600dp": "20dp",
@@ -9373,16 +9349,16 @@
     "zen_mode_condition_detail_button_padding": "8dp"
    },
    "fraction": {
-    "battery_button_height_fraction": "0.105%",
-    "bt_battery_button_height_fraction": "0.078%",
-    "bt_battery_scale_fraction": "0.75%",
-    "lb_browse_header_unselect_alpha": "0.5%",
-    "lb_browse_rows_scale": "0.8%",
-    "lb_focus_zoom_factor_large": "1.179993%",
-    "lb_focus_zoom_factor_medium": "1.139984%",
-    "lb_focus_zoom_factor_small": "1.099976%",
-    "lb_focus_zoom_factor_xsmall": "1.059998%",
-    "lb_search_orb_focused_zoom": "1.199982%"
+    "battery_button_height_fraction": "10.5%",
+    "bt_battery_button_height_fraction": "7.8%",
+    "bt_battery_scale_fraction": "75%",
+    "lb_browse_header_unselect_alpha": "50%",
+    "lb_browse_rows_scale": "80%",
+    "lb_focus_zoom_factor_large": "117.9993%",
+    "lb_focus_zoom_factor_medium": "113.9984%",
+    "lb_focus_zoom_factor_small": "109.9976%",
+    "lb_focus_zoom_factor_xsmall": "105.9998%",
+    "lb_search_orb_focused_zoom": "119.9982%"
    },
    "color": {
     "abc_background_cache_hint_selector_material_dark": "(file) res/color/abc_background_cache_hint_selector_material_dark.xml type=XML",

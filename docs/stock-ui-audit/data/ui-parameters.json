@@ -179,8 +179,8 @@
    "aosp": {
     "large": "440dp"
    },
-   "effective": "580dp",
-   "aosp_effective": "580dp"
+   "effective": "320dp",
+   "aosp_effective": "440dp"
   },
   {
    "type": "dimen",
@@ -189,10 +189,10 @@
     "large": null
    },
    "aosp": {
-    "large": "0.55%"
+    "large": "55%"
    },
-   "effective": "0.45%",
-   "aosp_effective": "0.45%"
+   "effective": "65%",
+   "aosp_effective": "55%"
   },
   {
    "type": "dimen",
@@ -201,10 +201,10 @@
     "large": null
    },
    "aosp": {
-    "large": "0.8%"
+    "large": "80%"
    },
-   "effective": "0.72%",
-   "aosp_effective": "0.72%"
+   "effective": "95%",
+   "aosp_effective": "80%"
   },
   {
    "type": "dimen",
@@ -215,8 +215,8 @@
    "aosp": {
     "large": "75dp"
    },
-   "effective": "100dp",
-   "aosp_effective": "100dp"
+   "effective": "47dp",
+   "aosp_effective": "75dp"
   },
   {
    "type": "dimen",
@@ -227,7 +227,7 @@
    "aosp": {
     "large": "75dp"
    },
-   "effective": "75dp",
+   "effective": "50dp",
    "aosp_effective": "75dp"
   },
   {
@@ -239,8 +239,8 @@
    "aosp": {
     "large": "56dp"
    },
-   "effective": "64dp",
-   "aosp_effective": "64dp"
+   "effective": "72dp",
+   "aosp_effective": "56dp"
   },
   {
    "type": "string",
@@ -1367,7 +1367,7 @@
    "config_actionMenuItemAllCaps": "true",
    "config_allow3rdPartyAppOnInternal": "true",
    "config_allowAllRotations": {
-    "value": "true",
+    "value": "false",
     "configs": {
      "": "false",
      "sw600dp": "true"
@@ -1529,7 +1529,7 @@
    "config_enableHardwareFlpOverlay": "true",
    "config_enableLockBeforeUnlockScreen": "false",
    "config_enableLockScreenRotation": {
-    "value": "true",
+    "value": "false",
     "configs": {
      "": "false",
      "sw600dp": "true"
@@ -1832,7 +1832,7 @@
    "config_deskDockKeepsScreenOn": "1",
    "config_deskDockRotation": "-1",
    "config_dockedStackDividerSnapMode": {
-    "value": "1",
+    "value": "2",
     "configs": {
      "": "0",
      "sw600dp": "1",
@@ -1874,7 +1874,7 @@
    "config_maxNumVisibleRecentTasks_grid": "9",
    "config_maxNumVisibleRecentTasks_lowRam": "9",
    "config_maxResolverActivityColumns": {
-    "value": "4",
+    "value": "3",
     "configs": {
      "": "3",
      "sw720dp": "4"
@@ -1941,7 +1941,7 @@
    "config_num_physical_slots": "1",
    "config_overrideHasPermanentMenuKey": "0",
    "config_pictureInPictureSnapMode": {
-    "value": "3",
+    "value": "4",
     "configs": {
      "": "4",
      "sw600dp": "3"
@@ -2054,7 +2054,7 @@
    "config_inCallNotificationVolume": "0.1",
    "config_mediaMetadataBitmapMaxSize": "320dp",
    "config_minScalingSpan": {
-    "value": "32mm",
+    "value": "27mm",
     "configs": {
      "": "27mm",
      "sw600dp": "32mm"
@@ -2074,7 +2074,7 @@
    "config_pictureInPictureMaxAspectRatio": "2.39",
    "config_pictureInPictureMinAspectRatio": "0.41841",
    "config_prefDialogWidth": {
-    "value": "580dp",
+    "value": "320dp",
     "configs": {
      "": "320dp",
      "sw600dp": "580dp"
@@ -2108,28 +2108,28 @@
     }
    },
    "default_app_widget_padding_bottom": {
-    "value": "20dp",
+    "value": "8dp",
     "configs": {
      "": "8dp",
      "sw720dp": "20dp"
     }
    },
    "default_app_widget_padding_left": {
-    "value": "12dp",
+    "value": "8dp",
     "configs": {
      "": "8dp",
      "sw720dp": "12dp"
     }
    },
    "default_app_widget_padding_right": {
-    "value": "12dp",
+    "value": "8dp",
     "configs": {
      "": "8dp",
      "sw720dp": "12dp"
     }
    },
    "default_app_widget_padding_top": {
-    "value": "4dp",
+    "value": "8dp",
     "configs": {
      "": "8dp",
      "sw720dp": "4dp"
@@ -2154,13 +2154,6 @@
     }
    },
    "navigation_bar_height_landscape_car_mode": "96dp",
-   "navigation_bar_height_portrait": {
-    "value": "48dp",
-    "configs": {
-     "sw600dp": "56dp",
-     "sw720dp": "@dimen/navigation_bar_height"
-    }
-   },
    "navigation_bar_width": "48dp",
    "navigation_bar_width_car_mode": "96dp",
    "status_bar_content_number_size": "48sp",
@@ -2178,10 +2171,10 @@
    "toast_y_offset": "24dp"
   },
   "fraction": {
-   "config_autoBrightnessAdjustmentMaxGamma": "3%",
-   "config_dimBehindFadeDuration": "1%",
-   "config_maximumScreenDimRatio": "0.2%",
-   "config_screenAutoBrightnessDozeScaleFactor": "1%"
+   "config_autoBrightnessAdjustmentMaxGamma": "300%",
+   "config_dimBehindFadeDuration": "100%",
+   "config_maximumScreenDimRatio": "20%",
+   "config_screenAutoBrightnessDozeScaleFactor": "100%"
   },
   "string": {
    "config_UsbDeviceConnectionHandling_component": "@null",

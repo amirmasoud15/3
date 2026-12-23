@@ -728,6 +728,253 @@
  },
  {
   "image": "system.img",
+  "path": "/preinstall/APKPure3.20.49.apk",
+  "bytes": 20372052,
+  "package": "com.apkpure.aegon",
+  "version": "3.20.49",
+  "shared_user": null,
+  "min_sdk": "19",
+  "target_sdk": "32",
+  "label": "Version conflict",
+  "label_fa": "بازی آینده",
+  "theme": "style/arg",
+  "supportsRtl": "true",
+  "hardwareAccelerated": "true",
+  "largeHeap": "true",
+  "components": {
+   "activity": 145,
+   "service": 60,
+   "receiver": 20,
+   "provider": 18
+  },
+  "roles": [
+   "boot_receiver"
+  ],
+  "launch": [
+   {
+    "component": "com.apkpure.aegon.main.activity.SplashActivity",
+    "category": "LAUNCHER",
+    "orientation": "1"
+   }
+  ],
+  "ui_permissions": [
+   "EXPAND_STATUS_BAR",
+   "RECEIVE_BOOT_COMPLETED",
+   "REQUEST_DELETE_PACKAGES",
+   "REQUEST_INSTALL_PACKAGES"
+  ],
+  "locale_count": 105,
+  "persian_strings": 3,
+  "string_count": 164
+ },
+ {
+  "image": "system.img",
+  "path": "/preinstall/AirScreen2.14.1.apk",
+  "bytes": 83174591,
+  "package": "com.ionitech.airscreen",
+  "version": "2.14.1",
+  "shared_user": null,
+  "min_sdk": "23",
+  "target_sdk": "33",
+  "label": "AirScreen",
+  "theme": "style/Theme.AirScreen",
+  "supportsRtl": "true",
+  "hardwareAccelerated": "true",
+  "largeHeap": "true",
+  "components": {
+   "activity": 38,
+   "service": 22,
+   "receiver": 13,
+   "provider": 9
+  },
+  "roles": [
+   "boot_receiver"
+  ],
+  "launch": [
+   {
+    "component": "com.ionitech.airscreen.ui.activity.welcome.StreamAssistantIndexActivity",
+    "category": "LAUNCHER",
+    "orientation": "6"
+   },
+   {
+    "component": "com.ionitech.airscreen.ui.activity.welcome.StreamAssistantIndexActivity",
+    "category": "LEANBACK_LAUNCHER",
+    "orientation": "6"
+   }
+  ],
+  "ui_permissions": [
+   "RECEIVE_BOOT_COMPLETED",
+   "SYSTEM_ALERT_WINDOW"
+  ],
+  "locale_count": 86,
+  "persian_strings": 204,
+  "string_count": 1235
+ },
+ {
+  "image": "system.img",
+  "path": "/preinstall/Netflix_9.21.apk",
+  "bytes": 156325185,
+  "package": "com.netflix.mediaclient",
+  "version": "9.21.0 build 5 63057",
+  "shared_user": null,
+  "min_sdk": "28",
+  "target_sdk": "35",
+  "label": "Netflix",
+  "theme": "style/2132083852",
+  "supportsRtl": "true",
+  "hardwareAccelerated": "true",
+  "largeHeap": "true",
+  "components": {
+   "activity": 94,
+   "service": 18,
+   "receiver": 20,
+   "provider": 5
+  },
+  "roles": [
+   "boot_receiver"
+  ],
+  "launch": [
+   {
+    "component": ".ui.launch.UIWebViewActivity",
+    "category": "LAUNCHER",
+    "orientation": null
+   },
+   {
+    "component": ".ui.launch.UIWebViewTabletActivity",
+    "category": "LAUNCHER",
+    "orientation": null
+   }
+  ],
+  "ui_permissions": [
+   "RECEIVE_BOOT_COMPLETED"
+  ],
+  "locale_count": 95,
+  "persian_strings": 181,
+  "string_count": 3558
+ },
+ {
+  "image": "system.img",
+  "path": "/preinstall/aptoidetv.apk",
+  "bytes": 11946412,
+  "package": "cm.aptoidetv.pt",
+  "version": "5.1.2",
+  "shared_user": null,
+  "min_sdk": "17",
+  "target_sdk": "27",
+  "label": "Aptoide TV",
+  "supportsRtl": "true",
+  "hardwareAccelerated": "true",
+  "largeHeap": "true",
+  "components": {
+   "activity": 14,
+   "service": 6,
+   "receiver": 3,
+   "provider": 2
+  },
+  "launch": [
+   {
+    "component": "cm.aptoidetv.pt.activity.MainActivity",
+    "category": "LAUNCHER",
+    "orientation": "0"
+   },
+   {
+    "component": "cm.aptoidetv.pt.activity.MainActivity",
+    "category": "LEANBACK_LAUNCHER",
+    "orientation": "0"
+   }
+  ],
+  "ui_permissions": [
+   "INSTALL_PACKAGES",
+   "RECEIVE_BOOT_COMPLETED",
+   "REQUEST_INSTALL_PACKAGES"
+  ],
+  "locale_count": 113,
+  "persian_strings": 482,
+  "string_count": 546
+ },
+ {
+  "image": "system.img",
+  "path": "/preinstall/katniss.apk",
+  "bytes": 28859021,
+  "package": "com.google.android.katniss",
+  "version": "2.2.0.138699360",
+  "shared_user": null,
+  "min_sdk": "21",
+  "target_sdk": "23",
+  "label": "Google",
+  "theme": "style/Theme.Canvas",
+  "supportsRtl": "true",
+  "hardwareAccelerated": "true",
+  "largeHeap": "true",
+  "components": {
+   "activity": 8,
+   "service": 5,
+   "receiver": 3
+  },
+  "roles": [
+   "boot_receiver"
+  ],
+  "launch": [
+   {
+    "component": "com.google.android.katniss.search.DummyActivity",
+    "category": "LEANBACK_LAUNCHER",
+    "orientation": null
+   }
+  ],
+  "ui_permissions": [
+   "CAPTURE_AUDIO_HOTWORD",
+   "CAPTURE_AUDIO_OUTPUT",
+   "RECEIVE_BOOT_COMPLETED",
+   "SET_WALLPAPER",
+   "SET_WALLPAPER_HINTS",
+   "STATUS_BAR",
+   "SYSTEM_ALERT_WINDOW",
+   "WRITE_SETTINGS",
+   "WRITE_SETTINGS"
+  ],
+  "locale_count": 108,
+  "persian_strings": 196,
+  "string_count": 239
+ },
+ {
+  "image": "system.img",
+  "path": "/preinstall/primevideo3.0.410.457_32.apk",
+  "bytes": 56714448,
+  "package": "com.amazon.avod.thirdpartyclient",
+  "version": "3.0.409.445",
+  "shared_user": null,
+  "min_sdk": "21",
+  "target_sdk": "35",
+  "label": "Prime Video",
+  "theme": "style/AVOD.Theme",
+  "supportsRtl": "true",
+  "largeHeap": "true",
+  "components": {
+   "activity": 99,
+   "activity-alias": 4,
+   "service": 35,
+   "receiver": 27,
+   "provider": 6
+  },
+  "roles": [
+   "boot_receiver"
+  ],
+  "launch": [
+   {
+    "component": "com.amazon.avod.thirdpartyclient.LauncherActivity",
+    "category": "LAUNCHER",
+    "orientation": null
+   }
+  ],
+  "ui_permissions": [
+   "RECEIVE_BOOT_COMPLETED"
+  ],
+  "locale_count": 86,
+  "persian_strings": 354,
+  "string_count": 3415
+ },
+ {
+  "image": "system.img",
   "path": "/priv-app/AtvRemoteService/AtvRemoteService.apk",
   "bytes": 2413507,
   "package": "com.google.android.tv.remote.service",
@@ -1918,6 +2165,77 @@
   "locale_count": 11,
   "persian_strings": 0,
   "string_count": 138
+ },
+ {
+  "image": "vendor.img",
+  "path": "/preinstall/YoutubeTv.apk",
+  "bytes": 18039211,
+  "package": "com.google.android.youtube.tv",
+  "version": "2.12.08",
+  "shared_user": null,
+  "min_sdk": "21",
+  "target_sdk": "29",
+  "label": "YouTube",
+  "components": {
+   "activity": 5,
+   "service": 8,
+   "receiver": 13
+  },
+  "roles": [
+   "boot_receiver"
+  ],
+  "launch": [
+   {
+    "component": "com.google.android.apps.youtube.tv.activity.ShellActivity",
+    "category": "LAUNCHER",
+    "orientation": "6"
+   },
+   {
+    "component": "com.google.android.apps.youtube.tv.activity.ShellActivity",
+    "category": "LEANBACK_LAUNCHER",
+    "orientation": "6"
+   }
+  ],
+  "ui_permissions": [
+   "RECEIVE_BOOT_COMPLETED",
+   "WRITE_EPG_DATA"
+  ],
+  "locale_count": 85,
+  "persian_strings": 62,
+  "string_count": 65
+ },
+ {
+  "image": "vendor.img",
+  "path": "/preinstall/chrome.apk",
+  "bytes": 66217371,
+  "package": "com.android.chrome",
+  "version": "69.0.3497.100",
+  "shared_user": null,
+  "min_sdk": "24",
+  "target_sdk": "28",
+  "label": "Chrome",
+  "supportsRtl": "true",
+  "largeHeap": "false",
+  "components": {
+   "activity": 72,
+   "activity-alias": 17,
+   "service": 79,
+   "receiver": 21,
+   "provider": 7
+  },
+  "launch": [
+   {
+    "component": "com.google.android.apps.chrome.Main",
+    "category": "LAUNCHER",
+    "orientation": null
+   }
+  ],
+  "ui_permissions": [
+   "RECEIVE_BOOT_COMPLETED"
+  ],
+  "locale_count": 55,
+  "persian_strings": 1379,
+  "string_count": 1599
  },
  {
   "image": "product.img",

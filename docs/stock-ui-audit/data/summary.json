@@ -504,6 +504,7 @@
      "ro.product.locale": "en-US"
     },
     "ui": {
+     "ro.product.user_model": "AndroidTV_14",
      "ro.build.characteristics": "mbx,nosdcard"
     }
    },
@@ -526,7 +527,6 @@
     "ro.fota.product.id",
     "ro.fota.type",
     "ro.fota.version",
-    "ro.product.user_model",
     "ro.wifi.channels"
    ],
    "redacted_keys": [
@@ -586,6 +586,29 @@
      "ro.adb.secure": "0",
      "ro.vendor.vndk.version": "26.1.0"
     },
+    "ui": {
+     "ro.vendor.platform.has.mbxuimode": "true",
+     "service.bootvideo": "1",
+     "ro.vendor.low_power_default_color": "true",
+     "ro.vendor.platform.default_color": "rgb,8bit",
+     "ro.vendor.platform.is.tv": "0",
+     "ro.config.media_vol_default": "8",
+     "ro.config.alarm_vol_default": "2",
+     "ro.config.system_vol_steps": "2",
+     "ro.config.ringtone": "Ring_Synth_04.ogg",
+     "ro.config.notification_sound": "pixiedust.ogg",
+     "persist.sys.hide.bluetoothui": "false",
+     "poweroff.doubleclick": "1",
+     "persist.vendor.media.bootvideo": "0050",
+     "persist.sys.bootvideo_vol": "100",
+     "persist.sys.strictmode.visual": "false",
+     "persist.f10.packageName": "com.android.vending",
+     "persist.f9.packageName": "com.amazon.amazonvideo.livingroom",
+     "persist.f9.className": "com.amazon.ignition.IgnitionActivity",
+     "persist.f8.packageName": "com.netflix.ninja",
+     "persist.f7.packageName": "com.google.android.youtube.tv",
+     "first.btremote.flag": "0"
+    },
     "display": {
      "ro.vendor.platform.has.realoutputmode": "true",
      "ro.vendor.platform.need.display.hdmicec": "true",
@@ -606,17 +629,6 @@
      "persist.sys.app.rotation": "force_land",
      "ro.sf.lcd_density": "213",
      "ro.opengles.version": "131072"
-    },
-    "ui": {
-     "service.bootvideo": "1",
-     "ro.config.media_vol_default": "8",
-     "ro.config.alarm_vol_default": "2",
-     "ro.config.system_vol_steps": "2",
-     "ro.config.ringtone": "Ring_Synth_04.ogg",
-     "ro.config.notification_sound": "pixiedust.ogg",
-     "persist.vendor.media.bootvideo": "0050",
-     "persist.sys.bootvideo_vol": "100",
-     "first.btremote.flag": "0"
     },
     "rendering": {
      "ro.config.low_ram": "true",
@@ -643,18 +655,10 @@
     "net.tethering.noprovisioning",
     "persist.bluetooth.btsnoopsize",
     "persist.bluetooth.rtkcoex",
-    "persist.f10.packageName",
-    "persist.f7.packageName",
-    "persist.f8.packageName",
-    "persist.f9.className",
-    "persist.f9.packageName",
     "persist.sys.disable_rescue",
-    "persist.sys.hide.bluetoothui",
     "persist.sys.strictmode.disable",
-    "persist.sys.strictmode.visual",
     "persist.vendor.adb.enable",
     "persist.vendor.bt_vendor",
-    "poweroff.doubleclick",
     "qcom.bluetooth.soc",
     "ro.af.client_heap_size_kbyte",
     "ro.audio.mapvalue",
@@ -682,11 +686,7 @@
     "ro.vendor.autoconnectbt.nameprefix",
     "ro.vendor.autoconnectbt.rssilimit",
     "ro.vendor.build.security_patch",
-    "ro.vendor.low_power_default_color",
-    "ro.vendor.platform.default_color",
     "ro.vendor.platform.disable.audiorawout",
-    "ro.vendor.platform.has.mbxuimode",
-    "ro.vendor.platform.is.tv",
     "ro.vendor.platform.omx",
     "ro.vendor.platform.support.dts",
     "ro.vendor.platform.support.network_led",
@@ -731,12 +731,13 @@
   "declared_density": [
    213
   ],
-  "assumed_panel": "1920x1080",
+  "ui_resolution": "1280x720",
+  "ui_resolution_source": "vendor.img:/etc/mesondisplay.cfg",
   "density_used": 213,
-  "dp_width": 1442,
-  "dp_height": 811,
-  "smallest_width_dp": 811,
-  "size_class": "xlarge"
+  "dp_width": 961,
+  "dp_height": 540,
+  "smallest_width_dp": 540,
+  "size_class": "large"
  },
  "framework": {
   "sha256": "841c2279b1c8c9a2ddffba6a392aa972274fa0a1d9303404f903b91c5c34a4f4",
@@ -948,6 +949,7 @@
   ],
   "boot_receiver": [
    "com.abupdate.fota_demo_iot",
+   "com.amazon.avod.thirdpartyclient",
    "com.android.gallery3d",
    "com.android.inputmethod.latin",
    "com.android.onetimeinitializer",
@@ -959,11 +961,13 @@
    "com.android.smart.terminal",
    "com.android.tv.settings",
    "com.android.vending",
+   "com.apkpure.aegon",
    "com.droidlogic",
    "com.droidlogic.otaupgrade",
    "com.droidlogic.tv.settings",
    "com.google.android.configupdater",
    "com.google.android.gms",
+   "com.google.android.katniss",
    "com.google.android.leanbacklauncher",
    "com.google.android.leanbacklauncher.partnercustomizer",
    "com.google.android.onetimeinitializer",
@@ -972,7 +976,10 @@
    "com.google.android.tv.remote.service",
    "com.google.android.tvlauncher",
    "com.google.android.tvrecommendations",
-   "com.google.android.youtube.tv"
+   "com.google.android.youtube.tv",
+   "com.google.android.youtube.tv",
+   "com.ionitech.airscreen",
+   "com.netflix.mediaclient"
   ],
   "input_method": [
    "com.android.inputmethod.latin",
@@ -1792,13 +1799,82 @@
    "vendor.img:/usr/idc/Vendor_1915_Product_0001.idc": 14,
    "vendor.img:/usr/idc/Vendor_1d5a_Product_c082.idc": 14,
    "vendor.img:/usr/keylayout/Vendor_0001_Product_0001.kl": 2118
+  },
+  "definitions": {
+   "vendor.img:/etc/remote.cfg": "#*********************************************************************************************************\n#this file is used to config the remote driver\n# work_mode:          set work mode for IR, refer to the include/dt-bindings/input/meson_rc.h\n# debug_enable:       0 :disable    1:enable\n# repeat_enable:      0 :disable    1:enable\n#\n# SW MODE:\n#   max_frame_time  maximum frame time\n\n#*************************************************************************************************************\nwork_mode = 0x1\nrepeat_enable = 0\ndebug_enable = 0\n\n#sw decode parameters\nmax_frame_time = 1000\n",
+   "vendor.img:/usr/keylayout/Vendor_0001_Product_0001.kl": "#key 399   GRAVE\nkey 1     BACK\nkey 2     1\nkey 3     2\nkey 4     3\nkey 5     4\nkey 6     5\nkey 7     6\nkey 8     7\nkey 9     8\nkey 10    9\nkey 11    0\nkey 15    BACK\nkey 158   BACK\nkey 58    SOFT_RIGHT\nkey 107   ENDCALL\nkey 62    GUIDE\nkey 139    MENU\nkey 125    MENU\n#key 60    NOTIFICATION\nkey 127   SEARCH\nkey 217   SEARCH\nkey 228   POUND\nkey 227   STAR\nkey 231   CALL\nkey 61    CALL\nkey 97    DPAD_CENTER\nkey 232   DPAD_CENTER\nkey 108   DPAD_DOWN\nkey 103   DPAD_UP\nkey 102   HOME\nkey 105   DPAD_LEFT\nkey 106   DPAD_RIGHT\nkey 115   VOLUME_UP\nkey 114   VOLUME_DOWN\nkey 104   VOLUME_UP\nkey 109   VOLUME_DOWN\nkey 212   CAMERA\nkey 175   NOTIFICATION\n\nkey 16    Q\nkey 17    W\nkey 18    E\nkey 19    R\nkey 20    T\nkey 21    Y\nkey 22    U\nkey 23    I\nkey 24    O\nkey 25    P\nkey 26    LEFT_BRACKET\nkey 27    RIGHT_BRACKET\nkey 43    BACKSLASH\n\nkey 30    A\nkey 31    S\nkey 32    D\nkey 33    F\nkey 34    G\nkey 35    H\nkey 36    J\nkey 37    K\nkey 38    L\nkey 39    SEMICOLON\nkey 40    APOSTROPHE\n\n\nkey 44    Z\nkey 45    X\nkey 46    C\nkey 47    V\nkey 48    B\nkey 49    N\nkey 50    M\nkey 51    COMMA\nkey 52    PERIOD\nkey 53    SLASH\nkey 28    DPAD_CENTER\n\nkey 75\t\tF3\nkey 76\t\tF4\nkey 63\t\tF5\nkey 64\t\tF6\nkey 65\t\tF7\nkey 66\t\tF8\nkey 67\t\tF9\nkey 68\t\tF10\nkey 69\t\tF11\n\nkey 56    ALT_LEFT\nkey 100   ALT_RIGHT\nkey 42    SHIFT_LEFT\nkey 54    SHIFT_RIGHT\n#key 15    TAB\nkey 57    SPACE\nkey 70    VOLUME_MUTE  #EXPLORER\nkey 155   CALCULATOR #F8 #ENVELOPE\n\nkey 12    MINUS\nkey 13    EQUALS\nkey 215   AT\nkey 119   MEDIA_PLAY_PAUSE\nkey 122   MEDIA_PREVIOUS\nkey 123   MEDIA_NEXT\nkey 120   MEDIA_FAST_FORWARD\nkey 121   MEDIA_REWIND\nkey 116   POWER\n#key 116   POWER\tWAKE\nkey 113   VOLUME_MUTE\nkey 128   MEDIA_STOP\nkey 130   ZOOM_IN\nkey 131   ZOOM_OUT\nkey 133   INFO\nkey 140   F10\n#key 132   TV_REPEAT\n#key 134   TV_SHORTCUTKEY_DISPAYMODE\nkey 135   CAPTIONS\nkey 136   MEDIA_AUDIO_TRACK\n#key 137   TV_SWITCH\nkey 600    PAIRING\n\nkey 398   PROG_RED\nkey 399   PROG_GREEN\nkey 400   PROG_YELLOW\nkey 401   PROG_BLUE\nkey 14    DEL\nkey 168   MEDIA_REWIND\nkey 208   MEDIA_FAST_FORWARD\nkey 402   CHANNEL_UP\nkey 403   CHANNEL_DOWN\nkey 87   STEM_1\nkey 88   STEM_2\n"
   }
+ },
+ "boot_video_archives": {
+  "vendor.img:/etc/bootvideo.zip": {
+   "entries": 103,
+   "sample": [
+    {
+     "name": "android/volume_001.png",
+     "bytes": 6304
+    },
+    {
+     "name": "android/volume_002.png",
+     "bytes": 6356
+    },
+    {
+     "name": "android/volume_003.png",
+     "bytes": 6337
+    },
+    {
+     "name": "android/volume_004.png",
+     "bytes": 6385
+    },
+    {
+     "name": "android/volume_005.png",
+     "bytes": 6384
+    },
+    {
+     "name": "android/volume_006.png",
+     "bytes": 6378
+    },
+    {
+     "name": "android/volume_007.png",
+     "bytes": 6385
+    },
+    {
+     "name": "android/volume_008.png",
+     "bytes": 6385
+    },
+    {
+     "name": "android/volume_009.png",
+     "bytes": 6348
+    },
+    {
+     "name": "android/volume_010.png",
+     "bytes": 6391
+    },
+    {
+     "name": "android/volume_011.png",
+     "bytes": 6388
+    },
+    {
+     "name": "android/volume_012.png",
+     "bytes": 6389
+    }
+   ]
+  }
+ },
+ "preinstall": {
+  "system.img:/preinstall/APKPure3.20.49.apk": 20372052,
+  "system.img:/preinstall/AirScreen2.14.1.apk": 83174591,
+  "system.img:/preinstall/Netflix_9.21.apk": 156325185,
+  "system.img:/preinstall/aptoidetv.apk": 11946412,
+  "system.img:/preinstall/katniss.apk": 28859021,
+  "system.img:/preinstall/primevideo3.0.410.457_32.apk": 56714448,
+  "vendor.img:/preinstall/YoutubeTv.apk": 18039211,
+  "vendor.img:/preinstall/chrome.apk": 66217371
  },
  "preferred_apps": {},
  "previews": {
   "app-banners": {
    "file": "previews/app-banners.jpg",
-   "pictures": 15
+   "pictures": 19
   },
   "wallpapers": {
    "file": "previews/wallpapers.jpg",
