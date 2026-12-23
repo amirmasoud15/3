@@ -126,6 +126,40 @@ def driver_choice(mounts, output):
                     stream.write(f"### {name}\n" + "\n".join(lines) + "\n\n")
 
 
+def missing_libraries(mounts, output):
+    """Libraries the vendor Bluetooth service needs, searched in both systems."""
+    vendor, result = mounts["vendor"], {}
+    for name in ("system", "lineage"):
+        root = mounts[name]
+        folders = (vendor / "lib/hw", vendor / "lib", root / "lib/vndk-28", root / "lib/vndk-sp-28", root / "lib")
+        queue, seen, rows = [vendor / "bin/hw/android.hardware.bluetooth@1.0-service",
+                             vendor / "lib/hw/android.hardware.bluetooth@1.0-impl.so",
+                             vendor / "lib/libbt-vendor_mtk.so", vendor / "lib/libbluetooth_mtkbt.so"], set(), {}
+        while queue:
+            path = queue.pop()
+            if path in seen:
+                continue
+            seen.add(path)
+            for library in Elf(path).needed:
+                found = next((f / library for f in folders if (f / library).exists()), None)
+                if found is None:
+                    rows[library] = "MISSING, needed by " + path.name
+                else:
+                    rows[library] = str(found.parent.relative_to(vendor.parent))
+                    if found.parent.name != "lib" or found.is_relative_to(vendor):
+                        queue.append(found)
+        result[name] = dict(sorted(rows.items()))
+    (output / "vendor-bluetooth-libraries.json").write_text(json.dumps(result, indent=1) + "\n")
+    text = (vendor / "ueventd.rc").read_text(errors="replace").splitlines()
+    (output / "ueventd-bluetooth.txt").write_text("\n".join(l for l in text if re.search(r"bt|uhid|rfkill|stp|tty", l)) + "\n")
+    for path in ("lib/libbt-vendor_mtk.so", "lib/libbluetooth_mtkbt.so"):
+        elf = Elf(vendor / path)
+        with (output / (Path(path).name + ".outline.txt")).open("w") as stream:
+            for name, lines in elf.outline():
+                if any(line.startswith("text ") for line in lines):
+                    stream.write(f"### {name}\n" + "\n".join(l for l in lines if l[0] != " ") + "\n\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("directory", "mounts", "output", "aapt2"):
@@ -134,6 +168,7 @@ def main():
     mounts = probe.mount(args.directory, args.mounts)
     report(mounts, args.aapt2, args.output)
     driver_choice(mounts, args.output)
+    missing_libraries(mounts, args.output)
 
 
 if __name__ == "__main__":
