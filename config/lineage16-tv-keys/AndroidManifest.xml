@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opens an app from the remote's shortcut buttons. No permission is requested. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.tvbox.keys"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
+    <application android:label="Remote buttons" android:allowBackup="false">
+        <!-- Only the system can reach it: PhoneWindowManager sends from UID 1000. -->
+        <receiver android:name=".KeyReceiver" android:exported="false" />
+    </application>
+</manifest>

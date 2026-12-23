@@ -1,0 +1,5 @@
+# Two vendor files need a small fix for LineageOS 16. The vendor partition is not
+# changed; the fixed copies in /system/tvbox are placed over them at every boot.
+on post-fs
+    mount none /system/tvbox/DroidTvSettings.apk /vendor/app/DroidTvSettings/DroidTvSettings.apk bind
+    mount none /system/tvbox/Vendor_7545_Product_0180.kl /vendor/usr/keylayout/Vendor_7545_Product_0180.kl bind

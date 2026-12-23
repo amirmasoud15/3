@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First installed package wins. The first entry of each list is the stock
+     persist.fN.packageName; the second is the build that stock really preinstalls. -->
+<resources>
+    <string-array name="f7" translatable="false">
+        <item>com.google.android.youtube.tv</item>
+    </string-array>
+    <string-array name="f8" translatable="false">
+        <item>com.netflix.ninja</item>
+        <item>com.netflix.mediaclient</item>
+    </string-array>
+    <string-array name="f9" translatable="false">
+        <item>com.amazon.amazonvideo.livingroom</item>
+        <item>com.amazon.avod.thirdpartyclient</item>
+    </string-array>
+    <string-array name="f10" translatable="false">
+        <item>com.android.vending</item>
+    </string-array>
+</resources>

@@ -1,13 +1,18 @@
+import json
+import os
 from pathlib import Path
+import re
 import struct
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "tools"))
 import apk_port  # noqa: E402
 import dex_link  # noqa: E402
+import lineage16_merge as merge  # noqa: E402
 import lineage16_probe as probe  # noqa: E402
 
 
@@ -215,6 +220,103 @@ class PortTests(unittest.TestCase):
     def test_key_labels(self):
         self.assertEqual(probe.key_labels("key 116 POWER WAKE\n# key 1 NO\nkey usage 0x0c006F BRIGHTNESS_UP\n"
                                           "axis 0x00 X flat 128\n"), {"POWER", "WAKE", "BRIGHTNESS_UP", "X"})
+
+
+class MergeTests(unittest.TestCase):
+    """The merge definition against the committed facts of the real images."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = merge.REVIEWED.parent
+        cls.spec = json.loads(merge.SPEC.read_text())
+        cls.apps = json.loads((folder / "apps.json").read_text())
+        rows = [line.split("\t") for line in (folder / "files.txt").read_text().splitlines()]
+        cls.files = {name: {r[1] for r in rows if r[0] == name} for name in ("system", "lineage", "vendor")}
+
+    def test_every_listed_path_exists(self):
+        for group in self.spec["remove"].values():
+            for name in group:
+                self.assertIn("/" + name, self.files["lineage"])
+        for name in [*self.spec["carry_files"], *self.spec["carry_folders"], *self.spec["not_carried"],
+                     *(f"{f}/{Path(f).name}.apk" for f in self.spec["carry_apps"])]:
+            self.assertIn("/" + name, self.files["system"])
+        for name in self.spec["in_place"]:
+            self.assertIn("/" + name, self.files["lineage"])
+        self.assertIn("/" + merge.KEYLAYOUT, self.files["vendor"])
+
+    def test_one_package_name_each_and_one_launcher(self):
+        removed = {"/" + n for group in self.spec["remove"].values() for n in group}
+        wanted = {f"/{f}" for f in (*self.spec["carry_apps"], "priv-app/TvSettings")}
+        kept = [a for a in self.apps if a["image"] == "lineage" and str(Path(a["path"]).parent) not in removed]
+        added = [a for a in self.apps if a["image"] == "system" and str(Path(a["path"]).parent) in wanted]
+        names = [a["package"] for a in kept + added]
+        self.assertEqual(sorted(names), sorted(set(names)))
+        self.assertEqual({a["package"] for a in kept + added if a.get("home")},
+                         {"android", "com.google.android.tvlauncher", "com.android.tv.settings"})
+
+    def test_shortcut_keys_reach_an_app_list(self):
+        keys = set(re.findall(r'"KEYCODE_(F\d+)"', (merge.OVERLAY / "res/xml/global_keys.xml").read_text()))
+        lists = set(re.findall(r'<string-array name="(f\d+)"', (merge.KEYS / "res/values/apps.xml").read_text()))
+        self.assertEqual({k.lower() for k in keys}, lists)
+
+    def test_bind_mounts_match_the_builder(self):
+        text = (merge.FILES / "tvbox.rc").read_text()
+        for source, target in re.findall(r"mount none /system/(\S+) /vendor/(\S+) bind", text):
+            self.assertEqual(Path(source).parent.name, merge.BOX)
+            self.assertIn("/" + target, self.files["vendor"])
+        self.assertEqual(text.count("mount none"), 2)
+
+    def test_properties(self):
+        text = merge.set_properties("# a=b\nro.a=1\nro.b=2\nro.a=3\n", {"ro.a": "x", "ro.c": "y"})
+        self.assertEqual(text, "# a=b\nro.a=x\nro.b=2\nro.c=y\n")
+        self.assertEqual(merge.read_properties(text), {"ro.a": "x", "ro.b": "2", "ro.c": "y"})
+
+    def test_keylayout(self):
+        known = {b"F7", b"POWER", b"WAKE"}
+        self.assertEqual(merge.fix_keylayout("key 116   POWER WAKE\nkey 65    YOUTUBE\n# YOUTUBE\n", known),
+                         "key 116   POWER WAKE\nkey 65    F7\n# YOUTUBE\n")
+        for text in ("key 116 POWER\n", "key 1 YOUTUBE\nkey 2 OTHER\n"):
+            with self.assertRaises(ValueError):
+                merge.fix_keylayout(text, known)
+
+    def test_missing_field_reads_use_an_existing_field(self):
+        text = "Ljava/lang/String;"
+        fields = [("La/B;", "DEVICE", text), ("La/B;", "GONE", text), ("La/B;", "TIME", "J")]
+        code = SimpleNamespace(dex=SimpleNamespace(fields=fields), data=bytearray(struct.pack("<HH", 0x0062, 1)),
+                               field_reads=lambda owner, name: [(("La/C;", "go", "()V"), 0, 0x62)])
+        self.assertEqual(apk_port.replace_field(code, "La/B;", "GONE", ("MODEL", "TIME", "DEVICE")),
+                         [("La/C;->go", "GONE", "DEVICE")])
+        self.assertEqual(struct.unpack("<HH", code.data), (0x0062, 0))
+        with self.assertRaises(ValueError):
+            apk_port.replace_field(code, "La/B;", "GONE", ("MODEL",))
+
+    def test_image_edits_keep_existing_files_and_record_new_ones(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, work = Path(directory, "root"), Path(directory, "work")
+            (root / "app/Old").mkdir(parents=True)
+            (root / "app/Old/Old.apk").write_text("old")
+            (root / "build.prop").write_text("ro.a=1\nro.b=2\n")
+            work.mkdir()
+            inode, modes = (root / "build.prop").stat().st_ino, {}
+            image = merge.Image(root)
+            image._finish = lambda path, mode: modes.setdefault(str(path.relative_to(root)), mode)
+            image.text("build.prop", "ro.a=2\n", work)
+            image.text("priv-app/New/New.apk", "new", work)
+            image.remove("app/Old")
+            self.assertEqual((root / "build.prop").read_text(), "ro.a=2\n")
+            self.assertEqual((root / "build.prop").stat().st_ino, inode)
+            self.assertEqual(modes, {"priv-app": 0o755, "priv-app/New": 0o755, "priv-app/New/New.apk": 0o644})
+            self.assertEqual((image.changed, image.added, image.removed),
+                             (["/build.prop"], ["/priv-app/New/New.apk"], ["/app/Old"]))
+            self.assertFalse((root / "app/Old").exists())
+            os.symlink("/", root / "escape")
+            with self.assertRaises(ValueError):
+                image.remove("escape/tmp")
+
+    def test_paths_cannot_leave_the_image(self):
+        for name in ("/etc/a", "../a", "a/../../b", ""):
+            with self.assertRaises(ValueError):
+                merge.safe(name)
 
 
 if __name__ == "__main__":

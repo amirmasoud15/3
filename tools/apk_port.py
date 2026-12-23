@@ -390,3 +390,24 @@ def remap(source, target, mapping, reviewed_methods=None, extra=None):
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def replace_field(code, owner, name, others):
+    """Point static object reads of a missing field at another String of the same class.
+
+    `others` is tried in order. Only fields the DEX already names can be used, so
+    no table grows and no index moves.
+    """
+    fields = {f[1]: i for i, f in enumerate(code.dex.fields)
+              if f[0] == owner and f[2] == "Ljava/lang/String;" and i < 0x10000}
+    choice = next((n for n in others if n in fields), None)
+    reads = list(code.field_reads(owner, name))
+    if not reads:
+        return []
+    if choice is None or any(op != 0x62 for _, _, op in reads):
+        raise ValueError(f"No replacement for {owner}->{name}; the DEX knows {sorted(fields)}")
+    changes = []
+    for method, offset, _ in reads:
+        struct.pack_into("<H", code.data, offset + 2, fields[choice])
+        changes.append((method[0] + "->" + method[1], name, choice))
+    return changes

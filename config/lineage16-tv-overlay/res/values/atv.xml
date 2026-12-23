@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From LineageOS 16's own TV overlay (android_device_google_atv, lineage-16.0). -->
+<resources>
+    <!-- Stock keeps the picture in landscape with its own persist.sys.app.rotation
+         property. On a device with the leanback feature this does the same. -->
+    <bool name="config_forceDefaultOrientation">true</bool>
+    <integer name="config_defaultUiModeType">4</integer>
+    <bool name="config_hasPermanentDpad">true</bool>
+    <bool name="config_sendAudioBecomingNoisy">false</bool>
+    <string name="config_tvRemoteServicePackage" translatable="false">com.google.android.tv.remote.service</string>
+    <string-array name="config_allowedManagedServicesOnLowRamDevices" translatable="false">
+        <item>com.google.android.tvrecommendations</item>
+    </string-array>
+</resources>

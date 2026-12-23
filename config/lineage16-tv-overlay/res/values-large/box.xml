@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This 961x540dp display is "large". Lineage has separate large values, so the
+     stock's effective sizes must be repeated with the same qualifier. -->
+<resources>
+    <dimen name="config_prefDialogWidth">320dp</dimen>
+    <item type="dimen" name="dialog_min_width_major">65%</item>
+    <item type="dimen" name="dialog_min_width_minor">95%</item>
+</resources>

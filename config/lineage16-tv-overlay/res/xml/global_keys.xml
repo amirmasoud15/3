@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The stock framework opened apps from F7..F10 itself (persist.f7..f10 in the
+     vendor build.prop). LineageOS has no such code, so the keys go to TvBoxKeys. -->
+<global_keys version="1">
+    <key keyCode="KEYCODE_F7" component="org.lineageos.tvbox.keys/.KeyReceiver" />
+    <key keyCode="KEYCODE_F8" component="org.lineageos.tvbox.keys/.KeyReceiver" />
+    <key keyCode="KEYCODE_F9" component="org.lineageos.tvbox.keys/.KeyReceiver" />
+    <key keyCode="KEYCODE_F10" component="org.lineageos.tvbox.keys/.KeyReceiver" />
+</global_keys>

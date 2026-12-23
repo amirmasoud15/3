@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <!-- The stock features.xml also claims phone, GPS and sensor hardware that this
+         box does not have. Only the entries that are true or harmless are kept. -->
+    <feature name="com.google.android.feature.GOOGLE_BUILD" />
+    <feature name="com.google.android.feature.GOOGLE_EXPERIENCE" />
+    <feature name="android.hardware.screen.landscape" />
+    <feature name="android.hardware.faketouch" />
+    <feature name="android.hardware.microphone" />
+    <feature name="android.software.app_widgets" />
+    <feature name="android.software.home_screen" />
+    <feature name="android.software.input_methods" />
+
+    <!-- Stock turned the non-SDK API check into a warning for every app
+         (def_hidden_api_policy_*=1). Here only the carried system apps are exempt. -->
+    <hidden-api-whitelisted-app package="com.android.providers.tv" />
+    <hidden-api-whitelisted-app package="com.android.vending" />
+    <hidden-api-whitelisted-app package="com.google.android.atv.widget" />
+    <hidden-api-whitelisted-app package="com.google.android.backdrop" />
+    <hidden-api-whitelisted-app package="com.google.android.backuptransport" />
+    <hidden-api-whitelisted-app package="com.google.android.configupdater" />
+    <hidden-api-whitelisted-app package="com.google.android.gms" />
+    <hidden-api-whitelisted-app package="com.google.android.landscape" />
+    <hidden-api-whitelisted-app package="com.google.android.leanback.ime" />
+    <hidden-api-whitelisted-app package="com.google.android.leanbacklauncher" />
+    <hidden-api-whitelisted-app package="com.google.android.syncadapters.contacts" />
+    <hidden-api-whitelisted-app package="com.google.android.tv.remote.service" />
+    <hidden-api-whitelisted-app package="com.google.android.tvlauncher" />
+    <hidden-api-whitelisted-app package="com.google.android.tvrecommendations" />
+    <hidden-api-whitelisted-app package="com.google.android.youtube.tv" />
+</config>

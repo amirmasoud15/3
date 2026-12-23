@@ -1,6 +1,7 @@
 name: LineageOS 16 + stock TV UI (UNTESTED system image)
 
-# Static comparison of the user's stock images with a public LineageOS 16 GSI.
+# "probe" compares the user's stock images with a public LineageOS 16 GSI.
+# "build" merges them into one system image, checks it, and keeps it as an artifact.
 # Images are loop-mounted; no firmware binary runs and no device is touched.
 on:
   push:
@@ -10,9 +11,16 @@ on:
       - "tools/lineage16_*.py"
       - "tools/dex_link.py"
       - "tools/apk_port.py"
+      - "config/lineage16-*"
+      - "config/lineage16-*/**"
       - "tests/test_lineage16_merge.py"
   workflow_dispatch:
     inputs:
+      task:
+        description: "What to do"
+        required: true
+        type: choice
+        options: [build, probe]
       system_file_id:
         description: "Drive file ID of the stock system.img"
         required: true
@@ -50,7 +58,7 @@ jobs:
 
   probe:
     needs: tests
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.task == 'probe'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -95,9 +103,81 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  build:
+    needs: tests
+    if: github.event_name == 'workflow_dispatch' && inputs.task == 'build'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          set -euo pipefail
+          python -m pip install -q -r tools/requirements-firmware.txt
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y -qq secilc android-sdk-libsparse-utils e2fsprogs attr >/dev/null
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          test -x "$tools_dir/aapt2" && test -x "$tools_dir/apksigner"
+          echo "BUILD_TOOLS=$tools_dir" >> "$GITHUB_ENV"
+          platform=$(find "$ANDROID_HOME/platforms" -mindepth 1 -maxdepth 1 -regex '.*/android-[0-9]+' | sort -V | tail -1)
+          test -x "$tools_dir/zipalign" && test -x "$tools_dir/d8" && test -s "$platform/android.jar"
+          echo "ANDROID_JAR=$platform/android.jar" >> "$GITHUB_ENV"
+          echo "PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+      # IDs are read from the event file, never interpolated into shell.
+      - name: Download and verify the stock images and the Lineage base
+        run: python tools/lineage16_probe.py fetch --directory .cache/l16
+      - name: Merge and check
+        run: |
+          set -uo pipefail
+          if ! sudo --preserve-env=PATH,JAVA_HOME,ANDROID_HOME "$PYTHON" tools/lineage16_merge.py \
+              --directory .cache/l16 --mounts /mnt/l16 --work .cache/l16-work --output .cache/l16-out \
+              --build-tools "$BUILD_TOOLS" --android-jar "$ANDROID_JAR" 2> merge.err; then
+            echo "::error title=Merge failed::$(tail -n 14 merge.err | cut -c1-1200 | sed ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          fi
+          sudo chown -R "$(id -u):$(id -g)" .cache/l16-out
+      - name: Compress
+        run: |
+          set -euo pipefail
+          cd .cache/l16-out
+          mv system.img lineage16-tv-ui-UNTESTED-system.img
+          sha256sum lineage16-tv-ui-UNTESTED-system.img > SHA256SUMS
+          xz -T0 -6 lineage16-tv-ui-UNTESTED-system.img
+          xz -t lineage16-tv-ui-UNTESTED-system.img.xz
+          sha256sum lineage16-tv-ui-UNTESTED-system.img.xz >> SHA256SUMS
+          mkdir report && cp build.json SHA256SUMS report/
+          ls -l
+      - name: Keep the image
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lineage16-tv-ui-UNTESTED
+          path: |
+            .cache/l16-out/lineage16-tv-ui-UNTESTED-system.img.xz
+            .cache/l16-out/SHA256SUMS
+            .cache/l16-out/build.json
+          include-hidden-files: true
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Keep the report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lineage16-build
+          path: .cache/l16-out/report
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
-    needs: probe
-    if: always() && needs.probe.result != 'skipped' && startsWith(github.ref_name, 'arena/')
+    needs: [probe, build]
+    if: >-
+      always() && startsWith(github.ref_name, 'arena/')
+      && (needs.probe.result == 'success' || needs.probe.result == 'failure' || needs.build.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -108,14 +188,16 @@ jobs:
           ref: ${{ github.ref_name }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: lineage16-probe
+          name: lineage16-${{ inputs.task }}
           path: .cache/report
-      - name: Commit the comparison only
+      - name: Commit the report only
         env:
           BRANCH: ${{ github.ref_name }}
+          TASK: ${{ inputs.task }}
         run: |
           set -euo pipefail
-          target=docs/lineage16-stock-ui/probe
+          case "$TASK" in build|probe) ;; *) exit 1 ;; esac
+          target=docs/lineage16-stock-ui/$TASK
           rm -rf -- "$target"
           mkdir -p "$target"
           cp -r .cache/report/. "$target/"
@@ -123,7 +205,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f -- "$target"
           git diff --cached --quiet && exit 0
-          git commit -q -m "Record LineageOS 16 comparison (run $GITHUB_RUN_ID)"
+          git commit -q -m "Record LineageOS 16 $TASK report (run $GITHUB_RUN_ID)"
           for attempt in 1 2 3; do
             git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
             sleep 5

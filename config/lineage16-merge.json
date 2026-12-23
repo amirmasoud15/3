@@ -1,0 +1,73 @@
+{
+  "about": "LineageOS 16 (A-only, 32-bit) as the base; the stock TV interface on top. Every path is relative to /system.",
+  "keys": {
+    "base_url": "https://raw.githubusercontent.com/LineageOS/android_build/88b607994a148f4af5bffee163e39ce8296750c6/target/product/security/",
+    "platform.pk8": "1ad8ef556870edb70f69a9d3c112544c07de5162ba440d84d33f8bb0c5962875",
+    "platform.x509.pem": "9837de028f460c35cc8d3fa45f14eecce30f6fbfe4b93d399aef1acb80c20d14",
+    "certificate_sha256": "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8"
+  },
+  "remove": {
+    "competing home screens and first-run wizards": [
+      "priv-app/TrebuchetQuickStep", "priv-app/LineageSetupWizard", "priv-app/ManagedProvisioning"],
+    "phone settings, replaced by the stock TvSettings": ["priv-app/Settings", "priv-app/StorageManager"],
+    "phone, SMS, SIM and NFC, which this box does not have": [
+      "priv-app/TeleService", "priv-app/Telecom", "priv-app/TelephonyProvider", "priv-app/MmsService",
+      "priv-app/CarrierConfig", "priv-app/CellBroadcastReceiver", "priv-app/Dialer", "priv-app/Contacts",
+      "priv-app/CallLogBackup", "priv-app/BlockedNumberProvider", "priv-app/EmergencyInfo", "app/messaging",
+      "app/Stk", "app/SimAppDialog", "app/CarrierDefaultApp", "app/NfcNci", "etc/apns-conf.xml",
+      "etc/sensitive_pn.xml", "etc/permissions/android.hardware.telephony.gsm.xml",
+      "etc/permissions/android.software.sip.voip.xml", "etc/permissions/android.hardware.fingerprint.xml"],
+    "touch-screen apps that the LineageOS TV product does not ship": [
+      "app/Backgrounds", "app/BluetoothMidiService", "app/BuiltInPrintService", "app/Calendar", "app/DeskClock",
+      "app/EasterEgg", "app/Email", "app/ExactCalculator", "app/Exchange2", "app/Jelly",
+      "app/LiveWallpapersPicker", "app/LockClock", "app/PhotoTable", "app/PrintRecommendationService",
+      "app/Traceur", "priv-app/AudioFX", "priv-app/Camera2", "priv-app/DownloadProviderUi", "priv-app/Eleven",
+      "priv-app/MtpDocumentsProvider", "priv-app/Recorder", "priv-app/WeatherProvider",
+      "etc/permissions/android.software.live_wallpaper.xml"],
+    "updater, which would look for updates of the generic image": ["priv-app/Updater"],
+    "older WebView, so that version 83 from the product partition is used": ["app/webview"]
+  },
+  "carry_apps": [
+    "priv-app/TVLauncher", "priv-app/TVRecommendations", "priv-app/LeanbackCustomizerGYS", "priv-app/LeanbackLauncher",
+    "priv-app/tvlauncehrapps", "priv-app/TvProvider", "priv-app/AtvRemoteService", "priv-app/BtyFirst",
+    "priv-app/PrebuiltGmsCorePano", "priv-app/GoogleServicesFramework", "priv-app/Tubesky", "priv-app/ConfigUpdater",
+    "priv-app/GoogleBackupTransport", "priv-app/GoogleOneTimeInitializer", "priv-app/GooglePartnerSetup",
+    "app/AtvWidget", "app/LandscapeWallpaper", "app/LeanbackIme", "app/Backdrop", "app/GoogleContactsSyncAdapter",
+    "app/YouTubeLeanback"],
+  "port_apps": {"priv-app/TvSettings": "system", "app/DroidTvSettings": "vendor"},
+  "carry_files": [
+    "framework/com.android.media.tv.remoteprovider.jar",
+    "etc/permissions/com.android.media.tv.remoteprovider.xml",
+    "etc/permissions/tv_core_hardware.xml",
+    "etc/permissions/com.google.android.tv.installed.xml",
+    "etc/permissions/android.hardware.hdmi.cec.xml",
+    "etc/permissions/privapp-permissions-atv.xml",
+    "etc/permissions/privapp-permissions-google.xml",
+    "etc/sysconfig/google.xml", "etc/sysconfig/google_atv.xml", "etc/sysconfig/google_build.xml",
+    "etc/sysconfig/google-hiddenapi-package-whitelist.xml",
+    "etc/ld.config.28.txt"],
+  "carry_folders": ["preinstall"],
+  "not_carried": {
+    "app/GoogleMail": "com.hcy.remoteAceess: hidden remote-control app with system UID and INJECT_EVENTS",
+    "app/RemoteHelper": "com.hcy.remoteAceessdesk: second part of the same remote control",
+    "app/Abupdate": "firmware update client that installs packages with system UID",
+    "app/test": "factory test app with system UID",
+    "app/RocketFly": "the same CleanUp app is already in the vendor partition",
+    "app/Chrome": "221 MB; the vendor partition has its own older Chrome"
+  },
+  "product_properties": ["ro.product.model", "ro.product.brand", "ro.product.name", "ro.product.device",
+                         "ro.product.manufacturer", "ro.build.characteristics"],
+  "in_place": {
+    "priv-app/SettingsProvider/SettingsProvider.apk": {
+      "bool/def_device_provisioned": true, "bool/def_user_setup_complete": true, "bool/def_lockscreen_disabled": true,
+      "bool/def_install_non_market_apps": true, "bool/def_show_ime_with_hard_keyboard": true,
+      "bool/def_wifi_display_on": true, "integer/def_heads_up_enabled": 0,
+      "integer/def_lock_screen_show_notifications": 0, "integer/def_power_sounds_enabled": 0,
+      "integer/def_screen_off_timeout": 2147483647},
+    "priv-app/SystemUI/SystemUI.apk": {
+      "string/config_statusBarComponent": "com.android.systemui.statusbar.tv.TvStatusBar",
+      "bool/config_enableKeyguardService": false},
+    "framework/org.lineageos.platform-res.apk": {"integer/config_defaultLiveDisplayMode": 0}
+  },
+  "overlay_without_pppoe": ["networkAttributes", "radioAttributes", "config_tether_upstream_types"]
+}
