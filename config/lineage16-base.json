@@ -1,0 +1,8 @@
+{
+  "filename": "lineage-16.0-20191017-UNOFFICIAL-treble_a64_avN.img.xz",
+  "download_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-16.x/lineage-16.0-20191017-UNOFFICIAL-treble_a64_avN.img.xz/download",
+  "publisher_md5": "60840fd2525eb541e13e7aaae838b1a6",
+  "expected_download_sha256": null,
+  "system_partition_bytes": 1610612736,
+  "abi": "a64: ARM32 userspace, 64-bit binder, A-only system"
+}

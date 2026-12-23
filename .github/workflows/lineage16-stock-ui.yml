@@ -1,0 +1,130 @@
+name: LineageOS 16 + stock TV UI (UNTESTED system image)
+
+# Static comparison of the user's stock images with a public LineageOS 16 GSI.
+# Images are loop-mounted; no firmware binary runs and no device is touched.
+on:
+  push:
+    branches: ["arena/f766f9f9-3"]
+    paths:
+      - ".github/workflows/lineage16-stock-ui.yml"
+      - "tools/lineage16_*.py"
+      - "tools/dex_link.py"
+      - "tests/test_lineage16_merge.py"
+  workflow_dispatch:
+    inputs:
+      system_file_id:
+        description: "Drive file ID of the stock system.img"
+        required: true
+        type: string
+      vendor_file_id:
+        description: "Drive file ID of the stock vendor.img"
+        required: true
+        type: string
+      product_file_id:
+        description: "Drive file ID of the stock product.img"
+        required: true
+        type: string
+      odm_file_id:
+        description: "Drive file ID of the stock odm.img"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lineage16-stock-ui-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Offline tests
+        run: python3 -m unittest discover -s tests -p 'test_lineage16_merge.py' -v
+
+  probe:
+    needs: tests
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          set -euo pipefail
+          python -m pip install -q -r tools/requirements-firmware.txt
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y -qq secilc android-sdk-libsparse-utils e2fsprogs attr >/dev/null
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          test -x "$tools_dir/aapt2" && test -x "$tools_dir/apksigner"
+          echo "BUILD_TOOLS=$tools_dir" >> "$GITHUB_ENV"
+          echo "PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+      # IDs are read from the event file, never interpolated into shell.
+      - name: Download and verify the stock images and the Lineage base
+        run: python tools/lineage16_probe.py fetch --directory .cache/l16
+      - name: Compare statically
+        run: |
+          set -uo pipefail
+          if ! sudo --preserve-env=PATH,JAVA_HOME,ANDROID_HOME "$PYTHON" tools/lineage16_probe.py probe \
+              --directory .cache/l16 --mounts /mnt/l16 --work .cache/l16-work --output .cache/l16-report \
+              --aapt2 "$BUILD_TOOLS/aapt2" --apksigner "$BUILD_TOOLS/apksigner" 2> probe.err; then
+            echo "::error title=Probe failed::$(tail -n 14 probe.err | cut -c1-240 | sed ':a;N;$!ba;s/\n/%0A/g')"
+            failed=1
+          fi
+          sudo chown -R "$(id -u):$(id -g)" .cache/l16-report
+          du -sh .cache/l16-report
+          exit "${failed:-0}"
+      - name: Upload the comparison
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lineage16-probe
+          path: .cache/l16-report
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: probe
+    if: always() && needs.probe.result != 'skipped' && startsWith(github.ref_name, 'arena/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: lineage16-probe
+          path: .cache/report
+      - name: Commit the comparison only
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          target=docs/lineage16-stock-ui/probe
+          rm -rf -- "$target"
+          mkdir -p "$target"
+          cp -r .cache/report/. "$target/"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- "$target"
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Record LineageOS 16 comparison (run $GITHUB_RUN_ID)"
+          for attempt in 1 2 3; do
+            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            sleep 5
+          done
+          exit 1
