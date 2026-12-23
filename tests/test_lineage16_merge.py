@@ -6,6 +6,7 @@ import unittest
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "tools"))
+import apk_port  # noqa: E402
 import dex_link  # noqa: E402
 import lineage16_probe as probe  # noqa: E402
 
@@ -105,6 +106,115 @@ class ProbeTests(unittest.TestCase):
         self.assertNotIn("abc", text)
         self.assertIn("ro.adb.secure=0", text)
         self.assertIn("service x", text)
+
+
+def arsc(strings, entries, utf8=True):
+    """One package, one type 'bool'/'string' each; entries = [(type, key, kind, data)]."""
+    def pool(items):
+        blob, offsets = b"", []
+        for item in items:
+            offsets.append(len(blob))
+            raw = item.encode() if utf8 else item.encode("utf-16-le")
+            if utf8:
+                size = bytes([len(item)]) if len(item) < 128 else bytes([0x80 | len(item) >> 8, len(item) & 255])
+                blob += size * 2 + raw + b"\0"
+            else:
+                blob += struct.pack("<H", len(item)) + raw + b"\0\0"
+        blob += b"\0" * (-len(blob) % 4)
+        head = 28 + 4 * len(items)
+        return struct.pack("<HHIIIIII", 1, 28, head + len(blob), len(items), 0, 0x100 if utf8 else 0, head, 0) \
+            + struct.pack(f"<{len(items)}I", *offsets) + blob
+    types = sorted({e[0] for e in entries})
+    keys = [e[1] for e in entries]
+    type_pool, key_pool = pool(types), pool(keys)
+    body = b""
+    for number, kind in enumerate(types, 1):
+        rows = [e for e in entries if e[0] == kind]
+        config = struct.pack("<I", 28) + b"\0" * 24
+        header = 20 + len(config)
+        data = b"".join(struct.pack("<HHIHBBI", 8, 0, keys.index(k), 8, 0, t, v) for _, k, t, v in rows)
+        offsets = struct.pack(f"<{len(rows)}I", *(16 * i for i in range(len(rows))))
+        body += struct.pack("<HHIBBHII", 0x201, header, header + len(offsets) + len(data), number, 0, 0,
+                            len(rows), header + len(offsets)) + config + offsets + data
+    head = 12 + 256 + 20
+    package = struct.pack("<HHII", 0x200, head, head + len(type_pool) + len(key_pool) + len(body), 0x7F) + b"\0" * 256 \
+        + struct.pack("<5I", head, len(types), head + len(type_pool), len(keys), 0) + type_pool + key_pool + body
+    values = pool(strings)
+    return struct.pack("<HHII", 2, 12, 12 + len(values) + len(package), 1) + values + package
+
+
+class PortTests(unittest.TestCase):
+    def code_dex(self, units):
+        """A DEX whose only method runs the given 16-bit units."""
+        blob = bytearray(dex({"La/B;": (None, ["go"])}))
+        offset = len(blob)
+        blob += struct.pack("<4HII", 1, 0, 0, 0, 0, len(units)) + struct.pack(f"<{len(units)}H", *units)
+        table = dex_link.Dex(bytes(blob))
+        body = struct.unpack_from("<I", blob, struct.unpack_from("<I", blob, 0x64)[0] + 24)[0]
+        # class_data: 4 counts, then method step, flags, code offset (one byte each here).
+        place = body + 6
+        tail = struct.unpack_from("<I", blob, 0x64)[0]
+        self.assertEqual(table.methods[0][1], "go")
+        moved = bytearray(blob) + bytes(blob[body:place]) + bytes([offset & 0x7F | 0x80, offset >> 7])
+        struct.pack_into("<I", moved, tail + 24, len(blob))
+        struct.pack_into("<I", moved, 0x20, len(moved))
+        return bytes(moved)
+
+    def test_only_real_instructions_are_rewritten(self):
+        # const v0, 0x01040104; const-wide v0, <same bytes as data>; switch and array payloads; return.
+        units = [0x0014, 0x0104, 0x0104, 0x0018, 0x0014, 0x0104, 0x0104, 0x0000,
+                 0x0200, 1, 0x0105, 0x0104, 0, 0, 0x0300, 4, 1, 0, 0x0106, 0x0104, 0x000E]
+        code = apk_port.Code(self.code_dex(units))
+        self.assertEqual([hex(v) for _, _, v in code.framework_constants()],
+                         ["0x1040104", "0x1040105", "0x1040106"])
+        offset = next(o for _, o, _ in code.framework_constants())
+        struct.pack_into("<I", code.data, offset, 0x01040999)
+        again = apk_port.Code(code.finish())
+        self.assertEqual(next(v for _, _, v in again.framework_constants()), 0x01040999)
+        self.assertEqual(again.finish(), bytes(again.data))
+
+    def test_table_edits_are_in_place(self):
+        for utf8 in (True, False):
+            data = arsc(["com.a.phone.StatusBar", "shared"], [
+                ("bool", "provisioned", 0x12, 0), ("integer", "timeout", 0x10, 60000),
+                ("string", "bar", 3, 0), ("string", "one", 3, 1), ("string", "two", 3, 1),
+                ("string", "link", 1, 0x01040104)], utf8)
+            table = apk_port.Table(data)
+            table.set_number("bool/provisioned", True)
+            table.set_number("integer/timeout", 0x7FFFFFFF)
+            table.set_string("string/bar", "com.a.tv.TvStatusBar")
+            with self.assertRaises(ValueError):
+                table.set_string("string/one", "x")
+            with self.assertRaises(ValueError):
+                table.set_string("string/bar", "far too long for the space that is there")
+            with self.assertRaises(ValueError):
+                table.set_number("integer/timeout", True)
+            again = apk_port.Table(table.finish())
+            self.assertEqual(len(again.data), len(data))
+            self.assertEqual(again.get("bool/provisioned")[2], 0xFFFFFFFF)
+            self.assertEqual(again.get("integer/timeout")[2], 0x7FFFFFFF)
+            self.assertEqual(again.strings[again.get("string/bar")[2]][2], "com.a.tv.TvStatusBar")
+            self.assertEqual(again.references, [("string/link", again.get("string/link")[0] + 4, 0x01040104)])
+
+    def test_remap_changes_dex_and_table_and_drops_signature(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source, target = Path(directory, "a.apk"), Path(directory, "b.apk")
+            with zipfile.ZipFile(source, "w") as archive:
+                archive.writestr("classes.dex", self.code_dex([0x0014, 0x0104, 0x0104, 0x000E]))
+                archive.writestr("resources.arsc", arsc(["x"], [("string", "link", 1, 0x01040104)]))
+                archive.writestr("META-INF/CERT.RSA", b"old")
+                archive.writestr("META-INF/services/keep", b"yes")
+            changes = apk_port.remap(source, target, {0x01040104: 0x01040107})
+            self.assertEqual({(c[0], c[2], c[3]) for c in changes},
+                             {("classes.dex", 0x01040104, 0x01040107), ("resources.arsc", 0x01040104, 0x01040107)})
+            self.assertEqual(apk_port.scan(target, {0x01040104: 1}), [])
+            self.assertEqual(len(apk_port.scan(target, {0x01040107: 1})), 2)
+            with zipfile.ZipFile(target) as archive:
+                self.assertEqual(archive.namelist(), ["classes.dex", "resources.arsc", "META-INF/services/keep"])
+
+    def test_key_labels(self):
+        self.assertEqual(probe.key_labels("key 116 POWER WAKE\n# key 1 NO\nkey usage 0x0c006F BRIGHTNESS_UP\n"
+                                          "axis 0x00 X flat 128\n"), {"POWER", "WAKE", "BRIGHTNESS_UP", "X"})
 
 
 if __name__ == "__main__":

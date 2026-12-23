@@ -9,6 +9,7 @@ on:
       - ".github/workflows/lineage16-stock-ui.yml"
       - "tools/lineage16_*.py"
       - "tools/dex_link.py"
+      - "tools/apk_port.py"
       - "tests/test_lineage16_merge.py"
   workflow_dispatch:
     inputs:

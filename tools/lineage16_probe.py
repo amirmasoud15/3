@@ -16,8 +16,10 @@ import re
 import stat
 import struct
 import subprocess
+import zipfile
 
 from audit_stock_ui import Aapt, Device, Package, SENSITIVE, compare_tables, manifest_facts
+import apk_port
 import dex_link
 
 IMAGES = ("system", "vendor", "product", "odm")
@@ -363,6 +365,113 @@ GLOBS = {"system": ["etc/init/*.rc", "etc/permissions/*.xml", "etc/sysconfig/*.x
          "lineage": ["etc/sysconfig/*.xml", "etc/permissions/*.xml", "etc/init/*.rc"]}
 
 
+# --------------------------------------------------------------------------
+# What a port of the stock TV apps has to touch
+# --------------------------------------------------------------------------
+PORTS = {"system": ("priv-app/TvSettings", "priv-app/TVLauncher", "priv-app/TVRecommendations",
+                    "priv-app/AtvRemoteService", "priv-app/LeanbackCustomizerGYS", "priv-app/tvlauncehrapps",
+                    "app/LeanbackIme", "app/AtvWidget", "app/LandscapeWallpaper", "priv-app/TvProvider"),
+         "vendor": ("app/DroidTvSettings", "app/VideoPlayer", "app/FileBrowser"),
+         "product": ("priv-app/droidlogic-res",)}
+DEFAULTS = {"SettingsProvider": ("def_device_provisioned", "def_user_setup_complete", "def_tv_user_setup_complete",
+                                 "def_lockscreen_disabled", "def_install_non_market_apps",
+                                 "def_show_ime_with_hard_keyboard", "def_stay_on_while_plugged_in",
+                                 "def_accelerometer_rotation", "def_heads_up_enabled",
+                                 "def_lock_screen_show_notifications", "def_power_sounds_enabled",
+                                 "def_screen_off_timeout", "def_sleep_timeout", "def_screen_brightness"),
+            "SystemUI": ("config_statusBarComponent", "config_enableKeyguardService")}
+
+
+def key_labels(text):
+    rows = [line.split("#")[0].split() for line in text.splitlines()]
+    labels = set()
+    for row in rows:
+        if row[:1] == ["key"]:
+            labels.update(row[3:] if row[1:2] == ["usage"] else row[2:])
+        elif row[:1] == ["axis"]:
+            labels.update(w for w in row[2:] if w.isupper())
+    return labels
+
+
+def words(path):
+    return set(re.findall(rb"[A-Za-z0-9_.]{2,}", path.read_bytes())) if path.is_file() else set()
+
+
+def port_report(mounts, aapt):
+    names = {}
+    for name in ("system", "lineage"):
+        _, ids = aapt.resources(mounts[name] / "framework/framework-res.apk")
+        names[name] = {int(k, 16): v for k, v in ids.items()}
+    now = {v: k for k, v in names["lineage"].items()}
+    moved = {k: now.get(v) for k, v in names["system"].items() if names["lineage"].get(k) != v}
+    result = {"moved_framework_ids": len(moved), "apps": {}}
+    for image, folders in PORTS.items():
+        for folder in folders:
+            for apk in sorted((mounts[image] / folder).glob("*.apk")):
+                key = f"{image}:/{folder}"
+                try:
+                    rows = apk_port.scan(apk, moved)
+                    result["apps"][key] = [
+                        [file, where, f"0x{value:08x}", names["system"][value], names["lineage"].get(value),
+                         bool(moved[value])] for file, where, _, value in rows]
+                except (ValueError, struct.error, IndexError) as error:
+                    result["apps"][key] = f"{type(error).__name__}: {error}"
+    settings = mounts["system"] / "priv-app/TvSettings/TvSettings.apk"
+    with zipfile.ZipFile(settings) as archive:
+        result["user_model"] = []
+        for name in sorted(n for n in archive.namelist() if n.endswith(".dex")):
+            code = apk_port.Code(archive.read(name))
+            for field in ("USER_MODEL", "MODEL"):
+                result["user_model"] += [[name, field, m[0] + "->" + m[1], hex(op)] for m, _, op in
+                                         code.field_reads("Landroid/os/Build;", field)]
+    result["lineage_defaults"] = {}
+    for app, wanted in DEFAULTS.items():
+        apk = mounts["lineage"] / f"priv-app/{app}/{app}.apk"
+        with zipfile.ZipFile(apk) as archive:
+            table = apk_port.Table(archive.read("resources.arsc"))
+        for name in wanted:
+            kinds = [k for k in table.values if k.split("/")[1] == name]
+            row = {}
+            for kind in kinds:
+                try:
+                    _, value_type, value = table.get(kind)
+                    row[kind] = [value_type, table.strings[value][2] if value_type == 3 else value]
+                except ValueError as error:
+                    row[kind] = str(error)
+            result["lineage_defaults"][name] = row
+        if app == "SystemUI":
+            dexes, _ = dex_link.load(apk)
+            result["tv_status_bar"] = any(
+                "Lcom/android/systemui/statusbar/tv/TvStatusBar;" in d.classes for d in dexes)
+            result["systemui_status_bar_in_place"] = table.set_string(
+                "string/config_statusBarComponent", "com.android.systemui.statusbar.tv.TvStatusBar")
+    known = {name: words(mounts[name] / "lib/libinput.so") | words(mounts[name] / "lib/libandroidfw.so")
+             for name in ("system", "lineage")}
+    result["key_labels_unknown"] = {}
+    for root in ("vendor", "lineage"):
+        for path in sorted((mounts[root] / "usr/keylayout").glob("*.kl")):
+            lost = sorted(w for w in key_labels(path.read_text(errors="replace"))
+                          if w.encode() not in known["lineage"])
+            if lost:
+                result["key_labels_unknown"][f"{root}:{path.name}"] = {
+                    w: w.encode() in known["system"] for w in lost}
+    result["reads_build_characteristics"] = []
+    for name in ("vendor", "product", "odm"):
+        for path in sorted(mounts[name].rglob("*")):
+            if path.is_file() and not path.is_symlink() and path.stat().st_size < 100 << 20:
+                data = path.read_bytes()
+                if path.suffix in (".apk", ".jar"):
+                    try:
+                        with zipfile.ZipFile(path) as archive:
+                            data = b"".join(archive.read(n) for n in archive.namelist() if n.endswith(".dex"))
+                    except (zipfile.BadZipFile, OSError):
+                        pass
+                if b"ro.build.characteristics" in data:
+                    result["reads_build_characteristics"].append(f"{name}:/{path.relative_to(mounts[name])}")
+    result["system_overlay_scan"] = b"/system/overlay" in (mounts["lineage"] / "lib/libandroid_runtime.so").read_bytes()
+    return result
+
+
 def probe(directory, mounts_dir, output, work, tools):
     mounts = mount(directory, mounts_dir)
     output.mkdir(parents=True)
@@ -417,6 +526,8 @@ def probe(directory, mounts_dir, output, work, tools):
     save()
 
     aapt = Aapt(tools["aapt2"])
+    (output / "ports.json").write_text(
+        json.dumps(port_report(mounts, aapt), indent=1, ensure_ascii=False) + "\n")
     resources = {}
     for title, stock_path, lineage_path in (
             ("framework", "framework/framework-res.apk", "framework/framework-res.apk"),
