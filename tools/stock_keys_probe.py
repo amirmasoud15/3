@@ -8,6 +8,7 @@ import argparse
 import json
 from pathlib import Path
 import struct
+import zipfile
 
 import dex_link
 import lineage16_probe as probe
@@ -21,7 +22,10 @@ UNITS[0xE9] = UNITS[0xEA] = 3  # quickened invoke-virtual
 POLICY = "Lcom/android/server/policy/"
 CLASSES = (POLICY + "PhoneWindowManager;", POLICY + "GlobalKeyManager;",
            "Lcom/android/internal/policy/PhoneFallbackEventHandler;", "Lcom/android/server/input/InputManagerService;")
-KEY_WORDS = ("key", "Key", "launch", "Launch", "settings", "Settings", "start")
+KEY_WORDS = ("key", "Key", "launch", "Launch", "settings", "Settings", "start", "starfirst", "doStart", "isAvilible")
+REMOTE_FILES = ("etc/remote.cfg", "etc/remote.txt", "bin/remotecfg.sh", "etc/init/init.hbg.remote.rc")
+MARKERS = (b"persist.f7", b"persist.f10", b".packageName", b"/usr/keylayout", b"com.android.tv.settings.MainSettings",
+           b"KEYCODE_SETTINGS", b"KEYCODE_YOUTUBE")
 IF = ("eq", "ne", "lt", "ge", "gt", "le")
 
 
@@ -154,6 +158,23 @@ def code(jar, chosen):
     return result
 
 
+def markers(root):
+    """{file: marker strings it holds}, looking inside packages as well."""
+    found = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 200 << 20:
+            continue
+        if zipfile.is_zipfile(path):
+            with zipfile.ZipFile(path) as archive:
+                blobs = [archive.read(n) for n in archive.namelist() if n.endswith((".dex", ".so"))]
+        else:
+            blobs = [path.read_bytes()]
+        hits = [m.decode() for m in MARKERS if any(m in b for b in blobs)]
+        if hits:
+            found["/" + str(path.relative_to(root))] = hits
+    return found
+
+
 def report(mounts, aapt, output):
     output.mkdir(parents=True)
     for name, root in mounts.items():
@@ -163,6 +184,12 @@ def report(mounts, aapt, output):
             target = output / "keylayout" / name / path.name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(path.read_text(errors="replace"))
+    for name in REMOTE_FILES:
+        source, target = mounts["vendor"] / name, output / "vendor" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(source.read_text(errors="replace"))
+    (output / "markers.json").write_text(json.dumps(
+        {name: markers(root) for name, root in mounts.items()}, indent=1) + "\n")
     tables = []
     for name, root in mounts.items():
         for apk in sorted(root.glob("framework/framework-res.apk")) + sorted(root.glob("overlay/**/*.apk")):
