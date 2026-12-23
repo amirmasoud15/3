@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 
+from elf_calls import Elf
 import lineage16_probe as probe
 from audit_stock_ui import Aapt
 from stock_keys_probe import code
@@ -103,6 +104,28 @@ def report(mounts, aapt2, output):
     (output / "markers.json").write_text(json.dumps(users, indent=1) + "\n")
 
 
+def driver_choice(mounts, output):
+    """Which program picks the radio driver and the vendor Bluetooth library, and when."""
+    vendor, users = mounts["vendor"], {}
+    for name, root in mounts.items():
+        for path in sorted(p for folder in ("bin", "xbin", "lib") for p in (root / folder).rglob("*")):
+            if path.is_symlink() or not path.is_file() or path.read_bytes()[:4] != b"\x7fELF":
+                continue
+            data = path.read_bytes()
+            hits = [m for m in (b"libwifi-hal-common-ext.so", b"libwifi-hal.so") if m in data]
+            if hits:
+                users[f"{name}:/{path.relative_to(root)}"] = [h.decode() for h in hits]
+    (output / "wifi-library-users.json").write_text(json.dumps(users, indent=1) + "\n")
+    for path in ("lib/libwifi-hal-common-ext.so", "lib/libwifi-hal.so", "bin/wifi_preload",
+                 "lib/hw/android.hardware.bluetooth@1.0-impl.so"):
+        elf = Elf(vendor / path)
+        with (output / (Path(path).name + ".outline.txt")).open("w") as stream:
+            stream.write("needs " + " ".join(elf.needed) + "\n\n")
+            for name, lines in elf.outline():
+                if any(not line.startswith("  ") for line in lines):
+                    stream.write(f"### {name}\n" + "\n".join(lines) + "\n\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("directory", "mounts", "output", "aapt2"):
@@ -110,6 +133,7 @@ def main():
     args = parser.parse_args()
     mounts = probe.mount(args.directory, args.mounts)
     report(mounts, args.aapt2, args.output)
+    driver_choice(mounts, args.output)
 
 
 if __name__ == "__main__":
