@@ -1,0 +1,1655 @@
+{
+ "ported": {
+  "system:/priv-app/TvSettings": [
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804fc",
+    "0x010804fe"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804fd",
+    "0x010804ff"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804fe",
+    "0x01080500"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804ff",
+    "0x01080501"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x01080500",
+    "0x01080502"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;->isDeviceProvisioningPackage",
+    "0x0104012e",
+    "0x01040183"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/accessibility/AccessibilityUtils;->getShortcutTargetServiceComponentNameString",
+    "0x01040122",
+    "0x01040176"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/applications/ApplicationsState$16;->init",
+    "0x0107002c",
+    "0x01070031"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->ensureIconLocked",
+    "0x01080806",
+    "0x01080809"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/bluetooth/LocalBluetoothProfileManager;-><init>",
+    "0x011200e8",
+    "0x011200f5"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/dream/DreamBackend;-><init>",
+    "0x0112004d",
+    "0x01120052"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/dream/DreamBackend;-><init>",
+    "0x0112004c",
+    "0x01120051"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/dream/DreamBackend;-><init>",
+    "0x0112004b",
+    "0x01120050"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/graph/BatteryMeterDrawableBase;-><init>",
+    "0x010e0025",
+    "0x010e0026"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/notification/EnableZenModeDialog;->foreverSummary",
+    "0x010406f8",
+    "0x0104075e"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/notification/ZenDurationDialog;->updateUi",
+    "0x010406f8",
+    "0x0104075e"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/bluetooth/BluetoothPairingRequest;->onReceive",
+    "0x01060156",
+    "0x01060157"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/bluetooth/BluetoothPermissionRequest;->onReceive",
+    "0x01060156",
+    "0x01060157"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/bluetooth/LocalBluetoothPreferences;->shouldShowDialogInForeground",
+    "0x01040159",
+    "0x010401b1"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/connectivity/HotPotFragment;->initWifiTethering",
+    "0x010406dd",
+    "0x01040743"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/connectivity/WifiApEnabler;->updateConfigSummary",
+    "0x010406dd",
+    "0x01040743"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/inputmethod/KeyboardLayoutDialogFragment$KeyboardLayoutAdapter;-><init>",
+    "0x010900f2",
+    "0x010900f3"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/inputmethod/KeyboardLayoutDialogFragment$KeyboardLayoutAdapter;->inflateTwoLine",
+    "0x010900f2",
+    "0x010900f3"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/inputmethod/KeyboardLayoutDialogFragment;->updateSwitchHintVisibility",
+    "0x01020216",
+    "0x01020214"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/system/SecurityFragment;->shouldAllowRunInBackground",
+    "0x01120079",
+    "0x0112007e"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/about/AboutFragment;->onCreatePreferences",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/bluetooth/BluetoothFragment$1;->updateDeviceName",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/bluetooth/BluetoothFragment;->updateContent",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/bluetooth/BluetoothNameDialogFragment;->onCreateDialog",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/name/DeviceNameSetCustomFragment;->onCreateGuidance",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/name/DeviceNameSetFragment;->onCreateActions",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/name/DeviceNameSetFragment;->onCreateActions",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/name/DeviceNameSetFragment;->onCreateGuidance",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/name/DeviceNameSummaryFragment;->onCreateGuidance",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/name/DeviceNameSummaryFragment;->onCreateGuidance",
+    "USER_MODEL",
+    "MODEL"
+   ],
+   [
+    "resources.arsc",
+    "color/usage_graph_dots",
+    "0x0106015b",
+    "0x0106015c"
+   ],
+   [
+    "res/layout/bluetooth_pin_confirm.xml",
+    "value",
+    "0x01060143",
+    "0x01060144"
+   ],
+   [
+    "res/layout/bluetooth_pin_confirm.xml",
+    "value",
+    "0x01060143",
+    "0x01060144"
+   ],
+   [
+    "res/layout/bluetooth_pin_confirm.xml",
+    "value",
+    "0x01060143",
+    "0x01060144"
+   ],
+   [
+    "res/layout/preference_category_material_settings.xml",
+    "value",
+    "0x01040142",
+    "0x01040197"
+   ],
+   [
+    "res/xml/development_prefs.xml",
+    "value",
+    "0x010400e7",
+    "0x0104013a"
+   ],
+   [
+    "res/xml/development_prefs.xml",
+    "value",
+    "0x010400e7",
+    "0x0104013a"
+   ]
+  ],
+  "vendor:/app/DroidTvSettings": [
+   [
+    "res/layout/settings_main_prefs.xml",
+    "value",
+    "0x010400d7",
+    "0x0104012b"
+   ],
+   [
+    "res/layout/settings_main_prefs.xml",
+    "value",
+    "0x010405f2",
+    "0x01040654"
+   ],
+   [
+    "res/layout/settings_main_prefs.xml",
+    "value",
+    "0x010403d7",
+    "0x01040430"
+   ]
+  ]
+ },
+ "in_place": {
+  "priv-app/SettingsProvider/SettingsProvider.apk": {
+   "bool/def_device_provisioned": [
+    0,
+    4294967295
+   ],
+   "bool/def_user_setup_complete": [
+    0,
+    4294967295
+   ],
+   "bool/def_lockscreen_disabled": [
+    0,
+    4294967295
+   ],
+   "bool/def_install_non_market_apps": [
+    0,
+    4294967295
+   ],
+   "bool/def_show_ime_with_hard_keyboard": [
+    0,
+    4294967295
+   ],
+   "bool/def_wifi_display_on": [
+    0,
+    4294967295
+   ],
+   "integer/def_heads_up_enabled": [
+    1,
+    0
+   ],
+   "integer/def_lock_screen_show_notifications": [
+    1,
+    0
+   ],
+   "integer/def_power_sounds_enabled": [
+    1,
+    0
+   ],
+   "integer/def_screen_off_timeout": [
+    60000,
+    2147483647
+   ]
+  },
+  "priv-app/SystemUI/SystemUI.apk": {
+   "string/config_statusBarComponent": [
+    "com.android.systemui.statusbar.phone.StatusBar",
+    "com.android.systemui.statusbar.tv.TvStatusBar"
+   ],
+   "bool/config_enableKeyguardService": [
+    4294967295,
+    0
+   ]
+  },
+  "framework/org.lineageos.platform-res.apk": {
+   "integer/config_defaultLiveDisplayMode": [
+    2,
+    0
+   ]
+  }
+ },
+ "overlay": {
+  "array/config_allowedManagedServicesOnLowRamDevices": {
+   "value": "(array) size=1 [\"com.google.android.tvrecommendations\"]",
+   "lineage": "(array) size=0 []",
+   "source": "LineageOS TV or this port"
+  },
+  "array/config_globalActionsList": {
+   "value": "(array) size=6 [\"power\", \"restart\", \"lockdown\", \"logout\", \"bugreport\", \"screenshot\"]",
+   "lineage": "(array) size=7 [\"power\", \"restart\", \"lockdown\", \"logout\", \"bugreport\", \"screenshot\", \"emergency\"]",
+   "source": "stock"
+  },
+  "array/config_tether_bluetooth_regexs": {
+   "value": "(array) size=0 []",
+   "lineage": "(array) size=2 [\"bnep\\d\", \"bt-pan\"]",
+   "source": "stock"
+  },
+  "array/config_tether_upstream_types": {
+   "value": "(array) size=2 [1, 9]",
+   "lineage": "(array) size=3 [1, 7, 0]",
+   "source": "stock"
+  },
+  "array/config_tether_usb_regexs": {
+   "value": "(array) size=0 []",
+   "lineage": "(array) size=2 [\"usb\\d\", \"rndis\\d\"]",
+   "source": "stock"
+  },
+  "array/config_tether_wifi_regexs": {
+   "value": "(array) size=1 [\"wlan0\"]",
+   "lineage": "(array) size=4 [\"wlan0\", \"softap.*\", \"wifi_br0\", \"wigig0\"]",
+   "source": "stock"
+  },
+  "array/networkAttributes": {
+   "value": "(array) size=2 [\"wifi,1,1,1,-1,true\", \"ethernet,9,9,9,-1,true\"]",
+   "lineage": "(array) size=12 [\"wifi,1,1,1,-1,true\", \"mobile,0,0,0,-1,true\", \"mobile_mms,2,0,2,60000,true\", \"mobile_supl,3,0,2,60000,true\", \"mobile_dun,4,0,2,60000,true\", \"mobile_hipri,5,0,3,60000,true\", \"mobile_fota,10,0,2,60000,true\", \"mobile_ims,11,0,2,60000,true\", \"mobile_cbs,12,0,2,60000,true\", \"wifi_p2p,13,1,0,-1,true\", \"mobile_ia,14,0,2,-1,true\", \"mobile_emergency,15,0,2,-1,true\"]",
+   "source": "stock"
+  },
+  "array/radioAttributes": {
+   "value": "(array) size=2 [\"1,1\", \"9,1\"]",
+   "lineage": "(array) size=2 [\"1,1\", \"0,1\"]",
+   "source": "stock"
+  },
+  "bool/config_buttonTextAllCaps": {
+   "value": "true",
+   "lineage": "false",
+   "source": "stock"
+  },
+  "bool/config_cellBroadcastAppLinks": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_checkWallpaperAtBoot": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_defaultInTouchMode": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_dreamsActivatedOnSleepByDefault": {
+   "value": "true",
+   "lineage": "false",
+   "source": "stock"
+  },
+  "bool/config_dreamsEnabledByDefault": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_enableAutoPowerModes": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_enableMultiUserUI": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_forceDefaultOrientation": {
+   "value": "true",
+   "lineage": "false",
+   "source": "LineageOS TV or this port"
+  },
+  "bool/config_hasPermanentDpad": {
+   "value": "true",
+   "lineage": "false",
+   "source": "LineageOS TV or this port"
+  },
+  "bool/config_intrusiveNotificationLed": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_sendAudioBecomingNoisy": {
+   "value": "false",
+   "lineage": "true",
+   "source": "LineageOS TV or this port"
+  },
+  "bool/config_single_volume": {
+   "value": "true",
+   "lineage": "false",
+   "source": "stock"
+  },
+  "bool/config_smart_battery_available": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_sms_capable": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_supportLongPressPowerWhenNonInteractive": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_swipe_up_gesture_setting_available": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_unplugTurnsOnScreen": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_useRoundIcon": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "bool/config_voice_capable": {
+   "value": "false",
+   "lineage": "true",
+   "source": "stock"
+  },
+  "dimen/config_buttonCornerRadius": {
+   "value": "2dp",
+   "lineage": "4dp",
+   "source": "stock"
+  },
+  "dimen/config_dialogCornerRadius": {
+   "value": "2dp",
+   "lineage": "8dp",
+   "source": "stock"
+  },
+  "dimen/config_prefDialogWidth": {
+   "value": "320dp",
+   "lineage": "440dp",
+   "source": "stock"
+  },
+  "dimen/config_progressBarCornerRadius": {
+   "value": "0dp",
+   "lineage": "1000dp",
+   "source": "stock"
+  },
+  "dimen/dialog_min_width_major": {
+   "value": "65%",
+   "lineage": "55%",
+   "source": "stock"
+  },
+  "dimen/dialog_min_width_minor": {
+   "value": "95%",
+   "lineage": "80%",
+   "source": "stock"
+  },
+  "integer/config_defaultUiModeType": {
+   "value": "4",
+   "lineage": "1",
+   "source": "LineageOS TV or this port"
+  },
+  "integer/config_longPressOnPowerBehavior": {
+   "value": "0",
+   "lineage": "1",
+   "source": "stock"
+  },
+  "integer/config_multiuserMaximumUsers": {
+   "value": "1",
+   "lineage": "4",
+   "source": "stock"
+  },
+  "string/config_dozeComponent": {
+   "value": "",
+   "lineage": "com.android.systemui/com.android.systemui.doze.DozeService",
+   "source": "stock"
+  },
+  "string/config_icon_mask": {
+   "value": "M50,0L92,0C96.42,0 100,4.58 100 8L100,92C100, 96.42 96.42 100 92 100L8 100C4.58, 100 0 96.42 0 92L0 8 C 0 4.42 4.42 0 8 0L50 0Z",
+   "lineage": "M50 0C77.6 0 100 22.4 100 50C100 77.6 77.6 100 50 100C22.4 100 0 77.6 0 50C0 22.4 22.4 0 50 0Z",
+   "source": "stock"
+  },
+  "string/config_keyguardComponent": {
+   "value": "com.droidlogic/com.droidlogic.StubKeyguardService",
+   "lineage": "com.android.systemui/com.android.systemui.keyguard.KeyguardService",
+   "source": "stock"
+  },
+  "string/config_ntpServer": {
+   "value": "2.android.pool.ntp.org",
+   "lineage": "time.android.com",
+   "source": "stock"
+  },
+  "string/config_tvRemoteServicePackage": {
+   "value": "com.google.android.tv.remote.service",
+   "lineage": "",
+   "source": "LineageOS TV or this port"
+  },
+  "xml/global_keys": {
+   "value": "(file) res/xml/global_keys.xml type=XML",
+   "lineage": "(file) res/xml/global_keys.xml type=XML",
+   "source": "LineageOS TV or this port"
+  }
+ },
+ "shortcut_keys_in_vendor": {
+  "Generic.kl": [
+   "F10",
+   "F7",
+   "F8",
+   "F9"
+  ],
+  "Vendor_0001_Product_0001.kl": [
+   "F10",
+   "F7",
+   "F8",
+   "F9"
+  ],
+  "Vendor_0484_Product_5738.kl": [
+   "F10",
+   "F7",
+   "F8",
+   "F9"
+  ],
+  "Vendor_7545_Product_0180.kl": [
+   "YOUTUBE"
+  ]
+ },
+ "properties": {
+  "ro.product.model": "AndroidTV_14",
+  "ro.product.brand": "AndroidTV_14",
+  "ro.product.name": "AndroidTV_14",
+  "ro.product.device": "AndroidTV_14",
+  "ro.product.manufacturer": "Amlogic",
+  "ro.build.characteristics": "mbx,nosdcard"
+ },
+ "removed": [
+  "/priv-app/TrebuchetQuickStep",
+  "/priv-app/LineageSetupWizard",
+  "/priv-app/ManagedProvisioning",
+  "/priv-app/Settings",
+  "/priv-app/StorageManager",
+  "/priv-app/TeleService",
+  "/priv-app/Telecom",
+  "/priv-app/TelephonyProvider",
+  "/priv-app/MmsService",
+  "/priv-app/CarrierConfig",
+  "/priv-app/CellBroadcastReceiver",
+  "/priv-app/Dialer",
+  "/priv-app/Contacts",
+  "/priv-app/CallLogBackup",
+  "/priv-app/BlockedNumberProvider",
+  "/priv-app/EmergencyInfo",
+  "/app/messaging",
+  "/app/Stk",
+  "/app/SimAppDialog",
+  "/app/CarrierDefaultApp",
+  "/app/NfcNci",
+  "/etc/apns-conf.xml",
+  "/etc/sensitive_pn.xml",
+  "/etc/permissions/android.hardware.telephony.gsm.xml",
+  "/etc/permissions/android.software.sip.voip.xml",
+  "/etc/permissions/android.hardware.fingerprint.xml",
+  "/app/Backgrounds",
+  "/app/BluetoothMidiService",
+  "/app/BuiltInPrintService",
+  "/app/Calendar",
+  "/app/DeskClock",
+  "/app/EasterEgg",
+  "/app/Email",
+  "/app/ExactCalculator",
+  "/app/Exchange2",
+  "/app/Jelly",
+  "/app/LiveWallpapersPicker",
+  "/app/LockClock",
+  "/app/PhotoTable",
+  "/app/PrintRecommendationService",
+  "/app/Traceur",
+  "/priv-app/AudioFX",
+  "/priv-app/Camera2",
+  "/priv-app/DownloadProviderUi",
+  "/priv-app/Eleven",
+  "/priv-app/MtpDocumentsProvider",
+  "/priv-app/Recorder",
+  "/priv-app/WeatherProvider",
+  "/etc/permissions/android.software.live_wallpaper.xml",
+  "/priv-app/Updater",
+  "/app/webview"
+ ],
+ "added": [
+  "/priv-app/TVLauncher/TVLauncher.apk",
+  "/priv-app/TVRecommendations/TVRecommendations.apk",
+  "/priv-app/LeanbackCustomizerGYS/LeanbackCustomizerGYS.apk",
+  "/priv-app/LeanbackLauncher/LeanbackLauncher.apk",
+  "/priv-app/tvlauncehrapps/tvlauncehrapps.apk",
+  "/priv-app/TvProvider/TvProvider.apk",
+  "/priv-app/AtvRemoteService/AtvRemoteService.apk",
+  "/priv-app/BtyFirst/BtyFirst.apk",
+  "/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk",
+  "/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk",
+  "/priv-app/Tubesky/Tubesky.apk",
+  "/priv-app/ConfigUpdater/ConfigUpdater.apk",
+  "/priv-app/GoogleBackupTransport/GoogleBackupTransport.apk",
+  "/priv-app/GoogleOneTimeInitializer/GoogleOneTimeInitializer.apk",
+  "/priv-app/GooglePartnerSetup/GooglePartnerSetup.apk",
+  "/app/AtvWidget/AtvWidget.apk",
+  "/app/LandscapeWallpaper/LandscapeWallpaper.apk",
+  "/app/LeanbackIme/LeanbackIme.apk",
+  "/app/Backdrop/Backdrop.apk",
+  "/app/GoogleContactsSyncAdapter/GoogleContactsSyncAdapter.apk",
+  "/app/YouTubeLeanback/YouTubeLeanback.apk",
+  "/framework/com.android.media.tv.remoteprovider.jar",
+  "/etc/permissions/com.android.media.tv.remoteprovider.xml",
+  "/etc/permissions/tv_core_hardware.xml",
+  "/etc/permissions/com.google.android.tv.installed.xml",
+  "/etc/permissions/android.hardware.hdmi.cec.xml",
+  "/etc/permissions/privapp-permissions-atv.xml",
+  "/etc/permissions/privapp-permissions-google.xml",
+  "/etc/sysconfig/google.xml",
+  "/etc/sysconfig/google_atv.xml",
+  "/etc/sysconfig/google_build.xml",
+  "/etc/sysconfig/google-hiddenapi-package-whitelist.xml",
+  "/preinstall/APKPure3.20.49.apk",
+  "/preinstall/AirScreen2.14.1.apk",
+  "/preinstall/Netflix_9.21.apk",
+  "/preinstall/aptoidetv.apk",
+  "/preinstall/katniss.apk",
+  "/preinstall/primevideo3.0.410.457_32.apk",
+  "/priv-app/TvSettings/TvSettings.apk",
+  "/tvbox/DroidTvSettings.apk",
+  "/overlay/tvbox-framework.apk",
+  "/app/TvBoxKeys/TvBoxKeys.apk",
+  "/tvbox/Vendor_7545_Product_0180.kl",
+  "/etc/init/tvbox.rc",
+  "/etc/sysconfig/tvbox.xml"
+ ],
+ "changed": [
+  "/etc/ld.config.28.txt",
+  "/priv-app/SettingsProvider/SettingsProvider.apk",
+  "/priv-app/SystemUI/SystemUI.apk",
+  "/framework/org.lineageos.platform-res.apk",
+  "/build.prop"
+ ],
+ "checks": {
+  "packages": 166,
+  "home_screens": [
+   "/framework/framework-res.apk",
+   "/priv-app/TVLauncher/TVLauncher.apk",
+   "/priv-app/TvSettings/TvSettings.apk"
+  ],
+  "apps": {
+   "/priv-app/TVLauncher/TVLauncher.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/TVRecommendations/TVRecommendations.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/LeanbackCustomizerGYS/LeanbackCustomizerGYS.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/LeanbackLauncher/LeanbackLauncher.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/tvlauncehrapps/tvlauncehrapps.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/TvProvider/TvProvider.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/AtvRemoteService/AtvRemoteService.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/BtyFirst/BtyFirst.apk": {
+    "missing": [],
+    "stale_ids": [
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/TetherUtil;->isProvisioningNeeded"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/Utils;-><clinit>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/Utils;-><clinit>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/Utils;-><clinit>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/Utils;-><clinit>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/Utils;-><clinit>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/Utils;->getDefaultStorageManagerDaysToRetain"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/Utils;->isDeviceProvisioningPackage"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/accessibility/AccessibilityUtils;->getShortcutTargetServiceComponentNameString"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/bluetooth/LocalBluetoothProfileManager;-><init>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/drawable/UserIconDrawable;->getManagedUserDrawable"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/drawable/UserIconDrawable;->setBadgeIfManagedUser"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/drawer/UserAdapter$UserDetails;-><init>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/dream/DreamBackend;-><init>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/dream/DreamBackend;-><init>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/dream/DreamBackend;-><init>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/graph/BatteryMeterDrawableBase;-><init>"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/net/DataUsageController;->getDefaultWarningLevel"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/notification/EnableZenModeDialog;->foreverSummary"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/notification/ZenDurationDialog;->updateUi"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/applications/ApplicationsState$16;->init"
+     ],
+     [
+      "classes5.dex",
+      "Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->ensureIconLocked"
+     ],
+     [
+      "resources.arsc",
+      "color/usage_graph_dots"
+     ],
+     [
+      "res/layout/preference_category_material_settings.xml",
+      "value"
+     ]
+    ]
+   },
+   "/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk": {
+    "missing": [],
+    "stale_ids": [
+     [
+      "resources.arsc",
+      "color/colorAccentPrimary"
+     ],
+     [
+      "resources.arsc",
+      "color/colorAccentPrimaryVariant"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_half_sheet_button_accent_text"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_half_sheet_button_color"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_half_sheet_button_text"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_half_sheet_subtitle_color"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_half_sheet_text_color"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_progress_color"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_neutral10"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_neutral_variant30"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_neutral_variant50"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_neutral_variant60"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_neutral_variant80"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_neutral_variant90"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_primary10"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_primary100"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_primary20"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_primary30"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_primary40"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_primary70"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_primary80"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_primary90"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_secondary10"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_secondary100"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_secondary20"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_secondary30"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_secondary40"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_secondary70"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_secondary80"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_secondary90"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_tertiary10"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_tertiary100"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_tertiary20"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_tertiary30"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_tertiary40"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_tertiary80"
+     ],
+     [
+      "resources.arsc",
+      "color/gm3_ref_palette_dynamic_tertiary90"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_neutral10"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_neutral_variant30"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_neutral_variant50"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_neutral_variant60"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_neutral_variant80"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_neutral_variant90"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_primary10"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_primary100"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_primary20"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_primary30"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_primary40"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_primary80"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_primary90"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_secondary10"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_secondary100"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_secondary20"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_secondary30"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_secondary40"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_secondary80"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_secondary90"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_tertiary10"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_tertiary100"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_tertiary20"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_tertiary30"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_tertiary40"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_tertiary80"
+     ],
+     [
+      "resources.arsc",
+      "color/m3_ref_palette_dynamic_tertiary90"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_accent_device_default_dark"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_accent_device_default_light"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_colorSurfaceVariant"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_dialog_accent"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_primary_dark_device_default_settings"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_state_off_color"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_state_on_color"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_text_color_primary_device_default"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_thumb_disabled_color"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_thumb_off_color"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_track_on_color"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_device_setting_icon_animation"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_on_primary"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_on_primary_container"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_on_surface_variant"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_primary"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_primary_container"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_secondary"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_text_color_tertiary"
+     ],
+     [
+      "resources.arsc",
+      "color/sud_system_accent1_100"
+     ],
+     [
+      "resources.arsc",
+      "color/sud_system_accent1_300"
+     ],
+     [
+      "resources.arsc",
+      "color/sud_system_accent1_600"
+     ],
+     [
+      "resources.arsc",
+      "color/sud_system_neutral1_900"
+     ],
+     [
+      "resources.arsc",
+      "color/sud_system_neutral2_200"
+     ],
+     [
+      "resources.arsc",
+      "color/sud_system_neutral2_300"
+     ],
+     [
+      "resources.arsc",
+      "color/sud_system_neutral2_400"
+     ],
+     [
+      "resources.arsc",
+      "color/sud_system_neutral2_500"
+     ],
+     [
+      "resources.arsc",
+      "color/sud_system_neutral2_700"
+     ],
+     [
+      "resources.arsc",
+      "color/textColorPrimary"
+     ],
+     [
+      "resources.arsc",
+      "color/adsidentity_background_color"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_half_sheet_button_accent_text"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_half_sheet_button_color"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_half_sheet_subtitle_color"
+     ],
+     [
+      "resources.arsc",
+      "color/fast_pair_progress_color"
+     ],
+     [
+      "resources.arsc",
+      "color/settingslib_dialog_accent"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_background"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_on_primary"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_on_surface_variant"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_primary"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_secondary"
+     ],
+     [
+      "resources.arsc",
+      "color/sharing_dynamic_text_color_tertiary"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayDarkV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/AsClpThemeOverlayLightV31"
+     ],
+     [
+      "resources.arsc",
+      "style/Sharing.Footer.Link.SilkStyle"
+     ],
+     [
+      "resources.arsc",
+      "style/SudFullDynamicColorThemeGlifV3"
+     ],
+     [
+      "resources.arsc",
+      "style/SudFullDynamicColorThemeGlifV3"
+     ],
+     [
+      "resources.arsc",
+      "style/SudFullDynamicColorThemeGlifV3"
+     ],
+     [
+      "resources.arsc",
+      "style/SudFullDynamicColorThemeGlifV3"
+     ],
+     [
+      "resources.arsc",
+      "style/SudFullDynamicColorThemeGlifV3"
+     ],
+     [
+      "resources.arsc",
+      "style/SudFullDynamicColorThemeGlifV3"
+     ],
+     [
+      "resources.arsc",
+      "style/SudFullDynamicColorThemeGlifV3.Light"
+     ],
+     [
+      "classes4.dex",
+      "Lavxj;->a"
+     ],
+     [
+      "classes4.dex",
+      "Lavxj;->a"
+     ],
+     [
+      "res/color-night-v31/settingslib_switch_track_on.xml",
+      "value"
+     ],
+     [
+      "res/color-v31/settingslib_switch_track_off.xml",
+      "value"
+     ],
+     [
+      "res/color-v31/sud_dynamic_switch_track_off_light.xml",
+      "value"
+     ],
+     [
+      "res/color-v31/sud_dynamic_switch_track_on_dark.xml",
+      "value"
+     ]
+    ]
+   },
+   "/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/Tubesky/Tubesky.apk": {
+    "missing": [],
+    "stale_ids": [
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes2.dex",
+      "Lnyg;->a"
+     ],
+     [
+      "classes3.dex",
+      "Lvco;->d"
+     ],
+     [
+      "classes3.dex",
+      "Lvco;->d"
+     ],
+     [
+      "res/color-v31/sud_dynamic_switch_track_off_light.xml",
+      "value"
+     ],
+     [
+      "res/color-v31/sud_dynamic_switch_track_on_dark.xml",
+      "value"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "color/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "style/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "style/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "style/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "style/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "style/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "style/0_resource_name_obfuscated"
+     ],
+     [
+      "resources.arsc",
+      "style/0_resource_name_obfuscated"
+     ]
+    ]
+   },
+   "/priv-app/ConfigUpdater/ConfigUpdater.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/GoogleBackupTransport/GoogleBackupTransport.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/GoogleOneTimeInitializer/GoogleOneTimeInitializer.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/GooglePartnerSetup/GooglePartnerSetup.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/app/AtvWidget/AtvWidget.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/app/LandscapeWallpaper/LandscapeWallpaper.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/app/LeanbackIme/LeanbackIme.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/app/Backdrop/Backdrop.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/app/GoogleContactsSyncAdapter/GoogleContactsSyncAdapter.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/app/YouTubeLeanback/YouTubeLeanback.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/priv-app/TvSettings/TvSettings.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
+   "/tvbox/DroidTvSettings.apk": {
+    "missing": [],
+    "stale_ids": []
+   }
+  },
+  "selinux_exit_code": 0,
+  "property_collisions": 0,
+  "vendor_elfs": 270,
+  "newly_broken_elfs": 0
+ },
+ "image": {
+  "file": "system.img",
+  "bytes": 1610612736,
+  "sha256": "0180908aef25ac8c0ebecb6fbd48689ea4ea1d1d088be3d3ac8cc3a54555767e",
+  "free_bytes": 238583808,
+  "uuid": "447acdb8-adc0-404a-b084-46ace7b5411d",
+  "state": "clean"
+ },
+ "not_carried": {
+  "app/GoogleMail": "com.hcy.remoteAceess: hidden remote-control app with system UID and INJECT_EVENTS",
+  "app/RemoteHelper": "com.hcy.remoteAceessdesk: second part of the same remote control",
+  "app/Abupdate": "firmware update client that installs packages with system UID",
+  "app/test": "factory test app with system UID",
+  "app/RocketFly": "the same CleanUp app is already in the vendor partition",
+  "app/Chrome": "221 MB; the vendor partition has its own older Chrome"
+ },
+ "boot_tested": false
+}
