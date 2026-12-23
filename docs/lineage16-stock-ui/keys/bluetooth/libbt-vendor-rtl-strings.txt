@@ -1,0 +1,1230 @@
+__aeabi_unwind_cpp_pr0
+__cxa_atexit
+libbt-vendor_rtl.so
+__cxa_finalize
+__register_atfork
+_ZN7android14FallthroughBTA15bytes_to_stringEPKhPc
+_ZN7android14FallthroughBTA15string_to_bytesEPKcPh
+_ZN7android14FallthroughBTAC1Ev
+_ZN7android14FallthroughBTAC2Ev
+__aeabi_memclr8
+__aeabi_unwind_cpp_pr1
+__android_log_print
+__stack_chk_fail
+__stack_chk_guard
+__vsprintf_chk
+gFallbackAddressSetup
+property_get
+property_set
+Skt_Read
+Skt_Read_noblock
+Skt_Send
+Skt_Send_noblock
+__poll_chk
+recvfrom
+strerror
+BLUETOOTH_VENDOR_LIB_INTERFACE
+RTK_btservice_init
+__fgets_chk
+__strchr_chk
+__strcpy_chk
+bt_vendor_cbacks
+bt_wake_up_host_mode_set
+closedir
+coex_log_enable
+h5_log_enable
+hw_config_start
+hw_usb_config_start
+rtk_btsnoop_close
+rtk_btsnoop_dump
+rtk_btsnoop_net_close
+rtk_btsnoop_net_dump
+rtk_btsnoop_net_open
+rtk_btsnoop_open
+rtk_btsnoop_path
+rtk_btsnoop_save_log
+rtkbt_auto_restart
+rtkbt_h5logfilter
+rtkbt_transtype
+upio_cleanup
+upio_init
+upio_set_bluetooth_power
+userial_socket_open
+userial_vendor_close
+userial_vendor_init
+userial_vendor_open
+userial_vendor_usb_ioctl
+userial_vendor_usb_open
+vnd_local_bd_addr
+__open_2
+__read_chk
+get_heartbeat_from_hardware
+getmacaddr
+hw_cfg_cb
+hw_lpm_ctrl_cback
+rtk_get_bt_firmware
+rtk_get_fw_project_id
+rtk_get_patch_entry
+Heartbeat_cleanup
+Heartbeat_init
+RTK_btservice_destroyed
+RtbAllocate
+RtbDequeueHead
+RtbQueueInit
+RtbQueueIsEmpty
+RtbQueueTail
+__aeabi_memcpy
+__aeabi_memset4
+__aeabi_uidiv
+dl_iterate_phdr
+libdl.so
+__assert2
+__vsnprintf_chk
+__write_chk
+cfmakeraw
+cfsetispeed
+cfsetospeed
+epoll_create
+epoll_ctl
+epoll_wait
+eventfd_read
+eventfd_write
+hci_get_h5_int_interface
+pthread_attr_init
+pthread_attr_setdetachstate
+pthread_create
+pthread_join
+rtk_btsnoop_capture
+rtk_parse_manager_get_interface
+socketpair
+tcgetattr
+tcsetattr
+userial_recv_rawdata_hook
+userial_send_close_signal
+userial_set_port
+userial_to_tcio_baud
+sem_destroy
+userial_vendor_ioctl
+sem_init
+userial_vendor_set_baud
+sem_post
+userial_vendor_set_hw_fctrl
+sem_wait
+asprintf
+upio_set
+ListAddToHead
+ListAddToTail
+ListDeleteNode
+ListGetTail
+ListGetTop
+ListInitializeHeader
+ListIsEmpty
+RtbAddHead
+RtbAddTail
+RtbCheckQueueLen
+RtbCloneBuffer
+RtbDequeueTail
+RtbEmptyQueue
+__memcpy_chk
+RtbGetQueueLen
+RtbInsertBefore
+gettimeofday
+RtbNodeIsLast
+localtime
+RtbQueueFree
+__sendto_chk
+RtbQueueHead
+RtbQueueNextNode
+RtbRemoveHead
+shutdown
+RtbRemoveNode
+RtbRemoveTail
+RtbTopQueue
+pthread_mutex_destroy
+pthread_mutex_init
+pthread_mutex_lock
+pthread_mutex_unlock
+OsFreeTimer
+__android_log_write
+__strlen_chk
+byte_rev_table
+h5_alloc_conf_retrans_timer
+h5_alloc_data_retrans_timer
+h5_alloc_hw_init_ready_timer
+h5_alloc_sync_retrans_timer
+h5_alloc_wait_controller_baudrate_ready_timer
+h5_enqueue
+h5_free_conf_retrans_timer
+h5_free_data_retrans_timer
+h5_free_hw_init_ready_timer
+h5_free_sync_retrans_timer
+h5_free_wait_controller_baudrate_ready_timer
+h5_init_datatrans_flag
+h5_process_ctl_pkts
+h5_retransfer_signal_event
+h5_start_conf_retrans_timer
+h5_start_data_retrans_timer
+h5_start_hw_init_ready_timer
+h5_start_sync_retrans_timer
+h5_start_wait_controller_baudrate_ready_timer
+h5_stop_conf_retrans_timer
+h5_stop_data_retrans_timer
+h5_stop_hw_init_ready_timer
+h5_stop_sync_retrans_timer
+h5_stop_wait_controller_baudrate_ready_timer
+hci_h5_cleanup
+hci_h5_int_func_table
+hci_h5_int_init
+hci_h5_int_read_data
+hci_h5_parse_msg
+hci_h5_receive_msg
+hci_h5_send_acl_data
+hci_h5_send_cmd
+hci_h5_send_sco_data
+hci_h5_send_sync_cmd
+internal_event_intercept_h5
+isRtkInternalCommand
+ms_delay
+nanosleep
+num_hci_cmd_pkts
+pthread_attr_destroy
+pthread_kill
+pthread_cond_destroy
+pthread_cond_init
+pthread_cond_signal
+pthread_cond_wait
+pthread_exit
+skb_alloc
+skb_alloc_and_init
+skb_free
+skb_get_data
+skb_get_data_length
+skb_get_pkt_type
+skb_pull
+skb_set_pkt_type
+skb_trim
+timer_create
+timer_delete
+timer_settime
+__aeabi_memclr
+__aeabi_memclr4
+__libc_current_sigrtmax
+__recvfrom_chk
+add_connection_to_hash
+setsockopt
+alloc_a2dp_packet_count_timer
+sigaction
+alloc_hogp_packet_count_timer
+sigemptyset
+alloc_pan_packet_count_timer
+alloc_polling_timer
+allocate_connection_by_handle
+attend_ack
+attend_req
+bt_leave
+btcoex_chr_recv
+btcoex_chr_send
+create_udpsocket_socket
+delete_coex_from_hash
+delete_connection_from_hash
+delete_profile_from_hash
+find_connection_by_handle
+find_profile_by_handle_dcid
+find_profile_by_handle_dcid_scid
+find_profile_by_handle_scid
+flush_coex_hash
+flush_connection_hash
+flush_profile_hash
+free_a2dp_packet_count_timer
+free_hogp_packet_count_timer
+free_pan_packet_count_timer
+free_polling_timer
+handle_l2cap_con_req
+handle_l2cap_con_rsp
+handle_l2cap_discon_req
+init_coex_hash
+init_connection_hash
+init_profile_hash
+invite_req
+invite_rsp
+leave_ack
+list_allocate_add
+open_btcoex_chrdev
+packets_count
+poweroff_allowed
+print_sbc_header
+rtk_add_le_data_count
+rtk_add_le_profile
+rtk_check_del_timer
+rtk_check_setup_timer
+rtk_delete_le_profile
+rtk_handle_event_from_wifi
+rtk_notify_afhmap_to_wifi
+rtk_notify_btcoex_to_wifi
+rtk_notify_btoperation_to_wifi
+rtk_notify_btpatch_version_to_wifi
+rtk_notify_extension_version_to_wifi
+rtk_notify_info_to_wifi
+rtk_notify_profileinfo_to_fw
+rtk_notify_regester_to_wifi
+rtk_parse_cleanup
+rtk_parse_command
+rtk_parse_init
+rtk_parse_internal_event_intercept
+rtk_parse_l2cap_data
+rtk_prof
+rtk_set_bt_on
+rtk_vendor_cmd_to_fw
+start_a2dp_packet_count_timer
+start_hogp_packet_count_timer
+start_pan_packet_count_timer
+start_polling_timer
+stop_a2dp_packet_count_timer
+stop_btwifi_coex_receive_thread
+stop_hogp_packet_count_timer
+stop_pan_packet_count_timer
+stop_polling_timer
+udpsocket_recv
+udpsocket_send
+update_hid_active_state
+update_profile_connection
+update_profile_state
+wifi_leave
+RTK_btservice_send_close_signal
+RTK_btservice_thread_start
+RTK_btservice_thread_stop
+Rtk_Service_Vendorcmd_Hook
+rtk_btservice_internal_event_intercept
+baudrates
+hw_config_cback
+hw_usb_config_cback
+usb_project_id
+heartBeatLog
+poll_cleanup
+poll_enable
+poll_init
+poll_timer_flush
+poll_idle_timeout
+rtkbt_heartbeat_evt_seqno
+rtkbt_heartbeat_noack_num
+__aeabi_uldivmod
+rtk_btsnoop_net_write
+sbc_decode
+sbc_encode
+sbc_finish
+sbc_get_codesize
+sbc_get_frame_duration
+sbc_get_frame_length
+sbc_get_implementation_info
+sbc_init
+sbc_init_a2dp
+sbc_init_msbc
+sbc_init_primitives
+sbc_parse
+sbc_reinit
+sbc_reinit_a2dp
+sbc_init_primitives_neon
+sbc_calc_scalefactors_j_neon
+_Unwind_Complete
+_Unwind_DeleteException
+_Unwind_GetLanguageSpecificData
+_Unwind_GetRegionStart
+_Unwind_RaiseException
+_Unwind_Resume
+_Unwind_VRS_Get
+_Unwind_VRS_Interpret
+_Unwind_VRS_Pop
+_Unwind_VRS_Set
+__aeabi_unwind_cpp_pr2
+__gnu_unwind_frame
+decode_eht_entry
+unw_get_fpreg
+unw_get_proc_info
+unw_get_reg
+unw_getcontext
+unw_init_local
+unw_resume
+unw_save_vfp_as_X
+unw_set_fpreg
+unw_set_reg
+unw_step
+unw_get_proc_name
+unw_is_fpreg
+unw_is_signal_frame
+unw_local_addr_space
+unw_regname
+__udivsi3
+__aeabi_idiv0
+__aeabi_uidivmod
+__aeabi_ldiv0
+__gnu_uldivmod_helper
+__gnu_ldivmod_helper
+__divdi3
+__udivdi3
+__aeabi_llsl
+__aeabi_llsr
+__lshrdi3
+__ashldi3
+__bss_start
+libcutils.so
+libutils.so
+liblog.so
+libc++.so
+DzD1F|D;F
+06yDzD{D
+ xJyKyDzD
+vHwIxDyD
+K8Fd!RF{D
+JXFd!;FzD
+:H:IxDyD
+J8Fd!3FzD
+*H)F*JxDzD
+ 4J3FyDzD
+!%)-159=@
+%7JyD7KzD
+/J/IzDyD
+G-I.LyD,H|D
+nInJyDzD
+mInJyDzD
+aIaJyDzD
+>H?I?JxD
+wKxI{DxJyD\hzDwK
+mInJnKyDzD
+dIdJeKyDzD
+^K_I{D_JyD
+TKUI{DUJyD
+NKOI{DOJyD
+G?H@I@JxD@KyD
+F)H)IxD)JyD
+F&H&IxDyD
+&<F_KxDD
+bJcKxDzD{D
+ZJ[KxDzD{D
+LILJMKyDzD
+IJIKxDzD{D
+6I7J7KyDzD
+3J4KxDzD{D
+ J KxDzD{D
+87yDzD{D-
+3yDzD{D#
+H|D)FxD"F
+<H<IxDyD
+Dxi!F "O
++I,J,KyDzD
+HIIJIKyDzD
+ 'J(KyDzD{D
+KyD hzD{D
+ TJUKyDzD0
+;H;IxDyD
+KzD|D{DD4
+}H&F}JxDzD
+hcIdKyD{D
+kHlIxDyD
+'YJxDyDzD
+PIQJyDzD
+&BKyDBOzD{D
+FAHBL0%xDAJ|D
+%I&J+hyDzD
+qJxD)FzD
+mJxD!FzD
+WJxD!FzD
+5I+h5JyDzD
+&I3h&JyDzD
+o@H%zbzxD)F
+${hxD)F"F
+ FJ|DzD!F
+DH!FDJxDzD
+ 2J|DzD!F
+0H!F0JxDzD
+-L-I|DyD`e
+mHmKxD{D
+\H\KxD{D
+KHKKxD{D
+nH)F"FxD
+hSH4xxDrx!F
+8z pxz`pPF9
+%I%JyDzD!
+!H"IxDyD
+,H-IxDyD
+#HIF"FxD
+F"H"IxDyD
+&I&JyDzD
+ $J$KyDzD{D
+"H#IxDyD
+')FxD2F;F
+')FxD2F;F
+D)F2F`F;F
+ QJQKyDzD{D
+jIkJkKyDzD{DX
+aIbJbKyDzD
+VIWJWKyDzD
+LIMJMKyDzD{D+
+FIFJGKyDzD{D$
+?I@J@KyDzD{D
+6I6J7KyDzD{D
++I+J,KyDzD{D
+4I5J5KyDzD{D
+KyD `zD{D
+ \J]KyDzD{D
+ HJyDzD9
+ GJyDzD3
+ FJyDzD-
+ z`AF=JzD
+<I;F<JyD
+ I J!KyDzD
+ 4J;FyDzD
+,I,JyDzD
+jIhHyDjJxD
+ <I;F<JyDzD
+8&SFyDzD
+ %KFyDzD
+vHwIxDyD
+#FqJ!DzD
+>MxD>J>K}D
+ 2K)FzD{D
+%I%J&KyDzD{D
+L7yDzD{D
+sItJyDzD
+pHpIxDpJyD
+8H9IxD9JyD
+ }J+FyDzD
+ YJ#FyDzD
+FIEHyDGJxD
+8&SFyDzD
+ %KFyDzD
+vHwIxDyD
+#FqJ!DzD
+7MxD7J8K}D
+ )K)FzD{D
+{H|IxDyD
+ wJxKyDzD
+FIGJGKyDGOzD{D
+#BIBJxDyDzD
+!M!L"J}D|D(
+F5H5MxD5I6J}D
+3I3JyDzD
+*I*JyDzD
+-H.IxDyD
+rIrJsKyDzD{D
+:I:J;KyD;OzD{D
+0I1J1KyD1OzD{D
+KyD?hzD{D
+ 1 7 3 0
+ 1 7 3 0
+F'I}D'JyD$H
+8h1F*FCF
+h)D9`QhwiO`
+HxDpG|HxDpGzHxDpGwHxDpGuHxDpGrHxDpGpHxDpGmHxDpGkHxDpGhHxDpGfHxDpGcHxDpGaHxDpG^HxDpG\HxDpGYHxDpGWHxDpGTHxDpGRHxDpGOHxDpGMHxDpGJHxDpGHHxDpGEHxDpGCHxDpG@HxDpG>HxDpG;HxDpG9HxDpG6HxDpG4HxDpG1HxDpG/HxDpG,HxDpG*HxDpG'HxDpG%HxDpG"HxDpG HxDpG
+%02x:%02x:%02x:%02x:%02x:%02x
+%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx%1c
+bda_generation
+%s: No preset BDA! Generating BDA: %s for prop %s
+FallthroughBTA
+%s: This is a bug in the platform!  Please fix!
+%s: Failed to set random BDA in prop %s
+rtk_socket
+%s(): poll() failed: return %d errno %d (%s)
+Skt_Read
+Skt_Read : channel detached remotely
+Skt_Read : read failed (%s)
+UIPC_Read_noblock closed
+failed to write (%s)
+poll : channel detached remotely
+libbt_vendor
+RTKBT_RELEASE_NAME: %s
+20190311_BT_ANDROID_9.0
+init failed with no user callbacks!
+bt_wake_up_host_mode_set(1)
+/vendor/etc/bluetooth/rtkbt.conf
+%s unable to open file '%s': %s
+load_rtkbt_conf
+%s no key/value separator found on line %d.
+BtDeviceNode
+/sys/bus/usb/devices
+The file or path(%s) can not be get stat!
+(%s) is not be a path!
+idVendor
+bInterfaceClass
+bInterfaceSubClass
+bInterfaceProtocol
+load_rtkbt_stack_conf
+RtkbtLogFilter
+H5LogOutput
+RtkBtsnoopDump
+RtkBtsnoopNetDump
+BtSnoopFileName
+BtSnoopSaveLog
+BtCoexLogOutput
+RtkBtAutoRestart
+set power off and delay 200ms
+set power on and delay 00ms
+USB op for %d
+persist.vendor.rtkbt.bdaddr_path
+/vendor/firmware/%s
+bt_hwcfg
+BT fw file: %s
+Can't access firmware, errno:%d
+Can't open firmware, errno:%d
+Can't alloc memory for fw&config, errno:%d
+Load FW OK
+bt_hw_parse_project_id: opcode %d, len %d, data %d
+bt_hw_parse_project_id: invalid len %d
+rtk_get_patch_entry: failed to allocate mem for patch entry
+rtk_get_patch_entry: fw_ver 0x%08x, patch_num %d
+rtk_get_patch_entry: chip_id %d, patch_len 0x%x, patch_offset 0x%x
+rtk_get_patch_entry: failed to get etnry
+bt_userial_vendor
+userial vendor open: unsupported baud idx %i
+persist.vendor.bluetooth.rtkcoex
+userial vendor open: unsupported data bits
+userial vendor open: unsupported parity bit mode
+userial vendor open: unsupported stop bits
+userial vendor open: opening %s
+userial vendor open: unable to open %s
+userial vendor open: with HW flowctrl ON
+userial vendor open: with HW flowctrl OFF
+device fd = %d open
+%s finish
+userial_vendor_close
+userial_vendor_set_baud
+cfsetospeed fail
+cfsetispeed fail
+tcsetattr fail 
+vnd_userial.fd is -1
+userial_vendor_set_hw_fctrl already hw flowcontrol on
+userial_vendor_set_hw_fctrl set hw flowcontrol on
+userial_vendor_set_hw_fctrl set hw flowcontrol off
+In %s, error writing to the uart serial port: %s
+userial_recv_rawdata_hook
+%s, errno : %s
+userial_socket_open
+%s unable to create epoll instance: %s
+%s unable to register fd %d to epoll set: %s
+%s unable to register signal fd %d to epoll set: %s
+pthread_create : %s
+vendor/amlogic/common/wifi_bt/bluetooth/realtek/rtkbt/code/libbt-vendor/src/userial_vendor.c
+int userial_socket_open()
+vnd_userial.cpoll_fd != -1
+vnd_userial.event_fd != -1
+%s unable to register fd %d to cpoll set: %s
+pthread create  coex : %s
+%s: unable to open %s: %s
+userial_vendor_usb_open
+uint16_t h5_int_transmit_data_cb(serial_data_type_t, uint8_t *, uint16_t)
+data != NULL
+length > 0
+%s invalid data type: %d
+h5_int_transmit_data_cb
+%s, ret %zd
+%s, error read length
+h5_data_ready_cb
+void h5_data_ready_cb(serial_data_type_t, unsigned int)
+length != -1
+userial_handle_recv_data
+int userial_handle_recv_data(unsigned char *, int)
+(type > DATA_TYPE_COMMAND) && (type <= DATA_TYPE_EVENT)
+%s (fd:%d) FAILED result:%d
+userial_uart_close
+%s unable to unregister fd %d from cpoll set: %s
+userial_coex_close
+userial_socket_close
+%s unable to unregister fd %d from epoll set: %s
+%s unable to unregister signal fd %d from epoll set: %s
+%s (signal fd[0]:%d) FAILED result:%d
+%s (signal fd[1]:%d) FAILED result:%d
+%s unable to write for coex event fd.
+userial_enqueue_coex_rawdata
+%s, state = %d, read error %s
+userial_recv_H4_rawdata
+%s, state = %d, bytes_read 0
+void userial_recv_H4_rawdata(void *)
+(type >= DATA_TYPE_COMMAND) && (type <= DATA_TYPE_SCO)
+%s, state = %d, bytes_read 0, type : %d
+set event mask, it should bt stack init, set coex bt on
+persist.bluetooth.prefferedrole
+uint16_t h4_int_transmit_data(uint8_t *, uint16_t)
+total_length > 0
+h4_int_transmit_data
+%s error in epoll_wait: %s
+userial_recv_socket_thread
+receive exit signal and stop thread 
+%s poll error, fd : %d
+userial_recv_uart_thread
+%s : error (%d)
+userial_recv_uart_rawdata
+int userial_coex_recv_data_handler(unsigned char *, int)
+userial_coex_send_data_handler
+userial_coex_thread
+bt_wake_up_host_mode_set
+/proc/bluetooth/sleep/lpm
+bt_wake_up_host_mode_set path:%s
+bt_wake_up_host_mode_set fd:%d = open(path, O_RDWR): open(%s) failed: %s (%d)
+bt_wake_up_host_mode_set fd:%d = open(path, O_RDWR): open(%s) success
+bt_wake_up_host_mode_set buffer:%d
+bt_wake_up_host_mode_set : write(%s) failed: %s (%d)
+set_bluetooth_power : open(%s) for write failed: %s (%d)
+set_bluetooth_power : write(%s) failed: %s (%d)
+ro.kernel.qemu
+ro.rfkilldisabled
+/sys/class/rfkill/rfkill%d/type
+init_rfkill : open(%s) failed: %s (%d)
+bluetooth
+/sys/class/rfkill/rfkill%d/state
+bt_h5_int
+skb len > 0xFFF
+H5: <<<---recv sync req
+H5: <<<---recv sync resp
+H5: <<<---recv sync req in H5_INITIALIZED
+H5: <<<---recv conf req
+H5: <<<---recv conf resp
+rtk_h5.sliding_window_size(%d), oof_flow_control(%d), dic_type(%d)
+H5_INITIALIZED receive event, ingnore
+H5: <<<---recv sync req in H5_ACTIVE
+H5 : H5_ACTIVE transit to H5_UNINITIALIZED
+H5: <<<---recv conf req in H5_ACTIVE
+H5: <<<---recv conf resp in H5_ACTIVE, discard
+H5_ACTIVE receive unknown link control msg, ingnore
+event_code(0x%x), len = %d
+event_code(0x%x)  opcode (0x%x) p_cb->int_cmd_rsp_pending %d
+CommandCompleteEvent for command (0x%04X)
+CommandCompleteEvent for command 2 h5_start_wait_controller_baudrate_ready_timer (0x%04X)
+CommandCompleteEvent for command (0x%04X) p_cb->int_cmd[p_cb->int_cmd_rd_idx].cback(p_cb->p_rcv_msg)
+CommandCompleteEvent for command Missing cback function buffer_allocator->free(p_cb->p_rcv_msg) (0x%04X)
+hci_h5_int_init
+H5 create_data_ready_cb_thread failed
+H5 create_data_retransfer_thread failed
+hci_h5_cleanup
+H5 thread_data_ready_cb pthread_join() FAILED result:%d
+H5 pthread_join() FAILED result:%d
+hci_h5_int_read_data need_size = %d
+hci_h5_int_read_data, there is no data to read for this packet!
+hci_h5_int_read_data length = %d, need_size = %d
+send cmd skb_alloc_and_init fail!
+HCI Command opcode(0x%04X)
+RX HCI RESET Command, stop hw init timer
+hci_h5_send_acl_data, alloc skb buffer fail!
+send sco data skb_alloc_and_init fail!
+hci_h5_send_sync_cmd buf is not null
+hci_h5_send_sync_cmd(0x%x), link_estab_state = %d, length = %d
+timer_delete fail with errno(%d)
+skb_alloc_and_init fail!
+H5: --->>>send sync resp
+H5: --->>>send conf req
+H5: --->>>send conf resp
+rtk_notify_hw_h5_init_result %d
+H5: --->>>send sync req
+create_data_ready_cb_thread has been called repeatedly without calling cleanup ?
+pthread_create thread_data_ready_cb failed!
+data_ready_cb_thread started
+data_ready_cb_thread
+data_ready_cb_thread exiting
+create_data_retransfer_thread has been called repeatedly without calling cleanup ?
+pthread_create thread_data_retrans failed!
+data_retransfer_thread started
+data_retransfer_thread
+retransmitting (%u) pkts, retransfer count(%d)
+data_retransfer_thread exiting
+short h5 packet
+h5 hdr checksum error!!!
+Out-of-order packet arrived, got(%u)expected(%u)
+--------> H5_W4_DATA ACK
+Checksum failed, computed(%04x)received(%04x)
+Error: Invalid byte %02x after esc byte
+SeqNumber(%d), AckNumber(%d)
+Received reliable seqno %u from card
+Unknown pkt type(%d)
+Peer acked invalid packet
+Removed only (%u) out of (%u) pkts
+UART H5 RX: length = %d
+hci_recv_frame event_code(0x%x), len = %d
+CommandCompleteEvent for command h5_start_wait_controller_baudrate_ready_timer (0x%04X)
+hci_recv_frame intercepted = %d
+bytes_sent(%d)
+Unknown packet type
+nskb is NULL
+We request packet no(%u) to card
+Sending packet with seqno %u and wait %u
+OsAllocateTimer rtk_parse sigev.sigev_notify_thread_id = syscall(__NR_gettid)!
+timer_create error!
+h5_retransfer_timeout_handler
+h5_retransfer_timeout_handler H5 is cleanuping, EXIT here!
+time_settime error!
+h5_sync_retrans_timeout_handler
+h5_sync_retrans_timeout_handler H5 is cleanuping, EXIT here!
+h5_conf_retrans_timeout_handler
+h5_conf_retrans_timeout_handler H5 is cleanuping, EXIT here!
+Wait H5 Conf Resp timeout, %d times
+h5_wait_ct_baundrate_ready_timeout_handler
+h5_wait_controller_baudrate_ready_timeout_handler H5 is cleanuping, EXIT here!
+No Controller retransfer, baudrate of controller ready
+h5_hw_init_ready_timeout_handler
+H5 is cleanuping, EXIT here!
+TIMER_H5_HW_INIT_READY timeout, kill restart BT
+syncword: %02x
+freq %skHz
+blocks %u
+channel mode %s
+allocation method %s
+subbands %u
+alloc polling timer
+stop polling timer
+start polling timer
+alloc hogp packet
+stop hogp packet
+start hogp packet
+alloc a2dp packet
+stop a2dp packet
+start a2dp packet
+alloc pan packet
+stop pan packet
+start pan packet
+rtk_parse
+PSM(0x%x) do not need parse
+list_allocate_add: allocate error
+delete profile for handle: %x, psm:%x, dcid:%x, scid:%x
+rtk_vendor_cmd_to_fw: HC_BT_HDR alloc error
+rtk_vendor_cmd_to_fw: Opcode:%x, parameter_len = %d
+begin transmit_command Opcode:%x
+rtk_vendor_cmd_to_fw: allocate error
+rtk_notify_profileinfo_to_fw: alloc error
+rtk_notify_profileinfo_to_fw, BufferSize is %x
+rtk_notify_profileinfo_to_fw, NumberOfHandles is %x
+rtk_notify_profileinfo_to_fw, handle is %x
+rtk_notify_profileinfo_to_fw, profile_bitmap is %x
+rtk_notify_profileinfo_to_fw, profile_status is %x
+update_profile_state: ERROR!!! profile(Index: %x) does not exist
+update_profile_state, rtk_prof.profie_bitmap = %x
+update_profile_state, rtk_prof.profile_status = %x
+update_profile_connection: is_add=%d, psm_index=%d
+for test: --, rtk_prof.profile_refcount[%x] = %x
+update_profile_connection: rtk_h5.profile_bitmap = %x
+update_profile_connection: rtk_h5.profile_refcount[%d] = %d
+update_hid_active_state: handle = %x, interval = 0x%x
+hid not connected in the handle, nothing to be down
+handle_l2cap_con_req: This profile is already exist!!!
+handle_l2cap_con_req: list_allocate_add failed!
+l2cap connection success, update connection
+l2cap_discon_req, handle = %x, dcid = %x, scid = %x, direction = %x
+rtp: v %u, cc %u, pt %u
+udpsocket_send tx_msg:%s
+ERROR in sendto
+%s, SIGUSR2 should have caught us before this
+udpsocket_recv
+ERROR in recvfrom
+btcoex_chr_send tx_msg:%s
+ERROR in write
+btcoex_chr_recv
+rtk_btcoex is wrong
+extension version is 0x%x
+rtk_notify_extension_version_to_wifi: udpsocket send error
+btpatch_version, length is 0x%x, hci_reversion is 0x%x, lmp_subversion is %x
+rtk_notify_btpatch_version_to_wifi: udpsocket send error
+afhmap, piconet_id is 0x%x, map type is 0x%x
+afhmap data[%d] is 0x%x
+rtk_notify_afhmap_to_wifi: udpsocket send error
+btcoex, opcode is 0x%x, status is 0x%x
+rtk_notify_btcoex_to_wifi: udpsocket send error
+btoperation, opration is 0x%x, append_data_length is 0x%x
+append data is 0x%x
+rtk_notify_btoperation_to_wifi: udpsocket send error
+bt info, length is 0x%x, polling_enable is 0x%x, poiiling_interval is %x
+bt info, reason is 0x%x, info length is 0x%x
+bt info[%d]: %02x
+rtk_notify_info_to_wifi: udpsocket send error
+bt register, register type is %x
+bt register, register offset is %x
+bt register, register value is %x
+rtk_notify_regester_to_wifi: udpsocket send error
+receive invite rsp from wifi msg : %s
+receive invite rsp from wifi, wifi is already on
+receive attend req from wifi, wifi turn on
+receive wifi leave from wifi, wifi turn off
+receive leave ack from wifi
+receive wifi scan notify evnet from wifi, operation is 0x%x
+receive command complete event from wifi, op code is 0x%x, status is 0x%x
+create udpsocket port: %d
+udp_receive_thread already exit
+create socket %d
+create udpsocket error...%s
+close socket %d
+bind udpsocket error...%s
+pthread_create failed!
+notify wifi bt turn off
+data thread is running, stop it
+error cancelling data thread
+data thread pthread_join() failed result:%d
+close socket error!
+close char device  %d
+close char device  error!
+open_btcoex_chrdev
+/dev/rtk_btcoex
+open rtk_btcoex error...%s
+create coexchr_receive_thread failed!
+rtk_profile_init, version: %s
+UDP socket fail, try to use rtk_btcoex chrdev
+rtk_profile_cleanup
+notify wifi inquiry end
+notify wifi pair start
+notify wifi pair end
+inquiry start error, notify wifi inquiry stop
+notify wifi start page
+notify wifi driver with autoreport data
+rtk_parse_internal_event_intercept:HCI_VENDOR_SPECIFIC_EVT:HCI_VENDOR_PTA_AUTO_REPORT_EVENT len=%d
+notify wifi inquiry start
+notify wifi inquiry stop
+notify wifi page start
+L2CAP_CONNECTION_REQ, handle=%x, PSM=%x, scid=%x
+L2CAP_CONNECTION_RESP, handle=%x, dcid=%x, scid=%x, result=%x
+L2CAP_DISCONNECTION_REQ, handle=%x, dcid=%x, scid=%x
+rtk_add_le_profile, handle is %x, profile_map is %x
+rtk_add_le_profile, connection handle(0x%x) not exist!
+rtk_delete_le_profile, handle is %x, profile_map is %x
+rtk_delete_le_profile, hci_conn not exist with handle %x
+rtk_add_le_data_count, data_type is %x
+hogp idle->busy
+voice idle->busy
+bt stack is init
+rtk_parse: 
+polling timeout
+count a2dp packet timeout, a2dp_packet_count = %d
+timeout_handler: a2dp busy->idle!
+timeout_handler: sink busy->idle!
+count hogp packet timeout, hogp_packet_count = %d
+timeout_handler: hogp busy->idle!
+count hogp packet timeout, voice_packet_count = %d
+timeout_handler: voice busy->idle!
+count pan packet timeout, pan_packet_count = %d
+timeout_handler: pan busy->idle!
+timeout_handler: pan idle->busy!
+rtk_parse_data timer unspported signo(%d)
+%s, transmit_command Opcode:%x
+rtk_cmd_complete_cback
+rtk_prof.polling_enable is %x
+receive bt info control event from wifi, polling enable is 0x%x, polling time is 0x%x, auto report is 0x%x
+receive bt coex control event from wifi, opration is 0x%x
+btwifi_coex_receive_thread started
+btwifi_coex_receive_thread
+btwifi_coex_receive_thread exiting
+USR2, this signal is %d 
+HCI_PERIODIC_INQUIRY_MODE start error, notify wifi inquiry stop
+rtk_prof.hci_reversion = %x
+rtk_prof.lmp_subversion = %x
+bt start ok
+received cmd complete event for fc1b
+received cmd complete event for HCI_VENDOR_ADD_BITPOOL_FW status:%d
+receive mailbox cmd from fw, total length <= 4
+receive mailbox cmd from fw, subcmd is 0x%x, status is 0x%x
+rtk_handle_vender_mailbox_cmp_evt:HCI_VENDOR_SUB_CMD_BT_REPORT_CONN_SCO_INQ_INFO len=%d
+notify wifi page success end
+HciConnAllocate fail
+HCI Connection handle(0x%x) has already exist!
+notify wifi page unsuccess end
+find info when hci disconnect, handle:%x, psm:%x, dcid:%x, scid:%x
+HCI Connection handle(0x%x) not found
+hci connection allocate fail
+hci connection handle(0x%x) has already exist!
+bt_service
+rtkbt service is null
+rtkqueue_data: allocate error
+rtk_btservice_internal_event_intercept event_code=0x%x
+p_evt_buf_len=%d
+pthread_create epoll_thread: %s
+pthread_create cmdready_thread: %s
+RTK_btservice_thread_stop
+%s bt_vendor_cbacks is NULL!
+RTK_btservice_init
+%s unix_socket_start fail!
+%s RTK_btservice_thread_start fail!
+%s init done!
+%s destroyed done!
+RTK_btservice_destroyed
+epoll_thread , receive exit signal
+%s events[i].data.fd = %d 
+epoll_thread
+socket_accept
+%s recvlen=%d,type=%d
+Getpacket
+read opcode high char error
+read opcode low char error
+read parameter_length char error
+%s parameter_length=%d,recvlen=%d
+read parameter_length char error recvlen=%d,parameter_length=%d
+p_buf: allocate error
+%s The RtkSockData type is not found!
+%s current_client_sock is not exist!
+Rtk_Client_Cmd_Cback
+cmdready_thread
+%s current_complete_cback is not exist!
+Rtk_Service_Cmd_Event_Cback
+OsAllocateTimer bt_service sigev.sigev_notify_thread_id = syscall(__NR_gettid)!
+%s create AF_UNIX socket fail!
+unix_socket_start
+%s bind socket fail!
+%s listen socket fail!
+accept failed
+bt_hwcfg_uart
+%s, status = %d
+hw_config_cback
+hw_cfg_cb.state = %i
+lmp_subversion = 0x%x hw_cfg_cb.hci_version = 0x%x hw_cfg_cb.hci_revision = 0x%x
+hw_config_cback chip_id of the IC:%d
+get chip type command data[%d]= 0x%x
+READ_CHIP_TYPE status = %d, length = %d
+READ_CHIP_TYPE event data[%d]= 0x%x
+READ_CHIP_TYPE hw_cfg_cb.lmp_subversion = 0x%x
+READ_CHIP_TYPE hw_cfg_cb.hci_version = 0x%x
+READ_CHIP_TYPE hw_cfg_cb.hci_revision = 0x%x
+READ_CHIP_TYPE hw_cfg_cb.chip_type = 0x%x
+check_match_state(lmp_subversion:0x%04x, hci_version:%d, hci_revision:%d chip_type:%d): Multi Matched Patch
+get patch entry error
+Get BT firmware fail
+Check total_len(0x%08x) max_patch_size(0x%08x)
+total length of fw&config(0x%08x) larger than max_patch_size(0x%08x)
+patch fragment count %d, tail len %d
+no baudrate to set and no need to set hw flow control
+no baudrate to set but set hw flow control is needed
+bt vendor lib: set CONTROLLER UART baud 0x%x
+bt vendor lib: set HOST UART baud start
+bt vendor lib: set HOST UART baud %i
+Change HW flowcontrol setting
+start donwload fw
+bt vendor lib: HW_CFG_DL_FW_PATCH status:%i, opcode:0x%x
+bt vendor lib: HW_CFG_DL_FW_PATCH status:%i, iIndexRx:%i
+vendor lib fwcfg completed
+HW_CFG_DL_FW_PATCH: send last fw fragment
+vendor lib fwcfg aborted!!!
+Realtek libbt-vendor_uart Version %s 
+hw_config_start, transtype = 0x%x 
+%s buffer alloc fail!
+hw_config_start
+%s call back is null
+check_match_state return %d(cfg->lmp_subversion:0x%x cfg->hci_vesion:0x%x cfg->hci_revision:0x%x cfg->chip_type:0x%x mask:%08x)
+rtl8723as_fw
+rtl8723as_config
+rtl8723bs_fw
+rtl8723bs_config
+rtl8821as_fw
+rtl8821as_config
+rtl8761at_fw
+rtl8761at_config
+rtl8761bt_fw
+rtl8761bt_config
+rtl8703as_fw
+rtl8703as_config
+rtl8703bs_fw
+rtl8703bs_config
+rtl8723cs_xx_fw
+rtl8723cs_xx_config
+rtl8723cs_cg_fw
+rtl8723cs_cg_config
+rtl8723cs_vf_fw
+rtl8723cs_vf_config
+rtl8822bs_fw
+rtl8822bs_config
+rtl8822cs_fw
+rtl8822cs_config
+rtl8723ds_fw
+rtl8723ds_config
+rtl8703cs_fw
+rtl8703cs_config
+rtl8821cs_fw
+rtl8821cs_config
+rtl_none_fw
+rtl_none_config
+get_patch_entry(lmp_subversion:0x%x hci_vesion:0x%x cfg->hci_revision:0x%x chip_type:0x%x)
+get_patch_entry return(patch_name:%s config_name:%s mac_offset:0x%x)
+BT config file: %s
+can't access bt config file:%s, errno:%d
+bt config file is too large(>0x%04x)
+Can't open bt config file
+malloc buffer for config file fail(0x%zx)
+Can't load bt config file
+Get config baud rate from config file:0x%x
+bt_addr = %x
+config signature magic number(0x%x) is not set to RTK_VENDOR_CONFIG_MAGIC
+config len(0x%x) is not right(0x%lx)
+config baud rate to :0x%08x, hwflowcontrol:0x%x, 0x%x
+config 0x017a heartbeat = %d
+config 0x01be heartbeat = %d
+config offset(0x%x),length(0x%x)
+malloc buffer for extra_extry failed
+ORG Config len=%08zx:
+%08x: %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x
+rtk_update_altsettings: No AltSettings
+rtk_update_altsettings: %d AltSettings
+rtk_update_altsettings: config len(%x) is not right(%lx)
+rtk_update_altsettings: replace %04x[%02x]
+rtk_update_altsettings: add %04x[%02x]
+NEW Config len=%08zx:
+/vendor/etc/bluetooth/rtk_btconfig.txt
+Couldn't open extra config %s, err:%s
+Couldn't read %s, err:%s
+%s is empty
+Extra config file is too big
+Extra config file not set for %s, ignore
+Extra Config file is too large
+line_process:%s
+Config item is too long
+Invalid Config item, ignore
+Extra Config offset %04x
+Extra Config item len %d is not match, we assume the actual len is %d
+data[%d]:%02x
+Get Extra offset:%04x, val:
+MAC: %02x:%02x:%02x:%02x:%02x:%02x
+8723as check signature error!
+can't alloc memory for fw&config, errno:%d
+8723as, fw copy direct
+check signature error
+check extension section signature error
+hw_cfg_cb.project_id_mask is 0x%08x, fw project_id is %d, does not match!!!
+total_len = 0x%x
+Can't alloc memory for multi fw&config, errno:%d
+BTCOEX:20%06d-%04x svn_version:%d lmp_subversion:0x%x hci_version:0x%x hci_revision:0x%x chip_type:%d Cut:%d libbt-vendor_uart version:%s
+Fw:%s exists, config file:%s exists
+userial vendor: unsupported baud speed %d
+bt_hwcfg_usb
+lmp_subversion = 0x%x hw_cfg_cb.hci_version = 0x%x hw_cfg_cb.hci_revision = 0x%x, hw_cfg_cb.lmp_sub_current = 0x%x
+%s: Cold BT controller startup
+hw_usb_config_cback
+%s: Warm BT controller startup with updated lmp
+%s: Warm BT controller startup with same lmp
+hw_usb_config_cback chip_id of the IC:%d
+update altsettings
+Realtek libbt-vendor_usb Version %s 
+hw_usb_config_start, transtype = 0x%x, pid = 0x%04x, vid = 0x%04x 
+hw_usb_config_start
+%s: No fw table entry found
+rtk_usb_get_fw_table_entry
+mp_rtl8723a_fw
+rtl8723a_fw
+rtl8723a_config
+mp_rtl8723b_fw
+rtl8723b_fw
+rtl8723bu_config
+rtl8723b_config
+mp_rtl8761a_fw
+rtl8761au_fw
+rtl8761a_config
+rtl8761aw8192eu_fw
+rtl8761aw8192eu_config
+rtl8761au8192ee_fw
+rtl8761au8812ae_fw
+mp_rtl8761b_fw
+rtl8761b_fw
+rtl8761b_config
+mp_rtl8821a_fw
+rtl8821a_fw
+rtl8821a_config
+mp_rtl8822b_fw
+rtl8822b_fw
+rtl8822b_config
+mp_rtl8723c_fw
+rtl8723c_fw
+rtl8723c_config
+mp_rtl8822c_fw
+rtl8822c_fw
+rtl8822c_config
+mp_rtl8723d_fw
+rtl8723d_fw
+rtl8723d_config
+mp_rtl8821c_fw
+rtl8821c_fw
+rtl8821c_config
+config len(0x%x) is not right(0x%zx)
+usb_project_id is 0x%08x, fw project_id is %d, does not match!!!
+BTCOEX:20%06d-%04x svn_version:%d lmp_subversion:0x%x hci_version:0x%x hci_revision:0x%x chip_type:%d Cut:%d libbt-vendor_uart version:%s, patch->fw_version = %x
+rtk_heartbeat
+Heartbeat_init start
+Heartbeat_init res = %x
+Heartbeat_init end
+/vendor/etc/bluetooth/rtkbt_heartbeat.conf
+load_rtkbt_heartbeat_conf
+HeartBeatTimeOut
+HeartBeatLog
+Already cleanup, ignore.
+heartbeat_timed_out: heartbeatCount = %d, expected nextSeqNum = %d
+heartbeat_timed_out,controller may be suspend! Now restart bluedroid stack
+host stack: heartbeat hw error: %d:%d:%d:%d
+rtkbt_heartbeat_cmpl_cback: Current SeqNum = %d,should SeqNum=%d, status = %d
+heartbeat event missing:  restart bluedroid stack
+poll_init: state %d, timeout %d ms,timeout=%d
+poll_cleanup: timer_created %d
+poll_enable: turn_on %d, state %d
+poll_enable: poll is already on!!!
+poll_enable: poll is already off!!!
+[Flush] Failed to set poll idle timeout
+poll_timer_stop: timer_created %d
+[STOP] Failed to set poll idle timeout
+rtk_btsnoop_net
+%s btsnoop log file is already open.
+rtk_btsnoop_open
+%s.%uY-%dD-%dH-%dM-%dS-%dUS
+%s unable to rename '%s' to '%s': %s
+%s unable to open '%s': %s
+%s pthread_create failed: %s
+rtk_btsnoop_net_open
+initialized
+%s socket creation failed: %s
+rtk_listen_fn_
+%s unable to bind listen socket: %s
+Generic C
+libunwind: %s %s:%d - %s
+_Unwind_Resume
+external/libunwind_llvm/src/Unwind-EHABI.cpp
+_Unwind_Resume() can't return
+_Unwind_VRS_Set
+unsupported register class
+_Unwind_VRS_Pop
+unwind_phase2
+during phase1 personality function said it would stop here, but now in phase2 it did not stop here
+_Unwind_VRS_Get_Internal
+external/libunwind_llvm/src/UnwindCursor.hpp
+getRegister
+external/libunwind_llvm/src/Registers.hpp
+unsupported arm register
+setRegister
+getFloatRegister
+Unknown ARM float register
+setFloatRegister
+getInfoFromEHABISection
+unknown personality routine
+index inlined table detected but pr function requires extra words
+unknown register
+persist.service.bdroid.bdaddr
+/dev/rtkbt_dev
+host stack: h5 send error
+@/data/misc/bluedroid/rtkbt_service.sock
+DUAL_CHANNEL
+JOINT_STEREO
+LOUDNESS
+RealtechRealtechbtsnoop
+!<JWpm>#
+2/YDc~-0
+INVITE_REQ
+INVITE_RSP
+ATTEND_REQ
+ATTEND_ACK
+WIFI_LEAVE
+LEAVE_ACK
+BT_LEAVE
+gold 1.12
+kvyZe?|sYa
+X:HjuqEX
+.shstrtab
+.note.android.ident
+.note.gnu.build-id
+.gnu.hash
+.gnu.version
+.gnu.version_d
+.gnu.version_r
+.rel.dyn
+.rel.plt
+.ARM.exidx
+.ARM.extab
+.fini_array
+.init_array
+.data.rel.ro
+.dynamic
+.note.gnu.gold-version
+.ARM.attributes
+.gnu_debugdata

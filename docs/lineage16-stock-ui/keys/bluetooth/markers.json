@@ -1,0 +1,37 @@
+{
+ "system:/etc/security/cacerts/7892ad52.0": [
+  "7545"
+ ],
+ "system:/framework/oat/arm/services.vdex": [
+  "com.hcy.myapplication",
+  "PairActivity"
+ ],
+ "system:/priv-app/BtyFirst/BtyFirst.apk": [
+  "PairActivity"
+ ],
+ "system:/priv-app/TvSettings/TvSettings.apk": [
+  "PairActivity"
+ ],
+ "vendor:/bin/oemcrypto_test_aml": [
+  "7545"
+ ],
+ "vendor:/bin/preinstall.sh": [
+  "com.hcy.myapplication",
+  "PairActivity"
+ ],
+ "vendor:/build.prop": [
+  "bluetooth.rtkcoex"
+ ],
+ "vendor:/etc/tvconfig/tv_default.xml": [
+  "7545"
+ ],
+ "vendor:/lib/libbt-vendor_rtl.so": [
+  "bluetooth.rtkcoex"
+ ],
+ "vendor:/lib/modules/wlan_mt76x8_sdio.ko": [
+  "7545"
+ ],
+ "lineage:/etc/security/cacerts/7892ad52.0": [
+  "7545"
+ ]
+}

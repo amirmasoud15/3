@@ -1,0 +1,2391 @@
+### Lcom/hcy/myapplication/BluetoothProfileAccess; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/BluetoothProfileAccess; closeService()V
+    0 v0 = 0
+    1 put v0 BluetoothProfileAccess.mService
+    3 return
+
+### Lcom/hcy/myapplication/BluetoothProfileAccess; connect(Landroid/bluetooth/BluetoothDevice;)V
+    0 if v8 ne 0 goto 3
+    2 return
+    3 v0 = 'BluetoothProfileAccess'
+    5 v1 = 'connect...'
+    7 call Log.d(v0,v1)
+   10 get v0 BluetoothProfileAccess.mService
+   12 if v0 eq 0 goto 46
+   14 call Object.getClass(v0)
+   17 v1 = result
+   18 v2 = 'connect'
+   20 v3 = 1
+   23 v5 = class Landroid/bluetooth/BluetoothDevice;
+   25 v6 = 0
+   28 call Class.getMethod(v1,v2,v4)
+   31 v1 = result
+   32 get v2 BluetoothProfileAccess.mService
+   38 call Method.invoke(v1,v2,v3)
+   41 goto 46
+   43 call ReflectiveOperationException.printStackTrace(v1)
+   46 return
+
+### Lcom/hcy/myapplication/BluetoothProfileAccess; getBoundDevices()Ljava/util/Set;
+    0 call BluetoothAdapter.getDefaultAdapter()
+    3 v0 = result
+    4 call BluetoothAdapter.getBondedDevices(v0)
+    7 v0 = result
+    8 return v0
+
+### Lcom/hcy/myapplication/BluetoothProfileAccess; getService()Landroid/bluetooth/BluetoothProfile;
+    0 get v0 BluetoothProfileAccess.mService
+    2 return v0
+
+### Lcom/hcy/myapplication/BluetoothProfileAccess; isConnected(Landroid/bluetooth/BluetoothDevice;)Z
+    0 v0 = 0
+    1 if v10 ne 0 goto 4
+    3 return v0
+    4 call BluetoothAdapter.getDefaultAdapter()
+    7 v1 = result
+    8 v2 = class Landroid/bluetooth/BluetoothAdapter;
+   10 v3 = 'getConnectionState'
+   12 v4 = 0
+   13 call Class.getDeclaredMethod(v2,v3,v4)
+   16 v2 = result
+   17 v3 = 1
+   18 call Method.setAccessible(v2,v3)
+   21 call Method.invoke(v2,v1,v4)
+   24 v5 = result
+   27 call Integer.intValue(v5)
+   30 v5 = result
+   31 v6 = 2
+   32 if v5 eq v6 goto 35
+   34 return v0
+   35 call BluetoothAdapter.getBondedDevices(v1)
+   38 v5 = result
+   39 call Set.iterator(v5)
+   42 v5 = result
+   43 call Iterator.hasNext(v5)
+   46 v6 = result
+   47 if v6 eq 0 goto 138
+   49 call Iterator.next(v5)
+   52 v6 = result
+   55 call BluetoothDevice.getAddress(v10)
+   58 v7 = result
+   59 call BluetoothDevice.getAddress(v6)
+   62 v8 = result
+   63 call String.contains(v7,v8)
+   66 v7 = result
+   67 if v7 eq 0 goto 137
+   69 v5 = class Landroid/bluetooth/BluetoothDevice;
+   71 v7 = 'isConnected'
+   73 call Class.getDeclaredMethod(v5,v7,v4)
+   76 v5 = result
+   77 call Method.setAccessible(v2,v3)
+   80 call Method.invoke(v5,v6,v4)
+   83 v3 = result
+   86 call Boolean.booleanValue(v3)
+   89 v3 = result
+   90 v4 = 'RemotePair'
+   92 v7 = new Ljava/lang/StringBuilder;
+   94 call StringBuilder.<init>(v7)
+   97 v8 = 'Device: '
+   99 call StringBuilder.append(v7,v8)
+  102 call BluetoothDevice.getName(v6)
+  105 v8 = result
+  106 call StringBuilder.append(v7,v8)
+  109 v8 = ', mac: '
+  111 call StringBuilder.append(v7,v8)
+  114 call BluetoothDevice.getAddress(v6)
+  117 v8 = result
+  118 call StringBuilder.append(v7,v8)
+  121 v8 = ', isConnected: '
+  123 call StringBuilder.append(v7,v8)
+  126 call StringBuilder.append(v7,v3)
+  129 call StringBuilder.toString(v7)
+  132 v7 = result
+  133 call Log.e(v4,v7)
+  136 return v3
+  137 goto 43
+  138 return v0
+  140 call Exception.printStackTrace(v2)
+  143 return v0
+
+### Lcom/hcy/myapplication/BluetoothProfileAccess; removeBond(Landroid/bluetooth/BluetoothDevice;)V
+    0 if v5 ne 0 goto 3
+    2 return
+    3 v0 = 'BluetoothProfileAccess'
+    5 v1 = 'removeBond...'
+    7 call Log.d(v0,v1)
+   10 v0 = class Landroid/bluetooth/BluetoothDevice;
+   12 v1 = 'removeBond'
+   14 v2 = 0
+   17 call Class.getMethod(v0,v1,v3)
+   20 v0 = result
+   23 call Method.invoke(v0,v5,v1)
+   26 goto 31
+   28 call ReflectiveOperationException.printStackTrace(v0)
+   31 return
+
+### Lcom/hcy/myapplication/BluetoothProfileAccess; setService(Landroid/bluetooth/BluetoothProfile;)V
+    0 put v1 BluetoothProfileAccess.mService
+    2 return
+
+### Lcom/hcy/myapplication/BootReceiver; <init>()V
+    0 call BroadcastReceiver.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/BootReceiver; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 v0 = 'ro.serialno'
+    2 call SystemProperties.get(v0)
+    5 v0 = result
+    6 v1 = 'b0c2d4'
+    8 call String.contains(v0,v1)
+   11 v0 = result
+   12 if v0 eq 0 goto 30
+   14 v0 = new Landroid/content/Intent;
+   16 v1 = class Lcom/hcy/myapplication/DetectService;
+   18 call Intent.<init>(v0,v4,v1)
+   21 v1 = 'type'
+   23 v2 = 1
+   24 call Intent.putExtra(v0,v1,v2)
+   27 call Context.startForegroundService(v4,v0)
+   30 return
+
+### Lcom/hcy/myapplication/Configure$SingletonFactory; <clinit>()V
+    0 v0 = new Lcom/hcy/myapplication/Configure;
+    2 v1 = 0
+    3 call Configure.<init>(v0,v1)
+    6 put v0 Configure$SingletonFactory.instance
+    8 return
+
+### Lcom/hcy/myapplication/Configure$SingletonFactory; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/Configure$SingletonFactory; access$100()Lcom/hcy/myapplication/Configure;
+    0 get v0 Configure$SingletonFactory.instance
+    2 return v0
+
+### Lcom/hcy/myapplication/Configure; <init>()V
+    0 call Object.<init>(v2)
+    3 v0 = 'Bluetooth remote'
+    5 put v0 Configure.targetName
+    7 v0 = 1
+    8 put v0 Configure.isSupportBleRemote
+   10 v1 = '0'
+   12 put v1 Configure.connectMode
+   14 v1 = 2
+   15 put v1 Configure.rebootCount
+   17 put v0 Configure.autoRemoveBoundDevice
+   19 return
+
+### Lcom/hcy/myapplication/Configure; <init>(Lcom/hcy/myapplication/Configure$1;)V
+    0 call Configure.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/Configure; getConnectMode()Ljava/lang/String;
+    0 get v0 Configure.connectMode
+    2 return v0
+
+### Lcom/hcy/myapplication/Configure; getInstance()Lcom/hcy/myapplication/Configure;
+    0 call Configure$SingletonFactory.access$100()
+    3 v0 = result
+    4 return v0
+
+### Lcom/hcy/myapplication/Configure; getRebootCount()I
+    0 get v0 Configure.rebootCount
+    2 return v0
+
+### Lcom/hcy/myapplication/Configure; getTargetName()Ljava/lang/String;
+    0 get v0 Configure.targetName
+    2 return v0
+
+### Lcom/hcy/myapplication/Configure; isAutoRemoveBoundDevice()Z
+    0 get v0 Configure.autoRemoveBoundDevice
+    2 return v0
+
+### Lcom/hcy/myapplication/Configure; isFactoryMode(Landroid/content/Context;)Z
+    0 v0 = 'activity'
+    2 call Context.getSystemService(v6,v0)
+    5 v0 = result
+    8 call ActivityManager.getRunningAppProcesses(v0)
+   11 v0 = result
+   12 call List.iterator(v0)
+   15 v0 = result
+   16 call Iterator.hasNext(v0)
+   19 v1 = result
+   20 v2 = 0
+   21 if v1 eq 0 goto 44
+   23 call Iterator.next(v0)
+   26 v1 = result
+   29 v3 = 'com.ftest'
+   31 get v4 ActivityManager$RunningAppProcessInfo.pkgList
+   35 call Objects.equals(v3,v2)
+   38 v2 = result
+   39 if v2 eq 0 goto 43
+   41 v0 = 1
+   42 return v0
+   43 goto 16
+   44 return v2
+
+### Lcom/hcy/myapplication/Configure; isForeverBleConnectMode()Z
+    0 get v0 Configure.connectMode
+    2 v1 = '1'
+    4 call String.equals(v0,v1)
+    7 v0 = result
+    8 return v0
+
+### Lcom/hcy/myapplication/Configure; isSupportBleRemote()Z
+    0 get v0 Configure.isSupportBleRemote
+    2 return v0
+
+### Lcom/hcy/myapplication/Configure; isTargetName(Ljava/lang/String;)Z
+    0 get v0 Configure.targetName
+    2 call String.equals(v0,v2)
+    5 v0 = result
+    6 return v0
+
+### Lcom/hcy/myapplication/Configure; loadBtnStings()[Ljava/lang/String;
+    0 v0 = ''
+    2 v1 = ''
+    7 v0 = result
+    8 v1 = new Ljava/io/File;
+   10 v2 = '/etc/ble/btn.xml'
+   12 call File.<init>(v1,v2)
+   15 call File.exists(v1)
+   18 v2 = result
+   19 if v2 eq 0 goto 72
+   21 call DocumentBuilderFactory.newInstance()
+   24 v2 = result
+   25 call DocumentBuilderFactory.newDocumentBuilder(v2)
+   28 v2 = result
+   29 call DocumentBuilder.parse(v2,v1)
+   32 v2 = result
+   33 v3 = 'btn'
+   35 call Document.getElementsByTagName(v2,v3)
+   38 v2 = result
+   39 v3 = 0
+   40 call NodeList.getLength(v2)
+   43 v4 = result
+   44 if v3 ge v4 goto 66
+   46 v4 = 2
+   47 if v3 ge v4 goto 66
+   49 call NodeList.item(v2,v3)
+   52 v4 = result
+   55 v5 = 'name'
+   57 call Element.getAttribute(v4,v5)
+   60 v4 = result
+   65 goto 40
+   66 goto 71
+   68 call Exception.printStackTrace(v2)
+   71 return v0
+   72 return v0
+
+### Lcom/hcy/myapplication/Configure; loadConnectTitle(Landroid/content/Context;)Ljava/lang/String;
+    0 call Configure.loadBtnStings(v2)
+    3 v0 = result
+    4 v1 = ''
+    6 return v1
+
+### Lcom/hcy/myapplication/Configure; loadConnectedBitmap()Landroid/graphics/Bitmap;
+    0 v0 = '/etc/ble/blue_connected.jpg'
+    2 call BitmapFactory.decodeFile(v0)
+    5 v0 = result
+    6 return v0
+
+### Lcom/hcy/myapplication/Configure; loadConnectingBitmap()Landroid/graphics/Bitmap;
+    0 v0 = '/etc/ble/blue_connecting.jpg'
+    2 call BitmapFactory.decodeFile(v0)
+    5 v0 = result
+    6 return v0
+
+### Lcom/hcy/myapplication/Configure; loadToConnectBitmap()Landroid/graphics/Bitmap;
+    0 v0 = '/etc/ble/blue_to_connect.jpg'
+    2 call BitmapFactory.decodeFile(v0)
+    5 v0 = result
+    6 return v0
+
+### Lcom/hcy/myapplication/Configure; toString()Ljava/lang/String;
+    0 v0 = new Ljava/lang/StringBuilder;
+    2 call StringBuilder.<init>(v0)
+    5 v1 = "Configure{targetName='"
+    7 call StringBuilder.append(v0,v1)
+   10 get v1 Configure.targetName
+   12 call StringBuilder.append(v0,v1)
+   15 v1 = "', isSupportBleRemote="
+   17 call StringBuilder.append(v0,v1)
+   20 get v1 Configure.isSupportBleRemote
+   22 call StringBuilder.append(v0,v1)
+   25 v1 = ", connectMode='"
+   27 call StringBuilder.append(v0,v1)
+   30 get v1 Configure.connectMode
+   32 call StringBuilder.append(v0,v1)
+   35 v1 = "', reconnectTimeout="
+   37 call StringBuilder.append(v0,v1)
+   40 get v1 Configure.rebootCount
+   42 call StringBuilder.append(v0,v1)
+   45 v1 = 125
+   47 call StringBuilder.append(v0,v1)
+   50 call StringBuilder.toString(v0)
+   53 v0 = result
+   54 return v0
+
+### Lcom/hcy/myapplication/DetectService$1; <init>(Lcom/hcy/myapplication/DetectService;)V
+    0 put v1 DetectService$1.this$0
+    2 call BroadcastReceiver.<init>(v0)
+    5 return
+
+### Lcom/hcy/myapplication/DetectService$1; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 call Intent.getAction(v6)
+    3 v0 = result
+    4 v1 = 'android.bluetooth.device.action.BOND_STATE_CHANGED'
+    6 call String.equals(v1,v0)
+    9 v1 = result
+   10 if v1 eq 0 goto 71
+   12 v1 = 'android.bluetooth.device.extra.DEVICE'
+   14 call Intent.getParcelableExtra(v6,v1)
+   17 v1 = result
+   20 get v2 DetectService$1.this$0
+   22 call DetectService.setTargetDevice(v2,v1)
+   25 v2 = result
+   26 if v2 eq 0 goto 70
+   28 call BluetoothDevice.getBondState(v1)
+   31 v2 = result
+   32 switch v2 at 32, table 242
+   35 goto 69
+   36 v2 = 'persist.bleRemote.open'
+   38 v3 = '0'
+   40 call SystemProperties.set(v2,v3)
+   43 goto 69
+   44 get v2 DetectService$1.this$0
+   46 call DetectService.access$100(v2)
+   49 v2 = result
+   50 if v2 eq 0 goto 69
+   52 get v2 DetectService$1.this$0
+   54 call DetectService.access$100(v2)
+   57 v2 = result
+   58 call DetectService$MsgStateWaiter.start(v2)
+   61 goto 69
+   62 get v2 DetectService$1.this$0
+   64 v3 = 1
+   65 call DetectService.access$002(v2,v3)
+   69 goto 71
+   70 return
+   71 v1 = 'android.bluetooth.device.action.ACL_CONNECTED'
+   73 call String.equals(v0,v1)
+   76 v1 = result
+   77 if v1 eq 0 goto 156
+   79 get v1 DetectService$1.this$0
+   81 v2 = 'android.bluetooth.device.extra.DEVICE'
+   83 call Intent.getParcelableExtra(v6,v2)
+   86 v2 = result
+   89 call DetectService.setTargetDevice(v1,v2)
+   92 v1 = result
+   93 if v1 eq 0 goto 155
+   95 get v1 DetectService$1.this$0
+   97 call DetectService.access$200(v1)
+  100 v1 = result
+  101 if v1 eq 0 goto 155
+  103 get v1 DetectService$1.this$0
+  105 call DetectService.access$300(v1)
+  108 v1 = result
+  109 v2 = 1003
+  111 call DetectService$SubHandler.hasMessages(v1,v2)
+  114 v1 = result
+  115 if v1 ne 0 goto 155
+  117 get v1 DetectService$1.this$0
+  119 call DetectService.access$400(v1)
+  122 v1 = result
+  123 call BluetoothAdapter.isEnabled(v1)
+  126 v1 = result
+  127 if v1 ne 0 goto 130
+  129 goto 155
+  130 v1 = 'persist.bleRemote.open'
+  132 v2 = '0'
+  134 call SystemProperties.set(v1,v2)
+  137 get v1 DetectService$1.this$0
+  139 call DetectService.access$100(v1)
+  142 v1 = result
+  143 if v1 eq 0 goto 156
+  145 get v1 DetectService$1.this$0
+  147 call DetectService.access$100(v1)
+  150 v1 = result
+  151 call DetectService$MsgStateWaiter.start(v1)
+  154 goto 156
+  155 return
+  156 v1 = 'android.bluetooth.adapter.action.CONNECTION_STATE_CHANGED'
+  158 call String.equals(v0,v1)
+  161 v1 = result
+  162 v2 = 0
+  163 if v1 eq 0 goto 191
+  165 v1 = 'android.bluetooth.adapter.extra.CONNECTION_STATE'
+  167 call Intent.getIntExtra(v6,v1,v2)
+  170 v1 = result
+  171 v3 = 3
+  172 if v1 ne v3 goto 191
+  174 get v3 DetectService$1.this$0
+  176 call DetectService.access$100(v3)
+  179 v3 = result
+  180 if v3 eq 0 goto 191
+  182 get v3 DetectService$1.this$0
+  184 call DetectService.access$100(v3)
+  187 v3 = result
+  188 call DetectService$MsgStateWaiter.start(v3)
+  191 v1 = 'android.bluetooth.adapter.action.STATE_CHANGED'
+  193 call String.equals(v0,v1)
+  196 v1 = result
+  197 if v1 eq 0 goto 241
+  199 v1 = 'android.bluetooth.adapter.extra.STATE'
+  201 call Intent.getIntExtra(v6,v1,v2)
+  204 v1 = result
+  205 switch v1 at 205, table 252
+  208 return
+  209 return
+  210 return
+  211 return
+  212 get v1 DetectService$1.this$0
+  214 call DetectService.access$100(v1)
+  217 v1 = result
+  218 if v1 eq 0 goto 229
+  220 get v1 DetectService$1.this$0
+  222 call DetectService.access$100(v1)
+  225 v1 = result
+  226 call DetectService$MsgStateWaiter.exit(v1)
+  229 get v1 DetectService$1.this$0
+  231 call DetectService.access$300(v1)
+  234 v1 = result
+  235 v2 = 1002
+  237 call DetectService$SubHandler.sendEmptyMessage(v1,v2)
+  240 return
+  241 return
+  242 table 10:+30 11:+12 12:+4
+  252 table 10:+7 11:+6 12:+5 13:+4
+
+### Lcom/hcy/myapplication/DetectService$2; <init>(Lcom/hcy/myapplication/DetectService;Ljava/util/concurrent/atomic/AtomicReference;)V
+    0 put v1 DetectService$2.this$0
+    2 put v2 DetectService$2.val$atomicReference
+    4 call Object.<init>(v0)
+    7 return
+
+### Lcom/hcy/myapplication/DetectService$2; onMessage(Landroid/os/Message;)V
+    0 get v0 DetectService$2.this$0
+    2 get v1 DetectService$2.val$atomicReference
+    4 call DetectService.lambda_scanAdnBondOnce_0_DetectService(v0,v1,v3)
+    7 return
+
+### Lcom/hcy/myapplication/DetectService$3; <init>(Lcom/hcy/myapplication/DetectService;Ljava/util/concurrent/atomic/AtomicReference;)V
+    0 put v1 DetectService$3.this$0
+    2 put v2 DetectService$3.val$atomicReference
+    4 call Object.<init>(v0)
+    7 return
+
+### Lcom/hcy/myapplication/DetectService$3; run()V
+    0 get v0 DetectService$3.this$0
+    2 get v1 DetectService$3.val$atomicReference
+    4 call DetectService.lambda_scanAdnBondOnce_1_DetectService(v0,v1)
+    7 return
+
+### Lcom/hcy/myapplication/DetectService$4; <init>(Lcom/hcy/myapplication/DetectService;)V
+    0 put v1 DetectService$4.this$0
+    2 call Object.<init>(v0)
+    5 return
+
+### Lcom/hcy/myapplication/DetectService$4; onMessage(Landroid/os/Message;)V
+    0 get v0 DetectService$4.this$0
+    2 call DetectService.lambda_foreverScan_2_DetectService(v0,v2)
+    5 return
+
+### Lcom/hcy/myapplication/DetectService$MsgStateWaiter; <init>(Lcom/hcy/myapplication/DetectService;IIII)V
+    0 put v2 DetectService$MsgStateWaiter.this$0
+    2 call Object.<init>(v1)
+    5 put v3 DetectService$MsgStateWaiter.waitMsg
+    7 put v4 DetectService$MsgStateWaiter.timeOutMsg
+    9 put v5 DetectService$MsgStateWaiter.waitCountMax
+   11 put v6 DetectService$MsgStateWaiter.waitTimeFreMs
+   13 call DetectService.access$300(v2)
+   16 v0 = result
+   17 put v0 DetectService$MsgStateWaiter.mHandler
+   19 return
+
+### Lcom/hcy/myapplication/DetectService$MsgStateWaiter; exit()V
+    0 v0 = 0
+    1 put v0 DetectService$MsgStateWaiter.waitCount
+    3 get v0 DetectService$MsgStateWaiter.mHandler
+    5 get v1 DetectService$MsgStateWaiter.waitMsg
+    7 call Handler.removeMessages(v0,v1)
+   10 return
+
+### Lcom/hcy/myapplication/DetectService$MsgStateWaiter; setHandle(Landroid/os/Handler;)V
+    0 put v1 DetectService$MsgStateWaiter.mHandler
+    2 return
+
+### Lcom/hcy/myapplication/DetectService$MsgStateWaiter; start()V
+    0 v0 = 0
+    1 put v0 DetectService$MsgStateWaiter.waitCount
+    3 get v0 DetectService$MsgStateWaiter.mHandler
+    5 get v1 DetectService$MsgStateWaiter.waitMsg
+    7 call Handler.removeMessages(v0,v1)
+   10 get v0 DetectService$MsgStateWaiter.mHandler
+   12 get v1 DetectService$MsgStateWaiter.waitMsg
+   14 get v2 DetectService$MsgStateWaiter.waitTimeFreMs
+   17 call Handler.sendEmptyMessageDelayed(v0,v1,v2,v3)
+   20 return
+
+### Lcom/hcy/myapplication/DetectService$MsgStateWaiter; toWait()V
+    0 get v0 DetectService$MsgStateWaiter.waitCount
+    2 get v1 DetectService$MsgStateWaiter.waitCountMax
+    4 if v0 ge v1 goto 21
+    8 put v1 DetectService$MsgStateWaiter.waitCount
+   10 get v1 DetectService$MsgStateWaiter.mHandler
+   12 get v2 DetectService$MsgStateWaiter.waitMsg
+   14 get v3 DetectService$MsgStateWaiter.waitTimeFreMs
+   17 call Handler.sendEmptyMessageDelayed(v1,v2,v3,v4)
+   20 return
+   21 get v1 DetectService$MsgStateWaiter.mHandler
+   23 get v2 DetectService$MsgStateWaiter.timeOutMsg
+   25 call Handler.sendEmptyMessage(v1,v2)
+   28 return
+
+### Lcom/hcy/myapplication/DetectService$SubHandler; <init>(Lcom/hcy/myapplication/DetectService;Landroid/os/Looper;)V
+    0 put v1 DetectService$SubHandler.this$0
+    2 call Handler.<init>(v0,v2)
+    5 return
+
+### Lcom/hcy/myapplication/DetectService$SubHandler; handleMessage(Landroid/os/Message;)V
+    0 call Handler.handleMessage(v5,v6)
+    3 get v0 Message.what
+    5 switch v0 at 5, table 412
+    8 return
+    9 get v0 DetectService$SubHandler.this$0
+   11 call DetectService.access$300(v0)
+   14 v0 = result
+   15 v1 = 1008
+   17 call DetectService$SubHandler.removeMessages(v0,v1)
+   20 call Configure.getInstance()
+   23 v0 = result
+   24 get v2 DetectService$SubHandler.this$0
+   26 call DetectService.getApplicationContext(v2)
+   29 v2 = result
+   30 call Configure.isFactoryMode(v0,v2)
+   33 v0 = result
+   34 if v0 eq 0 goto 48
+   36 get v2 DetectService$SubHandler.this$0
+   38 call DetectService.access$300(v2)
+   41 v2 = result
+   42 v3 = 2000
+   44 call DetectService$SubHandler.sendEmptyMessageDelayed(v2,v1,v3,v4)
+   47 return
+   48 get v1 DetectService$SubHandler.this$0
+   50 call DetectService.openPairActivity(v1)
+   53 return
+   54 get v0 DetectService$SubHandler.this$0
+   56 call DetectService.foreverScan(v0)
+   59 return
+   60 get v0 DetectService$SubHandler.this$0
+   62 call DetectService.scanAdnBondOnce(v0)
+   65 return
+   66 get v0 DetectService$SubHandler.this$0
+   68 call DetectService.startGuide(v0)
+   71 return
+   72 get v0 DetectService$SubHandler.this$0
+   74 call DetectService.initTargetDevice(v0)
+   77 v0 = result
+   78 get v1 DetectService$SubHandler.this$0
+   80 call DetectService.access$800(v1)
+   83 v1 = result
+   84 if v1 ne 0 goto 87
+   86 return
+   87 get v1 DetectService$SubHandler.this$0
+   89 get v1 DetectService.isDoneInit
+   91 if v1 eq 0 goto 115
+   93 if v0 eq 0 goto 105
+   95 get v1 DetectService$SubHandler.this$0
+   97 call DetectService.access$800(v1)
+  100 v1 = result
+  101 call DetectService$MsgStateWaiter.exit(v1)
+  104 return
+  105 get v1 DetectService$SubHandler.this$0
+  107 call DetectService.access$800(v1)
+  110 v1 = result
+  111 call DetectService$MsgStateWaiter.toWait(v1)
+  114 return
+  115 get v1 DetectService$SubHandler.this$0
+  117 v2 = 1
+  118 put v2 DetectService.isDoneInit
+  120 get v1 DetectService$SubHandler.this$0
+  122 call DetectService.access$600(v1)
+  125 v1 = result
+  126 call RemoveBoundDeviceHelper.isNeedRemoveBoundBleDevice(v1)
+  129 v1 = result
+  130 if v1 eq 0 goto 160
+  132 get v2 DetectService$SubHandler.this$0
+  134 call DetectService.getBoundTargetDevice(v2)
+  137 v2 = result
+  138 if v2 ne 0 goto 150
+  140 get v3 DetectService$SubHandler.this$0
+  142 call DetectService.access$800(v3)
+  145 v3 = result
+  146 call DetectService$MsgStateWaiter.start(v3)
+  149 return
+  150 get v3 DetectService$SubHandler.this$0
+  152 call DetectService.access$500(v3)
+  155 v3 = result
+  156 call BluetoothProfileAccess.removeBond(v3,v2)
+  159 return
+  160 get v2 DetectService$SubHandler.this$0
+  162 call DetectService.access$902(v2,v0)
+  165 if v0 eq 0 goto 205
+  167 get v2 DetectService$SubHandler.this$0
+  169 call DetectService.access$500(v2)
+  172 v2 = result
+  173 get v3 DetectService$SubHandler.this$0
+  175 call DetectService.access$200(v3)
+  178 v3 = result
+  179 call BluetoothProfileAccess.isConnected(v2,v3)
+  182 v2 = result
+  183 if v2 eq 0 goto 195
+  185 get v2 DetectService$SubHandler.this$0
+  187 call DetectService.access$600(v2)
+  190 v2 = result
+  191 call RemoveBoundDeviceHelper.resetRebootCount(v2)
+  194 return
+  195 get v2 DetectService$SubHandler.this$0
+  197 call DetectService.access$600(v2)
+  200 v2 = result
+  201 call RemoveBoundDeviceHelper.updateRebootCount(v2)
+  204 return
+  205 get v2 DetectService$SubHandler.this$0
+  207 call DetectService.access$800(v2)
+  210 v2 = result
+  211 call DetectService$MsgStateWaiter.start(v2)
+  214 return
+  215 get v0 DetectService$SubHandler.this$0
+  217 call DetectService.access$400(v0)
+  220 v0 = result
+  221 if v0 eq 0 goto 258
+  223 get v0 DetectService$SubHandler.this$0
+  225 call DetectService.access$400(v0)
+  228 v0 = result
+  229 call BluetoothAdapter.isEnabled(v0)
+  232 v0 = result
+  233 if v0 eq 0 goto 258
+  235 get v0 DetectService$SubHandler.this$0
+  237 call DetectService.access$700(v0)
+  240 v0 = result
+  241 if v0 eq 0 goto 252
+  243 get v0 DetectService$SubHandler.this$0
+  245 call DetectService.access$700(v0)
+  248 v0 = result
+  249 call DetectService$MsgStateWaiter.exit(v0)
+  252 v0 = 1004
+  254 call DetectService$SubHandler.sendEmptyMessage(v5,v0)
+  257 return
+  258 get v0 DetectService$SubHandler.this$0
+  260 call DetectService.access$700(v0)
+  263 v0 = result
+  264 if v0 eq 0 goto 276
+  266 get v0 DetectService$SubHandler.this$0
+  268 call DetectService.access$700(v0)
+  271 v0 = result
+  272 call DetectService$MsgStateWaiter.toWait(v0)
+  275 return
+  276 return
+  277 get v0 DetectService$SubHandler.this$0
+  279 call DetectService.access$400(v0)
+  282 v0 = result
+  283 if v0 eq 0 goto 294
+  285 get v0 DetectService$SubHandler.this$0
+  287 call DetectService.access$400(v0)
+  290 v0 = result
+  291 call BluetoothAdapter.enable(v0)
+  294 get v0 DetectService$SubHandler.this$0
+  296 call DetectService.access$700(v0)
+  299 v0 = result
+  300 if v0 eq 0 goto 321
+  302 get v0 DetectService$SubHandler.this$0
+  304 call DetectService.access$700(v0)
+  307 v0 = result
+  308 call DetectService$MsgStateWaiter.exit(v0)
+  311 get v0 DetectService$SubHandler.this$0
+  313 call DetectService.access$700(v0)
+  316 v0 = result
+  317 call DetectService$MsgStateWaiter.start(v0)
+  320 return
+  321 return
+  322 get v0 DetectService$SubHandler.this$0
+  324 call DetectService.access$500(v0)
+  327 v0 = result
+  328 get v1 DetectService$SubHandler.this$0
+  330 call DetectService.access$200(v1)
+  333 v1 = result
+  334 call BluetoothProfileAccess.removeBond(v0,v1)
+  337 return
+  338 get v0 DetectService$SubHandler.this$0
+  340 call DetectService.access$200(v0)
+  343 v0 = result
+  344 if v0 ne 0 goto 347
+  346 return
+  347 get v0 DetectService$SubHandler.this$0
+  349 call DetectService.access$500(v0)
+  352 v0 = result
+  353 get v1 DetectService$SubHandler.this$0
+  355 call DetectService.access$200(v1)
+  358 v1 = result
+  359 call BluetoothProfileAccess.isConnected(v0,v1)
+  362 v0 = result
+  363 if v0 ne 0 goto 384
+  365 get v1 DetectService$SubHandler.this$0
+  367 call DetectService.access$100(v1)
+  370 v1 = result
+  371 if v1 eq 0 goto 383
+  373 get v1 DetectService$SubHandler.this$0
+  375 call DetectService.access$100(v1)
+  378 v1 = result
+  379 call DetectService$MsgStateWaiter.toWait(v1)
+  382 return
+  383 return
+  384 get v1 DetectService$SubHandler.this$0
+  386 call DetectService.access$100(v1)
+  389 v1 = result
+  390 if v1 eq 0 goto 401
+  392 get v1 DetectService$SubHandler.this$0
+  394 call DetectService.access$100(v1)
+  397 v1 = result
+  398 call DetectService$MsgStateWaiter.exit(v1)
+  401 get v1 DetectService$SubHandler.this$0
+  403 call DetectService.access$600(v1)
+  406 v1 = result
+  407 call RemoveBoundDeviceHelper.resetRebootCount(v1)
+  410 return
+  412 table 1000:+333 1001:+317 1002:+272 1003:+210 1004:+67 1005:+61 1006:+55 1007:+49 1008:+4
+
+### Lcom/hcy/myapplication/DetectService; <init>()V
+    0 call Service.<init>(v2)
+    3 v0 = 0
+    4 put v0 DetectService.isDoneScanAndBond
+    6 v1 = 0
+    7 put v1 DetectService.pairHelper
+    9 put v0 DetectService.isBondNone
+   11 call Configure.getInstance()
+   14 v1 = result
+   15 put v1 DetectService.configure
+   17 put v0 DetectService.isDoneInit
+   19 v0 = new Lcom/hcy/myapplication/DetectService$1;
+   21 call DetectService$1.<init>(v0,v2)
+   24 put v0 DetectService.mBluetoothReciever
+   26 return
+
+### Lcom/hcy/myapplication/DetectService; access$002(Lcom/hcy/myapplication/DetectService;Z)Z
+    0 put v1 DetectService.isBondNone
+    2 return v1
+
+### Lcom/hcy/myapplication/DetectService; access$100(Lcom/hcy/myapplication/DetectService;)Lcom/hcy/myapplication/DetectService$MsgStateWaiter;
+    0 get v0 DetectService.mConnectedWaiter
+    2 return v0
+
+### Lcom/hcy/myapplication/DetectService; access$200(Lcom/hcy/myapplication/DetectService;)Landroid/bluetooth/BluetoothDevice;
+    0 get v0 DetectService.mTargetDevice
+    2 return v0
+
+### Lcom/hcy/myapplication/DetectService; access$300(Lcom/hcy/myapplication/DetectService;)Lcom/hcy/myapplication/DetectService$SubHandler;
+    0 get v0 DetectService.mSubHandler
+    2 return v0
+
+### Lcom/hcy/myapplication/DetectService; access$400(Lcom/hcy/myapplication/DetectService;)Landroid/bluetooth/BluetoothAdapter;
+    0 get v0 DetectService.mBluetoothAdapter
+    2 return v0
+
+### Lcom/hcy/myapplication/DetectService; access$500(Lcom/hcy/myapplication/DetectService;)Lcom/hcy/myapplication/BluetoothProfileAccess;
+    0 get v0 DetectService.mBluetoothProfileAccess
+    2 return v0
+
+### Lcom/hcy/myapplication/DetectService; access$600(Lcom/hcy/myapplication/DetectService;)Lcom/hcy/myapplication/RemoveBoundDeviceHelper;
+    0 get v0 DetectService.removeBoundDeviceHelper
+    2 return v0
+
+### Lcom/hcy/myapplication/DetectService; access$700(Lcom/hcy/myapplication/DetectService;)Lcom/hcy/myapplication/DetectService$MsgStateWaiter;
+    0 get v0 DetectService.mInitBlueToothWaiter
+    2 return v0
+
+### Lcom/hcy/myapplication/DetectService; access$800(Lcom/hcy/myapplication/DetectService;)Lcom/hcy/myapplication/DetectService$MsgStateWaiter;
+    0 get v0 DetectService.mBlueToothBoundWaiter
+    2 return v0
+
+### Lcom/hcy/myapplication/DetectService; access$902(Lcom/hcy/myapplication/DetectService;Z)Z
+    0 put v1 DetectService.isDoneScanAndBond
+    2 return v1
+
+### Lcom/hcy/myapplication/DetectService; createNotificationChannel()V
+    0 v0 = 'notification'
+    2 call DetectService.getSystemService(v11,v0)
+    5 v0 = result
+    8 v1 = 'my_channel_01'
+   10 v2 = '001'
+   12 v3 = '002'
+   14 v4 = 4
+   15 v5 = 0
+   16 get v6 Build$VERSION.SDK_INT
+   18 v7 = 26
+   20 if v6 lt v7 goto 28
+   22 v6 = new Landroid/app/NotificationChannel;
+   24 call NotificationChannel.<init>(v6,v1,v2,v4)
+   28 call NotificationChannel.setDescription(v5,v3)
+   31 v6 = 1
+   32 call NotificationChannel.enableLights(v5,v6)
+   35 v7 = 0xffff0000
+   37 call NotificationChannel.setLightColor(v5,v7)
+   40 call NotificationChannel.enableVibration(v5,v6)
+   43 v7 = 9
+   50 call NotificationChannel.setVibrationPattern(v5,v7)
+   53 call NotificationManager.createNotificationChannel(v0,v5)
+   56 v7 = 1
+   57 v8 = 'my_channel_01'
+   59 v9 = new Landroid/app/Notification$Builder;
+   61 call Notification$Builder.<init>(v9,v11)
+   64 v10 = 'New Message'
+   66 call Notification$Builder.setContentTitle(v9,v10)
+   69 v9 = result
+   70 v10 = "You've received new messages."
+   72 call Notification$Builder.setContentText(v9,v10)
+   75 v9 = result
+   76 v10 = 2131230823
+   79 call Notification$Builder.setSmallIcon(v9,v10)
+   82 v9 = result
+   83 call Notification$Builder.setChannelId(v9,v8)
+   86 v9 = result
+   87 call Notification$Builder.build(v9)
+   90 v9 = result
+   91 call DetectService.startForeground(v11,v6,v9)
+   94 return
+
+### Lcom/hcy/myapplication/DetectService; foreverScan()V
+    0 get v0 DetectService.pairHelper
+    2 if v0 eq 0 goto 7
+    4 call PairHelper.close(v0)
+    7 v1 = new Lcom/hcy/myapplication/PairHelper;
+    9 get v2 DetectService.configure
+   11 call Configure.getTargetName(v2)
+   14 v2 = result
+   15 call PairHelper.<init>(v1,v4,v2)
+   18 put v1 DetectService.pairHelper
+   20 get v2 DetectService.isBondNone
+   22 call PairHelper.setIgnoreCheckActivity(v1,v2)
+   25 v2 = 0
+   26 put v2 DetectService.isBondNone
+   28 get v2 DetectService.pairHelper
+   30 v3 = new Lcom/hcy/myapplication/DetectService$4;
+   32 call DetectService$4.<init>(v3,v4)
+   35 call PairHelper.addListener(v2,v3)
+   38 get v2 DetectService.pairHelper
+   40 call PairHelper.scan(v2)
+   43 return
+
+### Lcom/hcy/myapplication/DetectService; getBoundTargetDevice()Landroid/bluetooth/BluetoothDevice;
+    0 get v0 DetectService.mBluetoothAdapter
+    2 call BluetoothAdapter.getBondedDevices(v0)
+    5 v0 = result
+    6 call Set.iterator(v0)
+    9 v0 = result
+   10 call Iterator.hasNext(v0)
+   13 v1 = result
+   14 if v1 eq 0 goto 36
+   16 call Iterator.next(v0)
+   19 v1 = result
+   22 get v2 DetectService.configure
+   24 call BluetoothDevice.getName(v1)
+   27 v3 = result
+   28 call Configure.isTargetName(v2,v3)
+   31 v2 = result
+   32 if v2 eq 0 goto 35
+   34 return v1
+   35 goto 10
+   36 v0 = 0
+   37 return v0
+
+### Lcom/hcy/myapplication/DetectService; initMsgWaiter()V
+    0 v6 = new Lcom/hcy/myapplication/DetectService$MsgStateWaiter;
+    2 v2 = 1000
+    4 v3 = 1001
+    6 v4 = 3
+    7 v5 = 2000
+   11 call DetectService$MsgStateWaiter.<init>(v0..v5)
+   14 put v6 DetectService.mConnectedWaiter
+   16 v0 = new Lcom/hcy/myapplication/DetectService$MsgStateWaiter;
+   18 v9 = 1003
+   20 v10 = 1002
+   22 v11 = 10
+   24 v12 = 2000
+   28 call DetectService$MsgStateWaiter.<init>(v7..v12)
+   31 put v0 DetectService.mInitBlueToothWaiter
+   33 v0 = new Lcom/hcy/myapplication/DetectService$MsgStateWaiter;
+   35 get v1 DetectService.configure
+   37 call Configure.isForeverBleConnectMode(v1)
+   40 v1 = result
+   41 if v1 eq 0 goto 47
+   43 v1 = 1007
+   46 goto 50
+   47 v1 = 1006
+   49 goto 45
+   50 v5 = 1
+   51 v6 = 2000
+   53 v3 = 1004
+   57 call DetectService$MsgStateWaiter.<init>(v1..v6)
+   60 put v0 DetectService.mBlueToothBoundWaiter
+   62 return
+
+### Lcom/hcy/myapplication/DetectService; initTargetDevice()Z
+    0 get v0 DetectService.mBluetoothAdapter
+    2 call BluetoothAdapter.getBondedDevices(v0)
+    5 v0 = result
+    6 call Set.iterator(v0)
+    9 v0 = result
+   10 call Iterator.hasNext(v0)
+   13 v1 = result
+   14 if v1 ne 0 goto 17
+   16 goto 38
+   17 call Iterator.next(v0)
+   20 v1 = result
+   23 get v2 DetectService.configure
+   25 call BluetoothDevice.getName(v1)
+   28 v3 = result
+   29 call Configure.isTargetName(v2,v3)
+   32 v2 = result
+   33 if v2 eq 0 goto 46
+   35 put v1 DetectService.mTargetDevice
+   38 get v1 DetectService.mTargetDevice
+   40 if v1 eq 0 goto 44
+   42 v1 = 1
+   43 goto 45
+   44 v1 = 0
+   45 return v1
+   46 goto 10
+
+### Lcom/hcy/myapplication/DetectService; lambda_foreverScan_2_DetectService(Landroid/os/Message;)V
+    0 get v0 Message.what
+    2 v1 = 1007
+    4 if v0 ne v1 goto 11
+    6 get v0 DetectService.pairHelper
+    8 call PairHelper.close(v0)
+   11 return
+
+### Lcom/hcy/myapplication/DetectService; lambda_scanAdnBondOnce_0_DetectService(Ljava/util/concurrent/atomic/AtomicReference;Landroid/os/Message;)V
+    0 get v0 Message.what
+    2 v1 = 1007
+    4 if v0 ne v1 goto 19
+    6 v0 = 1
+    7 call Boolean.valueOf(v0)
+   10 v0 = result
+   11 call AtomicReference.set(v3,v0)
+   14 get v0 DetectService.pairHelper
+   16 call PairHelper.close(v0)
+   19 return
+
+### Lcom/hcy/myapplication/DetectService; lambda_scanAdnBondOnce_1_DetectService(Ljava/util/concurrent/atomic/AtomicReference;)V
+    0 call AtomicReference.get(v2)
+    3 v0 = result
+    6 call Boolean.booleanValue(v0)
+    9 v0 = result
+   10 if v0 eq 0 goto 13
+   12 return
+   13 get v0 DetectService.pairHelper
+   15 call PairHelper.close(v0)
+   18 call DetectService.startGuide(v1)
+   21 return
+
+### Lcom/hcy/myapplication/DetectService; onBind(Landroid/content/Intent;)Landroid/os/IBinder;
+    0 v0 = new Ljava/lang/UnsupportedOperationException;
+    2 v1 = 'Not yet implemented'
+    4 call UnsupportedOperationException.<init>(v0,v1)
+
+### Lcom/hcy/myapplication/DetectService; onCreate()V
+    0 call Service.onCreate(v4)
+    3 v0 = new Lcom/hcy/myapplication/RemoveBoundDeviceHelper;
+    5 call DetectService.getApplicationContext(v4)
+    8 v1 = result
+    9 call RemoveBoundDeviceHelper.<init>(v0,v1)
+   12 put v0 DetectService.removeBoundDeviceHelper
+   14 get v1 DetectService.configure
+   16 call Configure.getRebootCount(v1)
+   19 v1 = result
+   20 call RemoveBoundDeviceHelper.setRebootLimit(v0,v1)
+   23 get v1 DetectService.configure
+   25 call Configure.isSupportBleRemote(v1)
+   28 v1 = result
+   29 if v1 ne 0 goto 39
+   31 v1 = 'RemotePair'
+   33 v2 = ' Not support ble remote ,return'
+   35 call Log.e(v1,v2)
+   38 return
+   39 call DetectService.createNotificationChannel(v4)
+   42 v1 = new Landroid/os/HandlerThread;
+   44 v2 = 'Pair'
+   46 call HandlerThread.<init>(v1,v2)
+   49 call HandlerThread.start(v1)
+   52 v2 = new Lcom/hcy/myapplication/DetectService$SubHandler;
+   54 call HandlerThread.getLooper(v1)
+   57 v3 = result
+   58 call DetectService$SubHandler.<init>(v2,v4,v3)
+   61 put v2 DetectService.mSubHandler
+   63 call BluetoothAdapter.getDefaultAdapter()
+   66 v2 = result
+   67 put v2 DetectService.mBluetoothAdapter
+   69 v2 = new Lcom/hcy/myapplication/BluetoothProfileAccess;
+   71 call BluetoothProfileAccess.<init>(v2)
+   74 put v2 DetectService.mBluetoothProfileAccess
+   76 get v2 DetectService.mBluetoothAdapter
+   78 if v2 ne 0 goto 81
+   80 return
+   81 call DetectService.initMsgWaiter(v4)
+   84 get v2 DetectService.mInitBlueToothWaiter
+   86 call DetectService$MsgStateWaiter.start(v2)
+   89 v2 = new Landroid/content/IntentFilter;
+   91 call IntentFilter.<init>(v2)
+   94 v3 = 'android.bluetooth.device.action.BOND_STATE_CHANGED'
+   96 call IntentFilter.addAction(v2,v3)
+   99 v3 = 'android.bluetooth.device.action.FOUND'
+  101 call IntentFilter.addAction(v2,v3)
+  104 v3 = 'android.bluetooth.adapter.action.STATE_CHANGED'
+  106 call IntentFilter.addAction(v2,v3)
+  109 v3 = 'android.bluetooth.adapter.action.CONNECTION_STATE_CHANGED'
+  111 call IntentFilter.addAction(v2,v3)
+  114 v3 = 'android.bluetooth.device.action.ACL_CONNECTED'
+  116 call IntentFilter.addAction(v2,v3)
+  119 v3 = 'android.bluetooth.device.action.ACL_DISCONNECTED'
+  121 call IntentFilter.addAction(v2,v3)
+  124 v3 = 'android.bluetooth.device.action.ACL_DISCONNECT_REQUESTED'
+  126 call IntentFilter.addAction(v2,v3)
+  129 v3 = 'android.bluetooth.input.profile.action.CONNECTION_STATE_CHANGED'
+  131 call IntentFilter.addAction(v2,v3)
+  134 get v3 DetectService.mBluetoothReciever
+  136 call DetectService.registerReceiver(v4,v3,v2)
+  139 return
+
+### Lcom/hcy/myapplication/DetectService; onDestroy()V
+    0 call Service.onDestroy(v1)
+    3 v0 = 1
+    4 call DetectService.stopForeground(v1,v0)
+    7 get v0 DetectService.mBluetoothReciever
+    9 call DetectService.unregisterReceiver(v1,v0)
+   12 return
+
+### Lcom/hcy/myapplication/DetectService; openPairActivity()V
+    0 v0 = new Landroid/content/Intent;
+    2 v1 = class Lcom/hcy/myapplication/PairActivity;
+    4 call Intent.<init>(v0,v2,v1)
+    7 v1 = 0x10000000
+    9 call Intent.setFlags(v0,v1)
+   12 call DetectService.startActivity(v2,v0)
+   15 return
+
+### Lcom/hcy/myapplication/DetectService; scanAdnBondOnce()V
+    0 get v0 DetectService.isDoneScanAndBond
+    2 if v0 eq 0 goto 5
+    4 return
+    5 v0 = 1
+    6 put v0 DetectService.isDoneScanAndBond
+    8 get v0 DetectService.pairHelper
+   10 if v0 eq 0 goto 15
+   12 call PairHelper.close(v0)
+   15 v1 = new Lcom/hcy/myapplication/PairHelper;
+   17 get v2 DetectService.configure
+   19 call Configure.getTargetName(v2)
+   22 v2 = result
+   23 call PairHelper.<init>(v1,v6,v2)
+   26 put v1 DetectService.pairHelper
+   28 v1 = new Ljava/util/concurrent/atomic/AtomicReference;
+   30 v2 = 0
+   31 call Boolean.valueOf(v2)
+   34 v2 = result
+   35 call AtomicReference.<init>(v1,v2)
+   38 get v2 DetectService.pairHelper
+   40 v3 = new Lcom/hcy/myapplication/DetectService$2;
+   42 call DetectService$2.<init>(v3,v6,v1)
+   45 call PairHelper.addListener(v2,v3)
+   48 get v2 DetectService.mSubHandler
+   50 v3 = new Lcom/hcy/myapplication/DetectService$3;
+   52 call DetectService$3.<init>(v3,v6,v1)
+   55 v4 = 5000
+   57 call DetectService$SubHandler.postDelayed(v2,v3,v4,v5)
+   60 get v2 DetectService.pairHelper
+   62 call PairHelper.scan(v2)
+   65 return
+
+### Lcom/hcy/myapplication/DetectService; setTargetDevice(Landroid/bluetooth/BluetoothDevice;)Z
+    0 if v3 eq 0 goto 19
+    2 get v0 DetectService.configure
+    4 call BluetoothDevice.getName(v3)
+    7 v1 = result
+    8 call Configure.isTargetName(v0,v1)
+   11 v0 = result
+   12 if v0 ne 0 goto 15
+   14 goto 19
+   15 put v3 DetectService.mTargetDevice
+   17 v0 = 1
+   18 return v0
+   19 v0 = 0
+   20 return v0
+
+### Lcom/hcy/myapplication/DetectService; startGuide()V
+    0 get v0 DetectService.configure
+    2 call Configure.isForeverBleConnectMode(v0)
+    5 v0 = result
+    6 if v0 eq 0 goto 12
+    8 call DetectService.foreverScan(v2)
+   11 return
+   12 get v0 DetectService.mSubHandler
+   14 v1 = 1008
+   16 call DetectService$SubHandler.removeMessages(v0,v1)
+   19 get v0 DetectService.mSubHandler
+   21 call DetectService$SubHandler.sendEmptyMessage(v0,v1)
+   24 return
+
+### Lcom/hcy/myapplication/MainTestActivity; <init>()V
+    0 call AppCompatActivity.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/MainTestActivity; onCreate(Landroid/os/Bundle;)V
+    0 call AppCompatActivity.onCreate(v2,v3)
+    3 v0 = 2131492893
+    6 call MainTestActivity.setContentView(v2,v0)
+    9 v0 = new Landroid/content/Intent;
+   11 v1 = class Lcom/hcy/myapplication/DetectService;
+   13 call Intent.<init>(v0,v2,v1)
+   16 call MainTestActivity.startService(v2,v0)
+   19 call MainTestActivity.finish(v2)
+   22 return
+
+### Lcom/hcy/myapplication/PairActivity$1; <init>(Lcom/hcy/myapplication/PairActivity;)V
+    0 put v1 PairActivity$1.this$0
+    2 call Object.<init>(v0)
+    5 return
+
+### Lcom/hcy/myapplication/PairActivity$1; handleMessage(Landroid/os/Message;)Z
+    0 get v0 PairActivity$1.this$0
+    2 call PairActivity.lambda_new_0_PairActivity(v0,v2)
+    5 v0 = result
+    6 return v0
+
+### Lcom/hcy/myapplication/PairActivity$2; <init>(Lcom/hcy/myapplication/PairActivity;)V
+    0 put v1 PairActivity$2.this$0
+    2 call Object.<init>(v0)
+    5 return
+
+### Lcom/hcy/myapplication/PairActivity$2; onMessage(Landroid/os/Message;)V
+    0 get v0 PairActivity$2.this$0
+    2 call PairActivity.onMessage(v0,v2)
+    5 return
+
+### Lcom/hcy/myapplication/PairActivity$3; <init>(Lcom/hcy/myapplication/PairActivity;)V
+    0 put v1 PairActivity$3.this$0
+    2 call Object.<init>(v0)
+    5 return
+
+### Lcom/hcy/myapplication/PairActivity$3; run()V
+    0 get v0 PairActivity$3.this$0
+    2 call PairActivity.lambda_updateResult_1_PairActivity(v0)
+    5 return
+
+### Lcom/hcy/myapplication/PairActivity; <init>()V
+    0 call Activity.<init>(v3)
+    3 v0 = 1
+    4 put v0 PairActivity.isHide
+    6 v0 = 0
+    7 put v0 PairActivity.currentAnimationIndex
+    9 v0 = 500
+   11 put v0 PairActivity.animationDuration
+   13 v0 = new Landroid/os/Handler;
+   15 call Looper.getMainLooper()
+   18 v1 = result
+   19 v2 = new Lcom/hcy/myapplication/PairActivity$1;
+   21 call PairActivity$1.<init>(v2,v3)
+   24 call Handler.<init>(v0,v1,v2)
+   27 put v0 PairActivity.handler
+   29 return
+
+### Lcom/hcy/myapplication/PairActivity; bluetoothPermissions()V
+    0 v0 = 'android.permission.ACCESS_COARSE_LOCATION'
+    2 call ContextCompat.checkSelfPermission(v2,v0)
+    5 v0 = result
+    6 if v0 eq 0 goto 18
+    8 v0 = 'android.permission.ACCESS_COARSE_LOCATION'
+   13 v0 = result
+   14 v1 = 1
+   15 call ActivityCompat.requestPermissions(v2,v0,v1)
+   18 return
+
+### Lcom/hcy/myapplication/PairActivity; dispatchKeyEvent(Landroid/view/KeyEvent;)Z
+    0 call KeyEvent.getAction(v5)
+    3 v0 = result
+    4 v1 = 1
+    5 if v0 ne v1 goto 12
+    7 call Activity.dispatchKeyEvent(v4,v5)
+   10 v0 = result
+   11 return v0
+   12 call KeyEvent.getKeyCode(v5)
+   15 v0 = result
+   16 v2 = 3
+   17 if v0 ne v2 goto 26
+   19 get v2 PairActivity.handler
+   21 v3 = 0
+   22 call Handler.removeCallbacksAndMessages(v2,v3)
+   25 return v1
+   26 v2 = 4
+   27 if v0 eq v2 goto 39
+   29 v2 = 111
+   31 if v0 ne v2 goto 34
+   33 goto 39
+   34 call Activity.dispatchKeyEvent(v4,v5)
+   37 v1 = result
+   38 return v1
+   39 v2 = 'mylog'
+   41 v3 = 'dispatchKeyEvent: --------------------------'
+   43 call Log.d(v2,v3)
+   46 call PairActivity.finish(v4)
+   49 return v1
+
+### Lcom/hcy/myapplication/PairActivity; initView()V
+    0 v0 = 2131361855
+    3 call PairActivity.findViewById(v7,v0)
+    6 v0 = result
+    9 put v0 PairActivity.bt_connect
+   11 v0 = 2131362107
+   14 call PairActivity.findViewById(v7,v0)
+   17 v0 = result
+   20 put v0 PairActivity.mNoticeText
+   22 v0 = 2131362103
+   25 call PairActivity.findViewById(v7,v0)
+   28 v0 = result
+   31 put v0 PairActivity.mTitleText
+   33 v0 = 2
+   36 get v2 PairActivity.configure
+   38 call Configure.loadToConnectBitmap(v2)
+   41 v2 = result
+   42 v3 = 0
+   45 get v2 PairActivity.configure
+   47 call Configure.loadConnectingBitmap(v2)
+   50 v2 = result
+   51 v4 = 1
+   54 call Arrays.asList(v1)
+   57 v1 = result
+   58 put v1 PairActivity.animationBitmapList
+   60 get v1 PairActivity.configure
+   62 call Configure.loadConnectedBitmap(v1)
+   65 v1 = result
+   66 put v1 PairActivity.connectedBitmap
+   68 get v1 PairActivity.handler
+   70 get v5 PairActivity.animationDuration
+   72 call Handler.sendEmptyMessageDelayed(v1,v0,v5,v6)
+   75 get v0 PairActivity.mTitleText
+   77 call PairActivity.getResources(v7)
+   80 v1 = result
+   81 v2 = 2131755398
+   84 call Resources.getString(v1,v2)
+   87 v1 = result
+   88 call TextView.setText(v0,v1)
+   91 get v0 PairActivity.mNoticeText
+   93 call PairActivity.getResources(v7)
+   96 v1 = result
+   97 v2 = 2131755400
+  100 call Resources.getString(v1,v2)
+  103 v1 = result
+  104 call TextView.setText(v0,v1)
+  107 get v0 PairActivity.mTitleText
+  109 v1 = 0
+  110 call TextView.setTypeface(v0,v1,v4)
+  113 get v0 PairActivity.mNoticeText
+  115 call TextView.setTypeface(v0,v1,v3)
+  118 return
+
+### Lcom/hcy/myapplication/PairActivity; lambda_new_0_PairActivity(Landroid/os/Message;)Z
+    0 get v0 Message.what
+    2 v1 = 1
+    3 if v0 ne v1 goto 25
+    5 call Configure.getInstance()
+    8 v2 = result
+    9 call PairActivity.getApplicationContext(v7)
+   12 v3 = result
+   13 call Configure.isFactoryMode(v2,v3)
+   16 v2 = result
+   17 v3 = 'PairActivity'
+   19 get v4 PairActivity.isHide
+   21 call PairActivity.waitToCheckIsTop(v7)
+   24 goto 56
+   25 v2 = 2
+   26 if v0 ne v2 goto 56
+   28 get v3 PairActivity.handler
+   30 call Handler.removeMessages(v3,v2)
+   33 get v3 PairActivity.currentAnimationIndex
+   36 put v3 PairActivity.currentAnimationIndex
+   38 get v4 PairActivity.animationBitmapList
+   40 call List.size(v4)
+   43 v4 = result
+   44 if v3 lt v4 goto 49
+   46 v4 = 0
+   47 put v4 PairActivity.currentAnimationIndex
+   49 get v4 PairActivity.handler
+   51 get v5 PairActivity.animationDuration
+   53 call Handler.sendEmptyMessageDelayed(v4,v2,v5,v6)
+   56 return v1
+
+### Lcom/hcy/myapplication/PairActivity; lambda_updateResult_1_PairActivity()V
+    0 get v0 PairActivity.mNoticeText
+    2 call PairActivity.getResources(v3)
+    5 v1 = result
+    6 v2 = 2131755400
+    9 call Resources.getString(v1,v2)
+   12 v1 = result
+   13 call TextView.setText(v0,v1)
+   16 get v0 PairActivity.mTitleText
+   18 call PairActivity.getResources(v3)
+   21 v1 = result
+   22 v2 = 2131755398
+   25 call Resources.getString(v1,v2)
+   28 v1 = result
+   29 call TextView.setText(v0,v1)
+   32 get v0 PairActivity.mNoticeText
+   34 v1 = 0
+   35 v2 = 1
+   36 call TextView.setTypeface(v0,v1,v2)
+   39 get v0 PairActivity.mTitleText
+   41 v2 = 0
+   42 call TextView.setTypeface(v0,v1,v2)
+   45 get v0 PairActivity.bt_connect
+   47 v1 = 2131230900
+   50 call ImageView.setImageResource(v0,v1)
+   53 return
+
+### Lcom/hcy/myapplication/PairActivity; onBackPressed()V
+    0 v0 = 'mylog'
+    2 v1 = 'onBackPressed: --------------------------'
+    4 call Log.d(v0,v1)
+    7 call PairActivity.finish(v2)
+   10 return
+
+### Lcom/hcy/myapplication/PairActivity; onCreate(Landroid/os/Bundle;)V
+    0 call Activity.onCreate(v0,v1)
+    3 call PairActivity.bluetoothPermissions(v0)
+    6 call PairActivity.setUp(v0)
+    9 return
+
+### Lcom/hcy/myapplication/PairActivity; onDestroy()V
+    0 call Activity.onDestroy(v2)
+    3 get v0 PairActivity.handler
+    5 v1 = 0
+    6 call Handler.removeCallbacksAndMessages(v0,v1)
+    9 get v0 PairActivity.mPairHelper
+   11 call PairHelper.close(v0)
+   14 return
+
+### Lcom/hcy/myapplication/PairActivity; onMessage(Landroid/os/Message;)V
+    0 get v0 Message.what
+    2 v1 = 1003
+    4 if v0 eq v1 goto 34
+    6 v1 = 1007
+    8 if v0 ne v1 goto 11
+   10 goto 34
+   11 v1 = 2000
+   13 if v0 eq v1 goto 16
+   15 goto 38
+   16 v1 = 'persist.bleRemote.open'
+   18 v2 = '0'
+   20 call SystemProperties.set(v1,v2)
+   23 v1 = 'mylog'
+   25 v2 = 'onMessage: --------------------------'
+   27 call Log.d(v1,v2)
+   30 call PairActivity.finish(v3)
+   33 goto 38
+   34 v1 = 1
+   35 call PairActivity.updateResult(v3,v1)
+   38 return
+
+### Lcom/hcy/myapplication/PairActivity; onStart()V
+    0 call Activity.onStart(v1)
+    3 call PairActivity.waitToCheckIsTop(v1)
+    6 v0 = 0
+    7 put v0 PairActivity.isHide
+    9 return
+
+### Lcom/hcy/myapplication/PairActivity; onStop()V
+    0 call Activity.onStop(v1)
+    3 v0 = 1
+    4 put v0 PairActivity.isHide
+    6 return
+
+### Lcom/hcy/myapplication/PairActivity; setUp()V
+    0 call Configure.getInstance()
+    3 v0 = result
+    4 put v0 PairActivity.configure
+    6 v1 = 2131492964
+    9 call PairActivity.setContentView(v3,v1)
+   12 call PairActivity.initView(v3)
+   15 v1 = new Lcom/hcy/myapplication/PairHelper;
+   17 get v2 PairActivity.configure
+   19 call Configure.getTargetName(v2)
+   22 v2 = result
+   23 call PairHelper.<init>(v1,v3,v2)
+   26 put v1 PairActivity.mPairHelper
+   28 v2 = new Lcom/hcy/myapplication/PairActivity$2;
+   30 call PairActivity$2.<init>(v2,v3)
+   33 call PairHelper.addListener(v1,v2)
+   36 get v2 PairActivity.mPairHelper
+   38 call PairHelper.scan(v2)
+   41 return
+
+### Lcom/hcy/myapplication/PairActivity; updateResult(Z)V
+    0 if v3 eq 0 goto 16
+    2 get v0 PairActivity.handler
+    4 v1 = 2
+    5 call Handler.removeMessages(v0,v1)
+    8 v0 = new Lcom/hcy/myapplication/PairActivity$3;
+   10 call PairActivity$3.<init>(v0,v2)
+   13 call PairActivity.runOnUiThread(v2,v0)
+   16 return
+
+### Lcom/hcy/myapplication/PairActivity; waitToCheckIsTop()V
+    0 get v0 PairActivity.handler
+    2 v1 = 1
+    3 call Handler.removeMessages(v0,v1)
+    6 get v0 PairActivity.handler
+    8 v2 = 2000
+   10 call Handler.sendEmptyMessageDelayed(v0,v1,v2,v3)
+   13 return
+
+### Lcom/hcy/myapplication/PairHelper$1; <init>(Lcom/hcy/myapplication/PairHelper;)V
+    0 put v1 PairHelper$1.this$0
+    2 call BroadcastReceiver.<init>(v0)
+    5 return
+
+### Lcom/hcy/myapplication/PairHelper$1; onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    0 get v0 PairHelper$1.this$0
+    2 call PairHelper.access$000(v0)
+    5 v0 = result
+    6 if v0 eq 0 goto 9
+    8 return
+    9 call Intent.getAction(v10)
+   12 v0 = result
+   13 v1 = 'android.bluetooth.device.extra.DEVICE'
+   15 call Intent.getParcelableExtra(v10,v1)
+   18 v1 = result
+   21 if v1 eq 0 goto 39
+   23 get v2 PairHelper$1.this$0
+   25 call PairHelper.access$100(v2)
+   28 v2 = result
+   29 call BluetoothDevice.getName(v1)
+   32 v3 = result
+   33 call String.equals(v2,v3)
+   36 v2 = result
+   37 if v2 eq 0 goto 312
+   39 v2 = 'android.bluetooth.adapter.action.DISCOVERY_FINISHED'
+   41 call String.equals(v0,v2)
+   44 v2 = result
+   45 v3 = 2000
+   47 if v2 eq 0 goto 79
+   49 get v2 PairHelper$1.this$0
+   51 call PairHelper.access$200(v2)
+   54 v2 = result
+   55 if v2 ne 0 goto 78
+   57 get v2 PairHelper$1.this$0
+   59 call PairHelper.access$300(v2)
+   62 v2 = result
+   63 v5 = 1000
+   65 call PairHelper$SubHandler.removeMessages(v2,v5)
+   68 get v2 PairHelper$1.this$0
+   70 call PairHelper.access$300(v2)
+   73 v2 = result
+   74 call PairHelper$SubHandler.sendEmptyMessageDelayed(v2,v5,v3,v4)
+   77 return
+   78 return
+   79 v2 = 'android.bluetooth.adapter.action.CONNECTION_STATE_CHANGED'
+   81 call String.equals(v0,v2)
+   84 v2 = result
+   85 v5 = 2000
+   87 if v2 eq 0 goto 121
+   89 v2 = 'android.bluetooth.adapter.extra.CONNECTION_STATE'
+   91 v6 = 0
+   92 call Intent.getIntExtra(v10,v2,v6)
+   95 v2 = result
+   96 v6 = 2
+   97 if v2 ne v6 goto 120
+   99 get v6 PairHelper$1.this$0
+  101 call PairHelper.access$300(v6)
+  104 v6 = result
+  105 v7 = 1007
+  107 call PairHelper$SubHandler.sendEmptyMessage(v6,v7)
+  110 get v6 PairHelper$1.this$0
+  112 call PairHelper.access$300(v6)
+  115 v6 = result
+  116 call PairHelper$SubHandler.sendEmptyMessageDelayed(v6,v5,v3,v4)
+  119 return
+  120 return
+  121 v2 = 'android.bluetooth.device.action.FOUND'
+  123 call String.equals(v0,v2)
+  126 v2 = result
+  127 v6 = 1002
+  129 if v2 eq 0 goto 191
+  131 call BluetoothDevice.getName(v1)
+  134 v2 = result
+  135 if v2 eq 0 goto 190
+  137 call BluetoothDevice.getName(v1)
+  140 v2 = result
+  141 get v3 PairHelper$1.this$0
+  143 call PairHelper.access$100(v3)
+  146 v3 = result
+  147 call String.equals(v2,v3)
+  150 v2 = result
+  151 if v2 ne 0 goto 154
+  153 goto 190
+  154 get v2 PairHelper$1.this$0
+  156 call PairHelper.access$202(v2,v1)
+  159 get v2 PairHelper$1.this$0
+  161 call PairHelper.access$400(v2)
+  164 v2 = result
+  165 call BluetoothAdapter.isDiscovering(v2)
+  168 v2 = result
+  169 if v2 eq 0 goto 180
+  171 get v2 PairHelper$1.this$0
+  173 call PairHelper.access$400(v2)
+  176 v2 = result
+  177 call BluetoothAdapter.cancelDiscovery(v2)
+  180 get v2 PairHelper$1.this$0
+  182 call PairHelper.access$300(v2)
+  185 v2 = result
+  186 call PairHelper$SubHandler.sendEmptyMessage(v2,v6)
+  189 return
+  190 return
+  191 v2 = 'android.bluetooth.device.action.BOND_STATE_CHANGED'
+  193 call String.equals(v0,v2)
+  196 v2 = result
+  197 if v2 eq 0 goto 312
+  199 if v1 eq 0 goto 311
+  201 get v2 PairHelper$1.this$0
+  203 call PairHelper.access$100(v2)
+  206 v2 = result
+  207 call BluetoothDevice.getName(v1)
+  210 v7 = result
+  211 call String.equals(v2,v7)
+  214 v2 = result
+  215 if v2 ne 0 goto 218
+  217 goto 311
+  218 call BluetoothDevice.getName(v1)
+  221 v2 = result
+  222 if v2 eq 0 goto 253
+  224 call BluetoothDevice.getName(v1)
+  227 v2 = result
+  228 get v7 PairHelper$1.this$0
+  230 call PairHelper.access$100(v7)
+  233 v7 = result
+  234 call String.equals(v2,v7)
+  237 v2 = result
+  238 if v2 eq 0 goto 253
+  240 get v2 PairHelper$1.this$0
+  242 call PairHelper.access$200(v2)
+  245 v2 = result
+  246 if v2 ne 0 goto 253
+  248 get v2 PairHelper$1.this$0
+  250 call PairHelper.access$202(v2,v1)
+  253 get v2 PairHelper$1.this$0
+  255 call PairHelper.access$200(v2)
+  258 v2 = result
+  259 if v2 ne 0 goto 262
+  261 return
+  262 call BluetoothDevice.getBondState(v1)
+  265 v2 = result
+  266 switch v2 at 266, table 314
+  269 return
+  270 get v2 PairHelper$1.this$0
+  272 call PairHelper.access$300(v2)
+  275 v2 = result
+  276 v6 = 1003
+  278 call PairHelper$SubHandler.sendEmptyMessage(v2,v6)
+  281 get v2 PairHelper$1.this$0
+  283 call PairHelper.access$300(v2)
+  286 v2 = result
+  287 call PairHelper$SubHandler.sendEmptyMessageDelayed(v2,v5,v3,v4)
+  290 return
+  291 return
+  292 get v2 PairHelper$1.this$0
+  294 call PairHelper.access$300(v2)
+  297 v2 = result
+  298 call PairHelper$SubHandler.removeMessages(v2,v6)
+  301 get v2 PairHelper$1.this$0
+  303 call PairHelper.access$300(v2)
+  306 v2 = result
+  307 call PairHelper$SubHandler.sendEmptyMessageDelayed(v2,v6,v3,v4)
+  310 return
+  311 return
+  312 return
+  314 table 10:+26 11:+25 12:+4
+
+### Lcom/hcy/myapplication/PairHelper$2; <init>(Lcom/hcy/myapplication/PairHelper;)V
+    0 put v1 PairHelper$2.this$0
+    2 call Object.<init>(v0)
+    5 return
+
+### Lcom/hcy/myapplication/PairHelper$2; onServiceConnected(ILandroid/bluetooth/BluetoothProfile;)V
+    0 get v0 PairHelper$2.this$0
+    2 v1 = new Lcom/hcy/myapplication/BluetoothProfileAccess;
+    4 call BluetoothProfileAccess.<init>(v1)
+    7 call PairHelper.access$502(v0,v1)
+   10 get v0 PairHelper$2.this$0
+   12 call PairHelper.access$500(v0)
+   15 v0 = result
+   16 call BluetoothProfileAccess.setService(v0,v4)
+   19 get v0 PairHelper$2.this$0
+   21 call PairHelper.access$300(v0)
+   24 v0 = result
+   25 v1 = 1005
+   27 call PairHelper$SubHandler.sendEmptyMessage(v0,v1)
+   30 return
+
+### Lcom/hcy/myapplication/PairHelper$2; onServiceDisconnected(I)V
+    0 return
+
+### Lcom/hcy/myapplication/PairHelper$SubHandler; <init>(Lcom/hcy/myapplication/PairHelper;Landroid/os/Looper;)V
+    0 put v1 PairHelper$SubHandler.this$0
+    2 call Handler.<init>(v0,v2)
+    5 return
+
+### Lcom/hcy/myapplication/PairHelper$SubHandler; dispatchMessage(Landroid/os/Message;)V
+    0 get v0 Message.what
+    2 switch v0 at 2, table 176
+    5 goto 157
+    7 get v0 PairHelper$SubHandler.this$0
+    9 call PairHelper.cancelScan(v0)
+   12 goto 157
+   14 get v0 PairHelper$SubHandler.this$0
+   16 call PairHelper.access$400(v0)
+   19 v0 = result
+   20 call BluetoothAdapter.isEnabled(v0)
+   23 v0 = result
+   24 if v0 eq 0 goto 39
+   26 get v0 PairHelper$SubHandler.this$0
+   28 v1 = 1
+   29 call PairHelper.access$602(v0,v1)
+   32 get v0 PairHelper$SubHandler.this$0
+   34 call PairHelper.startScan(v0)
+   37 goto 157
+   39 get v0 PairHelper$SubHandler.this$0
+   41 call PairHelper.access$400(v0)
+   44 v0 = result
+   45 if v0 eq 0 goto 56
+   47 get v0 PairHelper$SubHandler.this$0
+   49 call PairHelper.access$400(v0)
+   52 v0 = result
+   53 call BluetoothAdapter.enable(v0)
+   56 get v0 PairHelper$SubHandler.this$0
+   58 call PairHelper.access$300(v0)
+   61 v0 = result
+   62 v1 = 1006
+   64 v2 = 1000
+   66 call PairHelper$SubHandler.sendEmptyMessageDelayed(v0,v1,v2,v3)
+   69 goto 157
+   70 get v0 PairHelper$SubHandler.this$0
+   72 call PairHelper.access$500(v0)
+   75 v0 = result
+   76 if v0 eq 0 goto 107
+   78 get v0 PairHelper$SubHandler.this$0
+   80 call PairHelper.access$500(v0)
+   83 v0 = result
+   84 get v1 PairHelper$SubHandler.this$0
+   86 call PairHelper.access$200(v1)
+   89 v1 = result
+   90 call BluetoothProfileAccess.connect(v0,v1)
+   93 get v0 PairHelper$SubHandler.this$0
+   95 call PairHelper.access$300(v0)
+   98 v0 = result
+   99 v1 = 1004
+  101 v2 = 2000
+  103 call PairHelper$SubHandler.sendEmptyMessageDelayed(v0,v1,v2,v3)
+  106 goto 157
+  107 return
+  108 get v0 PairHelper$SubHandler.this$0
+  110 call PairHelper.closeService(v0)
+  113 goto 157
+  114 get v0 PairHelper$SubHandler.this$0
+  116 call PairHelper.getService(v0)
+  119 goto 157
+  120 get v0 PairHelper$SubHandler.this$0
+  122 call PairHelper.startBound(v0)
+  125 goto 157
+  126 get v0 PairHelper$SubHandler.this$0
+  128 call PairHelper.access$500(v0)
+  131 v0 = result
+  132 if v0 eq 0 goto 150
+  134 get v0 PairHelper$SubHandler.this$0
+  136 call PairHelper.access$500(v0)
+  139 v0 = result
+  140 get v1 PairHelper$SubHandler.this$0
+  142 call PairHelper.access$200(v1)
+  145 v1 = result
+  146 call BluetoothProfileAccess.removeBond(v0,v1)
+  149 goto 157
+  150 return
+  151 get v0 PairHelper$SubHandler.this$0
+  153 call PairHelper.discoveryDev(v0)
+  157 get v0 PairHelper$SubHandler.this$0
+  159 call PairHelper.access$700(v0)
+  162 v0 = result
+  163 if v0 eq 0 goto 174
+  165 get v0 PairHelper$SubHandler.this$0
+  167 call PairHelper.access$700(v0)
+  170 v0 = result
+  171 call IPairListener.onMessage(v0,v5)
+  174 return
+  176 table 1000:+149 1001:+124 1002:+118 1003:+112 1004:+106 1005:+68 1006:+12 1007:+3 1008:+5
+
+### Lcom/hcy/myapplication/PairHelper; <init>(Landroid/content/Context;Ljava/lang/String;)V
+    0 call Object.<init>(v1)
+    3 v0 = 0
+    4 put v0 PairHelper.isClosed
+    6 v0 = new Lcom/hcy/myapplication/PairHelper$1;
+    8 call PairHelper$1.<init>(v0,v1)
+   11 put v0 PairHelper.mBluetoothReceiver
+   13 v0 = new Lcom/hcy/myapplication/PairHelper$2;
+   15 call PairHelper$2.<init>(v0,v1)
+   18 put v0 PairHelper.mServiceListener
+   20 call Context.getApplicationContext(v2)
+   23 v0 = result
+   24 put v0 PairHelper.mContext
+   26 put v3 PairHelper.mDeviceName
+   28 call PairHelper.initBluetooth(v1)
+   31 return
+
+### Lcom/hcy/myapplication/PairHelper; access$000(Lcom/hcy/myapplication/PairHelper;)Z
+    0 get v0 PairHelper.isClosed
+    2 return v0
+
+### Lcom/hcy/myapplication/PairHelper; access$100(Lcom/hcy/myapplication/PairHelper;)Ljava/lang/String;
+    0 get v0 PairHelper.mDeviceName
+    2 return v0
+
+### Lcom/hcy/myapplication/PairHelper; access$200(Lcom/hcy/myapplication/PairHelper;)Landroid/bluetooth/BluetoothDevice;
+    0 get v0 PairHelper.mTargetDev
+    2 return v0
+
+### Lcom/hcy/myapplication/PairHelper; access$202(Lcom/hcy/myapplication/PairHelper;Landroid/bluetooth/BluetoothDevice;)Landroid/bluetooth/BluetoothDevice;
+    0 put v1 PairHelper.mTargetDev
+    2 return v1
+
+### Lcom/hcy/myapplication/PairHelper; access$300(Lcom/hcy/myapplication/PairHelper;)Lcom/hcy/myapplication/PairHelper$SubHandler;
+    0 get v0 PairHelper.mSubHandler
+    2 return v0
+
+### Lcom/hcy/myapplication/PairHelper; access$400(Lcom/hcy/myapplication/PairHelper;)Landroid/bluetooth/BluetoothAdapter;
+    0 get v0 PairHelper.mBluetoothAdapter
+    2 return v0
+
+### Lcom/hcy/myapplication/PairHelper; access$500(Lcom/hcy/myapplication/PairHelper;)Lcom/hcy/myapplication/BluetoothProfileAccess;
+    0 get v0 PairHelper.mProfileAccess
+    2 return v0
+
+### Lcom/hcy/myapplication/PairHelper; access$502(Lcom/hcy/myapplication/PairHelper;Lcom/hcy/myapplication/BluetoothProfileAccess;)Lcom/hcy/myapplication/BluetoothProfileAccess;
+    0 put v1 PairHelper.mProfileAccess
+    2 return v1
+
+### Lcom/hcy/myapplication/PairHelper; access$602(Lcom/hcy/myapplication/PairHelper;Z)Z
+    0 put v1 PairHelper.isIgnoreCheckActivity
+    2 return v1
+
+### Lcom/hcy/myapplication/PairHelper; access$700(Lcom/hcy/myapplication/PairHelper;)Lcom/hcy/myapplication/IPairListener;
+    0 get v0 PairHelper.mPairListener
+    2 return v0
+
+### Lcom/hcy/myapplication/PairHelper; addListener(Lcom/hcy/myapplication/IPairListener;)V
+    0 put v1 PairHelper.mPairListener
+    2 return
+
+### Lcom/hcy/myapplication/PairHelper; canDiscoveryDev()Z
+    0 get v0 PairHelper.isIgnoreCheckActivity
+    2 v1 = 1
+    3 if v0 eq 0 goto 6
+    5 return v1
+    6 v0 = 'com.android.tv.settings.MainSettings'
+    8 get v2 PairHelper.mContext
+   10 call PairHelper.getTopActivity(v2)
+   13 v2 = result
+   14 call String.equals(v0,v2)
+   17 v0 = result
+   19 return v0
+
+### Lcom/hcy/myapplication/PairHelper; cancelScan()V
+    0 get v0 PairHelper.mBluetoothAdapter
+    2 call BluetoothAdapter.isDiscovering(v0)
+    5 v0 = result
+    6 if v0 eq 0 goto 13
+    8 get v0 PairHelper.mBluetoothAdapter
+   10 call BluetoothAdapter.cancelDiscovery(v0)
+   13 return
+
+### Lcom/hcy/myapplication/PairHelper; close()V
+    0 get v0 PairHelper.isClosed
+    2 if v0 eq 0 goto 5
+    4 return
+    5 v0 = 1
+    6 put v0 PairHelper.isClosed
+    8 get v0 PairHelper.mBluetoothAdapter
+   10 call BluetoothAdapter.isDiscovering(v0)
+   13 v0 = result
+   14 if v0 eq 0 goto 21
+   16 get v0 PairHelper.mBluetoothAdapter
+   18 call BluetoothAdapter.cancelDiscovery(v0)
+   21 get v0 PairHelper.mSubHandler
+   23 v1 = 0
+   24 call PairHelper$SubHandler.removeMessages(v0,v1)
+   27 get v0 PairHelper.mContext
+   29 get v1 PairHelper.mBluetoothReceiver
+   31 call Context.unregisterReceiver(v0,v1)
+   34 return
+
+### Lcom/hcy/myapplication/PairHelper; closeService()V
+    0 get v0 PairHelper.mProfileAccess
+    2 if v0 eq 0 goto 29
+    4 call BluetoothProfileAccess.getService(v0)
+    7 v1 = result
+    8 if v1 ne 0 goto 11
+   10 goto 29
+   11 get v1 PairHelper.mBluetoothAdapter
+   13 v2 = 4
+   14 get v3 PairHelper.mProfileAccess
+   16 call BluetoothProfileAccess.getService(v3)
+   19 v3 = result
+   20 call BluetoothAdapter.closeProfileProxy(v1,v2,v3)
+   23 get v1 PairHelper.mProfileAccess
+   25 call BluetoothProfileAccess.closeService(v1)
+   28 return
+   29 return
+
+### Lcom/hcy/myapplication/PairHelper; discoveryDev()V
+    0 call PairHelper.canDiscoveryDev(v5)
+    3 v0 = result
+    4 v1 = 5000
+    6 if v0 eq 0 goto 37
+    8 get v0 PairHelper.mBluetoothAdapter
+   10 if v0 eq 0 goto 36
+   12 call BluetoothAdapter.isDiscovering(v0)
+   15 v3 = result
+   16 if v3 eq 0 goto 23
+   18 get v3 PairHelper.mBluetoothAdapter
+   20 call BluetoothAdapter.cancelDiscovery(v3)
+   23 get v3 PairHelper.mBluetoothAdapter
+   25 call BluetoothAdapter.startDiscovery(v3)
+   28 get v3 PairHelper.mSubHandler
+   30 v4 = 1008
+   32 call PairHelper$SubHandler.sendEmptyMessageDelayed(v3,v4,v1,v2)
+   35 return
+   36 return
+   37 get v0 PairHelper.mSubHandler
+   39 v3 = 1000
+   41 call PairHelper$SubHandler.sendEmptyMessageDelayed(v0,v3,v1,v2)
+   44 return
+
+### Lcom/hcy/myapplication/PairHelper; getProfileAccess()Lcom/hcy/myapplication/BluetoothProfileAccess;
+    0 get v0 PairHelper.mProfileAccess
+    2 return v0
+
+### Lcom/hcy/myapplication/PairHelper; getService()V
+    0 get v0 PairHelper.mBluetoothAdapter
+    2 get v1 PairHelper.mContext
+    4 get v2 PairHelper.mServiceListener
+    6 v3 = 4
+    7 call BluetoothAdapter.getProfileProxy(v0,v1,v2,v3)
+   10 v0 = result
+   11 if v0 eq 0 goto 14
+   13 return
+   14 return
+
+### Lcom/hcy/myapplication/PairHelper; getTopActivity(Landroid/content/Context;)Ljava/lang/String;
+    0 v0 = 'activity'
+    2 call Context.getSystemService(v2,v0)
+    5 v0 = result
+    8 v1 = 1
+    9 call ActivityManager.getRunningTasks(v0,v1)
+   12 v0 = result
+   13 v1 = 0
+   14 call List.get(v0,v1)
+   17 v0 = result
+   20 get v0 ActivityManager$RunningTaskInfo.topActivity
+   22 call ComponentName.getClassName(v0)
+   25 v0 = result
+   26 return v0
+
+### Lcom/hcy/myapplication/PairHelper; initBluetooth()V
+    0 v0 = new Landroid/os/HandlerThread;
+    2 v1 = 'Pair'
+    4 call HandlerThread.<init>(v0,v1)
+    7 call HandlerThread.start(v0)
+   10 v1 = new Lcom/hcy/myapplication/PairHelper$SubHandler;
+   12 call HandlerThread.getLooper(v0)
+   15 v2 = result
+   16 call PairHelper$SubHandler.<init>(v1,v3,v2)
+   19 put v1 PairHelper.mSubHandler
+   21 call PairHelper.registerBluetoothListener(v3)
+   24 get v1 PairHelper.mContext
+   26 v2 = 'bluetooth'
+   28 call Context.getSystemService(v1,v2)
+   31 v1 = result
+   34 call BluetoothManager.getAdapter(v1)
+   37 v1 = result
+   38 put v1 PairHelper.mBluetoothAdapter
+   40 return
+
+### Lcom/hcy/myapplication/PairHelper; registerBluetoothListener()V
+    0 v0 = new Landroid/content/IntentFilter;
+    2 call IntentFilter.<init>(v0)
+    5 v1 = 'android.bluetooth.device.action.FOUND'
+    7 call IntentFilter.addAction(v0,v1)
+   10 v1 = 'android.bluetooth.adapter.action.DISCOVERY_FINISHED'
+   12 call IntentFilter.addAction(v0,v1)
+   15 v1 = 'android.bluetooth.adapter.action.DISCOVERY_STARTED'
+   17 call IntentFilter.addAction(v0,v1)
+   20 v1 = 'android.bluetooth.device.action.BOND_STATE_CHANGED'
+   22 call IntentFilter.addAction(v0,v1)
+   25 v1 = 'android.bluetooth.adapter.action.STATE_CHANGED'
+   27 call IntentFilter.addAction(v0,v1)
+   30 v1 = 'android.bluetooth.adapter.action.CONNECTION_STATE_CHANGED'
+   32 call IntentFilter.addAction(v0,v1)
+   35 v1 = 'android.bluetooth.input.profile.action.CONNECTION_STATE_CHANGED'
+   37 call IntentFilter.addAction(v0,v1)
+   40 get v1 PairHelper.mContext
+   42 get v2 PairHelper.mBluetoothReceiver
+   44 call Context.registerReceiver(v1,v2,v0)
+   47 return
+
+### Lcom/hcy/myapplication/PairHelper; scan()V
+    0 get v0 PairHelper.mBluetoothAdapter
+    2 if v0 ne 0 goto 5
+    4 return
+    5 call BluetoothAdapter.isEnabled(v0)
+    8 v1 = result
+    9 if v1 eq 0 goto 24
+   11 get v1 PairHelper.mBluetoothAdapter
+   13 call BluetoothAdapter.isDiscovering(v1)
+   16 v1 = result
+   17 if v1 eq 0 goto 20
+   19 goto 24
+   20 call PairHelper.startScan(v5)
+   23 goto 33
+   24 get v1 PairHelper.mSubHandler
+   26 v2 = 1006
+   28 v3 = 5000
+   30 call PairHelper$SubHandler.sendEmptyMessageDelayed(v1,v2,v3,v4)
+   33 return
+
+### Lcom/hcy/myapplication/PairHelper; setIgnoreCheckActivity(Z)V
+    0 put v1 PairHelper.isIgnoreCheckActivity
+    2 return
+
+### Lcom/hcy/myapplication/PairHelper; startBound()V
+    0 get v0 PairHelper.mTargetDev
+    2 call BluetoothDevice.getBondState(v0)
+    5 v0 = result
+    6 v1 = 12
+    8 if v0 ne v1 goto 18
+   10 get v0 PairHelper.mSubHandler
+   12 v1 = 1003
+   14 call PairHelper$SubHandler.sendEmptyMessage(v0,v1)
+   17 goto 33
+   18 get v0 PairHelper.mTargetDev
+   20 call BluetoothDevice.getBondState(v0)
+   23 v0 = result
+   24 v1 = 10
+   26 if v0 ne v1 goto 33
+   28 get v0 PairHelper.mTargetDev
+   30 call BluetoothDevice.createBond(v0)
+   33 return
+
+### Lcom/hcy/myapplication/PairHelper; startScan()V
+    0 get v0 PairHelper.mBluetoothAdapter
+    2 call BluetoothAdapter.getBondedDevices(v0)
+    5 v0 = result
+    6 call Set.iterator(v0)
+    9 v0 = result
+   10 call Iterator.hasNext(v0)
+   13 v1 = result
+   14 if v1 ne 0 goto 17
+   16 goto 38
+   17 call Iterator.next(v0)
+   20 v1 = result
+   23 call BluetoothDevice.getName(v1)
+   26 v2 = result
+   27 get v3 PairHelper.mDeviceName
+   29 call String.equals(v2,v3)
+   32 v2 = result
+   33 if v2 eq 0 goto 58
+   35 put v1 PairHelper.mTargetDev
+   38 get v1 PairHelper.mTargetDev
+   40 if v1 ne 0 goto 50
+   42 get v1 PairHelper.mSubHandler
+   44 v2 = 1000
+   46 call PairHelper$SubHandler.sendEmptyMessage(v1,v2)
+   49 goto 57
+   50 get v1 PairHelper.mSubHandler
+   52 v2 = 1002
+   54 call PairHelper$SubHandler.sendEmptyMessage(v1,v2)
+   57 return
+   58 goto 10
+
+### Lcom/hcy/myapplication/R$anim; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$animator; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$array; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$attr; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$bool; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$color; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$dimen; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$drawable; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$fraction; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$id; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$integer; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$layout; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$mipmap; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$plurals; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$raw; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$string; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$style; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$styleable; <clinit>()V
+    0 v0 = 29
+    7 put v1 R$styleable.ActionBar
+    9 v1 = 1
+   12 v3 = 0
+   13 v4 = 16842931
+   18 put v2 R$styleable.ActionBarLayout
+   22 v4 = 16843071
+   27 put v2 R$styleable.ActionMenuItemView
+   31 put v2 R$styleable.ActionMenuView
+   33 v2 = 6
+   39 put v4 R$styleable.ActionMode
+   41 v4 = 2
+   47 put v5 R$styleable.ActivityChooserView
+   49 v5 = 8
+   56 put v6 R$styleable.AlertDialog
+   58 v6 = 4
+   64 put v7 R$styleable.AppCompatImageView
+   71 put v7 R$styleable.AppCompatSeekBar
+   73 v7 = 7
+   79 put v8 R$styleable.AppCompatTextHelper
+   81 v8 = 11
+   88 put v9 R$styleable.AppCompatTextView
+   90 v9 = 121
+   97 put v9 R$styleable.AppCompatTheme
+  104 put v9 R$styleable.BackgroundStyle
+  108 v10 = 2130968619
+  113 put v9 R$styleable.ButtonBarLayout
+  120 put v9 R$styleable.CheckBoxPreference
+  122 v9 = 3
+  128 put v10 R$styleable.ColorStateListItem
+  135 put v10 R$styleable.CompoundButton
+  137 v10 = 60
+  144 put v10 R$styleable.ConstraintLayout_Layout
+  151 put v10 R$styleable.ConstraintLayout_placeholder
+  153 v10 = 72
+  160 put v10 R$styleable.ConstraintSet
+  167 put v10 R$styleable.CoordinatorLayout
+  174 put v10 R$styleable.CoordinatorLayout_Layout
+  176 v10 = 12
+  183 put v10 R$styleable.DialogPreference
+  190 put v10 R$styleable.DrawerArrowToggle
+  197 put v10 R$styleable.FontFamily
+  199 v10 = 10
+  206 put v11 R$styleable.FontFamilyFont
+  208 v11 = 51
+  215 put v11 R$styleable.LeanbackGuidedStepTheme
+  217 v11 = 9
+  224 put v12 R$styleable.LeanbackOnboardingTheme
+  226 v12 = 64
+  233 put v12 R$styleable.LeanbackTheme
+  237 v13 = 16842948
+  242 put v12 R$styleable.LinearConstraintLayout
+  249 put v12 R$styleable.LinearLayoutCompat
+  256 put v12 R$styleable.LinearLayoutCompat_Layout
+  263 put v12 R$styleable.ListPopupWindow
+  270 put v12 R$styleable.ListPreference
+  277 put v12 R$styleable.MenuGroup
+  279 v12 = 23
+  286 put v13 R$styleable.MenuItem
+  293 put v13 R$styleable.MenuView
+  300 put v13 R$styleable.MultiSelectListPreference
+  307 put v7 R$styleable.PagingIndicator
+  314 put v7 R$styleable.PopupWindow
+  318 v13 = 2130969078
+  323 put v7 R$styleable.PopupWindowBackgroundState
+  325 v7 = 35
+  332 put v7 R$styleable.Preference
+  339 put v7 R$styleable.PreferenceFragment
+  346 put v7 R$styleable.PreferenceFragmentCompat
+  353 put v7 R$styleable.PreferenceGroup
+  360 put v7 R$styleable.PreferenceImageView
+  367 put v7 R$styleable.PreferenceTheme
+  374 put v7 R$styleable.RecycleListView
+  381 put v7 R$styleable.RecyclerView
+  388 put v7 R$styleable.RestrictedPreference
+  395 put v7 R$styleable.RestrictedSwitchPreference
+  397 v7 = 17
+  404 put v7 R$styleable.SearchView
+  411 put v2 R$styleable.SeekBarPreference
+  413 v2 = 5
+  419 put v7 R$styleable.Spinner
+  421 v7 = 14
+  428 put v7 R$styleable.SwitchCompat
+  435 put v7 R$styleable.SwitchPreference
+  442 put v7 R$styleable.SwitchPreferenceCompat
+  444 v7 = 13
+  451 put v7 R$styleable.TextAppearance
+  458 put v0 R$styleable.Toolbar
+  465 put v0 R$styleable.View
+  472 put v0 R$styleable.ViewBackgroundHelper
+  479 put v0 R$styleable.ViewStubCompat
+  483 v7 = 2130969079
+  488 put v0 R$styleable.WifiEncryptionState
+  492 v7 = 2130969080
+  497 put v0 R$styleable.WifiMeteredState
+  501 v7 = 2130969081
+  506 put v0 R$styleable.WifiSavedState
+  513 put v0 R$styleable.lbBaseCardView
+  517 v1 = 2130968921
+  522 put v0 R$styleable.lbBaseCardView_Layout
+  529 put v0 R$styleable.lbBaseGridView
+  536 put v0 R$styleable.lbDatePicker
+  543 put v0 R$styleable.lbHorizontalGridView
+  550 put v0 R$styleable.lbImageCardView
+  552 v0 = 16
+  559 put v0 R$styleable.lbPlaybackControlsActionIcons
+  566 put v0 R$styleable.lbResizingTextView
+  573 put v0 R$styleable.lbSearchOrbView
+  580 put v0 R$styleable.lbSlide
+  587 put v0 R$styleable.lbTimePicker
+  594 put v0 R$styleable.lbVerticalGridView
+  596 return
+
+### Lcom/hcy/myapplication/R$styleable; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$transition; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R$xml; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/R; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/RemoveBoundDeviceHelper; <init>(Landroid/content/Context;)V
+    0 call Object.<init>(v2)
+    3 v0 = 3
+    4 put v0 RemoveBoundDeviceHelper.rebootLimit
+    6 v0 = 'RebootCount'
+    8 v1 = 0
+    9 call Context.getSharedPreferences(v3,v0,v1)
+   12 v0 = result
+   13 put v0 RemoveBoundDeviceHelper.sharedPreferences
+   15 return
+
+### Lcom/hcy/myapplication/RemoveBoundDeviceHelper; getRebootCount()I
+    0 get v0 RemoveBoundDeviceHelper.sharedPreferences
+    2 v1 = 'rebootCount'
+    4 v2 = 0
+    5 call SharedPreferences.getInt(v0,v1,v2)
+    8 v0 = result
+    9 call Math.max(v0,v2)
+   12 v0 = result
+   13 return v0
+
+### Lcom/hcy/myapplication/RemoveBoundDeviceHelper; isNeedRemoveBoundBleDevice()Z
+    0 call RemoveBoundDeviceHelper.getRebootCount(v2)
+    3 v0 = result
+    4 get v1 RemoveBoundDeviceHelper.rebootLimit
+    6 if v0 lt v1 goto 10
+    8 v0 = 1
+    9 goto 11
+   10 v0 = 0
+   11 return v0
+
+### Lcom/hcy/myapplication/RemoveBoundDeviceHelper; resetRebootCount()V
+    0 v0 = 0
+    1 call RemoveBoundDeviceHelper.setRebootCount(v1,v0)
+    4 return
+
+### Lcom/hcy/myapplication/RemoveBoundDeviceHelper; setRebootCount(I)V
+    1 get v0 RemoveBoundDeviceHelper.sharedPreferences
+    3 call SharedPreferences.edit(v0)
+    6 v0 = result
+    7 v1 = 'rebootCount'
+    9 v2 = 0
+   10 call Math.max(v2,v4)
+   13 v2 = result
+   14 call SharedPreferences$Editor.putInt(v0,v1,v2)
+   17 v0 = result
+   18 call SharedPreferences$Editor.apply(v0)
+   22 return
+
+### Lcom/hcy/myapplication/RemoveBoundDeviceHelper; setRebootLimit(I)V
+    0 put v1 RemoveBoundDeviceHelper.rebootLimit
+    2 return
+
+### Lcom/hcy/myapplication/RemoveBoundDeviceHelper; updateRebootCount()V
+    0 call RemoveBoundDeviceHelper.getRebootCount(v1)
+    3 v0 = result
+    6 call RemoveBoundDeviceHelper.setRebootCount(v1,v0)
+    9 return
+
+### Lcom/hcy/myapplication/ResetActivity$1; <init>(Lcom/hcy/myapplication/ResetActivity;)V
+    0 put v1 ResetActivity$1.this$0
+    2 call Object.<init>(v0)
+    5 return
+
+### Lcom/hcy/myapplication/ResetActivity$1; onMessage(Landroid/os/Message;)V
+    0 get v0 ResetActivity$1.this$0
+    2 call ResetActivity.onMessage(v0,v2)
+    5 return
+
+### Lcom/hcy/myapplication/ResetActivity; <init>()V
+    0 call PairActivity.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/ResetActivity; removeBoundDevices(Ljava/lang/String;)V
+    0 call TextUtils.isEmpty(v5)
+    3 v0 = result
+    4 if v0 eq 0 goto 7
+    6 return
+    7 v0 = new Lcom/hcy/myapplication/BluetoothProfileAccess;
+    9 call BluetoothProfileAccess.<init>(v0)
+   12 call BluetoothProfileAccess.getBoundDevices(v0)
+   15 v1 = result
+   16 call Set.iterator(v1)
+   19 v1 = result
+   20 call Iterator.hasNext(v1)
+   23 v2 = result
+   24 if v2 eq 0 goto 46
+   26 call Iterator.next(v1)
+   29 v2 = result
+   32 call BluetoothDevice.getName(v2)
+   35 v3 = result
+   36 call String.equals(v5,v3)
+   39 v3 = result
+   40 if v3 eq 0 goto 45
+   42 call BluetoothProfileAccess.removeBond(v0,v2)
+   45 goto 20
+   46 return
+
+### Lcom/hcy/myapplication/ResetActivity; setUp()V
+    0 call Configure.getInstance()
+    3 v0 = result
+    4 call Configure.isSupportBleRemote(v0)
+    7 v1 = result
+    8 if v1 eq 0 goto 49
+   10 v1 = 2131492964
+   13 call ResetActivity.setContentView(v4,v1)
+   16 call ResetActivity.initView(v4)
+   19 call Configure.getTargetName(v0)
+   22 v1 = result
+   23 call ResetActivity.removeBoundDevices(v4,v1)
+   26 v2 = new Lcom/hcy/myapplication/PairHelper;
+   28 call PairHelper.<init>(v2,v4,v1)
+   31 put v2 ResetActivity.mPairHelper
+   33 get v2 ResetActivity.mPairHelper
+   35 v3 = new Lcom/hcy/myapplication/ResetActivity$1;
+   37 call ResetActivity$1.<init>(v3,v4)
+   40 call PairHelper.addListener(v2,v3)
+   43 get v2 ResetActivity.mPairHelper
+   45 call PairHelper.scan(v2)
+   48 return
+   49 v1 = 'PairActivity'
+   51 v2 = ' Not support ble remote ,return'
+   53 call Log.e(v1,v2)
+   56 call ResetActivity.finish(v4)
+   59 return
+
+### Lcom/hcy/myapplication/SystemProp; <init>()V
+    0 call Object.<init>(v0)
+    3 return
+
+### Lcom/hcy/myapplication/SystemProp; getProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    0 v0 = 'android.os.SystemProperties'
+    2 call Class.forName(v0)
+    5 v0 = result
+    6 v1 = 'get'
+    8 v2 = 2
+   11 v4 = class Ljava/lang/String;
+   13 v5 = 0
+   16 v4 = class Ljava/lang/String;
+   18 v6 = 1
+   21 call Class.getMethod(v0,v1,v3)
+   24 v1 = result
+   31 call Method.invoke(v1,v0,v2)
+   34 v1 = result
+   37 return v1
+   39 goto 45
+   41 call Exception.printStackTrace(v0)
+   44 return v8
+   46 return v8
+
+### Lcom/hcy/myapplication/SystemProp; setProperty(Ljava/lang/String;Ljava/lang/String;)V
+    0 v0 = 'android.os.SystemProperties'
+    2 call Class.forName(v0)
+    5 v0 = result
+    6 v1 = 'set'
+    8 v2 = 2
+   11 v4 = class Ljava/lang/String;
+   13 v5 = 0
+   16 v4 = class Ljava/lang/String;
+   18 v6 = 1
+   21 call Class.getMethod(v0,v1,v3)
+   24 v1 = result
+   31 call Method.invoke(v1,v0,v2)
+   34 goto 39
+   36 call Exception.printStackTrace(v0)
+   39 return
+

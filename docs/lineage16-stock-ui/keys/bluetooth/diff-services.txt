@@ -1,0 +1,95 @@
+### Lcom/android/server/BluetoothManagerService$BluetoothHandler; handleMessage(Landroid/os/Message;)V
+@@ -687,3 +687,3 @@
+ call ReentrantReadWriteLock.readLock(v)
+ call ReentrantReadWriteLock$ReadLock.unlock(v)
+-table 1:+1828 2:+1739 20:+1724 21:+1709 30:+1694 31:+1679 40:+1382 41:+1141 42:+1100 60:+921 100:+881 101:+841 200:+640 300:+210 301:+150 400:+119 401:+99 500:+5
++table 1:+1830 2:+1741 20:+1726 21:+1711 30:+1696 31:+1681 40:+1383 41:+1142 42:+1101 60:+922 100:+882 101:+842 200:+641 300:+210 301:+150 400:+119 401:+99 500:+5
+### Lcom/android/server/BluetoothManagerService$ProfileServiceConnections; bindService()Z
+@@ -1,20 +1,2 @@
+-get v BluetoothManagerService$ProfileServiceConnections.this$0
+-call BluetoothManagerService.access$900(v)
+-call ReentrantReadWriteLock.readLock(v)
+-call ReentrantReadWriteLock$ReadLock.lock(v)
+-get v BluetoothManagerService$ProfileServiceConnections.this$0
+-call BluetoothManagerService.access$1000(v)
+-if v eq 0 goto
+-get v BluetoothManagerService$ProfileServiceConnections.this$0
+-call BluetoothManagerService.access$1000(v)
+-call IBluetooth.getState(v)
+-get v BluetoothManagerService$ProfileServiceConnections.this$0
+-call BluetoothManagerService.access$900(v)
+-call ReentrantReadWriteLock.readLock(v)
+-call ReentrantReadWriteLock$ReadLock.unlock(v)
+-get v BluetoothManagerService$ProfileServiceConnections.this$0
+-call BluetoothManagerService.access$1300(v)
+-if v eq 0 goto
+-if v eq v goto
+ get v BluetoothManagerService$ProfileServiceConnections.mIntent
+ if v eq 0 goto
+@@ -42,16 +24,2 @@
+ call StringBuilder.toString(v)
+ call Slog.w(v,v)
+-v = 'BluetoothManagerService'
+-v = 'Unable to bindService while Bluetooth is disabled'
+-call Slog.d(v,v)
+-v = 'BluetoothManagerService'
+-v = 'Unable to call getState'
+-call Slog.e(v,v,v)
+-get v BluetoothManagerService$ProfileServiceConnections.this$0
+-call BluetoothManagerService.access$900(v)
+-call ReentrantReadWriteLock.readLock(v)
+-call ReentrantReadWriteLock$ReadLock.unlock(v)
+-get v BluetoothManagerService$ProfileServiceConnections.this$0
+-call BluetoothManagerService.access$900(v)
+-call ReentrantReadWriteLock.readLock(v)
+-call ReentrantReadWriteLock$ReadLock.unlock(v)
+### Lcom/android/server/BluetoothManagerService$ProfileServiceConnections; onServiceDisconnected(Landroid/content/ComponentName;)V
+@@ -3,7 +3,4 @@
+ get v BluetoothManagerService$ProfileServiceConnections.mService
+ call IBinder.unlinkToDeath(v,v,v)
+-v = 'BluetoothManagerService'
+-v = 'error unlinking to death'
+-call Log.e(v,v,v)
+ put v BluetoothManagerService$ProfileServiceConnections.mService
+ put v BluetoothManagerService$ProfileServiceConnections.mClassName
+### Lcom/android/server/BluetoothManagerService; <init>(Landroid/content/Context;)V
+@@ -62,19 +62,4 @@
+ call RemoteCallbackList.<init>(v)
+ put v BluetoothManagerService.mStateChangeCallbacks
+-v = 'persist.sys.fflag.override.settings_bluetooth_hearing_aid'
+-call SystemProperties.get(v)
+-call TextUtils.isEmpty(v)
+-if v ne 0 goto
+-call Boolean.parseBoolean(v)
+-v = 'BluetoothManagerService'
+-v = new Ljava/lang/StringBuilder;
+-call StringBuilder.<init>(v)
+-v = 'set feature flag HEARING_AID_SETTINGS to '
+-call StringBuilder.append(v,v)
+-call StringBuilder.append(v,v)
+-call StringBuilder.toString(v)
+-call Log.v(v,v)
+-v = 'settings_bluetooth_hearing_aid'
+-call FeatureFlagUtils.setEnabled(v,v,v)
+ v = new Landroid/content/IntentFilter;
+ call IntentFilter.<init>(v)
+### Lcom/android/server/BluetoothManagerService; enable(Ljava/lang/String;)Z
+@@ -45,9 +45,4 @@
+ call StringBuilder.toString(v)
+ call Slog.d(v,v)
+-get v BluetoothManagerService.mContext
+-v = class Landroid/app/AppOpsManager;
+-call Context.getSystemService(v,v)
+-call AppOpsManager.noteOp(v,v,v,v)
+-if v eq 0 goto
+ get v BluetoothManagerService.mReceiver
+ put v BluetoothManagerService.mQuietEnableExternal
+### Lcom/android/server/BluetoothManagerService; waitForOnOff(ZZ)Z
+@@ -5,4 +5,7 @@
+ get v BluetoothManagerService.mBluetooth
+ if v ne 0 goto
++get v BluetoothManagerService.mBluetoothLock
++call ReentrantReadWriteLock.readLock(v)
++call ReentrantReadWriteLock$ReadLock.unlock(v)
+ if v eq 0 goto
+ get v BluetoothManagerService.mBluetooth
