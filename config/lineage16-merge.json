@@ -36,8 +36,8 @@
     "app/YouTubeLeanback"],
   "port_apps": {"priv-app/TvSettings": "system", "priv-app/BtyFirst": "system", "app/DroidTvSettings": "vendor"},
   "newer_android_ids": {
-    "priv-app/PrebuiltGmsCorePano": "Google app for many Android versions: these IDs are Android 12 public colours",
-    "priv-app/Tubesky": "Google Play Store, the same"
+    "priv-app/PrebuiltGmsCorePano": "generic Google app, not built for this box; the hits are mostly Android 12 colour entries, unused on Android 9",
+    "priv-app/Tubesky": "Google Play Store, the same; the values of its 14 hits in code were not identified"
   },
   "carry_files": [
     "framework/com.android.media.tv.remoteprovider.jar",
