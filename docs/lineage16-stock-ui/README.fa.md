@@ -55,6 +55,21 @@
 2. `system` استوک را برای برگشت نگه دارید.
 3. بعد از فلش، `data` باید پاک شود؛ دادهٔ سیستم قبلی با این سیستم سازگار فرض نمی‌شود.
 
+## فلش پارتیشن `system` از روی Armbian
+
+اسکریپت [`flash_system_partition.py`](../../tools/flash_system_partition.py) فایل zip را باز می‌کند، `.img` می‌سازد و فقط روی پارتیشن `system` می‌نویسد. ورودی `zip`، `xz`، `gz`، `img` خام یا sparse است.
+
+```bash
+sudo python3 flash_system_partition.py lineage16-tv-ui-UNTESTED.zip --dry-run
+sudo python3 flash_system_partition.py lineage16-tv-ui-UNTESTED.zip
+```
+
+- Armbian باید از USB یا SD بالا آمده باشد و اندروید روی eMMC باشد. اگر Armbian روی خود eMMC نصب باشد، اسکریپت چیزی نمی‌نویسد و متوقف می‌شود.
+- دستور اول فقط بررسی می‌کند. دستور دوم با نوشتن `FLASH` شروع می‌شود، از `system` فعلی پشتیبان می‌گیرد و بعد از نوشتن، پارتیشن را با ایمیج مقایسه می‌کند.
+- برای برگشت، همان اسکریپت را با فایل `system-backup-….img.gz` اجرا کنید.
+- `data` پاک نمی‌شود.
+- اسکریپت با تست آفلاین و یک دیسک مجازی با جدول پارتیشن همین باکس آزمایش شده است، نه روی خود باکس.
+
 ## ساخت دوباره
 
 اکشن [`lineage16-stock-ui.yml`](../../.github/workflows/lineage16-stock-ui.yml) با `task=build`. فهرست همهٔ حذف‌ها و اضافه‌ها در [`lineage16-merge.json`](../../config/lineage16-merge.json) است.
