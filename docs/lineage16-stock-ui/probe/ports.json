@@ -1,0 +1,1073 @@
+{
+ "moved_framework_ids": 4910,
+ "apps": {
+  "system:/priv-app/TvSettings": [
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804fc",
+    "drawable/ic_wifi_signal_0",
+    "drawable/ic_volume_small",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804fd",
+    "drawable/ic_wifi_signal_1",
+    "drawable/ic_wifi_settings",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804fe",
+    "drawable/ic_wifi_signal_2",
+    "drawable/ic_wifi_signal_0",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804ff",
+    "drawable/ic_wifi_signal_3",
+    "drawable/ic_wifi_signal_1",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x01080500",
+    "drawable/ic_wifi_signal_4",
+    "drawable/ic_wifi_signal_2",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/Utils;->isDeviceProvisioningPackage",
+    "0x0104012e",
+    "string/config_deviceProvisioningPackage",
+    "string/battery_saver_description",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/accessibility/AccessibilityUtils;->getShortcutTargetServiceComponentNameString",
+    "0x01040122",
+    "string/config_defaultAccessibilityService",
+    "string/autofill_shipping_designator_re",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/bluetooth/LocalBluetoothProfileManager;-><init>",
+    "0x011200e8",
+    "bool/enable_pbap_pce_profile",
+    "bool/config_wifi_softap_acs_supported",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/dream/DreamBackend;-><init>",
+    "0x0112004d",
+    "bool/config_dreamsEnabledByDefault",
+    "bool/config_dozeAlwaysOnDisplayAvailable",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/dream/DreamBackend;-><init>",
+    "0x0112004c",
+    "bool/config_dreamsActivatedOnSleepByDefault",
+    "bool/config_dozeAfterScreenOffByDefault",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/dream/DreamBackend;-><init>",
+    "0x0112004b",
+    "bool/config_dreamsActivatedOnDockByDefault",
+    "bool/config_dontPreferApn",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/graph/BatteryMeterDrawableBase;-><init>",
+    "0x010e0025",
+    "integer/config_criticalBatteryWarningLevel",
+    "integer/config_cdma_3waycall_flash_delay",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/notification/EnableZenModeDialog;->foreverSummary",
+    "0x010406f8",
+    "string/zen_mode_forever",
+    "string/vpn_lockdown_config",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/notification/ZenDurationDialog;->updateUi",
+    "0x010406f8",
+    "string/zen_mode_forever",
+    "string/vpn_lockdown_config",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/bluetooth/BluetoothPairingRequest;->onReceive",
+    "0x01060156",
+    "color/system_notification_accent_color",
+    "color/system_bar_background_semi_transparent",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/bluetooth/BluetoothPermissionRequest;->onReceive",
+    "0x01060156",
+    "color/system_notification_accent_color",
+    "color/system_bar_background_semi_transparent",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/bluetooth/LocalBluetoothPreferences;->shouldShowDialogInForeground",
+    "0x01040159",
+    "string/config_packagedKeyboardName",
+    "string/clearDefaultHintMsg",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/connectivity/WifiApEnabler;->updateConfigSummary",
+    "0x010406dd",
+    "string/wifi_tether_configure_ssid_default",
+    "string/user_encrypted_message",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/inputmethod/KeyboardLayoutDialogFragment$KeyboardLayoutAdapter;-><init>",
+    "0x010900f2",
+    "layout/simple_list_item_2_single_choice",
+    "layout/simple_dropdown_item_2line",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/inputmethod/KeyboardLayoutDialogFragment$KeyboardLayoutAdapter;->inflateTwoLine",
+    "0x010900f2",
+    "layout/simple_list_item_2_single_choice",
+    "layout/simple_dropdown_item_2line",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/applications/ApplicationsState$16;->init",
+    "0x0107002c",
+    "array/config_hideWhenDisabled_packageNames",
+    "array/config_ephemeralResolverPackage",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->ensureIconLocked",
+    "0x01080806",
+    "drawable/sym_app_on_sd_unavailable_icon",
+    "drawable/switch_track_holo_light",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/inputmethod/KeyboardLayoutDialogFragment;->updateSwitchHintVisibility",
+    "0x01020216",
+    "id/customPanel",
+    "id/dangerous",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/connectivity/HotPotFragment;->initWifiTethering",
+    "0x010406dd",
+    "string/wifi_tether_configure_ssid_default",
+    "string/user_encrypted_message",
+    true
+   ],
+   [
+    "classes.dex",
+    "Lcom/android/tv/settings/system/SecurityFragment;->shouldAllowRunInBackground",
+    "0x01120079",
+    "bool/config_keepRestrictedProfilesInBackground",
+    "bool/config_handleVolumeKeysInWindowManager",
+    true
+   ],
+   [
+    "resources.arsc",
+    "color/usage_graph_dots",
+    "0x0106015b",
+    "color/tertiary_device_default_settings",
+    "color/tab_indicator_text_v4",
+    true
+   ],
+   [
+    "res/layout/bluetooth_pin_confirm.xml",
+    "value",
+    "0x01060143",
+    "color/secondary_text_material_light",
+    "color/secondary_text_material_dark",
+    true
+   ],
+   [
+    "res/layout/bluetooth_pin_confirm.xml",
+    "value",
+    "0x01060143",
+    "color/secondary_text_material_light",
+    "color/secondary_text_material_dark",
+    true
+   ],
+   [
+    "res/layout/bluetooth_pin_confirm.xml",
+    "value",
+    "0x01060143",
+    "color/secondary_text_material_light",
+    "color/secondary_text_material_dark",
+    true
+   ],
+   [
+    "res/layout/preference_category_material_settings.xml",
+    "value",
+    "0x01040142",
+    "string/config_headlineFontFamilyMedium",
+    "string/capability_desc_canRetrieveWindowContent",
+    true
+   ],
+   [
+    "res/xml/development_prefs.xml",
+    "value",
+    "0x010400e7",
+    "string/bugreport_title",
+    "string/autofill_address_summary_name_format",
+    true
+   ],
+   [
+    "res/xml/development_prefs.xml",
+    "value",
+    "0x010400e7",
+    "string/bugreport_title",
+    "string/autofill_address_summary_name_format",
+    true
+   ]
+  ],
+  "system:/priv-app/TVLauncher": [],
+  "system:/priv-app/TVRecommendations": [],
+  "system:/priv-app/AtvRemoteService": [],
+  "system:/priv-app/LeanbackCustomizerGYS": [],
+  "system:/priv-app/tvlauncehrapps": [],
+  "system:/app/LeanbackIme": [],
+  "system:/app/AtvWidget": [],
+  "system:/app/LandscapeWallpaper": [],
+  "system:/priv-app/TvProvider": [],
+  "vendor:/app/DroidTvSettings": [
+   [
+    "res/layout/settings_main_prefs.xml",
+    "value",
+    "0x010400d7",
+    "string/back_button_label",
+    "string/app_ops_wifi_change",
+    true
+   ],
+   [
+    "res/layout/settings_main_prefs.xml",
+    "value",
+    "0x010405f2",
+    "string/skip_button_label",
+    "string/ringtone_picker_title_notification",
+    true
+   ],
+   [
+    "res/layout/settings_main_prefs.xml",
+    "value",
+    "0x010403d7",
+    "string/next_button_label",
+    "string/mediasize_iso_c3",
+    true
+   ]
+  ],
+  "vendor:/app/VideoPlayer": [],
+  "vendor:/app/FileBrowser": [],
+  "product:/priv-app/droidlogic-res": []
+ },
+ "user_model": [
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/bluetooth/BluetoothFragment$1;->updateDeviceName",
+   "0x62"
+  ],
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/bluetooth/BluetoothNameDialogFragment;->onCreateDialog",
+   "0x62"
+  ],
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/name/DeviceNameSetCustomFragment;->onCreateGuidance",
+   "0x62"
+  ],
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/name/DeviceNameSetFragment;->onCreateActions",
+   "0x62"
+  ],
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/name/DeviceNameSetFragment;->onCreateActions",
+   "0x62"
+  ],
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/name/DeviceNameSetFragment;->onCreateGuidance",
+   "0x62"
+  ],
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/name/DeviceNameSummaryFragment;->onCreateGuidance",
+   "0x62"
+  ],
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/name/DeviceNameSummaryFragment;->onCreateGuidance",
+   "0x62"
+  ],
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/bluetooth/BluetoothFragment;->updateContent",
+   "0x62"
+  ],
+  [
+   "classes.dex",
+   "USER_MODEL",
+   "Lcom/android/tv/settings/about/AboutFragment;->onCreatePreferences",
+   "0x62"
+  ]
+ ],
+ "lineage_defaults": {
+  "def_device_provisioned": {
+   "bool/def_device_provisioned": [
+    18,
+    0
+   ]
+  },
+  "def_user_setup_complete": {
+   "bool/def_user_setup_complete": [
+    18,
+    0
+   ]
+  },
+  "def_tv_user_setup_complete": {
+   "string/def_tv_user_setup_complete": [
+    3,
+    ""
+   ]
+  },
+  "def_lockscreen_disabled": {
+   "bool/def_lockscreen_disabled": [
+    18,
+    0
+   ]
+  },
+  "def_install_non_market_apps": {
+   "bool/def_install_non_market_apps": [
+    18,
+    0
+   ]
+  },
+  "def_show_ime_with_hard_keyboard": {
+   "bool/def_show_ime_with_hard_keyboard": [
+    18,
+    0
+   ]
+  },
+  "def_stay_on_while_plugged_in": {
+   "bool/def_stay_on_while_plugged_in": [
+    18,
+    0
+   ]
+  },
+  "def_accelerometer_rotation": {
+   "bool/def_accelerometer_rotation": [
+    18,
+    0
+   ]
+  },
+  "def_heads_up_enabled": {
+   "integer/def_heads_up_enabled": [
+    16,
+    1
+   ]
+  },
+  "def_lock_screen_show_notifications": {
+   "integer/def_lock_screen_show_notifications": [
+    16,
+    1
+   ]
+  },
+  "def_power_sounds_enabled": {
+   "integer/def_power_sounds_enabled": [
+    16,
+    1
+   ]
+  },
+  "def_screen_off_timeout": {
+   "integer/def_screen_off_timeout": [
+    16,
+    60000
+   ]
+  },
+  "def_sleep_timeout": {
+   "integer/def_sleep_timeout": [
+    16,
+    4294967295
+   ]
+  },
+  "def_screen_brightness": {
+   "integer/def_screen_brightness": [
+    16,
+    102
+   ]
+  },
+  "config_statusBarComponent": {
+   "string/config_statusBarComponent": [
+    3,
+    "com.android.systemui.statusbar.phone.StatusBar"
+   ]
+  },
+  "config_enableKeyguardService": {
+   "bool/config_enableKeyguardService": [
+    18,
+    4294967295
+   ]
+  }
+ },
+ "tv_status_bar": true,
+ "systemui_status_bar_in_place": [
+  "com.android.systemui.statusbar.phone.StatusBar",
+  "com.android.systemui.statusbar.tv.TvStatusBar"
+ ],
+ "key_labels_unknown": {
+  "vendor:Generic.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false,
+   "E": false,
+   "F": false,
+   "G": false,
+   "H": false,
+   "I": false,
+   "J": false,
+   "K": false,
+   "L": false,
+   "M": false,
+   "N": false,
+   "O": false,
+   "P": false,
+   "Q": false,
+   "R": false,
+   "S": false,
+   "T": false,
+   "U": false,
+   "V": false,
+   "W": false,
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "vendor:Vendor_0001_Product_0001.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false,
+   "E": false,
+   "F": false,
+   "G": false,
+   "H": false,
+   "I": false,
+   "J": false,
+   "K": false,
+   "L": false,
+   "M": false,
+   "N": false,
+   "O": false,
+   "P": false,
+   "Q": false,
+   "R": false,
+   "S": false,
+   "T": false,
+   "U": false,
+   "V": false,
+   "W": false,
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "vendor:Vendor_005d_Product_0001.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false
+  },
+  "vendor:Vendor_005d_Product_0002.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false
+  },
+  "vendor:Vendor_0484_Product_5738.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false,
+   "E": false,
+   "F": false,
+   "G": false,
+   "H": false,
+   "I": false,
+   "J": false,
+   "K": false,
+   "L": false,
+   "M": false,
+   "N": false,
+   "O": false,
+   "P": false,
+   "Q": false,
+   "R": false,
+   "S": false,
+   "T": false,
+   "U": false,
+   "V": false,
+   "W": false,
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "vendor:Vendor_0508_Product_0110.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false
+  },
+  "vendor:Vendor_1d5a_Product_c082.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false
+  },
+  "vendor:Vendor_7545_Product_0180.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "YOUTUBE": true
+  },
+  "lineage:Generic.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false,
+   "E": false,
+   "F": false,
+   "G": false,
+   "H": false,
+   "I": false,
+   "J": false,
+   "K": false,
+   "L": false,
+   "M": false,
+   "N": false,
+   "O": false,
+   "P": false,
+   "Q": false,
+   "R": false,
+   "S": false,
+   "T": false,
+   "U": false,
+   "V": false,
+   "W": false,
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_045e_Product_028e.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_045e_Product_02d1.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_045e_Product_02e0.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_045e_Product_02e3.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_045e_Product_02ea.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_045e_Product_02fd.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_045e_Product_0719.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_046d_Product_b501.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_046d_Product_c216.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_046d_Product_c219.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_046d_Product_c21d.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_046d_Product_c21f.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_046d_Product_c532.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false,
+   "E": false,
+   "F": false,
+   "G": false,
+   "H": false,
+   "I": false,
+   "J": false,
+   "K": false,
+   "L": false,
+   "M": false,
+   "N": false,
+   "O": false,
+   "P": false,
+   "Q": false,
+   "R": false,
+   "S": false,
+   "T": false,
+   "U": false,
+   "V": false,
+   "W": false,
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_0268.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_0268_Version_8000.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_0268_Version_8100.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_0268_Version_8111.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_05c4.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_05c4_Version_8000.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_05c4_Version_8100.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_05c4_Version_8111.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_09cc.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_09cc_Version_8000.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_09cc_Version_8100.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_09cc_Version_8111.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_0ba0.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_054c_Product_0ba0_Version_8111.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_05ac_Product_0239.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false,
+   "E": false,
+   "F": false,
+   "G": false,
+   "H": false,
+   "I": false,
+   "J": false,
+   "K": false,
+   "L": false,
+   "M": false,
+   "N": false,
+   "O": false,
+   "P": false,
+   "Q": false,
+   "R": false,
+   "S": false,
+   "T": false,
+   "U": false,
+   "V": false,
+   "W": false,
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_0b05_Product_4500.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1038_Product_1412.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1532_Product_0900.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1689_Product_fd00.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1689_Product_fd01.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1689_Product_fe00.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_18d1_Product_2c40.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_18d1_Product_5018.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false,
+   "E": false,
+   "F": false,
+   "G": false,
+   "H": false,
+   "I": false,
+   "J": false,
+   "K": false,
+   "L": false,
+   "M": false,
+   "N": false,
+   "O": false,
+   "P": false,
+   "Q": false,
+   "R": false,
+   "S": false,
+   "T": false,
+   "U": false,
+   "V": false,
+   "W": false,
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1bad_Product_f016.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1bad_Product_f023.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1bad_Product_f027.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1bad_Product_f036.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_1d79_Product_0009.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_22b8_Product_093d.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false,
+   "E": false,
+   "F": false,
+   "G": false,
+   "H": false,
+   "I": false,
+   "J": false,
+   "K": false,
+   "L": false,
+   "M": false,
+   "N": false,
+   "O": false,
+   "P": false,
+   "Q": false,
+   "R": false,
+   "S": false,
+   "T": false,
+   "U": false,
+   "V": false,
+   "W": false,
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_2378_Product_1008.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:Vendor_2378_Product_100a.kl": {
+   "X": false,
+   "Y": false,
+   "Z": false
+  },
+  "lineage:qwerty.kl": {
+   "0": false,
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false,
+   "6": false,
+   "7": false,
+   "8": false,
+   "9": false,
+   "A": false,
+   "B": false,
+   "C": false,
+   "D": false,
+   "E": false,
+   "F": false,
+   "G": false,
+   "H": false,
+   "I": false,
+   "J": false,
+   "K": false,
+   "L": false,
+   "M": false,
+   "N": false,
+   "O": false,
+   "P": false,
+   "Q": false,
+   "R": false,
+   "S": false,
+   "T": false,
+   "U": false,
+   "V": false,
+   "W": false,
+   "X": false,
+   "Y": false,
+   "Z": false
+  }
+ },
+ "reads_build_characteristics": [],
+ "system_overlay_scan": true
+}
