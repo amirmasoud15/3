@@ -1,0 +1,3141 @@
+{
+ "com.android.tv.settings": {
+  "about_legal": {
+   "tag": "PreferenceScreen",
+   "title": "Legal information",
+   "title_fa": "اطلاعات حقوقی",
+   "children": [
+    {
+     "tag": "PreferenceScreen",
+     "key": "copyright",
+     "title": "Copyright",
+     "title_fa": "حق نسخه‌برداری",
+     "intent": {
+      "action": "android.settings.COPYRIGHT"
+     }
+    },
+    {
+     "tag": "PreferenceScreen",
+     "key": "license",
+     "title": "License",
+     "title_fa": "مجوز",
+     "intent": {
+      "action": "android.settings.LICENSE"
+     }
+    },
+    {
+     "tag": "PreferenceScreen",
+     "key": "terms",
+     "title": "Terms and conditions",
+     "title_fa": "شرایط و مقررات",
+     "intent": {
+      "action": "android.settings.TERMS"
+     }
+    },
+    {
+     "tag": "PreferenceScreen",
+     "key": "webview_license",
+     "title": "System WebView License",
+     "title_fa": "مجوز وب‌نمای سیستم",
+     "intent": {
+      "action": "android.settings.WEBVIEW_LICENSE"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "ads",
+     "title": "Ads",
+     "title_fa": "آگهی‌ها",
+     "intent": {
+      "action": "com.google.android.gms.settings.ADS_PRIVACY"
+     }
+    }
+   ]
+  },
+  "accessibility": {
+   "tag": "PreferenceScreen",
+   "title": "Accessibility",
+   "title_fa": "قابلیت دسترسی",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "captions",
+     "title": "Captions",
+     "title_fa": "زیرنویس",
+     "intent": {
+      "targetPackage": "com.android.tv.settings",
+      "action": "android.intent.action.MAIN",
+      "targetClass": "com.android.tv.settings.system.CaptionSetupActivity"
+     }
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "toggle_high_text_contrast",
+     "title": "High contrast text",
+     "summary": "(Experimental)",
+     "title_fa": "نوشتار با کنتراست بالا"
+    },
+    {
+     "tag": "Preference",
+     "key": "text_to_speech",
+     "title": "Text to speech",
+     "fragment": "com.android.tv.settings.system.TextToSpeechFragment",
+     "title_fa": "تبدیل نوشتاربه‌گفتار"
+    },
+    {
+     "tag": "Preference",
+     "key": "accessibility_shortcut",
+     "title": "Accessibility shortcut",
+     "fragment": "com.android.tv.settings.accessibility.AccessibilityShortcutFragment",
+     "title_fa": "میان‌بر دسترس‌پذیری"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "system_accessibility_services",
+     "title": "Services",
+     "title_fa": "سرویس‌ها"
+    }
+   ]
+  },
+  "accessibility_shortcut": {
+   "tag": "PreferenceScreen",
+   "title": "Accessibility shortcut",
+   "title_fa": "میان‌بر دسترس‌پذیری",
+   "children": [
+    {
+     "tag": "SwitchPreference",
+     "key": "enable",
+     "title": "Enable accessibility shortcut",
+     "title_fa": "فعال کردن میان‌بر دسترسی‌پذیری"
+    },
+    {
+     "tag": "Preference",
+     "key": "service",
+     "title": "Shortcut service",
+     "fragment": "com.android.tv.settings.accessibility.AccessibilityShortcutServiceFragment",
+     "title_fa": "سرویس میان‌بر"
+    },
+    {
+     "tag": "Preference",
+     "title": "When the shortcut is on, you can press both the back and down buttons for 3 seconds to start an accessibility feature.",
+     "enabled": "false",
+     "title_fa": "وقتی میان‌بر روشن است، اگر دکمه‌های برگشت و پایین را با هم فشار دهید و ۳ ثانیه نگه دارید یک قابلیت دسترس‌پذیری شروع خواهد شد."
+    }
+   ]
+  },
+  "accessibility_shortcut_service": {
+   "tag": "PreferenceScreen",
+   "title": "Shortcut service",
+   "title_fa": "سرویس میان‌بر"
+  },
+  "account_preference": {
+   "tag": "PreferenceScreen",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "sync_now",
+     "title": "Sync now",
+     "title_fa": "اکنون همگام‌سازی شود"
+    },
+    {
+     "tag": "Preference",
+     "key": "remove_account",
+     "title": "Remove account",
+     "title_fa": "حذف کردن حساب"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "sync_adapters",
+     "title": "Choose synced apps",
+     "title_fa": "انتخاب برنامه‌های همگام‌ شده"
+    }
+   ]
+  },
+  "accounts": {
+   "tag": "PreferenceScreen",
+   "title": "Accounts & Sign In",
+   "title_fa": "حساب‌ها و ورود به سیستم",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "add_account",
+     "title": "Add account",
+     "title_fa": "افزودن حساب"
+    }
+   ]
+  },
+  "all_apps": {
+   "tag": "com/apk/res/android:PreferenceScreen",
+   "title": "All apps",
+   "title_fa": "همه برنامه‌ها",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "InstalledPreferenceGroup",
+     "title": "Installed apps",
+     "title_fa": "برنامه‌های نصب‌شده"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "DisabledPreferenceGroup",
+     "title": "Disabled apps",
+     "title_fa": "برنامه‌های غیرفعال‌شده"
+    },
+    {
+     "tag": "Preference",
+     "key": "ShowOtherApps",
+     "title": "Show system apps",
+     "title_fa": "نمایش‌ برنامه‌های سیستم"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "OtherPreferenceGroup",
+     "title": "System apps",
+     "title_fa": "برنامه‌های سیستم"
+    }
+   ]
+  },
+  "app_usage_access": {
+   "tag": "PreferenceScreen",
+   "title": "Usage access",
+   "title_fa": "دسترسی به میزان استفاده",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "header",
+     "title": "Usage access allows an app to track what other apps you’re using and how often, as well as your carrier, language settings, and other details.",
+     "title_fa": "دسترسی به میزان استفاده، امکان ردیابی اینکه از چه برنامه‌های دیگری و چند وقت یک‌بار استفاده می‌کنید و همچنین شرکت مخابراتی‌تان، تنظیمات زبان و سایر جزئیات را به برنامه می‌دهد."
+    }
+   ]
+  },
+  "apps": {
+   "tag": "PreferenceScreen",
+   "title": "Apps",
+   "title_fa": "برنامه‌ها",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "recently_used_apps_category",
+     "title": "Recently opened apps",
+     "title_fa": "برنامه‌های اخیراً بازشده"
+    },
+    {
+     "tag": "Preference",
+     "key": "see_all_apps",
+     "title": "See all apps",
+     "fragment": "com.android.tv.settings.device.apps.AllAppsFragment",
+     "title_fa": "مشاهده همه برنامه‌ها"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "permissions",
+     "title": "Permissions",
+     "title_fa": "مجوزها",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "Permissions",
+       "title": "App permissions",
+       "title_fa": "مجوزهای برنامه",
+       "intent": {
+        "action": "android.intent.action.MANAGE_PERMISSIONS"
+       }
+      },
+      {
+       "tag": "Preference",
+       "key": "special_access",
+       "title": "Special app access",
+       "fragment": "com.android.tv.settings.device.apps.specialaccess.SpecialAppAccess",
+       "title_fa": "دسترسی ویژه به برنامه"
+      }
+     ]
+    }
+   ]
+  },
+  "autofill_picker": {
+   "tag": "PreferenceScreen",
+   "title": "Select Autofill Service",
+   "title_fa": "انتخاب سرویس تکمیل خودکار",
+   "children": [
+    {
+     "tag": "RadioPreference",
+     "key": "_none_",
+     "title": "None",
+     "title_fa": "هیچ‌کدام"
+    }
+   ]
+  },
+  "bluetooth": {
+   "tag": "PreferenceScreen",
+   "title": "Bluetooth",
+   "children": [
+    {
+     "tag": "SwitchPreference",
+     "key": "bluetooth_enable",
+     "title": "Bluetooth"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "bluetooth_paried",
+     "title": "Paired devices"
+    },
+    {
+     "tag": "BluetoothProgressCategory",
+     "key": "bluetooth_avaliable",
+     "title": "Available bluetooth"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "bluetooth_other",
+     "title": "Other options",
+     "title_fa": "گزینه‌های دیگر",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "bluetooth_rename",
+       "title": "Rename"
+      },
+      {
+       "tag": "Preference",
+       "key": "bluetooth_refresh",
+       "title": "Refresh"
+      },
+      {
+       "tag": "Preference",
+       "key": "bluetooth_received",
+       "title": "Display received files"
+      }
+     ]
+    }
+   ]
+  },
+  "bluetooth_accessory": {
+   "tag": "PreferenceScreen",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "changeName",
+     "title": "Change name",
+     "fragment": "com.android.tv.settings.accessories.BluetoothAccessoryFragment$ChangeNameFragment",
+     "title_fa": "تغییر نام"
+    },
+    {
+     "tag": "Preference",
+     "key": "unpair",
+     "title": "Unpair",
+     "fragment": "com.android.tv.settings.accessories.BluetoothAccessoryFragment$UnpairConfirmFragment",
+     "title_fa": "لغو مرتبط‌سازی"
+    },
+    {
+     "tag": "Preference",
+     "key": "battery"
+    }
+   ]
+  },
+  "caption": {
+   "tag": "PreferenceScreen",
+   "title": "Captions",
+   "title_fa": "زیرنویس",
+   "children": [
+    {
+     "tag": "SwitchPreference",
+     "key": "captions_display",
+     "title": "Display",
+     "title_fa": "نمایشگر"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "display_options",
+     "title": "Display options",
+     "title_fa": "گزینه‌های نمایش",
+     "children": [
+      {
+       "tag": "ListPreference",
+       "key": "captions_language",
+       "title": "Language",
+       "summary": "%s",
+       "title_fa": "زبان"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "captions_text_size",
+       "title": "Text size",
+       "summary": "%s",
+       "entries": "(array) size=5 [\"Very small\", \"Small\", \"Normal\", \"Large\", \"Very large\"]",
+       "entryValues": "(array) size=5 [\"0.25\", \"0.5\", \"1.0\", \"1.5\", \"2.0\"]",
+       "title_fa": "اندازه نوشتار"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "captions_style",
+     "title": "Caption style",
+     "title_fa": "سبک زیرنویس",
+     "children": [
+      {
+       "tag": "RadioPreference",
+       "key": "captions_style_0",
+       "title": "White on black",
+       "title_fa": "سفید روی سیاه"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "captions_style_1",
+       "title": "Black on white",
+       "title_fa": "سیاه روی سفید"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "captions_style_2",
+       "title": "Yellow on black",
+       "title_fa": "زرد روی سیاه"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "captions_style_3",
+       "title": "Yellow on blue",
+       "title_fa": "زرد روی آبی"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "captions_style_custom",
+       "title": "Custom",
+       "fragment": "com.android.tv.settings.system.development.CaptionCustomFragment",
+       "title_fa": "سفارشی"
+      }
+     ]
+    }
+   ]
+  },
+  "caption_custom": {
+   "tag": "PreferenceScreen",
+   "title": "Custom options",
+   "title_fa": "گزینه‌های سفارشی",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "font_family",
+     "title": "Font family",
+     "summary": "%s",
+     "entries": "(array) size=9 [\"Default\", \"Sans-serif\", \"Sans-serif condensed\", \"Sans-serif monospace\", \"Serif\", \"Serif monospace\", \"Casual\", \"Cursive\", \"Small capitals\"]",
+     "entryValues": "(array) size=9 [\"default\", \"sans-serif\", \"sans-serif-condensed\", \"sans-serif-monospace\", \"serif\", \"serif-monospace\", \"casual\", \"cursive\", \"sans-serif-smallcaps\"]",
+     "title_fa": "گروه قلم"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "text_color",
+     "title": "Text color",
+     "summary": "%s",
+     "title_fa": "رنگ متن"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "text_opacity",
+     "title": "Text opacity",
+     "summary": "%s",
+     "entries": "(array) size=4 [\"25%\", \"50%\", \"75%\", \"100%\"]",
+     "entryValues": "(array) size=4 [\"40FFFFFF\", \"80FFFFFF\", \"C0FFFFFF\", \"FFFFFFFF\"]",
+     "title_fa": "میزان ماتی متن"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "edge_type",
+     "title": "Edge type",
+     "summary": "%s",
+     "entries": "(array) size=5 [\"None\", \"Outline\", \"Drop shadow\", \"Raised\", \"Depressed\"]",
+     "entryValues": "(array) size=5 [\"0\", \"1\", \"2\", \"3\", \"4\"]",
+     "title_fa": "نوع لبه"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "edge_color",
+     "title": "Edge color",
+     "summary": "%s",
+     "title_fa": "رنگ لبه"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "background_show",
+     "title": "Show background",
+     "title_fa": "نمایش پس‌زمینه"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "background_color",
+     "title": "Background color",
+     "summary": "%s",
+     "title_fa": "رنگ پس‌زمینه"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "background_opacity",
+     "title": "Background opacity",
+     "summary": "%s",
+     "entries": "(array) size=4 [\"25%\", \"50%\", \"75%\", \"100%\"]",
+     "entryValues": "(array) size=4 [\"40FFFFFF\", \"80FFFFFF\", \"C0FFFFFF\", \"FFFFFFFF\"]",
+     "title_fa": "ماتی پس‌زمینه"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "window_show",
+     "title": "Show window",
+     "title_fa": "نمایش پنجره"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "window_color",
+     "title": "Window color",
+     "summary": "%s",
+     "title_fa": "رنگ پنجره"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "window_opacity",
+     "title": "Window opacity",
+     "summary": "%s",
+     "entries": "(array) size=4 [\"25%\", \"50%\", \"75%\", \"100%\"]",
+     "entryValues": "(array) size=4 [\"40FFFFFF\", \"80FFFFFF\", \"C0FFFFFF\", \"FFFFFFFF\"]",
+     "title_fa": "ماتی پنجره"
+    }
+   ]
+  },
+  "date_time": {
+   "tag": "PreferenceScreen",
+   "title": "Date & time",
+   "title_fa": "تاریخ و ساعت",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "auto_date_time",
+     "title": "Automatic date & time",
+     "summary": "%s",
+     "entries": "(array) size=2 [\"Use network-provided time\", \"Off\"]",
+     "entryValues": "(array) size=2 [\"network\", \"off\"]",
+     "title_fa": "زمان و تاریخ خودکار"
+    },
+    {
+     "tag": "LeanbackPickerDialogPreference",
+     "key": "set_date",
+     "title": "Set date",
+     "title_fa": "تنظیم تاریخ"
+    },
+    {
+     "tag": "LeanbackPickerDialogPreference",
+     "key": "set_time",
+     "title": "Set time",
+     "title_fa": "تنظیم زمان"
+    },
+    {
+     "tag": "Preference",
+     "key": "set_time_zone",
+     "title": "Set time zone",
+     "fragment": "com.android.tv.settings.system.TimeZoneFragment",
+     "title_fa": "تنظیم منطقه زمانی"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "use_24_hour",
+     "title": "Use 24-hour format",
+     "title_fa": "استفاده از قالب ۲۴ ساعته"
+    }
+   ]
+  },
+  "daydream": {
+   "tag": "PreferenceScreen",
+   "title": "Screen saver",
+   "title_fa": "محافظ صفحه",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "activeDream",
+     "title": "Screen saver",
+     "summary": "%s",
+     "title_fa": "محافظ صفحه"
+    },
+    {
+     "tag": "DreamTimePreference",
+     "key": "dreamTime",
+     "title": "When to start",
+     "summary": "After %1$s of inactivity",
+     "entries": "(array) size=6 [\"5 minutes\", \"15 minutes\", \"30 minutes\", \"1 hour\", \"2 hours\", \"Never\"]",
+     "entryValues": "(array) size=6 [\"300000\", \"900000\", \"1800000\", \"3600000\", \"7200000\", \"2147483647\"]",
+     "title_fa": "زمان شروع"
+    },
+    {
+     "tag": "DreamTimePreference",
+     "key": "sleepTime",
+     "title": "Put device to sleep",
+     "summary": "After %1$s of inactivity",
+     "entries": "(array) size=6 [\"30 minutes\", \"1 hour\", \"3 hours\", \"6 hours\", \"12 hours\", \"Never\"]",
+     "entryValues": "(array) size=6 [\"1800000\", \"3600000\", \"10800000\", \"21600000\", \"43200000\", \"-1\"]",
+     "title_fa": "تنظیم دستگاه روی حالت خواب"
+    },
+    {
+     "tag": "Preference",
+     "key": "dreamNow",
+     "title": "Start now",
+     "title_fa": "اکنون شروع شود"
+    }
+   ]
+  },
+  "development_prefs": {
+   "tag": "PreferenceScreen",
+   "title": "Developer options",
+   "title_fa": "گزینه‌های برنامه‌نویسان",
+   "children": [
+    {
+     "tag": "SwitchPreference",
+     "key": "development_settings_enable",
+     "title": "Enable developer options",
+     "fragment": "com.android.tv.settings.system.development.EnableDevelopmentDialog",
+     "title_fa": "فعال کردن گزینه‌های برنامه‌نویس"
+    },
+    {
+     "tag": "Preference",
+     "key": "bugreport",
+     "title": "Take bug report",
+     "title_fa": "گرفتن گزارش اشکال"
+    },
+    {
+     "tag": "PreferenceScreen",
+     "key": "local_backup_password",
+     "title": "Desktop backup password",
+     "summary": "Desktop full backups aren’t currently protected",
+     "title_fa": "گذرواژه پشتیبان‌گیری محلی",
+     "intent": {
+      "targetPackage": "com.android.settings",
+      "action": "android.settings.privacy.SET_FULL_BACKUP_PASSWORD",
+      "targetClass": "com.android.settings.SetFullBackupPassword"
+     }
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "keep_screen_on",
+     "title": "Stay awake",
+     "summary": "Screen will never sleep while charging",
+     "title_fa": "بیدار ماندن"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "hdcp_checking",
+     "title": "HDCP checking",
+     "entries": "(array) size=3 [\"Never check\", \"Check for DRM content only\", \"Always check\"]",
+     "entryValues": "(array) size=3 [\"never\", \"drm-only\", \"always\"]",
+     "title_fa": "‏بررسی HDCP"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "bt_hci_snoop_log",
+     "title": "Enable Bluetooth HCI snoop log",
+     "summary": "Capture all Bluetooth HCI packets in a file (Toggle Bluetooth after changing this setting)",
+     "title_fa": "‏فعال کردن گزارش تجسس Bluetooth HCI"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "oem_unlock_enable",
+     "title": "OEM unlocking",
+     "summary": "Allow the bootloader to be unlocked",
+     "fragment": "com.android.tv.settings.system.development.OemUnlockDialog",
+     "title_fa": "بازکردن سازنده تجهیزات اصلی"
+    },
+    {
+     "tag": "PreferenceScreen",
+     "key": "running_apps",
+     "title": "Running services",
+     "summary": "View and control currently running services",
+     "title_fa": "سرویس‌های در حال اجرا"
+    },
+    {
+     "tag": "PreferenceScreen",
+     "key": "convert_to_file_encryption",
+     "title": "Convert to file encryption",
+     "summary": "Convert…",
+     "title_fa": "تبدیل به رمزگذاری برحسب فایل"
+    },
+    {
+     "tag": "ColorModePreference",
+     "key": "color_mode",
+     "title": "Picture color mode",
+     "summary": "Use sRGB",
+     "title_fa": "حالت رنگ عکس"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "debug_debugging_category",
+     "title": "Debugging",
+     "title_fa": "اشکال‌زدایی",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "enable_adb",
+       "title": "USB debugging",
+       "summary": "Debug mode when USB is connected",
+       "fragment": "com.android.tv.settings.system.development.AdbDialog",
+       "title_fa": "‏اشکال‌زدایی USB"
+      },
+      {
+       "tag": "Preference",
+       "key": "clear_adb_keys",
+       "title": "Revoke USB debugging authorizations",
+       "fragment": "com.android.tv.settings.system.development.AdbKeysDialog",
+       "title_fa": "‏لغو مجوزهای اشکال‌زدایی USB"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "enable_terminal",
+       "title": "Local terminal",
+       "summary": "Enable terminal app that offers local shell access",
+       "title_fa": "ترمینال محلی"
+      },
+      {
+       "tag": "PreferenceScreen",
+       "key": "mock_location_app",
+       "title": "Select mock location app",
+       "title_fa": "انتخاب برنامه موقعیت مکانی ساختگی"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "debug_view_attributes",
+       "title": "Enable view attribute inspection",
+       "title_fa": "فعال کردن نمایش بازبینی ویژگی"
+      },
+      {
+       "tag": "PreferenceScreen",
+       "key": "debug_app",
+       "title": "Select debug app",
+       "title_fa": "انتخاب برنامه اشکال‌زدایی"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "wait_for_debugger",
+       "title": "Wait for debugger",
+       "summary": "Debugged application waits for debugger to attach before executing",
+       "title_fa": "انتظار برای اشکال‌زدا"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "verify_apps_over_usb",
+       "title": "Verify apps over USB",
+       "summary": "Check apps installed via ADB/ADT for harmful behavior.",
+       "title_fa": "‏تأیید برنامه‌های نصب شده از طریق USB"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "select_logd_size",
+       "title": "Logger buffer sizes",
+       "entries": "(array) size=6 [\"Off\", \"64K\", \"256K\", \"1M\", \"4M\", \"16M\"]",
+       "entryValues": "(array) size=6 [\"32768\", \"65536\", \"262144\", \"1048576\", \"4194304\", \"16777216\"]",
+       "title_fa": "اندازه‌های حافظه موقت ثبت‌کننده"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "select_logpersist",
+       "title": "Store logger data persistently on device",
+       "entries": "(array) size=4 [\"Off\", \"All\", \"All but radio\", \"kernel only\"]",
+       "entryValues": "(array) size=4 [\"\", \"all\", \"default,security,kernel\", \"kernel\"]",
+       "title_fa": "ذخیره دائم داده‌ ثبت‌کننده در دستگاه"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "debug_networking_category",
+     "title": "Networking",
+     "title_fa": "شبکه",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "wifi_display_certification",
+       "title": "Wireless display certification",
+       "summary": "Show options for wireless display certification",
+       "title_fa": "گواهینامه نمایش بی‌سیم"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "wifi_verbose_logging",
+       "title": "Enable Wi‑Fi Verbose Logging",
+       "summary": "Increase Wi‑Fi logging level, show per SSID RSSI in Wi‑Fi Picker",
+       "title_fa": "‏فعال کردن گزارش‌گیری طولانی Wi‑Fi"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "mobile_data_always_on",
+       "title": "Mobile data always active",
+       "summary": "Always keep mobile data active, even when Wi‑Fi is active (for fast network switching).",
+       "title_fa": "داده تلفن همراه همیشه فعال باشد"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "select_usb_configuration",
+       "title": "Select USB Configuration",
+       "entries": "(array) size=6 [\"Charging\", \"MTP (Media Transfer Protocol)\", \"PTP (Picture Transfer Protocol)\", \"RNDIS (USB Ethernet)\", \"Audio Source\", \"MIDI\"]",
+       "entryValues": "(array) size=6 [\"none\", \"mtp\", \"ptp\", \"rndis\", \"audio_source\", \"midi\"]",
+       "title_fa": "‏انتخاب پیکربندی USB"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "debug_input_category",
+     "title": "Input",
+     "title_fa": "ورودی",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "show_touches",
+       "title": "Show taps",
+       "summary": "Show visual feedback for taps",
+       "title_fa": "نمایش ضربه‌ها"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "pointer_location",
+       "title": "Pointer location",
+       "summary": "Screen overlay showing current touch data",
+       "title_fa": "محل اشاره‌گر"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "debug_drawing_category",
+     "title": "Drawing",
+     "title_fa": "طراحی",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "show_screen_updates",
+       "title": "Show surface updates",
+       "summary": "Flash entire window surfaces when they update",
+       "title_fa": "نمایش به‌روزرسانی سطح"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "debug_layout",
+       "title": "Show layout bounds",
+       "summary": "Show clip bounds, margins, etc.",
+       "title_fa": "نمایش محدوده‌های طرح‌بندی"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "force_rtl_layout_all_locales",
+       "title": "Force RTL layout direction",
+       "summary": "Force screen layout direction to RTL for all locales",
+       "title_fa": "‏اجباری کردن چیدمان RTL"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "window_animation_scale",
+       "title": "Window animation scale",
+       "entries": "(array) size=7 [\"Animation off\", \"Animation scale .5x\", \"Animation scale 1x\", \"Animation scale 1.5x\", \"Animation scale 2x\", \"Animation scale 5x\", \"Animation scale 10x\"]",
+       "entryValues": "(array) size=7 [\"0\", \".5\", \"1\", \"1.5\", \"2\", \"5\", \"10\"]",
+       "title_fa": "مقیاس پویانمایی پنجره"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "transition_animation_scale",
+       "title": "Transition animation scale",
+       "entries": "(array) size=7 [\"Animation off\", \"Animation scale .5x\", \"Animation scale 1x\", \"Animation scale 1.5x\", \"Animation scale 2x\", \"Animation scale 5x\", \"Animation scale 10x\"]",
+       "entryValues": "(array) size=7 [\"0\", \".5\", \"1\", \"1.5\", \"2\", \"5\", \"10\"]",
+       "title_fa": "مقیاس پویانمایی انتقالی"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "animator_duration_scale",
+       "title": "Animator duration scale",
+       "entries": "(array) size=7 [\"Animation off\", \"Animation scale .5x\", \"Animation scale 1x\", \"Animation scale 1.5x\", \"Animation scale 2x\", \"Animation scale 5x\", \"Animation scale 10x\"]",
+       "entryValues": "(array) size=7 [\"0\", \".5\", \"1\", \"1.5\", \"2\", \"5\", \"10\"]",
+       "title_fa": "مقیاس طول مدت انیماتور"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "overlay_display_devices",
+       "title": "Simulate secondary displays",
+       "entries": "(array) size=12 [\"None\", \"480p\", \"480p (secure)\", \"720p\", \"720p (secure)\", \"1080p\", \"1080p (secure)\", \"4K\", \"4K (secure)\", \"4K (upscaled)\", \"4K (upscaled, secure)\", \"720p, 1080p (dual screen)\"]",
+       "entryValues": "(array) size=12 [\"\", \"720x480/142\", \"720x480/142,secure\", \"1280x720/213\", \"1280x720/213,secure\", \"1920x1080/320\", \"1920x1080/320,secure\", \"3840x2160/320\", \"3840x2160/320,secure\", \"1920x1080/320|3840x2160/640\", \"1920x1080/320|3840x2160/640,secure\", \"1280x720/213;1920x1080/320\"]",
+       "title_fa": "شبیه‌سازی نمایشگر ثانویه"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "debug_hw_drawing_category",
+     "title": "Hardware accelerated rendering",
+     "title_fa": "پردازش سخت‌افزاری سریع",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "force_hw_ui",
+       "title": "Force GPU rendering",
+       "summary": "Force use of GPU for 2d drawing",
+       "title_fa": "‏پردازش اجباری GPU"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "show_hw_screen_udpates",
+       "title": "Show GPU view updates",
+       "summary": "Flash views inside windows when drawn with the GPU",
+       "title_fa": "‏نمایش به روزرسانی‌های نمای GPU"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "show_hw_layers_udpates",
+       "title": "Show hardware layers updates",
+       "summary": "Flash hardware layers green when they update",
+       "title_fa": "نمایش به‌روزرسانی‌های لایه‌های سخت‌افزار"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "debug_hw_overdraw",
+       "title": "Debug GPU overdraw",
+       "entries": "(array) size=3 [\"Off\", \"Show overdraw areas\", \"Show areas for Deuteranomaly\"]",
+       "entryValues": "(array) size=3 [\"false\", \"show\", \"show_deuteranomaly\"]",
+       "title_fa": "‏اشکال‌زدایی بازنویسی GPU"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "show_non_rect_clip",
+       "title": "Debug non-rectangular clip operations",
+       "entries": "(array) size=3 [\"Off\", \"Draw non-rectangular clip region in blue\", \"Highlight tested drawing commands in green\"]",
+       "entryValues": "(array) size=3 [\"hide\", \"region\", \"highlight\"]",
+       "title_fa": "اشکال‌زدایی عملکردهای کلیپ غیرمربعی"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "force_msaa",
+       "title": "Force 4x MSAA",
+       "summary": "Enable 4x MSAA in OpenGL ES 2.0 apps",
+       "title_fa": "‏اجبار 4x MSAA"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "disable_overlays",
+       "title": "Disable HW overlays",
+       "summary": "Always use GPU for screen compositing",
+       "title_fa": "‏غیر فعال کردن پوشش HW"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "simulate_color_space",
+       "title": "Simulate color space",
+       "summary": "%s",
+       "entries": "(array) size=5 [@string/daltonizer_mode_disabled, @string/daltonizer_mode_monochromacy, @string/daltonizer_mode_deuteranomaly, @string/daltonizer_mode_protanomaly, @string/daltonizer_mode_tritanomaly]",
+       "entryValues": "(array) size=5 [\"-1\", \"0\", \"2\", \"1\", \"3\"]",
+       "title_fa": "شبیه‌سازی فضای رنگ"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "media_category",
+     "title": "Media",
+     "title_fa": "رسانه",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "usb_audio",
+       "title": "Disable USB audio routing",
+       "summary": "Disable automatic routing to USB audio peripherals",
+       "title_fa": "‏غیرفعال کردن مسیریابی صوتی USB"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "debug_monitoring_category",
+     "title": "Monitoring",
+     "title_fa": "نظارت",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "strict_mode",
+       "title": "Strict mode enabled",
+       "summary": "Flash screen when apps do long operations on main thread",
+       "title_fa": "حالت شدید فعال شد"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "track_frame_time",
+       "title": "Profile GPU rendering",
+       "entries": "(array) size=3 [\"Off\", \"On screen as bars\", \"In adb shell dumpsys gfxinfo\"]",
+       "entryValues": "(array) size=3 [\"false\", \"visual_bars\", \"true\"]",
+       "title_fa": "‏پردازش GPU نمایه"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "enable_opengl_traces",
+       "title": "Enable OpenGL traces",
+       "entries": "(array) size=4 [\"None\", \"Logcat\", \"Systrace (Graphics)\", \"Call stack on glGetError\"]",
+       "entryValues": "(array) size=4 [\"0\", \"1\", \"systrace\", \"error\"]",
+       "title_fa": "‏فعال کردن ردیابی‌های OpenGL"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "debug_applications_category",
+     "title": "Apps",
+     "title_fa": "برنامه‌ها",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "immediately_destroy_activities",
+       "title": "Don’t keep activities",
+       "summary": "Destroy every activity as soon as the user leaves it",
+       "title_fa": "فعالیت‌ها نگه داشته نشوند"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "app_process_limit",
+       "title": "Background process limit",
+       "entries": "(array) size=6 [\"Standard limit\", \"No background processes\", \"At most 1 process\", \"At most 2 processes\", \"At most 3 processes\", \"At most 4 processes\"]",
+       "entryValues": "(array) size=6 [\"-1\", \"0\", \"1\", \"2\", \"3\", \"4\"]",
+       "title_fa": "محدودیت پردازش در پس‌زمینه"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "show_all_anrs",
+       "title": "Show background ANRs",
+       "summary": "Display App Not Responding dialog for background apps",
+       "title_fa": "‏نمایش موارد ANR پس‌زمینه"
+      },
+      {
+       "tag": "Preference",
+       "key": "inactive_apps",
+       "title": "Standby apps",
+       "fragment": "com.android.tv.settings.system.development.InactiveApps",
+       "title_fa": "برنامه‌های آماده به‌کار"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "force_allow_on_external",
+       "title": "Force allow apps on external",
+       "summary": "Makes any app eligible to be written to external storage, regardless of manifest values",
+       "title_fa": "اجازه اجباری به برنامه‌های دستگاه ذخیره خارجی"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "force_resizable_activities",
+       "title": "Force activities to be resizable",
+       "summary": "Make all activities resizable for multi-window, regardless of manifest values.",
+       "title_fa": "اجبار فعالیت‌ها به قابل تغییر اندازه بودن"
+      }
+     ]
+    }
+   ]
+  },
+  "development_prefs_not_available": {
+   "tag": "PreferenceScreen",
+   "title": "Developer options",
+   "title_fa": "گزینه‌های برنامه‌نویسان",
+   "children": [
+    {
+     "tag": "Preference",
+     "title": "Developer options are not available for this user",
+     "enabled": "false",
+     "title_fa": "گزینه‌های برنامه‌نویس برای این کاربر موجود نیست"
+    }
+   ]
+  },
+  "device": {
+   "tag": "PreferenceScreen",
+   "title": "Device Preferences",
+   "title_fa": "تنظیمات ترجیحی دستگاه",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "about_device",
+     "title": "About",
+     "fragment": "com.android.tv.settings.about.AboutFragment",
+     "title_fa": "درباره"
+    },
+    {
+     "tag": "Preference",
+     "key": "bluetooth",
+     "title": "Bluetooth",
+     "fragment": "com.android.tv.settings.bluetooth.BluetoothFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "date_time",
+     "title": "Date & time",
+     "fragment": "com.android.tv.settings.system.DateTimeFragment",
+     "title_fa": "تاریخ و ساعت"
+    },
+    {
+     "tag": "Preference",
+     "key": "language",
+     "title": "Language",
+     "fragment": "com.android.tv.settings.system.LanguageFragment",
+     "title_fa": "زبان"
+    },
+    {
+     "tag": "Preference",
+     "key": "font",
+     "title": "Font size",
+     "fragment": "com.android.tv.settings.device.font.FontFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "keyboard",
+     "title": "Keyboard",
+     "fragment": "com.android.tv.settings.inputmethod.KeyboardFragment",
+     "title_fa": "صفحه‌کلید"
+    },
+    {
+     "tag": "Preference",
+     "key": "sound_effects",
+     "title": "Sound",
+     "fragment": "com.android.tv.settings.device.sound.SoundFragment",
+     "title_fa": "صدا"
+    },
+    {
+     "tag": "Preference",
+     "key": "storage",
+     "title": "Storage",
+     "fragment": "com.android.tv.settings.device.StorageSummaryFragment",
+     "title_fa": "حافظه"
+    },
+    {
+     "tag": "Preference",
+     "key": "home",
+     "title": "Home screen",
+     "title_fa": "صفحه اصلی",
+     "intent": {
+      "action": "com.google.android.tvlauncher.SETTINGS"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "google_settings",
+     "title": "Google",
+     "intent": {
+      "action": "com.google.assistant.GOOGLE_SETTINGS"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "cast",
+     "title": "Google Cast",
+     "intent": {
+      "action": "com.google.android.settings.CAST_RECEIVER_SETTINGS"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "daydream",
+     "title": "Screen saver",
+     "fragment": "com.android.tv.settings.device.display.daydream.DaydreamFragment",
+     "title_fa": "محافظ صفحه"
+    },
+    {
+     "tag": "Preference",
+     "key": "developer",
+     "title": "Developer options",
+     "fragment": "com.android.tv.settings.system.development.DevelopmentFragment",
+     "title_fa": "گزینه‌های برنامه‌نویسان"
+    },
+    {
+     "tag": "Preference",
+     "key": "location",
+     "title": "Location",
+     "fragment": "com.android.tv.settings.system.LocationFragment",
+     "title_fa": "موقعیت مکانی"
+    },
+    {
+     "tag": "Preference",
+     "key": "usageAndDiag",
+     "title": "Usage & Diagnostics",
+     "title_fa": "میزان استفاده و عیب‌یابی",
+     "intent": {
+      "action": "com.google.android.settings.USAGE_AND_DIAGNOSTICS_SETTING"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "security",
+     "title": "Security & restrictions",
+     "fragment": "com.android.tv.settings.system.SecurityFragment",
+     "title_fa": "امنیت و محدودیت‌ها"
+    },
+    {
+     "tag": "Preference",
+     "key": "accessibility",
+     "title": "Accessibility",
+     "fragment": "com.android.tv.settings.accessibility.AccessibilityFragment",
+     "title_fa": "قابلیت دسترسی"
+    },
+    {
+     "tag": "Preference",
+     "key": "showoob",
+     "title": "Display Setup wizard next time",
+     "fragment": "com.android.tv.settings.system.ShowOobFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "reset",
+     "title": "Reset",
+     "title_fa": "بازنشانی",
+     "intent": {
+      "targetPackage": "com.android.tv.settings",
+      "targetClass": "com.android.tv.settings.device.storage.ResetActivity"
+     }
+    }
+   ]
+  },
+  "device_info_settings": {
+   "tag": "PreferenceScreen",
+   "title": "About",
+   "title_fa": "درباره",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "tutorials",
+     "title": "Tutorials",
+     "title_fa": "آموزش‌های گام‌به‌گام",
+     "intent": {
+      "action": "com.google.android.tvtutorials.action.FEATURE_TUTORIALS_TOUR"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "system_update_settings",
+     "title": "System update",
+     "title_fa": "به‌روزرسانی سیستم",
+     "intent": {
+      "action": "android.settings.SYSTEM_UPDATE_SETTINGS"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "additional_system_update_settings",
+     "title": "Additional system updates",
+     "title_fa": "به‌روزرسانی‌های دیگر سیستم",
+     "intent": {
+      "targetPackage": "",
+      "action": "android.intent.action.MAIN",
+      "targetClass": ""
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "device_name",
+     "title": "Device name",
+     "title_fa": "نام دستگاه",
+     "intent": {
+      "action": "android.settings.DEVICE_NAME"
+     }
+    },
+    {
+     "tag": "LongClickPreference",
+     "key": "restart",
+     "title": "Restart",
+     "fragment": "com.android.tv.settings.about.RebootConfirmFragment",
+     "title_fa": "راه‌اندازی مجدد"
+    },
+    {
+     "tag": "Preference",
+     "key": "status_info",
+     "title": "Status",
+     "summary": "Network, serial numbers and other information",
+     "title_fa": "وضعیت",
+     "intent": {
+      "targetPackage": "com.android.tv.settings",
+      "action": "android.intent.action.MAIN",
+      "targetClass": "com.android.tv.settings.about.StatusActivity"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "manual",
+     "title": "Manual",
+     "title_fa": "دفترچه راهنما",
+     "intent": {
+      "action": "android.settings.SHOW_MANUAL"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "container",
+     "title": "Legal information",
+     "fragment": "com.android.tv.settings.about.LegalFragment",
+     "title_fa": "اطلاعات حقوقی"
+    },
+    {
+     "tag": "Preference",
+     "key": "regulatory_info",
+     "title": "Regulatory information",
+     "title_fa": "اطلاعات تنظیمی",
+     "intent": {
+      "action": "android.settings.SHOW_REGULATORY_INFO"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "device_feedback",
+     "title": "Send feedback about this device",
+     "title_fa": "ارسال بازخورد درباره این دستگاه"
+    },
+    {
+     "tag": "Preference",
+     "key": "device_model",
+     "title": "Model",
+     "summary": "Unknown",
+     "title_fa": "مدل"
+    },
+    {
+     "tag": "Preference",
+     "key": "firmware_version",
+     "title": "Version",
+     "summary": "Unknown",
+     "title_fa": "نسخه"
+    },
+    {
+     "tag": "Preference",
+     "key": "security_patch",
+     "title": "Android security patch level",
+     "summary": "Unknown",
+     "title_fa": "سطح وصله امنیتی Android"
+    },
+    {
+     "tag": "Preference",
+     "key": "fcc_equipment_id",
+     "title": "Equipment ID",
+     "summary": "Unknown",
+     "title_fa": "شناسه دستگاه"
+    },
+    {
+     "tag": "Preference",
+     "key": "baseband_version",
+     "title": "Baseband version",
+     "summary": "Unknown",
+     "title_fa": "نسخه باند پایه"
+    },
+    {
+     "tag": "Preference",
+     "key": "kernel_version",
+     "title": "Kernel version",
+     "summary": "Unknown",
+     "title_fa": "نسخه هسته"
+    },
+    {
+     "tag": "Preference",
+     "key": "build_number",
+     "title": "Build",
+     "summary": "Unknown",
+     "title_fa": "ساخت"
+    },
+    {
+     "tag": "Preference",
+     "key": "selinux_status",
+     "title": "SELinux status",
+     "summary": "Enforcing",
+     "title_fa": "وضعیت SELinux"
+    }
+   ]
+  },
+  "device_info_status": {
+   "tag": "PreferenceScreen",
+   "title": "Status",
+   "title_fa": "وضعیت",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "battery_status",
+     "title": "Battery status",
+     "summary": "Unavailable",
+     "title_fa": "وضعیت باتری"
+    },
+    {
+     "tag": "Preference",
+     "key": "battery_level",
+     "title": "Battery level",
+     "summary": "Unavailable",
+     "title_fa": "سطح شارژ باتری"
+    },
+    {
+     "tag": "PreferenceScreen",
+     "key": "sim_status",
+     "title": "SIM status",
+     "title_fa": "وضعیت سیم‌کارت",
+     "intent": {
+      "targetPackage": "com.android.settings",
+      "targetClass": "com.android.settings.deviceinfo.SimStatus"
+     }
+    },
+    {
+     "tag": "PreferenceScreen",
+     "key": "imei_info",
+     "title": "IMEI information",
+     "title_fa": "اطلاعات IMEI",
+     "intent": {
+      "targetPackage": "com.android.settings",
+      "targetClass": "com.android.settings.deviceinfo.ImeiInformation"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "wifi_ip_address",
+     "title": "IP address",
+     "summary": "Unavailable",
+     "title_fa": "نشانی IP"
+    },
+    {
+     "tag": "Preference",
+     "key": "ethernet_mac_address",
+     "title": "Ethernet MAC Address",
+     "summary": "Unavailable"
+    },
+    {
+     "tag": "Preference",
+     "key": "wifi_mac_address",
+     "title": "MAC address",
+     "summary": "Unavailable",
+     "title_fa": "آدرس MAC"
+    },
+    {
+     "tag": "Preference",
+     "key": "bt_address",
+     "title": "Bluetooth address",
+     "summary": "Unavailable",
+     "title_fa": "آدرس بلوتوث"
+    },
+    {
+     "tag": "Preference",
+     "key": "serial_number",
+     "title": "Serial number",
+     "summary": "Unavailable",
+     "title_fa": "شماره سریال"
+    },
+    {
+     "tag": "Preference",
+     "key": "up_time",
+     "title": "Up time",
+     "summary": "Unavailable",
+     "title_fa": "زمان فعالیت"
+    },
+    {
+     "tag": "Preference",
+     "key": "ims_reg_state",
+     "title": "IMS registration state",
+     "enabled": "false",
+     "title_fa": "‏وضعیت ثبت IMS"
+    }
+   ]
+  },
+  "device_picker": {
+   "tag": "PreferenceScreen",
+   "children": [
+    {
+     "tag": "BluetoothProgressCategory",
+     "key": "bt_device_list"
+    }
+   ]
+  },
+  "device_restricted": {
+   "tag": "PreferenceScreen",
+   "title": "Device Preferences",
+   "title_fa": "تنظیمات ترجیحی دستگاه",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "about_device",
+     "title": "About",
+     "fragment": "com.android.tv.settings.about.AboutFragment",
+     "title_fa": "درباره"
+    },
+    {
+     "tag": "Preference",
+     "key": "language",
+     "title": "Language",
+     "fragment": "com.android.tv.settings.system.LanguageFragment",
+     "title_fa": "زبان"
+    },
+    {
+     "tag": "Preference",
+     "key": "date_time",
+     "title": "Date & time",
+     "fragment": "com.android.tv.settings.system.DateTimeFragment",
+     "title_fa": "تاریخ و ساعت"
+    },
+    {
+     "tag": "Preference",
+     "key": "keyboard",
+     "title": "Keyboard",
+     "fragment": "com.android.tv.settings.inputmethod.KeyboardFragment",
+     "title_fa": "صفحه‌کلید"
+    },
+    {
+     "tag": "Preference",
+     "key": "home",
+     "title": "Home screen",
+     "title_fa": "صفحه اصلی",
+     "intent": {
+      "action": "com.google.android.tvlauncher.SETTINGS"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "google_settings",
+     "title": "Google",
+     "intent": {
+      "action": "com.google.assistant.GOOGLE_SETTINGS"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "accessibility",
+     "title": "Accessibility",
+     "fragment": "com.android.tv.settings.accessibility.AccessibilityFragment",
+     "title_fa": "قابلیت دسترسی"
+    },
+    {
+     "tag": "Preference",
+     "key": "location",
+     "title": "Location",
+     "fragment": "com.android.tv.settings.system.LocationFragment",
+     "title_fa": "موقعیت مکانی"
+    },
+    {
+     "tag": "Preference",
+     "key": "security",
+     "title": "Security & restrictions",
+     "fragment": "com.android.tv.settings.system.SecurityFragment",
+     "title_fa": "امنیت و محدودیت‌ها"
+    }
+   ]
+  },
+  "directory_access": {
+   "tag": "PreferenceScreen",
+   "title": "Directory access",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "header",
+     "title": "These apps have permission to access certain directories."
+    }
+   ]
+  },
+  "directory_access_details": {
+   "tag": "PreferenceScreen",
+   "key": "directory_access_details",
+   "title": "Directory access"
+  },
+  "fontsize": {
+   "tag": "PreferenceScreen",
+   "title": "Font size",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "font_size_category",
+     "title": "Font size"
+    }
+   ]
+  },
+  "hotspot": {
+   "tag": "PreferenceScreen",
+   "title": "Hotspot",
+   "children": [
+    {
+     "tag": "SwitchPreference",
+     "key": "usb_tether_settings",
+     "title": "USB tethering"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "enable_wifi_ap",
+     "title": "Portable Wi‑Fi hotspot"
+    },
+    {
+     "tag": "Preference",
+     "key": "wifi_ap_ssid_and_security",
+     "title": "Set up Wi‑Fi hotspot",
+     "intent": {
+      "targetPackage": "com.android.tv.settings",
+      "targetClass": "com.android.tv.settings.connectivity.HotpotDialogActivity"
+     }
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "enable_bluetooth_tethering",
+     "title": "Bluetooth tethering"
+    }
+   ]
+  },
+  "input_options": {
+   "tag": "PreferenceScreen",
+   "children": [
+    {
+     "tag": "CheckBoxPreference",
+     "key": "show_input",
+     "title": "Show this input",
+     "title_fa": "نمایش این ورودی"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "names",
+     "title": "Name",
+     "title_fa": "نام",
+     "children": [
+      {
+       "tag": "RadioPreference",
+       "key": "name_default"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "name_blu_ray",
+       "title": "Blu-ray"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "name_cable",
+       "title": "Cable",
+       "title_fa": "کابل"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "name_dvd",
+       "title": "DVD"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "name_game",
+       "title": "Game console",
+       "title_fa": "کنسول بازی"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "name_aux",
+       "title": "Aux"
+      },
+      {
+       "tag": "RadioPreference",
+       "key": "name_custom",
+       "title": "Custom name",
+       "fragment": "com.android.tv.settings.system.InputCustomNameFragment",
+       "title_fa": "نام سفارشی"
+      }
+     ]
+    }
+   ]
+  },
+  "inputs": {
+   "tag": "PreferenceScreen",
+   "title": "Inputs",
+   "title_fa": "ورودی‌ها",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "connected_inputs"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "standby_inputs"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "disconnected_inputs"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "cec",
+     "title": "Consumer Electronic Control (CEC)",
+     "title_fa": "کنترل الکترونیکی مصرف کننده (CEC)",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "hdmi_control",
+       "title": "HDMI control",
+       "summary": "Allow the TV to control HDMI devices",
+       "title_fa": "کنترل HDMI"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "device_auto_off",
+       "title": "Device auto power off",
+       "summary": "Power off HDMI devices with the TV",
+       "title_fa": "خاموش شدن خودکار دستگاه"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "tv_auto_on",
+       "title": "TV auto power on",
+       "summary": "Power on the TV with HDMI device",
+       "title_fa": "روشن شدن خودکار تلویزیون"
+      }
+     ]
+    }
+   ]
+  },
+  "keyboard": {
+   "tag": "PreferenceScreen",
+   "title": "Keyboard & Autofill",
+   "title_fa": "صفحه‌کلید و تکمیل خودکار",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "keyboardCategory",
+     "title": "Keyboard",
+     "title_fa": "صفحه‌کلید"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "currentKeyboard",
+     "title": "Current keyboard",
+     "summary": "%s",
+     "title_fa": "صفحه‌کلید کنونی"
+    },
+    {
+     "tag": "Preference",
+     "key": "manageKeyboards",
+     "title": "Manage keyboards",
+     "fragment": "com.android.tv.settings.inputmethod.AvailableVirtualKeyboardFragment",
+     "title_fa": "مدیریت صفحه‌کلیدها"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "autofillCategory",
+     "title": "Autofill",
+     "title_fa": "تکمیل خودکار",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "currentAutofill",
+       "title": "Current Autofill Service",
+       "summary": "%s",
+       "fragment": "com.android.tv.settings.autofill.AutofillPickerFragment",
+       "title_fa": "سرویس تکمیل خودکار کنونی"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "keyboards_category",
+     "title": "Keyboard & inputs",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "physical_keyboard_pref",
+       "title": "Physical keyboard",
+       "fragment": "com.android.tv.settings.inputmethod.PhysicalKeyboardFragment"
+      }
+     ]
+    }
+   ]
+  },
+  "main_prefs": {
+   "tag": "PreferenceScreen",
+   "title": "Settings",
+   "title_fa": "تنظیمات",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "general_settings",
+     "title": "General Settings",
+     "title_fa": "تنظیمات کلی",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "network",
+       "title": "Network & Internet",
+       "fragment": "com.android.tv.settings.connectivity.NetworkFragment",
+       "title_fa": "شبکه و اینترنت"
+      },
+      {
+       "tag": "Preference",
+       "key": "accounts_and_sign_in",
+       "title": "Accounts & Sign In",
+       "fragment": "com.android.tv.settings.accounts.AccountsFragment",
+       "title_fa": "حساب‌ها و ورود به سیستم"
+      },
+      {
+       "tag": "Preference",
+       "key": "applications",
+       "title": "Apps",
+       "fragment": "com.android.tv.settings.device.apps.AppsFragment",
+       "title_fa": "برنامه‌ها"
+      },
+      {
+       "tag": "Preference",
+       "key": "device_pref",
+       "title": "Device Preferences",
+       "fragment": "com.android.tv.settings.device.DevicePrefFragment",
+       "title_fa": "تنظیمات ترجیحی دستگاه"
+      },
+      {
+       "tag": "Preference",
+       "key": "more",
+       "title": "Droid Settings",
+       "intent": {
+        "targetPackage": "com.droidlogic.tv.settings",
+        "targetClass": "com.droidlogic.tv.settings.MainSettings"
+       }
+      },
+      {
+       "tag": "Preference",
+       "key": "remotes_and_accessories",
+       "title": "Remotes & Accessories",
+       "fragment": "com.android.tv.settings.accessories.AccessoriesFragment",
+       "title_fa": "کنترل از راه دور و لوازم جانبی",
+       "intent": {
+        "targetPackage": "com.android.tv.settings",
+        "targetClass": "com.android.tv.settings.accessories.AddAccessoryActivity"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "manage_external_sources": {
+   "tag": "PreferenceScreen",
+   "title": "Install unknown apps",
+   "title_fa": "نصب برنامه‌های ناشناس",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "header",
+     "title": "Your device and personal data are more vulnerable to attack by apps from unknown sources. You agree that you are solely responsible for any damage to your device or loss of data that may result from using these apps.",
+     "title_fa": "دستگاه و داده‌های شخصی‌تان در برابر حمله برنامه‌های منابع ناشناس بیشتر آسیب‌پذیر هستند. شما می‌پذیرید که مسئولیت انحصاری هرگونه آسیب به دستگاه یا از بین رفتن داده در اثر استفاده از این برنامه‌ها با خودتان است."
+    }
+   ]
+  },
+  "manage_high_power": {
+   "tag": "PreferenceScreen",
+   "title": "Energy optimization",
+   "title_fa": "بهینه‌سازی انرژی",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "header",
+     "title": "Optimize energy use of apps",
+     "title_fa": "بهینه‌سازی مصرف انرژی برنامه‌ها"
+    }
+   ]
+  },
+  "missing_storage": {
+   "tag": "PreferenceScreen",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "wall_of_text",
+     "title": "To use the apps or data this drive contains, replug it in. Alternatively, you can choose to forget this storage if the drive isn't available.\n\n      If you choose Forget, all the data the drive contains will be lost forever.\n\n      You can reinstall the apps later, but the data stored on this drive ",
+     "title_fa": "برای استفاده از برنامه‌ها یا داده‌هایی که در این درایو موجود است، آن را دوباره جاگذاری کنید. همچنین، اگر درایو در دسترس نیست، می‌توانید فراموش کردن این دستگاه ذخیره‌سازی را انتخاب کنید.\n\n      اگر فراموش کردن را انتخاب کنید، همه داده‌هایی که در این درایو وجود دارد، برای همیشه از دست می‌رود.\n\n      می‌توانید بعداً برنامه‌ها را دوباره نصب کنید، اما داده‌های ذخیره شده در این درایو از بین می‌رود."
+    },
+    {
+     "tag": "Preference",
+     "key": "forget",
+     "title": "Forget this device storage",
+     "title_fa": "این دستگاه ذخیره‌سازی فراموش شود"
+    }
+   ]
+  },
+  "network": {
+   "tag": "PreferenceScreen",
+   "title": "Network & Internet",
+   "title_fa": "شبکه و اینترنت",
+   "children": [
+    {
+     "tag": "SwitchPreference",
+     "key": "wifi_enable",
+     "title": "Wi-Fi"
+    },
+    {
+     "tag": "Preference",
+     "key": "hotspot",
+     "title": "Hotspot",
+     "intent": {
+      "targetPackage": "com.android.tv.settings",
+      "targetClass": "com.android.tv.settings.connectivity.HotPotActivity"
+     }
+    },
+    {
+     "tag": "CollapsibleCategory",
+     "key": "wifi_list",
+     "title": "Available networks",
+     "title_fa": "شبکه‌های موجود"
+    },
+    {
+     "tag": "Preference",
+     "key": "wifi_collapse",
+     "title": "See all",
+     "title_fa": "مشاهده همه"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "wifi_other",
+     "title": "Other options",
+     "title_fa": "گزینه‌های دیگر",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "wifi_add",
+       "title": "Add new network",
+       "title_fa": "افزودن شبکه جدید",
+       "intent": {
+        "targetPackage": "com.android.tv.settings",
+        "targetClass": "com.android.tv.settings.connectivity.AddWifiNetworkActivity"
+       }
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "wifi_always_scan",
+       "title": "Scanning always available",
+       "summary": "Let Google's location service and other apps scan for networks, even when Wi-Fi is off",
+       "title_fa": "همیشه اسکن در دسترس باشد"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "ethernet",
+     "title": "Ethernet",
+     "title_fa": "اترنت",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "ethernet_mac",
+       "title": "Ethernet MAC address"
+      },
+      {
+       "tag": "Preference",
+       "key": "wifi_mac",
+       "title": "WiFi MAC address"
+      },
+      {
+       "tag": "Preference",
+       "key": "ethernet_status",
+       "title": "Not connected",
+       "title_fa": "متصل نیست"
+      },
+      {
+       "tag": "Preference",
+       "key": "ethernet_proxy",
+       "title": "Proxy settings",
+       "title_fa": "تنظیمات پروکسی"
+      },
+      {
+       "tag": "Preference",
+       "key": "ethernet_dhcp",
+       "title": "IP settings",
+       "title_fa": "تنظیمات IP"
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "vpn",
+     "title": "VPN",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "vpn_create",
+       "title": "Create VPN",
+       "intent": {
+        "targetPackage": "com.android.tv.settings",
+        "targetClass": "com.android.tv.settings.vpn.VpnCreateActivity"
+       }
+      }
+     ]
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "avaliable_vpns",
+     "title": "Available vpns"
+    }
+   ]
+  },
+  "notification_access": {
+   "tag": "PreferenceScreen",
+   "title": "Notification access",
+   "title_fa": "دسترسی به اعلان",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "header",
+     "title": "These apps will be able to read all notifications, including personal information such as contact names and the text of messages you receive. They will also be able to dismiss notifications or trigger action buttons they contain.",
+     "title_fa": "این برنامه‌ها می‌توانند همه اعلان‌ها از جمله اطلاعات شخصی شما مانند نام مخاطبین و نوشتار پیام‌هایی را که دریافت می‌کنید بخوانند. همچنین می‌توانند اعلان‌ها را نپذیرند یا دکمه‌های عمل موجود در آن‌ها را به‌کار بیاندازند."
+    }
+   ]
+  },
+  "physical_keyboard_settings": {
+   "tag": "PreferenceScreen",
+   "title": "Physical keyboard",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "keyboard_assistance_category",
+     "title": "Keyboard assistance",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "show_virtual_keyboard_switch",
+       "title": "Show virtual keyboard",
+       "summary": "Keep it on screen while physical keyboard is active",
+       "defaultValue": "false"
+      },
+      {
+       "tag": "Preference",
+       "key": "keyboard_shortcuts_helper",
+       "title": "Keyboard shortcuts helper",
+       "summary": "Display available shortcuts"
+      }
+     ]
+    }
+   ]
+  },
+  "picture_in_picture": {
+   "tag": "PreferenceScreen",
+   "title": "Allow picture-in-picture",
+   "title_fa": "مجاز کردن تصویردرتصویر",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "header",
+     "title": "Allow apps to create a picture-in-picture window while the app is open or after you leave it (for example, to continue watching a video). This window displays on top of other apps you're using.",
+     "title_fa": "به این برنامه امکان دهید هنگامی که باز است یا پس از اینکه از آن خارج شدید (مثلاً برای ادامه تماشای ویدیویی)، پنجره تصویردرتصویر ایجاد کند. این پنجره روی سایر برنامه‌هایی که درحال استفاده هستید نمایش داده می‌شود."
+    }
+   ]
+  },
+  "remotes_and_accessories": {
+   "tag": "PreferenceScreen",
+   "title": "Remotes & Accessories",
+   "title_fa": "کنترل از راه دور و لوازم جانبی",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "add_accessory",
+     "title": "Add accessory",
+     "title_fa": "افزودن وسیله جانبی",
+     "intent": {
+      "targetPackage": "com.android.tv.settings",
+      "targetClass": "com.android.tv.settings.accessories.AddAccessoryActivity"
+     }
+    }
+   ]
+  },
+  "security": {
+   "tag": "PreferenceScreen",
+   "title": "Security & restrictions",
+   "title_fa": "امنیت و محدودیت‌ها",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "unknown_sources",
+     "title": "Unknown sources",
+     "summary": "Allow installation of apps from sources other than the Play Store",
+     "fragment": "com.android.tv.settings.device.apps.specialaccess.ExternalSources",
+     "title_fa": "منابع ناشناس"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "verify_apps",
+     "title": "Verify apps",
+     "summary": "Disallow or warn before installation of apps that may cause harm",
+     "title_fa": "تأیید برنامه‌ها"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "restricted_profile_group",
+     "title": "Restricted Profile",
+     "title_fa": "نمایه محدود شده",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "restricted_profile_enter",
+       "title": "Enter restricted profile",
+       "title_fa": "به نمایه محدود شده وارد شوید"
+      },
+      {
+       "tag": "Preference",
+       "key": "restricted_profile_exit",
+       "title": "Exit restricted profile",
+       "title_fa": "از نمایه محدود شده خارج شوید"
+      },
+      {
+       "tag": "Preference",
+       "key": "restricted_profile_apps",
+       "title": "Allowed apps",
+       "fragment": "com.android.tv.settings.users.AppRestrictionsFragment",
+       "title_fa": "برنامه‌های مجاز شده"
+      },
+      {
+       "tag": "Preference",
+       "key": "restricted_profile_pin",
+       "title": "Change pin",
+       "title_fa": "تغییر پین"
+      },
+      {
+       "tag": "Preference",
+       "key": "restricted_profile_create",
+       "title": "Create restricted profile",
+       "title_fa": "ایجاد نمایه محدودشده"
+      },
+      {
+       "tag": "Preference",
+       "key": "restricted_profile_delete",
+       "title": "Delete restricted profile",
+       "title_fa": "حذف نمایه محدود"
+      }
+     ]
+    }
+   ]
+  },
+  "sound": {
+   "tag": "PreferenceScreen",
+   "title": "Sound",
+   "title_fa": "صدا",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "soundset",
+     "title": "Volume Control",
+     "fragment": "com.android.tv.settings.device.soundsettings.AdjustValueFragment"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "sound_effects",
+     "title": "System sounds",
+     "title_fa": "صداهای سیستم"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "surround_sound_category",
+     "title": "Surround Sound",
+     "title_fa": "صدای فراگیر",
+     "children": [
+      {
+       "tag": "ListPreference",
+       "key": "surround_passthrough",
+       "title": "Select formats",
+       "summary": "%s",
+       "entries": "(array) size=3 [@string/surround_sound_auto_summary, @string/surround_sound_none_summary, @string/surround_sound_manual_summary]",
+       "entryValues": "(array) size=3 [\"auto\", \"never\", \"manual\"]",
+       "title_fa": "انتخاب قالب"
+      }
+     ]
+    }
+   ]
+  },
+  "special_app_access": {
+   "tag": "PreferenceScreen",
+   "title": "Special app access",
+   "title_fa": "دسترسی ویژه به برنامه",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "high_power_apps",
+     "title": "Energy optimization",
+     "fragment": "com.android.tv.settings.device.apps.specialaccess.HighPower",
+     "title_fa": "بهینه‌سازی انرژی"
+    },
+    {
+     "tag": "Preference",
+     "key": "AppUsage",
+     "title": "Usage access",
+     "fragment": "com.android.tv.settings.device.apps.specialaccess.AppUsageAccess",
+     "title_fa": "دسترسی به میزان استفاده"
+    },
+    {
+     "tag": "Preference",
+     "key": "notification_access",
+     "title": "Notification access",
+     "fragment": "com.android.tv.settings.device.apps.specialaccess.NotificationAccess",
+     "title_fa": "دسترسی به اعلان"
+    },
+    {
+     "tag": "Preference",
+     "key": "system_alert_window",
+     "title": "Display over other apps",
+     "fragment": "com.android.tv.settings.device.apps.specialaccess.SystemAlertWindow",
+     "title_fa": "نمایش روی سایر برنامه‌ها"
+    },
+    {
+     "tag": "Preference",
+     "key": "write_settings",
+     "title": "Modify system settings",
+     "fragment": "com.android.tv.settings.device.apps.specialaccess.WriteSettings",
+     "title_fa": "تغییر تنظیمات سیستم"
+    },
+    {
+     "tag": "Preference",
+     "key": "picture_in_picture",
+     "title": "Picture-in-picture",
+     "fragment": "com.android.tv.settings.device.apps.specialaccess.PictureInPicture",
+     "title_fa": "تصویردرتصویر"
+    },
+    {
+     "tag": "Preference",
+     "key": "directory_access",
+     "title": "Directory access",
+     "fragment": "com.android.tv.settings.device.apps.specialaccess.DirectoryAccess"
+    }
+   ]
+  },
+  "storage": {
+   "tag": "PreferenceScreen",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "migrate",
+     "title": "Migrate data to this storage",
+     "title_fa": "انتقال داده‌ها به این حافظه"
+    },
+    {
+     "tag": "Preference",
+     "key": "eject",
+     "title": "Eject",
+     "title_fa": "خارج کردن"
+    },
+    {
+     "tag": "Preference",
+     "key": "erase",
+     "title": "Erase & format",
+     "title_fa": "پاک کردن و قالب‌بندی"
+    },
+    {
+     "tag": "StoragePreference",
+     "key": "apps_usage",
+     "title": "Apps",
+     "title_fa": "برنامه‌ها"
+    },
+    {
+     "tag": "StoragePreference",
+     "key": "dcim_usage",
+     "title": "Photos & videos",
+     "title_fa": "عکس‌ها و ویدئوها"
+    },
+    {
+     "tag": "StoragePreference",
+     "key": "music_usage",
+     "title": "Audio",
+     "title_fa": "صدا"
+    },
+    {
+     "tag": "StoragePreference",
+     "key": "downloads_usage",
+     "title": "Downloads",
+     "title_fa": "بارگیری‌ها"
+    },
+    {
+     "tag": "StoragePreference",
+     "key": "cache_usage",
+     "title": "Cached data",
+     "title_fa": "داده‌های موجود در حافظه پنهان"
+    },
+    {
+     "tag": "StoragePreference",
+     "key": "misc_usage",
+     "title": "Misc.",
+     "title_fa": "متفرقه"
+    },
+    {
+     "tag": "StoragePreference",
+     "key": "available",
+     "title": "Available",
+     "title_fa": "در دسترس"
+    }
+   ]
+  },
+  "storage_summary": {
+   "tag": "PreferenceScreen",
+   "title": "Storage",
+   "title_fa": "حافظه",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "mem_storage",
+     "title": "Device Momery"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "device_storage",
+     "title": "Device storage",
+     "title_fa": "حافظه دستگاه"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "removable_storage",
+     "title": "Removable storage",
+     "title_fa": "حافظه جداشدنی"
+    }
+   ]
+  },
+  "system_alert_window": {
+   "tag": "PreferenceScreen",
+   "title": "Allow display over other apps",
+   "title_fa": "مجاز کردن نمایش روی سایر برنامه‌ها",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "header",
+     "title": "Allow an app to display on top of other apps you’re using. It may interfere with your use of those apps or change the way they seem to appear or behave.",
+     "title_fa": "به برنامه‌‌‌ اجازه می‌دهد روی سایر برنامه‌هایی که درحال استفاده شدن هستند نشان داده شود. ممکن است این قابلیت در استفاده شما از آن برنامه‌ها تداخل ایجاد کند یا طرز نمایش یا عملکرد آنها را تغییر دهد."
+    }
+   ]
+  },
+  "tts_engine_settings": {
+   "tag": "PreferenceScreen",
+   "title": "",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "tts_default_lang",
+     "title": "Language",
+     "summary": "Sets the language-specific voice for the spoken text",
+     "title_fa": "زبان"
+    },
+    {
+     "tag": "Preference",
+     "key": "tts_engine_settings",
+     "title": "Settings for %s",
+     "title_fa": "تنظیمات برای %s"
+    },
+    {
+     "tag": "Preference",
+     "key": "tts_install_data",
+     "title": "Install voice data",
+     "summary": "Install the voice data required for speech synthesis",
+     "title_fa": "نصب داده‌های صوتی"
+    }
+   ]
+  },
+  "tts_settings": {
+   "tag": "PreferenceScreen",
+   "title": "Text-to-speech output",
+   "title_fa": "خروجی تبدیل متن به گفتار",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "tts_engine_preference_section",
+     "title": "Preferred engine",
+     "title_fa": "موتور ترجیحی"
+    },
+    {
+     "tag": "Preference",
+     "key": "tts_engine_settings",
+     "title": "Engine configuration",
+     "fragment": "com.android.tv.settings.system.TtsEngineSettingsFragment",
+     "title_fa": "پیکربندی موتور"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "tts_general_section",
+     "title": "General",
+     "title_fa": "کلی",
+     "children": [
+      {
+       "tag": "ListPreference",
+       "key": "tts_default_rate",
+       "title": "Speech rate",
+       "summary": "Speed at which the text is spoken",
+       "entries": "(array) size=9 [\"Very slow\", \"Slow\", \"Normal\", \"Fast\", \"Faster\", \"Very fast\", \"Rapid\", \"Very rapid\", \"Fastest\"]",
+       "entryValues": "(array) size=9 [\"60\", \"80\", \"100\", \"150\", \"200\", \"250\", \"300\", \"350\", \"400\"]",
+       "title_fa": "سرعت گفتار"
+      }
+     ]
+    },
+    {
+     "tag": "Preference",
+     "key": "tts_play_example",
+     "title": "Listen to an example",
+     "summary": "Play a short demonstration of speech synthesis",
+     "title_fa": "به نمونه‌ای گوش کنید"
+    },
+    {
+     "tag": "Preference",
+     "key": "tts_status",
+     "title": "Default language status",
+     "enabled": "false",
+     "title_fa": "وضعیت زبان پیش‌فرض"
+    }
+   ]
+  },
+  "virtual_keyboard_settings": {
+   "tag": "PreferenceScreen",
+   "key": "virtual_keyboard_category",
+   "title": "Virtual keyboard",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "add_virtual_keyboard_screen",
+     "title": "管理键盘",
+     "fragment": "com.android.settings.inputmethod.AvailableVirtualKeyboardFragment"
+    }
+   ]
+  },
+  "wifi_details": {
+   "tag": "PreferenceScreen",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "connection_status",
+     "title": "Internet connection",
+     "summary": "Connected",
+     "title_fa": "اتصال اینترنت"
+    },
+    {
+     "tag": "Preference",
+     "key": "ip_address",
+     "title": "IP address",
+     "title_fa": "نشانی IP"
+    },
+    {
+     "tag": "Preference",
+     "key": "mac_address",
+     "title": "MAC address",
+     "title_fa": "آدرس MAC"
+    },
+    {
+     "tag": "Preference",
+     "key": "signal_strength",
+     "title": "Signal strength",
+     "title_fa": "قدرت سیگنال"
+    },
+    {
+     "tag": "Preference",
+     "key": "proxy_settings",
+     "title": "Proxy settings",
+     "title_fa": "تنظیمات پروکسی"
+    },
+    {
+     "tag": "Preference",
+     "key": "ip_settings",
+     "title": "IP settings",
+     "title_fa": "تنظیمات IP"
+    },
+    {
+     "tag": "Preference",
+     "key": "forget_network",
+     "title": "Forget network",
+     "title_fa": "فراموش کردن شبکه"
+    }
+   ]
+  },
+  "write_settings": {
+   "tag": "PreferenceScreen",
+   "title": "Can modify system settings",
+   "title_fa": "می‌تواند تنظیمات سیستم را تغییر دهد",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "header",
+     "title": "This permission allows an app to modify system settings.",
+     "title_fa": "این مجوز به برنامه امکان می‌دهد تنظیمات سیستم را تغییر دهد."
+    }
+   ]
+  }
+ },
+ "com.droidlogic.tv.settings": {
+  "display": {
+   "tag": "PreferenceScreen",
+   "title": "Display",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "outputmode",
+     "title": "Screen resolution",
+     "fragment": "com.droidlogic.tv.settings.display.outputmode.ScreenResolutionFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "position",
+     "title": "Screen position",
+     "fragment": "com.droidlogic.tv.settings.display.position.DisplayPositionFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "hdr",
+     "title": "HDR to SDR",
+     "fragment": "com.droidlogic.tv.settings.display.hdr.HdrSettingFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "sdr",
+     "title": "SDR to HDR",
+     "fragment": "com.droidlogic.tv.settings.display.sdr.SdrSettingFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "dolby_vision",
+     "title": "TV Dolby Vision",
+     "fragment": "com.droidlogic.tv.settings.display.dolbyvision.DolbyVisionSettingFragment"
+    }
+   ]
+  },
+  "display_position": {
+   "tag": "PreferenceScreen",
+   "key": "screen_position",
+   "title": "Screen position",
+   "children": [
+    {
+     "tag": "PreferenceCategory",
+     "key": "screen_position_scale",
+     "children": [
+      {
+       "tag": "Preference",
+       "key": "zoom_in",
+       "title": "Zoom in screen"
+      },
+      {
+       "tag": "Preference",
+       "key": "zoom_out",
+       "title": "Zoom out screen"
+      }
+     ]
+    }
+   ]
+  },
+  "dolby_audioeffect": {
+   "tag": "PreferenceScreen",
+   "title": "Dolby Audio Effect",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "dap_mode",
+     "title": "Audio Effect",
+     "summary": "%s",
+     "entries": "(array) size=5 [\"off\", \"movie\", \"music\", \"night\", \"user\"]",
+     "entryValues": "(array) size=5 [\"0\", \"1\", \"2\", \"3\", \"4\"]"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "dap_detail",
+     "title": "User Control",
+     "children": [
+      {
+       "tag": "SwitchPreference",
+       "key": "dap_volume_leveler",
+       "title": "Volume Leveler"
+      },
+      {
+       "tag": "SeekBarPreference",
+       "key": "dap_volume_leveler_amount"
+      },
+      {
+       "tag": "Preference",
+       "key": "dap_vl_info",
+       "title": "Volume Leveler",
+       "summary": "Off"
+      },
+      {
+       "tag": "SwitchPreference",
+       "key": "dap_dialog_enhancer",
+       "title": "Dialog Enhancer"
+      },
+      {
+       "tag": "SeekBarPreference",
+       "key": "dap_dialog_enhancer_amount"
+      },
+      {
+       "tag": "Preference",
+       "key": "dap_de_info",
+       "title": "Dialog Enhancer",
+       "summary": "Off"
+      },
+      {
+       "tag": "SeekBarPreference",
+       "key": "dap_surround_boost",
+       "title": "Surround Boost"
+      },
+      {
+       "tag": "Preference",
+       "key": "dap_geq_info",
+       "title": "Equalizer"
+      },
+      {
+       "tag": "ListPreference",
+       "key": "dap_geq",
+       "title": "Equalizer",
+       "summary": "%s",
+       "entries": "(array) size=6 [\"off\", \"default\", \"open\", \"rich\", \"focused\", \"user\"]",
+       "entryValues": "(array) size=6 [\"0\", \"1\", \"2\", \"3\", \"4\", \"5\"]"
+      },
+      {
+       "tag": "SeekBarPreference",
+       "key": "effect_band1",
+       "title": "low frequency"
+      },
+      {
+       "tag": "SeekBarPreference",
+       "key": "effect_band2",
+       "title": "low-middle frequency"
+      },
+      {
+       "tag": "SeekBarPreference",
+       "key": "effect_band3",
+       "title": "middle frequency"
+      },
+      {
+       "tag": "SeekBarPreference",
+       "key": "effect_band4",
+       "title": "high frequency"
+      },
+      {
+       "tag": "SeekBarPreference",
+       "key": "effect_band5",
+       "title": "ultra-high frequency"
+      }
+     ]
+    }
+   ]
+  },
+  "dolby_vision": {
+   "tag": "PreferenceScreen",
+   "title": "Dolby Vision",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "dolby_vision_set",
+     "title": "Dolby Vision Set",
+     "summary": "%s",
+     "defaultValue": "dolby_vision_off",
+     "entries": "(array) size=3 [\"Dolby Vision OFF\", \"Dolby Vision Follow Sink\", \"Dolby Vision Follow Source\"]",
+     "entryValues": "(array) size=3 [\"dolby_vision_off\", \"dolby_vision_sink\", \"dolby_vision_source\"]"
+    }
+   ]
+  },
+  "droid_settings_mode": {
+   "tag": "PreferenceScreen",
+   "title": "Settings",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "tv_pip",
+     "title": "PIP"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "sleep_timer",
+     "title": "Sleep Timer",
+     "summary": "%s",
+     "entries": "(array) size=7 [\"off\", \"15min\", \"30min\", \"45min\", \"60min\", \"90min\", \"120min\"]",
+     "entryValues": "(array) size=7 [\"0\", \"1\", \"2\", \"3\", \"4\", \"5\", \"6\"]"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "tv_menu_time",
+     "title": "Menu Time",
+     "summary": "%s",
+     "entries": "(array) size=6 [\"off\", \"15s\", \"30s\", \"60s\", \"120s\", \"240s\"]",
+     "entryValues": "(array) size=6 [\"0\", \"1\", \"2\", \"3\", \"4\", \"5\"]"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "tv_startup_setting",
+     "title": "Startup Setting",
+     "summary": "%s",
+     "entries": "(array) size=2 [\"Launcher\", \"TV\"]",
+     "entryValues": "(array) size=2 [\"0\", \"1\"]"
+    },
+    {
+     "tag": "Preference",
+     "key": "tv_closed_captions",
+     "title": "Closed Captions"
+    },
+    {
+     "tag": "Preference",
+     "key": "parental_controls",
+     "title": "Parental Controls"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "tv_dynamic_backlight",
+     "title": "Dynamic BackLight",
+     "summary": "%s"
+    },
+    {
+     "tag": "Preference",
+     "key": "tv_hdmi_switch",
+     "title": "HDMI 2.0",
+     "fragment": "com.droidlogic.tv.settings.tvoption.Hdmi20SwitchFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "hdmicec",
+     "title": "HDMI CEC",
+     "fragment": "com.droidlogic.tv.settings.tvoption.HdmiCecFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "box_hdmi_audio_latency",
+     "title": "HDMI Audio Latency",
+     "fragment": "com.droidlogic.tv.settings.tvoption.AdjustHdmiAudioLatencyFragment"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "tv_daylight_saving_time",
+     "title": "Daylight Saving Time",
+     "summary": "%s",
+     "entries": "(array) size=3 [\"auto\", \"on\", \"off\"]",
+     "entryValues": "(array) size=3 [\"0\", \"1\", \"2\"]"
+    },
+    {
+     "tag": "Preference",
+     "key": "tv_restore_factory",
+     "title": "TV Restore Factory"
+    },
+    {
+     "tag": "Preference",
+     "key": "tv_fbc_upgrade",
+     "title": "FBC Upgrade"
+    }
+   ]
+  },
+  "hdmicec": {
+   "tag": "PreferenceScreen",
+   "title": "CEC Control",
+   "children": [
+    {
+     "tag": "SwitchPreference",
+     "key": "key_cec_switch",
+     "title": "CEC Switch"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "key_cec_one_key_play",
+     "title": "One key play"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "key_cec_auto_power_off",
+     "title": "Device auto power off"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "key_cec_auto_wake_up",
+     "title": "Tv auto power on"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "key_cec_auto_change_language",
+     "title": "Auto change language"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "key_cec_arc_switch",
+     "title": "ARC Switch"
+    },
+    {
+     "tag": "Preference",
+     "key": "key_cec_device_list",
+     "title": "Device Select List",
+     "fragment": "com.droidlogic.tv.settings.tvoption.HdmiCecDeviceSelectFragment"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "digital_sound",
+     "title": "Digital Audio Format",
+     "summary": "%s"
+    },
+    {
+     "tag": "SeekBarPreference",
+     "key": "key_audio_output_latency",
+     "title": "Audio Output Latency"
+    }
+   ]
+  },
+  "main_prefs": {
+   "tag": "PreferenceScreen",
+   "key": "droidsettings",
+   "title": "Droid Settings",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "display",
+     "title": "Display",
+     "fragment": "com.droidlogic.tv.settings.display.DisplayFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "hdmicec",
+     "title": "HDMI CEC",
+     "fragment": "com.droidlogic.tv.settings.tvoption.HdmiCecFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "playback_settings",
+     "title": "Playback settings",
+     "fragment": "com.droidlogic.tv.settings.PlaybackFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "sound_effects",
+     "title": "Sound"
+    },
+    {
+     "tag": "Preference",
+     "key": "mbox_sound",
+     "title": "Audio Output",
+     "fragment": "com.droidlogic.tv.settings.SoundFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "powerkey_action",
+     "title": "Powerkey definition",
+     "fragment": "com.droidlogic.tv.settings.PowerKeyActionDefinitionFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "poweronmode_action",
+     "title": "Poweron Mode",
+     "fragment": "com.droidlogic.tv.settings.PowerOnModeFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "upgrade_bluetooth_remote",
+     "title": "Upgrade bluetoothremote",
+     "intent": {
+      "targetPackage": "com.droidlogic.BluetoothRemote",
+      "targetClass": "com.droidlogic.BluetoothRemote.ScanActivity"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "netflix_esn",
+     "title": "Netflix ESN"
+    },
+    {
+     "tag": "Preference",
+     "key": "pictrue_mode",
+     "title": "Picture",
+     "fragment": "com.droidlogic.tv.settings.pqsettings.PictrueModeFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "keyStone",
+     "title": "keyStone Correction"
+    },
+    {
+     "tag": "Preference",
+     "key": "tv_option",
+     "title": "TV",
+     "fragment": "com.droidlogic.tv.settings.tvoption.TvOptionFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "more",
+     "title": "More settings",
+     "intent": {
+      "targetPackage": "com.android.settings",
+      "targetClass": "com.android.settings.Settings"
+     }
+    },
+    {
+     "tag": "Preference",
+     "key": "channel",
+     "title": "Channel"
+    },
+    {
+     "tag": "Preference",
+     "key": "tv_settings",
+     "title": "Settings",
+     "fragment": "com.droidlogic.tv.settings.tvoption.DroidSettingsModeFragment"
+    }
+   ]
+  },
+  "playback_settings": {
+   "tag": "PreferenceScreen",
+   "title": "Playback settings",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "playback_hdmi_selfadaption",
+     "title": "HDMI self-adaption",
+     "fragment": "com.droidlogic.tv.settings.HdmiSelfAdaptionFragment"
+    }
+   ]
+  },
+  "pq_pictrue_mode": {
+   "tag": "PreferenceScreen",
+   "title": "Picture",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "pq_pictrue_mode",
+     "title": "Picture Mode",
+     "summary": "%s",
+     "entries": "(array) size=6 [\"standard\", \"vivid\", \"soft\", \"sport\", \"movie\", \"user\"]",
+     "entryValues": "(array) size=6 [\"standard\", \"vivid\", \"soft\", \"sport\", \"movie\", \"user\"]"
+    },
+    {
+     "tag": "Preference",
+     "key": "pq_custom",
+     "title": "Custom Settings",
+     "fragment": "com.droidlogic.tv.settings.pqsettings.AdjustValueFragment"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "pq_color_temprature",
+     "title": "Color Temprature",
+     "summary": "%s",
+     "entries": "(array) size=3 [\"standard\", \"warm\", \"cool\"]",
+     "entryValues": "(array) size=3 [\"0\", \"1\", \"2\"]"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "pq_aspect_ratio",
+     "title": "Aspect Ratio",
+     "summary": "%s",
+     "entries": "(array) size=4 [\"auto\", \"4 : 3\", \"panorama\", \"full screen\"]",
+     "entryValues": "(array) size=4 [\"0\", \"1\", \"2\", \"3\"]"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "pq_dnr",
+     "title": "DNR",
+     "summary": "%s",
+     "entries": "(array) size=5 [\"off\", \"low\", \"medium\", \"high\", \"auto\"]",
+     "entryValues": "(array) size=5 [\"0\", \"1\", \"2\", \"3\", \"4\"]"
+    },
+    {
+     "tag": "Preference",
+     "key": "pq_backlight",
+     "title": "Backlight",
+     "summary": "%s",
+     "fragment": "com.droidlogic.tv.settings.pqsettings.AdjustBaclLightFragment"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "pq_hdmi_color_range",
+     "title": "Hdmi Color Range Mode",
+     "summary": "%s",
+     "entries": "(array) size=3 [\"auto\", \"full\", \"limit\"]",
+     "entryValues": "(array) size=3 [\"0\", \"1\", \"2\"]"
+    }
+   ]
+  },
+  "screen_resolution": {
+   "tag": "PreferenceScreen",
+   "title": "Screen resolution",
+   "children": [
+    {
+     "tag": "SwitchPreference",
+     "key": "best_resolution",
+     "title": "Auto switch to best resolution"
+    },
+    {
+     "tag": "Preference",
+     "key": "displaymode_setting",
+     "title": "Display Mode",
+     "fragment": "com.droidlogic.tv.settings.display.outputmode.OutputmodeFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "colordepth_setting",
+     "title": "Color Depth Settings",
+     "fragment": "com.droidlogic.tv.settings.display.outputmode.ColorDepthFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "colorspace_setting",
+     "title": "Color Space Settings",
+     "fragment": "com.droidlogic.tv.settings.display.outputmode.ColorAttributeFragment"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "best_dolbyvision",
+     "title": "Auto switch to best dolby vision"
+    },
+    {
+     "tag": "Preference",
+     "key": "dolby_vision",
+     "title": "Dolby Vision",
+     "fragment": "com.droidlogic.tv.settings.display.dolbyvision.DolbyVisionSettingFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "hdr_policy",
+     "title": "HDR policy",
+     "fragment": "com.droidlogic.tv.settings.display.dolbyvision.HdrPolicyFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "dolby_vision_graphics_priority",
+     "title": "Dolby Vision Graphics Priority",
+     "fragment": "com.droidlogic.tv.settings.display.dolbyvision.GraphicsPrioritySettingFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "hdr_priority",
+     "title": "HDR Priority",
+     "fragment": "com.droidlogic.tv.settings.display.dolbyvision.HdrPriorityFragment"
+    }
+   ]
+  },
+  "sound": {
+   "tag": "PreferenceScreen",
+   "title": "Audio Output",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "drc_mode",
+     "title": "Dolby sounds",
+     "summary": "%s",
+     "entries": "(array) size=3 [\"OFF\", \"LINE\", \"RF\"]",
+     "entryValues": "(array) size=3 [\"off\", \"line\", \"rf\"]"
+    },
+    {
+     "tag": "Preference",
+     "key": "dolby_audio_processing",
+     "title": "Dolby Audio Effect",
+     "fragment": "com.droidlogic.tv.settings.DolbyAudioEffectFragment"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "audio_mixing",
+     "title": "Audio Mixing"
+    },
+    {
+     "tag": "SeekBarPreference",
+     "key": "arc_latency",
+     "title": "HDMI/ARC latency"
+    },
+    {
+     "tag": "SeekBarPreference",
+     "key": "key_audio_output_latency",
+     "title": "Audio Output Latency"
+    },
+    {
+     "tag": "PreferenceCategory",
+     "key": "surround_sound_category",
+     "title": "Digital Audio Format",
+     "children": [
+      {
+       "tag": "ListPreference",
+       "key": "digital_sound",
+       "title": "Digital Audio Format",
+       "summary": "%s"
+      }
+     ]
+    },
+    {
+     "tag": "ListPreference",
+     "key": "dtsdrc_mode",
+     "title": "Dts sounds",
+     "summary": "%s",
+     "entries": "(array) size=11 [\"0\", \"10%\", \"20%\", \"30%\", \"40%\", \"50%\", \"60%\", \"70%\", \"80%\", \"90%\", \"100%\"]",
+     "entryValues": "(array) size=11 [\"0\", \"10\", \"20\", \"30\", \"40\", \"50\", \"60\", \"70\", \"80\", \"90\", \"100\"]"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "dtsdrc_custom_mode",
+     "title": "Dts sounds",
+     "summary": "%s",
+     "entries": "(array) size=2 [\"0\", \"100%\"]",
+     "entryValues": "(array) size=2 [\"0\", \"100\"]"
+    },
+    {
+     "tag": "SwitchPreference",
+     "key": "ad_surport",
+     "title": "Associate Audio"
+    }
+   ]
+  },
+  "tv_hdmi_switch": {
+   "tag": "PreferenceScreen",
+   "title": "HDMI 2.0",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "tv_hdmi1_switch",
+     "title": "HDMI1",
+     "summary": "%s"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "tv_hdmi2_switch",
+     "title": "HDMI2",
+     "summary": "%s"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "tv_hdmi3_switch",
+     "title": "HDMI3",
+     "summary": "%s"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "tv_hdmi4_switch",
+     "title": "HDMI4",
+     "summary": "%s"
+    }
+   ]
+  },
+  "tv_option": {
+   "tag": "PreferenceScreen",
+   "title": "TV",
+   "children": [
+    {
+     "tag": "Preference",
+     "key": "tv_sound",
+     "title": "Sound"
+    },
+    {
+     "tag": "Preference",
+     "key": "settings_mode",
+     "title": "Settings",
+     "fragment": "com.droidlogic.tv.settings.tvoption.SettingsModeFragment"
+    }
+   ]
+  },
+  "tv_settings_mode": {
+   "tag": "PreferenceScreen",
+   "title": "Settings",
+   "children": [
+    {
+     "tag": "ListPreference",
+     "key": "tv_startup_setting",
+     "title": "Startup Setting",
+     "summary": "%s",
+     "entries": "(array) size=2 [\"Launcher\", \"TV\"]",
+     "entryValues": "(array) size=2 [\"0\", \"1\"]"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "tv_dynamic_backlight",
+     "title": "Dynamic BackLight",
+     "summary": "%s"
+    },
+    {
+     "tag": "ListPreference",
+     "key": "tv_audio_ad_switch",
+     "title": "Audio AD Switch",
+     "summary": "%s"
+    },
+    {
+     "tag": "Preference",
+     "key": "multi_settings",
+     "title": "Audio AD Mix Level",
+     "fragment": "com.droidlogic.tv.settings.tvoption.TvOptionSettingSeekBarFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "tv_restore_factory",
+     "title": "TV Restore Factory"
+    },
+    {
+     "tag": "Preference",
+     "key": "tv_fbc_upgrade",
+     "title": "FBC Upgrade"
+    },
+    {
+     "tag": "Preference",
+     "key": "tv_hdmi_switch",
+     "title": "HDMI 2.0",
+     "fragment": "com.droidlogic.tv.settings.tvoption.Hdmi20SwitchFragment"
+    },
+    {
+     "tag": "Preference",
+     "key": "hdmicec",
+     "title": "HDMI CEC",
+     "fragment": "com.droidlogic.tv.settings.tvoption.HdmiCecFragment"
+    }
+   ]
+  }
+ },
+ "com.droidlogic.FileBrower": {},
+ "com.droidlogic.videoplayer": {},
+ "com.droidlogic.otaupgrade": {},
+ "com.droidlogic": {}
+}

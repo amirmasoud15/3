@@ -1,0 +1,1856 @@
+{
+ "scope": "Static, read-only UI audit. No device was tested and nothing was flashed.",
+ "images": {
+  "system.img": {
+   "superblock": {
+    "Filesystem volume name": "system",
+    "Last mounted on": "/system",
+    "Filesystem features": "ext_attr resize_inode dir_index filetype extent flex_bg sparse_super large_file huge_file uninit_bg dir_nlink extra_isize",
+    "Filesystem state": "clean",
+    "Inode count": "98304",
+    "Block count": "393216",
+    "Free blocks": "47148",
+    "Free inodes": "95813",
+    "Block size": "4096",
+    "Filesystem created": "Wed Dec 31 16:00:00 2008",
+    "Last mount time": "Wed Jan  1 00:00:19 2020",
+    "Last write time": "Wed Dec 31 16:00:00 2008"
+   },
+   "usage": {
+    "preinstall": {
+     "bytes": 357391709,
+     "files": 6
+    },
+    "app": {
+     "bytes": 309813399,
+     "files": 68
+    },
+    "lib": {
+     "bytes": 215597313,
+     "files": 702
+    },
+    "priv-app": {
+     "bytes": 176166508,
+     "files": 88
+    },
+    "framework": {
+     "bytes": 151788210,
+     "files": 170
+    },
+    "fonts": {
+     "bytes": 71273940,
+     "files": 232
+    },
+    "usr": {
+     "bytes": 41463961,
+     "files": 126
+    },
+    "media": {
+     "bytes": 31640406,
+     "files": 221
+    },
+    "bin": {
+     "bytes": 18985822,
+     "files": 162
+    },
+    "etc": {
+     "bytes": 4122663,
+     "files": 259
+    },
+    "xbin": {
+     "bytes": 4121772,
+     "files": 26
+    },
+    "(root files)": {
+     "bytes": 3939520,
+     "files": 3
+    },
+    "fake-libs": {
+     "bytes": 15112,
+     "files": 1
+    }
+   },
+   "largest_files": [
+    {
+     "path": "/app/Chrome/Chrome.apk",
+     "bytes": 221320872
+    },
+    {
+     "path": "/preinstall/Netflix_9.21.apk",
+     "bytes": 156325185
+    },
+    {
+     "path": "/preinstall/AirScreen2.14.1.apk",
+     "bytes": 83174591
+    },
+    {
+     "path": "/preinstall/primevideo3.0.410.457_32.apk",
+     "bytes": 56714448
+    },
+    {
+     "path": "/app/YouTubeLeanback/YouTubeLeanback.apk",
+     "bytes": 42932816
+    },
+    {
+     "path": "/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk",
+     "bytes": 38241259
+    },
+    {
+     "path": "/priv-app/Tubesky/Tubesky.apk",
+     "bytes": 33066806
+    },
+    {
+     "path": "/framework/framework-res.apk",
+     "bytes": 32925355
+    },
+    {
+     "path": "/preinstall/katniss.apk",
+     "bytes": 28859021
+    },
+    {
+     "path": "/fonts/NotoSerifCJK-Regular.ttc",
+     "bytes": 24757472
+    },
+    {
+     "path": "/usr/icu/icudt60l.dat",
+     "bytes": 24075152
+    },
+    {
+     "path": "/framework/oat/arm/services.odex",
+     "bytes": 21074176
+    },
+    {
+     "path": "/framework/boot-framework.vdex",
+     "bytes": 20641572
+    },
+    {
+     "path": "/preinstall/APKPure3.20.49.apk",
+     "bytes": 20372052
+    },
+    {
+     "path": "/priv-app/BtyFirst/BtyFirst.apk",
+     "bytes": 20296331
+    },
+    {
+     "path": "/fonts/NotoSansCJK-Regular.ttc",
+     "bytes": 18674044
+    },
+    {
+     "path": "/app/LatinIME/LatinIME.apk",
+     "bytes": 18257098
+    },
+    {
+     "path": "/priv-app/SystemUI/SystemUI.apk",
+     "bytes": 18188685
+    },
+    {
+     "path": "/usr/Aging_Test_Video.mp4",
+     "bytes": 15325977
+    },
+    {
+     "path": "/priv-app/TvSettings/TvSettings.apk",
+     "bytes": 13958891
+    },
+    {
+     "path": "/framework/arm/boot-framework.oat",
+     "bytes": 13146256
+    },
+    {
+     "path": "/lib/libLLVM_android.so",
+     "bytes": 13040320
+    },
+    {
+     "path": "/lib/libamffmpeg.so",
+     "bytes": 12648444
+    },
+    {
+     "path": "/preinstall/aptoidetv.apk",
+     "bytes": 11946412
+    },
+    {
+     "path": "/media/boxtestool.mp4",
+     "bytes": 10006389
+    }
+   ],
+   "file_count": 2064,
+   "symlink_count": 199,
+   "bytes": 1610612736,
+   "sha256": "b35290109fc577760f1f7f812145b67a2c57d981ffa8c066bdc4a584e06c374d"
+  },
+  "vendor.img": {
+   "superblock": {
+    "Filesystem volume name": "vendor",
+    "Last mounted on": "<not available>",
+    "Filesystem features": "ext_attr resize_inode dir_index filetype extent flex_bg sparse_super large_file huge_file uninit_bg dir_nlink extra_isize",
+    "Filesystem state": "clean",
+    "Inode count": "81984",
+    "Block count": "81920",
+    "Free blocks": "6559",
+    "Free inodes": "80885",
+    "Block size": "4096",
+    "Filesystem created": "Wed Dec 31 16:00:00 2008",
+    "Last mount time": "n/a",
+    "Last write time": "Wed Dec 31 16:00:00 2008"
+   },
+   "usage": {
+    "lib": {
+     "bytes": 153421473,
+     "files": 224
+    },
+    "preinstall": {
+     "bytes": 84256582,
+     "files": 2
+    },
+    "etc": {
+     "bytes": 28655631,
+     "files": 260
+    },
+    "app": {
+     "bytes": 14165690,
+     "files": 4
+    },
+    "bin": {
+     "bytes": 8831288,
+     "files": 52
+    },
+    "firmware": {
+     "bytes": 2894989,
+     "files": 57
+    },
+    "xbin": {
+     "bytes": 763844,
+     "files": 2
+    },
+    "framework": {
+     "bytes": 302570,
+     "files": 2
+    },
+    "usr": {
+     "bytes": 27131,
+     "files": 12
+    },
+    "(root files)": {
+     "bytes": 8910,
+     "files": 3
+    },
+    "package_config": {
+     "bytes": 2786,
+     "files": 1
+    }
+   },
+   "largest_files": [
+    {
+     "path": "/preinstall/chrome.apk",
+     "bytes": 66217371
+    },
+    {
+     "path": "/preinstall/YoutubeTv.apk",
+     "bytes": 18039211
+    },
+    {
+     "path": "/lib/libamffmpeg.vendor.so",
+     "bytes": 12648076
+    },
+    {
+     "path": "/app/VideoPlayer/VideoPlayer.apk",
+     "bytes": 9981111
+    },
+    {
+     "path": "/lib/modules/ssv6x5x.ko",
+     "bytes": 8048272
+    },
+    {
+     "path": "/lib/modules/sprdwl_ng.ko",
+     "bytes": 7724300
+    },
+    {
+     "path": "/lib/modules/wlan_6174.ko",
+     "bytes": 5763060
+    },
+    {
+     "path": "/lib/modules/wlan_9379.ko",
+     "bytes": 5564676
+    },
+    {
+     "path": "/lib/modules/wlan_9377.ko",
+     "bytes": 5558872
+    },
+    {
+     "path": "/lib/modules/ssv6051.ko",
+     "bytes": 5196612
+    },
+    {
+     "path": "/lib/modules/uwe5621_bsp_sdio.ko",
+     "bytes": 4495664
+    },
+    {
+     "path": "/lib/modules/8822bs.ko",
+     "bytes": 4423592
+    },
+    {
+     "path": "/lib/modules/8822bu.ko",
+     "bytes": 4017252
+    },
+    {
+     "path": "/lib/modules/8822cs.ko",
+     "bytes": 3839600
+    },
+    {
+     "path": "/app/DroidTvSettings/DroidTvSettings.apk",
+     "bytes": 3586057
+    },
+    {
+     "path": "/lib/modules/8821cu.ko",
+     "bytes": 3445664
+    },
+    {
+     "path": "/lib/libwvhidl.so",
+     "bytes": 3288932
+    },
+    {
+     "path": "/lib/modules/8821cs.ko",
+     "bytes": 3213408
+    },
+    {
+     "path": "/lib/modules/8821au.ko",
+     "bytes": 3187212
+    },
+    {
+     "path": "/lib/modules/wlan_mt7663_sdio.ko",
+     "bytes": 2882876
+    },
+    {
+     "path": "/bin/oemcrypto_test_aml",
+     "bytes": 2638932
+    },
+    {
+     "path": "/lib/modules/8723bs.ko",
+     "bytes": 2588160
+    },
+    {
+     "path": "/lib/modules/8723ds.ko",
+     "bytes": 2555936
+    },
+    {
+     "path": "/lib/modules/8723du.ko",
+     "bytes": 2551420
+    },
+    {
+     "path": "/lib/modules/8723bu.ko",
+     "bytes": 2537800
+    }
+   ],
+   "file_count": 619,
+   "symlink_count": 398,
+   "bytes": 335544320,
+   "sha256": "fb80ba461bf2a2b114187a5d6f149964f9c6efa0621d9138dc5516f283b07cbc"
+  },
+  "product.img": {
+   "superblock": {
+    "Filesystem volume name": "product",
+    "Last mounted on": "<not available>",
+    "Filesystem features": "ext_attr resize_inode dir_index filetype extent flex_bg sparse_super large_file huge_file uninit_bg dir_nlink extra_isize",
+    "Filesystem state": "clean",
+    "Inode count": "32768",
+    "Block count": "32768",
+    "Free blocks": "17029",
+    "Free inodes": "32741",
+    "Block size": "4096",
+    "Filesystem created": "Wed Dec 31 16:00:00 2008",
+    "Last mount time": "n/a",
+    "Last write time": "Wed Dec 31 16:00:00 2008"
+   },
+   "usage": {
+    "app": {
+     "bytes": 59642567,
+     "files": 2
+    },
+    "priv-app": {
+     "bytes": 328471,
+     "files": 1
+    },
+    "lib": {
+     "bytes": 111548,
+     "files": 2
+    },
+    "media": {
+     "bytes": 16130,
+     "files": 1
+    },
+    "(root files)": {
+     "bytes": 219,
+     "files": 1
+    }
+   },
+   "largest_files": [
+    {
+     "path": "/app/webview/webview.apk",
+     "bytes": 59451579
+    },
+    {
+     "path": "/priv-app/droidlogic-res/droidlogic-res.apk",
+     "bytes": 328471
+    },
+    {
+     "path": "/app/OTAUpgrade/OTAUpgrade.apk",
+     "bytes": 190988
+    },
+    {
+     "path": "/lib/libamavutils.so",
+     "bytes": 87320
+    },
+    {
+     "path": "/lib/libsurfaceoverlay_jni.so",
+     "bytes": 24228
+    },
+    {
+     "path": "/media/audio/alarms/Alarm_Beep_01.ogg",
+     "bytes": 16130
+    },
+    {
+     "path": "/build.prop",
+     "bytes": 219
+    }
+   ],
+   "file_count": 7,
+   "symlink_count": 0,
+   "bytes": 134217728,
+   "sha256": "bcfea6611a35681c8ad33226d580bb5c72f769dbd531510f25fe8d499531a4a9"
+  },
+  "odm.img": {
+   "superblock": {
+    "Filesystem volume name": "odm",
+    "Last mounted on": "<not available>",
+    "Filesystem features": "ext_attr resize_inode dir_index filetype extent flex_bg sparse_super large_file huge_file uninit_bg dir_nlink extra_isize",
+    "Filesystem state": "clean",
+    "Inode count": "32768",
+    "Block count": "32768",
+    "Free blocks": "31612",
+    "Free inodes": "32751",
+    "Block size": "4096",
+    "Filesystem created": "Wed Dec 31 16:00:00 2008",
+    "Last mount time": "n/a",
+    "Last write time": "Wed Dec 31 16:00:00 2008"
+   },
+   "usage": {
+    "etc": {
+     "bytes": 419403,
+     "files": 4
+    }
+   },
+   "largest_files": [
+    {
+     "path": "/etc/selinux/precompiled_sepolicy",
+     "bytes": 419258
+    },
+    {
+     "path": "/etc/fs_config_files",
+     "bytes": 80
+    },
+    {
+     "path": "/etc/selinux/precompiled_sepolicy.plat_and_mapping.sha256",
+     "bytes": 65
+    },
+    {
+     "path": "/etc/fs_config_dirs",
+     "bytes": 0
+    }
+   ],
+   "file_count": 4,
+   "symlink_count": 0,
+   "bytes": 134217728,
+   "sha256": "a3860c5b69f13f1459502461f246a1a8b4f7efc269b534966e7209dca8a29b34"
+  }
+ },
+ "properties": {
+  "system.img:/build.prop": {
+   "published": {
+    "identity": {
+     "ro.build.id": "PPR1.180610.011",
+     "ro.build.version.incremental": "20250925",
+     "ro.build.version.sdk": "28",
+     "ro.build.version.preview_sdk": "0",
+     "ro.build.version.codename": "REL",
+     "ro.build.version.all_codenames": "REL",
+     "ro.build.version.release": "14",
+     "ro.build.version.security_patch": "2024-06-05",
+     "ro.build.version.base_os": "",
+     "ro.build.version.min_supported_target_sdk": "17",
+     "ro.build.date": "Thu Sep 25 10:06:23 CST 2025",
+     "ro.build.date.utc": "1758765983",
+     "ro.build.type": "userdebug",
+     "ro.build.tags": "test-keys",
+     "ro.build.flavor": "p291-userdebug",
+     "ro.product.model": "AndroidTV_14",
+     "ro.product.brand": "AndroidTV_14",
+     "ro.product.name": "AndroidTV_14",
+     "ro.product.device": "AndroidTV_14",
+     "ro.product.cpu.abi": "armeabi-v7a",
+     "ro.product.cpu.abi2": "armeabi",
+     "ro.product.cpu.abilist": "armeabi-v7a,armeabi",
+     "ro.product.cpu.abilist32": "armeabi-v7a,armeabi",
+     "ro.product.cpu.abilist64": "",
+     "ro.product.manufacturer": "Amlogic",
+     "ro.build.product": "AndroidTV_14",
+     "ro.build.description": "AndroidTV_14_11.0_20250925",
+     "ro.build.fingerprint": "Amlogic/u211/u211:9/PPR1.180610.011/20250925:userdebug/test-keys",
+     "ro.treble.enabled": "true",
+     "ro.build.expect.bootloader": "01.01.180822.145544"
+    },
+    "display": {
+     "ro.build.display.id": "AZX.V04.20250925.1006"
+    },
+    "locale": {
+     "ro.product.locale": "en-US"
+    },
+    "ui": {
+     "ro.build.characteristics": "mbx,nosdcard"
+    }
+   },
+   "names_only": [
+    "dalvik.vm.isa.arm.features",
+    "dalvik.vm.isa.arm.variant",
+    "dalvik.vm.lockprof.threshold",
+    "dalvik.vm.stack-trace-dir",
+    "net.bt.name",
+    "persist.sys.dalvik.vm.lib.2",
+    "ro.art.hiddenapi.warning",
+    "ro.bionic.ld.warning",
+    "ro.build.host",
+    "ro.build.system_root_image",
+    "ro.build.user",
+    "ro.expect.recovery_id",
+    "ro.fota.device",
+    "ro.fota.oem",
+    "ro.fota.platform",
+    "ro.fota.product.id",
+    "ro.fota.type",
+    "ro.fota.version",
+    "ro.product.user_model",
+    "ro.wifi.channels"
+   ],
+   "redacted_keys": [
+    "ro.fota.secret.id"
+   ]
+  },
+  "system.img:/etc/prop.default": {
+   "published": {
+    "identity": {
+     "ro.secure": "1",
+     "ro.debuggable": "1"
+    },
+    "rendering": {
+     "dalvik.vm.image-dex2oat-Xms": "64m",
+     "dalvik.vm.image-dex2oat-Xmx": "64m",
+     "dalvik.vm.dex2oat-Xms": "64m",
+     "dalvik.vm.dex2oat-Xmx": "512m",
+     "dalvik.vm.usejit": "true",
+     "dalvik.vm.usejitprofiles": "true",
+     "dalvik.vm.dex2oat-minidebuginfo": "true"
+    }
+   },
+   "names_only": [
+    "dalvik.vm.appimageformat",
+    "dalvik.vm.dexopt.secondary",
+    "debug.atrace.tags.enableflags",
+    "persist.sys.usb.config",
+    "pm.dexopt.ab-ota",
+    "pm.dexopt.bg-dexopt",
+    "pm.dexopt.boot",
+    "pm.dexopt.first-boot",
+    "pm.dexopt.inactive",
+    "pm.dexopt.install",
+    "pm.dexopt.shared",
+    "ro.actionable_compatible_property.enabled",
+    "ro.allow.mock.location",
+    "ro.bootimage.build.date",
+    "ro.bootimage.build.date.utc",
+    "ro.bootimage.build.fingerprint",
+    "security.perf_harden",
+    "tombstoned.max_tombstone_count"
+   ],
+   "redacted_keys": []
+  },
+  "vendor.img:/build.prop": {
+   "published": {
+    "identity": {
+     "ro.product.first_api_level": "28",
+     "ro.vendor.build.date": "Thu Sep 25 10:06:23 CST 2025",
+     "ro.vendor.build.date.utc": "1758765983",
+     "ro.vendor.build.fingerprint": "Amlogic/u211/u211:9/PPR1.180610.011/20250925:userdebug/test-keys",
+     "ro.vendor.product.cpu.abilist": "armeabi-v7a,armeabi",
+     "ro.vendor.product.cpu.abilist32": "armeabi-v7a,armeabi",
+     "ro.vendor.product.cpu.abilist64": "",
+     "ro.product.board": "p291",
+     "ro.board.platform": "p291",
+     "ro.adb.secure": "0",
+     "ro.vendor.vndk.version": "26.1.0"
+    },
+    "display": {
+     "ro.vendor.platform.has.realoutputmode": "true",
+     "ro.vendor.platform.need.display.hdmicec": "true",
+     "ro.vendor.platform.support.dolbyvision": "true",
+     "ro.vendor.platform.support.dolby": "true",
+     "media.support.dolbyvision": "true",
+     "ro.vendor.sdr2hdr.enable": "true",
+     "ro.vendor.platform.hdmi.device_type": "4",
+     "media.omx.display_mode": "3",
+     "media.sf.omxvideo-optmize": "1",
+     "debug.sf.disable_backpressure": "1",
+     "debug.sf.latch_unsignaled": "1",
+     "persist.sys.media.avsync": "true",
+     "ro.sf.disable_triple_buffer": "1",
+     "ro.hdmi.device_type": "4",
+     "ro.hdmi.set_menu_language": "false",
+     "persist.sys.hdmi.keep_awake": "false",
+     "persist.sys.app.rotation": "force_land",
+     "ro.sf.lcd_density": "213",
+     "ro.opengles.version": "131072"
+    },
+    "ui": {
+     "service.bootvideo": "1",
+     "ro.config.media_vol_default": "8",
+     "ro.config.alarm_vol_default": "2",
+     "ro.config.system_vol_steps": "2",
+     "ro.config.ringtone": "Ring_Synth_04.ogg",
+     "ro.config.notification_sound": "pixiedust.ogg",
+     "persist.vendor.media.bootvideo": "0050",
+     "persist.sys.bootvideo_vol": "100",
+     "first.btremote.flag": "0"
+    },
+    "rendering": {
+     "ro.config.low_ram": "true",
+     "dalvik.vm.heapgrowthlimit": "256m",
+     "dalvik.vm.heapstartsize": "50m",
+     "dalvik.vm.heapsize": "512m",
+     "dalvik.vm.heaptargetutilization": "0.75",
+     "dalvik.vm.heapminfree": "512k",
+     "dalvik.vm.heapmaxfree": "8m",
+     "debug.hwui.use_buffer_age": "false"
+    }
+   },
+   "names_only": [
+    "aaudio.mmap_policy",
+    "bluetooth.enable_timeout_ms",
+    "camera.disable_zsl_mode",
+    "config.disable_bluetooth",
+    "drm.service.enable",
+    "drm.service.enabled",
+    "media.amlogicplayer.enable",
+    "media.amplayer.displast_frame",
+    "media.arm.audio.decoder",
+    "media.libplayer.modules",
+    "net.tethering.noprovisioning",
+    "persist.bluetooth.btsnoopsize",
+    "persist.bluetooth.rtkcoex",
+    "persist.f10.packageName",
+    "persist.f7.packageName",
+    "persist.f8.packageName",
+    "persist.f9.className",
+    "persist.f9.packageName",
+    "persist.sys.disable_rescue",
+    "persist.sys.hide.bluetoothui",
+    "persist.sys.strictmode.disable",
+    "persist.sys.strictmode.visual",
+    "persist.vendor.adb.enable",
+    "persist.vendor.bt_vendor",
+    "poweroff.doubleclick",
+    "qcom.bluetooth.soc",
+    "ro.af.client_heap_size_kbyte",
+    "ro.audio.mapvalue",
+    "ro.boot.fake_battery",
+    "ro.carrier",
+    "ro.crypto.volume.filenames_mode",
+    "ro.dalvik.vm.native.bridge",
+    "ro.media.camera_preview.limitedrate",
+    "ro.media.camera_preview.maxsize",
+    "ro.media.camera_preview.usemjpeg",
+    "ro.media.camera_usb.faceback",
+    "ro.media.maxmem",
+    "ro.migukaraok",
+    "ro.net.pppoe",
+    "ro.product.vendor.brand",
+    "ro.product.vendor.device",
+    "ro.product.vendor.manufacturer",
+    "ro.product.vendor.model",
+    "ro.product.vendor.name",
+    "ro.radio.noril",
+    "ro.vendor.app.optimization",
+    "ro.vendor.autoconnectbt.btclass",
+    "ro.vendor.autoconnectbt.isneed",
+    "ro.vendor.autoconnectbt.macprefix",
+    "ro.vendor.autoconnectbt.nameprefix",
+    "ro.vendor.autoconnectbt.rssilimit",
+    "ro.vendor.build.security_patch",
+    "ro.vendor.low_power_default_color",
+    "ro.vendor.platform.default_color",
+    "ro.vendor.platform.disable.audiorawout",
+    "ro.vendor.platform.has.mbxuimode",
+    "ro.vendor.platform.is.tv",
+    "ro.vendor.platform.omx",
+    "ro.vendor.platform.support.dts",
+    "ro.vendor.platform.support.network_led",
+    "ro.vendor.platform.usehwmjpeg",
+    "service.adb.root",
+    "service.adb.tcp.port",
+    "ubootenv.var.colorattribute",
+    "ubootenv.var.is.bestmode",
+    "vendor.afbcd.enable",
+    "wc_transport.soc_initialized",
+    "wifi.direct.interface",
+    "wifi.interface"
+   ],
+   "redacted_keys": []
+  },
+  "vendor.img:/default.prop": {
+   "published": {
+    "identity": {
+     "ro.vndk.version": "28",
+     "ro.zygote": "zygote32"
+    }
+   },
+   "names_only": [
+    "log.tag.stats_log",
+    "ro.logd.size.stats"
+   ],
+   "redacted_keys": []
+  },
+  "product.img:/build.prop": {
+   "published": {
+    "identity": {
+     "ro.product.build.date": "Thu Sep 25 10:06:23 CST 2025",
+     "ro.product.build.date.utc": "1758765983",
+     "ro.product.build.fingerprint": "Amlogic/u211/u211:9/PPR1.180610.011/20250925:userdebug/test-keys"
+    }
+   },
+   "names_only": [],
+   "redacted_keys": []
+  }
+ },
+ "display": {
+  "declared_density": [
+   213
+  ],
+  "assumed_panel": "1920x1080",
+  "density_used": 213,
+  "dp_width": 1442,
+  "dp_height": 811,
+  "smallest_width_dp": 811,
+  "size_class": "xlarge"
+ },
+ "framework": {
+  "sha256": "841c2279b1c8c9a2ddffba6a392aa972274fa0a1d9303404f903b91c5c34a4f4",
+  "resource_counts": {
+   "anim": 183,
+   "animator": 12,
+   "array": 121,
+   "attr": 1385,
+   "attr-private": 240,
+   "bool": 247,
+   "color": 372,
+   "dimen": 473,
+   "drawable": 2207,
+   "fraction": 12,
+   "id": 1241,
+   "integer": 254,
+   "interpolator": 47,
+   "layout": 296,
+   "menu": 3,
+   "mipmap": 4,
+   "plurals": 35,
+   "raw": 6,
+   "string": 1792,
+   "style": 1267,
+   "transition": 10,
+   "xml": 22
+  },
+  "aosp_resource_counts": {
+   "anim": 183,
+   "animator": 12,
+   "array": 123,
+   "attr": 1385,
+   "attr-private": 240,
+   "bool": 253,
+   "color": 372,
+   "dimen": 474,
+   "drawable": 2207,
+   "fraction": 12,
+   "id": 1239,
+   "integer": 258,
+   "interpolator": 47,
+   "layout": 296,
+   "menu": 3,
+   "mipmap": 4,
+   "plurals": 35,
+   "raw": 6,
+   "string": 1796,
+   "style": 1267,
+   "transition": 10,
+   "xml": 22
+  },
+  "removed": [
+   "bool/config_battery_percentage_setting_available",
+   "bool/config_dozeAlwaysOnEnabled",
+   "bool/config_pinnerHomeApp",
+   "bool/config_tether_upstream_automatic",
+   "bool/config_wifi_framework_enable_body_proximity_sar_tx_power_limit",
+   "bool/config_wifi_framework_enable_sar_tx_power_limit",
+   "bool/config_wifi_framework_enable_soft_ap_sar_tx_power_limit",
+   "integer/config_wifi_framework_sar_free_space_event_id",
+   "integer/config_wifi_framework_sar_near_body_event_id",
+   "integer/config_wifi_framework_sar_near_hand_event_id",
+   "integer/config_wifi_framework_sar_near_head_event_id",
+   "dimen/password_keyboard_height",
+   "string/config_mainBuiltInDisplayCutoutRectApproximation",
+   "string/config_wifi_sar_sensor_type",
+   "string/wifi_softap_config_change",
+   "string/wifi_softap_config_change_detailed",
+   "string/wifi_softap_config_change_summary",
+   "array/config_disableApkUnlessMatchedSku_skus_list",
+   "array/config_disableApksUnlessMatchedSku_apk_list"
+  ],
+  "locales": {
+   "count": 93,
+   "strings": 1792,
+   "persian_strings": 1572,
+   "locales": [
+    "af",
+    "am",
+    "ar",
+    "ar-rEG",
+    "ar-rXB",
+    "az",
+    "bg",
+    "bn",
+    "ca",
+    "cs",
+    "da",
+    "de",
+    "el",
+    "en-rAU",
+    "en-rGB",
+    "en-rIN",
+    "en-rUS",
+    "en-rXA",
+    "es",
+    "es-rUS",
+    "et",
+    "eu",
+    "fa",
+    "fi",
+    "fi-rFI",
+    "fr",
+    "fr-rCA",
+    "gl",
+    "hi",
+    "hi-rIN",
+    "hr",
+    "hr-rHR",
+    "hu",
+    "hu-rHU",
+    "hy",
+    "in",
+    "in-rID",
+    "is",
+    "it",
+    "iw",
+    "ja",
+    "ka",
+    "kk",
+    "km",
+    "kn",
+    "ko",
+    "ky",
+    "lo",
+    "lt",
+    "lt-rLT",
+    "lv",
+    "lv-rLV",
+    "mk",
+    "ml",
+    "mn",
+    "mr",
+    "ms",
+    "my",
+    "nb",
+    "ne",
+    "nl",
+    "pl",
+    "pt",
+    "pt-rBR",
+    "pt-rPT",
+    "ro",
+    "ro-rRO",
+    "ru",
+    "si",
+    "sk",
+    "sk-rSK",
+    "sl",
+    "sl-rSI",
+    "sr",
+    "sr-rRS",
+    "sv",
+    "sw",
+    "ta",
+    "te",
+    "th",
+    "th-rTH",
+    "tl",
+    "tr",
+    "uk",
+    "uk-rUA",
+    "ur",
+    "uz",
+    "vi",
+    "vi-rVN",
+    "zh-rCN",
+    "zh-rHK",
+    "zh-rTW",
+    "zu"
+   ]
+  },
+  "stock_only_files": {
+   "drawable": [],
+   "layout": [],
+   "xml": [],
+   "raw": [],
+   "anim": []
+  }
+ },
+ "home_candidates": [
+  {
+   "package": "com.google.android.tvlauncher",
+   "path": "/priv-app/TVLauncher/TVLauncher.apk",
+   "component": "com.google.android.tvlauncher.MainActivity",
+   "priority": 2,
+   "enabled": "true",
+   "categories": [
+    "DEFAULT",
+    "HOME",
+    "MONKEY"
+   ]
+  },
+  {
+   "package": "com.android.tv.settings",
+   "path": "/priv-app/TvSettings/TvSettings.apk",
+   "component": ".system.FallbackHome",
+   "priority": -1000,
+   "enabled": "true",
+   "categories": [
+    "DEFAULT",
+    "HOME"
+   ]
+  }
+ ],
+ "roles": {
+  "accessibility": [
+   "com.hcy.remoteAceess"
+  ],
+  "boot_receiver": [
+   "com.abupdate.fota_demo_iot",
+   "com.android.gallery3d",
+   "com.android.inputmethod.latin",
+   "com.android.onetimeinitializer",
+   "com.android.packageinstaller",
+   "com.android.providers.calendar",
+   "com.android.providers.downloads",
+   "com.android.providers.media",
+   "com.android.providers.tv",
+   "com.android.smart.terminal",
+   "com.android.tv.settings",
+   "com.android.vending",
+   "com.droidlogic",
+   "com.droidlogic.otaupgrade",
+   "com.droidlogic.tv.settings",
+   "com.google.android.configupdater",
+   "com.google.android.gms",
+   "com.google.android.leanbacklauncher",
+   "com.google.android.leanbacklauncher.partnercustomizer",
+   "com.google.android.onetimeinitializer",
+   "com.google.android.partnersetup",
+   "com.google.android.syncadapters.contacts",
+   "com.google.android.tv.remote.service",
+   "com.google.android.tvlauncher",
+   "com.google.android.tvrecommendations",
+   "com.google.android.youtube.tv"
+  ],
+  "input_method": [
+   "com.android.inputmethod.latin",
+   "com.google.android.leanback.ime",
+   "com.google.android.tv.remote.service"
+  ],
+  "live_wallpaper": [
+   "com.google.android.landscape"
+  ],
+  "notification_listener": [
+   "com.google.android.tvrecommendations"
+  ],
+  "screensaver": [
+   "com.android.dreams.basic",
+   "com.android.systemui",
+   "com.google.android.backdrop"
+  ]
+ },
+ "boot_animations": {
+  "system.img:/media/bootanimation.zip": {
+   "bytes": 1799969,
+   "width": 512,
+   "height": 416,
+   "fps": 60,
+   "parts": [
+    {
+     "type": "c",
+     "count": 1,
+     "pause_frames": 0,
+     "path": "part0",
+     "frames": 1,
+     "seconds_per_pass": 0.02,
+     "extra": []
+    },
+    {
+     "type": "c",
+     "count": 1,
+     "pause_frames": 15,
+     "path": "part1",
+     "frames": 34,
+     "seconds_per_pass": 0.82,
+     "extra": []
+    },
+    {
+     "type": "c",
+     "count": 1,
+     "pause_frames": 0,
+     "path": "part2",
+     "frames": 39,
+     "seconds_per_pass": 0.65,
+     "extra": []
+    },
+    {
+     "type": "c",
+     "count": 1,
+     "pause_frames": 0,
+     "path": "part3",
+     "frames": 185,
+     "seconds_per_pass": 3.08,
+     "extra": []
+    },
+    {
+     "type": "p",
+     "count": 0,
+     "pause_frames": 0,
+     "path": "part4",
+     "frames": 102,
+     "seconds_per_pass": 1.7,
+     "extra": []
+    },
+    {
+     "type": "c",
+     "count": 1,
+     "pause_frames": 0,
+     "path": "part5",
+     "frames": 11,
+     "seconds_per_pass": 0.18,
+     "extra": []
+    }
+   ],
+   "compressed_entries": 0,
+   "audio": []
+  }
+ },
+ "media": {
+  "system.img:/media/bootanimation.zip": 1799969,
+  "system.img:/media/boxtest.mp4": 10006389,
+  "system.img:/media/boxtestool.mp4": 10006389,
+  "system.img:/media/tutorial-library-google.zip": 644440
+ },
+ "boot_media_elsewhere": {
+  "system.img:/media/boxtest.mp4": 10006389,
+  "system.img:/media/boxtestool.mp4": 10006389,
+  "system.img:/usr/Aging_Test_Video.mp4": 15325977,
+  "vendor.img:/etc/bootvideo.zip": 671474
+ },
+ "sounds": {
+  "alarms": 23,
+  "notifications": 75,
+  "ringtones": 102,
+  "ui": 17
+ },
+ "fonts": {
+  "files": 232,
+  "bytes": 71273940,
+  "arabic_script_files": [
+   "NotoNaskhArabic-Bold.ttf",
+   "NotoNaskhArabic-Regular.ttf",
+   "NotoNaskhArabicUI-Bold.ttf",
+   "NotoNaskhArabicUI-Regular.ttf",
+   "NotoSansOldNorthArabian-Regular.otf",
+   "NotoSansOldPersian-Regular.ttf",
+   "NotoSansOldSouthArabian-Regular.ttf"
+  ],
+  "all_files": [
+   "AndroidClock.ttf",
+   "CarroisGothicSC-Regular.ttf",
+   "ComingSoon.ttf",
+   "CutiveMono.ttf",
+   "DancingScript-Bold.ttf",
+   "DancingScript-Regular.ttf",
+   "DroidSansMono.ttf",
+   "NotoColorEmoji.ttf",
+   "NotoNaskhArabic-Bold.ttf",
+   "NotoNaskhArabic-Regular.ttf",
+   "NotoNaskhArabicUI-Bold.ttf",
+   "NotoNaskhArabicUI-Regular.ttf",
+   "NotoSansAdlam-Regular.ttf",
+   "NotoSansAhom-Regular.otf",
+   "NotoSansAnatolianHieroglyphs-Regular.otf",
+   "NotoSansArmenian-Bold.ttf",
+   "NotoSansArmenian-Regular.ttf",
+   "NotoSansAvestan-Regular.ttf",
+   "NotoSansBalinese-Regular.ttf",
+   "NotoSansBamum-Regular.ttf",
+   "NotoSansBassaVah-Regular.otf",
+   "NotoSansBatak-Regular.ttf",
+   "NotoSansBengali-Bold.ttf",
+   "NotoSansBengali-Regular.ttf",
+   "NotoSansBengaliUI-Bold.ttf",
+   "NotoSansBengaliUI-Regular.ttf",
+   "NotoSansBhaiksuki-Regular.otf",
+   "NotoSansBrahmi-Regular.ttf",
+   "NotoSansBuginese-Regular.ttf",
+   "NotoSansBuhid-Regular.ttf",
+   "NotoSansCJK-Regular.ttc",
+   "NotoSansCanadianAboriginal-Regular.ttf",
+   "NotoSansCarian-Regular.ttf",
+   "NotoSansChakma-Regular.ttf",
+   "NotoSansCham-Bold.ttf",
+   "NotoSansCham-Regular.ttf",
+   "NotoSansCherokee-Regular.ttf",
+   "NotoSansCoptic-Regular.ttf",
+   "NotoSansCuneiform-Regular.ttf",
+   "NotoSansCypriot-Regular.ttf",
+   "NotoSansDeseret-Regular.ttf",
+   "NotoSansDevanagari-Bold.ttf",
+   "NotoSansDevanagari-Regular.ttf",
+   "NotoSansDevanagariUI-Bold.ttf",
+   "NotoSansDevanagariUI-Regular.ttf",
+   "NotoSansEgyptianHieroglyphs-Regular.ttf",
+   "NotoSansElbasan-Regular.otf",
+   "NotoSansEthiopic-Bold.ttf",
+   "NotoSansEthiopic-Regular.ttf",
+   "NotoSansGeorgian-Bold.ttf",
+   "NotoSansGeorgian-Regular.ttf",
+   "NotoSansGlagolitic-Regular.ttf",
+   "NotoSansGothic-Regular.ttf",
+   "NotoSansGujarati-Bold.ttf",
+   "NotoSansGujarati-Regular.ttf",
+   "NotoSansGujaratiUI-Bold.ttf",
+   "NotoSansGujaratiUI-Regular.ttf",
+   "NotoSansGurmukhi-Bold.ttf",
+   "NotoSansGurmukhi-Regular.ttf",
+   "NotoSansGurmukhiUI-Bold.ttf",
+   "NotoSansGurmukhiUI-Regular.ttf",
+   "NotoSansHanunoo-Regular.ttf",
+   "NotoSansHatran-Regular.otf",
+   "NotoSansHebrew-Bold.ttf",
+   "NotoSansHebrew-Regular.ttf",
+   "NotoSansImperialAramaic-Regular.ttf",
+   "NotoSansInscriptionalPahlavi-Regular.ttf",
+   "NotoSansInscriptionalParthian-Regular.ttf",
+   "NotoSansJavanese-Regular.ttf",
+   "NotoSansKaithi-Regular.ttf",
+   "NotoSansKannada-Bold.ttf",
+   "NotoSansKannada-Regular.ttf",
+   "NotoSansKannadaUI-Bold.ttf",
+   "NotoSansKannadaUI-Regular.ttf",
+   "NotoSansKayahLi-Regular.ttf",
+   "NotoSansKharoshthi-Regular.ttf",
+   "NotoSansKhmer-VF.ttf",
+   "NotoSansKhmerUI-Bold.ttf",
+   "NotoSansKhmerUI-Regular.ttf",
+   "NotoSansLao-Bold.ttf",
+   "NotoSansLao-Regular.ttf",
+   "NotoSansLaoUI-Bold.ttf",
+   "NotoSansLaoUI-Regular.ttf",
+   "NotoSansLepcha-Regular.ttf",
+   "NotoSansLimbu-Regular.ttf",
+   "NotoSansLinearA-Regular.otf",
+   "NotoSansLinearB-Regular.ttf",
+   "NotoSansLisu-Regular.ttf",
+   "NotoSansLycian-Regular.ttf",
+   "NotoSansLydian-Regular.ttf",
+   "NotoSansMalayalam-Bold.ttf",
+   "NotoSansMalayalam-Regular.ttf",
+   "NotoSansMalayalamUI-Bold.ttf",
+   "NotoSansMalayalamUI-Regular.ttf",
+   "NotoSansMandaic-Regular.ttf",
+   "NotoSansManichaean-Regular.otf",
+   "NotoSansMarchen-Regular.otf",
+   "NotoSansMeeteiMayek-Regular.ttf",
+   "NotoSansMeroitic-Regular.otf",
+   "NotoSansMiao-Regular.otf",
+   "NotoSansMongolian-Regular.ttf",
+   "NotoSansMro-Regular.otf",
+   "NotoSansMultani-Regular.otf",
+   "NotoSansMyanmar-Bold.ttf",
+   "NotoSansMyanmar-Regular.ttf",
+   "NotoSansMyanmarUI-Bold.ttf",
+   "NotoSansMyanmarUI-Regular.ttf",
+   "NotoSansNKo-Regular.ttf",
+   "NotoSansNabataean-Regular.otf",
+   "NotoSansNewTaiLue-Regular.ttf",
+   "NotoSansNewa-Regular.otf",
+   "NotoSansOgham-Regular.ttf",
+   "NotoSansOlChiki-Regular.ttf",
+   "NotoSansOldItalic-Regular.ttf",
+   "NotoSansOldNorthArabian-Regular.otf",
+   "NotoSansOldPermic-Regular.otf",
+   "NotoSansOldPersian-Regular.ttf",
+   "NotoSansOldSouthArabian-Regular.ttf",
+   "NotoSansOldTurkic-Regular.ttf",
+   "NotoSansOriya-Bold.ttf",
+   "NotoSansOriya-Regular.ttf",
+   "NotoSansOriyaUI-Bold.ttf",
+   "NotoSansOriyaUI-Regular.ttf",
+   "NotoSansOsage-Regular.ttf",
+   "NotoSansOsmanya-Regular.ttf",
+   "NotoSansPahawhHmong-Regular.otf",
+   "NotoSansPalmyrene-Regular.otf",
+   "NotoSansPauCinHau-Regular.otf",
+   "NotoSansPhagsPa-Regular.ttf",
+   "NotoSansPhoenician-Regular.ttf",
+   "NotoSansRejang-Regular.ttf",
+   "NotoSansRunic-Regular.ttf",
+   "NotoSansSamaritan-Regular.ttf",
+   "NotoSansSaurashtra-Regular.ttf",
+   "NotoSansSharada-Regular.otf",
+   "NotoSansShavian-Regular.ttf",
+   "NotoSansSinhala-Bold.ttf",
+   "NotoSansSinhala-Regular.ttf",
+   "NotoSansSinhalaUI-Bold.otf",
+   "NotoSansSinhalaUI-Regular.otf",
+   "NotoSansSoraSompeng-Regular.otf",
+   "NotoSansSundanese-Regular.ttf",
+   "NotoSansSylotiNagri-Regular.ttf",
+   "NotoSansSymbols-Regular-Subsetted.ttf",
+   "NotoSansSymbols-Regular-Subsetted2.ttf",
+   "NotoSansSyriacEastern-Regular.ttf",
+   "NotoSansSyriacEstrangela-Regular.ttf",
+   "NotoSansSyriacWestern-Regular.ttf",
+   "NotoSansTagalog-Regular.ttf",
+   "NotoSansTagbanwa-Regular.ttf",
+   "NotoSansTaiLe-Regular.ttf",
+   "NotoSansTaiTham-Regular.ttf",
+   "NotoSansTaiViet-Regular.ttf",
+   "NotoSansTamil-Bold.ttf",
+   "NotoSansTamil-Regular.ttf",
+   "NotoSansTamilUI-Bold.ttf",
+   "NotoSansTamilUI-Regular.ttf",
+   "NotoSansTelugu-Bold.ttf",
+   "NotoSansTelugu-Regular.ttf",
+   "NotoSansTeluguUI-Bold.ttf",
+   "NotoSansTeluguUI-Regular.ttf",
+   "NotoSansThaana-Bold.ttf",
+   "NotoSansThaana-Regular.ttf",
+   "NotoSansThai-Bold.ttf",
+   "NotoSansThai-Regular.ttf",
+   "NotoSansThaiUI-Bold.ttf",
+   "NotoSansThaiUI-Regular.ttf",
+   "NotoSansTibetan-Bold.ttf",
+   "NotoSansTibetan-Regular.ttf",
+   "NotoSansTifinagh-Regular.ttf",
+   "NotoSansUgaritic-Regular.ttf",
+   "NotoSansVai-Regular.ttf",
+   "NotoSansYi-Regular.ttf",
+   "NotoSerif-Bold.ttf",
+   "NotoSerif-BoldItalic.ttf",
+   "NotoSerif-Italic.ttf",
+   "NotoSerif-Regular.ttf",
+   "NotoSerifArmenian-Bold.ttf",
+   "NotoSerifArmenian-Regular.ttf",
+   "NotoSerifBengali-Bold.ttf",
+   "NotoSerifBengali-Regular.ttf",
+   "NotoSerifCJK-Regular.ttc",
+   "NotoSerifDevanagari-Bold.ttf",
+   "NotoSerifDevanagari-Regular.ttf",
+   "NotoSerifEthiopic-Bold.otf",
+   "NotoSerifEthiopic-Regular.otf",
+   "NotoSerifGeorgian-Bold.ttf",
+   "NotoSerifGeorgian-Regular.ttf",
+   "NotoSerifGujarati-Bold.ttf",
+   "NotoSerifGujarati-Regular.ttf",
+   "NotoSerifGurmukhi-Bold.otf",
+   "NotoSerifGurmukhi-Regular.otf",
+   "NotoSerifHebrew-Bold.ttf",
+   "NotoSerifHebrew-Regular.ttf",
+   "NotoSerifKannada-Bold.ttf",
+   "NotoSerifKannada-Regular.ttf",
+   "NotoSerifKhmer-Bold.otf",
+   "NotoSerifKhmer-Regular.otf",
+   "NotoSerifLao-Bold.ttf",
+   "NotoSerifLao-Regular.ttf",
+   "NotoSerifMalayalam-Bold.ttf",
+   "NotoSerifMalayalam-Regular.ttf",
+   "NotoSerifMyanmar-Bold.otf",
+   "NotoSerifMyanmar-Regular.otf",
+   "NotoSerifSinhala-Bold.otf",
+   "NotoSerifSinhala-Regular.otf",
+   "NotoSerifTamil-Bold.ttf",
+   "NotoSerifTamil-Regular.ttf",
+   "NotoSerifTelugu-Bold.ttf",
+   "NotoSerifTelugu-Regular.ttf",
+   "NotoSerifThai-Bold.ttf",
+   "NotoSerifThai-Regular.ttf",
+   "Roboto-Black.ttf",
+   "Roboto-BlackItalic.ttf",
+   "Roboto-Bold.ttf",
+   "Roboto-BoldItalic.ttf",
+   "Roboto-Italic.ttf",
+   "Roboto-Light.ttf",
+   "Roboto-LightItalic.ttf",
+   "Roboto-Medium.ttf",
+   "Roboto-MediumItalic.ttf",
+   "Roboto-Regular.ttf",
+   "Roboto-Thin.ttf",
+   "Roboto-ThinItalic.ttf",
+   "RobotoCondensed-Bold.ttf",
+   "RobotoCondensed-BoldItalic.ttf",
+   "RobotoCondensed-Italic.ttf",
+   "RobotoCondensed-Light.ttf",
+   "RobotoCondensed-LightItalic.ttf",
+   "RobotoCondensed-Medium.ttf",
+   "RobotoCondensed-MediumItalic.ttf",
+   "RobotoCondensed-Regular.ttf"
+  ],
+  "named_families": [
+   "sans-serif",
+   "sans-serif-condensed",
+   "serif",
+   "monospace",
+   "serif-monospace",
+   "casual",
+   "cursive",
+   "sans-serif-smallcaps"
+  ],
+  "default_family": "sans-serif",
+  "fallback_languages": [
+   {
+    "lang": "und-Arab",
+    "variant": "elegant",
+    "files": [
+     "NotoNaskhArabic-Regular.ttf",
+     "NotoNaskhArabic-Bold.ttf"
+    ]
+   },
+   {
+    "lang": "und-Arab",
+    "variant": "compact",
+    "files": [
+     "NotoNaskhArabicUI-Regular.ttf",
+     "NotoNaskhArabicUI-Bold.ttf"
+    ]
+   },
+   {
+    "lang": "und-Java",
+    "variant": null,
+    "files": [
+     "NotoSansJavanese-Regular.ttf"
+    ]
+   },
+   {
+    "lang": "und-Nkoo",
+    "variant": null,
+    "files": [
+     "NotoSansNKo-Regular.ttf"
+    ]
+   },
+   {
+    "lang": "zh-Hans",
+    "variant": null,
+    "files": [
+     "NotoSansCJK-Regular.ttc",
+     "NotoSerifCJK-Regular.ttc"
+    ]
+   },
+   {
+    "lang": "zh-Hant zh-Bopo",
+    "variant": null,
+    "files": [
+     "NotoSansCJK-Regular.ttc",
+     "NotoSerifCJK-Regular.ttc"
+    ]
+   },
+   {
+    "lang": "ja",
+    "variant": null,
+    "files": [
+     "NotoSansCJK-Regular.ttc",
+     "NotoSerifCJK-Regular.ttc"
+    ]
+   },
+   {
+    "lang": "ko",
+    "variant": null,
+    "files": [
+     "NotoSansCJK-Regular.ttc",
+     "NotoSerifCJK-Regular.ttc"
+    ]
+   }
+  ],
+  "missing_files": []
+ },
+ "features": {
+  "features": {
+   "android.hardware.audio.low_latency": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.audio.output": [
+    "system.img:/etc/permissions/tv_core_hardware.xml",
+    "vendor.img:/etc/permissions/android.hardware.audio.output.xml"
+   ],
+   "android.hardware.bluetooth": [
+    "system.img:/etc/permissions/android.hardware.bluetooth.xml",
+    "vendor.img:/etc/permissions/android.hardware.bluetooth.xml"
+   ],
+   "android.hardware.bluetooth_le": [
+    "system.img:/etc/permissions/android.hardware.bluetooth_le.xml",
+    "vendor.img:/etc/permissions/android.hardware.bluetooth_le.xml"
+   ],
+   "android.hardware.camera": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.camera.any": [
+    "system.img:/etc/permissions/features.xml",
+    "vendor.img:/etc/permissions/android.hardware.camera.external.xml"
+   ],
+   "android.hardware.camera.autofocus": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.camera.external": [
+    "vendor.img:/etc/permissions/android.hardware.camera.external.xml"
+   ],
+   "android.hardware.camera.flash": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.consumerir": [
+    "vendor.img:/etc/permissions/android.hardware.consumerir.xml"
+   ],
+   "android.hardware.ethernet": [
+    "vendor.img:/etc/permissions/android.hardware.ethernet.xml"
+   ],
+   "android.hardware.faketouch": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.faketouch.multitouch": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.faketouch.multitouch.distinct": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.faketouch.multitouch.jazzhand": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.hdmi.cec": [
+    "system.img:/etc/permissions/android.hardware.hdmi.cec.xml",
+    "vendor.img:/etc/permissions/android.hardware.hdmi.cec.xml"
+   ],
+   "android.hardware.location": [
+    "system.img:/etc/permissions/features.xml",
+    "system.img:/etc/permissions/tv_core_hardware.xml",
+    "vendor.img:/etc/permissions/android.hardware.location.xml"
+   ],
+   "android.hardware.location.gps": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.location.network": [
+    "system.img:/etc/permissions/features.xml",
+    "system.img:/etc/permissions/tv_core_hardware.xml",
+    "vendor.img:/etc/permissions/android.hardware.location.xml"
+   ],
+   "android.hardware.microphone": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.screen.landscape": [
+    "system.img:/etc/permissions/features.xml",
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.hardware.screen.portrait": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.sensor.accelerometer": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.sensor.barometer": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.sensor.compass": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.sensor.light": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.sensor.proximity": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.sensor.stepcounter": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.sensor.stepdetector": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.telephony": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.telephony.cdma": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.telephony.gsm": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.touchscreen.multitouch": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.touchscreen.multitouch.distinct": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.touchscreen.multitouch.jazzhand": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.hardware.type.television": [
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.hardware.usb.host": [
+    "vendor.img:/etc/permissions/android.hardware.usb.host.xml"
+   ],
+   "android.hardware.wifi": [
+    "vendor.img:/etc/permissions/android.hardware.wifi.xml"
+   ],
+   "android.hardware.wifi.direct": [
+    "vendor.img:/etc/permissions/android.hardware.wifi.direct.xml"
+   ],
+   "android.software.activities_on_secondary_displays": [
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.software.app_widgets": [
+    "system.img:/etc/permissions/features.xml",
+    "vendor.img:/etc/permissions/android.software.app_widgets.xml"
+   ],
+   "android.software.autofill": [
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.software.backup": [
+    "system.img:/etc/permissions/tv_core_hardware.xml",
+    "vendor.img:/etc/permissions/android.software.backup.xml"
+   ],
+   "android.software.cts": [
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.software.home_screen": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.software.input_methods": [
+    "system.img:/etc/permissions/features.xml",
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.software.leanback": [
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.software.leanback_only": [
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.software.live_tv": [
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.software.picture_in_picture": [
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.software.sip": [
+    "system.img:/etc/permissions/features.xml"
+   ],
+   "android.software.voice_recognizers": [
+    "system.img:/etc/permissions/tv_core_hardware.xml"
+   ],
+   "android.software.webview": [
+    "system.img:/etc/permissions/android.software.webview.xml"
+   ],
+   "com.google.android.feature.EXCHANGE_6_2": [
+    "system.img:/etc/sysconfig/google_build.xml"
+   ],
+   "com.google.android.feature.GLOBAL_ASSIST_TRIGGERING": [
+    "system.img:/etc/sysconfig/google_atv.xml"
+   ],
+   "com.google.android.feature.GOOGLE_BUILD": [
+    "system.img:/etc/permissions/features.xml",
+    "system.img:/etc/sysconfig/google_build.xml"
+   ],
+   "com.google.android.feature.GOOGLE_EXPERIENCE": [
+    "system.img:/etc/permissions/features.xml",
+    "system.img:/etc/sysconfig/google_build.xml"
+   ],
+   "com.google.android.tv.installed": [
+    "system.img:/etc/permissions/com.google.android.tv.installed.xml"
+   ],
+   "com.nxp.mifare": [
+    "system.img:/etc/permissions/features.xml"
+   ]
+  },
+  "unavailable": []
+ },
+ "ui_scripts": [
+  {
+   "file": "system.img:/etc/init/bootanim.rc",
+   "line": 1,
+   "text": "service bootanim /system/bin/bootanimation"
+  },
+  {
+   "file": "system.img:/etc/init/surfaceflinger.rc",
+   "line": 1,
+   "text": "service surfaceflinger /system/bin/surfaceflinger"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 9,
+   "text": "settings put secure user_setup_complete 1"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 10,
+   "text": "settings put secure tv_user_setup_complete 1"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 18,
+   "text": "am start -n com.hcy.myapplication/.PairActivity"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 26,
+   "text": "settings put global selected_apps_list  com.android.chrome,com.netflix.mediaclient"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 27,
+   "text": "settings put system screen_off_timeout 2147483647"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 28,
+   "text": "settings put global hdmi_control_enabled  0"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 31,
+   "text": "settings put secure user_setup_complete 1"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 32,
+   "text": "settings put secure tv_user_setup_complete 1"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 33,
+   "text": "settings put global captive_portal_mode 0"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 35,
+   "text": "settings put secure show_ime_with_hard_keyboard 1"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 40,
+   "text": "settings put global device_provisioned 1"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 43,
+   "text": "settings put global package_verifier_enable 0"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 44,
+   "text": "settings put global package_verifier_user_consent -1"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 45,
+   "text": "settings put global upload_apk_enable 0"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 46,
+   "text": "settings put secure assist_structure_enabled 0"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 47,
+   "text": "settings put secure accessibility_shortcut_enabled 0"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 48,
+   "text": "settings put secure assist_screenshot_enabled 0"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 52,
+   "text": "busybox find $PKGS -name \"*\\.apk\" -exec sh /system/bin/pm install -g {} \\;"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 58,
+   "text": "pm grant com.apkpure.aegon android.permission.READ_EXTERNAL_STORAGE"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 59,
+   "text": "pm grant com.apkpure.aegon android.permission.WRITE_EXTERNAL_STORAGE"
+  },
+  {
+   "file": "vendor.img:/bin/preinstall.sh",
+   "line": 60,
+   "text": "pm grant com.apkpure.aegon android.permission.READ_PHONE_STATE"
+  },
+  {
+   "file": "vendor.img:/etc/init/hw/init.amlogic.board.rc",
+   "line": 31,
+   "text": "write /sys/module/decoder_common/parameters/v4lvideo_add_di 1"
+  },
+  {
+   "file": "vendor.img:/etc/init/hw/init.amlogic.rc",
+   "line": 343,
+   "text": "write /sys/class/amhdmitx/amhdmitx0/rxsense_policy 1"
+  },
+  {
+   "file": "vendor.img:/etc/init/hw/init.amlogic.rc",
+   "line": 427,
+   "text": "write /sys/class/vfm/map \"add default decoder ppmgr deinterlace amvideo\""
+  }
+ ],
+ "framework_jars": [
+  "am.jar",
+  "android.hidl.base-V1.0-java.jar",
+  "android.hidl.manager-V1.0-java.jar",
+  "android.test.base.jar",
+  "android.test.mock.jar",
+  "android.test.runner.jar",
+  "apache-xml.jar",
+  "appwidget.jar",
+  "bmgr.jar",
+  "bouncycastle.jar",
+  "bu.jar",
+  "com.android.future.usb.accessory.jar",
+  "com.android.location.provider.jar",
+  "com.android.media.remotedisplay.jar",
+  "com.android.media.tv.remoteprovider.jar",
+  "com.android.mediadrm.signer.jar",
+  "conscrypt.jar",
+  "content.jar",
+  "core-libart.jar",
+  "core-oj.jar",
+  "dpm.jar",
+  "ethernet-service.jar",
+  "exoplayer.jar",
+  "ext.jar",
+  "framework-oahl-backward-compatibility.jar",
+  "framework.jar",
+  "hid.jar",
+  "ims-common.jar",
+  "input.jar",
+  "javax.obex.jar",
+  "locksettings.jar",
+  "media_cmd.jar",
+  "monkey.jar",
+  "okhttp.jar",
+  "org.apache.http.legacy.boot.jar",
+  "requestsync.jar",
+  "services.jar",
+  "sm.jar",
+  "svc.jar",
+  "telecom.jar",
+  "telephony-common.jar",
+  "uiautomator.jar",
+  "vendor.amlogic.hardware.droidvold-V1.0-java.jar",
+  "voip-common.jar",
+  "wifi-service.jar"
+ ],
+ "display_configs": {
+  "vendor.img:/etc/mesondisplay.cfg": "# 1.device type [MID | MBOX | TV]\n# 2.soc type [meson3 | meson6 | meson8 | meson8b | meson8m2]\n#\n# 3.if the device is MID, need set fb0 & fb1 width height fbbits triplebuffer\n# example: MID meson8b 768 1024 32 1 1280 720 32 1\n# busybox fbset -fb /dev/graphics/fb0 -g 768 1024 768 3072 32\n# busybox fbset -fb /dev/graphics/fb1 -g 1280 720 1280 2160 32\n#\n#   if the device is MBOX, need set default ui [720p | 1080p]\n\nMBOX gxl 720p\n"
+ },
+ "input": {
+  "keylayouts": {
+   "system.img": 38,
+   "vendor.img": 10,
+   "product.img": 0,
+   "odm.img": 0
+  },
+  "vendor_remotes": {
+   "system.img:/usr/idc/AVRCP.idc": 634,
+   "system.img:/usr/idc/qwerty.idc": 869,
+   "system.img:/usr/idc/qwerty2.idc": 870,
+   "vendor.img:/etc/remote.cfg": 598,
+   "vendor.img:/usr/idc/Vendor_1915_Product_0001.idc": 14,
+   "vendor.img:/usr/idc/Vendor_1d5a_Product_c082.idc": 14,
+   "vendor.img:/usr/keylayout/Vendor_0001_Product_0001.kl": 2118
+  }
+ },
+ "preferred_apps": {},
+ "previews": {
+  "app-banners": {
+   "file": "previews/app-banners.jpg",
+   "pictures": 15
+  },
+  "wallpapers": {
+   "file": "previews/wallpapers.jpg",
+   "pictures": 1
+  },
+  "vendor-fota_demo_iot": {
+   "file": "previews/vendor-fota_demo_iot.jpg",
+   "pictures": 4
+  },
+  "vendor-landscape": {
+   "file": "previews/vendor-landscape.jpg",
+   "pictures": 1
+  },
+  "vendor-rocketfly": {
+   "file": "previews/vendor-rocketfly.jpg",
+   "pictures": 5
+  },
+  "vendor-terminal": {
+   "file": "previews/vendor-terminal.jpg",
+   "pictures": 1
+  },
+  "vendor-myapplication": {
+   "file": "previews/vendor-myapplication.jpg",
+   "pictures": 4
+  },
+  "vendor-partnercustomizer": {
+   "file": "previews/vendor-partnercustomizer.jpg",
+   "pictures": 4
+  },
+  "vendor-apps": {
+   "file": "previews/vendor-apps.jpg",
+   "pictures": 1
+  },
+  "vendor-settings": {
+   "file": "previews/vendor-settings.jpg",
+   "pictures": 10
+  },
+  "vendor-FileBrower": {
+   "file": "previews/vendor-FileBrower.jpg",
+   "pictures": 2
+  },
+  "vendor-videoplayer": {
+   "file": "previews/vendor-videoplayer.jpg",
+   "pictures": 9
+  },
+  "vendor-otaupgrade": {
+   "file": "previews/vendor-otaupgrade.jpg",
+   "pictures": 1
+  },
+  "bootanimation": {
+   "file": "previews/bootanimation.jpg",
+   "pictures": 9
+  }
+ }
+}
