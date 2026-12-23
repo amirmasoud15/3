@@ -2,6 +2,7 @@ name: LineageOS 16 + stock TV UI (UNTESTED system image)
 
 # "probe" compares the user's stock images with a public LineageOS 16 GSI.
 # "build" merges them into one system image, checks it, and keeps it as an artifact.
+# "keys" reports how the stock firmware turns remote buttons into actions.
 # Images are loop-mounted; no firmware binary runs and no device is touched.
 on:
   push:
@@ -151,7 +152,7 @@ jobs:
           xz -T0 -6 lineage16-tv-ui-UNTESTED-system.img
           xz -t lineage16-tv-ui-UNTESTED-system.img.xz
           sha256sum lineage16-tv-ui-UNTESTED-system.img.xz >> SHA256SUMS
-          mkdir report && cp build.json SHA256SUMS report/
+          mkdir report && cp -r build.json SHA256SUMS remote-fix report/
           ls -l
       - name: Keep the image
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -161,6 +162,7 @@ jobs:
             .cache/l16-out/lineage16-tv-ui-UNTESTED-system.img.xz
             .cache/l16-out/SHA256SUMS
             .cache/l16-out/build.json
+            .cache/l16-out/remote-fix
           include-hidden-files: true
           if-no-files-found: error
           compression-level: 0

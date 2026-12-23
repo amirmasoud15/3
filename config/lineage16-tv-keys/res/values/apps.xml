@@ -1,19 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- First installed package wins. The first entry of each list is the stock
-     persist.fN.packageName; the second is the build that stock really preinstalls. -->
+<!-- What each remote button opens, as in the stock PhoneWindowManager. An entry is a
+     package or a package/activity; the first one that is installed wins. -->
 <resources>
-    <string-array name="f7" translatable="false">
+    <string-array name="bluetooth_pairing" translatable="false">
+        <item>com.hcy.myapplication/.PairActivity</item>
+    </string-array>
+    <string-array name="youtube" translatable="false">
         <item>com.google.android.youtube.tv</item>
     </string-array>
-    <string-array name="f8" translatable="false">
+    <!-- Stock opens the phone build that it preinstalls; the TV build is preferred if present. -->
+    <string-array name="netflix" translatable="false">
         <item>com.netflix.ninja</item>
         <item>com.netflix.mediaclient</item>
     </string-array>
-    <string-array name="f9" translatable="false">
+    <string-array name="prime_video" translatable="false">
         <item>com.amazon.amazonvideo.livingroom</item>
         <item>com.amazon.avod.thirdpartyclient</item>
     </string-array>
-    <string-array name="f10" translatable="false">
+    <string-array name="play_store" translatable="false">
         <item>com.android.vending</item>
+    </string-array>
+    <string-array name="settings" translatable="false">
+        <item>com.android.tv.settings/.MainSettings</item>
+    </string-array>
+    <string-array name="app_list" translatable="false">
+        <item>com.luancher.apps/.MainActivity</item>
     </string-array>
 </resources>

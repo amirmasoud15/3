@@ -29,6 +29,7 @@ SPEC = ROOT / "config/lineage16-merge.json"
 OVERLAY = ROOT / "config/lineage16-tv-overlay"
 KEYS = ROOT / "config/lineage16-tv-keys"
 FILES = ROOT / "config/lineage16-tv-files"
+REMOTE_FIX = ROOT / "config/lineage16-remote-fix"
 REVIEWED = ROOT / "docs/lineage16-stock-ui/probe/ports.json"
 STAMP = 1230768000  # 2009-01-01, the fixed time Android builds use
 LABEL = b"u:object_r:system_file:s0\0"
@@ -57,8 +58,8 @@ def set_properties(text, values):
 
 
 def fix_keylayout(text, known):
-    """The vendor-only YOUTUBE label becomes F7; any other unknown label is an error."""
-    fixed = re.sub(r"^(\s*key\s.*?)\bYOUTUBE\b", r"\1F7", text, flags=re.M)
+    """The vendor-only YOUTUBE label becomes F6; any other unknown label is an error."""
+    fixed = re.sub(r"^(\s*key\s.*?)\bYOUTUBE\b", r"\1F6", text, flags=re.M)
     unknown = sorted(w for w in probe.key_labels(fixed) if len(w) > 1 and w.encode() not in known)
     if fixed == text or unknown:
         raise ValueError(f"Key layout does not match the review: {unknown}")
@@ -183,6 +184,22 @@ def d8(tools, target, inputs):
     if [p.name for p in target.iterdir()] != ["classes.dex"]:
         raise ValueError("Expected exactly one DEX")
     return target / "classes.dex"
+
+
+def global_keys():
+    """Key names without KEYCODE_ that the overlay sends to TvBoxRemote."""
+    return set(re.findall(r'"KEYCODE_(\w+)"', (OVERLAY / "res/xml/global_keys.xml").read_text()))
+
+
+def remote_fix(target, files):
+    """The same button files as a small set for a box that already runs an older image."""
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir()
+    for name, source in files.items():
+        shutil.copyfile(source, target / name)
+    sums = [f"{probe.sha256(target / name)}  {name}\n" for name in sorted(files)]
+    (target / "SHA256SUMS").write_text("".join(sums))
+    shutil.copyfile(REMOTE_FIX / "apply.sh", target / "apply.sh")
 
 
 def build_keys_app(tools, work):
@@ -382,16 +399,30 @@ def build(spec, mounts, root, work, tools, names, stock, lineage):
     overlay = signer.sign(link_apk(tools, OVERLAY, work), work / "overlay.apk")
     report["overlay"] = check_overlay(aapt, overlay, stock, lineage, spec["overlay_without_pppoe"])
     image.add("overlay/tvbox-framework.apk", overlay)
-    image.add("app/TvBoxKeys/TvBoxKeys.apk", signer.sign(build_keys_app(tools, work), work / "keys.apk"))
+    # Android caches parsed manifests by folder name and trusts the cache for files dated 2009.
+    # A changed manifest therefore needs a new folder name, or a flash without a wipe ignores it.
+    keys_app = signer.sign(build_keys_app(tools, work), work / "keys.apk")
+    image.add("app/TvBoxRemote/TvBoxRemote.apk", keys_app)
 
     known = {w for n in ("libinput.so", "libandroidfw.so") for w in probe.words(mounts["lineage"] / "lib" / n)}
+    keys = global_keys()
+    if any(key.encode() not in known for key in keys):
+        raise ValueError("LineageOS does not know one of the global keys")
     layouts = {}
     for path in sorted((mounts["vendor"] / "usr/keylayout").glob("*.kl")):
-        used = sorted(probe.key_labels(path.read_text(errors="replace")) & {"F7", "F8", "F9", "F10", "YOUTUBE"})
+        labels = probe.key_labels(path.read_text(errors="replace"))
+        # Android drops a whole layout for one unknown label.
+        unknown = {n for n in labels if len(n) > 1 and n.encode() not in known}
+        if unknown - ({"YOUTUBE"} if path.name == Path(KEYLAYOUT).name else set()):
+            raise ValueError(f"{path.name} has labels that LineageOS does not know: {sorted(unknown)}")
+        used = sorted(labels & (keys | {"YOUTUBE"}))
         if used:
             layouts[path.name] = used
     report["shortcut_keys_in_vendor"] = layouts
-    image.text(f"{BOX}/{Path(KEYLAYOUT).name}", fix_keylayout((mounts["vendor"] / KEYLAYOUT).read_text(), known), work)
+    layout = work / Path(KEYLAYOUT).name
+    layout.write_text(fix_keylayout((mounts["vendor"] / KEYLAYOUT).read_text(), known))
+    image.text(f"{BOX}/{layout.name}", layout.read_text(), work)
+    remote_fix(work / "remote-fix", {"TvBoxRemote.apk": keys_app, "tvbox-framework.apk": overlay, layout.name: layout})
     image.add("etc/init/tvbox.rc", FILES / "tvbox.rc")
     image.add("etc/sysconfig/tvbox.xml", FILES / "tvbox.xml")
 
@@ -513,6 +544,7 @@ def merge(directory, mounts_dir, output, work, tools):
     report["not_carried"] = spec["not_carried"]
     report["boot_tested"] = False
     shutil.move(image, output / "system.img")
+    shutil.copytree(work / "remote-fix", output / "remote-fix")
     (output / "build.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     print("::notice title=Merged image::" + json.dumps({**report["image"], **{
         k: v for k, v in report["checks"].items() if k != "apps"}}))

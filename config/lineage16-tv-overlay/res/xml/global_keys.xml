@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The stock framework opened apps from F7..F10 itself (persist.f7..f10 in the
-     vendor build.prop). LineageOS has no such code, so the keys go to TvBoxKeys. -->
+<!-- The stock PhoneWindowManager opened Settings and apps from these keys itself (see
+     docs/lineage16-stock-ui/keys/code-system.txt). LineageOS has no such code, so the keys
+     go to TvBoxRemote. The gear button is STEM_1 or F10 on the infrared remotes, and
+     STEM_1 or SETTINGS on the Bluetooth ones. -->
 <global_keys version="1">
+    <key keyCode="KEYCODE_F5" component="org.lineageos.tvbox.keys/.KeyReceiver" />
+    <key keyCode="KEYCODE_F6" component="org.lineageos.tvbox.keys/.KeyReceiver" />
     <key keyCode="KEYCODE_F7" component="org.lineageos.tvbox.keys/.KeyReceiver" />
     <key keyCode="KEYCODE_F8" component="org.lineageos.tvbox.keys/.KeyReceiver" />
     <key keyCode="KEYCODE_F9" component="org.lineageos.tvbox.keys/.KeyReceiver" />
     <key keyCode="KEYCODE_F10" component="org.lineageos.tvbox.keys/.KeyReceiver" />
+    <key keyCode="KEYCODE_STEM_1" component="org.lineageos.tvbox.keys/.KeyReceiver" />
+    <key keyCode="KEYCODE_STEM_2" component="org.lineageos.tvbox.keys/.KeyReceiver" />
+    <key keyCode="KEYCODE_SETTINGS" component="org.lineageos.tvbox.keys/.KeyReceiver" />
 </global_keys>

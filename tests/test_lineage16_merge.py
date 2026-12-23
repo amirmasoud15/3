@@ -7,6 +7,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+import xml.etree.ElementTree as ET
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "tools"))
@@ -256,10 +257,50 @@ class MergeTests(unittest.TestCase):
         self.assertEqual({a["package"] for a in kept + added if a.get("home")},
                          {"android", "com.google.android.tvlauncher", "com.android.tv.settings"})
 
-    def test_shortcut_keys_reach_an_app_list(self):
-        keys = set(re.findall(r'"KEYCODE_(F\d+)"', (merge.OVERLAY / "res/xml/global_keys.xml").read_text()))
-        lists = set(re.findall(r'<string-array name="(f\d+)"', (merge.KEYS / "res/values/apps.xml").read_text()))
-        self.assertEqual({k.lower() for k in keys}, lists)
+    def test_every_global_key_opens_something(self):
+        source = (merge.KEYS / "java/org/lineageos/tvbox/keys/KeyReceiver.java").read_text()
+        opens = {}
+        for cases, name in re.findall(r"((?:case KeyEvent\.KEYCODE_\w+:\s*)+)return R\.array\.(\w+);", source):
+            opens.update(dict.fromkeys(re.findall(r"KEYCODE_(\w+)", cases), name))
+        self.assertEqual(set(opens), merge.global_keys())
+        lists = {a.get("name"): [i.text for i in a] for a in ET.parse(merge.KEYS / "res/values/apps.xml").getroot()}
+        self.assertEqual(set(opens.values()), set(lists))
+        carried = {"/" + f for f in (*self.spec["carry_apps"], *self.spec["port_apps"])}
+        packages = {a["package"] for a in self.apps if a["image"] == "system" and str(Path(a["path"]).parent) in carried}
+        for name in ("settings", "app_list", "bluetooth_pairing", "youtube", "play_store"):
+            self.assertIn(lists[name][0].split("/")[0], packages)
+
+    def test_buttons_open_what_the_stock_framework_opened(self):
+        """Against the committed listing of the stock code and the vendor's key layouts."""
+        folder = merge.REVIEWED.parents[1] / "keys"
+        stock = (folder / "code-system.txt").read_text()
+        body = stock[stock.index("PhoneWindowManager; interceptKeyBeforeDispatching"):]
+        for code, target in ((135, "starfirstbt"), (136, "com.google.android.youtube.tv"), (137, "com.netflix.mediaclient"),
+                             (138, "com.amazon.avod.thirdpartyclient"), (139, "com.android.vending"),
+                             (140, "startTvSettings")):
+            self.assertIn(target, body[body.index(f" = {code}\n"):][:900])
+        gear = {"Vendor_0001_Product_0001.kl": {"87": "STEM_1", "68": "F10"},
+                "Vendor_7545_Product_0180.kl": {"0x0c0007": "SETTINGS", "0x0c000e": "STEM_1"}}
+        for name, rows in gear.items():
+            text = (folder / "keylayout/vendor" / name).read_text()
+            for code, label in rows.items():
+                self.assertRegex(text, rf"(?m)^key\s+(usage\s+)?{code}\s+{label}\s*$")
+                self.assertIn(label, merge.global_keys())
+
+    def test_remote_fix_replaces_exactly_the_button_files(self):
+        script = (merge.REMOTE_FIX / "apply.sh").read_text()
+        source = (merge.ROOT / "tools/lineage16_merge.py").read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            files = {}
+            for name in re.findall(r"(?m)^put (\S+) ", script):
+                files[name] = Path(directory, "source-" + name)
+                files[name].write_text(name)
+            merge.remote_fix(Path(directory, "fix"), files)
+            self.assertEqual({p.name for p in Path(directory, "fix").iterdir()}, {*files, "SHA256SUMS", "apply.sh"})
+        self.assertEqual(set(files), {"TvBoxRemote.apk", "tvbox-framework.apk", Path(merge.KEYLAYOUT).name})
+        for path in ("app/TvBoxRemote/TvBoxRemote.apk", "overlay/tvbox-framework.apk"):
+            self.assertIn(f'image.add("{path}"', source)
+            self.assertIn(path.split("/")[-1], script)
 
     def test_bind_mounts_match_the_builder(self):
         text = (merge.FILES / "tvbox.rc").read_text()
@@ -274,9 +315,9 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(merge.read_properties(text), {"ro.a": "x", "ro.b": "2", "ro.c": "y"})
 
     def test_keylayout(self):
-        known = {b"F7", b"POWER", b"WAKE"}
+        known = {b"F6", b"POWER", b"WAKE"}
         self.assertEqual(merge.fix_keylayout("key 116   POWER WAKE\nkey 65    YOUTUBE\n# YOUTUBE\n", known),
-                         "key 116   POWER WAKE\nkey 65    F7\n# YOUTUBE\n")
+                         "key 116   POWER WAKE\nkey 65    F6\n# YOUTUBE\n")
         for text in ("key 116 POWER\n", "key 1 YOUTUBE\nkey 2 OTHER\n"):
             with self.assertRaises(ValueError):
                 merge.fix_keylayout(text, known)
