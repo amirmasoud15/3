@@ -15,7 +15,8 @@ from audit_stock_ui import Aapt
 from stock_keys_probe import code
 
 VENDOR_APP = "priv-app/BtyFirst/BtyFirst.apk"
-MARKERS = (b"com.hcy.myapplication", b"PairActivity", b"bluetooth.rtkcoex", b"7545", b"auto_pairing.conf")
+MARKERS = (b"com.hcy.myapplication", b"PairActivity", b"bluetooth.rtkcoex", b"auto_pairing.conf", b"vendor.btmodule",
+           b"vendor.bt_vendor", b"btmtksdio", b"libbt-vendor", b"/dev/stpbt", b"wifibt")
 COMPARE = (("app/Bluetooth/Bluetooth.apk", re.compile(r"Lcom/android/bluetooth/(btservice|hid|gatt|Utils)")),
            ("framework/framework.jar", re.compile(r"Landroid/bluetooth/")),
            ("framework/services.jar", re.compile(r"Lcom/android/server/Bluetooth")))
