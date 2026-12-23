@@ -1,0 +1,25 @@
+/dev/amsubtitle           0666   media     system
+/sys/class/subtitle/*    0666   media     system
+/dev/ttyS1                0660   bluetooth     bluetooth
+/dev/ttyS2                0660   bluetooth     bluetooth
+/dev/ttyS3                0666   system     system
+/dev/ttya0                0660   system     system
+/dev/ttya1                0660   system     system
+/dev/ttyHS2               0666   bluetooth  bluetooth
+/dev/ttyS20               0664   system     system
+/sys/devices/platform/bt-dev/rfkill/rfkill0   state   0660    bluetooth   bluetooth
+/sys/devices/platform/bt-dev/rfkill/rfkill0   type    0660    bluetooth   bluetooth
+/sys/devices/bt-dev.*/rfkill/rfkill0   state   0660    bluetooth   bluetooth
+/sys/devices/bt-dev.*/rfkill/rfkill0   type    0660    bluetooth   bluetooth
+/sys/devices/platform/mtty/rfkill/rfkill1    state   0660    bluetooth   bluetooth
+/sys/devices/platform/mtty/rfkill/rfkill1    type    0660    bluetooth   bluetooth
+/dev/rtk_btusb            0660   bluetooth  bluetooth
+/dev/bt_usb0              0660   bluetooth  bluetooth
+/dev/ttyBT0                0660   bluetooth     bluetooth
+/dev/ttyBT1                0660   bluetooth     bluetooth
+#mtkbt
+/dev/stpbt			0664   bluetooth  bluetooth
+#/vendor/lib/btmtksdio.ko  	0660   bluetooth  bluetooth
+#/vendor/lib/libbt-vendor.so     0660   bluetooth  bluetooth
+/dev/rtkbt_dev            0660   bluetooth  bluetooth
+/dev/btusb0                0660   bluetooth     bluetooth

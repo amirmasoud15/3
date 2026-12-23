@@ -1,0 +1,438 @@
+### sub_130e
+data __stack_chk_guard
+text '%02x:%02x:%02x:%02x:%02x:%02x'
+call __vsprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android14FallthroughBTA15string_to_bytesEPKcPh
+compare r6, #0
+data __stack_chk_guard
+call strnlen
+compare r0, #0x11
+text '%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx%1c'
+call sscanf
+compare r0, #6
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android14FallthroughBTAC1Ev
+data __stack_chk_guard
+call __aeabi_memclr8
+text 'persist.service.bdroid.bdaddr'
+call property_get
+call _ZN7android14FallthroughBTA15string_to_bytesEPKcPh
+text 'bda_generation'
+text '%s: No factory BDADDR found'
+text 'FallthroughBTA'
+call time
+call srand
+call rand
+call rand
+call rand
+call rand
+call sub_130c
+text 'bda_generation'
+text 'FallthroughBTA'
+text '%s: No preset BDA! Generating BDA: %s for prop %s'
+text 'persist.service.bdroid.bdaddr'
+call __android_log_print
+text '%s: This is a bug in the platform!  Please fix!'
+call __android_log_print
+call property_set
+compare r0, #-1
+text 'bda_generation'
+text '%s: Failed to set random BDA in prop %s'
+text 'FallthroughBTA'
+text 'persist.service.bdroid.bdaddr'
+call __android_log_print
+data __stack_chk_guard
+call __stack_chk_fail
+
+### do_signal_kill
+compare r0, #0x1d
+text '[BT]'
+text '%s: BT VENDOR DRIVER GET KILL SIGNAL\n'
+text 'do_signal_kill'
+call __android_log_print
+text '%s: Restarting BT process'
+text 'whole_chip_reset'
+call __android_log_print
+call usleep
+call getpid
+call sub_3134
+text '[BT]'
+text '%s: BT VENDOR DRIVER GET UNKNOWN SIGNAL (%d)\n'
+text 'do_signal_kill'
+call __android_log_print
+
+### sub_15a0
+text '[BT]'
+text 'mtk_bt_init'
+text '700.0.17122701'
+text '%s: %s : VENDOR LIBRARY VERSION =%s\n'
+call __android_log_print
+text '%s #%d'
+call __android_log_print
+call set_callbacks
+
+### sub_15f8
+compare r5, #9
+text '[BT]'
+text '%s: BT_VND_OP_POWER_CTRL %d\n'
+text 'mtk_bt_op'
+text '[BT]'
+text '%s: BT_VND_OP_FW_CFG\n'
+text 'mtk_bt_op'
+call __android_log_print
+call vendor_fw_cfg
+text '[BT]'
+text '%s: BT_VND_OP_SCO_CFG\n'
+text 'mtk_bt_op'
+text '[BT]'
+text '%s: BT_VND_OP_USERIAL_OPEN\n'
+text 'mtk_bt_op'
+call __android_log_print
+call init_uart
+compare r5, #0
+call getpid
+call fcntl
+call fcntl
+call fcntl
+data do_signal_kill
+call signal
+text '[BT]'
+text '%s: BT VENDOR start wait signal from kernel[%d]...'
+text 'mtk_bt_op'
+call __android_log_print
+text '[BT]'
+text '%s: BT_VND_OP_USERIAL_CLOSE\n'
+text 'mtk_bt_op'
+call __android_log_print
+call close_uart
+text '[BT]'
+text '%s: BT_VND_OP_GET_LPM_IDLE_TIMEOUT\n'
+text 'mtk_bt_op'
+call __android_log_print
+text '[BT]'
+text '%s: BT_VND_OP_LPM_SET_MODE %d\n'
+text 'mtk_bt_op'
+call __android_log_print
+call vendor_op_lmp_set_mode
+text '[BT]'
+text '%s: Unknown operation %d\n'
+text 'mtk_bt_op'
+call __android_log_print
+text '[BT]'
+text '%s: BT_VND_OP_EPILOG\n'
+text 'mtk_bt_op'
+call __android_log_print
+call sub_3144
+
+### sub_17b4
+text '[BT]'
+text '%s #%d'
+text 'mtk_bt_cleanup'
+call __android_log_print
+call clean_resource
+call sub_3154
+
+### _Unwind_VRS_Get
+compare r1, #1
+compare r5, #0xf
+call unw_get_reg
+compare r0, #5
+compare r3, #1
+compare r5, #0xf
+call unw_save_vfp_as_X
+compare r5, #0x1f
+call unw_get_fpreg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Get_Internal'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Set
+compare r1, #1
+compare r4, #0xf
+call unw_set_reg
+compare r0, #5
+compare r3, #1
+compare r4, #0xf
+call unw_save_vfp_as_X
+compare r4, #0x1f
+call unw_set_fpreg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Set'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Pop
+data __stack_chk_guard
+compare r1, #1
+compare r1, #0
+call unw_get_reg
+call unw_set_reg
+compare r6, #0xd
+compare r6, #0x10
+compare r0, #5
+call unw_get_reg
+data __stack_chk_guard
+call __stack_chk_fail
+call _Unwind_VRS_Set
+compare r0, #0
+compare r6, #1
+call unw_set_reg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Pop'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### sub_1fec
+data __stack_chk_guard
+call unw_init_local
+call unw_set_reg
+call unw_get_reg
+call unw_get_proc_info
+compare r3, #0
+compare r0, #7
+compare r0, #8
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'unwind_phase2'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'during phase1 personality function said it would stop here, but now in phase2 it did not stop here'
+call fprintf
+call fflush
+call abort
+compare r0, #9
+call abort
+call unw_get_reg
+call unw_resume
+data __stack_chk_guard
+call __stack_chk_fail
+compare r7, #0x14
+compare r6, #0x9a
+compare r6, #0x46
+
+### _Unwind_Resume
+call unw_getcontext
+call sub_1fec
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_Resume'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text "_Unwind_Resume() can't return"
+call fprintf
+call fflush
+call abort
+compare r5, #0xf4
+
+### sub_2496
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare r2, #0x7a
+compare ip, #0x11
+compare r1, #0xc
+
+### sub_2518
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'setRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare r1, #0xf8
+compare r1, #0x100
+
+### sub_2574
+compare r0, #0x110
+compare r0, #0x100
+call sub_2220
+call sub_2228
+call sub_2218
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+compare r1, #0x3a
+
+### sub_2620
+compare r0, #0x110
+compare r0, #0x100
+call sub_2220
+call sub_2228
+call sub_2218
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'setFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+compare r0, #0x8a
+
+### sub_28b8
+data __stack_chk_guard
+text '%s'
+call __vsnprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_2900
+compare r3, r7, lsr #3
+compare r4, #0
+compare r7, #1
+compare r7, #0
+compare r7, #-1
+compare r5, #2
+compare r5, #1
+compare r8, #0
+data __aeabi_unwind_cpp_pr0
+data __aeabi_unwind_cpp_pr1
+data __aeabi_unwind_cpp_pr2
+compare r4, #0
+compare r7, #1
+compare r6, #0
+compare r8, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'unknown personality routine'
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'index inlined table detected but pr function requires extra words'
+call fprintf
+call fflush
+call abort
+
+### sub_2ad4
+compare sb, #0
+compare r7, #1
+compare r0, #0x90
+text 'pc'
+text 'sp'
+text 'r0'
+text 'r1'
+text 'r2'
+text 'r3'
+text 'r4'
+text 'r5'
+text 'r6'
+text 'r7'
+text 'r8'
+text 'r9'
+text 'r10'
+text 'r11'
+text 'r12'
+text 'lr'
+text 'unknown register'
+text 's0'
+text 's1'
+text 's2'
+text 's3'
+text 's4'
+text 's5'
+text 's6'
+text 's7'
+text 's8'
+text 's9'
+text 's10'
+text 's11'
+text 's12'
+text 's13'
+text 's14'
+text 's15'
+text 's16'
+text 's17'
+text 's18'
+text 's19'
+text 's20'
+text 's21'
+text 's22'
+text 's23'
+text 's24'
+text 's25'
+text 's26'
+text 's27'
+text 's28'
+text 's29'
+text 's30'
+text 's31'
+text 'd0'
+text 'd1'
+text 'd2'
+text 'd3'
+text 'd4'
+text 'd5'
+text 'd6'
+text 'd7'
+text 'd8'
+text 'd9'
+text 'd10'
+text 'd11'
+text 'd12'
+text 'd13'
+text 'd14'
+text 'd15'
+text 'd16'
+text 'd17'
+text 'd18'
+text 'd19'
+text 'd20'
+text 'd21'
+text 'd22'
+text 'd23'
+text 'd24'
+text 'd25'
+text 'd26'
+text 'd27'
+text 'd28'
+text 'd29'
+text 'd30'
+text 'd31'
+call sub_341e
+call sub_3354
+call sub_335c
+call sub_3364
+call sub_412228
+call sub_412238
+call sub_412248
+call sub_412258
+call sub_412268
+call sub_31dc
+call sub_412278
+call sub_31fc
+call sub_412288
+

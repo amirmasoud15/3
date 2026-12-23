@@ -1,0 +1,493 @@
+### init_uart
+text '[BT]'
+text '%s #%d'
+text 'init_uart'
+call __android_log_print
+call load_mtkbt
+text '[BT]'
+text '%s: insmod bt driver error'
+text 'init_uart'
+text '/dev/stpbt'
+call usleep
+call __open_2
+compare r0, #1
+call __errno
+call strerror
+text '[BT]'
+text "%s: %s: Can't open serial port: %s.\n"
+text 'init_uart'
+call __android_log_print
+text '[BT]'
+text '%s: open stpbt succeesed[%d]...\n'
+text 'init_uart'
+call __android_log_print
+
+### BT_Cleanup
+call __libc_current_sigrtmin
+call signal
+call __errno
+text '[BT]'
+text '%s: Restore signal handler fails errno(%d)\n'
+text 'BT_Cleanup'
+call __android_log_print
+
+### getBoardCapabilities
+data __stack_chk_guard
+call __aeabi_memclr8
+text 'ro.build.version.sdk'
+call property_get
+data devNode_board_List
+call strcmp
+compare r0, #0
+text 'bt-platform'
+text "We're goting to access rfkill to power on this device(sdk: %s) by default..."
+call __android_log_print
+text 'bt-platform'
+text 'Matched a dev_node device: %s'
+call __android_log_print
+data __stack_chk_guard
+call __stack_chk_fail
+
+### rfkill_operations
+data __stack_chk_guard
+call __errno
+text 'bt-platform'
+text 'rfkill_state_path already init: %s'
+call __android_log_print
+call __open_2
+call strerror
+text 'bt-platform'
+text 'open %s :%d(%s)'
+call __android_log_print
+compare r7, #0
+compare r8, #0
+compare r8, #1
+text 'ro.rfkilldisabled'
+call property_get
+call strcmp
+compare r0, #0
+call sub_1b84
+call __open_2
+compare r4, #0
+text 'bluetooth'
+call __read_chk
+call close
+compare r7, #9
+call memcmp
+compare r0, #0
+call sub_1b84
+call __open_2
+compare r4, #0
+call strerror
+text 'bt-platform'
+text 'init_rfkill : open(%s) failed: %s (%d)\n'
+call __android_log_print
+compare r8, #1
+text 'down'
+text 'up'
+text 'failed'
+call __write_chk
+compare r0, #1
+call usleep
+text 'bt-platform'
+text 'Unsupported ops(%d)!'
+call __android_log_print
+call close
+text 'bt-platform'
+text 'is_rfkill_disabled ? [%s]'
+call __android_log_print
+text 'The rfkill module has been disabled!'
+call __android_log_print
+text 'bt-platform'
+text '####INIT rfkill fail###'
+call __android_log_print
+call close
+compare r0, #0x30
+call free
+compare r6, #0
+text 'failed'
+text 'down'
+text 'done'
+text 'up'
+compare r8, #1
+compare r6, #0
+call strerror
+text 'bt-platform'
+text '%s: power %s %s(%s)!\n'
+text 'rfkill_operations'
+call __android_log_print
+data __stack_chk_guard
+call __stack_chk_fail
+text '/sys/class/rfkill/rfkill%d/state'
+call asprintf
+text 'bt-platform'
+text 'rfkill state path init successed: %s'
+
+### dev_node_operations
+call __errno
+text '/dev/wifi_power'
+call __open_2
+text 'bt-platform'
+text 'open: %d'
+call __android_log_print
+compare r6, #0
+compare r5, #1
+compare r5, #1
+text 'down'
+text 'up'
+text 'failed'
+call ioctl
+compare r0, #0
+call usleep
+text 'bt-platform'
+text 'Unsupported ops(%d)!'
+call __android_log_print
+call close
+call close
+compare r4, #0
+text 'failed'
+text 'done'
+text 'down'
+compare r5, #1
+text 'up'
+call strerror
+text 'bt-platform'
+text '%s: power %s %s(%s)!\n'
+text 'dev_node_operations'
+call __android_log_print
+
+### ismod_bt_driver
+data __stack_chk_guard
+call __errno
+text 'vendor.sys.mtkbtdriver'
+text 'mtkdrunkown'
+call property_get
+text 'bt-platform'
+text '%s: driver_status = %s '
+text 'ismod_bt_driver'
+call __android_log_print
+text 'true'
+call strcmp
+text 'bt-platform'
+text '%s: set vendor.sys.mtkbtdriver true\n'
+text 'ismod_bt_driver'
+call __android_log_print
+call set_sdio_power
+text 'bt-platform'
+text '%s: failed to power up, so return directly!\n'
+text 'ismod_bt_driver'
+call __android_log_print
+text 'bt-platform'
+text '%s: btmtksdio.ko is already insmod!'
+text 'ismod_bt_driver'
+call __android_log_print
+text 'vendor.sys.mtkbtdriver'
+text 'true'
+call property_set
+call sleep
+data __stack_chk_guard
+call __stack_chk_fail
+
+### load_mtkbt
+call ismod_bt_driver
+text 'bt-platform'
+text '%s: failed to insmod bt driver, so return directly!\n'
+text 'load_mtkbt'
+call __android_log_print
+
+### _Unwind_Complete
+data __stack_chk_guard
+text '/sys/class/rfkill/rfkill%d/type'
+call __vsnprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_VRS_Get
+compare r1, #1
+compare r5, #0xf
+call unw_get_reg
+compare r0, #5
+compare r3, #1
+compare r5, #0xf
+call unw_save_vfp_as_X
+compare r5, #0x1f
+call unw_get_fpreg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Get_Internal'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Set
+compare r1, #1
+compare r4, #0xf
+call unw_set_reg
+compare r0, #5
+compare r3, #1
+compare r4, #0xf
+call unw_save_vfp_as_X
+compare r4, #0x1f
+call unw_set_fpreg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Set'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Pop
+data __stack_chk_guard
+compare r1, #1
+compare r1, #0
+call unw_get_reg
+call unw_set_reg
+compare r6, #0xd
+compare r6, #0x10
+compare r0, #5
+call unw_get_reg
+data __stack_chk_guard
+call __stack_chk_fail
+call _Unwind_VRS_Set
+compare r0, #0
+compare r6, #1
+call unw_set_reg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Pop'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### sub_23cc
+data __stack_chk_guard
+call unw_init_local
+call unw_set_reg
+call unw_get_reg
+call unw_get_proc_info
+compare r3, #0
+compare r0, #7
+compare r0, #8
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'unwind_phase2'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'during phase1 personality function said it would stop here, but now in phase2 it did not stop here'
+call fprintf
+call fflush
+call abort
+compare r0, #9
+call abort
+call unw_get_reg
+call unw_resume
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_Resume
+call unw_getcontext
+call sub_23cc
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_Resume'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text "_Unwind_Resume() can't return"
+call fprintf
+call fflush
+call abort
+
+### sub_2872
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare ip, #0x11
+compare r1, #0xc
+
+### sub_28f4
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'setRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare r1, #0x100
+
+### sub_2950
+compare r0, #0x110
+compare r0, #0x100
+call sub_25fc
+call sub_2604
+call sub_25f4
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+
+### sub_29fc
+compare r0, #0x110
+compare r0, #0x100
+call sub_25fc
+call sub_2604
+call sub_25f4
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'setFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+
+### sub_2c94
+data __stack_chk_guard
+text '%s'
+call __vsnprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_2cdc
+compare r3, r7, lsr #3
+compare r4, #0
+compare r7, #1
+compare r7, #0
+compare r7, #-1
+compare r5, #2
+compare r5, #1
+compare r8, #0
+data __aeabi_unwind_cpp_pr0
+data __aeabi_unwind_cpp_pr1
+data __aeabi_unwind_cpp_pr2
+compare r4, #0
+compare r7, #1
+compare r6, #0
+compare r8, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'unknown personality routine'
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'index inlined table detected but pr function requires extra words'
+call fprintf
+call fflush
+call abort
+
+### sub_2eb0
+compare sb, #0
+compare r7, #1
+compare r0, #0x90
+text 'pc'
+text 'sp'
+text 'r0'
+text 'r1'
+text 'r2'
+text 'r3'
+text 'r4'
+text 'r5'
+text 'r6'
+text 'r7'
+text 'r8'
+text 'r9'
+text 'r10'
+text 'r11'
+text 'r12'
+text 'lr'
+text 'unknown register'
+text 's0'
+text 's1'
+text 's2'
+text 's3'
+text 's4'
+text 's5'
+text 's6'
+text 's7'
+text 's8'
+text 's9'
+text 's10'
+text 's11'
+text 's12'
+text 's13'
+text 's14'
+text 's15'
+text 's16'
+text 's17'
+text 's18'
+text 's19'
+text 's20'
+text 's21'
+text 's22'
+text 's23'
+text 's24'
+text 's25'
+text 's26'
+text 's27'
+text 's28'
+text 's29'
+text 's30'
+text 's31'
+text 'd0'
+text 'd1'
+text 'd2'
+text 'd3'
+text 'd4'
+text 'd5'
+text 'd6'
+text 'd7'
+text 'd8'
+text 'd9'
+text 'd10'
+text 'd11'
+text 'd12'
+text 'd13'
+text 'd14'
+text 'd15'
+text 'd16'
+text 'd17'
+text 'd18'
+text 'd19'
+text 'd20'
+text 'd21'
+text 'd22'
+text 'd23'
+text 'd24'
+text 'd25'
+text 'd26'
+text 'd27'
+text 'd28'
+text 'd29'
+text 'd30'
+text 'd31'
+call sub_37fa
+call sub_3730
+call sub_3738
+call sub_3740
+call sub_412604
+call sub_412614
+call sub_412624
+call sub_412634
+call sub_412644
+call sub_412654
+call sub_412664
+

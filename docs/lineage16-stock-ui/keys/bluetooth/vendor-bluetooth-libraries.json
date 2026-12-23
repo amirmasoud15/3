@@ -1,0 +1,36 @@
+{
+ "system": {
+  "android.hardware.bluetooth@1.0.so": "system/lib/vndk-28",
+  "libbase.so": "system/lib/vndk-sp-28",
+  "libbluetooth_mtkbt.so": "vendor/lib",
+  "libc++.so": "system/lib/vndk-sp-28",
+  "libc.so": "system/lib",
+  "libcutils.so": "system/lib/vndk-sp-28",
+  "libdl.so": "system/lib",
+  "libhardware.so": "system/lib/vndk-sp-28",
+  "libhidlbase.so": "system/lib/vndk-sp-28",
+  "libhidltransport.so": "system/lib/vndk-sp-28",
+  "libhwbinder.so": "system/lib/vndk-sp-28",
+  "liblog.so": "system/lib",
+  "libm.so": "system/lib",
+  "libutils.so": "system/lib/vndk-sp-28",
+  "libvndksupport.so": "system/lib"
+ },
+ "lineage": {
+  "android.hardware.bluetooth@1.0.so": "lineage/lib/vndk-28",
+  "libbase.so": "lineage/lib/vndk-sp-28",
+  "libbluetooth_mtkbt.so": "vendor/lib",
+  "libc++.so": "lineage/lib/vndk-sp-28",
+  "libc.so": "lineage/lib",
+  "libcutils.so": "lineage/lib/vndk-sp-28",
+  "libdl.so": "lineage/lib",
+  "libhardware.so": "lineage/lib/vndk-sp-28",
+  "libhidlbase.so": "lineage/lib/vndk-sp-28",
+  "libhidltransport.so": "lineage/lib/vndk-sp-28",
+  "libhwbinder.so": "lineage/lib/vndk-sp-28",
+  "liblog.so": "lineage/lib",
+  "libm.so": "lineage/lib",
+  "libutils.so": "lineage/lib/vndk-sp-28",
+  "libvndksupport.so": "lineage/lib"
+ }
+}
