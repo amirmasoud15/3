@@ -743,23 +743,34 @@
  "shortcut_keys_in_vendor": {
   "Generic.kl": [
    "F10",
+   "F5",
+   "F6",
    "F7",
    "F8",
-   "F9"
+   "F9",
+   "SETTINGS"
   ],
   "Vendor_0001_Product_0001.kl": [
    "F10",
+   "F5",
+   "F6",
    "F7",
    "F8",
-   "F9"
+   "F9",
+   "STEM_1",
+   "STEM_2"
   ],
   "Vendor_0484_Product_5738.kl": [
    "F10",
+   "F5",
+   "F6",
    "F7",
    "F8",
    "F9"
   ],
   "Vendor_7545_Product_0180.kl": [
+   "SETTINGS",
+   "STEM_1",
    "YOUTUBE"
   ]
  },
@@ -866,7 +877,7 @@
   "/priv-app/BtyFirst/BtyFirst.apk",
   "/tvbox/DroidTvSettings.apk",
   "/overlay/tvbox-framework.apk",
-  "/app/TvBoxKeys/TvBoxKeys.apk",
+  "/app/TvBoxRemote/TvBoxRemote.apk",
   "/tvbox/Vendor_7545_Product_0180.kl",
   "/etc/init/tvbox.rc",
   "/etc/sysconfig/tvbox.xml"
@@ -1701,7 +1712,7 @@
  "image": {
   "file": "system.img",
   "bytes": 1610612736,
-  "sha256": "60256fb13b87fd6356b7194bcbf74538b54347fd6f7c8db16c78f034b3a9376c",
+  "sha256": "35bede6641d004c116361f8c2240ee16370c17fa9f3fa613907104b48bc72bab",
   "free_bytes": 238587904,
   "uuid": "447acdb8-adc0-404a-b084-46ace7b5411d",
   "state": "clean"
