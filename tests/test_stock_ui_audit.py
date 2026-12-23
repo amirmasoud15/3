@@ -54,7 +54,9 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(self.table["style"]["Theme"][""],
                          "(style) size=1 parent=style/Base windowElevation=0dp")
         self.assertEqual(self.ids["0x0105019f"], "dimen/status_bar_height_portrait")
-        self.assertEqual(ui.normalize_value("0.200000%"), "0.2%")
+        self.assertEqual(ui.normalize_value("0.200000%"), "20%")
+        self.assertEqual(ui.normalize_value("1.000000%"), "100%")
+        self.assertEqual(ui.normalize_value('"0.200000%"'), "0.200000%")
         self.assertEqual(ui.normalize_value("100.000000"), "100")
 
     def test_effective_value_follows_references_and_television(self):
@@ -77,6 +79,24 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(device.select({"mdpi": 1, "xhdpi": 2, "xxhdpi": 3}), "xhdpi")
         self.assertEqual(device.select({"mdpi": 1, "hdpi": 2}), "hdpi")
         self.assertIsNone(device.select({"v31": 1}))
+
+    def test_720p_television_does_not_use_tablet_resources(self):
+        device = ui.Device(1280, 720, density=213)
+        self.assertEqual((device.w, device.h, device.sw, device.size), (961, 540, 540, 3))
+        self.assertEqual(device.select({"": 1, "sw600dp": 2, "xlarge": 3}), "")
+        self.assertEqual(device.select({"": 1, "sw600dp": 2, "large": 3}), "large")
+        self.assertEqual(device.select({"hdpi": 1, "tvdpi": 2, "xhdpi": 3}), "tvdpi")
+
+    def test_ui_resolution_comes_from_the_image(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "etc").mkdir()
+            config = root / "etc" / "mesondisplay.cfg"
+            config.write_text("# MBOX gxl 1080p\n\nMBOX gxl 720p\n")
+            self.assertEqual(ui.ui_resolution({"vendor.img": ui.Tree(root)}),
+                             ((1280, 720), "vendor.img:/etc/mesondisplay.cfg"))
+            config.write_text("# nothing\n")
+            self.assertEqual(ui.ui_resolution({"vendor.img": ui.Tree(root)}), (None, None))
 
     def test_framework_comparison(self):
         other, ids = ui.parse_resources(RESOURCES.replace(

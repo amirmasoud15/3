@@ -36,7 +36,9 @@ CATEGORIES = (
     ("ui", re.compile(
         r"launcher|leanback|\bhome\b|navbar|mainkeys|statusbar|systembar|animation|bootanim|"
         r"bootvideo|dream|font|theme|wallpaper|ro\.config\.|setupwizard|characteristics|"
-        r"\bcec\b|suspend|sleep|powerkey|power_key|\bui\b|\.ime|input|remote|cursor|mouse", re.I)),
+        r"\bcec\b|suspend|sleep|powerkey|power_key|\bui\b|\.ime|input|remote|cursor|mouse|"
+        r"uimode|bluetoothui|persist\.f\d+\.|poweroff|platform\.is\.tv|user_model|"
+        r"strictmode\.visual|default_color", re.I)),
     ("locale", re.compile(r"locale|language|country|timezone|persist\.sys\.(lang|region)", re.I)),
     ("identity", re.compile(
         r"^ro\.(system\.|vendor\.|product\.|odm\.)?(build\.(version\.|type|tags|date|flavor|"
@@ -90,6 +92,8 @@ def normalize_value(value):
         return value[1:-1] if value.endswith('"') and len(value) > 1 else value[1:]
     # Private resource IDs differ between builds; only names are comparable.
     value = re.sub(r" ?\(0x[0-9a-f]{8}\)", "", value)
+    # aapt2 prints fractions unscaled: 0.200000% means 20%.
+    value = re.sub(r"(-?\d+\.\d{6})%", lambda m: f"{float(m[1]) * 100:.6f}%", value)
     value = re.sub(r"(\d+)\.(\d{6})(?!\d)",
                    lambda m: (m[1] + "." + m[2]).rstrip("0").rstrip("."), value)
     return re.sub(r"\s+", " ", value)
@@ -609,6 +613,20 @@ def boot_animation(path):
     return facts
 
 
+UI_MODES = {"480p": (720, 480), "720p": (1280, 720), "1080p": (1920, 1080), "4k2k": (3840, 2160)}
+
+
+def ui_resolution(trees):
+    """UI framebuffer size declared by Amlogic's mesondisplay.cfg, if present."""
+    for image, tree in trees.items():
+        for key in tree.match("*/mesondisplay.cfg"):
+            for line in tree.text(key).splitlines():
+                fields = line.split("#")[0].split()
+                if len(fields) >= 3 and fields[0] == "MBOX" and fields[2] in UI_MODES:
+                    return UI_MODES[fields[2]], f"{image}:{key}"
+    return None, None
+
+
 def font_facts(tree):
     fonts = {k.rsplit("/", 1)[-1]: v for k, v in tree.files.items() if k.startswith("/fonts/")}
     facts = {"files": len(fonts), "bytes": sum(fonts.values()),
@@ -719,7 +737,7 @@ def bitmap_dimensions(data):
 # --------------------------------------------------------------------------
 # fnmatch "*" also crosses directory separators.
 ANALYSED = ("/app/*.apk", "/priv-app/*.apk", "/overlay/*.apk", "/framework/*.apk",
-            "/operator/*.apk")
+            "/operator/*.apk", "/preinstall/*.apk")
 DEEP_PACKAGES = {
     "com.android.systemui", "com.android.tv.settings", "com.android.providers.settings",
     "com.google.android.tvlauncher", "com.google.android.leanbacklauncher",
@@ -738,7 +756,7 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def audit(images, aapt, baseline, output, work):
+def audit(images, aapt, baseline, output, work, panel=None):
     trees, report = {}, {
         "scope": "Static, read-only UI audit. No device was tested and nothing was flashed.",
         "images": {}, "properties": {}}
@@ -757,9 +775,14 @@ def audit(images, aapt, baseline, output, work):
     declared = [int(d) for d in declared if d and d.isdigit()]
     if declared:
         density = declared[0]
-    device = Device(density=density)
+    detected, evidence = ui_resolution(trees)
+    if panel:
+        detected, evidence = panel, "command line"
+    width, height = detected or (1920, 1080)
+    device = Device(width, height, density=density)
     report["display"] = {
-        "declared_density": declared, "assumed_panel": "1920x1080", "density_used": density,
+        "declared_density": declared, "ui_resolution": f"{width}x{height}",
+        "ui_resolution_source": evidence or "assumption", "density_used": density,
         "dp_width": device.w, "dp_height": device.h, "smallest_width_dp": device.sw,
         "size_class": {v: k for k, v in SIZES.items()}[device.size]}
 
@@ -909,6 +932,20 @@ def audit(images, aapt, baseline, output, work):
         "vendor_remotes": {f"{image}:{k}": tree.files[k] for image, tree in trees.items()
                            for k in tree.match("*/keylayout/Vendor_0001*", "*remote*.conf",
                                                "*remote*.cfg", "*/idc/*.idc")}}
+    # The remote definitions are short tables of scan codes; there is no personal data in them.
+    report["input"]["definitions"] = {
+        f"{image}:{k}": tree.text(k, 16 * 1024)[:6000] for image, tree in trees.items()
+        for k in tree.match("*/keylayout/Vendor_0001*", "/etc/remote*.cfg", "/etc/remote*.conf")}
+    report["boot_video_archives"] = {}
+    for image, tree in trees.items():
+        for key in tree.match("*bootvideo*.zip"):
+            with zipfile.ZipFile(tree.path(key)) as archive:
+                entries = [i for i in archive.infolist() if not i.is_dir()]
+                report["boot_video_archives"][f"{image}:{key}"] = {
+                    "entries": len(entries),
+                    "sample": [{"name": i.filename[:120], "bytes": i.file_size} for i in entries[:12]]}
+    report["preinstall"] = {f"{image}:{k}": tree.files[k] for image, tree in trees.items()
+                            for k in tree.match("/preinstall/*")}
     report["preferred_apps"] = {
         f"{image}:{k}": tree.text(k)[:8000] for image, tree in trees.items()
         for k in tree.match("/etc/preferred-apps/*.xml")}
@@ -961,6 +998,7 @@ def main():
     inspect.add_argument("--baseline", type=Path, required=True, help="AOSP API 28 android.jar")
     inspect.add_argument("--output", type=Path, required=True)
     inspect.add_argument("--work", type=Path, required=True)
+    inspect.add_argument("--panel", help="UI resolution override, for example 1920x1080")
     args = parser.parse_args()
     if args.command == "download":
         try:
@@ -973,7 +1011,8 @@ def main():
     if SYSTEM not in images:
         raise SystemExit("STOP: system.img is missing")
     args.output.mkdir(parents=True, exist_ok=True)
-    report = audit(images, Aapt(args.aapt2), args.baseline, args.output, args.work)
+    panel = tuple(int(x) for x in args.panel.split("x")) if args.panel else None
+    report = audit(images, Aapt(args.aapt2), args.baseline, args.output, args.work, panel)
     print(json.dumps({"display": report["display"], "home": report["home_candidates"][:6],
                       "previews": list(report["previews"])}, ensure_ascii=False))
 
