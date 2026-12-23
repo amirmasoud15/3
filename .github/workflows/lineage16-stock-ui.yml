@@ -15,7 +15,7 @@ on:
       - "tools/apk_port.py"
       - "config/lineage16-*"
       - "config/lineage16-*/**"
-      - "tests/test_lineage16_merge.py"
+      - "tests/test_lineage16_[bm]*.py"
   workflow_dispatch:
     inputs:
       task:
@@ -56,7 +56,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Offline tests
-        run: python3 -m unittest discover -s tests -p 'test_lineage16_merge.py' -v
+        run: python3 -m unittest discover -s tests -p 'test_lineage16_[bm]*.py' -v
 
   probe:
     needs: tests

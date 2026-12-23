@@ -19,7 +19,6 @@ VENDOR_APP = "priv-app/BtyFirst/BtyFirst.apk"
 MARKERS = (b"com.hcy.myapplication", b"PairActivity", b"bluetooth.rtkcoex", b"auto_pairing.conf", b"vendor.btmodule",
            b"vendor.bt_vendor", b"btmtksdio", b"libbt-vendor", b"/dev/stpbt", b"wifibt")
 COMPARE = (("app/Bluetooth/Bluetooth.apk", re.compile(r"Lcom/android/bluetooth/(btservice|hid|gatt|Utils)")),
-           ("framework/framework.jar", re.compile(r"Landroid/bluetooth/")),
            ("framework/services.jar", re.compile(r"Lcom/android/server/Bluetooth")))
 
 
@@ -66,10 +65,9 @@ def report(mounts, aapt2, output):
     write(output / "pairing-app.txt", code(system / VENDOR_APP, lambda owner, _: owner.startswith("Lcom/hcy/")))
     table, _ = Aapt(aapt2).resources(system / VENDOR_APP)
     (output / "pairing-app-texts.json").write_text(json.dumps(
-        {name: values for name, values in table.get("string", {}).items() if not name.startswith("abc_")},
+        {name: {k: v for k, v in values.items() if k in ("", "fa", "zh-rCN")}
+         for name, values in table.get("string", {}).items() if len(values) < 12},
         indent=1, ensure_ascii=False) + "\n")
-    write(output / "tvsettings-accessories.txt", code(system / "priv-app/TvSettings/TvSettings.apk", lambda owner, _:
-          "accessor" in owner.lower() or "bluetooth" in owner.lower()))
     for name, pattern in COMPARE:
         parts = [code(root / name, lambda owner, _: bool(pattern.match(owner))) for root in (system, lineage)]
         (output / f"diff-{Path(name).stem}.txt").write_text(compare(*parts))
