@@ -64,6 +64,10 @@ def report(mounts, aapt2, output):
     _, manifest = probe.run(aapt2, "dump", "xmltree", "--file", "AndroidManifest.xml", system / VENDOR_APP, ok=None)
     (output / "pairing-app-manifest.txt").write_text(manifest)
     write(output / "pairing-app.txt", code(system / VENDOR_APP, lambda owner, _: owner.startswith("Lcom/hcy/")))
+    table, _ = Aapt(aapt2).resources(system / VENDOR_APP)
+    (output / "pairing-app-texts.json").write_text(json.dumps(
+        {name: values for name, values in table.get("string", {}).items() if not name.startswith("abc_")},
+        indent=1, ensure_ascii=False) + "\n")
     write(output / "tvsettings-accessories.txt", code(system / "priv-app/TvSettings/TvSettings.apk", lambda owner, _:
           "accessor" in owner.lower() or "bluetooth" in owner.lower()))
     for name, pattern in COMPARE:
