@@ -254,6 +254,194 @@
     "0x0104013a"
    ]
   ],
+  "system:/priv-app/BtyFirst": [
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/HelpUtils;->addIntentParameters",
+    "0x01120095",
+    "0x0112009e"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/HelpUtils;->addIntentParameters",
+    "0x01040146",
+    "0x0104019b"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/HelpUtils;->addIntentParameters",
+    "0x01040147",
+    "0x0104019c"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/HelpUtils;->addIntentParameters",
+    "0x01040144",
+    "0x01040199"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/HelpUtils;->addIntentParameters",
+    "0x01040145",
+    "0x0104019a"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/HelpUtils;->addIntentParameters",
+    "0x01040139",
+    "0x0104018e"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/HelpUtils;->addIntentParameters",
+    "0x0104013a",
+    "0x0104018f"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/TetherUtil;->isProvisioningNeeded",
+    "0x01070033",
+    "0x01070038"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804fc",
+    "0x010804fe"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804fd",
+    "0x010804ff"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804fe",
+    "0x01080500"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x010804ff",
+    "0x01080501"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/Utils;-><clinit>",
+    "0x01080500",
+    "0x01080502"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/Utils;->getDefaultStorageManagerDaysToRetain",
+    "0x010e0096",
+    "0x010e0097"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/Utils;->isDeviceProvisioningPackage",
+    "0x0104012e",
+    "0x01040183"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/accessibility/AccessibilityUtils;->getShortcutTargetServiceComponentNameString",
+    "0x01040122",
+    "0x01040176"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/bluetooth/LocalBluetoothProfileManager;-><init>",
+    "0x011200e8",
+    "0x011200f5"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/drawable/UserIconDrawable;->getManagedUserDrawable",
+    "0x0108033f",
+    "0x01080340"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/drawable/UserIconDrawable;->setBadgeIfManagedUser",
+    "0x01080336",
+    "0x01080337"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/drawer/UserAdapter$UserDetails;-><init>",
+    "0x01080335",
+    "0x01080336"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/dream/DreamBackend;-><init>",
+    "0x0112004d",
+    "0x01120052"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/dream/DreamBackend;-><init>",
+    "0x0112004c",
+    "0x01120051"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/dream/DreamBackend;-><init>",
+    "0x0112004b",
+    "0x01120050"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/graph/BatteryMeterDrawableBase;-><init>",
+    "0x010e0025",
+    "0x010e0026"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/net/DataUsageController;->getDefaultWarningLevel",
+    "0x010e00db",
+    "0x010e00e1"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/notification/EnableZenModeDialog;->foreverSummary",
+    "0x010406f8",
+    "0x0104075e"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/notification/ZenDurationDialog;->updateUi",
+    "0x010406f8",
+    "0x0104075e"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/applications/ApplicationsState$16;->init",
+    "0x0107002c",
+    "0x01070031"
+   ],
+   [
+    "classes5.dex",
+    "Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->ensureIconLocked",
+    "0x01080806",
+    "0x01080809"
+   ],
+   [
+    "resources.arsc",
+    "color/usage_graph_dots",
+    "0x0106015b",
+    "0x0106015c"
+   ],
+   [
+    "res/layout/preference_category_material_settings.xml",
+    "value",
+    "0x01040142",
+    "0x01040197"
+   ]
+  ],
   "vendor:/app/DroidTvSettings": [
    [
     "res/layout/settings_main_prefs.xml",
@@ -644,7 +832,6 @@
   "/priv-app/tvlauncehrapps/tvlauncehrapps.apk",
   "/priv-app/TvProvider/TvProvider.apk",
   "/priv-app/AtvRemoteService/AtvRemoteService.apk",
-  "/priv-app/BtyFirst/BtyFirst.apk",
   "/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk",
   "/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk",
   "/priv-app/Tubesky/Tubesky.apk",
@@ -676,6 +863,7 @@
   "/preinstall/katniss.apk",
   "/preinstall/primevideo3.0.410.457_32.apk",
   "/priv-app/TvSettings/TvSettings.apk",
+  "/priv-app/BtyFirst/BtyFirst.apk",
   "/tvbox/DroidTvSettings.apk",
   "/overlay/tvbox-framework.apk",
   "/app/TvBoxKeys/TvBoxKeys.apk",
@@ -725,135 +913,6 @@
    "/priv-app/AtvRemoteService/AtvRemoteService.apk": {
     "missing": [],
     "stale_ids": []
-   },
-   "/priv-app/BtyFirst/BtyFirst.apk": {
-    "missing": [],
-    "stale_ids": [
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/HelpUtils;->addIntentParameters"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/TetherUtil;->isProvisioningNeeded"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/Utils;-><clinit>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/Utils;-><clinit>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/Utils;-><clinit>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/Utils;-><clinit>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/Utils;-><clinit>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/Utils;->getDefaultStorageManagerDaysToRetain"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/Utils;->isDeviceProvisioningPackage"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/accessibility/AccessibilityUtils;->getShortcutTargetServiceComponentNameString"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/bluetooth/LocalBluetoothProfileManager;-><init>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/drawable/UserIconDrawable;->getManagedUserDrawable"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/drawable/UserIconDrawable;->setBadgeIfManagedUser"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/drawer/UserAdapter$UserDetails;-><init>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/dream/DreamBackend;-><init>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/dream/DreamBackend;-><init>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/dream/DreamBackend;-><init>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/graph/BatteryMeterDrawableBase;-><init>"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/net/DataUsageController;->getDefaultWarningLevel"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/notification/EnableZenModeDialog;->foreverSummary"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/notification/ZenDurationDialog;->updateUi"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/applications/ApplicationsState$16;->init"
-     ],
-     [
-      "classes5.dex",
-      "Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->ensureIconLocked"
-     ],
-     [
-      "resources.arsc",
-      "color/usage_graph_dots"
-     ],
-     [
-      "res/layout/preference_category_material_settings.xml",
-      "value"
-     ]
-    ]
    },
    "/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk": {
     "missing": [],
@@ -1625,6 +1684,10 @@
     "missing": [],
     "stale_ids": []
    },
+   "/priv-app/BtyFirst/BtyFirst.apk": {
+    "missing": [],
+    "stale_ids": []
+   },
    "/tvbox/DroidTvSettings.apk": {
     "missing": [],
     "stale_ids": []
@@ -1638,8 +1701,8 @@
  "image": {
   "file": "system.img",
   "bytes": 1610612736,
-  "sha256": "0180908aef25ac8c0ebecb6fbd48689ea4ea1d1d088be3d3ac8cc3a54555767e",
-  "free_bytes": 238583808,
+  "sha256": "60256fb13b87fd6356b7194bcbf74538b54347fd6f7c8db16c78f034b3a9376c",
+  "free_bytes": 238587904,
   "uuid": "447acdb8-adc0-404a-b084-46ace7b5411d",
   "state": "clean"
  },
