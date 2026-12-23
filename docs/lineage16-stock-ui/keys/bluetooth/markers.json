@@ -1,7 +1,4 @@
 {
- "system:/etc/security/cacerts/7892ad52.0": [
-  "7545"
- ],
  "system:/framework/oat/arm/services.vdex": [
   "com.hcy.myapplication",
   "PairActivity"
@@ -12,26 +9,67 @@
  "system:/priv-app/TvSettings/TvSettings.apk": [
   "PairActivity"
  ],
- "vendor:/bin/oemcrypto_test_aml": [
-  "7545"
- ],
  "vendor:/bin/preinstall.sh": [
   "com.hcy.myapplication",
   "PairActivity"
  ],
  "vendor:/build.prop": [
-  "bluetooth.rtkcoex"
+  "bluetooth.rtkcoex",
+  "vendor.bt_vendor",
+  "libbt-vendor"
  ],
- "vendor:/etc/tvconfig/tv_default.xml": [
-  "7545"
+ "vendor:/etc/init/hw/init.amlogic.rc": [
+  "vendor.btmodule",
+  "btmtksdio"
+ ],
+ "vendor:/etc/selinux/vendor_file_contexts": [
+  "/dev/stpbt"
+ ],
+ "vendor:/etc/selinux/vendor_property_contexts": [
+  "vendor.bt_vendor"
+ ],
+ "vendor:/lib/hw/android.hardware.bluetooth@1.0-impl.so": [
+  "vendor.bt_vendor",
+  "libbt-vendor"
+ ],
+ "vendor:/lib/libbluetooth_mtkbt.so": [
+  "btmtksdio",
+  "/dev/stpbt"
+ ],
+ "vendor:/lib/libbt-vendor_bcm.so": [
+  "libbt-vendor"
+ ],
+ "vendor:/lib/libbt-vendor_mtk.so": [
+  "libbt-vendor"
+ ],
+ "vendor:/lib/libbt-vendor_qca.so": [
+  "libbt-vendor"
  ],
  "vendor:/lib/libbt-vendor_rtl.so": [
-  "bluetooth.rtkcoex"
+  "bluetooth.rtkcoex",
+  "libbt-vendor"
  ],
- "vendor:/lib/modules/wlan_mt76x8_sdio.ko": [
-  "7545"
+ "vendor:/lib/libbt-vendor_uwe.so": [
+  "libbt-vendor"
  ],
- "lineage:/etc/security/cacerts/7892ad52.0": [
-  "7545"
+ "vendor:/lib/libwifi-hal-common-ext.so": [
+  "vendor.btmodule",
+  "vendor.bt_vendor",
+  "btmtksdio",
+  "libbt-vendor"
+ ],
+ "vendor:/lib/modules/btmtksdio.ko": [
+  "btmtksdio"
+ ],
+ "vendor:/lib/modules/modules.alias": [
+  "btmtksdio"
+ ],
+ "vendor:/lib/modules/modules.dep": [
+  "btmtksdio"
+ ],
+ "vendor:/ueventd.rc": [
+  "btmtksdio",
+  "libbt-vendor",
+  "/dev/stpbt"
  ]
 }
