@@ -279,39 +279,16 @@ class MergeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 merge.fix_keylayout(text, known)
 
-    def field_code(self, fields, strings, classes=()):
-        """Three reads (field 0, 1, 2) over a bare field table at offset 16."""
-        text, data = "Ljava/lang/String;", bytearray(0x60)
-        struct.pack_into("<I", data, 0x54, 0x60)
-        for name in fields:
-            data += struct.pack("<HHI", 7, 9, strings.index(name))
-        start = len(data)
-        for index in range(len(fields)):
-            data += struct.pack("<HH", 0x0062, index)
-        dex = SimpleNamespace(fields=[("La/B;", n, text) for n in fields], strings=strings, classes=classes)
-        walk = [(("La/C;", "go", "()V"), start + 4 * i, 0x62) for i in range(len(fields))]
-        name_of = lambda i: strings[struct.unpack_from("<HHI", data, 0x60 + 8 * i)[2]]
-        reads = lambda owner, name: [w for w, n in zip(walk, fields) if n == name]
-        code = SimpleNamespace(dex=dex, data=data, instructions=lambda: walk, field_reads=reads)
-        names = lambda: [name_of(struct.unpack_from("<H", data, w[1] + 2)[0]) for w in walk]
-        return code, names, lambda: [name_of(i) for i in range(len(fields))]
-
     def test_missing_field_reads_use_an_existing_field(self):
-        code, names, table = self.field_code(["DEVICE", "USER"], ["DEVICE", "MODEL", "USER"])
-        self.assertEqual(apk_port.replace_field(code, "La/B;", "USER", ("GONE", "DEVICE", "MODEL")),
-                         [("La/C;->go", "USER", "DEVICE")])
-        self.assertEqual((names(), table()), (["DEVICE", "DEVICE"], ["DEVICE", "USER"]))
-
-    def test_missing_field_is_renamed_and_the_table_stays_sorted(self):
-        strings = ["DISPLAY", "MODEL", "TYPE", "USER_MODEL"]
-        code, names, table = self.field_code(["DISPLAY", "TYPE", "USER_MODEL"], strings)
-        self.assertEqual(apk_port.replace_field(code, "La/B;", "USER_MODEL", ("MODEL",)),
-                         [("La/C;->go", "USER_MODEL", "MODEL")])
-        self.assertEqual((names(), table()), (["DISPLAY", "TYPE", "MODEL"], ["DISPLAY", "MODEL", "TYPE"]))
-        for wanted, classes in (("NOWHERE", ()), ("MODEL", ("La/B;",))):
-            code, _, _ = self.field_code(["DISPLAY", "TYPE", "USER_MODEL"], strings, classes)
-            with self.assertRaises(ValueError):
-                apk_port.replace_field(code, "La/B;", "USER_MODEL", (wanted,))
+        text = "Ljava/lang/String;"
+        fields = [("La/B;", "DEVICE", text), ("La/B;", "GONE", text), ("La/B;", "TIME", "J")]
+        code = SimpleNamespace(dex=SimpleNamespace(fields=fields), data=bytearray(struct.pack("<HH", 0x0062, 1)),
+                               field_reads=lambda owner, name: [(("La/C;", "go", "()V"), 0, 0x62)])
+        self.assertEqual(apk_port.replace_field(code, "La/B;", "GONE", ("MODEL", "TIME", "DEVICE")),
+                         [("La/C;->go", "GONE", "DEVICE")])
+        self.assertEqual(struct.unpack("<HH", code.data), (0x0062, 0))
+        with self.assertRaises(ValueError):
+            apk_port.replace_field(code, "La/B;", "GONE", ("MODEL",))
 
     def test_image_edits_keep_existing_files_and_record_new_ones(self):
         with tempfile.TemporaryDirectory() as directory:

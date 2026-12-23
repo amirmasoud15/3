@@ -15,7 +15,6 @@ from pathlib import Path
 import re
 import shutil
 import stat
-import struct
 import subprocess
 import urllib.request
 import zipfile
@@ -168,20 +167,48 @@ def link_apk(tools, folder, work, java=None):
     return target
 
 
+def javac(tools, target, sources):
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir()
+    program = Path(os.environ["JAVA_HOME"], "bin/javac") if os.environ.get("JAVA_HOME") else "javac"
+    probe.run(program, "-nowarn", "--release", "8", "-classpath", tools["android_jar"], "-d", target, *sources)
+    return list(target.rglob("*.class"))
+
+
+def d8(tools, target, inputs):
+    """One classes.dex; a second one would mean that a method table overflowed."""
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir()
+    probe.run(tools["d8"], "--release", "--min-api", "28", "--lib", tools["android_jar"], "--output", target, *inputs)
+    if [p.name for p in target.iterdir()] != ["classes.dex"]:
+        raise ValueError("Expected exactly one DEX")
+    return target / "classes.dex"
+
+
 def build_keys_app(tools, work):
-    generated, classes = work / "java", work / "classes"
-    for path in (generated, classes):
-        shutil.rmtree(path, ignore_errors=True)
-        path.mkdir()
+    generated = work / "java"
+    shutil.rmtree(generated, ignore_errors=True)
+    generated.mkdir()
     apk = link_apk(tools, KEYS, work, generated)
-    sources = [*KEYS.rglob("*.java"), *generated.rglob("*.java")]
-    javac = Path(os.environ["JAVA_HOME"], "bin/javac") if os.environ.get("JAVA_HOME") else "javac"
-    probe.run(javac, "-nowarn", "--release", "8", "-classpath", tools["android_jar"], "-d", classes, *sources)
-    probe.run(tools["d8"], "--release", "--min-api", "28", "--lib", tools["android_jar"], "--output", work,
-              *classes.rglob("*.class"))
+    classes = javac(tools, work / "classes", [*KEYS.rglob("*.java"), *generated.rglob("*.java")])
     with zipfile.ZipFile(apk, "a", zipfile.ZIP_DEFLATED) as archive:
-        archive.write(work / "classes.dex", "classes.dex")
+        archive.write(d8(tools, work / "dex", classes), "classes.dex")
     return apk
+
+
+def add_build_model(tools, source, target, work):
+    """TvSettings with a DEX that also knows Build.MODEL."""
+    old = work / "settings.dex"
+    with zipfile.ZipFile(source) as archive:
+        old.write_bytes(archive.read("classes.dex"))
+    helper = javac(tools, work / "classes", [FILES / "BuildModel.java"])
+    new = d8(tools, work / "dex", [old, *helper])
+    before, after = dex_link.Dex(old.read_bytes()), dex_link.Dex(new.read_bytes())
+    extra = set(after.classes) - set(before.classes)
+    if extra != {"Lorg/lineageos/tvbox/BuildModel;"} or any(after.classes[c] != v for c, v in before.classes.items()):
+        raise ValueError(f"The merged DEX differs in its classes: {sorted(extra)[:5]}")
+    apk_port.rewrite(source, target, {"classes.dex": lambda _: new.read_bytes()})
+    return target
 
 
 def moved_ids(names):
@@ -203,9 +230,7 @@ def port(source, target, key, names, moved):
         raise ValueError(f"{key} uses a resource that Lineage does not have")
     extra = None
     if key.endswith("TvSettings") and key.startswith("system:"):
-        # The vendor framework had Build.USER_MODEL. All these properties hold the same text.
-        extra = lambda code: apk_port.replace_field(
-            code, "Landroid/os/Build;", "USER_MODEL", ("MODEL", "PRODUCT", "DEVICE", "BRAND"))
+        extra = lambda code: apk_port.replace_field(code, "Landroid/os/Build;", "USER_MODEL", ("MODEL",))
     changes = apk_port.remap(source, target, {value: moved[value] for *_, value in found}, extra=extra)
     after = [(file, where, names["lineage"].get(value)) for file, where, _, value in
              apk_port.scan(target, {moved[value]: 0 for *_, value in found})]
@@ -340,7 +365,10 @@ def build(spec, mounts, root, work, tools, names, stock, lineage):
     for folder, origin in spec["port_apps"].items():
         name, plain, signed = Path(folder).name, work / "port.apk", work / "port-signed.apk"
         key = f"{origin}:/{folder}"
-        report["ported"][key] = port(mounts[origin] / folder / f"{name}.apk", plain, key, names, moved)
+        source = mounts[origin] / folder / f"{name}.apk"
+        if key == "system:/priv-app/TvSettings":
+            source = add_build_model(tools, source, work / "settings.apk", work)
+        report["ported"][key] = port(source, plain, key, names, moved)
         signer.sign(plain, signed)
         image.add(f"{folder}/{name}.apk" if origin == "system" else f"{BOX}/{name}.apk", signed)
 
@@ -435,13 +463,8 @@ def check(spec, mounts, final, work, tools, names, report):
         raise ValueError(f"Apps that do not fit LineageOS: {json.dumps(bad)[:1200]}")
     with zipfile.ZipFile(final / "priv-app/TvSettings/TvSettings.apk") as archive:
         for name in (n for n in archive.namelist() if n.endswith(".dex")):
-            code = apk_port.Code(archive.read(name))
-            if list(code.field_reads("Landroid/os/Build;", "USER_MODEL")):
+            if list(apk_port.Code(archive.read(name)).field_reads("Landroid/os/Build;", "USER_MODEL")):
                 raise ValueError("TvSettings still reads Build.USER_MODEL")
-            section, count = (struct.unpack_from("<I", code.data, at)[0] for at in (0x54, 0x50))
-            rows = [struct.unpack_from("<HHI", code.data, section + 8 * i) for i in range(count)]
-            if any((a[0], a[2], a[1]) >= (b[0], b[2], b[1]) for a, b in zip(rows, rows[1:])):
-                raise ValueError(f"{name}: the field table is out of order; Android would reject it")
     for name, values in spec["in_place"].items():
         verify_values(final / name, values)
 
