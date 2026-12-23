@@ -370,7 +370,8 @@ GLOBS = {"system": ["etc/init/*.rc", "etc/permissions/*.xml", "etc/sysconfig/*.x
 # --------------------------------------------------------------------------
 PORTS = {"system": ("priv-app/TvSettings", "priv-app/TVLauncher", "priv-app/TVRecommendations",
                     "priv-app/AtvRemoteService", "priv-app/LeanbackCustomizerGYS", "priv-app/tvlauncehrapps",
-                    "app/LeanbackIme", "app/AtvWidget", "app/LandscapeWallpaper", "priv-app/TvProvider"),
+                    "app/LeanbackIme", "app/AtvWidget", "app/LandscapeWallpaper", "priv-app/TvProvider",
+                    "priv-app/BtyFirst"),
          "vendor": ("app/DroidTvSettings", "app/VideoPlayer", "app/FileBrowser"),
          "product": ("priv-app/droidlogic-res",)}
 DEFAULTS = {"SettingsProvider": ("def_device_provisioned", "def_user_setup_complete", "def_tv_user_setup_complete",

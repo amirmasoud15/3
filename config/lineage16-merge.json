@@ -29,12 +29,16 @@
   },
   "carry_apps": [
     "priv-app/TVLauncher", "priv-app/TVRecommendations", "priv-app/LeanbackCustomizerGYS", "priv-app/LeanbackLauncher",
-    "priv-app/tvlauncehrapps", "priv-app/TvProvider", "priv-app/AtvRemoteService", "priv-app/BtyFirst",
+    "priv-app/tvlauncehrapps", "priv-app/TvProvider", "priv-app/AtvRemoteService",
     "priv-app/PrebuiltGmsCorePano", "priv-app/GoogleServicesFramework", "priv-app/Tubesky", "priv-app/ConfigUpdater",
     "priv-app/GoogleBackupTransport", "priv-app/GoogleOneTimeInitializer", "priv-app/GooglePartnerSetup",
     "app/AtvWidget", "app/LandscapeWallpaper", "app/LeanbackIme", "app/Backdrop", "app/GoogleContactsSyncAdapter",
     "app/YouTubeLeanback"],
-  "port_apps": {"priv-app/TvSettings": "system", "app/DroidTvSettings": "vendor"},
+  "port_apps": {"priv-app/TvSettings": "system", "priv-app/BtyFirst": "system", "app/DroidTvSettings": "vendor"},
+  "newer_android_ids": {
+    "priv-app/PrebuiltGmsCorePano": "Google app for many Android versions: these IDs are Android 12 public colours",
+    "priv-app/Tubesky": "Google Play Store, the same"
+  },
   "carry_files": [
     "framework/com.android.media.tv.remoteprovider.jar",
     "etc/permissions/com.android.media.tv.remoteprovider.xml",

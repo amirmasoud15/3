@@ -444,8 +444,10 @@ def check(spec, mounts, final, work, tools, names, report):
     merged, _ = probe.platform_of(final)
     moved = moved_ids(names)
     places = {f"/{f}/{Path(f).name}.apk": f for f in spec["carry_apps"]}
+    ported = [f"/{f}/{Path(f).name}.apk" if origin == "system" else f"/{BOX}/{Path(f).name}.apk"
+              for f, origin in spec["port_apps"].items()]
     result["apps"] = {}
-    for path in [*places, "/priv-app/TvSettings/TvSettings.apk", f"/{BOX}/DroidTvSettings.apk"]:
+    for path in [*places, *ported]:
         apk = final / path[1:]
         lost = dex_link.missing_api(dex_link.load(apk)[0], merged, stock)
         lost["members"] = [m for m in lost["members"] if "Build;->USER_MODEL" not in m]
@@ -454,11 +456,9 @@ def check(spec, mounts, final, work, tools, names, report):
         except ValueError as error:
             stale = [str(error)]
         result["apps"][path] = {"missing": lost["classes"] + lost["members"], "stale_ids": stale}
-    # Google's SDK-built apps cannot use private IDs, but hold constants that look like
-    # them. A hit stops the build only for apps whose exact scan was reviewed as clean.
-    scanned = json.loads(REVIEWED.read_text())["apps"]
+    # `port` has already compared the ported apps ID by ID, against their old names.
     bad = {p: r for p, r in result["apps"].items()
-           if r["missing"] or r["stale_ids"] and f"system:/{places.get(p)}" in scanned}
+           if r["missing"] or r["stale_ids"] and places[p] not in spec["newer_android_ids"]}
     if bad:
         raise ValueError(f"Apps that do not fit LineageOS: {json.dumps(bad)[:1200]}")
     with zipfile.ZipFile(final / "priv-app/TvSettings/TvSettings.apk") as archive:

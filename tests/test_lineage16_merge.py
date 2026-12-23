@@ -246,7 +246,9 @@ class MergeTests(unittest.TestCase):
 
     def test_one_package_name_each_and_one_launcher(self):
         removed = {"/" + n for group in self.spec["remove"].values() for n in group}
-        wanted = {f"/{f}" for f in (*self.spec["carry_apps"], "priv-app/TvSettings")}
+        ported = [f for f, origin in self.spec["port_apps"].items() if origin == "system"]
+        self.assertFalse(set(ported) & set(self.spec["carry_apps"]))
+        wanted = {f"/{f}" for f in (*self.spec["carry_apps"], *ported)}
         kept = [a for a in self.apps if a["image"] == "lineage" and str(Path(a["path"]).parent) not in removed]
         added = [a for a in self.apps if a["image"] == "system" and str(Path(a["path"]).parent) in wanted]
         names = [a["package"] for a in kept + added]
