@@ -1,0 +1,136 @@
+name: Stock system.img UI audit (read-only)
+
+# Downloads user-selected images from Google Drive, checks size/MD5, and reports
+# UI parameters. Nothing is mounted, executed, modified or flashed.
+on:
+  push:
+    branches: ["arena/f766f9f9-3"]
+    paths:
+      - ".github/workflows/stock-ui-audit.yml"
+      - "tools/audit_stock_ui.py"
+      - "tests/test_stock_ui_audit.py"
+  workflow_dispatch:
+    inputs:
+      system_file_id:
+        description: "Drive file ID of system.img (link-shared, Viewer)"
+        required: true
+        type: string
+      vendor_file_id:
+        description: "Optional vendor.img file ID (density, HWC, overlays)"
+        required: false
+        type: string
+      product_file_id:
+        description: "Optional product.img file ID (overlays)"
+        required: false
+        type: string
+      odm_file_id:
+        description: "Optional odm.img file ID"
+        required: false
+        type: string
+      commit_report:
+        description: "Commit the filtered report to the dispatched branch"
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stock-ui-audit-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Offline parser and redaction tests
+        run: python3 -m unittest discover -s tests -p 'test_stock_ui_audit.py' -v
+
+  audit:
+    needs: tests
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install tools and the AOSP 9 framework baseline
+        run: |
+          set -euo pipefail
+          python -m pip install -q -r tools/requirements-firmware.txt pillow
+          command -v debugfs dumpe2fs >/dev/null || {
+            sudo apt-get update -qq
+            sudo apt-get install --no-install-recommends -y e2fsprogs
+          }
+          yes 2>/dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-28' >/dev/null || true
+          test -s "$ANDROID_HOME/platforms/android-28/android.jar"
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          test -x "$tools_dir/aapt2"
+          echo "AAPT2=$tools_dir/aapt2" >> "$GITHUB_ENV"
+      # IDs are read from the event file, never interpolated into shell.
+      - name: Download from Google Drive and verify size and MD5
+        run: python tools/audit_stock_ui.py download --directory .cache/ui-audit
+      - name: Audit UI parameters
+        run: |
+          set -uo pipefail
+          if ! python tools/audit_stock_ui.py audit --directory .cache/ui-audit \
+              --work .cache/ui-work --output .cache/ui-report --aapt2 "$AAPT2" \
+              --baseline "$ANDROID_HOME/platforms/android-28/android.jar" 2> audit.err; then
+            echo "::error title=UI audit failed::$(tail -n 12 audit.err | cut -c1-240 | sed ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          fi
+          du -sh .cache/ui-report
+      - name: Upload filtered report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: stock-ui-audit
+          path: .cache/ui-report
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Remove firmware from the runner
+        if: always()
+        run: rm -rf -- .cache/ui-audit .cache/ui-work
+
+  publish:
+    needs: audit
+    if: inputs.commit_report && startsWith(github.ref_name, 'arena/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: stock-ui-audit
+          path: .cache/ui-report
+      - name: Commit the filtered report only
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          target=docs/stock-ui-audit/data
+          rm -rf -- "$target"
+          mkdir -p "$target"
+          cp -r .cache/ui-report/. "$target/"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$target"
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Record stock UI audit data (run $GITHUB_RUN_ID)"
+          for attempt in 1 2 3; do
+            git pull -q --rebase origin "$BRANCH" && git push -q origin "HEAD:$BRANCH" && exit 0
+            sleep 5
+          done
+          exit 1
