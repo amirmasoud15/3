@@ -1,0 +1,3808 @@
+{
+ "lineage": {
+  "size": 414226288,
+  "md5": "60840fd2525eb541e13e7aaae838b1a6",
+  "sha1": "7a10471434b3cd005975e9d7ee508a82711d69e3",
+  "sha256": "7297becf40b5262ac248b542ab1e7b4c0bf6a8af2021ad5244eaf6512bdf49d5",
+  "publisher_metadata_compared": [
+   "md5"
+  ],
+  "publisher_signature_verified": false,
+  "source_url": "https://sourceforge.net/projects/andyyan-gsi/files/lineage-16.x/lineage-16.0-20191017-UNOFFICIAL-treble_a64_avN.img.xz/download",
+  "raw_bytes": 1572864000,
+  "raw_sha256": "5c0ee7349c9faed273980374105616db66526fae6ee57b1d72b90ae64ad9b9a8"
+ },
+ "superblocks": {
+  "system": {
+   "Filesystem features": "ext_attr resize_inode dir_index filetype extent flex_bg sparse_super large_file huge_file uninit_bg dir_nlink extra_isize",
+   "Inode count": "98304",
+   "Block count": "393216",
+   "Reserved block count": "0",
+   "Free blocks": "47148",
+   "Free inodes": "95813",
+   "Block size": "4096",
+   "Inode size": "256"
+  },
+  "vendor": {
+   "Filesystem features": "ext_attr resize_inode dir_index filetype extent flex_bg sparse_super large_file huge_file uninit_bg dir_nlink extra_isize",
+   "Inode count": "81984",
+   "Block count": "81920",
+   "Reserved block count": "0",
+   "Free blocks": "6559",
+   "Free inodes": "80885",
+   "Block size": "4096",
+   "Inode size": "128"
+  },
+  "product": {
+   "Filesystem features": "ext_attr resize_inode dir_index filetype extent flex_bg sparse_super large_file huge_file uninit_bg dir_nlink extra_isize",
+   "Inode count": "32768",
+   "Block count": "32768",
+   "Reserved block count": "0",
+   "Free blocks": "17029",
+   "Free inodes": "32741",
+   "Block size": "4096",
+   "Inode size": "128"
+  },
+  "odm": {
+   "Filesystem features": "ext_attr resize_inode dir_index filetype extent flex_bg sparse_super large_file huge_file uninit_bg dir_nlink extra_isize",
+   "Inode count": "32768",
+   "Block count": "32768",
+   "Reserved block count": "0",
+   "Free blocks": "31612",
+   "Free inodes": "32751",
+   "Block size": "4096",
+   "Inode size": "128"
+  },
+  "lineage": {
+   "Filesystem features": "ext_attr resize_inode dir_index filetype extent flex_bg sparse_super large_file huge_file uninit_bg dir_nlink extra_isize",
+   "Inode count": "94656",
+   "Block count": "377921",
+   "Reserved block count": "0",
+   "Free blocks": "103614",
+   "Free inodes": "91380",
+   "Block size": "4096",
+   "Inode size": "256"
+  }
+ },
+ "selinux": {
+  "system": {
+   "vendor_policy_version": "28.0",
+   "inputs": [
+    "/mnt/l16/system/etc/selinux/plat_sepolicy.cil",
+    "/mnt/l16/system/etc/selinux/mapping/28.0.cil",
+    "/mnt/l16/vendor/etc/selinux/plat_pub_versioned.cil",
+    "/mnt/l16/vendor/etc/selinux/vendor_sepolicy.cil"
+   ],
+   "exit_code": 0,
+   "bytes": 419258,
+   "messages": [],
+   "property_collisions": [],
+   "unknown_types_in_vendor_contexts": {}
+  },
+  "lineage": {
+   "vendor_policy_version": "28.0",
+   "inputs": [
+    "/mnt/l16/lineage/etc/selinux/plat_sepolicy.cil",
+    "/mnt/l16/lineage/etc/selinux/mapping/28.0.cil",
+    "/mnt/l16/vendor/etc/selinux/plat_pub_versioned.cil",
+    "/mnt/l16/vendor/etc/selinux/vendor_sepolicy.cil"
+   ],
+   "exit_code": 0,
+   "bytes": 443323,
+   "messages": [],
+   "property_collisions": [],
+   "unknown_types_in_vendor_contexts": {}
+  }
+ },
+ "linking": {
+  "vendor_elfs": 270,
+  "stock_unresolved": 1,
+  "newly_broken": {},
+  "only_in_stock": [
+   "/system/bin/dex2oatd",
+   "/system/bin/dexoptanalyzerd",
+   "/system/bin/mkntfs",
+   "/system/bin/ntfs-3g",
+   "/system/bin/ntfsfix",
+   "/system/bin/patchoatd",
+   "/system/bin/pngtest",
+   "/system/bin/profmand",
+   "/system/bin/rgbtest",
+   "/system/bin/screencontrol",
+   "/system/bin/tinycap",
+   "/system/bin/tinymix",
+   "/system/bin/tinyplay",
+   "/system/bin/tspacktest",
+   "/system/bin/videomediaconvertortest",
+   "/system/lib/extractors/libamextractor.so",
+   "/system/lib/hw/screen_source.amlogic.so",
+   "/system/lib/libDrmPlayer.so",
+   "/system/lib/libSubtitleClient.so",
+   "/system/lib/libWnnEngDic.so",
+   "/system/lib/libWnnJpnDic.so",
+   "/system/lib/libadbconnectiond.so",
+   "/system/lib/libagsa-annotations.so",
+   "/system/lib/libam_adp_adec.so",
+   "/system/lib/libamadec_omx_api.so",
+   "/system/lib/libamadec_system.so",
+   "/system/lib/libamffmpeg.so",
+   "/system/lib/libamffmpegadapter.so",
+   "/system/lib/libammediaext.so",
+   "/system/lib/libamnuplayer.so",
+   "/system/lib/libartd-compiler.so",
+   "/system/lib/libartd-dexlayout.so",
+   "/system/lib/libartd.so",
+   "/system/lib/libavenhancements.so",
+   "/system/lib/libcronet.72.0.3623.0.so",
+   "/system/lib/libdec_ca.so",
+   "/system/lib/libdec_ca_wvcas.so",
+   "/system/lib/libdexfiled.so",
+   "/system/lib/libdrmp.so",
+   "/system/lib/libfaad_sys.so",
+   "/system/lib/libgoogle_speech_jni.so",
+   "/system/lib/libgoogle_speech_micro_jni.so",
+   "/system/lib/libhere_blue_component.so",
+   "/system/lib/libjni_eglfence.so",
+   "/system/lib/libjni_filtershow_filters.so",
+   "/system/lib/libjni_jpegstream.so",
+   "/system/lib/libmad_sys.so",
+   "/system/lib/libnativecrashreporter.so",
+   "/system/lib/liboemcrypto_cas.so",
+   "/system/lib/liboffline_actions_jni.so",
+   "/system/lib/libopenjdkd.so",
+   "/system/lib/libopenjdkjvmd.so",
+   "/system/lib/libopenjdkjvmtid.so",
+   "/system/lib/libparameter.so",
+   "/system/lib/libremote-processor.so",
+   "/system/lib/libsbcdecoder_jni.so",
+   "/system/lib/libscreencontrolservice.so",
+   "/system/lib/libstagefright_mediaconvertor.so",
+   "/system/lib/libstagefright_screencatch.so",
+   "/system/lib/libstagefright_wfd_sink.so",
+   "/system/lib/libsubtitlebinder.so",
+   "/system/lib/libsupol.so",
+   "/system/lib/libteec_sys.so",
+   "/system/lib/libvideotunnel.so",
+   "/system/lib/libvixld-arm.so",
+   "/system/lib/libvixld-arm64.so",
+   "/system/lib/libwfd_hdcp_adaptor.so",
+   "/system/lib/libwnndict.so",
+   "/system/lib/libwvmediacas.so",
+   "/system/lib/vendor.amlogic.hardware.droidvold@1.0.so",
+   "/system/lib/vendor.amlogic.hardware.miracast_hdcp2@1.0.so",
+   "/system/lib/vendor.amlogic.hardware.remotecontrol@1.0.so",
+   "/system/lib/vendor.amlogic.hardware.screencontrol@1.0.so",
+   "/system/lib/vendor.amlogic.hardware.subtitleserver@1.0.so",
+   "/system/xbin/daemonsu",
+   "/system/xbin/supolicy"
+  ],
+  "machines": [
+   "32/EM_ARM"
+  ]
+ },
+ "java": {
+  "stock_jars": {
+   "am.jar": [
+    "vdex",
+    14
+   ],
+   "android.hidl.base-V1.0-java.jar": [
+    "vdex",
+    25
+   ],
+   "android.hidl.manager-V1.0-java.jar": [
+    "vdex",
+    34
+   ],
+   "android.test.base.jar": [
+    "vdex",
+    29
+   ],
+   "android.test.mock.jar": [
+    "vdex",
+    15
+   ],
+   "android.test.runner.jar": [
+    "vdex",
+    64
+   ],
+   "apache-xml.jar": [
+    "vdex",
+    658
+   ],
+   "appwidget.jar": [
+    "vdex",
+    4
+   ],
+   "bmgr.jar": [
+    "vdex",
+    8
+   ],
+   "bouncycastle.jar": [
+    "vdex",
+    1008
+   ],
+   "bu.jar": [
+    "vdex",
+    1
+   ],
+   "com.android.future.usb.accessory.jar": [
+    "vdex",
+    2
+   ],
+   "com.android.location.provider.jar": [
+    "vdex",
+    21
+   ],
+   "com.android.media.remotedisplay.jar": [
+    "vdex",
+    4
+   ],
+   "com.android.media.tv.remoteprovider.jar": [
+    "embedded",
+    4
+   ],
+   "com.android.mediadrm.signer.jar": [
+    "vdex",
+    3
+   ],
+   "conscrypt.jar": [
+    "vdex",
+    301
+   ],
+   "content.jar": [
+    "vdex",
+    12
+   ],
+   "core-libart.jar": [
+    "vdex",
+    1841
+   ],
+   "core-oj.jar": [
+    "vdex",
+    3571
+   ],
+   "dpm.jar": [
+    "vdex",
+    1
+   ],
+   "ethernet-service.jar": [
+    "vdex",
+    24
+   ],
+   "exoplayer.jar": [
+    "embedded",
+    862
+   ],
+   "ext.jar": [
+    "vdex",
+    605
+   ],
+   "framework-oahl-backward-compatibility.jar": [
+    "vdex",
+    1
+   ],
+   "framework.jar": [
+    "vdex",
+    13577
+   ],
+   "hid.jar": [
+    "vdex",
+    8
+   ],
+   "ims-common.jar": [
+    "vdex",
+    56
+   ],
+   "input.jar": [
+    "vdex",
+    2
+   ],
+   "javax.obex.jar": [
+    "vdex",
+    25
+   ],
+   "locksettings.jar": [
+    "vdex",
+    2
+   ],
+   "media_cmd.jar": [
+    "vdex",
+    4
+   ],
+   "monkey.jar": [
+    "vdex",
+    84
+   ],
+   "okhttp.jar": [
+    "vdex",
+    238
+   ],
+   "org.apache.http.legacy.boot.jar": [
+    "vdex",
+    451
+   ],
+   "requestsync.jar": [
+    "vdex",
+    6
+   ],
+   "services.jar": [
+    "vdex",
+    4682
+   ],
+   "sm.jar": [
+    "vdex",
+    3
+   ],
+   "svc.jar": [
+    "vdex",
+    9
+   ],
+   "telecom.jar": [
+    "vdex",
+    1
+   ],
+   "telephony-common.jar": [
+    "vdex",
+    1253
+   ],
+   "uiautomator.jar": [
+    "vdex",
+    383
+   ],
+   "vendor.amlogic.hardware.droidvold-V1.0-java.jar": [
+    "vdex",
+    32
+   ],
+   "voip-common.jar": [
+    "vdex",
+    76
+   ],
+   "wifi-service.jar": [
+    "vdex",
+    1378
+   ]
+  },
+  "lineage_jars": {
+   "am.jar": [
+    "embedded",
+    14
+   ],
+   "android.hardware.wifi.hostapd-V1.0-java.jar": [
+    "embedded",
+    241
+   ],
+   "android.hidl.base-V1.0-java.jar": [
+    "embedded",
+    25
+   ],
+   "android.hidl.manager-V1.0-java.jar": [
+    "embedded",
+    34
+   ],
+   "android.test.base.jar": [
+    "embedded",
+    29
+   ],
+   "android.test.mock.jar": [
+    "embedded",
+    15
+   ],
+   "android.test.runner.jar": [
+    "embedded",
+    64
+   ],
+   "apache-xml.jar": [
+    "embedded",
+    658
+   ],
+   "appwidget.jar": [
+    "embedded",
+    4
+   ],
+   "bmgr.jar": [
+    "embedded",
+    8
+   ],
+   "bouncycastle.jar": [
+    "embedded",
+    1008
+   ],
+   "bu.jar": [
+    "embedded",
+    1
+   ],
+   "com.android.future.usb.accessory.jar": [
+    "embedded",
+    2
+   ],
+   "com.android.location.provider.jar": [
+    "embedded",
+    21
+   ],
+   "com.android.media.remotedisplay.jar": [
+    "embedded",
+    4
+   ],
+   "com.android.mediadrm.signer.jar": [
+    "embedded",
+    3
+   ],
+   "conscrypt.jar": [
+    "embedded",
+    301
+   ],
+   "content.jar": [
+    "embedded",
+    12
+   ],
+   "core-libart.jar": [
+    "embedded",
+    1841
+   ],
+   "core-oj.jar": [
+    "embedded",
+    3571
+   ],
+   "dpm.jar": [
+    "embedded",
+    1
+   ],
+   "ethernet-service.jar": [
+    "embedded",
+    24
+   ],
+   "ext.jar": [
+    "embedded",
+    605
+   ],
+   "framework-oahl-backward-compatibility.jar": [
+    "embedded",
+    1
+   ],
+   "framework.jar": [
+    "embedded",
+    13604
+   ],
+   "hid.jar": [
+    "embedded",
+    8
+   ],
+   "ims-common.jar": [
+    "embedded",
+    56
+   ],
+   "input.jar": [
+    "embedded",
+    2
+   ],
+   "javax.obex.jar": [
+    "embedded",
+    25
+   ],
+   "locksettings.jar": [
+    "embedded",
+    2
+   ],
+   "media_cmd.jar": [
+    "embedded",
+    4
+   ],
+   "monkey.jar": [
+    "embedded",
+    84
+   ],
+   "okhttp.jar": [
+    "embedded",
+    238
+   ],
+   "org.apache.http.legacy.boot.jar": [
+    "embedded",
+    451
+   ],
+   "org.lineageos.hardware.jar": [
+    "embedded",
+    14
+   ],
+   "org.lineageos.platform.jar": [
+    "embedded",
+    450
+   ],
+   "requestsync.jar": [
+    "embedded",
+    6
+   ],
+   "services.jar": [
+    "embedded",
+    4698
+   ],
+   "sm.jar": [
+    "embedded",
+    3
+   ],
+   "svc.jar": [
+    "embedded",
+    9
+   ],
+   "telecom.jar": [
+    "embedded",
+    1
+   ],
+   "telephony-common.jar": [
+    "embedded",
+    1348
+   ],
+   "uiautomator.jar": [
+    "embedded",
+    383
+   ],
+   "vendor.huawei.hardware.biometrics.fingerprint-V2.1-java.jar": [
+    "embedded",
+    46
+   ],
+   "vendor.huawei.hardware.tp-V1.0-java.jar": [
+    "embedded",
+    40
+   ],
+   "vendor.qti.hardware.radio.am-V1.0-java.jar": [
+    "embedded",
+    31
+   ],
+   "vendor.qti.qcril.am-V1.0-java.jar": [
+    "embedded",
+    31
+   ],
+   "voip-common.jar": [
+    "embedded",
+    76
+   ],
+   "vr.jar": [
+    "embedded",
+    1
+   ],
+   "wifi-service.jar": [
+    "embedded",
+    1388
+   ]
+  },
+  "framework_ids": {
+   "stock": 10229,
+   "lineage": 10368,
+   "same": 5319
+  },
+  "apps": {
+   "system:/app/Abupdate/Abupdate.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/AtvWidget/AtvWidget.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/Backdrop/Backdrop.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/BasicDreams/BasicDreams.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/Bluetooth/Bluetooth.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [
+     "Landroid/media/AudioManager;->setHearingAidDeviceConnectionState(Landroid/bluetooth/BluetoothDevice;I)V"
+    ],
+    "moved_ids": {
+     "0x0106010f": [
+      "color/primary_text_default_material_light",
+      "color/primary_text_default_material_dark"
+     ],
+     "0x0106013c": [
+      "color/secondary_text_default_material_light",
+      "color/secondary_text_default_material_dark"
+     ],
+     "0x01080463": [
+      "drawable/ic_menu_clear_playlist",
+      "drawable/ic_menu_cc_am"
+     ]
+    },
+    "moved_id_count": 3
+   },
+   "system:/app/BookmarkProvider/BookmarkProvider.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/CaptivePortalLogin/CaptivePortalLogin.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/CertInstaller/CertInstaller.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/Chrome/Chrome.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x01020328": [
+      "id/never",
+      "id/new_app_description"
+     ],
+     "0x01060028": [
+      "color/accent_device_default_50",
+      "color/accent_device_default"
+     ],
+     "0x0106002d": [
+      "color/accent_material_dark",
+      "color/accent_device_default_light"
+     ],
+     "0x0106002e": [
+      "color/accent_material_light",
+      "color/accent_material_dark"
+     ],
+     "0x0106002f": [
+      "color/accessibility_focus_highlight",
+      "color/accent_material_light"
+     ],
+     "0x01060030": [
+      "color/autofill_background_material_dark",
+      "color/accessibility_focus_highlight"
+     ],
+     "0x01060031": [
+      "color/autofill_background_material_light",
+      "color/autofill_background_material_dark"
+     ],
+     "0x01060033": [
+      "color/background_cache_hint_selector_device_default",
+      "color/autofilled_highlight"
+     ],
+     "0x01060037": [
+      "color/background_cache_hint_selector_material_light",
+      "color/background_cache_hint_selector_material_dark"
+     ],
+     "0x0106003a": [
+      "color/background_floating_device_default_dark",
+      "color/background_device_default_light"
+     ],
+     "0x0106003b": [
+      "color/background_floating_device_default_light",
+      "color/background_floating_device_default_dark"
+     ],
+     "0x0106003c": [
+      "color/background_floating_material_dark",
+      "color/background_floating_device_default_light"
+     ],
+     "0x0106003f": [
+      "color/background_holo_light",
+      "color/background_holo_dark"
+     ],
+     "0x01060040": [
+      "color/background_leanback_dark",
+      "color/background_holo_light"
+     ],
+     "0x01060041": [
+      "color/background_leanback_light",
+      "color/background_leanback_dark"
+     ],
+     "0x01060042": [
+      "color/background_material_dark",
+      "color/background_leanback_light"
+     ],
+     "0x01060044": [
+      "color/bright_foreground_dark",
+      "color/background_material_light"
+     ],
+     "0x01060047": [
+      "color/bright_foreground_disabled_holo_dark",
+      "color/bright_foreground_dark_inverse"
+     ],
+     "0x01060048": [
+      "color/bright_foreground_disabled_holo_light",
+      "color/bright_foreground_disabled_holo_dark"
+     ],
+     "0x0106004b": [
+      "color/bright_foreground_inverse_holo_dark",
+      "color/bright_foreground_holo_light"
+     ],
+     "0x0106004c": [
+      "color/bright_foreground_inverse_holo_light",
+      "color/bright_foreground_inverse_holo_dark"
+     ],
+     "0x0106004d": [
+      "color/bright_foreground_light",
+      "color/bright_foreground_inverse_holo_light"
+     ],
+     "0x0106004e": [
+      "color/bright_foreground_light_disabled",
+      "color/bright_foreground_light"
+     ],
+     "0x0106004f": [
+      "color/bright_foreground_light_inverse",
+      "color/bright_foreground_light_disabled"
+     ],
+     "0x01060051": [
+      "color/btn_colored_borderless_text_material",
+      "color/btn_colored_background_material"
+     ],
+     "0x01060054": [
+      "color/btn_default_material_light",
+      "color/btn_default_material_dark"
+     ],
+     "0x01060055": [
+      "color/btn_watch_default_dark",
+      "color/btn_default_material_light"
+     ],
+     "0x01060059": [
+      "color/car_body1_light",
+      "color/button_normal_device_default_dark"
+     ],
+     "0x0106005a": [
+      "color/car_card_dark",
+      "color/car_body1_light"
+     ],
+     "0x0106005b": [
+      "color/car_dark_blue_grey_700",
+      "color/car_card_dark"
+     ],
+     "0x0106005c": [
+      "color/car_grey_100",
+      "color/car_dark_blue_grey_700"
+     ],
+     "0x0112001d": [
+      "bool/config_autoPowerModePrefetchLocation",
+      "bool/config_autoPowerModePreferWristTilt"
+     ]
+    },
+    "moved_id_count": 33
+   },
+   "system:/app/CompanionDeviceManager/CompanionDeviceManager.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/ExtShared/ExtShared.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/Gallery2/Gallery2.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/GoogleContactsSyncAdapter/GoogleContactsSyncAdapter.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 2
+   },
+   "system:/app/GoogleMail/GoogleMail.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/HTMLViewer/HTMLViewer.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/KeyChain/KeyChain.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/LandscapeWallpaper/LandscapeWallpaper.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/LatinIME/LatinIME.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020114": [
+      "id/KEYCODE_PROG_BLUE",
+      "id/KEYCODE_PROG_GRED"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 3
+   },
+   "system:/app/LeanbackIme/LeanbackIme.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x0107000e": [
+      "array/config_autoBrightnessDisplayValuesNits",
+      "array/config_ambientDarkeningThresholds"
+     ],
+     "0x0112000c": [
+      "bool/config_allowStartActivityForLongPressOnPowerInSetup",
+      "bool/config_allowPriorityVibrationsInLowPowerMode"
+     ]
+    },
+    "moved_id_count": 3
+   },
+   "system:/app/PacProcessor/PacProcessor.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/PartnerBookmarksProvider/PartnerBookmarksProvider.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/PrintSpooler/PrintSpooler.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x0106002c": [
+      "color/accent_device_default_light",
+      "color/accent_device_default_dark_60_percent_opacity"
+     ],
+     "0x01080371": [
+      "drawable/ic_grayedout_printer",
+      "drawable/ic_go_search_api_holo_light"
+     ],
+     "0x010804d0": [
+      "drawable/ic_search_api_material",
+      "drawable/ic_search_api_holo_dark"
+     ]
+    },
+    "moved_id_count": 3
+   },
+   "system:/app/RemoteHelper/RemoteHelper.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/RocketFly/RocketFly.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01060046": [
+      "color/bright_foreground_dark_inverse",
+      "color/bright_foreground_dark_disabled"
+     ]
+    },
+    "moved_id_count": 1
+   },
+   "system:/app/SecureElement/SecureElement.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/WAPPushManager/WAPPushManager.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/WallpaperBackup/WallpaperBackup.apk": {
+    "dex": "vdex",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/app/YouTubeLeanback/YouTubeLeanback.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x010404d8": [
+      "string/permlab_getPackageSize",
+      "string/permdesc_statusBar"
+     ],
+     "0x01120022": [
+      "bool/config_bluetooth_address_validation",
+      "bool/config_batterySdCardAccessibility"
+     ]
+    },
+    "moved_id_count": 4
+   },
+   "system:/app/test/test.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/preinstall/APKPure3.20.49.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020204": [
+      "id/clip_vertical",
+      "id/close_window"
+     ],
+     "0x01020284": [
+      "id/group_divider",
+      "id/hand"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x01020346": [
+      "id/notification_material_reply_text_3",
+      "id/notouch"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x01040245": [
+      "string/global_action_battery_saver_off_status",
+      "string/ext_media_move_failure_title"
+     ],
+     "0x01040246": [
+      "string/global_action_battery_saver_on_status",
+      "string/ext_media_move_specific_title"
+     ],
+     "0x01040446": [
+      "string/permdesc_disableKeyguard",
+      "string/notification_channel_mobile_data_status"
+     ],
+     "0x01040631": [
+      "string/storage_internal",
+      "string/serviceRegistered"
+     ],
+     "0x01050191": [
+      "dimen/secondary_content_alpha_material_dark",
+      "dimen/search_view_preferred_height"
+     ],
+     "0x01060028": [
+      "color/accent_device_default_50",
+      "color/accent_device_default"
+     ],
+     "0x01060029": [
+      "color/accent_device_default_700",
+      "color/accent_device_default_50"
+     ],
+     "0x0106002a": [
+      "color/accent_device_default_dark",
+      "color/accent_device_default_700"
+     ],
+     "0x0106002b": [
+      "color/accent_device_default_dark_60_percent_opacity",
+      "color/accent_device_default_dark"
+     ],
+     "0x0106002c": [
+      "color/accent_device_default_light",
+      "color/accent_device_default_dark_60_percent_opacity"
+     ],
+     "0x0106002d": [
+      "color/accent_material_dark",
+      "color/accent_device_default_light"
+     ],
+     "0x0106002e": [
+      "color/accent_material_light",
+      "color/accent_material_dark"
+     ],
+     "0x0106002f": [
+      "color/accessibility_focus_highlight",
+      "color/accent_material_light"
+     ],
+     "0x01060030": [
+      "color/autofill_background_material_dark",
+      "color/accessibility_focus_highlight"
+     ],
+     "0x01060031": [
+      "color/autofill_background_material_light",
+      "color/autofill_background_material_dark"
+     ],
+     "0x01060032": [
+      "color/autofilled_highlight",
+      "color/autofill_background_material_light"
+     ],
+     "0x01060033": [
+      "color/background_cache_hint_selector_device_default",
+      "color/autofilled_highlight"
+     ],
+     "0x01060034": [
+      "color/background_cache_hint_selector_holo_dark",
+      "color/background_cache_hint_selector_device_default"
+     ],
+     "0x01060035": [
+      "color/background_cache_hint_selector_holo_light",
+      "color/background_cache_hint_selector_holo_dark"
+     ],
+     "0x01060036": [
+      "color/background_cache_hint_selector_material_dark",
+      "color/background_cache_hint_selector_holo_light"
+     ],
+     "0x01060037": [
+      "color/background_cache_hint_selector_material_light",
+      "color/background_cache_hint_selector_material_dark"
+     ],
+     "0x01060038": [
+      "color/background_device_default_dark",
+      "color/background_cache_hint_selector_material_light"
+     ],
+     "0x01060039": [
+      "color/background_device_default_light",
+      "color/background_device_default_dark"
+     ],
+     "0x0106003a": [
+      "color/background_floating_device_default_dark",
+      "color/background_device_default_light"
+     ],
+     "0x0106003b": [
+      "color/background_floating_device_default_light",
+      "color/background_floating_device_default_dark"
+     ],
+     "0x0106003c": [
+      "color/background_floating_material_dark",
+      "color/background_floating_device_default_light"
+     ],
+     "0x0106003d": [
+      "color/background_floating_material_light",
+      "color/background_floating_material_dark"
+     ],
+     "0x0106003e": [
+      "color/background_holo_dark",
+      "color/background_floating_material_light"
+     ],
+     "0x0106003f": [
+      "color/background_holo_light",
+      "color/background_holo_dark"
+     ],
+     "0x01060040": [
+      "color/background_leanback_dark",
+      "color/background_holo_light"
+     ],
+     "0x01060041": [
+      "color/background_leanback_light",
+      "color/background_leanback_dark"
+     ],
+     "0x01060042": [
+      "color/background_material_dark",
+      "color/background_leanback_light"
+     ],
+     "0x01060043": [
+      "color/background_material_light",
+      "color/background_material_dark"
+     ],
+     "0x01060044": [
+      "color/bright_foreground_dark",
+      "color/background_material_light"
+     ],
+     "0x01060045": [
+      "color/bright_foreground_dark_disabled",
+      "color/bright_foreground_dark"
+     ],
+     "0x01060046": [
+      "color/bright_foreground_dark_inverse",
+      "color/bright_foreground_dark_disabled"
+     ],
+     "0x01060047": [
+      "color/bright_foreground_disabled_holo_dark",
+      "color/bright_foreground_dark_inverse"
+     ],
+     "0x01060048": [
+      "color/bright_foreground_disabled_holo_light",
+      "color/bright_foreground_disabled_holo_dark"
+     ],
+     "0x01060049": [
+      "color/bright_foreground_holo_dark",
+      "color/bright_foreground_disabled_holo_light"
+     ],
+     "0x0106004a": [
+      "color/bright_foreground_holo_light",
+      "color/bright_foreground_holo_dark"
+     ],
+     "0x0106004b": [
+      "color/bright_foreground_inverse_holo_dark",
+      "color/bright_foreground_holo_light"
+     ],
+     "0x0106004c": [
+      "color/bright_foreground_inverse_holo_light",
+      "color/bright_foreground_inverse_holo_dark"
+     ],
+     "0x0106004d": [
+      "color/bright_foreground_light",
+      "color/bright_foreground_inverse_holo_light"
+     ],
+     "0x0106004e": [
+      "color/bright_foreground_light_disabled",
+      "color/bright_foreground_light"
+     ],
+     "0x0106004f": [
+      "color/bright_foreground_light_inverse",
+      "color/bright_foreground_light_disabled"
+     ],
+     "0x01060050": [
+      "color/btn_colored_background_material",
+      "color/bright_foreground_light_inverse"
+     ],
+     "0x01060051": [
+      "color/btn_colored_borderless_text_material",
+      "color/btn_colored_background_material"
+     ],
+     "0x01060052": [
+      "color/btn_colored_text_material",
+      "color/btn_colored_borderless_text_material"
+     ],
+     "0x01060053": [
+      "color/btn_default_material_dark",
+      "color/btn_colored_text_material"
+     ],
+     "0x01060054": [
+      "color/btn_default_material_light",
+      "color/btn_default_material_dark"
+     ],
+     "0x01060055": [
+      "color/btn_watch_default_dark",
+      "color/btn_default_material_light"
+     ],
+     "0x01060056": [
+      "color/button_material_dark",
+      "color/btn_watch_default_dark"
+     ],
+     "0x01060057": [
+      "color/button_material_light",
+      "color/button_material_dark"
+     ],
+     "0x01060058": [
+      "color/button_normal_device_default_dark",
+      "color/button_material_light"
+     ],
+     "0x01060059": [
+      "color/car_body1_light",
+      "color/button_normal_device_default_dark"
+     ],
+     "0x0106005a": [
+      "color/car_card_dark",
+      "color/car_body1_light"
+     ],
+     "0x0106005b": [
+      "color/car_dark_blue_grey_700",
+      "color/car_card_dark"
+     ],
+     "0x0106005c": [
+      "color/car_grey_100",
+      "color/car_dark_blue_grey_700"
+     ],
+     "0x0106005d": [
+      "color/car_grey_50",
+      "color/car_grey_100"
+     ],
+     "0x010804d8": [
+      "drawable/ic_signal_wifi_badged_3_bars",
+      "drawable/ic_signal_wifi_badged_1_bar"
+     ],
+     "0x01080528": [
+      "drawable/jog_tab_bar_left_end_confirm_yellow",
+      "drawable/jog_tab_bar_left_end_confirm_green"
+     ]
+    },
+    "moved_id_count": 67
+   },
+   "system:/preinstall/AirScreen2.14.1.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020104": [
+      "id/KEYCODE_NUMPAD_LEFT_PAREN",
+      "id/KEYCODE_NUMPAD_MULTIPLY"
+     ],
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01020114": [
+      "id/KEYCODE_PROG_BLUE",
+      "id/KEYCODE_PROG_GRED"
+     ],
+     "0x01020183": [
+      "id/action_bar_container",
+      "id/action_bar_subtitle"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x01020346": [
+      "id/notification_material_reply_text_3",
+      "id/notouch"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040112": [
+      "string/config_activityRecognitionHardwarePackageName",
+      "string/autofill_postal_code"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x01040144": [
+      "string/config_helpIntentExtraKey",
+      "string/capability_title_canControlMagnification"
+     ],
+     "0x010401b0": [
+      "string/deprecated_target_sdk_message",
+      "string/config_ntpServer"
+     ],
+     "0x01040204": [
+      "string/ext_media_unmounting_notification_message",
+      "string/deleted_key"
+     ],
+     "0x01040246": [
+      "string/global_action_battery_saver_on_status",
+      "string/ext_media_move_specific_title"
+     ],
+     "0x010404d8": [
+      "string/permlab_getPackageSize",
+      "string/permdesc_statusBar"
+     ],
+     "0x010405d8": [
+      "string/shareactionprovider_share_with",
+      "string/relationTypeMother"
+     ],
+     "0x01060028": [
+      "color/accent_device_default_50",
+      "color/accent_device_default"
+     ],
+     "0x01060029": [
+      "color/accent_device_default_700",
+      "color/accent_device_default_50"
+     ],
+     "0x0106002a": [
+      "color/accent_device_default_dark",
+      "color/accent_device_default_700"
+     ],
+     "0x0106002b": [
+      "color/accent_device_default_dark_60_percent_opacity",
+      "color/accent_device_default_dark"
+     ],
+     "0x0106002c": [
+      "color/accent_device_default_light",
+      "color/accent_device_default_dark_60_percent_opacity"
+     ],
+     "0x0106002d": [
+      "color/accent_material_dark",
+      "color/accent_device_default_light"
+     ],
+     "0x0106002e": [
+      "color/accent_material_light",
+      "color/accent_material_dark"
+     ],
+     "0x0106002f": [
+      "color/accessibility_focus_highlight",
+      "color/accent_material_light"
+     ],
+     "0x01060030": [
+      "color/autofill_background_material_dark",
+      "color/accessibility_focus_highlight"
+     ],
+     "0x01060031": [
+      "color/autofill_background_material_light",
+      "color/autofill_background_material_dark"
+     ],
+     "0x01060032": [
+      "color/autofilled_highlight",
+      "color/autofill_background_material_light"
+     ],
+     "0x01060033": [
+      "color/background_cache_hint_selector_device_default",
+      "color/autofilled_highlight"
+     ],
+     "0x01060034": [
+      "color/background_cache_hint_selector_holo_dark",
+      "color/background_cache_hint_selector_device_default"
+     ],
+     "0x01060035": [
+      "color/background_cache_hint_selector_holo_light",
+      "color/background_cache_hint_selector_holo_dark"
+     ],
+     "0x01060036": [
+      "color/background_cache_hint_selector_material_dark",
+      "color/background_cache_hint_selector_holo_light"
+     ],
+     "0x01060037": [
+      "color/background_cache_hint_selector_material_light",
+      "color/background_cache_hint_selector_material_dark"
+     ],
+     "0x01060038": [
+      "color/background_device_default_dark",
+      "color/background_cache_hint_selector_material_light"
+     ],
+     "0x01060039": [
+      "color/background_device_default_light",
+      "color/background_device_default_dark"
+     ],
+     "0x0106003a": [
+      "color/background_floating_device_default_dark",
+      "color/background_device_default_light"
+     ],
+     "0x0106003b": [
+      "color/background_floating_device_default_light",
+      "color/background_floating_device_default_dark"
+     ],
+     "0x0106003c": [
+      "color/background_floating_material_dark",
+      "color/background_floating_device_default_light"
+     ],
+     "0x0106003d": [
+      "color/background_floating_material_light",
+      "color/background_floating_material_dark"
+     ],
+     "0x0106003e": [
+      "color/background_holo_dark",
+      "color/background_floating_material_light"
+     ],
+     "0x0106003f": [
+      "color/background_holo_light",
+      "color/background_holo_dark"
+     ],
+     "0x01060040": [
+      "color/background_leanback_dark",
+      "color/background_holo_light"
+     ],
+     "0x01060041": [
+      "color/background_leanback_light",
+      "color/background_leanback_dark"
+     ],
+     "0x01060042": [
+      "color/background_material_dark",
+      "color/background_leanback_light"
+     ],
+     "0x01060043": [
+      "color/background_material_light",
+      "color/background_material_dark"
+     ],
+     "0x01060044": [
+      "color/bright_foreground_dark",
+      "color/background_material_light"
+     ],
+     "0x01060045": [
+      "color/bright_foreground_dark_disabled",
+      "color/bright_foreground_dark"
+     ],
+     "0x01060046": [
+      "color/bright_foreground_dark_inverse",
+      "color/bright_foreground_dark_disabled"
+     ],
+     "0x01060047": [
+      "color/bright_foreground_disabled_holo_dark",
+      "color/bright_foreground_dark_inverse"
+     ],
+     "0x01060048": [
+      "color/bright_foreground_disabled_holo_light",
+      "color/bright_foreground_disabled_holo_dark"
+     ],
+     "0x01060049": [
+      "color/bright_foreground_holo_dark",
+      "color/bright_foreground_disabled_holo_light"
+     ],
+     "0x0106004a": [
+      "color/bright_foreground_holo_light",
+      "color/bright_foreground_holo_dark"
+     ],
+     "0x0106004b": [
+      "color/bright_foreground_inverse_holo_dark",
+      "color/bright_foreground_holo_light"
+     ],
+     "0x0106004c": [
+      "color/bright_foreground_inverse_holo_light",
+      "color/bright_foreground_inverse_holo_dark"
+     ],
+     "0x0106004d": [
+      "color/bright_foreground_light",
+      "color/bright_foreground_inverse_holo_light"
+     ],
+     "0x0106004e": [
+      "color/bright_foreground_light_disabled",
+      "color/bright_foreground_light"
+     ],
+     "0x0106004f": [
+      "color/bright_foreground_light_inverse",
+      "color/bright_foreground_light_disabled"
+     ],
+     "0x01060050": [
+      "color/btn_colored_background_material",
+      "color/bright_foreground_light_inverse"
+     ],
+     "0x01060051": [
+      "color/btn_colored_borderless_text_material",
+      "color/btn_colored_background_material"
+     ],
+     "0x01060052": [
+      "color/btn_colored_text_material",
+      "color/btn_colored_borderless_text_material"
+     ],
+     "0x01060053": [
+      "color/btn_default_material_dark",
+      "color/btn_colored_text_material"
+     ],
+     "0x01060054": [
+      "color/btn_default_material_light",
+      "color/btn_default_material_dark"
+     ],
+     "0x01060055": [
+      "color/btn_watch_default_dark",
+      "color/btn_default_material_light"
+     ],
+     "0x01060056": [
+      "color/button_material_dark",
+      "color/btn_watch_default_dark"
+     ],
+     "0x01060057": [
+      "color/button_material_light",
+      "color/button_material_dark"
+     ],
+     "0x01060058": [
+      "color/button_normal_device_default_dark",
+      "color/button_material_light"
+     ],
+     "0x01060059": [
+      "color/car_body1_light",
+      "color/button_normal_device_default_dark"
+     ],
+     "0x0106005a": [
+      "color/car_card_dark",
+      "color/car_body1_light"
+     ],
+     "0x0106005b": [
+      "color/car_dark_blue_grey_700",
+      "color/car_card_dark"
+     ],
+     "0x0106005c": [
+      "color/car_grey_100",
+      "color/car_dark_blue_grey_700"
+     ],
+     "0x0106005d": [
+      "color/car_grey_50",
+      "color/car_grey_100"
+     ],
+     "0x01070026": [
+      "array/config_dynamicHysteresisLuxLevels",
+      "array/config_deviceSpecificSystemServices"
+     ],
+     "0x0108050a": [
+      "drawable/input_extract_action_bg_material_dark",
+      "drawable/indicator_check_mark_light"
+     ],
+     "0x01120013": [
+      "bool/config_allowTheaterModeWakeFromMotionWhenNotDreaming",
+      "bool/config_allowTheaterModeWakeFromMotion"
+     ],
+     "0x0112001d": [
+      "bool/config_autoPowerModePrefetchLocation",
+      "bool/config_autoPowerModePreferWristTilt"
+     ]
+    },
+    "moved_id_count": 74
+   },
+   "system:/preinstall/Netflix_9.21.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020104": [
+      "id/KEYCODE_NUMPAD_LEFT_PAREN",
+      "id/KEYCODE_NUMPAD_MULTIPLY"
+     ],
+     "0x01020110": [
+      "id/KEYCODE_PICTSYMBOLS",
+      "id/KEYCODE_PLUS"
+     ],
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01020114": [
+      "id/KEYCODE_PROG_BLUE",
+      "id/KEYCODE_PROG_GRED"
+     ],
+     "0x01020120": [
+      "id/KEYCODE_SEMICOLON",
+      "id/KEYCODE_SETTINGS"
+     ],
+     "0x01020181": [
+      "id/actionUnspecified",
+      "id/action_bar_container"
+     ],
+     "0x01020182": [
+      "id/action_bar",
+      "id/action_bar_spinner"
+     ],
+     "0x0102018d": [
+      "id/action_mode_close_button",
+      "id/actions_container"
+     ],
+     "0x0102019c": [
+      "id/aerr_wait",
+      "id/alarm"
+     ],
+     "0x010201a0": [
+      "id/alias",
+      "id/alignMargins"
+     ],
+     "0x010201b8": [
+      "id/audio",
+      "id/auto"
+     ],
+     "0x010201ba": [
+      "id/auto",
+      "id/autofill_dataset_footer"
+     ],
+     "0x010201c1": [
+      "id/autofill_dataset_title",
+      "id/autofill_save_custom_subtitle"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x010202df": [
+      "id/left",
+      "id/leftSpacer"
+     ],
+     "0x01020302": [
+      "id/media_route_volume_layout",
+      "id/mediacontroller_progress"
+     ],
+     "0x01020328": [
+      "id/never",
+      "id/new_app_description"
+     ],
+     "0x0102034d": [
+      "id/numberpicker_input",
+      "id/off"
+     ],
+     "0x01040100": [
+      "string/cfTemplateRegistered",
+      "string/autofill_first_name_re"
+     ],
+     "0x01040101": [
+      "string/cfTemplateRegisteredTime",
+      "string/autofill_island"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040110": [
+      "string/conference_call",
+      "string/autofill_picker_accessibility_title"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x01040204": [
+      "string/ext_media_unmounting_notification_message",
+      "string/deleted_key"
+     ],
+     "0x010404d8": [
+      "string/permlab_getPackageSize",
+      "string/permdesc_statusBar"
+     ],
+     "0x01040580": [
+      "string/reset",
+      "string/phoneTypeCar"
+     ],
+     "0x01060045": [
+      "color/bright_foreground_dark_disabled",
+      "color/bright_foreground_dark"
+     ],
+     "0x01070010": [
+      "array/config_autoBrightnessLcdBacklightValues",
+      "array/config_apfEthTypeBlackList"
+     ],
+     "0x01080844": [
+      "drawable/text_cursor_holo_light",
+      "drawable/tab_unselected_pressed_holo"
+     ],
+     "0x010e005a": [
+      "integer/config_maxNumVisibleRecentTasks_lowRam",
+      "integer/config_maxNumVisibleRecentTasks_grid"
+     ],
+     "0x0112000c": [
+      "bool/config_allowStartActivityForLongPressOnPowerInSetup",
+      "bool/config_allowPriorityVibrationsInLowPowerMode"
+     ],
+     "0x0112000e": [
+      "bool/config_allowTheaterModeWakeFromDock",
+      "bool/config_allowTheaterModeWakeFromCameraLens"
+     ],
+     "0x01120010": [
+      "bool/config_allowTheaterModeWakeFromKey",
+      "bool/config_allowTheaterModeWakeFromGesture"
+     ],
+     "0x01120021": [
+      "bool/config_batterySdCardAccessibility",
+      "bool/config_avoidGfxAccel"
+     ]
+    },
+    "moved_id_count": 35
+   },
+   "system:/preinstall/aptoidetv.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x0102018a": [
+      "id/action_menu_presenter",
+      "id/action_mode_bar_stub"
+     ],
+     "0x0102019a": [
+      "id/aerr_report",
+      "id/aerr_wait"
+     ],
+     "0x010201ed": [
+      "id/camera",
+      "id/caption"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x010404df": [
+      "string/permlab_manageNetworkPolicy",
+      "string/permdesc_useDataInBackground"
+     ]
+    },
+    "moved_id_count": 8
+   },
+   "system:/preinstall/katniss.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x010201d8": [
+      "id/bundle",
+      "id/butt"
+     ]
+    },
+    "moved_id_count": 1
+   },
+   "system:/preinstall/primevideo3.0.410.457_32.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020104": [
+      "id/KEYCODE_NUMPAD_LEFT_PAREN",
+      "id/KEYCODE_NUMPAD_MULTIPLY"
+     ],
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01020114": [
+      "id/KEYCODE_PROG_BLUE",
+      "id/KEYCODE_PROG_GRED"
+     ],
+     "0x01020146": [
+      "id/KEYCODE_TV_INPUT_HDMI_2",
+      "id/KEYCODE_TV_INPUT_HDMI_3"
+     ],
+     "0x010201d4": [
+      "id/bottom",
+      "id/bounds"
+     ],
+     "0x010201eb": [
+      "id/calendar",
+      "id/camera"
+     ],
+     "0x010202a8": [
+      "id/immersive_cling_title",
+      "id/inbox_text1"
+     ],
+     "0x010202aa": [
+      "id/inbox_text1",
+      "id/inbox_text3"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x010202ff": [
+      "id/media_route_control_frame",
+      "id/media_route_list"
+     ],
+     "0x01020328": [
+      "id/never",
+      "id/new_app_description"
+     ],
+     "0x0102034d": [
+      "id/numberpicker_input",
+      "id/off"
+     ],
+     "0x01040102": [
+      "string/chooseActivity",
+      "string/autofill_last_name_re"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040112": [
+      "string/config_activityRecognitionHardwarePackageName",
+      "string/autofill_postal_code"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x01040246": [
+      "string/global_action_battery_saver_on_status",
+      "string/ext_media_move_specific_title"
+     ],
+     "0x0104024d": [
+      "string/global_action_restart",
+      "string/ext_media_nomedia_notification_title"
+     ],
+     "0x01040346": [
+      "string/map_desc",
+      "string/kg_sim_unlock_progress_dialog_message"
+     ],
+     "0x010501d8": [
+      "dimen/tooltip_y_offset_non_touch",
+      "dimen/tooltip_precise_anchor_extra_offset"
+     ],
+     "0x01060028": [
+      "color/accent_device_default_50",
+      "color/accent_device_default"
+     ],
+     "0x01060029": [
+      "color/accent_device_default_700",
+      "color/accent_device_default_50"
+     ],
+     "0x0106002a": [
+      "color/accent_device_default_dark",
+      "color/accent_device_default_700"
+     ],
+     "0x0106002b": [
+      "color/accent_device_default_dark_60_percent_opacity",
+      "color/accent_device_default_dark"
+     ],
+     "0x0106002c": [
+      "color/accent_device_default_light",
+      "color/accent_device_default_dark_60_percent_opacity"
+     ],
+     "0x0106002d": [
+      "color/accent_material_dark",
+      "color/accent_device_default_light"
+     ],
+     "0x0106002e": [
+      "color/accent_material_light",
+      "color/accent_material_dark"
+     ],
+     "0x0106002f": [
+      "color/accessibility_focus_highlight",
+      "color/accent_material_light"
+     ],
+     "0x01060030": [
+      "color/autofill_background_material_dark",
+      "color/accessibility_focus_highlight"
+     ],
+     "0x01060031": [
+      "color/autofill_background_material_light",
+      "color/autofill_background_material_dark"
+     ],
+     "0x01060032": [
+      "color/autofilled_highlight",
+      "color/autofill_background_material_light"
+     ],
+     "0x01060033": [
+      "color/background_cache_hint_selector_device_default",
+      "color/autofilled_highlight"
+     ],
+     "0x01060034": [
+      "color/background_cache_hint_selector_holo_dark",
+      "color/background_cache_hint_selector_device_default"
+     ],
+     "0x01060035": [
+      "color/background_cache_hint_selector_holo_light",
+      "color/background_cache_hint_selector_holo_dark"
+     ],
+     "0x01060036": [
+      "color/background_cache_hint_selector_material_dark",
+      "color/background_cache_hint_selector_holo_light"
+     ],
+     "0x01060037": [
+      "color/background_cache_hint_selector_material_light",
+      "color/background_cache_hint_selector_material_dark"
+     ],
+     "0x01060038": [
+      "color/background_device_default_dark",
+      "color/background_cache_hint_selector_material_light"
+     ],
+     "0x01060039": [
+      "color/background_device_default_light",
+      "color/background_device_default_dark"
+     ],
+     "0x0106003a": [
+      "color/background_floating_device_default_dark",
+      "color/background_device_default_light"
+     ],
+     "0x0106003b": [
+      "color/background_floating_device_default_light",
+      "color/background_floating_device_default_dark"
+     ],
+     "0x0106003c": [
+      "color/background_floating_material_dark",
+      "color/background_floating_device_default_light"
+     ],
+     "0x0106003d": [
+      "color/background_floating_material_light",
+      "color/background_floating_material_dark"
+     ],
+     "0x0106003e": [
+      "color/background_holo_dark",
+      "color/background_floating_material_light"
+     ],
+     "0x0106003f": [
+      "color/background_holo_light",
+      "color/background_holo_dark"
+     ],
+     "0x01060040": [
+      "color/background_leanback_dark",
+      "color/background_holo_light"
+     ],
+     "0x01060041": [
+      "color/background_leanback_light",
+      "color/background_leanback_dark"
+     ],
+     "0x01060042": [
+      "color/background_material_dark",
+      "color/background_leanback_light"
+     ],
+     "0x01060043": [
+      "color/background_material_light",
+      "color/background_material_dark"
+     ],
+     "0x01060044": [
+      "color/bright_foreground_dark",
+      "color/background_material_light"
+     ],
+     "0x01060045": [
+      "color/bright_foreground_dark_disabled",
+      "color/bright_foreground_dark"
+     ],
+     "0x01060046": [
+      "color/bright_foreground_dark_inverse",
+      "color/bright_foreground_dark_disabled"
+     ],
+     "0x01060047": [
+      "color/bright_foreground_disabled_holo_dark",
+      "color/bright_foreground_dark_inverse"
+     ],
+     "0x01060048": [
+      "color/bright_foreground_disabled_holo_light",
+      "color/bright_foreground_disabled_holo_dark"
+     ],
+     "0x01060049": [
+      "color/bright_foreground_holo_dark",
+      "color/bright_foreground_disabled_holo_light"
+     ],
+     "0x0106004a": [
+      "color/bright_foreground_holo_light",
+      "color/bright_foreground_holo_dark"
+     ],
+     "0x0106004b": [
+      "color/bright_foreground_inverse_holo_dark",
+      "color/bright_foreground_holo_light"
+     ],
+     "0x0106004c": [
+      "color/bright_foreground_inverse_holo_light",
+      "color/bright_foreground_inverse_holo_dark"
+     ],
+     "0x0106004d": [
+      "color/bright_foreground_light",
+      "color/bright_foreground_inverse_holo_light"
+     ],
+     "0x0106004e": [
+      "color/bright_foreground_light_disabled",
+      "color/bright_foreground_light"
+     ],
+     "0x0106004f": [
+      "color/bright_foreground_light_inverse",
+      "color/bright_foreground_light_disabled"
+     ],
+     "0x01060050": [
+      "color/btn_colored_background_material",
+      "color/bright_foreground_light_inverse"
+     ],
+     "0x01060051": [
+      "color/btn_colored_borderless_text_material",
+      "color/btn_colored_background_material"
+     ],
+     "0x01060052": [
+      "color/btn_colored_text_material",
+      "color/btn_colored_borderless_text_material"
+     ],
+     "0x01060053": [
+      "color/btn_default_material_dark",
+      "color/btn_colored_text_material"
+     ],
+     "0x01060054": [
+      "color/btn_default_material_light",
+      "color/btn_default_material_dark"
+     ],
+     "0x01060055": [
+      "color/btn_watch_default_dark",
+      "color/btn_default_material_light"
+     ],
+     "0x01060056": [
+      "color/button_material_dark",
+      "color/btn_watch_default_dark"
+     ],
+     "0x01060057": [
+      "color/button_material_light",
+      "color/button_material_dark"
+     ],
+     "0x01060058": [
+      "color/button_normal_device_default_dark",
+      "color/button_material_light"
+     ],
+     "0x01060059": [
+      "color/car_body1_light",
+      "color/button_normal_device_default_dark"
+     ],
+     "0x0106005a": [
+      "color/car_card_dark",
+      "color/car_body1_light"
+     ],
+     "0x0106005b": [
+      "color/car_dark_blue_grey_700",
+      "color/car_card_dark"
+     ],
+     "0x0106005c": [
+      "color/car_grey_100",
+      "color/car_dark_blue_grey_700"
+     ],
+     "0x0106005d": [
+      "color/car_grey_50",
+      "color/car_grey_100"
+     ],
+     "0x0106006c": [
+      "color/datepicker_default_header_dayofweek_background_color_material_light",
+      "color/datepicker_default_header_dayofweek_background_color_material_dark"
+     ],
+     "0x0107000c": [
+      "array/config_apfEthTypeBlackList",
+      "array/config_allowedSystemInstantAppSettings"
+     ],
+     "0x01070029": [
+      "array/config_ethernet_interfaces",
+      "array/config_disabledComponents"
+     ],
+     "0x01070032": [
+      "array/config_minimumBrightnessCurveNits",
+      "array/config_keyboardTapVibePattern"
+     ],
+     "0x01080345": [
+      "drawable/ic_dialog_focused_holo",
+      "drawable/ic_dialog_close_pressed_holo"
+     ]
+    },
+    "moved_id_count": 89
+   },
+   "system:/priv-app/AtvRemoteService/AtvRemoteService.apk": {
+    "dex": "embedded",
+    "missing_classes": [
+     "Lcom/android/media/tv/remoteprovider/TvRemoteProvider;"
+    ],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x010404d8": [
+      "string/permlab_getPackageSize",
+      "string/permdesc_statusBar"
+     ]
+    },
+    "moved_id_count": 5
+   },
+   "system:/priv-app/BackupRestoreConfirmation/BackupRestoreConfirmation.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/BtyFirst/BtyFirst.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040122": [
+      "string/config_defaultAccessibilityService",
+      "string/autofill_shipping_designator_re"
+     ],
+     "0x0104012e": [
+      "string/config_deviceProvisioningPackage",
+      "string/battery_saver_description"
+     ],
+     "0x01040139": [
+      "string/config_feedbackIntentExtraKey",
+      "string/bugreport_status"
+     ],
+     "0x0104013a": [
+      "string/config_feedbackIntentNameKey",
+      "string/bugreport_title"
+     ],
+     "0x01040142": [
+      "string/config_headlineFontFamilyMedium",
+      "string/capability_desc_canRetrieveWindowContent"
+     ],
+     "0x01040144": [
+      "string/config_helpIntentExtraKey",
+      "string/capability_title_canControlMagnification"
+     ],
+     "0x01040145": [
+      "string/config_helpIntentNameKey",
+      "string/capability_title_canPerformGestures"
+     ],
+     "0x01040146": [
+      "string/config_helpPackageNameKey",
+      "string/capability_title_canRequestFilterKeyEvents"
+     ],
+     "0x01040147": [
+      "string/config_helpPackageNameValue",
+      "string/capability_title_canRequestTouchExploration"
+     ],
+     "0x010406f8": [
+      "string/zen_mode_forever",
+      "string/vpn_lockdown_config"
+     ],
+     "0x010501b7": [
+      "dimen/text_size_small_material",
+      "dimen/text_size_medium_material"
+     ],
+     "0x0106015b": [
+      "color/tertiary_device_default_settings",
+      "color/tab_indicator_text_v4"
+     ],
+     "0x0107002c": [
+      "array/config_hideWhenDisabled_packageNames",
+      "array/config_ephemeralResolverPackage"
+     ],
+     "0x01070033": [
+      "array/config_mobile_hotspot_provision_app",
+      "array/config_locationProviderPackageNames"
+     ],
+     "0x01080335": [
+      "drawable/ic_corp_badge",
+      "drawable/ic_contact_picture_holo_light"
+     ],
+     "0x01080336": [
+      "drawable/ic_corp_badge_case",
+      "drawable/ic_corp_badge"
+     ],
+     "0x0108033f": [
+      "drawable/ic_corp_user_badge",
+      "drawable/ic_corp_statusbar_icon"
+     ],
+     "0x01080806": [
+      "drawable/sym_app_on_sd_unavailable_icon",
+      "drawable/switch_track_holo_light"
+     ],
+     "0x010e0025": [
+      "integer/config_criticalBatteryWarningLevel",
+      "integer/config_cdma_3waycall_flash_delay"
+     ],
+     "0x010e0096": [
+      "integer/config_storageManagerDaystoRetainDefault",
+      "integer/config_stableDeviceDisplayWidth"
+     ],
+     "0x010e00db": [
+      "integer/default_data_warning_level_mb",
+      "integer/date_picker_mode_material"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ],
+     "0x01120021": [
+      "bool/config_batterySdCardAccessibility",
+      "bool/config_avoidGfxAccel"
+     ],
+     "0x0112004b": [
+      "bool/config_dreamsActivatedOnDockByDefault",
+      "bool/config_dontPreferApn"
+     ],
+     "0x0112004c": [
+      "bool/config_dreamsActivatedOnSleepByDefault",
+      "bool/config_dozeAfterScreenOffByDefault"
+     ],
+     "0x0112004d": [
+      "bool/config_dreamsEnabledByDefault",
+      "bool/config_dozeAlwaysOnDisplayAvailable"
+     ],
+     "0x01120095": [
+      "bool/config_sendPackageName",
+      "bool/config_quickSettingsSupported"
+     ],
+     "0x011200e8": [
+      "bool/enable_pbap_pce_profile",
+      "bool/config_wifi_softap_acs_supported"
+     ]
+    },
+    "moved_id_count": 32
+   },
+   "system:/priv-app/CalendarProvider/CalendarProvider.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/ConfigUpdater/ConfigUpdater.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01040245": [
+      "string/global_action_battery_saver_off_status",
+      "string/ext_media_move_failure_title"
+     ],
+     "0x01040246": [
+      "string/global_action_battery_saver_on_status",
+      "string/ext_media_move_specific_title"
+     ],
+     "0x01040401": [
+      "string/notification_inbox_ellipsis",
+      "string/meid"
+     ],
+     "0x010600d8": [
+      "color/lockscreen_clock_background",
+      "color/lockscreen_clock_am_pm"
+     ],
+     "0x010900d8": [
+      "layout/screen",
+      "layout/safe_mode"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 8
+   },
+   "system:/priv-app/ContactsProvider/ContactsProvider.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020174": [
+      "id/account_row_icon",
+      "id/account_type"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x0104010a": [
+      "string/common_last_name_prefixes",
+      "string/autofill_phone_extension_re"
+     ],
+     "0x0104010c": [
+      "string/common_name_conjunctions",
+      "string/autofill_phone_prefix_separator_re"
+     ],
+     "0x0104010d": [
+      "string/common_name_prefixes",
+      "string/autofill_phone_re"
+     ],
+     "0x0104010e": [
+      "string/common_name_suffixes",
+      "string/autofill_phone_suffix_re"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x01070007": [
+      "array/common_nicknames",
+      "array/carrier_properties"
+     ],
+     "0x0108032e": [
+      "drawable/ic_contact_picture",
+      "drawable/ic_commit_search_api_mtrl_alpha"
+     ],
+     "0x011200c8": [
+      "bool/config_use_strict_phone_number_comparation",
+      "bool/config_unplugTurnsOnScreen"
+     ]
+    },
+    "moved_id_count": 10
+   },
+   "system:/priv-app/DefaultContainerService/DefaultContainerService.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/DocumentsUIMinimal/DocumentsUIMinimal.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01040186": [
+      "string/data_usage_wifi_limit_title",
+      "string/config_doubleTouchGestureEnableFile"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 2
+   },
+   "system:/priv-app/DownloadProvider/DownloadProvider.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x010401bf": [
+      "string/done_label",
+      "string/config_wifi_tcp_buffers"
+     ],
+     "0x01060156": [
+      "color/system_notification_accent_color",
+      "color/system_bar_background_semi_transparent"
+     ]
+    },
+    "moved_id_count": 2
+   },
+   "system:/priv-app/ExtServices/ExtServices.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/ExternalStorageProvider/ExternalStorageProvider.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/FusedLocation/FusedLocation.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/GoogleBackupTransport/GoogleBackupTransport.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/GoogleOneTimeInitializer/GoogleOneTimeInitializer.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 1
+   },
+   "system:/priv-app/GooglePartnerSetup/GooglePartnerSetup.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 2
+   },
+   "system:/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 2
+   },
+   "system:/priv-app/InputDevices/InputDevices.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/LeanbackCustomizerGYS/LeanbackCustomizerGYS.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 1
+   },
+   "system:/priv-app/LeanbackLauncher/LeanbackLauncher.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/MediaProvider/MediaProvider.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [
+     "Landroid/os/storage/StorageVolume;->getFatVolumeId()I"
+    ],
+    "moved_ids": {
+     "0x0104058e": [
+      "string/ringtone_picker_title",
+      "string/phoneTypeTelex"
+     ],
+     "0x0104058f": [
+      "string/ringtone_picker_title_alarm",
+      "string/phoneTypeTtyTdd"
+     ],
+     "0x01040590": [
+      "string/ringtone_picker_title_notification",
+      "string/phoneTypeWork"
+     ],
+     "0x01040591": [
+      "string/ringtone_silent",
+      "string/phoneTypeWorkMobile"
+     ],
+     "0x010900ed": [
+      "layout/select_dialog_singlechoice_material",
+      "layout/select_dialog_singlechoice_holo"
+     ],
+     "0x01120038": [
+      "bool/config_defaultRingtonePickerEnabled",
+      "bool/config_closeDialogWhenTouchOutside"
+     ]
+    },
+    "moved_id_count": 6
+   },
+   "system:/priv-app/OneTimeInitializer/OneTimeInitializer.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/PackageInstaller/PackageInstaller.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040139": [
+      "string/config_feedbackIntentExtraKey",
+      "string/bugreport_status"
+     ],
+     "0x0104013a": [
+      "string/config_feedbackIntentNameKey",
+      "string/bugreport_title"
+     ],
+     "0x01040142": [
+      "string/config_headlineFontFamilyMedium",
+      "string/capability_desc_canRetrieveWindowContent"
+     ],
+     "0x01040144": [
+      "string/config_helpIntentExtraKey",
+      "string/capability_title_canControlMagnification"
+     ],
+     "0x01040145": [
+      "string/config_helpIntentNameKey",
+      "string/capability_title_canPerformGestures"
+     ],
+     "0x01040146": [
+      "string/config_helpPackageNameKey",
+      "string/capability_title_canRequestFilterKeyEvents"
+     ],
+     "0x01040147": [
+      "string/config_helpPackageNameValue",
+      "string/capability_title_canRequestTouchExploration"
+     ],
+     "0x010401a1": [
+      "string/default_audio_route_name_dock_speakers",
+      "string/config_isoImagePath"
+     ],
+     "0x010401ad": [
+      "string/demo_starting_message",
+      "string/config_networkLocationProviderPackageName"
+     ],
+     "0x010401b1": [
+      "string/description_target_unlock_tablet",
+      "string/config_packagedKeyboardName"
+     ],
+     "0x010406f8": [
+      "string/zen_mode_forever",
+      "string/vpn_lockdown_config"
+     ],
+     "0x0106015b": [
+      "color/tertiary_device_default_settings",
+      "color/tab_indicator_text_v4"
+     ],
+     "0x0107002c": [
+      "array/config_hideWhenDisabled_packageNames",
+      "array/config_ephemeralResolverPackage"
+     ],
+     "0x01080806": [
+      "drawable/sym_app_on_sd_unavailable_icon",
+      "drawable/switch_track_holo_light"
+     ],
+     "0x010e0025": [
+      "integer/config_criticalBatteryWarningLevel",
+      "integer/config_cdma_3waycall_flash_delay"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ],
+     "0x01120095": [
+      "bool/config_sendPackageName",
+      "bool/config_quickSettingsSupported"
+     ]
+    },
+    "moved_id_count": 20
+   },
+   "system:/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01020214": [
+      "id/crosshair",
+      "id/customPanel"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x010202dd": [
+      "id/layoutDirection",
+      "id/left"
+     ],
+     "0x01040101": [
+      "string/cfTemplateRegisteredTime",
+      "string/autofill_island"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x01040246": [
+      "string/global_action_battery_saver_on_status",
+      "string/ext_media_move_specific_title"
+     ],
+     "0x0104024a": [
+      "string/global_action_lockdown",
+      "string/ext_media_new_notification_message"
+     ],
+     "0x01040330": [
+      "string/lockscreen_storage_locked",
+      "string/kg_failed_attempts_now_wiping"
+     ],
+     "0x010404d8": [
+      "string/permlab_getPackageSize",
+      "string/permdesc_statusBar"
+     ],
+     "0x01050191": [
+      "dimen/secondary_content_alpha_material_dark",
+      "dimen/search_view_preferred_height"
+     ],
+     "0x01060028": [
+      "color/accent_device_default_50",
+      "color/accent_device_default"
+     ],
+     "0x0106002d": [
+      "color/accent_material_dark",
+      "color/accent_device_default_light"
+     ],
+     "0x0106002e": [
+      "color/accent_material_light",
+      "color/accent_material_dark"
+     ],
+     "0x0106002f": [
+      "color/accessibility_focus_highlight",
+      "color/accent_material_light"
+     ],
+     "0x01060030": [
+      "color/autofill_background_material_dark",
+      "color/accessibility_focus_highlight"
+     ],
+     "0x01060031": [
+      "color/autofill_background_material_light",
+      "color/autofill_background_material_dark"
+     ],
+     "0x01060033": [
+      "color/background_cache_hint_selector_device_default",
+      "color/autofilled_highlight"
+     ],
+     "0x01060037": [
+      "color/background_cache_hint_selector_material_light",
+      "color/background_cache_hint_selector_material_dark"
+     ],
+     "0x0106003a": [
+      "color/background_floating_device_default_dark",
+      "color/background_device_default_light"
+     ],
+     "0x0106003b": [
+      "color/background_floating_device_default_light",
+      "color/background_floating_device_default_dark"
+     ],
+     "0x0106003c": [
+      "color/background_floating_material_dark",
+      "color/background_floating_device_default_light"
+     ],
+     "0x0106003f": [
+      "color/background_holo_light",
+      "color/background_holo_dark"
+     ],
+     "0x01060040": [
+      "color/background_leanback_dark",
+      "color/background_holo_light"
+     ],
+     "0x01060041": [
+      "color/background_leanback_light",
+      "color/background_leanback_dark"
+     ],
+     "0x01060042": [
+      "color/background_material_dark",
+      "color/background_leanback_light"
+     ],
+     "0x01060044": [
+      "color/bright_foreground_dark",
+      "color/background_material_light"
+     ],
+     "0x01060047": [
+      "color/bright_foreground_disabled_holo_dark",
+      "color/bright_foreground_dark_inverse"
+     ],
+     "0x01060048": [
+      "color/bright_foreground_disabled_holo_light",
+      "color/bright_foreground_disabled_holo_dark"
+     ],
+     "0x01060049": [
+      "color/bright_foreground_holo_dark",
+      "color/bright_foreground_disabled_holo_light"
+     ],
+     "0x0106004b": [
+      "color/bright_foreground_inverse_holo_dark",
+      "color/bright_foreground_holo_light"
+     ],
+     "0x0106004c": [
+      "color/bright_foreground_inverse_holo_light",
+      "color/bright_foreground_inverse_holo_dark"
+     ],
+     "0x0106004d": [
+      "color/bright_foreground_light",
+      "color/bright_foreground_inverse_holo_light"
+     ],
+     "0x0106004e": [
+      "color/bright_foreground_light_disabled",
+      "color/bright_foreground_light"
+     ],
+     "0x0106004f": [
+      "color/bright_foreground_light_inverse",
+      "color/bright_foreground_light_disabled"
+     ],
+     "0x01060051": [
+      "color/btn_colored_borderless_text_material",
+      "color/btn_colored_background_material"
+     ],
+     "0x01060054": [
+      "color/btn_default_material_light",
+      "color/btn_default_material_dark"
+     ],
+     "0x01060055": [
+      "color/btn_watch_default_dark",
+      "color/btn_default_material_light"
+     ],
+     "0x01060059": [
+      "color/car_body1_light",
+      "color/button_normal_device_default_dark"
+     ],
+     "0x0106005a": [
+      "color/car_card_dark",
+      "color/car_body1_light"
+     ],
+     "0x0106005b": [
+      "color/car_dark_blue_grey_700",
+      "color/car_card_dark"
+     ],
+     "0x0106005c": [
+      "color/car_grey_100",
+      "color/car_dark_blue_grey_700"
+     ],
+     "0x0107001f": [
+      "array/config_defaultNotificationVibePattern",
+      "array/config_cell_retries_per_error_code"
+     ],
+     "0x01070029": [
+      "array/config_ethernet_interfaces",
+      "array/config_disabledComponents"
+     ],
+     "0x01070064": [
+      "array/preloaded_drawables",
+      "array/imAddressTypes"
+     ],
+     "0x0108030c": [
+      "drawable/ic_btn_square_browser_zoom_page_overview",
+      "drawable/ic_btn_square_browser_zoom_fit_page_normal"
+     ],
+     "0x0112000c": [
+      "bool/config_allowStartActivityForLongPressOnPowerInSetup",
+      "bool/config_allowPriorityVibrationsInLowPowerMode"
+     ],
+     "0x0112000e": [
+      "bool/config_allowTheaterModeWakeFromDock",
+      "bool/config_allowTheaterModeWakeFromCameraLens"
+     ],
+     "0x01120010": [
+      "bool/config_allowTheaterModeWakeFromKey",
+      "bool/config_allowTheaterModeWakeFromGesture"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 51
+   },
+   "system:/priv-app/ProxyHandler/ProxyHandler.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/SettingsIntelligence/SettingsIntelligence.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 1
+   },
+   "system:/priv-app/SettingsProvider/SettingsProvider.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [
+     "Landroid/os/Build;->USER_MODEL:Ljava/lang/String;",
+     "Lcom/android/internal/widget/LockPatternUtils;->stringToPattern(Ljava/lang/String;)Ljava/util/List;"
+    ],
+    "moved_ids": {
+     "0x01040124": [
+      "string/config_defaultAutofillService",
+      "string/autofill_state_re"
+     ],
+     "0x01040135": [
+      "string/config_dreamsDefaultComponent",
+      "string/bugreport_option_full_summary"
+     ],
+     "0x01070008": [
+      "array/config_allowedGlobalInstantAppSettings",
+      "array/common_nicknames"
+     ],
+     "0x0107000a": [
+      "array/config_allowedSecureInstantAppSettings",
+      "array/config_allowedManagedServicesOnLowRamDevices"
+     ],
+     "0x0107000b": [
+      "array/config_allowedSystemInstantAppSettings",
+      "array/config_allowedSecureInstantAppSettings"
+     ],
+     "0x010e0089": [
+      "integer/config_screenBrightnessForVrSettingDefault",
+      "integer/config_screenBrightnessDoze"
+     ],
+     "0x0112004b": [
+      "bool/config_dreamsActivatedOnDockByDefault",
+      "bool/config_dontPreferApn"
+     ],
+     "0x0112004c": [
+      "bool/config_dreamsActivatedOnSleepByDefault",
+      "bool/config_dozeAfterScreenOffByDefault"
+     ],
+     "0x0112004d": [
+      "bool/config_dreamsEnabledByDefault",
+      "bool/config_dozeAlwaysOnDisplayAvailable"
+     ],
+     "0x01120085": [
+      "bool/config_notificationBadging",
+      "bool/config_mainBuiltInDisplayIsRound"
+     ],
+     "0x011200cb": [
+      "bool/config_voice_capable",
+      "bool/config_useDefaultFocusHighlight"
+     ]
+    },
+    "moved_id_count": 11
+   },
+   "system:/priv-app/SharedStorageBackup/SharedStorageBackup.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/Shell/Shell.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01040071": [
+      "string/android_system_label",
+      "string/alwaysUse"
+     ],
+     "0x01060156": [
+      "color/system_notification_accent_color",
+      "color/system_bar_background_semi_transparent"
+     ],
+     "0x0108079a": [
+      "drawable/stat_sys_adb",
+      "drawable/stat_notify_sync_anim0"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 4
+   },
+   "system:/priv-app/StatementService/StatementService.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/SystemUI/SystemUI.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [
+     "Lcom/android/internal/colorextraction/ColorExtractor;-><init>(Landroid/content/Context;Lcom/android/internal/colorextraction/types/ExtractionType;)V",
+     "Lcom/android/internal/statusbar/IStatusBarService;->reboot(Z)V"
+    ],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020104": [
+      "id/KEYCODE_NUMPAD_LEFT_PAREN",
+      "id/KEYCODE_NUMPAD_MULTIPLY"
+     ],
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01020177": [
+      "id/action0",
+      "id/action2"
+     ],
+     "0x01020182": [
+      "id/action_bar",
+      "id/action_bar_spinner"
+     ],
+     "0x0102018e": [
+      "id/actions",
+      "id/activity_chooser_view_content"
+     ],
+     "0x0102018f": [
+      "id/actions_container",
+      "id/add"
+     ],
+     "0x010201a9": [
+      "id/alwaysUse",
+      "id/am_label"
+     ],
+     "0x010201b1": [
+      "id/app_name_text",
+      "id/appop"
+     ],
+     "0x010201cf": [
+      "id/big_text",
+      "id/body"
+     ],
+     "0x010201d4": [
+      "id/bottom",
+      "id/bounds"
+     ],
+     "0x010201fc": [
+      "id/chronometer",
+      "id/clearDefaultHint"
+     ],
+     "0x010201fe": [
+      "id/clearDefaultHint",
+      "id/clip_children_set_tag"
+     ],
+     "0x01020214": [
+      "id/crosshair",
+      "id/customPanel"
+     ],
+     "0x01020240": [
+      "id/expand_button",
+      "id/expires_on"
+     ],
+     "0x0102028c": [
+      "id/header_text",
+      "id/header_text_secondary"
+     ],
+     "0x0102028d": [
+      "id/header_text_divider",
+      "id/header_text_secondary_divider"
+     ],
+     "0x0102028f": [
+      "id/header_text_secondary_divider",
+      "id/help"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x010202fe": [
+      "id/media_actions",
+      "id/media_route_extended_settings_button"
+     ],
+     "0x0102033f": [
+      "id/notification_header",
+      "id/notification_material_reply_container"
+     ],
+     "0x01020341": [
+      "id/notification_material_reply_container",
+      "id/notification_material_reply_text_1"
+     ],
+     "0x01020347": [
+      "id/notification_messaging",
+      "id/number"
+     ],
+     "0x0102036f": [
+      "id/pending_intent_tag",
+      "id/perm_money_icon"
+     ],
+     "0x0104006b": [
+      "string/alert_windows_notification_turn_off_action",
+      "string/alert_windows_notification_channel_name"
+     ],
+     "0x010400da": [
+      "string/battery_saver_description",
+      "string/app_ops_write_sms"
+     ],
+     "0x010400db": [
+      "string/battery_saver_description_with_learn_more",
+      "string/app_running_notification_text"
+     ],
+     "0x010400e6": [
+      "string/bugreport_status",
+      "string/autofill_address_summary_format"
+     ],
+     "0x010400e7": [
+      "string/bugreport_title",
+      "string/autofill_address_summary_name_format"
+     ],
+     "0x01040102": [
+      "string/chooseActivity",
+      "string/autofill_last_name_re"
+     ],
+     "0x01040103": [
+      "string/chooseUsbActivity",
+      "string/autofill_middle_initial_re"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040112": [
+      "string/config_activityRecognitionHardwarePackageName",
+      "string/autofill_postal_code"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x0104012e": [
+      "string/config_deviceProvisioningPackage",
+      "string/battery_saver_description"
+     ],
+     "0x01040141": [
+      "string/config_headlineFontFamilyLight",
+      "string/capability_desc_canRequestTouchExploration"
+     ],
+     "0x01040142": [
+      "string/config_headlineFontFamilyMedium",
+      "string/capability_desc_canRetrieveWindowContent"
+     ],
+     "0x01040143": [
+      "string/config_headlineFontFeatureSettings",
+      "string/capability_title_canCaptureFingerprintGestures"
+     ],
+     "0x01040159": [
+      "string/config_packagedKeyboardName",
+      "string/clearDefaultHintMsg"
+     ],
+     "0x0104015c": [
+      "string/config_recentsComponentName",
+      "string/color_inversion_feature_name"
+     ],
+     "0x01040177": [
+      "string/data_saver_description",
+      "string/config_defaultAssistantAccessPackage"
+     ],
+     "0x01040178": [
+      "string/data_saver_enable_button",
+      "string/config_defaultAssistantComponentName"
+     ],
+     "0x01040179": [
+      "string/data_saver_enable_title",
+      "string/config_defaultAutofillService"
+     ],
+     "0x0104018b": [
+      "string/date_picker_decrement_month_button",
+      "string/config_emergency_call_number"
+     ],
+     "0x010401a9": [
+      "string/delete",
+      "string/config_mms_user_agent"
+     ],
+     "0x010401bf": [
+      "string/done_label",
+      "string/config_wifi_tcp_buffers"
+     ],
+     "0x010401c8": [
+      "string/email",
+      "string/config_wwan_data_service_package"
+     ],
+     "0x010401cf": [
+      "string/emergency_call_dialog_number_for_display",
+      "string/create_contact_using"
+     ],
+     "0x010401d0": [
+      "string/emergency_calls_only",
+      "string/data_saver_description"
+     ],
+     "0x010401d4": [
+      "string/error_message_change_not_allowed",
+      "string/data_usage_limit_snoozed_body"
+     ],
+     "0x010401e3": [
+      "string/ext_media_badremoval_notification_message",
+      "string/date_picker_decrement_day_button"
+     ],
+     "0x010401e4": [
+      "string/ext_media_badremoval_notification_title",
+      "string/date_picker_decrement_month_button"
+     ],
+     "0x010401e5": [
+      "string/ext_media_browse_action",
+      "string/date_picker_decrement_year_button"
+     ],
+     "0x010401e6": [
+      "string/ext_media_checking_notification_message",
+      "string/date_picker_dialog_title"
+     ],
+     "0x010401e7": [
+      "string/ext_media_checking_notification_title",
+      "string/date_picker_increment_day_button"
+     ],
+     "0x010401e8": [
+      "string/ext_media_init_action",
+      "string/date_picker_increment_month_button"
+     ],
+     "0x010401e9": [
+      "string/ext_media_missing_message",
+      "string/date_picker_increment_year_button"
+     ],
+     "0x010401ea": [
+      "string/ext_media_missing_title",
+      "string/date_picker_mode"
+     ],
+     "0x010401eb": [
+      "string/ext_media_move_failure_message",
+      "string/date_picker_month_typeface"
+     ],
+     "0x010401ec": [
+      "string/ext_media_move_failure_title",
+      "string/date_picker_next_month_button"
+     ],
+     "0x010401ed": [
+      "string/ext_media_move_specific_title",
+      "string/date_picker_prev_month_button"
+     ],
+     "0x010401ee": [
+      "string/ext_media_move_success_message",
+      "string/date_time"
+     ],
+     "0x010401ef": [
+      "string/ext_media_move_success_title",
+      "string/date_time_done"
+     ],
+     "0x010401f0": [
+      "string/ext_media_move_title",
+      "string/date_time_set"
+     ],
+     "0x010401f1": [
+      "string/ext_media_new_notification_message",
+      "string/day"
+     ],
+     "0x010401f3": [
+      "string/ext_media_nomedia_notification_message",
+      "string/db_default_journal_mode"
+     ],
+     "0x010401f4": [
+      "string/ext_media_nomedia_notification_title",
+      "string/db_default_sync_mode"
+     ],
+     "0x010401f5": [
+      "string/ext_media_ready_notification_message",
+      "string/db_wal_sync_mode"
+     ],
+     "0x01040201": [
+      "string/ext_media_unmount_action",
+      "string/default_wallpaper_component"
+     ],
+     "0x01040202": [
+      "string/ext_media_unmountable_notification_message",
+      "string/delete"
+     ],
+     "0x01040203": [
+      "string/ext_media_unmountable_notification_title",
+      "string/deleteText"
+     ],
+     "0x01040204": [
+      "string/ext_media_unmounting_notification_message",
+      "string/deleted_key"
+     ],
+     "0x01040205": [
+      "string/ext_media_unmounting_notification_title",
+      "string/demo_restarting_message"
+     ],
+     "0x01040206": [
+      "string/ext_media_unsupported_notification_message",
+      "string/demo_starting_message"
+     ],
+     "0x01040207": [
+      "string/ext_media_unsupported_notification_title",
+      "string/deny"
+     ],
+     "0x0104021f": [
+      "string/fingerprint_authenticated",
+      "string/elapsed_time_short_format_h_mm_ss"
+     ],
+     "0x01040244": [
+      "string/global_action_assist",
+      "string/ext_media_move_failure_message"
+     ],
+     "0x01040248": [
+      "string/global_action_emergency",
+      "string/ext_media_move_success_title"
+     ],
+     "0x0104024a": [
+      "string/global_action_lockdown",
+      "string/ext_media_new_notification_message"
+     ],
+     "0x0104024b": [
+      "string/global_action_logout",
+      "string/ext_media_new_notification_title"
+     ]
+    },
+    "moved_id_count": 207
+   },
+   "system:/priv-app/TVLauncher/TVLauncher.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x010404d8": [
+      "string/permlab_getPackageSize",
+      "string/permdesc_statusBar"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 4
+   },
+   "system:/priv-app/TVRecommendations/TVRecommendations.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x010404d8": [
+      "string/permlab_getPackageSize",
+      "string/permdesc_statusBar"
+     ],
+     "0x01080546": [
+      "drawable/jog_tab_right_normal",
+      "drawable/jog_tab_right_decline"
+     ]
+    },
+    "moved_id_count": 5
+   },
+   "system:/priv-app/Tubesky/Tubesky.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020104": [
+      "id/KEYCODE_NUMPAD_LEFT_PAREN",
+      "id/KEYCODE_NUMPAD_MULTIPLY"
+     ],
+     "0x01020112": [
+      "id/KEYCODE_POUND",
+      "id/KEYCODE_POWER"
+     ],
+     "0x01020246": [
+      "id/fade_out",
+      "id/feedbackAudible"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x010202de": [
+      "id/ldpi",
+      "id/leftPanel"
+     ],
+     "0x01040101": [
+      "string/cfTemplateRegisteredTime",
+      "string/autofill_island"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040110": [
+      "string/conference_call",
+      "string/autofill_picker_accessibility_title"
+     ],
+     "0x01040111": [
+      "string/config_UsbDeviceConnectionHandling_component",
+      "string/autofill_picker_no_suggestions"
+     ],
+     "0x01040114": [
+      "string/config_appsNotReportingCrashes",
+      "string/autofill_province"
+     ],
+     "0x0104018e": [
+      "string/date_picker_increment_day_button",
+      "string/config_feedbackIntentExtraKey"
+     ],
+     "0x01040380": [
+      "string/mediasize_iso_c5",
+      "string/lockscreen_permanent_disabled_sim_message_short"
+     ],
+     "0x0104054d": [
+      "string/popup_window_default_title",
+      "string/permlab_readPhoneState"
+     ],
+     "0x010405d8": [
+      "string/shareactionprovider_share_with",
+      "string/relationTypeMother"
+     ],
+     "0x01060028": [
+      "color/accent_device_default_50",
+      "color/accent_device_default"
+     ],
+     "0x0106002e": [
+      "color/accent_material_light",
+      "color/accent_material_dark"
+     ],
+     "0x0106002f": [
+      "color/accessibility_focus_highlight",
+      "color/accent_material_light"
+     ],
+     "0x01060030": [
+      "color/autofill_background_material_dark",
+      "color/accessibility_focus_highlight"
+     ],
+     "0x01060031": [
+      "color/autofill_background_material_light",
+      "color/autofill_background_material_dark"
+     ],
+     "0x01060033": [
+      "color/background_cache_hint_selector_device_default",
+      "color/autofilled_highlight"
+     ],
+     "0x0106003a": [
+      "color/background_floating_device_default_dark",
+      "color/background_device_default_light"
+     ],
+     "0x0106003b": [
+      "color/background_floating_device_default_light",
+      "color/background_floating_device_default_dark"
+     ],
+     "0x0106003c": [
+      "color/background_floating_material_dark",
+      "color/background_floating_device_default_light"
+     ],
+     "0x0106003f": [
+      "color/background_holo_light",
+      "color/background_holo_dark"
+     ],
+     "0x01060047": [
+      "color/bright_foreground_disabled_holo_dark",
+      "color/bright_foreground_dark_inverse"
+     ],
+     "0x0106004b": [
+      "color/bright_foreground_inverse_holo_dark",
+      "color/bright_foreground_holo_light"
+     ],
+     "0x0106004d": [
+      "color/bright_foreground_light",
+      "color/bright_foreground_inverse_holo_light"
+     ],
+     "0x0106004f": [
+      "color/bright_foreground_light_inverse",
+      "color/bright_foreground_light_disabled"
+     ],
+     "0x0107004d": [
+      "array/config_tether_upstream_types",
+      "array/config_statusBarIcons"
+     ],
+     "0x0112000c": [
+      "bool/config_allowStartActivityForLongPressOnPowerInSetup",
+      "bool/config_allowPriorityVibrationsInLowPowerMode"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 32
+   },
+   "system:/priv-app/TvProvider/TvProvider.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/TvSettings/TvSettings.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [
+     "Landroid/os/Build;->USER_MODEL:Ljava/lang/String;"
+    ],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x01020216": [
+      "id/customPanel",
+      "id/dangerous"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x010400e7": [
+      "string/bugreport_title",
+      "string/autofill_address_summary_name_format"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01040122": [
+      "string/config_defaultAccessibilityService",
+      "string/autofill_shipping_designator_re"
+     ],
+     "0x0104012e": [
+      "string/config_deviceProvisioningPackage",
+      "string/battery_saver_description"
+     ],
+     "0x01040142": [
+      "string/config_headlineFontFamilyMedium",
+      "string/capability_desc_canRetrieveWindowContent"
+     ],
+     "0x01040159": [
+      "string/config_packagedKeyboardName",
+      "string/clearDefaultHintMsg"
+     ],
+     "0x010401a2": [
+      "string/default_audio_route_name_hdmi",
+      "string/config_keyguardComponent"
+     ],
+     "0x010406dd": [
+      "string/wifi_tether_configure_ssid_default",
+      "string/user_encrypted_message"
+     ],
+     "0x010406f8": [
+      "string/zen_mode_forever",
+      "string/vpn_lockdown_config"
+     ],
+     "0x010501a2": [
+      "dimen/subtitle_outline_width",
+      "dimen/status_bar_height_portrait"
+     ],
+     "0x010501af": [
+      "dimen/text_size_display_2_material",
+      "dimen/text_size_button_material"
+     ],
+     "0x010501cb": [
+      "dimen/timepicker_separator_padding",
+      "dimen/timepicker_selector_dot_radius"
+     ],
+     "0x010501d8": [
+      "dimen/tooltip_y_offset_non_touch",
+      "dimen/tooltip_precise_anchor_extra_offset"
+     ],
+     "0x01060143": [
+      "color/secondary_text_material_light",
+      "color/secondary_text_material_dark"
+     ],
+     "0x01060156": [
+      "color/system_notification_accent_color",
+      "color/system_bar_background_semi_transparent"
+     ],
+     "0x0106015b": [
+      "color/tertiary_device_default_settings",
+      "color/tab_indicator_text_v4"
+     ],
+     "0x0107002c": [
+      "array/config_hideWhenDisabled_packageNames",
+      "array/config_ephemeralResolverPackage"
+     ],
+     "0x01080806": [
+      "drawable/sym_app_on_sd_unavailable_icon",
+      "drawable/switch_track_holo_light"
+     ],
+     "0x010900f2": [
+      "layout/simple_list_item_2_single_choice",
+      "layout/simple_dropdown_item_2line"
+     ],
+     "0x010e0025": [
+      "integer/config_criticalBatteryWarningLevel",
+      "integer/config_cdma_3waycall_flash_delay"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ],
+     "0x0112004b": [
+      "bool/config_dreamsActivatedOnDockByDefault",
+      "bool/config_dontPreferApn"
+     ],
+     "0x0112004c": [
+      "bool/config_dreamsActivatedOnSleepByDefault",
+      "bool/config_dozeAfterScreenOffByDefault"
+     ],
+     "0x0112004d": [
+      "bool/config_dreamsEnabledByDefault",
+      "bool/config_dozeAlwaysOnDisplayAvailable"
+     ],
+     "0x01120079": [
+      "bool/config_keepRestrictedProfilesInBackground",
+      "bool/config_handleVolumeKeysInWindowManager"
+     ],
+     "0x011200e8": [
+      "bool/enable_pbap_pce_profile",
+      "bool/config_wifi_softap_acs_supported"
+     ]
+    },
+    "moved_id_count": 29
+   },
+   "system:/priv-app/UserDictionaryProvider/UserDictionaryProvider.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/VpnDialogs/VpnDialogs.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/WallpaperCropper/WallpaperCropper.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "system:/priv-app/tvlauncehrapps/tvlauncehrapps.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "vendor:/app/CleanUp/CleanUp.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01060046": [
+      "color/bright_foreground_dark_inverse",
+      "color/bright_foreground_dark_disabled"
+     ]
+    },
+    "moved_id_count": 1
+   },
+   "vendor:/app/DroidTvSettings/DroidTvSettings.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01020102": [
+      "id/KEYCODE_NUMPAD_ENTER",
+      "id/KEYCODE_NUMPAD_EQUALS"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x010400d7": [
+      "string/back_button_label",
+      "string/app_ops_wifi_change"
+     ],
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x010403d7": [
+      "string/next_button_label",
+      "string/mediasize_iso_c3"
+     ],
+     "0x01040412": [
+      "string/orgTypeOther",
+      "string/mmcc_illegal_me"
+     ],
+     "0x01040492": [
+      "string/permgroupdesc_camera",
+      "string/permdesc_bluetoothAdmin"
+     ],
+     "0x01040493": [
+      "string/permgroupdesc_contacts",
+      "string/permdesc_bodySensors"
+     ],
+     "0x01040494": [
+      "string/permgroupdesc_location",
+      "string/permdesc_broadcastSticky"
+     ],
+     "0x010405f2": [
+      "string/skip_button_label",
+      "string/ringtone_picker_title_notification"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 11
+   },
+   "vendor:/app/FileBrowser/FileBrowser.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "vendor:/app/VideoPlayer/VideoPlayer.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 1
+   },
+   "vendor:/preinstall/YoutubeTv.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x01040104": [
+      "string/choose_account_label",
+      "string/autofill_middle_name_re"
+     ],
+     "0x01120029": [
+      "bool/config_bluetooth_wide_band_speech",
+      "bool/config_bluetooth_reload_supported_profiles_when_enabled"
+     ]
+    },
+    "moved_id_count": 2
+   },
+   "vendor:/preinstall/chrome.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x010200f0": [
+      "id/KEYCODE_NAVIGATE_OUT",
+      "id/KEYCODE_NAVIGATE_PREVIOUS"
+     ],
+     "0x010201b6": [
+      "id/assertive",
+      "id/audio"
+     ],
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x01020328": [
+      "id/never",
+      "id/new_app_description"
+     ],
+     "0x0107001e": [
+      "array/config_defaultFirstUserRestrictions",
+      "array/config_cdma_international_roaming_indicators"
+     ],
+     "0x010e0048": [
+      "integer/config_jobSchedulerIdleWindowSlop",
+      "integer/config_immersive_mode_confirmation_panic"
+     ],
+     "0x01120012": [
+      "bool/config_allowTheaterModeWakeFromMotion",
+      "bool/config_allowTheaterModeWakeFromLidSwitch"
+     ]
+    },
+    "moved_id_count": 7
+   },
+   "product:/app/OTAUpgrade/OTAUpgrade.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   },
+   "product:/app/webview/webview.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {
+     "0x010202d8": [
+      "id/label_minute",
+      "id/large"
+     ],
+     "0x0112000e": [
+      "bool/config_allowTheaterModeWakeFromDock",
+      "bool/config_allowTheaterModeWakeFromCameraLens"
+     ]
+    },
+    "moved_id_count": 2
+   },
+   "product:/priv-app/droidlogic-res/droidlogic-res.apk": {
+    "dex": "embedded",
+    "missing_classes": [],
+    "missing_members": [],
+    "moved_ids": {},
+    "moved_id_count": 0
+   }
+  }
+ }
+}
