@@ -59,6 +59,12 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(ui.normalize_value('"0.200000%"'), "0.200000%")
         self.assertEqual(ui.normalize_value("100.000000"), "100")
 
+    def test_negative_dimensions_are_restored(self):
+        self.assertEqual(ui.normalize_value("16777066.000000dp"), "-150dp")
+        self.assertEqual(ui.normalize_value("131071.500000dp"), "-0.5dp")
+        self.assertEqual(ui.normalize_value("100000.000000dp"), "100000dp")
+        self.assertEqual(ui.normalize_value("74.500000dp"), "74.5dp")
+
     def test_effective_value_follows_references_and_television(self):
         self.assertEqual(self.package.effective("dimen", "status_bar_height"), "0dp")
         self.assertEqual(self.package.text("@string/ok"), "OK")

@@ -86,6 +86,20 @@ RESOURCE_LINE = re.compile(r"^    resource (0x[0-9a-fA-F]{8}) ([\^\w-]+)/(\S+)")
 VALUE_LINE = re.compile(r"^      \(([^()]*)\) ?(.*)$")
 
 
+def signed_dimension(match):
+    """aapt2 prints the signed 24-bit mantissa of a dimension as unsigned.
+
+    Whole numbers and 16p7 fractions are unambiguous. Small negative fractions
+    (for example -0.5dp, printed as 1.5dp) cannot be told apart and stay as printed.
+    """
+    number = float(match[1])
+    if number >= 1 << 23:
+        number -= 1 << 24
+    elif 1 << 16 <= number < 1 << 17 and number != int(number):
+        number -= 1 << 17
+    return f"{number:.6f}{match[2]}"
+
+
 def normalize_value(value):
     value = value.strip()
     if value.startswith('"'):
@@ -94,6 +108,7 @@ def normalize_value(value):
     value = re.sub(r" ?\(0x[0-9a-f]{8}\)", "", value)
     # aapt2 prints fractions unscaled: 0.200000% means 20%.
     value = re.sub(r"(-?\d+\.\d{6})%", lambda m: f"{float(m[1]) * 100:.6f}%", value)
+    value = re.sub(r"(?<![\d.])(\d+\.\d{6})(dp|sp|px|pt|in|mm)\b", signed_dimension, value)
     value = re.sub(r"(\d+)\.(\d{6})(?!\d)",
                    lambda m: (m[1] + "." + m[2]).rstrip("0").rstrip("."), value)
     return re.sub(r"\s+", " ", value)
