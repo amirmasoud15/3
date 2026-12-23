@@ -9,6 +9,7 @@ on:
     paths:
       - ".github/workflows/lineage16-stock-ui.yml"
       - "tools/lineage16_*.py"
+      - "tools/stock_keys_probe.py"
       - "tools/dex_link.py"
       - "tools/apk_port.py"
       - "config/lineage16-*"
@@ -20,7 +21,7 @@ on:
         description: "What to do"
         required: true
         type: choice
-        options: [build, probe]
+        options: [build, probe, keys]
       system_file_id:
         description: "Drive file ID of the stock system.img"
         required: true
@@ -173,11 +174,55 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  keys:
+    needs: tests
+    if: github.event_name == 'workflow_dispatch' && inputs.task == 'keys'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          set -euo pipefail
+          python -m pip install -q -r tools/requirements-firmware.txt
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y -qq android-sdk-libsparse-utils >/dev/null
+          tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          test -x "$tools_dir/aapt2"
+          echo "BUILD_TOOLS=$tools_dir" >> "$GITHUB_ENV"
+          echo "PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+      # IDs are read from the event file, never interpolated into shell.
+      - name: Download and verify the stock images and the Lineage base
+        run: python tools/lineage16_probe.py fetch --directory .cache/l16
+      - name: Read the remote button handling
+        run: |
+          set -uo pipefail
+          if ! sudo --preserve-env=PATH "$PYTHON" tools/stock_keys_probe.py --directory .cache/l16 \
+              --mounts /mnt/l16 --output .cache/l16-keys --aapt2 "$BUILD_TOOLS/aapt2" 2> keys.err; then
+            echo "::error title=Key report failed::$(tail -n 14 keys.err | cut -c1-240 | sed ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          fi
+          sudo chown -R "$(id -u):$(id -g)" .cache/l16-keys
+          du -sh .cache/l16-keys
+      - name: Keep the report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lineage16-keys
+          path: .cache/l16-keys
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
-    needs: [probe, build]
+    needs: [probe, build, keys]
     if: >-
       always() && startsWith(github.ref_name, 'arena/')
-      && (needs.probe.result == 'success' || needs.probe.result == 'failure' || needs.build.result == 'success')
+      && (needs.probe.result == 'success' || needs.probe.result == 'failure' || needs.build.result == 'success' || needs.keys.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -196,7 +241,7 @@ jobs:
           TASK: ${{ inputs.task }}
         run: |
           set -euo pipefail
-          case "$TASK" in build|probe) ;; *) exit 1 ;; esac
+          case "$TASK" in build|probe|keys) ;; *) exit 1 ;; esac
           target=docs/lineage16-stock-ui/$TASK
           rm -rf -- "$target"
           mkdir -p "$target"
