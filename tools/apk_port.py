@@ -395,19 +395,44 @@ def digest(path):
 def replace_field(code, owner, name, others):
     """Point static object reads of a missing field at another String of the same class.
 
-    `others` is tried in order. Only fields the DEX already names can be used, so
-    no table grows and no index moves.
+    `others` is tried in order: first fields the DEX already refers to, then names
+    whose string it already holds. In the second case the missing field's table
+    entry is renamed, the owner's entries are put back in the order the DEX format
+    requires, and every instruction that uses one of them follows its entry.
+    No table grows.
     """
-    fields = {f[1]: i for i, f in enumerate(code.dex.fields)
-              if f[0] == owner and f[2] == "Ljava/lang/String;" and i < 0x10000}
-    choice = next((n for n in others if n in fields), None)
+    dex, data, text = code.dex, code.data, "Ljava/lang/String;"
     reads = list(code.field_reads(owner, name))
     if not reads:
         return []
-    if choice is None or any(op != 0x62 for _, _, op in reads):
-        raise ValueError(f"No replacement for {owner}->{name}; the DEX knows {sorted(fields)}")
-    changes = []
-    for method, offset, _ in reads:
-        struct.pack_into("<H", code.data, offset + 2, fields[choice])
-        changes.append((method[0] + "->" + method[1], name, choice))
-    return changes
+    fields = {f[1]: i for i, f in enumerate(dex.fields) if f[0] == owner and f[2] == text and i < 0x10000}
+    if any(op != 0x62 for _, _, op in reads):
+        raise ValueError(f"{owner}->{name} is not only read as a static object")
+    choice = next((n for n in others if n in fields), None)
+    if choice:
+        for _, offset, _ in reads:
+            struct.pack_into("<H", data, offset + 2, fields[choice])
+    else:
+        choice = next((n for n in others if n in dex.strings), None)
+        if choice is None:
+            raise ValueError(f"No replacement for {owner}->{name}; the DEX knows {sorted(fields)}")
+        if owner in dex.classes:
+            raise ValueError(f"{owner} is defined in this DEX")
+        section = struct.unpack_from("<I", data, 0x54)[0]
+        ours = [i for i, f in enumerate(dex.fields) if f[0] == owner]
+        if ours != list(range(ours[0], ours[-1] + 1)):
+            raise ValueError("The field table is not sorted")
+        rows = {i: struct.unpack_from("<HHI", data, section + 8 * i) for i in ours}
+        kind, target, _ = rows[fields[name]]
+        rows[fields[name]] = (kind, target, dex.strings.index(choice))
+        order = sorted(ours, key=lambda i: (rows[i][2], rows[i][1]))
+        moved = dict(zip(order, ours))
+        # Collected first: rewriting while walking could move one instruction twice.
+        uses = [(offset, struct.unpack_from("<H", data, offset + 2)[0]) for _, offset, op in code.instructions()
+                if op is not None and 0x52 <= op <= 0x6D]
+        for offset, index in uses:
+            if index in moved:
+                struct.pack_into("<H", data, offset + 2, moved[index])
+        for old, new in moved.items():
+            struct.pack_into("<HHI", data, section + 8 * new, *rows[old])
+    return [(method[0] + "->" + method[1], name, choice) for method, _, _ in reads]

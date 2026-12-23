@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import struct
 import subprocess
 import urllib.request
 import zipfile
@@ -434,8 +435,13 @@ def check(spec, mounts, final, work, tools, names, report):
         raise ValueError(f"Apps that do not fit LineageOS: {json.dumps(bad)[:1200]}")
     with zipfile.ZipFile(final / "priv-app/TvSettings/TvSettings.apk") as archive:
         for name in (n for n in archive.namelist() if n.endswith(".dex")):
-            if list(apk_port.Code(archive.read(name)).field_reads("Landroid/os/Build;", "USER_MODEL")):
+            code = apk_port.Code(archive.read(name))
+            if list(code.field_reads("Landroid/os/Build;", "USER_MODEL")):
                 raise ValueError("TvSettings still reads Build.USER_MODEL")
+            section, count = (struct.unpack_from("<I", code.data, at)[0] for at in (0x54, 0x50))
+            rows = [struct.unpack_from("<HHI", code.data, section + 8 * i) for i in range(count)]
+            if any((a[0], a[2], a[1]) >= (b[0], b[2], b[1]) for a, b in zip(rows, rows[1:])):
+                raise ValueError(f"{name}: the field table is out of order; Android would reject it")
     for name, values in spec["in_place"].items():
         verify_values(final / name, values)
 
