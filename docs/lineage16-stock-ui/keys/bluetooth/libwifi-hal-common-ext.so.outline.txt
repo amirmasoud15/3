@@ -1,0 +1,5231 @@
+needs liblog.so libbase.so libcutils.so libnetutils.so libc++.so libc.so libm.so libdl.so
+
+### _Z14set_wifi_poweri
+data __stack_chk_guard
+text '/dev/wifi_power'
+call __open_2
+compare r4, #-1
+compare r0, #3
+call ioctl
+compare r0, #-1
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Set usb Wi-Fi power up error!!!'
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'dev/wifi_power open failed'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call ioctl
+compare r0, #-1
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Set usb Wi-Fi power down error!!!'
+call ioctl
+compare r0, #-1
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Set SDIO Wi-Fi power up error!!!'
+call ioctl
+compare r0, #-1
+data __stack_chk_guard
+  beq.w
+call __stack_chk_fail
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call close
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Set SDIO Wi-Fi power down error!!!'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### _Z16is_driver_loadedPKc
+data __stack_chk_guard
+text '/sys/class/net'
+call opendir
+  cbz
+call readdir
+  cbz
+call strcmp
+compare r0, #0
+  bne
+call closedir
+call closedir
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'fail to open /sys/class/net'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### _Z17get_wifi_dev_typePc
+text '/dev/wifi_power'
+call __open_2
+compare r5, #0
+call ioctl
+call close
+  bne
+
+### _Z15write_no_old_idPKc
+data __stack_chk_guard
+text 'data/vendor/wifi/wid_fp'
+call open
+  beq
+text '%s\n'
+call sub_5718
+call __strlen_chk
+call __write_chk
+call close
+  beq
+call chmod
+compare r0, #0
+call chown
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'write no Open wid_fp failed'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+  beq
+  bne
+
+### sub_571a
+data __stack_chk_guard
+call __vsprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Z8write_noPKc
+data __stack_chk_guard
+text '/data/vendor/wifi/wifi_module'
+call open
+call _Z15write_no_old_idPKc
+  beq
+text '%s\n'
+call sub_5718
+call __strlen_chk
+call __write_chk
+call close
+  beq
+text '/data/vendor/wifi/wifi_module'
+call chmod
+compare r0, #0
+text '/data/vendor/wifi/wifi_module'
+call chown
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'write no Open wid_fp failed'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+  bne
+  beq
+
+### _Z7read_noPc
+data __stack_chk_guard
+text '/data/vendor/wifi/wifi_module'
+call __open_2
+  beq
+call read
+call close
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Open wid_fp failed'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### _Z20get_wifi_vendor_namev
+data __stack_chk_guard
+call _Z7read_noPc
+compare r6, #-1
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call strstr
+  cbnz
+compare r5, #0x42
+compare r5, #0
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+data __stack_chk_guard
+call __stack_chk_fail
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+text 'bcm'
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'get_wifi_vendor_name is null'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+text 'bcm'
+
+### _Z20usb_wifi_load_driverv
+data __stack_chk_guard
+call libusb_init
+compare r4, #0
+call libusb_get_device_list
+compare r4, #0
+  cbz
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call libusb_get_device_descriptor
+compare r0, #-1
+compare r0, #-1
+compare r3, #1
+  beq
+compare r2, #0x42
+  cbnz
+  beq
+compare r0, #0
+  bne
+call _Z8write_noPKc
+call libusb_free_device_list
+call libusb_exit
+data __stack_chk_guard
+call __stack_chk_fail
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'failed to get device descriptor'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call sub_598a
+
+### _Z21sdio_wifi_load_driverPc
+data __stack_chk_guard
+call fopen
+  cbz
+call __fread_chk
+  cbz
+call __strlen_chk
+text 'pci'
+call strstr
+call _ZN7android4base21GetMinimumLogSeverityEv
+  cbz
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'pci class id: '
+call fclose
+compare r0, #4
+call fclose
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call strstr
+  cbz
+compare r0, #0
+compare r6, #0x42
+call _Z8write_noPKc
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'sdio class id: '
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call strlen
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### _Z21is_wifi_driver_loadedPKc
+data __stack_chk_guard
+text '/proc/modules'
+call fopen
+  cbz
+call __fgets_chk
+  cbz
+call strlen
+call strncmp
+  cbz
+call __fgets_chk
+compare r0, #0
+  bne
+call fclose
+data __stack_chk_guard
+call __stack_chk_fail
+call fclose
+
+### _Z24remove_and_insmod_driverPKc
+data __stack_chk_guard
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call sub_5fe4
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call _Z21is_wifi_driver_loadedPKc
+  cbz
+call usleep
+  bne
+call _Z14set_wifi_poweri
+call _Z14set_wifi_poweri
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call sub_60bc
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+text '/sys/class/net'
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+text 'driver not ok ,wait\n'
+text 'wlan0'
+call opendir
+compare r6, #0
+  beq
+call readdir
+  cbz
+call strcmp
+compare r0, #0
+  bne
+call closedir
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+compare fp, #0xc9
+call __errno
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call closedir
+data __stack_chk_guard
+call __stack_chk_fail
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'fail to open /sys/class/net'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'check loading wifi driver is ok...'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'driver loaded'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### sub_5fe4
+data __stack_chk_guard
+call delete_module
+compare r0, #-1
+call __errno
+compare r0, #0xb
+  bne
+call usleep
+  bne
+  cbz
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text "Unable to unload driver module '"
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call strlen
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call sub_647a
+call sub_6488
+
+### sub_60bc
+call __open_2
+compare r5, #0
+call syscall
+call sub_11ffc
+
+### _Z22multi_wifi_load_driverv
+data __stack_chk_guard
+call __aeabi_memclr8
+text 'wlan0'
+call _Z16is_driver_loadedPKc
+  cbz
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'driver is load,not load agin'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call sub_68d0
+call _Z14set_wifi_poweri
+call _Z17get_wifi_dev_typePc
+text '/sys/bus/pci/devices/0000:0%d:00.0/device'
+text '/sys/bus/mmc/devices/%s:000%d/%s:000%d:1/device'
+text 'persist.vendor.wifi_type'
+call property_get
+  cbz
+text 'usb'
+call strcmp
+  cbnz
+call _Z20usb_wifi_load_driverv
+compare r0, #0
+  beq.w
+call __aeabi_memclr8
+call sub_5718
+call _Z21sdio_wifi_load_driverPc
+compare r0, #0
+  beq
+compare sl, #4
+call __aeabi_memclr8
+call sub_5718
+call _Z21sdio_wifi_load_driverPc
+compare r0, #0
+  beq
+compare r6, #0
+  beq
+text 'persist.vendor.wifi_type'
+call property_get
+  cbz
+text 'usb'
+call strcmp
+  cbz
+call _Z20usb_wifi_load_driverv
+compare r0, #0
+  beq
+call __aeabi_memclr8
+text '/sys/bus/mmc/devices/sdio:8800/sdio:8800:1/device'
+call sub_5718
+call _Z21sdio_wifi_load_driverPc
+  cbz
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call usleep
+compare r8, #0x64
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'device is not ready, wait some times'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+compare r0, #0
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+compare r1, #0
+  beq
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call _Z21is_wifi_driver_loadedPKc
+  cbnz
+call __aeabi_memclr8
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+text '%s'
+call sub_5718
+text 'persist.vendor.btmodule'
+call property_set
+call __aeabi_memclr8
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+text 'qca6391'
+call strcmp
+compare r0, #0
+  beq
+call strncpy
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+  cbz
+text 'libbt-vendor_%s_share.so'
+call _Z20usb_wifi_load_driverv
+compare r0, #0
+  bne
+text 'rtk_btusb'
+call _Z21is_wifi_driver_loadedPKc
+  cbnz
+text 'persist.vendor.btmodule'
+text 'rtk_btusb'
+call property_set
+call __aeabi_memclr8
+text 'rtl8761u'
+call __strncpy_chk2
+text 'libbt-vendor_%s.so'
+call sub_5718
+text 'persist.vendor.bt_vendor'
+text 'libbt-vendor_qca6391.so'
+call sub_5718
+text 'libbt-vendor_%s.so'
+call sub_5718
+text 'persist.vendor.bt_vendor'
+call property_set
+compare r0, #0
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+  cbz
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'found the match  bt is: '
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call strlen
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r4, #1
+  bne
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'found the match  bt is: '
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+text 'rtl8761u'
+call sub_6afc
+compare r0, #4
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r4, #0
+compare r0, #4
+call _Z20get_wifi_vendor_namev
+text 'bcm43569'
+call strcmp
+  cbnz
+text 'ctl.start'
+text 'bcmdl'
+call property_set
+call usleep
+call _Z20get_wifi_vendor_namev
+text 'mtk760'
+call strncmp
+  cbnz
+text 'mtprealloc'
+call _Z21is_wifi_driver_loadedPKc
+  cbnz
+text 'vendor/lib/modules/mtprealloc.ko'
+call sub_60bc
+call _Z20get_wifi_vendor_namev
+text 'ssv6051'
+call strcmp
+  cbnz
+text 'ssv6051'
+call _Z21is_wifi_driver_loadedPKc
+  cbnz
+text '/vendor/lib/modules/ssv6051.ko'
+text 'stacfgpath=/vendor/etc/wifi/ssv6051/ssv6051-wifi.cfg'
+call sub_60bc
+text '/vendor/lib/modules/ssv6x5x.ko'
+text 'tu_stacfgpath=/vendor/etc/wifi/ssv6x5x/ssv6x5x-wifi.cfg'
+call sub_60bc
+call _Z20get_wifi_vendor_namev
+text 'qca6391'
+call strcmp
+  cbnz
+text 'vendor/lib/modules/wlan_cnss_core_pcie_6391.ko'
+call sub_60bc
+text 'vendor/lib/modules/wlan_resident_6391.ko'
+call sub_60bc
+call _Z20get_wifi_vendor_namev
+text 'amlwif'
+call strncmp
+  cbnz
+text 'aml_sdio'
+call _Z21is_wifi_driver_loadedPKc
+  cbnz
+text 'vendor/lib/modules/aml_sdio.ko'
+call sub_60bc
+call _Z20get_wifi_vendor_namev
+text 'qca206x'
+call strcmp
+  cbnz
+text 'vendor/lib/modules/wlan_cnss_core_pcie_206x.ko'
+call sub_60bc
+text 'vendor/lib/modules/wlan_resident_206x.ko'
+call sub_60bc
+call _Z20get_wifi_vendor_namev
+text 'uwe5621ds'
+call strcmp
+  cbnz
+text 'vendor/lib/modules/uwe5621_bsp_sdio.ko'
+call sub_60bc
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call sub_60bc
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+text '/sys/class/net'
+text 'bcm43569'
+
+### sub_66ae
+call opendir
+compare r8, #0
+  beq.w
+call readdir
+  cbz
+call strcmp
+compare r0, #0
+  bne
+call closedir
+call usleep
+compare r7, #0x64
+  bne
+call _Z20get_wifi_vendor_namev
+call strcmp
+  cbnz
+call _Z14set_wifi_poweri
+text 'ctl.stop'
+text 'bcmdl'
+call property_set
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call sub_5fe4
+call usleep
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+text 'ctl.start'
+call property_set
+call _Z14set_wifi_poweri
+call sub_60bc
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+compare r7, #0xc9
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'driver not ok ,wait\n'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'remove and insmod driver ...'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call _Z20get_wifi_vendor_namev
+text 'bcm43569'
+call strcmp
+  cbnz
+call usleep
+call _Z20get_wifi_vendor_namev
+text 'mtk'
+call strncmp
+  cbnz
+call ifc_init
+text 'wlan0'
+call ifc_up
+text 'p2p0'
+call ifc_up
+call _Z20get_wifi_vendor_namev
+text 'ssv'
+call strncmp
+  cbnz
+call ifc_init
+text 'wlan0'
+call ifc_up
+call usleep
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call strncpy
+text 'vendor.bcm_wifi'
+call property_set
+call closedir
+compare r0, #4
+data __stack_chk_guard
+call __stack_chk_fail
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'fail to open /sys/class/net'
+call sub_615a
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call sub_5fe4
+call _Z20get_wifi_vendor_namev
+text 'bcm43569'
+call strcmp
+  cbnz
+text 'ctl.stop'
+text 'bcmdl'
+call property_set
+call usleep
+call _Z14set_wifi_poweri
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'the wifi driver can not ready , rmmove it'
+call sub_615a
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'found the match  wifi is: '
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call strlen
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call sub_6528
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'check loading wifi driver is ok...'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call sub_6690
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'driver loaded'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'not found any match  wifi'
+call sub_615a
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'not found any match bt'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call sub_6510
+compare r6, #0x66
+compare r6, #0x54
+compare r6, #0x2e
+compare r5, #0xea
+compare r5, #0xc0
+compare r5, #8
+compare r4, #0xac
+compare r2, #0xc2
+compare r0, #0x96
+compare r2, #0x82
+compare r0, #4
+compare r2, #0x14
+
+### _Z20wifi_load_driver_extv
+call _Z22multi_wifi_load_driverv
+compare r0, #-1
+call _Z14set_wifi_poweri
+
+### _Z22wifi_unload_driver_extv
+data __stack_chk_guard
+call __aeabi_memclr8
+text 'persist.vendor.wifi_remove'
+call property_get
+  cbz
+text 'true'
+call strcmp
+  cbz
+call _Z20get_wifi_vendor_namev
+text 'bcm'
+call strncmp
+  cbz
+call ifc_init
+text 'p2p0'
+call ifc_down
+data __stack_chk_guard
+call __stack_chk_fail
+call _Z20get_wifi_vendor_namev
+text 'qca6391'
+call strcmp
+  cbz
+call usleep
+text 'wlan0'
+call _Z16is_driver_loadedPKc
+  cbz
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call _Z20get_wifi_vendor_namev
+call strcmp
+  cbz
+compare r4, #0x42
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'wifi found qca6391, ignore uninstall!'
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call sub_5fe4
+call _Z20get_wifi_vendor_namev
+text 'bcm43569'
+call strcmp
+  cbnz
+text 'ctl.stop'
+text 'bcmdl'
+call property_set
+call _Z20get_wifi_vendor_namev
+text 'ssv6051'
+call strcmp
+  cbnz
+text 'ssv6051'
+call _Z21is_wifi_driver_loadedPKc
+  cbnz
+text 'ssv6x5x'
+call sub_5fe4
+text 'ssv6051'
+call sub_5fe4
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call _Z21is_wifi_driver_loadedPKc
+  cbz
+call usleep
+  bne
+call usleep
+call _Z14set_wifi_poweri
+compare r5, #0
+  beq.w
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'wifi unload success'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+compare r7, #0x9a
+  cbnz
+  cbnz
+  cbnz
+compare r7, #0x50
+
+### _Z20wifi_get_fw_path_exti
+compare r0, #2
+data __stack_chk_guard
+  beq
+compare r0, #1
+  beq
+compare r0, #0
+  bne
+call _Z20get_wifi_vendor_namev
+text 'mtk7668'
+call strncmp
+  cbnz
+text 'ap0'
+call _Z16is_driver_loadedPKc
+compare r0, #0
+  beq
+call _Z20get_wifi_vendor_namev
+text 'bcm'
+call strncmp
+compare r0, #0
+  bne
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+text '%s.bin'
+call _Z20get_wifi_vendor_namev
+text 'bcm'
+call strncmp
+  cbnz
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+text '%s_p2p.bin'
+call _Z20get_wifi_vendor_namev
+text 'mtk7668'
+call strncmp
+  cbz
+call _Z20get_wifi_vendor_namev
+text 'bcm'
+call strncmp
+  cbnz
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+text '%s_apsta.bin'
+call sub_5718
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+text 'ap=wlan sta=sta p2p=p2p'
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+text 'sta=wlan ap=ap p2p=p2p'
+call _Z24remove_and_insmod_driverPKc
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'mtk7668 need change the module arg to support softap'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'mtk7668 need change the module arg to support sta'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+compare r5, #0x3c
+  cbnz
+  cbnz
+compare r4, #0x5a
+
+### _Z23wifi_change_fw_path_extPKc
+data __stack_chk_guard
+call _Z20get_wifi_vendor_namev
+text 'bcm'
+call strncmp
+compare r4, #0
+  beq
+compare r0, #0
+  bne
+call __aeabi_memclr8
+table 'a962'
+table 'dhd'
+table '/vendor/lib/modules/dhd.ko'
+table 'firmware_path=/vendor/etc/wifi/40181/fw_bcm40181a2.bin nvram_path=/vendor/etc/wifi/40181/nvram.txt'
+table 'bcm6210'
+call sub_72d8
+call __open_2
+  bne
+call __errno
+compare r0, #4
+  beq
+compare r5, #-1
+call usleep
+compare r7, #0x63
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call strlen
+call write
+  bne
+call __errno
+compare r0, #4
+  beq
+  bne
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call close
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Failed to open wlan fw path param'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __errno
+text 'vendor/amlogic/common/wifi_bt/wifi/wifi-ext/wifi_hal_ext.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Failed to write wlan fw path param'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+compare r3, #0x54
+compare r6, #0x92
+
+### sub_72cc
+compare r2, #0x8c
+
+### sub_72d8
+data __stack_chk_guard
+text '/sys/module/%s/parameters/firmware_path'
+call __vsnprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+compare r1, #0xd2
+compare r1, #0xb4
+
+### _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+data __stack_chk_guard
+call _ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE6sentryC1ERS3_
+  cbz
+compare r0, #0x20
+  bne
+call _ZNKSt3__18ios_base6getlocEv
+data _ZNSt3__15ctypeIcE2idE
+call _ZNKSt3__16locale9use_facetERNS0_2idE
+call _ZNSt3__16localeD1Ev
+call sub_73e4
+  cbnz
+call _ZNSt3__18ios_base5clearEj
+call _ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE6sentryD1Ev
+data __stack_chk_guard
+call __stack_chk_fail
+compare r1, #0x86
+compare r1, #0x42
+compare r0, #0xf2
+
+### sub_73e4
+data __stack_chk_guard
+compare r4, #0
+  beq
+compare r6, #1
+  bne
+compare r7, #1
+compare r7, #0xb
+call _Znwj
+call __aeabi_memset
+  bne
+compare r6, #1
+  bne
+data __stack_chk_guard
+call __stack_chk_fail
+compare r0, #0xc2
+
+### discovered_devs_append
+call pthread_mutex_lock
+call pthread_mutex_unlock
+text 'discovered_devs_append'
+text 'need to increase capacity'
+call usbi_log
+call realloc
+  cbz
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  cbz
+call libusb_unref_device
+call free
+
+### libusb_ref_device
+call pthread_mutex_lock
+call pthread_mutex_unlock
+
+### usbi_log
+data __stack_chk_guard
+call usbi_log_v
+data __stack_chk_guard
+call __stack_chk_fail
+
+### usbi_alloc_device
+data linux_usbfs_backend
+call calloc
+  cbz
+call pthread_mutex_init
+  cbz
+call free
+data linux_usbfs_backend
+compare r1, #0
+  beq
+call pthread_mutex_lock
+call pthread_mutex_unlock
+
+### libusb_has_capability
+compare r0, #0xff
+compare r0, #0
+compare r0, #1
+  bne
+data linux_usbfs_backend
+compare r1, #0
+compare r0, #0x100
+  beq
+  bne
+data linux_usbfs_backend
+data linux_usbfs_backend
+
+### usbi_connect_device
+call pthread_mutex_lock
+call pthread_mutex_unlock
+data linux_usbfs_backend
+compare r0, #0
+  cbz
+call sub_1200c
+
+### usbi_disconnect_device
+call pthread_mutex_lock
+call pthread_mutex_unlock
+call pthread_mutex_lock
+call pthread_mutex_unlock
+data linux_usbfs_backend
+  cbz
+compare r0, #0
+  beq
+call sub_1200c
+
+### usbi_sanitize_device
+call usbi_device_cache_descriptor
+compare r0, #0
+compare r5, #9
+text 'usbi_sanitize_device'
+text 'too many configurations'
+call usbi_log
+  cbnz
+text 'usbi_sanitize_device'
+text 'zero configurations, maybe an unauthorized device'
+call usbi_log
+
+### usbi_get_device_by_session_id
+call pthread_mutex_lock
+  beq
+  beq
+  bne
+call pthread_mutex_lock
+call pthread_mutex_unlock
+call pthread_mutex_unlock
+
+### libusb_get_device_list
+data __stack_chk_guard
+call malloc
+compare r5, #0
+text 'libusb_get_device_list'
+data usbi_default_context
+call usbi_log
+compare r6, #0
+  cbz
+data linux_usbfs_backend
+  cbz
+compare sl, #0
+data linux_usbfs_backend
+compare r0, #0
+call pthread_mutex_lock
+  beq
+call discovered_devs_append
+  cbz
+  bne
+call pthread_mutex_unlock
+compare sl, #0
+call calloc
+compare sb, #0
+  beq
+compare sl, #1
+call pthread_mutex_lock
+call pthread_mutex_unlock
+compare sl, #1
+  beq
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  bne
+  cbz
+  cbz
+call libusb_unref_device
+call free
+data __stack_chk_guard
+call __stack_chk_fail
+  cbz
+
+### libusb_free_device_list
+  cbz
+compare r1, #0
+  beq
+call libusb_unref_device
+compare r0, #0
+  bne
+call sub_1201c
+
+### libusb_unref_device
+  cbz
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  cbz
+text 'libusb_unref_device'
+text 'destroy device %d.%d'
+call usbi_log
+call libusb_unref_device
+data linux_usbfs_backend
+compare r1, #0
+data linux_usbfs_backend
+compare r0, #0
+call pthread_mutex_destroy
+call sub_1201c
+
+### libusb_get_port_numbers
+compare r2, #1
+  cbz
+compare lr, #0
+compare r3, #0
+  bne
+call __aeabi_memmove
+text 'libusb_get_port_numbers'
+text 'port numbers array is too small'
+call usbi_log
+
+### libusb_get_port_path
+  cbz
+  cbz
+compare lr, #0
+compare r1, #0
+  bne
+call __aeabi_memmove
+text 'libusb_get_port_numbers'
+text 'port numbers array is too small'
+call usbi_log
+
+### libusb_get_max_packet_size
+data __stack_chk_guard
+call libusb_get_active_config_descriptor
+compare r0, #-1
+compare lr, #0
+  beq
+compare sb, #1
+  cbz
+  beq
+compare r7, #2
+call libusb_free_config_descriptor
+text 'libusb_get_max_packet_size'
+text 'could not retrieve active config descriptor'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_get_max_iso_packet_size
+data __stack_chk_guard
+call libusb_get_active_config_descriptor
+compare r0, #-1
+compare lr, #0
+  beq
+compare sb, #1
+  cbz
+  beq
+compare r7, #2
+  beq
+compare r2, #3
+call libusb_free_config_descriptor
+text 'libusb_get_max_iso_packet_size'
+text 'could not retrieve active config descriptor'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### usbi_signal_event
+data __stack_chk_guard
+call __write_chk
+compare r0, #1
+  bne
+text 'usbi_signal_event'
+text 'internal signalling write failed'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### usbi_clear_event
+data __stack_chk_guard
+call __read_chk
+compare r0, #1
+  bne
+text 'usbi_clear_event'
+text 'internal signalling read failed'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_open
+text 'libusb_open'
+text 'open %d.%d'
+call usbi_log
+  cbz
+data linux_usbfs_backend
+call malloc
+  cbz
+call pthread_mutex_init
+  cbz
+call free
+call pthread_mutex_lock
+call pthread_mutex_unlock
+call __aeabi_memclr
+data linux_usbfs_backend
+compare r7, #-1
+call pthread_mutex_lock
+call pthread_mutex_unlock
+text 'libusb_open'
+text 'open %d.%d returns %d'
+call usbi_log
+call libusb_unref_device
+call pthread_mutex_destroy
+call free
+
+### libusb_open_device_with_vid_pid
+data __stack_chk_guard
+call libusb_get_device_list
+compare r0, #0
+  cbz
+call libusb_get_device_descriptor
+compare r0, #0
+  beq
+compare r7, #0
+  bne
+call libusb_open
+compare r0, #-1
+compare r8, #0
+  beq
+  cbz
+call libusb_unref_device
+compare r0, #0
+  bne
+call free
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_close
+compare r6, #0
+data __stack_chk_guard
+  beq
+text 'libusb_close'
+call usbi_log
+call pthread_getspecific
+  cbz
+data __stack_chk_guard
+  beq.w
+call __stack_chk_fail
+call pthread_mutex_lock
+compare r1, #0
+  beq
+call pthread_mutex_unlock
+call libusb_lock_events
+call sub_8110
+call pthread_mutex_lock
+  bne
+  bne
+  bne
+call __read_chk
+compare r0, #1
+  beq
+text 'usbi_clear_event'
+text 'internal signalling read failed'
+call usbi_log
+call pthread_mutex_unlock
+call libusb_unlock_events
+data __stack_chk_guard
+call __stack_chk_fail
+  beq
+  bne
+call __write_chk
+compare r0, #1
+  beq
+text 'usbi_signal_event'
+text 'internal signalling write failed'
+call usbi_log
+
+### sub_8110
+call pthread_mutex_lock
+  beq
+  bne
+call pthread_mutex_lock
+text 'do_close'
+text 'Device handle closed while transfer was still being processed, but the device is still connected as far as we know'
+call usbi_log
+text 'do_close'
+text "A cancellation hasn't even been scheduled on the transfer for which the device is closing"
+text 'do_close'
+text "A cancellation for an in-flight transfer hasn't completed but closing the device handle"
+call usbi_log
+call pthread_mutex_unlock
+text 'do_close'
+text 'Removed transfer %p from the in-flight list because device handle %p closed'
+call usbi_log
+  bne
+call pthread_mutex_unlock
+call pthread_mutex_lock
+call pthread_mutex_unlock
+data linux_usbfs_backend
+call libusb_unref_device
+call pthread_mutex_destroy
+call sub_1201c
+
+### libusb_get_configuration
+data __stack_chk_guard
+text 'libusb_get_configuration'
+call usbi_log
+data linux_usbfs_backend
+  cbz
+  bne
+text 'libusb_get_configuration'
+text 'falling back to control message'
+call usbi_log
+call libusb_control_transfer
+compare r6, #1
+  beq
+  cbnz
+text 'libusb_get_configuration'
+text 'zero bytes returned in ctrl transfer?'
+call usbi_log
+  cbnz
+text 'libusb_get_configuration'
+text 'active config %d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+compare r6, #0
+  bne
+text 'libusb_get_configuration'
+text 'control failed, error %d'
+call usbi_log
+compare r6, #0
+  bne
+
+### libusb_set_configuration
+text 'libusb_set_configuration'
+text 'configuration %d'
+call usbi_log
+data linux_usbfs_backend
+
+### libusb_claim_interface
+text 'libusb_claim_interface'
+text 'interface %d'
+call usbi_log
+compare r5, #0x1f
+  cbz
+call pthread_mutex_lock
+  beq
+data linux_usbfs_backend
+  cbz
+call pthread_mutex_unlock
+
+### libusb_release_interface
+text 'libusb_release_interface'
+text 'interface %d'
+call usbi_log
+compare r5, #0x1f
+call pthread_mutex_lock
+  beq
+data linux_usbfs_backend
+  cbnz
+call pthread_mutex_unlock
+
+### libusb_set_interface_alt_setting
+text 'interface %d altsetting %d'
+text 'libusb_set_interface_alt_setting'
+call usbi_log
+compare r6, #0x1f
+call pthread_mutex_lock
+  cbz
+call pthread_mutex_unlock
+  beq
+data linux_usbfs_backend
+call pthread_mutex_unlock
+
+### libusb_clear_halt
+text 'libusb_clear_halt'
+text 'endpoint %x'
+call usbi_log
+  cbz
+data linux_usbfs_backend
+
+### libusb_reset_device
+text 'libusb_reset_device'
+call usbi_log
+  cbz
+data linux_usbfs_backend
+
+### libusb_alloc_streams
+text 'streams %u eps %d'
+text 'libusb_alloc_streams'
+call usbi_log
+  cbz
+data linux_usbfs_backend
+compare ip, #0
+  beq
+
+### libusb_free_streams
+text 'libusb_free_streams'
+text 'eps %d'
+call usbi_log
+  cbz
+data linux_usbfs_backend
+  cbz
+
+### libusb_dev_mem_alloc
+  cbz
+data linux_usbfs_backend
+  cbz
+
+### libusb_dev_mem_free
+data linux_usbfs_backend
+compare r3, #0
+
+### libusb_kernel_driver_active
+text 'libusb_kernel_driver_active'
+text 'interface %d'
+call usbi_log
+  cbz
+data linux_usbfs_backend
+  cbz
+
+### libusb_detach_kernel_driver
+text 'libusb_detach_kernel_driver'
+text 'interface %d'
+call usbi_log
+  cbz
+data linux_usbfs_backend
+  cbz
+
+### libusb_attach_kernel_driver
+text 'libusb_attach_kernel_driver'
+text 'interface %d'
+call usbi_log
+  cbz
+data linux_usbfs_backend
+  cbz
+
+### libusb_set_auto_detach_kernel_driver
+data linux_usbfs_backend
+
+### libusb_set_debug
+compare r0, #0
+data usbi_default_context
+compare r0, #0
+
+### libusb_init
+text 'LIBUSB_DEBUG'
+call getenv
+call pthread_mutex_lock
+  cbnz
+call gettimeofday
+compare r5, #0
+data usbi_default_context
+  bne
+  cbz
+text 'libusb_init'
+text 'reusing default context'
+call usbi_log
+call calloc
+compare r4, #0
+  beq
+  cbz
+call atoi
+compare r0, #0
+  cbnz
+data usbi_default_context
+text 'libusb_init'
+text 'created default context'
+call usbi_log
+text 'libusb_init'
+text 'libusb v%u.%u.%u.%u%s'
+text '-rc5'
+call usbi_log
+call pthread_mutex_init
+call pthread_mutex_init
+call pthread_mutex_init
+data active_contexts_lock
+call pthread_mutex_lock
+compare r0, #1
+  bne
+data active_contexts_list
+data active_contexts_list
+data active_contexts_lock
+data active_contexts_list
+call pthread_mutex_unlock
+data linux_usbfs_backend
+  cbz
+compare fp, #0
+  bne
+call usbi_io_init
+compare fp, #0
+call pthread_mutex_unlock
+compare r5, #0
+data linux_usbfs_backend
+compare r0, #0
+data usbi_default_context
+  bne
+data usbi_default_context
+data active_contexts_lock
+call pthread_mutex_lock
+call pthread_mutex_unlock
+call pthread_mutex_lock
+  beq
+call libusb_unref_device
+  bne
+call pthread_mutex_unlock
+call pthread_mutex_destroy
+call pthread_mutex_destroy
+call pthread_mutex_destroy
+call free
+call pthread_mutex_unlock
+
+### libusb_exit
+data __stack_chk_guard
+text 'libusb_exit'
+call usbi_log
+data usbi_default_context
+call pthread_mutex_lock
+compare r5, #0
+  bne
+compare r1, #2
+text 'libusb_exit'
+text 'not destroying default context'
+call usbi_log
+call pthread_mutex_unlock
+text 'libusb_exit'
+text 'destroying default context'
+call usbi_log
+data usbi_default_context
+call pthread_mutex_unlock
+data active_contexts_lock
+call pthread_mutex_lock
+call pthread_mutex_unlock
+data linux_usbfs_backend
+  cbz
+call usbi_hotplug_deregister_all
+  bne
+call libusb_handle_events_timeout
+call pthread_mutex_lock
+  beq
+call libusb_unref_device
+  bne
+call pthread_mutex_unlock
+  beq
+text 'libusb_exit'
+text 'some libusb_devices were leaked'
+call usbi_log
+  beq
+text 'libusb_exit'
+text 'application left some devices open'
+call usbi_log
+call usbi_io_exit
+data linux_usbfs_backend
+compare r0, #0
+call pthread_mutex_destroy
+call pthread_mutex_destroy
+call pthread_mutex_destroy
+call free
+data __stack_chk_guard
+call __stack_chk_fail
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+
+### usbi_log_v
+data __stack_chk_guard
+compare r0, #0
+data usbi_default_context
+compare r1, #0
+  beq
+compare r7, #0
+  beq.w
+compare r4, #2
+  bne
+compare r7, #2
+compare r4, #3
+  bne
+compare r7, #3
+compare r4, #4
+  bne
+compare r7, #4
+call gettimeofday
+compare r0, #0
+  bne
+text 'libusb'
+text '[timestamp] [threadID] facility level [function call] <message>\n'
+call __android_log_write
+text '--------------------------------------------------------------------------------\n'
+call __android_log_write
+compare r4, #4
+text 'info'
+text 'error'
+text 'LIBUSB_DEBUG'
+call getenv
+compare r0, #0
+  beq
+call atoi
+compare r7, #0
+  bne
+text 'unknown'
+text 'warning'
+text 'debug'
+compare r7, #4
+  bne
+call usbi_get_tid
+text '[%2d.%06d] [%08x] libusb: %s [%s] '
+text 'libusb: %s [%s] '
+call sub_8e6c
+compare r6, r7, lsr #10
+call __vsnprintf_chk
+compare r1, #0x400
+compare r0, #0
+text 'libusb'
+compare r6, r0, lsr #10
+compare r0, #4
+call __android_log_write
+data __stack_chk_guard
+call __stack_chk_fail
+  cbnz
+
+### sub_8e6c
+data __stack_chk_guard
+call __vsnprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_error_name
+compare r1, #0x69
+text 'LIBUSB_ERROR_IO'
+text 'LIBUSB_ERROR_OTHER'
+text '**UNKNOWN**'
+text 'LIBUSB_ERROR_NOT_SUPPORTED'
+text 'LIBUSB_ERROR_NO_MEM'
+text 'LIBUSB_ERROR_INTERRUPTED'
+text 'LIBUSB_ERROR_PIPE'
+text 'LIBUSB_ERROR_OVERFLOW'
+text 'LIBUSB_ERROR_TIMEOUT'
+text 'LIBUSB_ERROR_BUSY'
+text 'LIBUSB_ERROR_NOT_FOUND'
+text 'LIBUSB_ERROR_NO_DEVICE'
+text 'LIBUSB_ERROR_ACCESS'
+text 'LIBUSB_ERROR_INVALID_PARAM'
+text 'LIBUSB_SUCCESS / LIBUSB_TRANSFER_COMPLETED'
+text 'LIBUSB_TRANSFER_ERROR'
+text 'LIBUSB_TRANSFER_TIMED_OUT'
+text 'LIBUSB_TRANSFER_CANCELLED'
+text 'LIBUSB_TRANSFER_STALL'
+text 'LIBUSB_TRANSFER_NO_DEVICE'
+text 'LIBUSB_TRANSFER_OVERFLOW'
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+  cbnz
+
+### usbi_parse_descriptor
+compare lr, #0x15
+compare r3, #0
+compare r3, #0
+  beq
+compare r4, #0
+  bne
+
+### usbi_device_cache_descriptor
+data __stack_chk_guard
+data usbi_backend
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_get_device_descriptor
+text 'libusb_get_device_descriptor'
+call usbi_log
+
+### libusb_get_active_config_descriptor
+data usbi_backend
+data __stack_chk_guard
+compare r6, #0
+compare r6, #8
+text 'libusb_get_active_config_descriptor'
+text 'short config descriptor read %d/%d'
+call usbi_log
+text 'bbw'
+call usbi_parse_descriptor
+call malloc
+  cbz
+compare r6, #0
+call sub_9258
+call free
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_9258
+data __stack_chk_guard
+call malloc
+compare r8, #0
+  beq
+compare r6, #8
+text 'parse_configuration'
+text 'short config descriptor read %d/%d'
+text 'bbwbbbbb'
+call usbi_parse_descriptor
+compare r0, #2
+  bne
+compare r4, #8
+text 'parse_configuration'
+text 'invalid config bLength (%d)'
+text 'parse_configuration'
+text 'unexpected descriptor %x (expected %x)'
+text 'parse_configuration'
+text 'short config descriptor read %d/%d'
+compare r5, #0x21
+text 'parse_configuration'
+text 'too many interfaces (%d)'
+call usbi_log
+text 'raw_desc_to_config'
+text 'parse_configuration failed with error %d'
+call usbi_log
+call free
+data __stack_chk_guard
+call __stack_chk_fail
+call calloc
+compare sl, #0
+  beq.w
+compare r5, #0
+  beq.w
+compare r6, #2
+text 'bb'
+compare r3, #0x15
+compare r7, #0
+  bne
+compare r0, #1
+compare r0, #5
+  bne
+text 'parse_configuration'
+text 'skipping descriptor 0x%x'
+call usbi_log
+compare r6, #1
+  beq
+  cbnz
+call malloc
+compare r0, #0
+  beq.w
+call __aeabi_memcpy
+compare r6, #8
+call realloc
+compare r0, #0
+  beq.w
+text 'bbbbbbbbb'
+compare r7, #0x15
+compare r5, #0
+  bne
+compare r1, #4
+  bne.w
+compare r1, #8
+compare r7, #0x21
+compare lr, #2
+text 'bb'
+compare r3, #0x15
+compare r5, #0
+  bne
+compare r0, #1
+compare r1, #5
+  bne
+compare lr, #1
+  beq
+call malloc
+compare r0, #0
+  beq.w
+call __aeabi_memcpy
+compare r0, #0
+  beq.w
+call calloc
+compare r0, #0
+  beq.w
+compare lr, #2
+text 'bb'
+compare r3, #0x15
+compare r7, #0
+  bne
+compare r0, #5
+  bne.w
+compare r0, #9
+text 'bbbbwbbb'
+compare r0, #7
+text 'bbbbwb'
+call usbi_parse_descriptor
+compare r5, #2
+text 'bb'
+compare r3, #0x15
+compare r4, #0
+  bne
+compare r0, #1
+compare r0, #5
+  bne
+text 'parse_endpoint'
+text 'skipping descriptor %x'
+call usbi_log
+compare r5, #1
+  beq
+call malloc
+compare r0, #0
+  beq.w
+call __aeabi_memcpy
+text 'parse_endpoint'
+text 'short extra ep desc read %d/%d'
+call usbi_log
+compare sl, #0
+  beq
+text 'parse_endpoint'
+text 'unexpected descriptor %x (expected %x)'
+text 'parse_endpoint'
+text 'short endpoint descriptor read %d/%d'
+call usbi_log
+compare lr, #9
+compare r0, #4
+  bne
+  bne
+call realloc
+compare r0, #0
+  bne.w
+text 'parse_interface'
+text 'short extra intf desc read %d/%d'
+call usbi_log
+compare ip, #0
+  beq
+text 'parse_interface'
+text 'unexpected descriptor %x (expected %x)'
+call usbi_log
+text 'parse_interface'
+text 'short intf descriptor read %d/%d'
+call usbi_log
+text 'parse_endpoint'
+text 'invalid extra ep desc len (%d)'
+text 'parse_configuration'
+text 'invalid extra config desc len (%d)'
+call usbi_log
+text 'parse_configuration'
+text 'short extra config desc read %d/%d'
+call usbi_log
+compare r6, #-1
+text 'parse_interface'
+text 'invalid extra intf desc len (%d)'
+call usbi_log
+call sub_a910
+compare r0, #0
+  beq
+call sub_a910
+compare r0, #2
+call sub_a910
+call free
+call free
+compare r6, #-1
+  cbz
+text 'raw_desc_to_config'
+text 'still %d bytes of descriptor data left'
+call usbi_log
+text 'parse_endpoint'
+text 'short endpoint descriptor read %d/%d'
+call free
+text 'parse_interface'
+text 'invalid interface bLength (%d)'
+text 'parse_interface'
+text 'too many endpoints (%d)'
+text 'parse_endpoint'
+text 'invalid endpoint bLength (%d)'
+  cbnz
+
+### libusb_get_config_descriptor
+data __stack_chk_guard
+text 'index %d'
+text 'libusb_get_config_descriptor'
+call usbi_log
+data usbi_backend
+compare r7, #0
+compare r7, #8
+text 'libusb_get_config_descriptor'
+text 'short config descriptor read %d/%d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+text 'bbw'
+call usbi_parse_descriptor
+call malloc
+compare r8, #0
+  beq
+compare r7, #0
+call sub_9258
+call free
+
+### usbi_get_config_index_by_value
+data __stack_chk_guard
+text 'value %d'
+text 'usbi_get_config_index_by_value'
+call usbi_log
+  cbz
+data usbi_backend
+compare r0, #0
+  beq
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_get_config_descriptor_by_value
+data usbi_backend
+data __stack_chk_guard
+  cbz
+compare r2, #0
+call sub_9258
+text 'usbi_get_config_index_by_value'
+text 'value %d'
+call usbi_log
+  cbz
+compare r2, #-1
+  beq
+data __stack_chk_guard
+call __stack_chk_fail
+call libusb_get_config_descriptor
+
+### libusb_free_config_descriptor
+  cbz
+compare r0, #0
+  beq
+call sub_a910
+compare r0, #2
+call sub_a910
+call free
+call free
+call sub_1201c
+
+### libusb_get_ss_endpoint_companion_descriptor
+data __stack_chk_guard
+compare r1, #2
+text 'bb'
+compare r6, #0x15
+compare r4, #0
+  bne
+compare r5, #2
+compare r2, #0x30
+  beq
+compare r1, #1
+text 'libusb_get_ss_endpoint_companion_descriptor'
+text 'invalid descriptor length %d'
+compare r5, #5
+text 'libusb_get_ss_endpoint_companion_descriptor'
+text 'invalid ss-ep-comp-desc length %d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+call malloc
+compare r0, #0
+  beq
+text 'bbbbw'
+compare r2, #0x15
+compare r3, #0
+  bne
+
+### libusb_free_ss_endpoint_companion_descriptor
+call sub_1201c
+
+### libusb_get_bos_descriptor
+data __stack_chk_guard
+call libusb_control_transfer
+compare r7, #-1
+compare r7, #5
+text 'libusb_get_bos_descriptor'
+text 'short BOS read %d/%d'
+call usbi_log
+  bne.w
+text 'bbwb'
+compare r3, #0x15
+compare r7, #0
+  bne
+text 'libusb_get_bos_descriptor'
+text 'found BOS descriptor: size %d bytes, %d capabilities'
+call usbi_log
+call calloc
+compare r8, #0
+  beq
+call libusb_control_transfer
+compare r7, #0
+compare r7, #5
+text 'parse_bos'
+text 'short bos descriptor read %d/%d'
+text 'libusb_get_bos_descriptor'
+text 'failed to read BOS (%d)'
+call usbi_log
+text 'libusb_get_bos_descriptor'
+text 'failed to read BOS (%d)'
+call usbi_log
+text 'bbwb'
+compare r3, #0x15
+compare r5, #0
+  bne
+compare r0, #0xf
+  bne
+compare r0, #4
+text 'parse_bos'
+text 'invalid bos bLength (%d)'
+text 'parse_bos'
+text 'unexpected descriptor %x (expected %x)'
+call usbi_log
+call free
+data __stack_chk_guard
+call __stack_chk_fail
+text 'parse_bos'
+text 'short bos descriptor read %d/%d'
+call calloc
+compare r0, #0
+  beq.w
+text 'bbwb'
+compare r3, #0x15
+compare r5, #0
+  bne
+compare r0, #0
+  beq.w
+compare r4, #3
+text 'bbb'
+compare r3, #0x15
+compare r7, #0
+  bne
+compare r0, #0x10
+  bne
+compare r7, #2
+call malloc
+compare r0, #0
+  beq
+call __aeabi_memcpy
+text 'parse_bos'
+text 'short dev-cap descriptor read %d/%d'
+text 'parse_bos'
+text 'unexpected descriptor %x (expected %x)'
+text 'parse_bos'
+text 'invalid dev-cap bLength (%d)'
+call usbi_log
+  cbz
+call free
+call free
+text 'parse_bos'
+text 'short dev-cap descriptor read %d/%d'
+call usbi_log
+  cbz
+call free
+call free
+
+### libusb_free_bos_descriptor
+  cbz
+  cbz
+call free
+call sub_1201c
+
+### libusb_get_usb_2_0_extension_descriptor
+compare r1, #2
+  bne
+compare r1, #6
+text 'libusb_get_usb_2_0_extension_descriptor'
+text 'short dev-cap descriptor read %d/%d'
+call usbi_log
+text 'libusb_get_usb_2_0_extension_descriptor'
+text 'unexpected bDevCapabilityType %x (expected %x)'
+call usbi_log
+call malloc
+compare r0, #0
+  beq
+text 'bbbd'
+compare r3, #0x15
+compare r4, #0
+  bne
+
+### libusb_get_ss_usb_device_capability_descriptor
+compare r1, #3
+  bne
+compare r1, #9
+text 'libusb_get_ss_usb_device_capability_descriptor'
+text 'short dev-cap descriptor read %d/%d'
+call usbi_log
+text 'libusb_get_ss_usb_device_capability_descriptor'
+text 'unexpected bDevCapabilityType %x (expected %x)'
+call usbi_log
+call malloc
+compare r0, #0
+  beq
+text 'bbbbwbbw'
+compare r3, #0x15
+compare r4, #0
+  bne
+
+### libusb_get_container_id_descriptor
+compare r1, #4
+  bne
+compare r1, #0x13
+text 'libusb_get_container_id_descriptor'
+text 'short dev-cap descriptor read %d/%d'
+call usbi_log
+text 'libusb_get_container_id_descriptor'
+text 'unexpected bDevCapabilityType %x (expected %x)'
+call usbi_log
+call malloc
+compare r0, #0
+  beq
+text 'bbbbu'
+compare r3, #0x15
+compare r4, #0
+  bne
+
+### libusb_get_string_descriptor_ascii
+data __stack_chk_guard
+compare r7, #0
+  beq
+call libusb_control_transfer
+compare r0, #0
+compare r0, #4
+call libusb_control_transfer
+compare r0, #0
+compare r1, #3
+  bne
+data __stack_chk_guard
+call __stack_chk_fail
+compare r2, #3
+compare r5, #2
+compare r6, #0
+compare r5, #0
+
+### sub_a910
+  cbz
+compare r1, #1
+call free
+compare r0, #0
+  beq
+call free
+compare r0, #2
+call free
+call free
+call free
+
+### usbi_hotplug_match
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  beq
+  cbz
+call pthread_mutex_lock
+call free
+  beq
+  bne
+  bne
+  bne
+call pthread_mutex_lock
+compare fp, #0
+  bne
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  bne
+
+### usbi_hotplug_notification
+call calloc
+  cbz
+call pthread_mutex_lock
+compare r0, #0
+  beq
+call sub_1202c
+text 'usbi_hotplug_notification'
+text 'error allocating hotplug message'
+call sub_1203c
+  beq
+  bne
+call usbi_signal_event
+
+### libusb_hotplug_register_callback
+data __stack_chk_guard
+call libusb_has_capability
+  cbz
+  bne.w
+  bne.w
+  beq
+compare sb, #0xff
+  cbnz
+compare r1, #0
+  beq
+compare r7, #0
+data usbi_default_context
+call calloc
+compare sl, #0
+  beq
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  beq
+call libusb_get_device_list
+compare r5, #-1
+  cbz
+  cbnz
+  beq
+  bne
+  bne
+  bne
+call libusb_free_device_list
+compare r0, #0
+data __stack_chk_guard
+call __stack_chk_fail
+call libusb_has_capability
+compare r0, #0
+  beq
+call pthread_mutex_lock
+  beq
+  bne
+call pthread_mutex_unlock
+call usbi_hotplug_notification
+
+### libusb_hotplug_deregister_callback
+call libusb_has_capability
+  cbz
+compare r6, #0
+data usbi_default_context
+call pthread_mutex_lock
+  beq
+  bne
+call pthread_mutex_unlock
+call sub_1200c
+
+### usbi_hotplug_deregister_all
+call pthread_mutex_lock
+  beq
+call free
+  bne
+call sub_1202c
+
+### usbi_io_init
+call pthread_mutex_init
+call pthread_mutex_init
+call pthread_mutex_init
+call pthread_cond_init
+call pthread_mutex_init
+call pthread_key_create
+call usbi_pipe
+compare r0, #0
+call usbi_add_pollfd
+compare r7, #-1
+call close
+call close
+call pthread_mutex_destroy
+call pthread_mutex_destroy
+call pthread_mutex_destroy
+call pthread_cond_destroy
+call pthread_mutex_destroy
+call pthread_key_delete
+
+### usbi_add_pollfd
+call malloc
+  cbz
+text 'usbi_add_pollfd'
+text 'add fd %d events %d'
+call usbi_log
+call pthread_mutex_lock
+compare r0, #0
+  beq
+  cbnz
+  beq
+call pthread_mutex_unlock
+  cbz
+  bne
+call usbi_signal_event
+
+### usbi_io_exit
+call usbi_remove_pollfd
+call close
+call close
+call pthread_mutex_destroy
+call pthread_mutex_destroy
+call pthread_mutex_destroy
+call pthread_cond_destroy
+call pthread_mutex_destroy
+call pthread_key_delete
+compare r0, #0
+  bne.w
+
+### usbi_remove_pollfd
+text 'usbi_remove_pollfd'
+text 'remove fd %d'
+call usbi_log
+call pthread_mutex_lock
+  beq
+  beq
+  bne
+text 'usbi_remove_pollfd'
+text "couldn't find fd %d to remove"
+call usbi_log
+call sub_1202c
+compare r0, #0
+  beq
+  cbnz
+  beq
+call pthread_mutex_unlock
+call free
+  cbz
+  bne
+call usbi_signal_event
+
+### libusb_alloc_transfer
+data usbi_backend
+call calloc
+  cbz
+call pthread_mutex_init
+text 'libusb_alloc_transfer'
+text 'transfer %p'
+call usbi_log
+
+### libusb_free_transfer
+compare r4, #0
+text 'libusb_free_transfer'
+text 'transfer %p'
+call usbi_log
+compare r0, #0
+call pthread_mutex_destroy
+call sub_1201c
+
+### libusb_submit_transfer
+data __stack_chk_guard
+text 'libusb_submit_transfer'
+text 'transfer %p'
+call usbi_log
+call pthread_mutex_lock
+call pthread_mutex_lock
+  bne.w
+compare r6, #0
+  beq
+data usbi_backend
+compare r4, #0
+  beq
+compare r2, #0
+  beq
+  beq
+  cbz
+  bne
+  bne
+compare r2, #0
+compare r4, #0
+  bne
+call pthread_mutex_unlock
+call pthread_mutex_unlock
+call pthread_mutex_unlock
+data usbi_backend
+  cbz
+call pthread_mutex_unlock
+call pthread_mutex_lock
+call libusb_ref_device
+call pthread_mutex_unlock
+call __errno
+text 'calculate_timeout'
+text 'failed to read monotonic clock, errno=%d'
+call usbi_log
+call pthread_mutex_unlock
+call pthread_mutex_unlock
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_cancel_transfer
+text 'libusb_cancel_transfer'
+text 'transfer %p'
+call usbi_log
+call pthread_mutex_lock
+compare r0, #1
+  bne
+data usbi_backend
+compare r5, #-1
+compare r0, #2
+text 'libusb_cancel_transfer'
+text 'cancel transfer failed error %d'
+text 'libusb_cancel_transfer'
+text 'cancel transfer failed error %d'
+call usbi_log
+call pthread_mutex_unlock
+
+### usbi_handle_transfer_completion
+call pthread_mutex_lock
+call pthread_mutex_unlock
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  cbnz
+  beq
+compare r1, #0
+  bne
+text 'usbi_handle_transfer_completion'
+text 'interpreting short transfer as error'
+call usbi_log
+text 'usbi_handle_transfer_completion'
+text 'transfer %p has callback %p'
+call usbi_log
+compare r1, #0
+text 'libusb_free_transfer'
+text 'transfer %p'
+call usbi_log
+compare r0, #0
+call pthread_mutex_destroy
+call free
+call libusb_unref_device
+
+### usbi_handle_transfer_cancellation
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  bne
+text 'usbi_handle_transfer_cancellation'
+text 'detected timeout cancellation'
+call usbi_log
+call usbi_handle_transfer_completion
+
+### usbi_signal_transfer_completion
+call pthread_mutex_lock
+compare r0, #0
+  beq
+call sub_1202c
+  bne
+  bne
+call usbi_signal_event
+
+### libusb_try_lock_events
+compare r0, #0
+data usbi_default_context
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  cbz
+text 'libusb_try_lock_events'
+text 'someone else is closing a device'
+call usbi_log
+call pthread_mutex_trylock
+compare r1, #0
+call sub_b3bc
+
+### libusb_lock_events
+compare r0, #0
+data usbi_default_context
+call pthread_mutex_lock
+call sub_b330
+
+### libusb_unlock_events
+compare r0, #0
+data usbi_default_context
+call pthread_mutex_unlock
+call pthread_mutex_lock
+call pthread_cond_broadcast
+call sub_1202c
+call sub_b324
+
+### libusb_event_handling_ok
+compare r0, #0
+data usbi_default_context
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  cbz
+text 'libusb_event_handling_ok'
+text 'someone else is closing a device'
+call usbi_log
+call sub_b2f0
+
+### libusb_event_handler_active
+compare r0, #0
+data usbi_default_context
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  cbz
+text 'libusb_event_handler_active'
+text 'someone else is closing a device'
+call usbi_log
+call sub_b2a0
+
+### libusb_interrupt_event_handler
+data usbi_default_context
+text 'libusb_interrupt_event_handler'
+call usbi_log
+compare r5, #0
+call pthread_mutex_lock
+compare r0, #0
+  beq
+call sub_1202c
+  bne
+  bne
+call usbi_signal_event
+call sub_b27c
+
+### libusb_lock_event_waiters
+compare r0, #0
+data usbi_default_context
+call sub_1204c
+call sub_b1c4
+
+### libusb_unlock_event_waiters
+compare r0, #0
+data usbi_default_context
+call sub_1202c
+call sub_b1a8
+
+### libusb_wait_for_event
+compare r0, #0
+data usbi_default_context
+compare r2, #0
+  beq
+call usbi_cond_timedwait
+compare r0, #0
+compare r0, #0x6e
+call pthread_cond_wait
+call sub_b1a8
+
+### libusb_handle_events_timeout_completed
+data __stack_chk_guard
+compare r0, #0
+data usbi_default_context
+call libusb_get_next_timeout
+  cbz
+compare r0, #0
+  beq.w
+  bne
+data usbi_default_context
+data usbi_default_context
+data usbi_default_context
+data usbi_default_context
+compare r4, #0
+call pthread_mutex_unlock
+text 'libusb_handle_events_timeout_completed'
+text 'event handler was active but went away, retrying'
+call usbi_log
+compare r4, #0
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  cbz
+text 'libusb_try_lock_events'
+text 'someone else is closing a device'
+call usbi_log
+call pthread_mutex_trylock
+compare r0, #0
+  beq
+compare r4, #0
+call pthread_mutex_lock
+compare sl, #0
+  bne
+compare r4, #0
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  cbnz
+compare r0, #0
+  beq
+text 'libusb_event_handler_active'
+text 'someone else is closing a device'
+call usbi_log
+text 'libusb_handle_events_timeout_completed'
+text 'another thread is doing event handling'
+call usbi_log
+compare r4, #0
+data usbi_default_context
+call usbi_cond_timedwait
+compare r5, #0
+compare r5, #0x6e
+compare r4, #0
+data usbi_default_context
+call pthread_mutex_unlock
+compare r5, #0
+compare r5, #1
+  bne
+call sub_baac
+compare sl, #0
+  bne
+text 'libusb_handle_events_timeout_completed'
+text 'doing our own event handling'
+call usbi_log
+call sub_bbcc
+compare r4, #0
+data usbi_default_context
+call pthread_mutex_unlock
+call pthread_mutex_lock
+call pthread_cond_broadcast
+call pthread_mutex_unlock
+data __stack_chk_guard
+call __stack_chk_fail
+call sub_b31c
+call sub_b330
+call sub_b2a8
+call sub_b29c
+call sub_b290
+call sub_c0ec
+call sub_c09c
+call sub_b29c
+call sub_bff4
+call sub_bf78
+
+### sub_baac
+compare r0, #0
+data __stack_chk_guard
+data usbi_default_context
+call pthread_mutex_lock
+  beq
+data usbi_backend
+compare r5, #0
+  beq
+text 'async cancel failed %d errno=%d'
+compare r1, #0
+  beq
+  bne
+  bne
+call libusb_cancel_transfer
+  cbz
+call __errno
+text 'handle_timeout'
+call usbi_log
+  bne
+call pthread_mutex_unlock
+data __stack_chk_guard
+call __stack_chk_fail
+call sub_bfb0
+call sub_bfc8
+call sub_bf94
+call sub_bdf4
+
+### sub_bbcc
+call pthread_getspecific
+  cbz
+call pthread_setspecific
+call pthread_mutex_lock
+  beq
+text 'handle_events'
+text 'poll fds modified, reallocating'
+call usbi_log
+  cbz
+call free
+call calloc
+compare r0, #0
+  beq.w
+  beq
+  beq
+  bne
+compare r0, #0
+  beq.w
+call pthread_mutex_unlock
+data usbi_backend
+compare r1, #0
+text 'handle_events'
+text 'poll() %d fds with timeout in %dms'
+call usbi_log
+call poll
+text 'poll() returned %d'
+call usbi_log
+  beq.w
+compare fp, #0
+  beq.w
+compare fp, #-1
+compare r0, #0
+  beq
+text 'handle_events'
+text 'caught a fish on the event pipe'
+call usbi_log
+call pthread_mutex_lock
+  beq
+text 'handle_events'
+text 'someone updated the poll fds'
+call usbi_log
+text 'handle_events'
+text 'someone purposely interrupted'
+call usbi_log
+  cbz
+text 'handle_events'
+text 'someone is closing a device'
+call usbi_log
+  beq
+text 'handle_events'
+text 'hotplug message received'
+call usbi_log
+call pthread_mutex_lock
+  beq
+call pthread_mutex_unlock
+compare r8, #0
+  beq
+text 'handle_events'
+text 'backend handle_transfer_completion failed with error %d'
+call usbi_log
+call pthread_mutex_lock
+compare r0, #0
+  beq
+call pthread_mutex_unlock
+  cbz
+call usbi_hotplug_match
+compare r0, #2
+call free
+compare r0, #0
+  beq
+  beq
+compare r8, #0
+  bne
+compare r4, #0
+  bne.w
+call __errno
+call pthread_mutex_unlock
+text 'handle_events'
+text 'backend handle_events failed with error %d'
+call usbi_log
+call __errno
+compare r1, #4
+  bne
+call sub_baac
+text 'handle_events'
+text 'poll failed %d err=%d'
+call usbi_log
+call pthread_setspecific
+  bne.w
+
+### libusb_handle_events_timeout
+call sub_1205c
+
+### libusb_handle_events
+data __stack_chk_guard
+call libusb_handle_events_timeout_completed
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_handle_events_completed
+data __stack_chk_guard
+call libusb_handle_events_timeout_completed
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_handle_events_locked
+compare r0, #0
+data __stack_chk_guard
+data usbi_default_context
+call libusb_get_next_timeout
+  cbz
+compare r0, #0
+  beq
+  bne
+call sub_bbcc
+data __stack_chk_guard
+call __stack_chk_fail
+call sub_baac
+
+### libusb_get_next_timeout
+compare r0, #0
+data __stack_chk_guard
+data usbi_default_context
+call pthread_mutex_lock
+  beq
+  beq
+  beq
+  bne
+call pthread_mutex_unlock
+text 'libusb_get_next_timeout'
+text 'no URBs, no timeout!'
+call pthread_mutex_unlock
+  beq
+data usbi_backend
+compare r0, #-1
+compare r0, #-1
+text 'libusb_get_next_timeout'
+text 'next timeout in %d.%06ds'
+call usbi_log
+text 'libusb_get_next_timeout'
+text 'no URB with timeout or all handled by OS; no timeout!'
+call usbi_log
+call __errno
+text 'libusb_get_next_timeout'
+text 'failed to read monotonic clock, errno=%d'
+call usbi_log
+text 'libusb_get_next_timeout'
+text 'first timeout already expired'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_set_pollfd_notifiers
+compare r0, #0
+data usbi_default_context
+
+### libusb_get_pollfds
+compare r0, #0
+data usbi_default_context
+call pthread_mutex_lock
+call calloc
+  cbz
+  beq
+  bne
+call pthread_mutex_unlock
+
+### libusb_free_pollfds
+compare r0, #0
+  bne.w
+
+### usbi_handle_disconnect
+text 'usbi_handle_disconnect'
+text 'device %d.%d'
+call usbi_log
+call pthread_mutex_lock
+  beq
+data usbi_backend
+text 'usbi_handle_disconnect'
+text 'cancelling transfer %p from disconnect'
+call pthread_mutex_unlock
+call usbi_log
+call pthread_mutex_lock
+call pthread_mutex_unlock
+call usbi_handle_transfer_completion
+call pthread_mutex_lock
+  bne
+call pthread_mutex_lock
+call pthread_mutex_unlock
+  bne
+  bne
+call sub_1202c
+
+### libusb_control_transfer
+data __stack_chk_guard
+call pthread_getspecific
+  cbz
+data __stack_chk_guard
+call __stack_chk_fail
+call libusb_alloc_transfer
+compare fp, #0
+  beq.w
+call malloc
+compare r4, #0
+  beq.w
+compare r8, #0
+call __aeabi_memcpy
+call libusb_submit_transfer
+compare r7, #-1
+  cbnz
+text 'sync_transfer_wait_for_completion'
+text 'libusb_handle_events failed: %s, cancelling transfer and retrying'
+call libusb_handle_events_completed
+compare r0, #-1
+  beq
+call libusb_error_name
+call usbi_log
+call libusb_cancel_transfer
+compare r0, #0
+  beq
+compare r8, #-1
+call __aeabi_memcpy
+compare r1, #6
+call libusb_free_transfer
+text 'libusb_control_transfer'
+text 'unrecognised status code %d'
+call usbi_log
+call libusb_free_transfer
+
+### sub_c598
+text 'sync_transfer_cb'
+text 'actual_length=%d'
+call usbi_log
+
+### libusb_bulk_transfer
+call sub_c5dc
+
+### sub_c5dc
+data __stack_chk_guard
+call pthread_getspecific
+  cbz
+call libusb_alloc_transfer
+compare r4, #0
+  beq
+call libusb_submit_transfer
+compare r6, #-1
+  cbnz
+text 'sync_transfer_wait_for_completion'
+text 'libusb_handle_events failed: %s, cancelling transfer and retrying'
+call libusb_handle_events_completed
+compare r0, #-1
+  beq
+call libusb_error_name
+call usbi_log
+call libusb_cancel_transfer
+compare r0, #0
+  beq
+compare r5, #0
+compare r1, #7
+text 'do_sync_bulk_transfer'
+text 'unrecognised status code %d'
+call usbi_log
+call libusb_free_transfer
+data __stack_chk_guard
+call __stack_chk_fail
+
+### libusb_interrupt_transfer
+call sub_c5dc
+
+### linux_get_device_address
+text 'getting address for device: %s detached: %d'
+text 'linux_get_device_address'
+call usbi_log
+  cbz
+  cbnz
+  cbz
+text 'linux_get_device_address'
+text 'scan %s'
+call usbi_log
+text 'busnum'
+call sub_c830
+compare r6, #0
+compare r6, #0xff
+text 'devnum'
+call sub_c830
+compare r6, #0
+compare r6, #0xff
+  cbz
+text '/dev/bus/usb'
+call strncmp
+  cbz
+text '/proc/bus/usb'
+call strncmp
+  cbnz
+text '/proc/bus/usb/%hhu/%hhu'
+text '/dev/bus/usb/%hhu/%hhu'
+call sscanf
+text 'linux_get_device_address'
+text 'bus=%d dev=%d'
+call usbi_log
+
+### sub_c830
+data __stack_chk_guard
+text '/sys/bus/usb/devices'
+text '%s/%s/%s'
+call sub_e83c
+call fopen
+  cbz
+text '%d'
+call fscanf
+call fclose
+compare r7, #1
+  bne
+compare r0, #-1
+text '__read_sysfs_attr'
+text '%s contains a negative value'
+call __errno
+compare r0, #2
+  bne
+call __errno
+text '__read_sysfs_attr'
+text 'fscanf %s returned %d, errno=%d'
+call usbi_log
+text '__read_sysfs_attr'
+text 'open %s failed errno=%d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### linux_enumerate_device
+data __stack_chk_guard
+text 'busnum %d devaddr %d session_id %ld'
+text 'linux_enumerate_device'
+call usbi_log
+call usbi_get_device_by_session_id
+  cbz
+text 'linux_enumerate_device'
+text 'session_id %ld already exists'
+call usbi_log
+text 'linux_enumerate_device'
+text 'allocating new device for %d/%d (session %ld)'
+call usbi_log
+call usbi_alloc_device
+  cbz
+compare sb, #0
+  beq
+call strdup
+compare r0, #0
+  beq.w
+text 'speed'
+call sub_c830
+compare r0, #0
+compare r0, #0x1e0
+compare r0, #1
+  beq
+compare r0, #0xc
+  bne
+  beq
+  bne
+text 'initialize_device'
+text 'Unknown device speed: %d Mbps'
+call usbi_log
+  cbz
+text 'descriptors'
+text '%s/%s/%s'
+text '/sys/bus/usb/devices'
+call sub_e83c
+call __open_2
+compare r7, #-1
+call __errno
+text '_open_sysfs_attr'
+text 'open %s failed ret=%d errno=%d'
+call usbi_log
+compare r7, #0
+call sub_e880
+compare r7, #0
+call realloc
+  cbz
+  cbnz
+call __aeabi_memclr
+call read
+compare r0, #-1
+  beq
+call close
+compare r0, #0x11
+text 'initialize_device'
+text 'short descriptor read (%d)'
+call usbi_log
+call free
+call close
+call __errno
+text 'initialize_device'
+text 'read descriptor failed ret=%d errno=%d'
+call usbi_log
+call close
+call libusb_unref_device
+data __stack_chk_guard
+call __stack_chk_fail
+compare r0, #0
+  beq.w
+call usbi_sanitize_device
+compare r7, #0
+compare sb, #0
+  beq.w
+text 'usb'
+call strncmp
+compare r0, #0
+  beq.w
+call strdup
+compare r0, #0
+  beq
+call strrchr
+  cbnz
+call strrchr
+compare r5, #0
+  beq.w
+call atoi
+call strchr
+  cbnz
+text 'usb%s'
+call asprintf
+call free
+compare r6, #0
+call pthread_mutex_lock
+  beq
+call strcmp
+  cbz
+  bne
+call libusb_ref_device
+call pthread_mutex_unlock
+compare r2, #0
+  beq
+compare r1, #0
+  bne
+text 'linux_get_parent_info'
+text 'parent_dev %s not enumerated yet, enumerating now'
+call usbi_log
+call linux_get_device_address
+compare r0, #0
+  bne
+call linux_enumerate_device
+call sub_e880
+compare r5, #-1
+call sub_e9b8
+call close
+compare r7, #0
+text 'initialize_device'
+text 'Missing rw usbfs access; cannot determine active configuration descriptor'
+call usbi_log
+compare r0, #0x1b
+text 'bbwbbbbb'
+call usbi_parse_descriptor
+text 'linux_get_parent_info'
+text 'Dev %p (%s) has parent %p (%s) port %d'
+call usbi_log
+call free
+call usbi_connect_device
+text 'linux_get_parent_info'
+text 'Can not parse sysfs_dir: %s, no parent info'
+  bne
+
+### linux_hotplug_enumerate
+data active_contexts_lock
+call pthread_mutex_lock
+data active_contexts_list
+  beq
+data active_contexts_list
+call linux_enumerate_device
+  bne
+data active_contexts_lock
+call sub_1202c
+
+### linux_device_disconnected
+data active_contexts_lock
+call pthread_mutex_lock
+data active_contexts_list
+  beq
+data active_contexts_list
+text 'linux_device_disconnected'
+text 'device not found for session %x'
+call usbi_get_device_by_session_id
+  cbz
+call usbi_disconnect_device
+call libusb_unref_device
+call usbi_log
+  bne
+data active_contexts_lock
+call sub_1202c
+
+### sub_cec0
+data __stack_chk_guard
+text '/dev/bus/usb'
+call opendir
+  cbz
+call readdir
+  cbz
+compare r0, #0x2e
+  beq
+call closedir
+text '/dev/bus/usb'
+call closedir
+text '/proc/bus/usb'
+call opendir
+  cbz
+call readdir
+  cbz
+compare r0, #0x2e
+  beq
+call closedir
+text '/proc/bus/usb'
+call closedir
+text '/dev'
+call opendir
+  cbz
+call readdir
+  cbz
+text 'usbdev%d.%d'
+call sscanf
+compare r0, #2
+  beq
+call readdir
+compare r0, #0
+  bne
+call closedir
+text 'op_init'
+text 'could not find usbfs'
+call usbi_log
+text '_is_usbdev_entry'
+text 'found: %s'
+call usbi_log
+call closedir
+text '/dev'
+text 'find_usbfs_path'
+text 'found usbfs at %s'
+call usbi_log
+  bne
+call clock_gettime
+  cbz
+call __errno
+text 'find_monotonic_clock'
+text "monotonic clock doesn't work, errno %d"
+call usbi_log
+  bne
+call uname
+compare r0, #0
+text '%d.%d.%d'
+call sscanf
+compare r0, #1
+compare r2, #2
+  beq.w
+  cbz
+text 'op_init'
+text 'bulk continuation flag supported'
+call usbi_log
+  bne
+call uname
+compare r0, #0
+text '%d.%d.%d'
+call sscanf
+compare r0, #1
+compare r2, #2
+  beq.w
+  cbz
+text 'op_init'
+text 'zero length packet flag supported'
+call usbi_log
+  bne
+call uname
+compare r0, #0
+text '%d.%d.%d'
+call sscanf
+compare r0, #1
+compare r1, #2
+compare r0, #2
+compare r1, #2
+  bne
+compare r1, #6
+  beq.w
+  beq
+  beq
+text '/sys/bus/usb/devices'
+call stat
+  cbnz
+compare r0, #0x4000
+  bne
+compare r1, #0
+  bne
+text 'op_init'
+text 'sysfs not mounted'
+call usbi_log
+call uname
+compare r0, #0
+text '%d.%d.%d'
+call sscanf
+compare r0, #1
+compare r2, #2
+compare r0, #2
+compare r2, #2
+  bne
+compare r2, #6
+  beq.w
+  bne
+  cbz
+text 'op_init'
+text 'sysfs can relate devices'
+call usbi_log
+  cbz
+text 'op_init'
+text 'sysfs has complete descriptors'
+call usbi_log
+call pthread_mutex_lock
+compare r0, #0
+  beq
+data linux_hotplug_lock
+call pthread_mutex_lock
+compare r0, #0
+  beq
+text '/sys/bus/usb/devices'
+call opendir
+compare r6, #0
+  beq.w
+call readdir
+compare r8, #0
+  beq
+text 'sysfs_get_device_list'
+text 'failed to enumerate dir entry %s'
+text 'usb'
+compare r0, #0xa
+call strncmp
+  cbnz
+call strchr
+  cbnz
+call linux_get_device_address
+  cbnz
+call linux_enumerate_device
+  cbz
+call usbi_log
+call readdir
+compare r8, #0
+  bne
+call readdir
+compare r8, #0
+  bne
+call closedir
+call linux_netlink_start_event_monitor
+compare r5, #0
+  beq
+text 'op_init'
+text 'error starting hotplug event monitor'
+call usbi_log
+call opendir
+compare r6, #0
+  beq.w
+call readdir
+compare r7, #0
+  beq.w
+compare r0, #0x2e
+  beq.w
+compare r0, #1
+  bne
+text 'usbdev%d.%d'
+call sscanf
+compare r0, #2
+  bne.w
+text '_is_usbdev_entry'
+text 'found: %s'
+call usbi_log
+call linux_enumerate_device
+compare r5, #-1
+text 'usbfs_get_device_list'
+text 'failed to enumerate dir entry %s'
+call atoi
+compare r0, #0
+  beq
+text '%s/%03d'
+call sub_e83c
+text 'usbfs_scan_busdir'
+text '%s'
+call usbi_log
+call opendir
+compare sl, #0
+  beq.w
+call readdir
+  cbz
+compare r0, #0x2e
+  beq
+call atoi
+  cbz
+call linux_enumerate_device
+  cbz
+text 'usbfs_scan_busdir'
+text 'failed to enumerate dir entry %s'
+text 'usbfs_scan_busdir'
+text 'unknown dir entry %s'
+call usbi_log
+call readdir
+compare r7, #0
+  bne
+call readdir
+compare r7, #0
+  bne
+call closedir
+compare r5, #0
+text 'usbfs_get_device_list'
+text 'unknown dir entry %s'
+call usbi_log
+call readdir
+compare r7, #0
+  bne.w
+call closedir
+data linux_hotplug_lock
+call pthread_mutex_unlock
+compare r5, #0
+  bne
+text 'op_init'
+text 'error checking for bulk continuation support'
+text 'op_init'
+text 'error checking for zero length packet support'
+text 'op_init'
+text 'error checking for sysfs descriptors'
+call __errno
+text 'sysfs_get_device_list'
+text 'opendir devices failed errno=%d'
+text 'op_init'
+text 'error checking for sysfs busnum'
+compare r0, #2
+compare r2, #2
+  bne.w
+compare r2, #6
+compare r0, #3
+compare r2, #6
+  bne.w
+compare r0, #0x1f
+compare r0, #2
+compare r2, #2
+  bne.w
+compare r2, #6
+compare r0, #3
+compare r2, #6
+  bne.w
+compare r0, #0x1e
+call __errno
+text 'usbfs_get_device_list'
+text 'opendir buses failed errno=%d'
+call usbi_log
+data linux_hotplug_lock
+call pthread_mutex_unlock
+  cbnz
+call linux_netlink_stop_event_monitor
+call pthread_mutex_unlock
+data __stack_chk_guard
+call __stack_chk_fail
+compare r0, #3
+compare r1, #6
+  bne.w
+compare r0, #0x19
+compare r0, #3
+compare r2, #6
+  bne.w
+compare r0, #0x15
+call __errno
+text 'usbfs_scan_busdir'
+text "opendir '%s' failed, errno=%d"
+call usbi_log
+  bne
+  beq
+  beq
+  beq
+  beq
+  bne
+
+### sub_d7cc
+call pthread_mutex_lock
+call sub_1202c
+call sub_1206c
+
+### sub_d804
+call sub_e880
+compare r6, #-1
+call ioctl
+compare r0, #-1
+call __errno
+compare r1, #0x19
+  bne
+text 'op_open'
+text 'getcap not available'
+  bne
+data linux_hotplug_lock
+call pthread_mutex_lock
+  cbz
+text 'op_open'
+text 'open failed with no device, but device still attached'
+call usbi_log
+call linux_device_disconnected
+data linux_hotplug_lock
+call pthread_mutex_unlock
+text 'op_open'
+text 'getcap failed (%d)'
+call usbi_log
+compare r0, #0
+compare r1, #0
+call usbi_add_pollfd
+compare r6, #-1
+
+### sub_d908
+  cbnz
+call usbi_remove_pollfd
+call sub_11ffc
+compare r3, #0
+
+### sub_d94c
+data __stack_chk_guard
+  cbz
+call sub_ea6c
+compare r6, #0
+  beq
+call sub_ebe0
+compare r6, #0
+  bne
+call __aeabi_memcpy
+  bne
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_d9f8
+call sub_ebe0
+compare r4, #0
+  beq
+call sub_ebe0
+compare r4, #0
+call __aeabi_memcpy
+
+### sub_da62
+call sub_ebe0
+compare r0, #0
+  beq
+call sub_ebe0
+compare r0, #-1
+
+### sub_dab4
+  cbz
+call sub_ea6c
+compare r6, #0
+call sub_e9b8
+  cbz
+compare r6, #0
+  beq
+text 'op_get_configuration'
+text 'device unconfigured'
+call usbi_log
+
+### sub_db1c
+data __stack_chk_guard
+call ioctl
+  cbz
+call __errno
+compare r1, #0x16
+  beq
+compare r1, #0x13
+  beq
+compare r1, #0x10
+  bne
+text 'op_set_configuration'
+text 'failed, error %d errno %d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_dbb0
+data __stack_chk_guard
+  cbz
+data __stack_chk_guard
+  beq.w
+call __stack_chk_fail
+call ioctl
+  cbz
+call __errno
+compare r1, #2
+  beq
+compare r1, #0x13
+  beq
+compare r1, #0x10
+  bne
+text 'claim_interface'
+text 'claim interface failed, error %d errno %d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_dc64
+data __stack_chk_guard
+call ioctl
+  cbz
+call __errno
+compare r1, #0x13
+  bne
+  cbz
+call ioctl
+compare r5, #-1
+call __errno
+compare r1, #0x16
+  bne
+compare r1, #0x3d
+  beq
+text 'op_attach_kernel_driver'
+text 'attach failed error %d errno %d'
+call usbi_log
+text 'release_interface'
+text 'release interface failed, error %d errno %d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_dd40
+data __stack_chk_guard
+call ioctl
+  cbz
+call __errno
+compare r1, #0x16
+  beq
+compare r1, #0x13
+  bne
+text 'op_set_interface'
+text 'setintf failed error %d errno %d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_ddc8
+data __stack_chk_guard
+call ioctl
+  cbz
+call __errno
+compare r1, #2
+  beq
+compare r1, #0x13
+  bne
+text 'op_clear_halt'
+text 'clear_halt failed error %d errno %d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_de4c
+data __stack_chk_guard
+text 'release_interface'
+text 'release interface failed, error %d errno %d'
+  beq
+call ioctl
+  cbz
+call __errno
+compare r1, #0x13
+  beq
+call usbi_log
+compare r6, #0x20
+  bne
+call pthread_mutex_lock
+call ioctl
+  cbz
+call __errno
+compare r1, #0x13
+  bne
+text 'op_reset_device'
+text 'failed to re-claim interface %d after reset: %s'
+  beq
+call sub_ed60
+  cbz
+call libusb_error_name
+call usbi_log
+compare r6, #0x20
+  bne
+text 'op_reset_device'
+text 'reset failed error %d errno %d'
+call usbi_log
+call pthread_mutex_unlock
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_df8c
+call sub_ee68
+
+### sub_dfa8
+call sub_ee68
+
+### sub_dfc4
+call mmap
+  beq
+call __errno
+text 'op_dev_mem_alloc'
+text 'alloc dev mem failed errno %d'
+call usbi_log
+
+### sub_e010
+call munmap
+  cbz
+call __errno
+text 'op_dev_mem_free'
+text 'free dev mem failed errno %d'
+call usbi_log
+
+### sub_e054
+data __stack_chk_guard
+call ioctl
+  cbz
+call __errno
+compare r1, #0x3d
+  beq
+compare r1, #0x13
+  bne
+text 'usbfs'
+call strcmp
+compare r0, #0
+text 'op_kernel_driver_active'
+text 'get driver failed error %d errno %d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+  cbnz
+
+### sub_e0ec
+data __stack_chk_guard
+call ioctl
+  cbnz
+text 'usbfs'
+call strcmp
+  cbz
+call ioctl
+  cbz
+call __errno
+compare r1, #0x13
+  beq
+compare r1, #0x3d
+  beq
+compare r1, #0x16
+  bne
+text 'op_detach_kernel_driver'
+text 'detach failed error %d errno %d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+  cbnz
+  cbnz
+
+### sub_e1ac
+data __stack_chk_guard
+call ioctl
+compare r6, #-1
+compare r6, #0
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+compare r1, #0x15
+compare r1, #0x10
+  beq
+compare r1, #0x13
+  bne
+compare r1, #0x3d
+  beq
+compare r1, #0x16
+  bne
+text 'op_attach_kernel_driver'
+text 'attach failed error %d errno %d'
+call usbi_log
+
+### sub_e260
+compare r0, #0
+compare r0, #0
+  bne.w
+
+### sub_e280
+compare r1, #4
+call sub_ef0c
+text 'op_submit_transfer'
+text 'unknown endpoint type %d'
+call usbi_log
+compare r0, #0x1000
+call calloc
+compare r5, #0
+  beq.w
+call ioctl
+compare r8, #-1
+call free
+call __errno
+compare r1, #0x13
+  bne.w
+compare r0, #1
+compare r3, #0x600000
+text 'submit_iso_transfer'
+text 'need %d %dk URBs for transfer'
+call usbi_log
+call calloc
+compare r0, #0
+  beq.w
+compare r6, #1
+call calloc
+compare r0, #0
+  beq
+compare sb, #1
+call ioctl
+compare r7, #-1
+  cbz
+call free
+compare r0, #0
+  bne
+call __errno
+compare r1, #0x13
+  bne
+compare r6, #0
+  beq
+call sub_f19c
+text 'submit_iso_transfer'
+text 'reporting successful submission but waiting for %d discards before reporting error'
+call usbi_log
+text 'submit_control_transfer'
+text 'submiturb failed error %d errno=%d'
+call usbi_log
+call free
+compare r1, #0x16
+  bne
+text 'submit_iso_transfer'
+text 'submiturb failed, transfer too large'
+call usbi_log
+compare r6, #0
+  bne
+text 'submit_iso_transfer'
+text 'first URB failed, easy peasy'
+call usbi_log
+compare r0, #1
+  cbz
+call free
+call free
+text 'submit_iso_transfer'
+text 'submiturb failed error %d errno=%d'
+call usbi_log
+compare r6, #0
+  bne
+
+### sub_e610
+  cbz
+call sub_f19c
+compare r0, #0
+compare r0, #2
+  bne
+compare r0, #4
+  bne
+
+### sub_e65c
+compare r2, #3
+compare r1, #1
+  beq
+  cbnz
+  cbz
+call free
+  cbz
+compare r1, #1
+compare r1, #0
+  beq
+call free
+compare r1, #0
+  bne
+text 'op_clear_transfer_priv'
+text 'unknown endpoint type %d'
+call usbi_log
+
+### sub_e6e0
+call pthread_mutex_lock
+compare r5, #1
+compare r6, #0
+  beq
+data linux_hotplug_lock
+data linux_hotplug_lock
+compare r0, #0
+  beq
+  beq
+  beq
+  bne
+  bne
+call sub_f278
+compare r8, #0
+  beq
+  beq
+compare r8, #0
+text 'op_handle_events'
+text 'cannot find handle for fd %d'
+call usbi_log
+call usbi_remove_pollfd
+call pthread_mutex_lock
+compare r0, #0
+call pthread_mutex_unlock
+call sub_f278
+compare r0, #0
+  beq
+call usbi_handle_disconnect
+compare r5, #1
+call pthread_mutex_unlock
+
+### sub_e80c
+compare r0, #1
+  beq
+compare r0, #0
+call sub_1207c
+call sub_1207c
+
+### sub_e83c
+data __stack_chk_guard
+call __vsnprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_e880
+data __stack_chk_guard
+compare r3, #1
+  bne
+text '%s/usbdev%d.%d'
+text '%s/%03d/%03d'
+call sub_e83c
+call __open_2
+  bne
+call __errno
+compare r0, #2
+  bne
+  cbnz
+text '_get_usbfs_fd'
+text "File doesn't exist, wait %d ms and try again"
+call usbi_log
+call nanosleep
+call __open_2
+  bne
+  cbnz
+call strerror
+text '_get_usbfs_fd'
+text "libusb couldn't open USB device %s: %s"
+call usbi_log
+compare r5, #2
+  bne
+text '_get_usbfs_fd'
+text 'libusb requires write access to USB device nodes.'
+call usbi_log
+compare r1, #2
+compare r1, #0xd
+data __stack_chk_guard
+call __stack_chk_fail
+  cbz
+
+### sub_e9b8
+data __stack_chk_guard
+call ioctl
+compare r5, #-1
+  cbnz
+text 'usbfs_get_active_config'
+text 'active cfg 0? assuming unconfigured device'
+call __errno
+compare r1, #0x13
+  bne
+text 'usbfs_get_active_config'
+text 'get_configuration failed ret=%d errno=%d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_ea6c
+data __stack_chk_guard
+text '/sys/bus/usb/devices'
+text '%s/%s/%s'
+text 'bConfigurationValue'
+call sub_e83c
+call __open_2
+compare r7, #-1
+call __read_chk
+call close
+compare r6, #-1
+  cbz
+  cbz
+text 'sysfs_get_active_config'
+text 'not null-terminated?'
+call __errno
+text '_open_sysfs_attr'
+text 'open %s failed ret=%d errno=%d'
+call __errno
+text 'sysfs_get_active_config'
+text 'read bConfigurationValue failed ret=%d errno=%d'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+text 'sysfs_get_active_config'
+text 'device unconfigured'
+call usbi_log
+  cbz
+call strtol
+  beq
+text 'sysfs_get_active_config'
+text 'no configuration value?'
+text 'sysfs_get_active_config'
+text "error converting '%s' to integer"
+  cbz
+
+### sub_ebe0
+data __stack_chk_guard
+compare r4, #0
+  beq
+compare r4, #8
+text 'seek_to_next_config'
+text 'short descriptor read %d/%d'
+text 'bbwbbbbb'
+call usbi_parse_descriptor
+compare r0, #2
+  bne
+  cbz
+text 'bb'
+compare r6, #0
+  beq
+compare r6, #1
+call usbi_parse_descriptor
+  cbz
+compare r0, #2
+  beq
+compare r6, #-1
+text 'seek_to_next_descriptor'
+text 'bLength overflow by %d bytes'
+text 'seek_to_next_config'
+text 'descriptor is not a config desc (type 0x%02x)'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+compare r5, #8
+text 'seek_to_next_config'
+text 'invalid wTotalLength %d'
+text 'seek_to_next_config'
+text 'short descriptor read %d/%d'
+call usbi_log
+compare r5, #0
+text 'seek_to_next_descriptor'
+text 'short descriptor read %d/2'
+compare r5, #0
+  beq
+text 'seek_to_next_config'
+text 'config length mismatch wTotalLength %d real %d'
+call usbi_log
+
+### sub_ed60
+data __stack_chk_guard
+call ioctl
+compare r0, #0
+  beq
+call __errno
+compare r2, #9
+text 'detach_kernel_driver_and_claim'
+text 'disconnect-and-claim failed errno %d'
+call usbi_log
+call sub_e0ec
+compare r0, #0
+  bne
+call ioctl
+  cbz
+compare r6, #2
+  beq
+compare r6, #0x13
+  beq
+compare r6, #0x10
+  bne
+data __stack_chk_guard
+call __stack_chk_fail
+text 'claim_interface'
+text 'claim interface failed, error %d errno %d'
+
+### sub_ee68
+compare r5, #0x1e
+call malloc
+  cbz
+call __aeabi_memcpy
+call ioctl
+call free
+compare r4, #-1
+call __errno
+compare r1, #0x13
+  beq
+compare r1, #0x19
+  beq
+compare r1, #0x16
+  beq
+text 'do_streams_ioctl'
+text 'streams-ioctl failed error %d errno %d'
+call usbi_log
+
+### sub_ef0c
+compare r0, #0
+  bne
+  bne
+compare r5, #0
+  cbz
+call __aeabi_idiv
+compare r1, #0
+text 'submit_bulk_transfer'
+text 'need %d urbs for new transfer with length %d'
+call usbi_log
+call calloc
+compare sl, #0
+  beq.w
+compare r7, #1
+compare r0, #0
+compare r1, #0
+compare r0, #4
+  beq
+compare r0, #3
+  beq
+compare r0, #2
+  bne
+compare r0, #1
+  cbz
+  bne
+call __aeabi_idivmod
+compare r1, #0
+compare r0, #0
+compare r0, #0
+  bne
+call ioctl
+compare r7, #-1
+call __errno
+compare r1, #0x13
+  bne
+text 'submit_bulk_transfer'
+text 'submiturb failed error %d errno=%d'
+call usbi_log
+  cbz
+compare r1, #0x79
+compare r1, #0x79
+  bne
+text 'submit_bulk_transfer'
+text 'first URB failed, easy peasy'
+call usbi_log
+call free
+call sub_f19c
+text 'submit_bulk_transfer'
+text 'reporting successful submission but waiting for %d discards before reporting error'
+call usbi_log
+
+### sub_f19c
+compare r0, #1
+call ioctl
+  cbz
+call __errno
+compare r1, #0x13
+  beq
+compare r1, #0x16
+  bne
+text 'discard_urbs'
+text 'URB not found --> assuming ready to be reaped'
+call usbi_log
+compare r7, #0
+text 'discard_urbs'
+text 'Device not found for URB --> assuming ready to be reaped'
+call usbi_log
+text 'discard_urbs'
+text 'unrecognised discard errno %d'
+call usbi_log
+
+### sub_f278
+data __stack_chk_guard
+call ioctl
+  beq.w
+compare r4, #-1
+text 'reap_for_handle'
+text 'urb type=%d status=%d transferred=%d'
+call usbi_log
+compare r0, #3
+call pthread_mutex_lock
+text 'handle_bulk_completion'
+text 'handling completion status %d of bulk urb %d/%d'
+call usbi_log
+compare r0, #0
+  beq.w
+text 'handle_bulk_completion'
+text 'abnormal reap: urb status %d'
+call usbi_log
+compare r0, #1
+text 'handle_bulk_completion'
+text 'received %d bytes of surplus data'
+call usbi_log
+  beq
+text 'handle_bulk_completion'
+text 'moving surplus data from offset %d to offset %d'
+call usbi_log
+call __aeabi_memmove
+  bne.w
+text 'handle_bulk_completion'
+text 'abnormal reap: last URB handled, reporting'
+call usbi_log
+compare r0, #3
+  beq.w
+compare r0, #0
+  bne.w
+call __errno
+compare r1, #0xb
+  bne
+call __errno
+compare r1, #0x13
+  bne
+text 'reap_for_handle'
+text 'reap failed error %d errno=%d'
+call usbi_log
+compare r1, #0
+  beq.w
+compare r1, #1
+  bne.w
+call pthread_mutex_lock
+compare sl, #1
+  beq.w
+text 'handle_iso_completion'
+text 'could not locate urb!'
+call usbi_log
+call pthread_mutex_unlock
+compare r0, #0x79
+text 'handle_bulk_completion'
+text 'low level error %d'
+call usbi_log
+call pthread_mutex_lock
+text 'handle_control_completion'
+text 'handling completion status %d'
+call usbi_log
+compare r2, #2
+  bne
+  bne.w
+call free
+call pthread_mutex_unlock
+text 'reap_for_handle'
+text 'unrecognised endpoint type %x'
+call usbi_log
+compare r0, #0x6c
+text 'handle_control_completion'
+text 'low-level bus error occurred'
+call usbi_log
+  bne.w
+text 'handle_bulk_completion'
+text 'last URB in transfer --> complete!'
+call usbi_log
+text 'handle_iso_completion'
+text 'handling completion status %d of iso urb %d/%d'
+call usbi_log
+compare r0, #1
+compare r0, #0x6c
+text 'handle_iso_completion'
+text 'low-level USB error %d'
+call usbi_log
+text 'handle_iso_completion'
+text 'device removed'
+call usbi_log
+text 'handle_iso_completion'
+text 'unrecognised urb status %d'
+text 'handle_iso_completion'
+text 'overflow error'
+call usbi_log
+text 'handle_iso_completion'
+text 'detected endpoint stall'
+call usbi_log
+compare r0, #0
+  beq
+text 'handle_iso_completion'
+text 'CANCEL: urb status %d'
+call usbi_log
+  bne.w
+text 'handle_iso_completion'
+text 'CANCEL: last URB handled, reporting'
+call usbi_log
+compare r0, #1
+  cbz
+call free
+call free
+call pthread_mutex_unlock
+compare r5, #2
+  bne.w
+call usbi_handle_transfer_cancellation
+text 'handle_bulk_completion'
+text 'device removed'
+call usbi_log
+text 'handle_bulk_completion'
+text 'short transfer %d/%d --> complete!'
+call usbi_log
+compare r0, #0
+  bne
+text 'handle_control_completion'
+text 'cancel: unrecognised urb status %d'
+call usbi_log
+  beq.w
+  beq.w
+text 'handle_control_completion'
+text 'device removed'
+call usbi_log
+text 'handle_bulk_completion'
+text 'unrecognised urb status %d'
+text 'handle_bulk_completion'
+text 'overflow, actual_length=%d'
+call usbi_log
+  cbnz
+text 'handle_bulk_completion'
+text 'detected endpoint stall'
+call usbi_log
+compare r0, #0
+compare r0, #4
+  bne
+compare r0, #0
+  bne
+call free
+call pthread_mutex_unlock
+compare r0, #2
+  bne
+call usbi_handle_transfer_cancellation
+call sub_f19c
+call pthread_mutex_unlock
+  beq
+text 'handle_iso_completion'
+text 'unrecognised urb status %d'
+call usbi_log
+  beq
+text 'handle_control_completion'
+text 'unrecognised urb status %d'
+text 'handle_control_completion'
+text 'control overflow error'
+call usbi_log
+text 'handle_control_completion'
+text 'unsupported control request'
+call usbi_log
+call free
+call pthread_mutex_unlock
+call usbi_handle_transfer_completion
+data __stack_chk_guard
+call __stack_chk_fail
+text 'handle_iso_completion'
+text 'device removed'
+call usbi_log
+  bne
+text 'handle_iso_completion'
+text 'last URB in transfer --> complete!'
+call usbi_log
+compare r0, #1
+  cbz
+call free
+call free
+call pthread_mutex_unlock
+
+### usbi_pipe
+call pipe
+  cbnz
+call fcntl
+  beq
+call fcntl
+  cbz
+call __errno
+text 'usbi_pipe'
+text 'Failed to set non-blocking on new pipe: %d'
+call usbi_log
+call __errno
+text 'usbi_pipe'
+text 'Failed to get pipe fd flags: %d'
+call usbi_log
+call close
+call close
+
+### usbi_cond_timedwait
+data usbi_backend
+data __stack_chk_guard
+compare r0, #0
+call pthread_cond_timedwait
+data __stack_chk_guard
+call __stack_chk_fail
+
+### usbi_get_tid
+call sub_1208c
+
+### linux_netlink_start_event_monitor
+data __stack_chk_guard
+call socket
+  beq
+call fcntl
+  beq
+  bne
+call fcntl
+  beq
+call fcntl
+  beq
+call fcntl
+  beq
+call bind
+  beq
+call setsockopt
+  beq
+call usbi_pipe
+compare r0, #0
+  beq
+text 'linux_netlink_start_event_monitor'
+text 'failed to create netlink control pipe'
+call __errno
+compare r0, #0x16
+  bne
+text 'linux_netlink_start_event_monitor'
+text 'failed to create netlink socket of type %d, attempting SOCK_RAW'
+call usbi_log
+call socket
+  bne
+text 'linux_netlink_start_event_monitor'
+text 'failed to create netlink socket (%d)'
+call usbi_log
+call __errno
+text 'set_fd_cloexec_nb'
+text 'failed to get netlink fd flags (%d)'
+call __errno
+text 'set_fd_cloexec_nb'
+text 'failed to get netlink fd status flags (%d)'
+call __errno
+text 'set_fd_cloexec_nb'
+text 'failed to set netlink fd flags (%d)'
+call __errno
+text 'linux_netlink_start_event_monitor'
+text 'failed to bind netlink socket (%d)'
+call __errno
+text 'set_fd_cloexec_nb'
+text 'failed to set netlink fd status flags (%d)'
+call __errno
+text 'linux_netlink_start_event_monitor'
+text 'failed to set netlink socket SO_PASSCRED option (%d)'
+call usbi_log
+call close
+data __stack_chk_guard
+call __stack_chk_fail
+call pthread_create
+compare r0, #0
+  beq
+text 'linux_netlink_start_event_monitor'
+text 'failed to create netlink event thread (%d)'
+call usbi_log
+call close
+call close
+
+### sub_100b8
+data __stack_chk_guard
+text 'linux_netlink_event_thread_main'
+text 'netlink event thread entering'
+call usbi_log
+call __poll_chk
+compare r0, #0
+data linux_hotplug_lock
+  bne
+  beq
+call pthread_mutex_lock
+call sub_1028c
+call pthread_mutex_unlock
+call __poll_chk
+compare r0, #-1
+call __read_chk
+compare r0, #0
+text 'linux_netlink_event_thread_main'
+text 'netlink control pipe read failed'
+call usbi_log
+text 'linux_netlink_event_thread_main'
+text 'netlink event thread exiting'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+
+### linux_netlink_stop_event_monitor
+data __stack_chk_guard
+call __write_chk
+compare r0, #0
+text 'linux_netlink_stop_event_monitor'
+text 'netlink control pipe signal failed'
+call usbi_log
+call pthread_join
+call close
+call close
+call close
+data __stack_chk_guard
+call __stack_chk_fail
+
+### linux_netlink_hotplug_poll
+data linux_hotplug_lock
+call pthread_mutex_lock
+call sub_1028c
+compare r0, #0
+  beq
+data linux_hotplug_lock
+call sub_1202c
+
+### sub_1028c
+data __stack_chk_guard
+call recvmsg
+  beq
+compare r4, #0x20
+compare r1, #1
+  beq
+text 'linux_netlink_read_message'
+text 'ignoring netlink message from unknown group/PID (%u/%u)'
+text 'linux_netlink_read_message'
+text 'invalid netlink message length'
+call __errno
+compare r1, #4
+  beq
+text 'linux_netlink_read_message'
+text 'error receiving message from netlink (%d)'
+compare r0, #0xc
+  cbz
+compare r1, #2
+  bne
+  cbz
+text 'linux_netlink_read_message'
+text 'ignoring netlink message with non-zero sender UID %u'
+text 'linux_netlink_read_message'
+text 'ignoring netlink message with no sender credentials'
+call usbi_log
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'ACTION'
+call sub_1056c
+compare r6, #0
+  beq
+text 'remove'
+call strcmp
+  cbz
+text 'add'
+call strcmp
+  cbz
+text 'linux_netlink_parse'
+text 'unknown device action %s'
+text 'SUBSYSTEM'
+call sub_1056c
+compare r0, #0
+  beq
+text 'usb'
+call strcmp
+compare r0, #0
+  bne
+text 'DEVTYPE'
+call sub_1056c
+compare r0, #0
+  beq
+text 'usb_device'
+call strcmp
+compare r0, #0
+  bne
+text 'BUSNUM'
+call sub_1056c
+  cbz
+call strtoul
+  cbz
+text 'DEVICE'
+call sub_1056c
+compare r0, #0
+  beq
+call strrchr
+compare r4, #0
+  beq.w
+call strtoul
+compare r0, #0
+  bne
+call strtoul
+  cbz
+text 'DEVNUM'
+call sub_1056c
+compare r0, #0
+  beq.w
+call strtoul
+compare r0, #0
+  bne
+text 'DEVPATH'
+call sub_1056c
+compare r0, #0
+  beq.w
+call strrchr
+compare r4, #0
+compare r7, #0
+text 'no'
+text 'yes'
+text 'linux_netlink_read_message'
+text 'netlink hotplug found device busnum: %hhu, devaddr: %hhu, sys_name: %s, removed: %s'
+call usbi_log
+  cbz
+call linux_device_disconnected
+call linux_hotplug_enumerate
+
+### sub_1056c
+call strlen
+compare r7, #1
+  cbz
+call strncmp
+  cbnz
+compare r0, #0x3d
+  beq
+call strlen
+
+### decode_eht_entry
+compare r3, #0
+compare ip, #0
+  beq
+compare ip, #3
+
+### _Unwind_VRS_Interpret
+data __stack_chk_guard
+compare r0, #0xf
+  beq.w
+call unw_get_reg
+call unw_get_reg
+compare r0, #0
+  beq
+compare r1, #7
+compare sl, #0
+  beq.w
+  bne.w
+call unw_get_reg
+compare r0, #0
+  beq.w
+compare r0, #0xc8
+  bne.w
+compare sl, #0xc8
+compare r2, #0x1f
+call _Unwind_VRS_Pop
+  beq
+call unw_set_reg
+compare r6, #0xd
+compare r0, #0
+  bne.w
+compare r6, #0x10
+  bne.w
+call unw_set_reg
+  beq
+call unw_set_reg
+compare r6, #0xd
+compare r0, #0
+  bne.w
+compare r6, #0x10
+  bne.w
+call unw_set_reg
+  beq
+call _Unwind_VRS_Pop
+call unw_get_reg
+  beq
+call unw_set_reg
+compare r6, #0xd
+compare r0, #0
+  bne.w
+compare r6, #0x10
+  bne.w
+call unw_set_reg
+  bne
+call unw_get_reg
+  bne
+compare r0, #5
+compare r8, #0
+  beq
+call unw_get_reg
+compare r0, #0
+  beq.w
+call unw_set_reg
+  bne
+call unw_get_reg
+call unw_set_reg
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_VRS_Get
+compare r1, #1
+  beq
+  cbnz
+compare r5, #0xf
+  cbnz
+call unw_get_reg
+compare r0, #5
+  bne
+compare r3, #1
+  bne
+compare r5, #0xf
+call unw_save_vfp_as_X
+compare r5, #0x1f
+call unw_get_fpreg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Get_Internal'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Set
+compare r1, #1
+  beq
+  cbnz
+compare r4, #0xf
+  cbnz
+call unw_set_reg
+compare r0, #5
+  bne
+compare r3, #1
+  bne
+compare r4, #0xf
+call unw_save_vfp_as_X
+compare r4, #0x1f
+call unw_set_fpreg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Set'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Pop
+data __stack_chk_guard
+compare r1, #1
+  beq
+compare r1, #0
+  bne
+  cbnz
+call unw_get_reg
+  cbnz
+  beq
+call unw_set_reg
+compare r6, #0xd
+  cbnz
+compare r6, #0x10
+  beq
+compare r0, #5
+  bne
+call unw_get_reg
+  cbz
+data __stack_chk_guard
+call __stack_chk_fail
+  cbz
+call _Unwind_VRS_Set
+compare r0, #0
+  bne
+compare r6, #1
+  bne
+call unw_set_reg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Pop'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### __aeabi_unwind_cpp_pr0
+data __stack_chk_guard
+call unw_get_proc_info
+  bne
+  cbz
+call unw_step
+compare r1, #1
+data __stack_chk_guard
+call __stack_chk_fail
+
+### __aeabi_unwind_cpp_pr1
+data __stack_chk_guard
+call unw_get_proc_info
+  bne
+  cbz
+call unw_step
+compare r1, #1
+data __stack_chk_guard
+call __stack_chk_fail
+
+### __aeabi_unwind_cpp_pr2
+data __stack_chk_guard
+call unw_get_proc_info
+  bne
+  cbz
+call unw_step
+compare r1, #1
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_RaiseException
+data __stack_chk_guard
+call unw_getcontext
+call unw_init_local
+call unw_get_proc_info
+  cbnz
+  cbz
+compare r0, #8
+  bne
+call unw_get_proc_info
+compare r0, #0
+  beq
+data __stack_chk_guard
+call __stack_chk_fail
+compare r0, #6
+  beq
+compare r0, #9
+  bne
+call sub_10db8
+
+### sub_10db8
+data __stack_chk_guard
+call unw_init_local
+  beq
+  cbnz
+call unw_set_reg
+call unw_get_reg
+call unw_get_proc_info
+  cbnz
+compare r3, #0
+  beq
+compare r0, #7
+  beq
+compare r0, #8
+  bne
+  bne
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'unwind_phase2'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'during phase1 personality function said it would stop here, but now in phase2 it did not stop here'
+call fprintf
+call fflush
+call abort
+compare r0, #9
+  bne
+call abort
+call unw_get_reg
+call unw_resume
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_Resume
+call unw_getcontext
+call sub_10db8
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_Resume'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text "_Unwind_Resume() can't return"
+call fprintf
+call fflush
+call abort
+
+### _Unwind_GetLanguageSpecificData
+data __stack_chk_guard
+call unw_get_proc_info
+compare r1, #0
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_GetRegionStart
+data __stack_chk_guard
+call unw_get_proc_info
+compare r1, #0
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_DeleteException
+compare r2, #0
+
+### __gnu_unwind_frame
+call unw_step
+compare r0, #1
+
+### unw_init_local
+call __aeabi_memclr
+
+### unw_get_proc_info
+compare r1, #0
+
+### unw_get_proc_name
+compare r0, #0
+
+### unw_save_vfp_as_X
+compare r2, #0x11
+compare r1, #0xc
+
+### sub_11262
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare ip, #0x11
+compare r1, #0xc
+
+### sub_112e4
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'setRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare r1, #0x100
+
+### sub_11340
+compare r0, #0x110
+  beq
+compare r0, #0x100
+  bne
+  cbnz
+  cbz
+call sub_10fec
+  cbnz
+call sub_10ff4
+call sub_10fe4
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+
+### sub_113ec
+compare r0, #0x110
+  beq
+compare r0, #0x100
+  bne
+  cbnz
+  cbz
+call sub_10fec
+  cbnz
+call sub_10ff4
+call sub_10fe4
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'setFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+
+### sub_11498
+data __stack_chk_guard
+  cbnz
+call decode_eht_entry
+call _Unwind_VRS_Interpret
+compare r0, #8
+  bne
+  cbz
+  cbz
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_11550
+  cbz
+  cbz
+call sub_11ec0
+call sub_11eb8
+compare r0, #0
+call sub_1209c
+
+### sub_11594
+data __stack_chk_guard
+call dladdr
+  cbz
+  cbz
+call sub_11684
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_115f8
+data __stack_chk_guard
+call dl_iterate_phdr
+compare r0, #0
+  bne
+data __stack_chk_guard
+call __stack_chk_fail
+call sub_116cc
+compare r0, #0
+  beq
+call sub_11928
+
+### sub_11684
+data __stack_chk_guard
+text '%s'
+call __vsnprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_116cc
+compare r3, r7, lsr #3
+  beq
+compare r4, #0
+  bne
+  cbz
+  bne
+  bne
+  beq
+compare r7, #1
+  bne
+compare r7, #0
+compare r7, #-1
+compare r5, #2
+  beq
+compare r5, #1
+  beq
+  cbnz
+compare r8, #0
+data __aeabi_unwind_cpp_pr0
+data __aeabi_unwind_cpp_pr1
+data __aeabi_unwind_cpp_pr2
+compare r4, #0
+compare r7, #1
+  beq
+compare r6, #0
+compare r8, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'unknown personality routine'
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'index inlined table detected but pr function requires extra words'
+call fprintf
+call fflush
+call abort
+
+### sub_118a0
+compare sb, #0
+  beq
+  beq
+compare r7, #1
+  bne
+compare r0, #0x90
+text 'pc'
+text 'sp'
+text 'r0'
+text 'r1'
+text 'r2'
+text 'r3'
+text 'r4'
+text 'r5'
+text 'r6'
+text 'r7'
+text 'r8'
+text 'r9'
+text 'r10'
+text 'r11'
+text 'r12'
+text 'lr'
+text 'unknown register'
+text 's0'
+text 's1'
+text 's2'
+text 's3'
+text 's4'
+text 's5'
+text 's6'
+text 's7'
+text 's8'
+text 's9'
+text 's10'
+text 's11'
+text 's12'
+text 's13'
+text 's14'
+text 's15'
+text 's16'
+text 's17'
+text 's18'
+text 's19'
+text 's20'
+text 's21'
+text 's22'
+text 's23'
+text 's24'
+text 's25'
+text 's26'
+text 's27'
+text 's28'
+text 's29'
+text 's30'
+text 's31'
+text 'd0'
+text 'd1'
+text 'd2'
+text 'd3'
+text 'd4'
+text 'd5'
+text 'd6'
+text 'd7'
+text 'd8'
+text 'd9'
+text 'd10'
+text 'd11'
+text 'd12'
+text 'd13'
+text 'd14'
+text 'd15'
+text 'd16'
+text 'd17'
+text 'd18'
+text 'd19'
+text 'd20'
+text 'd21'
+text 'd22'
+text 'd23'
+text 'd24'
+text 'd25'
+text 'd26'
+text 'd27'
+text 'd28'
+text 'd29'
+text 'd30'
+text 'd31'
+call sub_121ea
+call sub_11f2c
+call sub_12120
+call sub_12128
+call sub_12130
+
+### __divsi3
+compare r1, #0
+  beq
+  beq
+  beq
+compare r3, r1, lsr #1
+compare r3, r1, lsr #2
+compare r3, r1, lsr #3
+compare r3, #0
+  bne
+compare ip, #0
+compare ip, #0
+compare r0, #0
+call __aeabi_idiv0
+
+### __aeabi_idivmod
+compare r1, #0
+  beq
+
+### sub_11fb6
+call __aeabi_ldiv0
+call sub_1204c
+
+### __aeabi_ldiv0
+call raise
+

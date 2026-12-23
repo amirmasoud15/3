@@ -1,0 +1,626 @@
+needs libbase.so libcutils.so liblog.so libnl.so libwifi-hal.so libutils.so libhidlbase.so libhidltransport.so android.hardware.wifi.supplicant@1.0.so libhardware.so libc++.so libc.so libm.so libdl.so
+
+### sub_11f4
+call __libc_init
+call sub_2eac
+
+### sub_1244
+data __stack_chk_guard
+data _ZTVN7android8wifi_hal10DriverToolE
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call _ZN7android8wifi_hal10DriverTool10LoadDriverEv
+  cbnz
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call usleep
+text 'default'
+call __aeabi_memcpy
+call _ZN7android8hardware4wifi10supplicant4V1_011ISupplicant10getServiceERKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEEb
+  cbz
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+data __stack_chk_guard
+call __stack_chk_fail
+call __errno
+text 'vendor/amlogic/common/frameworks/opts/wifi/driver_preload.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'tool.IsDriverLoaded'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __errno
+text 'vendor/amlogic/common/frameworks/opts/wifi/driver_preload.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'IsDriverLoaded and wait'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __errno
+text 'vendor/amlogic/common/frameworks/opts/wifi/driver_preload.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'can not get wpa_supplicant service'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+data __stack_chk_guard
+call _ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE6sentryC1ERS3_
+  cbz
+compare r0, #0x20
+  bne
+call _ZNKSt3__18ios_base6getlocEv
+data _ZNSt3__15ctypeIcE2idE
+call _ZNKSt3__16locale9use_facetERNS0_2idE
+call _ZNSt3__16localeD1Ev
+call sub_1490
+  cbnz
+call _ZNSt3__18ios_base5clearEj
+call _ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE6sentryD1Ev
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_1490
+data __stack_chk_guard
+compare r4, #0
+  beq
+compare r6, #1
+  bne
+compare r7, #1
+compare r7, #0xb
+call _Znwj
+call __aeabi_memset
+  bne
+compare r6, #1
+  bne
+data __stack_chk_guard
+call __stack_chk_fail
+
+### decode_eht_entry
+compare r3, #0
+compare ip, #0
+  beq
+compare ip, #3
+
+### _Unwind_VRS_Interpret
+data __stack_chk_guard
+compare r0, #0xf
+  beq.w
+call unw_get_reg
+call unw_get_reg
+compare r0, #0
+  beq
+compare r1, #7
+compare sl, #0
+  beq.w
+  bne.w
+call unw_get_reg
+compare r0, #0
+  beq.w
+compare r0, #0xc8
+  bne.w
+compare sl, #0xc8
+compare r2, #0x1f
+call _Unwind_VRS_Pop
+  beq
+call unw_set_reg
+compare r6, #0xd
+compare r0, #0
+  bne.w
+compare r6, #0x10
+  bne.w
+call unw_set_reg
+  beq
+call unw_set_reg
+compare r6, #0xd
+compare r0, #0
+  bne.w
+compare r6, #0x10
+  bne.w
+call unw_set_reg
+  beq
+call _Unwind_VRS_Pop
+call unw_get_reg
+  beq
+call unw_set_reg
+compare r6, #0xd
+compare r0, #0
+  bne.w
+compare r6, #0x10
+  bne.w
+call unw_set_reg
+  bne
+call unw_get_reg
+  bne
+compare r0, #5
+compare r8, #0
+  beq
+call unw_get_reg
+compare r0, #0
+  beq.w
+call unw_set_reg
+  bne
+call unw_get_reg
+call unw_set_reg
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_VRS_Get
+compare r1, #1
+  beq
+  cbnz
+compare r5, #0xf
+  cbnz
+call unw_get_reg
+compare r0, #5
+  bne
+compare r3, #1
+  bne
+compare r5, #0xf
+call unw_save_vfp_as_X
+compare r5, #0x1f
+call unw_get_fpreg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Get_Internal'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Set
+compare r1, #1
+  beq
+  cbnz
+compare r4, #0xf
+  cbnz
+call unw_set_reg
+compare r0, #5
+  bne
+compare r3, #1
+  bne
+compare r4, #0xf
+call unw_save_vfp_as_X
+compare r4, #0x1f
+call unw_set_fpreg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Set'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Pop
+data __stack_chk_guard
+compare r1, #1
+  beq
+compare r1, #0
+  bne
+  cbnz
+call unw_get_reg
+  cbnz
+  beq
+call unw_set_reg
+compare r6, #0xd
+  cbnz
+compare r6, #0x10
+  beq
+compare r0, #5
+  bne
+call unw_get_reg
+  cbz
+data __stack_chk_guard
+call __stack_chk_fail
+  cbz
+call _Unwind_VRS_Set
+compare r0, #0
+  bne
+compare r6, #1
+  bne
+call unw_set_reg
+compare r0, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Pop'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### __aeabi_unwind_cpp_pr0
+data __stack_chk_guard
+call unw_get_proc_info
+  bne
+  cbz
+call unw_step
+compare r1, #1
+data __stack_chk_guard
+call __stack_chk_fail
+
+### __aeabi_unwind_cpp_pr1
+data __stack_chk_guard
+call unw_get_proc_info
+  bne
+  cbz
+call unw_step
+compare r1, #1
+data __stack_chk_guard
+call __stack_chk_fail
+
+### __aeabi_unwind_cpp_pr2
+data __stack_chk_guard
+call unw_get_proc_info
+  bne
+  cbz
+call unw_step
+compare r1, #1
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_RaiseException
+data __stack_chk_guard
+call unw_getcontext
+call unw_init_local
+call unw_get_proc_info
+  cbnz
+  cbz
+compare r0, #8
+  bne
+call unw_get_proc_info
+compare r0, #0
+  beq
+data __stack_chk_guard
+call __stack_chk_fail
+compare r0, #6
+  beq
+compare r0, #9
+  bne
+call sub_1d94
+
+### sub_1d94
+data __stack_chk_guard
+call unw_init_local
+  beq
+  cbnz
+call unw_set_reg
+call unw_get_reg
+call unw_get_proc_info
+  cbnz
+compare r3, #0
+  beq
+compare r0, #7
+  beq
+compare r0, #8
+  bne
+  bne
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'unwind_phase2'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'during phase1 personality function said it would stop here, but now in phase2 it did not stop here'
+call fprintf
+call fflush
+call abort
+compare r0, #9
+  bne
+call abort
+call unw_get_reg
+call unw_resume
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_Resume
+call unw_getcontext
+call sub_1d94
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_Resume'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text "_Unwind_Resume() can't return"
+call fprintf
+call fflush
+call abort
+
+### _Unwind_GetLanguageSpecificData
+data __stack_chk_guard
+call unw_get_proc_info
+compare r1, #0
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _Unwind_GetRegionStart
+data __stack_chk_guard
+call unw_get_proc_info
+compare r1, #0
+data __stack_chk_guard
+call __stack_chk_fail
+compare r7, #0xfc
+
+### _Unwind_DeleteException
+compare r2, #0
+
+### __gnu_unwind_frame
+call unw_step
+compare r0, #1
+
+### unw_init_local
+call __aeabi_memclr
+compare r5, #0xbe
+
+### unw_get_proc_info
+compare r1, #0
+
+### unw_get_proc_name
+compare r0, #0
+
+### unw_save_vfp_as_X
+compare r2, #0x11
+compare r1, #0xc
+
+### sub_223e
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare r5, #0x22
+compare ip, #0x11
+compare r1, #0xc
+
+### sub_22c0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'setRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare r4, #0xa0
+compare r1, #0x100
+
+### sub_231c
+compare r0, #0x110
+  beq
+compare r0, #0x100
+  bne
+  cbnz
+  cbz
+call sub_1fc8
+  cbnz
+call sub_1fd0
+call sub_1fc0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+compare r3, #0xe2
+
+### sub_23c8
+compare r0, #0x110
+  beq
+compare r0, #0x100
+  bne
+  cbnz
+  cbz
+call sub_1fc8
+  cbnz
+call sub_1fd0
+call sub_1fc0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'setFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+compare r3, #0x32
+
+### sub_2474
+data __stack_chk_guard
+  cbnz
+call decode_eht_entry
+call _Unwind_VRS_Interpret
+compare r0, #8
+  bne
+  cbz
+  cbz
+data __stack_chk_guard
+call __stack_chk_fail
+compare r2, #0xe2
+compare r2, #0x78
+
+### sub_252c
+  cbz
+  cbz
+call sub_2e9c
+call sub_2e94
+compare r0, #0
+call sub_2ebc
+
+### sub_2570
+data __stack_chk_guard
+call dladdr
+  cbz
+  cbz
+call sub_2660
+data __stack_chk_guard
+call __stack_chk_fail
+compare r1, #0xe4
+compare r1, #0xa6
+
+### sub_25d4
+data __stack_chk_guard
+call dl_iterate_phdr
+compare r0, #0
+  bne
+data __stack_chk_guard
+call __stack_chk_fail
+call sub_26a8
+compare r0, #0
+  beq
+compare r1, #0x7e
+compare r1, #0x3e
+call sub_2904
+
+### sub_2660
+data __stack_chk_guard
+text '%s'
+call __vsnprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+compare r0, #0xf4
+compare r0, #0xd6
+
+### sub_26a8
+compare r3, r7, lsr #3
+  beq
+compare r4, #0
+  bne
+  cbz
+  bne
+  bne
+  beq
+compare r7, #1
+  bne
+compare r7, #0
+compare r7, #-1
+compare r5, #2
+  beq
+compare r5, #1
+  beq
+  cbnz
+compare r8, #0
+compare r4, #0
+compare r7, #1
+  beq
+compare r6, #0
+compare r8, #0
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'unknown personality routine'
+data stderr
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'index inlined table detected but pr function requires extra words'
+call fprintf
+call fflush
+call abort
+
+### sub_287c
+compare sb, #0
+  beq
+  beq
+compare r7, #1
+  bne
+compare r0, #0x90
+text 'pc'
+text 'sp'
+text 'r0'
+text 'r1'
+text 'r2'
+text 'r3'
+text 'r4'
+text 'r5'
+text 'r6'
+text 'r7'
+text 'r8'
+text 'r9'
+text 'r10'
+text 'r11'
+text 'r12'
+text 'lr'
+text 'unknown register'
+text 's0'
+text 's1'
+text 's2'
+text 's3'
+text 's4'
+text 's5'
+text 's6'
+text 's7'
+text 's8'
+text 's9'
+text 's10'
+text 's11'
+text 's12'
+text 's13'
+text 's14'
+text 's15'
+text 's16'
+text 's17'
+text 's18'
+text 's19'
+text 's20'
+text 's21'
+text 's22'
+text 's23'
+text 's24'
+text 's25'
+text 's26'
+text 's27'
+text 's28'
+text 's29'
+text 's30'
+text 's31'
+text 'd0'
+text 'd1'
+text 'd2'
+text 'd3'
+text 'd4'
+text 'd5'
+text 'd6'
+text 'd7'
+text 'd8'
+text 'd9'
+text 'd10'
+text 'd11'
+text 'd12'
+text 'd13'
+text 'd14'
+text 'd15'
+text 'd16'
+text 'd17'
+text 'd18'
+text 'd19'
+text 'd20'
+text 'd21'
+text 'd22'
+text 'd23'
+text 'd24'
+text 'd25'
+text 'd26'
+text 'd27'
+text 'd28'
+text 'd29'
+text 'd30'
+text 'd31'
+call sub_31c6
+call sub_2f08
+call sub_30fc
+call sub_3104
+call sub_310c
+call sub_411fd0
+call sub_327c
+call sub_411fe0
+

@@ -1,0 +1,1615 @@
+needs android.hardware.bluetooth@1.0.so libbase.so libcutils.so libhardware.so libhidlbase.so libhidltransport.so liblog.so libutils.so libc++.so libc.so libm.so libdl.so
+
+### sub_45e8
+data _ZNSt3__15mutexD1Ev
+call __cxa_atexit
+call sub_8914
+
+### sub_4620
+data _ZN7android8hardware9bluetooth3hci3mtxE
+call _ZNSt3__111timed_mutexC1Ev
+data _ZNSt3__111timed_mutexD1Ev
+call sub_8914
+call sub_8814
+call sub_8824
+
+### _ZN7android8hardware9bluetooth4V1_014implementation12BluetoothHciC2Ev
+data __stack_chk_guard
+call _Znwj
+compare r4, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+call _ZN7android7RefBaseC2Ev
+data _ZTVN7android8hardware9bluetooth4V1_014implementation23BluetoothDeathRecipientE
+compare r2, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+call _ZNK7android7RefBase9incStrongEPKv
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation12BluetoothHciC1Ev
+data __stack_chk_guard
+call _ZN7android7RefBaseC2Ev
+data _ZTVN7android8hardware9bluetooth4V1_014implementation12BluetoothHciE
+call _Znwj
+compare r4, #0
+call _ZN7android7RefBaseC2Ev
+data _ZTVN7android8hardware9bluetooth4V1_014implementation23BluetoothDeathRecipientE
+compare r2, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+call _ZNK7android7RefBase9incStrongEPKv
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation12BluetoothHci10initializeERKNS_2spINS2_22IBluetoothHciCallbacksEEE
+data __stack_chk_guard
+text 'BluetoothHci::initialize()'
+text 'android.hardware.bluetooth@1.0-impl'
+call __android_log_print
+  cbz
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+call _ZN7android8hardware7details13return_statusD2Ev
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+text 'android.hardware.bluetooth@1.0-impl'
+text 'cb == nullptr! -> Unable to call initializationComplete(ERR)'
+call __android_log_print
+data __stack_chk_guard
+call __stack_chk_fail
+call _Znwj
+compare r4, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+call _Znwj
+compare r4, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+call _Znwj
+compare r4, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+call _Znwj
+compare r4, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface10InitializeENSt3__18functionIFvbEEENS6_IFvRKNS0_8hidl_vecIhEEEEESE_SE_
+  beq
+  cbz
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+  beq
+  cbz
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+  beq
+  cbz
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+  beq
+compare r0, #0
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+compare fp, #0
+  bne
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text 'VendorInterface -> Unable to call initializationComplete(ERR)'
+call __android_log_print
+call _ZN7android8hardware7details13return_statusD2Ev
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+call _Znwj
+compare r4, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+call _ZNSt3__18functionIFvRN7android2spINS1_8hardware9bluetooth4V1_014implementation23BluetoothDeathRecipientEEEEE4swapERSB_
+  beq
+  cbz
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation12BluetoothHci5closeEv
+text 'BluetoothHci::close()'
+text 'android.hardware.bluetooth@1.0-impl'
+call __android_log_print
+  cbz
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface8ShutdownEv
+call abort
+
+### _ZN7android8hardware9bluetooth4V1_014implementation12BluetoothHci14sendHciCommandERKNS0_8hidl_vecIhEE
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface3getEv
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface4SendEhPKhj
+
+### _ZN7android8hardware9bluetooth4V1_014implementation12BluetoothHci20sendDataToControllerEhRKNS0_8hidl_vecIhEE
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface3getEv
+call sub_8834
+
+### _ZN7android8hardware9bluetooth4V1_014implementation12BluetoothHci11sendAclDataERKNS0_8hidl_vecIhEE
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface3getEv
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface4SendEhPKhj
+
+### _ZN7android8hardware9bluetooth4V1_014implementation12BluetoothHci11sendScoDataERKNS0_8hidl_vecIhEE
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface3getEv
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface4SendEhPKhj
+
+### HIDL_FETCH_IBluetoothHci
+call _Znwj
+call _ZN7android8hardware9bluetooth4V1_014implementation12BluetoothHciC1Ev
+
+### sub_4cc4
+call _ZN7android7RefBaseD2Ev
+
+### sub_4cd2
+call _ZN7android7RefBaseD2Ev
+call sub_8844
+call sub_8854
+
+### sub_4cf4
+call _ZN7android7RefBaseD2Ev
+call sub_8844
+
+### sub_4d10
+data _ZTVN7android8hardware9bluetooth4V1_014implementation12BluetoothHciE
+  beq
+  cbz
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+call _ZN7android7RefBaseD2Ev
+
+### sub_4d64
+data _ZTVN7android8hardware9bluetooth4V1_014implementation12BluetoothHciE
+  beq
+  cbz
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+call _ZN7android7RefBaseD2Ev
+call sub_8844
+
+### sub_4dbc
+data _ZTVN7android8hardware9bluetooth4V1_014implementation12BluetoothHciE
+  beq
+  cbz
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+call sub_8854
+
+### sub_4e14
+data _ZTVN7android8hardware9bluetooth4V1_014implementation12BluetoothHciE
+  beq
+  cbz
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+call _ZN7android7RefBaseD2Ev
+call sub_8844
+
+### sub_4e74
+data __stack_chk_guard
+text 'android.hardware.bluetooth@1.0-impl'
+text 'BluetoothDeathRecipient::serviceDied - Bluetooth service died'
+call __android_log_print
+call _ZN7android8hardware7details13return_statusD2Ev
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_4ed0
+data _ZTVN7android8hardware9bluetooth4V1_014implementation23BluetoothDeathRecipientE
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+call _ZN7android7RefBaseD2Ev
+
+### sub_4f0c
+data _ZTVN7android8hardware9bluetooth4V1_014implementation23BluetoothDeathRecipientE
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+call _ZN7android7RefBaseD2Ev
+call sub_8844
+
+### sub_4f50
+data _ZTVN7android8hardware9bluetooth4V1_014implementation23BluetoothDeathRecipientE
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+call sub_8854
+
+### sub_4f94
+data _ZTVN7android8hardware9bluetooth4V1_014implementation23BluetoothDeathRecipientE
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+call _ZN7android7RefBaseD2Ev
+call sub_8844
+
+### sub_4fe0
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+
+### sub_500c
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+call sub_8844
+
+### sub_503c
+call _Znwj
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+compare r0, #0
+call sub_8864
+compare r0, #0
+call sub_8874
+
+### sub_50ac
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+call sub_8844
+
+### sub_50d0
+data __stack_chk_guard
+compare r2, #0
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text 'VendorInterface -> Unable to call initializationComplete()'
+call __android_log_print
+call _ZN7android8hardware7details13return_statusD2Ev
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_513c
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+
+### sub_5168
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+call sub_8844
+
+### sub_5198
+call _Znwj
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+compare r0, #0
+call sub_8864
+
+### sub_51f0
+data __stack_chk_guard
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text 'VendorInterface -> Unable to call hciEventReceived()'
+call __android_log_print
+call _ZN7android8hardware7details13return_statusD2Ev
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_5250
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+
+### sub_527c
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+call sub_8844
+
+### sub_52ac
+call _Znwj
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+compare r0, #0
+call sub_8864
+
+### sub_5304
+data __stack_chk_guard
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text 'VendorInterface -> Unable to call aclDataReceived()'
+call __android_log_print
+call _ZN7android8hardware7details13return_statusD2Ev
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_5364
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+
+### sub_5390
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+call sub_8844
+
+### sub_53c0
+call _Znwj
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+compare r0, #0
+call sub_8864
+
+### sub_5418
+data __stack_chk_guard
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text 'VendorInterface -> Unable to call scoDataReceived()'
+call __android_log_print
+call _ZN7android8hardware7details13return_statusD2Ev
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZNSt3__18functionIFvRKN7android8hardware8hidl_vecIhEEEE4swapERS8_
+data __stack_chk_guard
+  beq
+  beq
+  beq
+  beq
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_5534
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+
+### sub_5560
+compare r0, #0
+  beq
+call _ZNK7android7RefBase9decStrongEPKv
+call sub_8844
+
+### sub_5590
+call _Znwj
+  cbz
+call _ZNK7android7RefBase9incStrongEPKv
+compare r0, #0
+call sub_8864
+
+### sub_55e8
+data __stack_chk_guard
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text 'Skipping unlink call, service died.'
+call __android_log_print
+compare r1, #0
+  beq
+call _ZNK7android7RefBase9incStrongEPKv
+call _ZN7android8hardware7details13return_statusD2Ev
+  cbz
+call _ZNK7android7RefBase9decStrongEPKv
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation16BluetoothAddress15bytes_to_stringEPKhPc
+call sub_569c
+
+### sub_569e
+data __stack_chk_guard
+text '%02x:%02x:%02x:%02x:%02x:%02x'
+call __vsprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation16BluetoothAddress15string_to_bytesEPKcPh
+compare r6, #0
+data __stack_chk_guard
+  beq
+call strnlen
+compare r0, #0x11
+  bne
+text '%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx%1c'
+call sscanf
+compare r0, #6
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation16BluetoothAddress17get_local_addressEPh
+data __stack_chk_guard
+text 'ro.bt.bdaddr_path'
+call property_get
+compare r0, #0
+  beq
+text '%s: Trying %s'
+text 'get_local_address'
+call __android_log_print
+call __open_2
+  beq
+call __read_chk
+  bne
+call __errno
+call strerror
+text '%s: Error reading address from %s: %s'
+text 'get_local_address'
+call __android_log_print
+call close
+call strnlen
+compare r0, #0x11
+  bne
+text '%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx%1c'
+call sscanf
+compare r0, #6
+  bne
+call memcmp
+  cbz
+text '%s: Got Factory BDA %s'
+text 'get_local_address'
+call __android_log_print
+text "%s: Got Invalid BDA '%s' from %s"
+text 'get_local_address'
+call __android_log_print
+text 'ro.boot.btmacaddr'
+call property_get
+  cbz
+call strnlen
+compare r0, #0x11
+  bne
+text '%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx%1c'
+call sscanf
+compare r0, #6
+  beq
+text 'persist.service.bdroid.bdaddr'
+call property_get
+  cbz
+call strnlen
+compare r0, #0x11
+  bne
+text '%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx%1c'
+call sscanf
+compare r0, #6
+  bne
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface10InitializeENSt3__18functionIFvbEEENS6_IFvRKNS0_8hidl_vecIhEEEEESE_SE_
+data __stack_chk_guard
+call _ZNSt3__15mutex4lockEv
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s: No previous Shutdown()?'
+text 'Initialize'
+call __android_log_print
+call _Znwj
+call __aeabi_memclr8
+data _ZTVN7android8hardware9bluetooth4V1_014implementation15VendorInterfaceE
+  cbz
+  beq
+  cbz
+  beq
+  cbz
+  beq
+  cbz
+  beq
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface4OpenENSt3__18functionIFvbEEENS6_IFvRKNS0_8hidl_vecIhEEEEESE_SE_
+  beq
+  cbz
+  beq
+  cbz
+  beq
+  cbz
+  beq
+  cbz
+call _ZNSt3__15mutex6unlockEv
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface4OpenENSt3__18functionIFvbEEENS6_IFvRKNS0_8hidl_vecIhEEEEESE_SE_
+data __stack_chk_guard
+compare r0, #0
+  beq
+  beq
+call _ZNSt3__18functionIFvbEE4swapERS2_
+  beq
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s,bt interfaces open libbt'
+text 'Open'
+call __android_log_print
+
+### sub_5be2
+text 'libbt-vendor.so'
+text 'persist.vendor.bt_vendor'
+call property_get
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s ,bt interfaces get prop:  %s'
+call __android_log_print
+call strstr
+  cbz
+call __strncpy_chk2
+call sub_63cc
+call dlopen
+compare r0, #0
+  bne
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s unable to open libbt vendor,retrying'
+text 'Open'
+call __android_log_print
+call usleep
+compare r0, #0x64
+call dlerror
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s unable to open %s (%s)'
+text 'Open'
+text 'share'
+call strstr
+  cbz
+text '/sys/module/bt_device/parameters/btpower_evt'
+call __open_2
+compare r4, #-1
+call __errno
+call strerror
+text 'android.hardware.bluetooth@1.0-impl'
+text 'open(%s) failed: %s (%d)\n'
+text '/sys/module/bt_device/parameters/btpower_evt'
+call __android_log_print
+call __write_chk
+compare r0, #-1
+text 'android.hardware.bluetooth@1.0-impl'
+text 'Failed to write bt power evt'
+text 'libbt-vendor.so'
+call strcmp
+compare r0, #0
+  beq
+text '/sys/module/bt_device/parameters/btpower_evt'
+call __open_2
+compare r4, #-1
+call __errno
+call strerror
+text 'android.hardware.bluetooth@1.0-impl'
+text 'open(%s) failed: %s (%d)\n'
+text '/sys/module/bt_device/parameters/btpower_evt'
+call __android_log_print
+call __write_chk
+compare r0, #-1
+text 'android.hardware.bluetooth@1.0-impl'
+text 'Failed to write bt power evt'
+call __android_log_print
+call close
+call close
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s,bt interfaces open libbt vendor success!!'
+text 'Open'
+call __android_log_print
+text 'BLUETOOTH_VENDOR_LIB_INTERFACE'
+call dlsym
+compare r0, #0
+  beq
+call _ZN7android8hardware9bluetooth4V1_014implementation16BluetoothAddress17get_local_addressEPh
+compare r0, #0
+  beq.w
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s unable to initialize vendor library: %d'
+text 'Open'
+call dlerror
+text 'libbt-vendor.so'
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s unable to find symbol %s in %s (%s)'
+text 'Open'
+text 'BLUETOOTH_VENDOR_LIB_INTERFACE'
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s vendor library loaded'
+text 'Open'
+call __android_log_print
+compare r0, #2
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s: fd_count %d is invalid!'
+text 'Open'
+  beq
+compare r0, #0
+  beq
+  beq
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s: fd %d is invalid!'
+text 'Open'
+call __android_log_print
+data __stack_chk_guard
+call __stack_chk_fail
+call _ZNSt3__18functionIFvRKN7android8hardware8hidl_vecIhEEEE4swapERS8_
+  beq
+  cbz
+compare r4, #1
+  bne
+call _Znwj
+  cbz
+  beq
+call _Znwj
+  cbz
+  beq
+  cbz
+  beq
+call _ZN7android8hardware9bluetooth3hci11MctProtocolC1EPiNSt3__18functionIFvRKNS0_8hidl_vecIhEEEEESC_
+  beq
+  cbz
+  beq
+  cbz
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcher26WatchFdForNonBlockingReadsEiRKNSt3__18functionIFviEEE
+  beq
+  cbz
+call sub_6424
+  beq
+  cbz
+  beq
+  cbz
+  beq
+  cbz
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcher26WatchFdForNonBlockingReadsEiRKNSt3__18functionIFviEEE
+  beq
+  cbz
+call _Znwj
+call _ZNSt3__16chrono12steady_clock3nowEv
+  beq
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s: No Bluetooth Address!'
+text 'Open'
+call __android_log_assert
+compare r7, #0xd0
+compare r7, #0xa2
+compare r7, #0x5c
+compare r7, #0x2c
+compare r7, #8
+compare r3, #0xc6
+compare r7, #0xe
+compare r6, #0xc0
+compare r6, #0x82
+compare r6, #0xc
+compare r6, #0x48
+compare r6, #0xa0
+
+### _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface8ShutdownEv
+call _ZNSt3__15mutex4lockEv
+  cbz
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface5CloseEv
+compare r0, #0
+call sub_8884
+text '!g_vendor_interface'
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s: No Vendor interface!'
+text 'Shutdown'
+call __android_log_assert
+compare r5, #0x5e
+compare r2, #0x60
+compare r5, #0x6c
+compare r5, #0x83
+
+### _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface5CloseEv
+data __stack_chk_guard
+  cbz
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcher27StopWatchingFileDescriptorsEv
+  cbz
+  cbz
+  cbz
+call dlclose
+  cbz
+call _ZNSt3__16chrono12steady_clock3nowEv
+call __aeabi_l2d
+  beq
+text 'android.hardware.bluetooth@1.0-impl'
+text 'Firmware configured in %.3fs'
+call __android_log_print
+call _ZdlPv
+data __stack_chk_guard
+call __stack_chk_fail
+compare r1, #0x94
+compare r7, #0xcb
+
+### sub_63ce
+data __stack_chk_guard
+text '%s.so'
+call __vsprintf_chk
+data __stack_chk_guard
+call __stack_chk_fail
+compare r4, #0xbc
+
+### sub_6424
+data _ZTVN7android8hardware9bluetooth3hci10H4ProtocolE
+  cbz
+  beq
+  cbz
+  beq
+  cbz
+  beq
+
+### _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface4SendEhPKhj
+data __stack_chk_guard
+call _ZNSt3__15mutex4lockEv
+compare r0, #1
+  bne
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcher16ConfigureTimeoutENSt3__16chrono8durationIxNS4_5ratioILx1ELx1000EEEEERKNS4_8functionIFvvEEE
+  beq
+  cbz
+call _ZNSt3__15mutex6unlockEv
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface20OnFirmwareConfiguredEh
+data __stack_chk_guard
+text '%s result: %d'
+text 'android.hardware.bluetooth@1.0-impl'
+text 'OnFirmwareConfigured'
+call __android_log_print
+  cbz
+call _ZNSt3__16chrono12steady_clock3nowEv
+call __aeabi_l2d
+  beq
+text 'android.hardware.bluetooth@1.0-impl'
+text 'Firmware configured in %.3fs'
+call __android_log_print
+call _ZdlPv
+  cbz
+compare r5, #0
+  beq
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text 'OnFirmwareConfigured'
+text '%s: lpm_timeout_ms %d'
+call __android_log_print
+text '%s Calling StartLowPowerWatchdog()'
+call __android_log_print
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcher16ConfigureTimeoutENSt3__16chrono8durationIxNS4_5ratioILx1ELx1000EEEEERKNS4_8functionIFvvEEE
+  beq
+  cbz
+data __stack_chk_guard
+call __stack_chk_fail
+compare r4, #0x66
+compare r4, #0x6e
+compare r5, #0x2f
+compare r3, #0xd5
+compare r3, #0xc4
+compare r3, #0xc7
+
+### _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface9OnTimeoutEv
+data __stack_chk_guard
+call _ZNSt3__15mutex4lockEv
+  cbnz
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcher16ConfigureTimeoutENSt3__16chrono8durationIxNS4_5ratioILx1ELx1000EEEEERKNS4_8functionIFvvEEE
+  beq
+  cbz
+call _ZNSt3__15mutex6unlockEv
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface19HandleIncomingEventERKNS0_8hidl_vecIhEE
+data __stack_chk_guard
+compare r1, #0
+  beq
+compare r0, #0xe
+  bne
+  bne
+call _Znaj
+call __aeabi_memcpy
+  bne
+  cbz
+text 'android.hardware.bluetooth@1.0-impl'
+text 'Send a fake hardware error to stack'
+call __android_log_print
+call _Znaj
+  cbz
+compare r0, #0
+data __stack_chk_guard
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s: Unhandled event type %02X'
+text 'internal_command_event_match'
+call __android_log_print
+  cbz
+data __stack_chk_guard
+  bne
+call __stack_chk_fail
+call abort
+compare r2, #0xa6
+compare r2, #0xc0
+compare r2, #0x38
+
+### sub_6920
+data _ZTVN7android8hardware9bluetooth4V1_014implementation15VendorInterfaceE
+  beq
+  cbz
+  beq
+  cbz
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcherD1Ev
+
+### sub_6970
+data _ZTVN7android8hardware9bluetooth4V1_014implementation15VendorInterfaceE
+  beq
+  cbz
+  beq
+  cbz
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcherD1Ev
+call sub_8844
+call sub_8894
+
+### sub_69dc
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s result: %d'
+text 'sco_config_cb'
+call __android_log_print
+compare r0, #0x40
+compare r0, #0xeb
+
+### sub_6a04
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s result: %d'
+text 'low_power_mode_cb'
+call __android_log_print
+compare r0, #0x18
+compare r0, #0xd1
+
+### sub_6a2c
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s result: %d'
+text 'sco_audiostate_cb'
+call __android_log_print
+compare r0, #0xbb
+
+### sub_6a54
+call _Znaj
+compare r0, #0
+  bne.w
+
+### sub_6a68
+call _ZN7android8hardware9bluetooth4V1_014implementation15VendorInterface4SendEhPKhj
+compare r4, #0
+
+### sub_6aa8
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s result: %d'
+text 'epilog_cb'
+call __android_log_print
+compare r0, #0x51
+
+### sub_6ad0
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s result: %d, op: %d, handle: %d'
+text 'a2dp_offload_cb'
+call __android_log_print
+compare r0, #0x33
+compare r0, #0x4f
+call sub_8844
+
+### sub_6b08
+call _Znwj
+call sub_88b4
+
+### sub_6b40
+call _Znwj
+call sub_88c4
+
+### sub_6b78
+call _Znwj
+call sub_88d4
+
+### sub_6bb0
+call _Znwj
+call sub_88e4
+
+### sub_6be8
+call _Znwj
+call sub_88f4
+
+### sub_6c20
+call _Znwj
+
+### sub_6c50
+data __stack_chk_guard
+call _ZNSt3__15mutex4lockEv
+  cbnz
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcher16ConfigureTimeoutENSt3__16chrono8durationIxNS4_5ratioILx1ELx1000EEEEERKNS4_8functionIFvvEEE
+  beq
+  cbz
+call _ZNSt3__15mutex6unlockEv
+data __stack_chk_guard
+call __stack_chk_fail
+
+### sub_6cfc
+call _Znwj
+
+### sub_6d2c
+call _Znwj
+text 'android.hardware.bluetooth@1.0-impl'
+text 'Zero timeout! Should never happen.'
+call sub_8904
+
+### _ZN7android8hardware9bluetooth5async14AsyncFdWatcher26WatchFdForNonBlockingReadsEiRKNSt3__18functionIFviEEE
+data __stack_chk_guard
+call _ZNSt3__15mutex4lockEv
+  cbz
+compare r0, #0
+  bne
+  cbz
+  cbnz
+call _Znwj
+compare r0, #0
+call _ZNSt3__127__tree_balance_after_insertIPNS_16__tree_node_baseIPvEEEEvT_S5_
+compare r0, #0
+  beq
+  beq
+call _ZNSt3__18functionIFviEE4swapERS2_
+  beq
+  cbz
+call _ZNSt3__15mutex6unlockEv
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcher14tryStartThreadEv
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth5async14AsyncFdWatcher14tryStartThreadEv
+data __stack_chk_guard
+compare r2, #0
+  bne
+  bne
+call pipe2
+  cbz
+call _Znwj
+call _ZNSt3__115__thread_structC1Ev
+call _Znwj
+call pthread_create
+  cbnz
+  cbnz
+call _ZNSt3__16threadD1Ev
+compare r0, #0
+data __stack_chk_guard
+call __stack_chk_fail
+text 'thread constructor failed'
+call _ZNSt3__120__throw_system_errorEiPKc
+call _ZSt9terminatev
+
+### _ZN7android8hardware9bluetooth5async14AsyncFdWatcher16ConfigureTimeoutENSt3__16chrono8durationIxNS4_5ratioILx1ELx1000EEEEERKNS4_8functionIFvvEEE
+data __stack_chk_guard
+call _ZNSt3__15mutex4lockEv
+  cbz
+  beq
+call _ZNSt3__18functionIFvvEE4swapERS2_
+  beq
+  cbz
+call _ZNSt3__15mutex6unlockEv
+call __write_chk
+  bne
+call __errno
+compare r0, #4
+  beq
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth5async14AsyncFdWatcher12notifyThreadEv
+data __stack_chk_guard
+call __write_chk
+  bne
+call __errno
+compare r0, #4
+  beq
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth5async14AsyncFdWatcher27StopWatchingFileDescriptorsEv
+call sub_8924
+
+### _ZN7android8hardware9bluetooth5async14AsyncFdWatcher10stopThreadEv
+data __stack_chk_guard
+compare r2, #0
+  bne
+  beq
+call __write_chk
+  bne
+call __errno
+compare r0, #4
+  beq
+call pthread_self
+call pthread_equal
+compare r0, #0
+call _ZNSt3__15mutex4lockEv
+call _ZNSt3__16__treeINS_12__value_typeIiNS_8functionIFviEEEEENS_19__map_value_compareIiS5_NS_4lessIiEELb1EEENS_9allocatorIS5_EEE7destroyEPNS_11__tree_nodeIS5_PvEE
+call _ZNSt3__15mutex6unlockEv
+call _ZNSt3__15mutex4lockEv
+  beq
+  cbz
+call _ZNSt3__15mutex6unlockEv
+call close
+call close
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth5async14AsyncFdWatcherD1Ev
+  beq
+  cbz
+call _ZNSt3__16__treeINS_12__value_typeIiNS_8functionIFviEEEEENS_19__map_value_compareIiS5_NS_4lessIiEELb1EEENS_9allocatorIS5_EEE7destroyEPNS_11__tree_nodeIS5_PvEE
+call _ZNSt3__15mutexD1Ev
+call _ZNSt3__15mutexD1Ev
+call _ZNSt3__16threadD1Ev
+
+### _ZN7android8hardware9bluetooth5async14AsyncFdWatcher13ThreadRoutineEv
+data __stack_chk_guard
+call gettid
+call sched_setscheduler
+  cbz
+call getpid
+call __errno
+call strerror
+text 'android.hardware.bluetooth@1.0-impl'
+text '%s unable to set SCHED_FIFO for pid %d, tid %d, error %s'
+text 'ThreadRoutine'
+call __android_log_print
+  beq.w
+call __FD_SET_chk
+call __FD_SET_chk
+  cbz
+compare r0, #0
+  bne
+  beq
+  bne
+  bne
+call __aeabi_uldivmod
+call select
+compare r0, #0
+  beq
+call __FD_ISSET_chk
+  cbz
+call __read_chk
+  bne
+call __errno
+compare r0, #4
+  beq
+call _ZNSt3__15mutex4lockEv
+  cbz
+  beq
+call _ZNSt3__15mutex4lockEv
+call __FD_ISSET_chk
+  cbz
+compare r0, #0
+  beq
+  cbz
+compare r0, #0
+  bne
+  beq
+  bne
+  bne
+call _ZNSt3__15mutex6unlockEv
+call _ZNSt3__18functionIFvvEE4swapERS2_
+  beq
+  cbz
+call _ZNSt3__15mutex6unlockEv
+  cbz
+  beq
+  cbz
+  bne.w
+data __stack_chk_guard
+call __stack_chk_fail
+call abort
+
+### _ZNSt3__16__treeINS_12__value_typeIiNS_8functionIFviEEEEENS_19__map_value_compareIiS5_NS_4lessIiEELb1EEENS_9allocatorIS5_EEE7destroyEPNS_11__tree_nodeIS5_PvEE
+  cbz
+call _ZNSt3__16__treeINS_12__value_typeIiNS_8functionIFviEEEEENS_19__map_value_compareIiS5_NS_4lessIiEELb1EEENS_9allocatorIS5_EEE7destroyEPNS_11__tree_nodeIS5_PvEE
+call _ZNSt3__16__treeINS_12__value_typeIiNS_8functionIFviEEEEENS_19__map_value_compareIiS5_NS_4lessIiEELb1EEENS_9allocatorIS5_EEE7destroyEPNS_11__tree_nodeIS5_PvEE
+  beq
+  cbz
+call sub_8844
+
+### _ZNSt3__127__tree_balance_after_insertIPNS_16__tree_node_baseIPvEEEEvT_S5_
+  beq
+  cbnz
+  beq
+  cbz
+  cbz
+compare r4, #0
+  beq
+compare r5, #0
+  bne
+  bne
+  bne
+compare r0, #0
+compare r1, #0
+  beq
+compare r1, #0
+compare r1, #0
+
+### sub_7592
+call _ZNSt3__119__thread_local_dataEv
+call pthread_setspecific
+call _ZN7android8hardware9bluetooth5async14AsyncFdWatcher13ThreadRoutineEv
+  cbz
+  cbz
+call _ZNSt3__115__thread_structD1Ev
+call _ZdlPv
+call _ZdlPv
+
+### _ZN7android8hardware9bluetooth3hci10H4Protocol4SendEhPKhj
+data __stack_chk_guard
+call _ZNSt3__16chrono12steady_clock3nowEv
+data _ZN7android8hardware9bluetooth3hci3mtxE
+call sub_7980
+call writev
+  bne
+call __errno
+compare r0, #4
+  beq
+data _ZN7android8hardware9bluetooth3hci3mtxE
+call _ZNSt3__111timed_mutex6unlockEv
+call strerror
+text 'android.hardware.bluetooth-hci-h4'
+text '%s error writing to UART (%s)'
+text 'Send'
+call __android_log_print
+data _ZN7android8hardware9bluetooth3hci3mtxE
+call _ZNSt3__111timed_mutex6unlockEv
+text 'android.hardware.bluetooth-hci-h4'
+text '%s: %d / %d bytes written - something went wrong...'
+text 'Send'
+call __android_log_print
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth3hci10H4Protocol13OnPacketReadyEv
+compare r0, #2
+  beq
+compare r0, #3
+  beq
+compare r0, #4
+  bne
+call _ZNK7android8hardware9bluetooth3hci13HciPacketizer9GetPacketEv
+  cbnz
+call _ZNK7android8hardware9bluetooth3hci13HciPacketizer9GetPacketEv
+  cbnz
+call _ZNK7android8hardware9bluetooth3hci13HciPacketizer9GetPacketEv
+  cbz
+text 'android.hardware.bluetooth-hci-h4'
+text '%s: Unimplemented packet type %d'
+text 'OnPacketReady'
+call __android_log_assert
+call abort
+
+### _ZN7android8hardware9bluetooth3hci10H4Protocol11OnDataReadyEi
+data __stack_chk_guard
+  cbz
+data __stack_chk_guard
+  beq.w
+call __stack_chk_fail
+call __read_chk
+compare r0, #1
+  beq
+  cbz
+  bne
+call __errno
+compare r1, #4
+  beq
+compare r1, #3
+text 'android.hardware.bluetooth-hci-h4'
+text '%s: Unimplemented packet type %d'
+text 'OnDataReady'
+text 'android.hardware.bluetooth-hci-h4'
+text '%s: Unexpected EOF reading the packet type!'
+text 'OnDataReady'
+call __android_log_print
+call sleep
+data __stack_chk_guard
+call __stack_chk_fail
+compare r0, #-1
+call __errno
+call strerror
+text 'android.hardware.bluetooth-hci-h4'
+text '%s: Read packet type error: %s'
+text 'OnDataReady'
+call __android_log_assert
+text 'android.hardware.bluetooth-hci-h4'
+text '%s: More bytes read than expected (%u)!'
+text 'OnDataReady'
+
+### sub_7860
+data _ZTVN7android8hardware9bluetooth3hci10H4ProtocolE
+  beq
+  cbz
+compare r0, #0
+  beq
+  cbz
+  beq
+  cbz
+  beq
+  cbz
+
+### sub_78ec
+data _ZTVN7android8hardware9bluetooth3hci10H4ProtocolE
+  beq
+  cbz
+compare r0, #0
+  beq
+  cbz
+  beq
+  cbz
+  beq
+  cbz
+call sub_8844
+
+### sub_7980
+data __stack_chk_guard
+call _ZNSt3__15mutex4lockEv
+call _ZNSt3__16chrono12steady_clock3nowEv
+compare r0, #0
+  beq
+call _ZNSt3__16chrono12steady_clock3nowEv
+call _ZNSt3__16chrono12steady_clock3nowEv
+call _ZNSt3__16chrono12system_clock3nowEv
+call __aeabi_l2d
+call __aeabi_l2d
+call _ZNSt3__118condition_variable15__do_timed_waitERNS_11unique_lockINS_5mutexEEENS_6chrono10time_pointINS5_12system_clockENS5_8durationIxNS_5ratioILx1ELx1000000000EEEEEEE
+call _ZNSt3__16chrono12steady_clock3nowEv
+call _ZNSt3__16chrono12steady_clock3nowEv
+  cbz
+compare r0, #0
+data __stack_chk_guard
+call __stack_chk_fail
+
+### _ZN7android8hardware9bluetooth3hci11MctProtocolC2EPiNSt3__18functionIFvRKNS0_8hidl_vecIhEEEEESC_
+data _ZTVN7android8hardware9bluetooth3hci11MctProtocolE
+  cbz
+  beq
+  cbz
+  beq
+
+### _ZN7android8hardware9bluetooth3hci11MctProtocol4SendEhPKhj
+compare r1, #2
+  beq
+compare r1, #1
+  bne
+call sub_8944
+
+### sub_7ba8
+text 'android.hardware.bluetooth-hci-mct'
+text '%s: Unimplemented packet type = %d'
+text 'Send'
+call __android_log_assert
+
+### _ZN7android8hardware9bluetooth3hci11MctProtocol18OnEventPacketReadyEv
+call _ZNK7android8hardware9bluetooth3hci13HciPacketizer9GetPacketEv
+compare r0, #0
+
+### _ZN7android8hardware9bluetooth3hci11MctProtocol20OnAclDataPacketReadyEv
+call _ZNK7android8hardware9bluetooth3hci13HciPacketizer9GetPacketEv
+compare r0, #0
+
+### _ZN7android8hardware9bluetooth3hci11MctProtocol16OnEventDataReadyEi
+call sub_8934
+
+### _ZN7android8hardware9bluetooth3hci11MctProtocol14OnAclDataReadyEi
+call sub_8934
+
+### sub_7c24
+data _ZTVN7android8hardware9bluetooth3hci11MctProtocolE
+  beq
+  cbz
+compare r0, #0
+  beq
+  cbz
+compare r0, #0
+  beq
+  cbz
+  beq
+  cbz
+
+### sub_7cc8
+call sub_7c24
+call sub_8844
+
+### sub_7cd8
+call _Znwj
+compare r7, #0xa
+compare r6, #0xfa
+
+### sub_7d08
+call _ZNK7android8hardware9bluetooth3hci13HciPacketizer9GetPacketEv
+compare r0, #0
+
+### sub_7d2c
+call _Znwj
+compare r6, #0xda
+compare r6, #0xca
+
+### sub_7d5c
+call _ZNK7android8hardware9bluetooth3hci13HciPacketizer9GetPacketEv
+compare r0, #0
+
+### _ZN7android8hardware9bluetooth3hci13HciPacketizer11OnDataReadyEi13HciPacketType
+compare r0, #1
+  beq
+compare r0, #0
+  bne
+call read
+  bne
+call __errno
+compare r1, #4
+  beq
+call strerror
+text 'android.hardware.bluetooth.hci_packetizer'
+text '%s: Read header error: %s'
+text 'OnDataReady'
+call read
+  bne
+call __errno
+compare r1, #4
+  beq
+call strerror
+text 'android.hardware.bluetooth.hci_packetizer'
+text '%s: Read payload error: %s'
+text 'OnDataReady'
+call __android_log_assert
+  cbnz
+text 'android.hardware.bluetooth.hci_packetizer'
+text '%s: Unexpected EOF reading the header!'
+text 'OnDataReady'
+  cbnz
+text 'android.hardware.bluetooth.hci_packetizer'
+text '%s: Unexpected EOF reading the payload!'
+text 'OnDataReady'
+call __android_log_print
+call sub_8954
+compare r0, #-1
+  bne
+compare r7, #2
+  bne
+compare r0, #-1
+  beq
+compare r0, #0
+  beq
+call _Znaj
+  cbz
+compare r0, #0xf
+  bne
+  bne
+compare r0, #0
+call __aeabi_memcpy
+call __errno
+call __errno
+call abort
+
+### _ZN7android8hardware9bluetooth3hci11HciProtocol11WriteSafelyEiPKhj
+  cbz
+call write
+  bne
+call __errno
+compare r0, #4
+  beq
+  cbz
+  bne
+call strerror
+text 'android.hardware.bluetooth-hci-hci_protocol'
+text '%s error writing to UART (%s)'
+text 'WriteSafely'
+text 'android.hardware.bluetooth-hci-hci_protocol'
+text '%s zero bytes written - something went wrong...'
+text 'WriteSafely'
+call __android_log_print
+
+### sub_7ffc
+data __stack_chk_guard
+call sub_80ba
+  bne
+  cbz
+call sub_80b4
+compare r1, #1
+data __stack_chk_guard
+call __stack_chk_fail
+compare r5, #0x94
+compare r5, #0x60
+
+### sub_8058
+data __stack_chk_guard
+call sub_80ba
+  bne
+  cbz
+call sub_80b4
+compare r1, #1
+data __stack_chk_guard
+call __stack_chk_fail
+compare r5, #0x38
+compare r5, #4
+
+### sub_80ba
+compare r1, #0
+
+### __aeabi_drsub
+call __aeabi_dadd
+
+### __aeabi_dadd
+  beq
+compare r5, #0x36
+  beq
+  beq
+  beq
+compare r2, #1
+compare r1, #0x100000
+compare r1, #0x200000
+compare ip, #0x80000000
+  bne
+  beq
+  beq
+  bne
+
+### sub_839e
+call sub_8ae6
+call sub_88b2
+call sub_8aee
+call sub_8af2
+
+### sub_83c2
+call sub_8b0a
+call sub_88d6
+call sub_87f2
+call sub_8b1a
+
+### sub_840a
+call sub_8b52
+call sub_8818
+call sub_8b9c
+
+### sub_8426
+call sub_8b6e
+
+### sub_843a
+call sub_8864
+call sub_892a
+call sub_8a10
+call sub_8b92
+call sub_895e
+call sub_87ba
+call sub_8ba2
+call sub_87c6
+call sub_87ce
+call sub_857a
+call sub_893e
+call sub_87be
+call sub_87c2
+call sub_8786
+call sub_87ca
+call sub_8596
+
+### __aeabi_uldivmod
+compare r3, #0
+  bne
+compare r1, #0
+call __aeabi_ldiv0
+
+### sub_84b6
+call sub_7ffc
+  beq
+call sub_89e0
+call sub_872c
+
+### __aeabi_ldiv0
+call raise
+
+### __gnu_ldivmod_helper
+call __divdi3
+
+### __gnu_uldivmod_helper
+call __udivdi3
+
+### __divdi3
+compare r1, #0
+
+### sub_855e
+call sub_88a6
+call sub_8a5a
+call sub_8d3e
+call sub_8b44
+call sub_88c6
+call sub_88ca
+call sub_8c34
+call sub_8a7a
+call sub_895a
+call sub_8b64
+call sub_88e2
+call sub_88e6
+call sub_8862
+call sub_88ee
+call sub_88f6
+call sub_88fa
+call sub_88fe
+call sub_8c86
+call sub_8c88
+call sub_810c
+call sub_8936
+call sub_88a8
+call sub_8942
+call sub_894a
+call sub_895e
+call sub_87ac
+call sub_8d66
+call sub_8d6a
+call sub_8972
+call sub_8976
+call sub_8ce6
+call sub_89a2
+call sub_8986
+call sub_86f2
+call sub_87d8
+call sub_8782
+call sub_87a8
+call sub_8b8a
+call sub_8bb0
+call sub_878a
+call sub_87b0
+call sub_8914
+call sub_8b26
+call sub_89be
+call sub_89c2
+call sub_87aa
+call sub_81c8
+call sub_87d4
+call sub_81d4
+call sub_8752
+call sub_8838
+call sub_8bd8
+call sub_8dee
+call sub_8b96
+call sub_8c7c
+call sub_8702
+call sub_87e2
+call sub_870c
+call sub_880c
+  beq
+call sub_8be8
+
+### sub_86da
+call sub_8a22
+call sub_8a26
+call sub_8d94
+call sub_8da0
+call sub_8a4e
+call sub_8a56
+call sub_8a5a
+call sub_8a5e
+call sub_89d4
+call sub_8a6a
+call sub_8a72
+call sub_87ee
+call sub_8e86
+call sub_8e8a
+call sub_8a8e
+call sub_88e0
+call sub_8e02
+call sub_8ac2
+call sub_8aa6
+call sub_8816
+call sub_88fc
+call sub_88a2
+call sub_88c8
+call sub_8caa
+call sub_8cd0
+call sub_88ae
+call sub_88d4
+call sub_8a38
+call sub_8c42
+call sub_8ade
+call sub_8ae2
+call sub_88da
+call sub_8aee
+call sub_8904
+call sub_8af6
+call sub_8afa
+call sub_8b02
+call sub_887e
+call sub_8964
+call sub_8f16
+call sub_8f1a
+

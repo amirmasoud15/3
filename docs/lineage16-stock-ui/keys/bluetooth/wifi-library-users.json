@@ -1,0 +1,15 @@
+{
+ "vendor:/bin/hw/android.hardware.wifi@1.0-service": [
+  "libwifi-hal.so"
+ ],
+ "vendor:/bin/wifi_preload": [
+  "libwifi-hal.so"
+ ],
+ "vendor:/lib/libwifi-hal-common-ext.so": [
+  "libwifi-hal-common-ext.so"
+ ],
+ "vendor:/lib/libwifi-hal.so": [
+  "libwifi-hal-common-ext.so",
+  "libwifi-hal.so"
+ ]
+}

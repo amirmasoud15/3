@@ -1,0 +1,4868 @@
+needs libbase.so libcutils.so liblog.so libnl.so libutils.so libc++.so libc.so libm.so libdl.so
+
+### sub_5c78
+call _ZN7android7String8D1Ev
+  bne
+
+### sub_5c94
+text 'Success'
+call _ZN7android7String8C1EPKc
+text 'Failure'
+call _ZN7android7String8C1EPKc
+text 'No reponse'
+call _ZN7android7String8C1EPKc
+text 'Invalid Timestamp'
+call _ZN7android7String8C1EPKc
+text 'Protocol error'
+call _ZN7android7String8C1EPKc
+text 'Rejected'
+call _ZN7android7String8C1EPKc
+text 'not scheduled'
+call _ZN7android7String8C1EPKc
+text 'schedule failed'
+call _ZN7android7String8C1EPKc
+text 'timeout'
+call _ZN7android7String8C1EPKc
+text 'AP is on difference channel'
+call _ZN7android7String8C1EPKc
+text 'no capability'
+call _ZN7android7String8C1EPKc
+text 'busy and try later'
+call _ZN7android7String8C1EPKc
+text 'aborted'
+call _ZN7android7String8C1EPKc
+call sub_116c0
+call sub_11660
+call sub_11670
+
+### _ZN7android8wifi_hal10DriverTool29TakeOwnershipOfFirmwareReloadEv
+call wifi_get_fw_path
+  cbnz
+call wifi_get_fw_path
+  cbnz
+call wifi_get_fw_path
+  cbz
+text '/sys/module/dhd/parameters/firmware_path'
+call chown
+  cbz
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/driver_tool.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text "Error changing ownership of '"
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+text '/sys/module/dhd/parameters/firmware_path'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+text "' to wifi:wifi"
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __stack_chk_fail
+compare r5, #0xfa
+compare r5, #0x6e
+
+### _ZN7android8wifi_hal10DriverTool10LoadDriverEv
+call wifi_load_driver
+compare r0, #0
+
+### _ZN7android8wifi_hal10DriverTool12UnloadDriverEv
+call wifi_unload_driver
+compare r0, #0
+
+### _ZN7android8wifi_hal10DriverTool14IsDriverLoadedEv
+call wifi_unload_driver
+compare r0, #0
+
+### _ZN7android8wifi_hal10DriverTool26IsFirmwareModeChangeNeededEi
+call wifi_get_fw_path
+compare r0, #0
+
+### _ZN7android8wifi_hal10DriverTool18ChangeFirmwareModeEi
+call wifi_get_fw_path
+  cbz
+call wifi_change_fw_path
+compare r1, #0
+
+### _Z10getHalInfoP9wifi_info
+call sub_11680
+
+### _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE6sentryC1ERS3_
+  cbz
+compare r0, #0x20
+  bne
+call _ZNKSt3__18ios_base6getlocEv
+call _ZNKSt3__16locale9use_facetERNS0_2idE
+call _ZNSt3__16localeD1Ev
+call sub_5fc4
+  cbnz
+call _ZNSt3__18ios_base5clearEj
+call _ZNSt3__113basic_ostreamIcNS_11char_traitsIcEEE6sentryD1Ev
+call __stack_chk_fail
+compare r4, #0xc6
+compare r4, #0x82
+compare r4, #0x32
+
+### sub_5fc4
+compare r4, #0
+  beq
+compare r6, #1
+  bne
+compare r7, #1
+compare r7, #0xb
+call _Znwj
+call __aeabi_memset
+  bne
+compare r6, #1
+  bne
+call __stack_chk_fail
+compare r4, #2
+compare r3, #0x2a
+
+### _ZN7android11wifi_system7HalTool17InitFunctionTableEP11wifi_hal_fn
+compare r1, #0
+  beq.w
+text 'GpG'
+call init_wifi_vendor_hal_func_table
+compare r0, #0
+  beq
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/hal_tool.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Can not initialize the vendor function pointer table'
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/hal_tool.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Can not initialize the basic function pointer table'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+call __stack_chk_fail
+compare r3, #2
+compare r0, #0x4c
+
+### _ZN7android11wifi_system7HalTool19CanGetValidChannelsEP11wifi_hal_fn
+compare r1, #0
+
+### _Z26wifi_socket_set_local_portP7nl_sockj
+call getpid
+call sub_11690
+
+### init_wifi_vendor_hal_func_table
+compare r0, #0
+  beq.w
+
+### wifi_initialize
+call getpid
+call srand
+text 'WifiHAL'
+text 'Initializing wifi'
+call __android_log_print
+call malloc
+compare r4, #0
+  beq
+call __aeabi_memclr
+text 'WifiHAL'
+text 'Creating socket'
+call __android_log_print
+call socketpair
+  beq
+call sub_77e8
+compare r5, #0
+  beq
+call sub_77e8
+compare sl, #0
+  beq
+call nl_socket_get_cb
+compare r6, #0
+  beq
+call nl_cb_set
+call nl_cb_set
+call nl_cb_put
+call malloc
+call malloc
+text 'nl80211'
+call genl_ctrl_resolve
+compare r0, #-1
+call pthread_mutex_init
+text '/sys/class/net'
+call opendir
+compare r6, #0
+  beq
+call readdir
+compare r0, #0
+  beq
+text 'WifiHAL'
+text 'Could not allocate hal_info'
+call __android_log_print
+text 'WifiHAL'
+text 'Could not create cleanup sockets'
+text 'WifiHAL'
+text 'Could not create handle'
+call __android_log_print
+text 'WifiHAL'
+text 'Could not create handle'
+call __android_log_print
+text 'WifiHAL'
+text 'Could not create handle'
+text 'WifiHAL'
+text 'Could not resolve nl80211 familty id'
+call __android_log_print
+call nl_socket_free
+call nl_socket_free
+call free
+call sub_7d54
+compare r1, #0x2e
+  bne
+call readdir
+compare r0, #0
+  bne
+call closedir
+compare fp, #0
+  beq
+text '/sys/class/net'
+call opendir
+compare sb, #0
+  beq
+call malloc
+call readdir
+compare r6, #0
+  beq
+call closedir
+text 'WifiHAL'
+text 'No wifi interface found'
+call __android_log_print
+call nl_socket_free
+call nl_socket_free
+call pthread_mutex_destroy
+call free
+call sub_7d54
+  cbz
+call malloc
+call __strcpy_chk
+call if_nametoindex
+compare r0, #0x2e
+  bne
+call readdir
+compare r6, #0
+  bne
+call closedir
+text 'scan'
+call sub_7960
+compare r0, #0
+text 'mlme'
+call sub_7960
+compare r0, #0
+text 'regulatory'
+call sub_7960
+compare r0, #0
+text 'vendor'
+call sub_7960
+compare r0, #-1
+text 'WifiHAL'
+text 'Initialized Wifi HAL Successfully; vendor cmd = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'Add membership failed'
+  cbnz
+
+### wifi_cleanup
+call _Z10getHalInfoP9wifi_info
+text 'Exit'
+call __write_chk
+  bne
+call __errno
+compare r0, #4
+  beq
+compare r0, #0
+call __read_chk
+call __errno
+compare r7, #0
+  bne
+compare r1, #4
+  beq
+call strerror
+text 'WifiHAL'
+text '%s: Read after POLL returned %zd, error no = %d (%s)'
+text 'wifi_cleanup'
+call __android_log_print
+text 'Done'
+call strncmp
+compare r0, #0
+  beq.w
+text 'WifiHAL'
+text "Rx'ed %s"
+call __android_log_print
+text 'WifiHAL'
+text 'could not write to the cleanup socket'
+call __android_log_print
+call pthread_mutex_lock
+compare r0, #1
+text 'WifiHAL'
+text 'Command left in event_cb %p:%s'
+compare r3, #0
+call __android_log_print
+compare sb, #1
+text 'WifiHAL'
+text 'Cancelling command %p:%s'
+text 'Cancelling command %p:%s did not work'
+  cbz
+call __android_log_print
+call pthread_mutex_unlock
+call pthread_mutex_lock
+  bne
+text 'WifiHAL'
+call __android_log_print
+compare r0, #1
+text 'WifiHAL'
+text 'Leaked command %p'
+call __android_log_print
+call pthread_mutex_unlock
+call _Z10getHalInfoP9wifi_info
+  cbz
+call close
+call close
+call nl_socket_free
+call nl_socket_free
+call pthread_mutex_destroy
+call free
+text 'WifiHAL'
+text 'Internal cleanup completed'
+call __android_log_print
+call __stack_chk_fail
+text 'WifiHAL'
+text 'Event processing terminated'
+  cbz
+  cbz
+  cbz
+  cbz
+  cbz
+  cbz
+
+### wifi_event_loop
+call _Z10getHalInfoP9wifi_info
+compare r0, #0
+  bne.w
+call nl_socket_get_fd
+call __poll_chk
+  bne
+call __errno
+compare r0, #4
+  beq
+compare r0, #0
+  bne
+  bne
+  bne
+text 'WifiHAL'
+text 'Unknown event - %0x, %0x'
+call __errno
+call strerror
+text 'WifiHAL'
+text 'POLL Error; error no = %d (%s)'
+call __android_log_print
+call __read_chk
+  bne
+compare r7, #4
+  beq
+call strerror
+text 'WifiHAL'
+text 'Read after POLL returned %zd, error no = %d (%s)'
+call __android_log_print
+call _Z10getHalInfoP9wifi_info
+call nl_socket_get_cb
+call nl_recvmsgs
+call nl_cb_put
+call __aeabi_memclr8
+call __read_chk
+call __errno
+compare r5, #0
+  bne
+compare r0, #4
+  beq
+call strerror
+text 'WifiHAL'
+text '%s: Read after POLL returned %zd, error no = %d (%s)'
+text 'wifi_event_loop'
+call __android_log_print
+text 'Exit'
+call strncmp
+  cbz
+text 'WifiHAL'
+text "Rx'ed %s on the cleanup socket\n"
+call __android_log_print
+compare r0, #0
+  beq.w
+text 'WifiHAL'
+text 'Exit %s'
+text 'wifi_event_loop'
+call __android_log_print
+call __stack_chk_fail
+text 'WifiHAL'
+text 'Remote side hung up'
+call __android_log_print
+text 'WifiHAL'
+text 'Got a signal to exit!!!'
+call __android_log_print
+text 'Done'
+call __write_chk
+  bne
+compare r0, #4
+  beq
+compare r0, #0
+text 'WifiHAL'
+text 'could not write to the cleanup socket'
+  cbz
+  cbz
+  cbz
+  cbz
+
+### wifi_get_supported_feature_set
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+text 'GetFeatureSetCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+  cbz
+text 'WifiHAL'
+text 'wifi_get_supported_feature_set is NULL'
+call __android_log_print
+call __stack_chk_fail
+  cbz
+  cbz
+
+### wifi_get_concurrency_matrix
+text 'GetFeatureSetCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+  cbz
+
+### wifi_set_scanning_mac_oui
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+text 'SetPnoMacAddrOuiCommand'
+call sub_7d84
+call sub_7a2c
+call sub_7adc
+call __stack_chk_fail
+
+### wifi_get_iface_name
+call strcpy
+
+### wifi_set_nodfs_flag
+text 'SetNodfsCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+
+### wifi_set_country_code
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+text 'SetCountryCodeCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+  cbz
+
+### sub_7504
+text 'Start RSSI monitor %d'
+text 'WifiHAL'
+call __android_log_print
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'SetRSSIMonitorCommand'
+call sub_7d84
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbnz
+call sub_812c
+  cbz
+call _Z19wifi_unregister_cmdP9wifi_infoi
+  cbz
+  cbz
+
+### sub_7598
+text 'Stopping RSSI monitor'
+text 'WifiHAL'
+call __android_log_print
+  beq
+call sub_116a0
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'SetRSSIMonitorCommand'
+call sub_7d84
+call sub_81f8
+  cbz
+
+### sub_760c
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+text 'SetNdoffloadCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+  cbz
+
+### sub_76b4
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+compare r0, #0
+  beq
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+text 'WifiHAL'
+text 'Getting APF capabilities, halHandle = %p\n'
+call __android_log_print
+call _Znwj
+text 'AndroidPktFilterCommand'
+call sub_7d84
+call sub_83f8
+  cbnz
+text 'WifiHAL'
+text 'Getting APF capability, version = %d, max_len = %d\n'
+call __android_log_print
+
+### sub_7780
+text 'Setting APF program, halHandle = %p\n'
+text 'WifiHAL'
+call __android_log_print
+call _Znwj
+text 'AndroidPktFilterCommand'
+call sub_7d84
+call sub_83f8
+
+### sub_77e8
+call nl_socket_alloc
+  cbz
+call getpid
+call nl_socket_set_local_port
+call nl_connect
+  cbz
+text 'WifiHAL'
+text 'Could not connect handle'
+call __android_log_print
+call nl_socket_free
+text 'WifiHAL'
+text 'Could not create handle'
+call __android_log_print
+
+### sub_7850
+call _Z10getHalInfoP9wifi_info
+call __aeabi_memclr4
+call _ZN9WifiEvent5parseEv
+compare r3, #-1
+compare r4, #0x67
+  bne
+  cbz
+call nla_get_u32
+text 'WifiHAL'
+text 'Failed to parse event: %d'
+call __android_log_print
+  cbz
+call nla_get_u32
+call pthread_mutex_lock
+compare r0, #1
+  bne
+compare r4, #0x67
+  bne
+  beq
+call pthread_mutex_unlock
+  cbz
+call pthread_mutex_unlock
+  cbz
+  cbz
+call __stack_chk_fail
+
+### sub_7960
+call _Z10getHalInfoP9wifi_info
+text 'GetMulticastIdCommand'
+call sub_7b10
+text 'nl80211'
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+compare r6, #0
+compare r5, #-1
+call nl_socket_add_membership
+compare r5, #-1
+text 'WifiHAL'
+text 'Could not add membership to group %s'
+text 'WifiHAL'
+text 'Could not find group %s'
+call __android_log_print
+call __stack_chk_fail
+
+### sub_7a2c
+text 'WifiHAL'
+text 'Sending mac address OUI'
+call __android_log_print
+call sub_8000
+  cbz
+text 'WifiHAL'
+text 'failed to create request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to set scanning mac OUI; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_7adc
+call pthread_cond_destroy
+call pthread_mutex_destroy
+  cbz
+call nlmsg_free
+
+### sub_7b10
+call _Z10getHalInfoP9wifi_info
+call pthread_mutex_init
+call pthread_cond_init
+call _Z10getHalInfoP9wifi_info
+
+### sub_7b68
+call sub_7adc
+call sub_11680
+compare r2, #0
+  bne
+compare r2, #0
+  bne
+compare r0, #0
+  beq
+compare r1, #1
+  bne
+
+### sub_7bbc
+text 'nlctrl'
+call genl_ctrl_resolve
+call _ZN11WifiRequest6createEihii
+compare r0, #0
+call sub_7d34
+
+### sub_7c08
+  cbz
+call nla_data
+call nla_len
+call nla_ok
+  cbz
+call nla_data
+call nla_len
+call nla_parse
+  cbz
+  cbz
+call nla_data
+call nla_len
+call strncmp
+  cbz
+call nla_next
+call nla_ok
+compare r0, #0
+  bne
+text 'WifiHAL'
+text 'No multicast groups found'
+call __android_log_print
+call nla_get_u32
+call __stack_chk_fail
+
+### sub_7cdc
+text 'WifiHAL'
+text 'skipping an event'
+call __android_log_print
+
+### sub_7cf8
+text 'WifiHAL'
+text "WifiCommand %p can't be created"
+call __android_log_print
+
+### sub_7d18
+text 'WifiHAL'
+text 'skipping a response'
+call __android_log_print
+
+### sub_7d34
+call strlen
+call sub_116b0
+
+### sub_7d54
+text 'wlan'
+call strncmp
+  cbz
+text 'p2p'
+call strncmp
+  cbz
+
+### sub_7d84
+call _Z10getHalInfoP19wifi_interface_info
+call _Z12getIfaceInfoP19wifi_interface_info
+call pthread_mutex_init
+call pthread_cond_init
+call _Z12getIfaceInfoP19wifi_interface_info
+call _Z10getHalInfoP19wifi_interface_info
+
+### sub_7de8
+compare r3, #1
+  beq
+  cbnz
+call _ZN11WifiRequest6createEji
+compare r4, #-1
+text 'WifiHAL'
+text "Can't create message to send to driver - %d"
+call __android_log_print
+text 'WifiHAL'
+text 'Unknown feature type %d'
+call __android_log_print
+
+### sub_7e48
+compare r3, #0x67
+  bne
+  cbz
+call nla_get_u32
+  cbz
+call nla_get_u32
+compare r7, #0
+  beq
+call nla_len
+compare r6, #0
+  beq
+compare r0, #0
+  beq
+compare r0, #0
+  beq
+compare r0, #0
+  beq
+call nla_data
+call nla_len
+call nla_ok
+compare r0, #0
+  beq
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d'
+  cbz
+compare r7, #1
+  bne
+call nla_get_u32
+call nla_get_u32
+compare r2, #0
+call nla_len
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  bne
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'no vendor data in GetFeatureSetCommand response; ignoring it'
+call __android_log_print
+call __stack_chk_fail
+  cbz
+call nla_data
+text 'WifiHAL'
+text 'Buffers pointers not set'
+  cbz
+compare r6, #4
+call __aeabi_memcpy
+text 'WifiHAL'
+text 'Buffers pointers not set'
+
+### sub_7fe4
+text 'WifiHAL'
+text 'Request complete!'
+call __android_log_print
+
+### sub_8000
+call _ZN11WifiRequest6createEji
+compare r0, #0
+call nla_nest_start
+call nla_put
+compare r0, #0
+call nla_nest_end
+
+### sub_803c
+call _ZN11WifiRequest6createEji
+compare r5, #-1
+call nla_nest_start
+call nla_put
+compare r5, #0
+call nla_nest_end
+text 'WifiHAL'
+text "Can't create message to send to driver - %d"
+call __android_log_print
+call __stack_chk_fail
+
+### sub_80c8
+call _ZN11WifiRequest6createEji
+compare r5, #-1
+call nla_nest_start
+call sub_7d34
+compare r5, #0
+call nla_nest_end
+text 'WifiHAL'
+text "Can't create message to send to driver - %d"
+call __android_log_print
+
+### sub_812c
+call sub_8334
+compare r4, #0
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r4, #-1
+text 'WifiHAL'
+text 'Successfully set RSSI monitoring'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+text 'Done!'
+call __android_log_print
+text 'WifiHAL'
+text 'Failed to set RSSI Monitor, result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_81f8
+call sub_8334
+  cbz
+text 'WifiHAL'
+text 'failed to create request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to stop RSSI monitoring = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_829c
+text 'Got a RSSI monitor event'
+text 'WifiHAL'
+call __android_log_print
+  cbz
+call nla_len
+  cbz
+call nla_data
+compare r3, #1
+  bne
+  cbz
+text 'WifiHAL'
+text 'RSSI monitor: No data'
+call __android_log_print
+text 'WifiHAL'
+text 'Event version mismatch %d, expected %d'
+call __android_log_print
+text 'WifiHAL'
+text 'No RSSI monitor handler registered'
+
+### sub_8334
+call _ZN11WifiRequest6createEji
+compare r6, #0
+call nla_nest_start
+compare r5, #0
+call nla_put
+compare r6, #0
+text 'WifiHAL'
+text 'create request'
+call __android_log_print
+compare r5, #0
+call nla_put
+compare r6, #0
+call nla_put
+compare r6, #0
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_83f8
+call sub_8684
+compare r4, #0
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r4, #-1
+text 'WifiHAL'
+text 'Done!'
+call __android_log_print
+text 'WifiHAL'
+text 'Request Response failed for APF, result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_8498
+text 'In SetAPFCommand::handleResponse'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne
+  cbz
+call nla_get_u32
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+  cbz
+call nla_get_u32
+  cbz
+call nla_len
+text 'WifiHAL'
+text 'Id = %0x, subcmd = %d, len = %d'
+call __android_log_print
+  cbz
+  cbz
+compare r1, #1
+  bne
+text 'WifiHAL'
+text 'Response recieved for set packet filter command\n'
+call __android_log_print
+text 'WifiHAL'
+text 'Id = %0x, subcmd = %d, len = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'no vendor data in SetAPFCommand response; ignoring it'
+call __android_log_print
+call __stack_chk_fail
+text 'Response recieved for get packet filter capabilities command\n'
+text 'WifiHAL'
+call __android_log_print
+call nla_data
+call nla_len
+call nla_ok
+compare r0, #0
+  beq
+text 'WifiHAL'
+text 'APF version is %d\n'
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d'
+compare sb, #1
+  beq
+compare sb, #0
+  bne
+call nla_get_u32
+call nla_get_u32
+text 'APF max len is %d\n'
+text 'WifiHAL'
+call nla_len
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  bne
+
+### sub_8684
+  cbz
+compare r0, #1
+  bne
+text 'WifiHAL'
+text '\n%s: APF set program request\n'
+text 'createRequest'
+call __android_log_print
+call sub_870c
+text 'WifiHAL'
+text '\n%s: APF get capabilities request\n'
+text 'createRequest'
+call __android_log_print
+call sub_87a8
+text 'WifiHAL'
+text '\n%s Unknown APF request\n'
+text 'createRequest'
+call __android_log_print
+
+### sub_870c
+call _Znaj
+call _ZN11WifiRequest6createEji
+compare r7, #0
+call nla_nest_start
+call nla_put
+compare r7, #0
+call __aeabi_memcpy
+call nla_put
+compare r7, #0
+call nla_nest_end
+call _ZdaPv
+call __stack_chk_fail
+
+### sub_87a8
+call _ZN11WifiRequest6createEji
+compare r5, #0
+call nla_nest_start
+call nla_nest_end
+
+### sub_87d4
+call _ZN11WifiRequest6createEji
+compare r5, #-1
+call nla_nest_start
+call nla_put
+compare r5, #0
+call nla_nest_end
+text 'WifiHAL'
+text "Can't create message to send to driver - %d"
+call __android_log_print
+call __stack_chk_fail
+
+### wifi_rtt_range_request
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+call sub_88d0
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbnz
+call sub_8920
+  cbz
+call _Z19wifi_unregister_cmdP9wifi_infoi
+
+### sub_88d0
+text 'RttCommand'
+call sub_7d84
+call __aeabi_memclr
+
+### sub_8920
+text 'WifiHAL'
+text 'Setting RTT configuration'
+call __android_log_print
+call sub_91a8
+  cbz
+text 'WifiHAL'
+text 'failed to create setup request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to configure RTT setup; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+text 'WifiHAL'
+text 'Successfully started RTT operation'
+call __android_log_print
+
+### wifi_rtt_range_cancel
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'RttCommand'
+call sub_7d84
+call sub_8a5c
+
+### sub_8a5c
+text 'Stopping RTT'
+text 'WifiHAL'
+call __android_log_print
+call sub_9114
+  cbz
+text 'WifiHAL'
+text 'failed to create stop request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to stop RTT; result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### wifi_get_rtt_capabilities
+text 'GetRttCapabilitiesCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+
+### wifi_rtt_get_responder_info
+text 'GetRttResponderInfoCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+
+### wifi_enable_responder
+text 'EnableResponderCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+
+### wifi_disable_responder
+text 'CancelResponderCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+
+### sub_8cc0
+text 'WifiHAL'
+text 'Stopping RTT'
+call __android_log_print
+call sub_9114
+  cbz
+text 'WifiHAL'
+text 'failed to create stop request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to stop scan; result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_8d78
+text 'Got an RTT event'
+text 'WifiHAL'
+call __android_log_print
+  cbz
+call nla_len
+  cbnz
+text 'WifiHAL'
+text 'No rtt results found'
+call __android_log_print
+call nla_data
+call nla_len
+call nla_ok
+compare r0, #0
+  beq.w
+compare r0, #0x1f
+  beq
+compare r0, #0x1e
+  bne.w
+call nla_get_u32
+text 'WifiHAL'
+text 'retrieved completed flag : %d\n'
+call __android_log_print
+call nla_data
+call nla_len
+call nla_data
+call nla_len
+call __aeabi_memcpy
+compare r0, #1
+compare r1, #0x26
+  bne
+compare r2, #0xb
+  beq
+compare r2, #8
+  bne
+compare r1, #0x26
+  bne
+compare r1, #0xb
+call nla_get_u32
+text 'WifiHAL'
+text 'retrieved result_cnt : %d\n'
+call __android_log_print
+compare r1, #0x26
+  beq
+compare r1, #0xc
+text 'unknown error'
+call __aeabi_uldivmod
+text 'WifiHAL'
+text 'retrived rtt_result : \n\tburst_num :%d, measurement_number : %d, success_number : %d\n\tnumber_per_burst_peer : %d, status : %s, retry_after_duration : %d s\n\trssi : %d dbm, rx_rate : %d Kbps, rtt : %llu ns, rtt_sd : %llu\n\tdistance : %d, burst_duration : %d ms, negotiated_burst_num : %d\n'
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  beq
+compare r1, #0x21
+  beq
+compare r1, #0x20
+  beq.w
+compare r1, #2
+  bne
+call nla_data
+text 'WifiHAL'
+text 'retrived target mac : %02x:%02x:%02x:%02x:%02x:%02x\n'
+call nla_len
+call nla_len
+call malloc
+compare fp, #0
+  bne.w
+text 'WifiHAL'
+text 'failed to allocate the wifi_rtt_result\n'
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  bne.w
+  cbz
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+compare r0, #1
+call free
+call _Z13getWifiHandleP8hal_info
+call _Z19wifi_unregister_cmdP9wifi_infoi
+  cbz
+call __stack_chk_fail
+
+### sub_9114
+call _ZN11WifiRequest6createEji
+compare r7, #0
+call nla_nest_start
+call nla_put
+compare sb, #0
+  beq
+call nla_put
+compare r7, #0
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_91a8
+call _ZN11WifiRequest6createEji
+compare r0, #0
+call nla_nest_start
+call nla_put
+compare r0, #0
+call nla_nest_start
+compare r1, #0
+  beq.w
+call nla_nest_start
+compare r5, #0
+  beq.w
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_nest_end
+call nla_nest_end
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_93e0
+text 'WifiHAL'
+text 'Creating message to get scan capablities; iface = %d'
+call __android_log_print
+call sub_116d0
+
+### sub_9414
+text 'In GetRttCapabilitiesCommand::handleResponse'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne
+  cbz
+call nla_get_u32
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+  cbz
+call nla_get_u32
+  cbz
+call nla_data
+  cbz
+call nla_len
+text 'WifiHAL'
+text 'Id = %0x, subcmd = %d, len = %d, expected len = %d'
+call __android_log_print
+compare r6, #8
+call __aeabi_memcpy
+
+### sub_94d0
+text 'WifiHAL'
+text 'Creating message to get responder info ; iface = %d'
+call __android_log_print
+call sub_116d0
+
+### sub_9504
+text 'In GetRttResponderInfoCommand::handleResponse'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne
+  cbz
+call nla_get_u32
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+  cbz
+call nla_get_u32
+  cbz
+call nla_data
+  cbz
+call nla_len
+text 'WifiHAL'
+text 'Id = %0x, subcmd = %d, len = %d, expected len = %d'
+call __android_log_print
+compare r6, #0x14
+call __aeabi_memcpy
+
+### sub_95c0
+text 'WifiHAL'
+text 'Creating message to set responder ; iface = %d'
+call __android_log_print
+call sub_116d0
+
+### sub_95f4
+text 'In EnableResponderCommand::handleResponse'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne
+  cbz
+call nla_get_u32
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+  cbz
+call nla_get_u32
+  cbz
+call nla_data
+  cbz
+call nla_len
+text 'WifiHAL'
+text 'Id = %0x, subcmd = %d, len = %d, expected len = %d'
+call __android_log_print
+compare r6, #0x14
+call __aeabi_memcpy
+
+### sub_96b0
+text 'WifiHAL'
+text 'Creating message to cancel responder ; iface = %d'
+call __android_log_print
+call sub_116d0
+
+### _Z9read_wifiPc
+text '/data/vendor/wifi/wid_fp'
+call fopen
+  cbz
+call fgets
+call fclose
+
+### _Z13get_wifi_namev
+call _Z9read_wifiPc
+text 'bcm6330'
+call strstr
+compare r0, #0
+  bne
+text 'bcm6210'
+call strstr
+compare r0, #0
+  bne
+text 'bcm6335'
+call strstr
+compare r0, #0
+  bne
+text 'bcm6234'
+call strstr
+compare r0, #0
+  bne
+text 'bcm4354'
+call strstr
+compare r0, #0
+  bne
+text 'bcm62x2'
+call strstr
+compare r0, #0
+  bne
+text 'bcm6255'
+call strstr
+compare r0, #0
+  bne
+text 'bcm6212'
+call strstr
+  cbnz
+text 'bcm6356'
+call strstr
+  cbnz
+text 'bcm4359'
+call strstr
+  cbnz
+text 'bcm4358'
+call strstr
+  cbnz
+text 'qca9377'
+call strstr
+  cbnz
+text 'qca9379'
+call strstr
+  cbnz
+text 'qca6174'
+call strstr
+  cbnz
+text 'rtl8723bs'
+call strstr
+  cbz
+call __stack_chk_fail
+text 'rtl'
+call strncmp
+compare r0, #0
+  beq
+text 'rtl8189es'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8821cs'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8822bs'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8822bu'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8189ftv'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8192es'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8188eu'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8723bu'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8723du'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8723ds'
+call strstr
+compare r0, #0
+  bne
+text 'rtl8821au'
+call strstr
+compare r0, #0
+  bne.w
+text 'rtl8812au'
+call strstr
+compare r0, #0
+  bne.w
+text 'rtl8188ftv'
+call strstr
+compare r0, #0
+  bne.w
+text 'rtl8192cu'
+call strstr
+compare r0, #0
+  bne.w
+text 'rtl8192du'
+call strstr
+compare r0, #0
+  bne.w
+text 'rtl8192eu'
+call strstr
+compare r0, #0
+  bne.w
+text 'mtk7601'
+call strstr
+compare r0, #0
+  bne.w
+text 'mtk7662'
+call strstr
+compare r0, #0
+  bne.w
+text 'mtk7668'
+call strstr
+compare r0, #0
+  bne.w
+text 'mtk7603'
+call strstr
+compare r0, #0
+  bne.w
+text 'bcm43751'
+call strstr
+compare r0, #0
+  bne.w
+text 'bcm43569'
+call strstr
+compare r0, #0
+  bne.w
+text 'bcm43458'
+call strstr
+compare r0, #0
+  bne.w
+text 'ssv6051'
+call strstr
+compare r0, #0
+  bne.w
+text 'ssv6155'
+call strstr
+compare r0, #0
+text 'bcm'
+
+### _Z21wifi_register_handlerP9wifi_infoiPFiP6nl_msgPvES3_
+call pthread_mutex_lock
+call pthread_mutex_unlock
+
+### _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+call pthread_mutex_lock
+call pthread_mutex_unlock
+
+### _Z23wifi_unregister_handlerP9wifi_infoi
+compare r6, #0x67
+  bne
+text 'WifiHAL'
+text 'Must use wifi_unregister_vendor_handler to remove vendor handlers'
+call sub_116e0
+call pthread_mutex_lock
+compare r1, #1
+  beq
+call __aeabi_memmove
+call sub_116f0
+
+### _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call pthread_mutex_lock
+compare r1, #1
+compare r4, #0x67
+  bne
+  beq
+call sub_116f0
+call __aeabi_memmove
+
+### _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+text 'Failed to add command %d: %p at %d, reached max limit %d'
+text 'WifiHAL'
+call __android_log_print
+
+### _Z19wifi_unregister_cmdP9wifi_infoi
+compare r1, #1
+  beq
+call __aeabi_memmove
+compare r6, #0
+  bne
+text 'WifiHAL'
+text 'Failed to remove command %d: %p'
+call __android_log_print
+
+### _Z12wifi_get_cmdP9wifi_infoi
+compare ip, #1
+  beq
+
+### _Z19wifi_unregister_cmdP9wifi_infoP11WifiCommand
+compare r3, #1
+  beq
+call __aeabi_memmove
+
+### _Z15wifi_cancel_cmdiP19wifi_interface_info
+call _Z19wifi_unregister_cmdP9wifi_infoi
+  cbz
+
+### _Z9appendFmtPcRiPKcz
+call __vsprintf_chk
+call __stack_chk_fail
+
+### _Z17attributeToStringi
+compare r0, #0xc7
+table 'NL80211_ATTR_UNSPEC'
+table 'NL80211_ATTR_WIPHY'
+table 'NL80211_ATTR_WIPHY_NAME'
+table 'NL80211_ATTR_IFINDEX'
+table 'NL80211_ATTR_IFNAME'
+table 'NL80211_ATTR_IFTYPE'
+table 'NL80211_ATTR_MAC'
+table 'NL80211_ATTR_KEY_DATA'
+table 'NL80211_ATTR_KEY_IDX'
+table 'NL80211_ATTR_KEY_CIPHER'
+table 'NL80211_ATTR_KEY_SEQ'
+table 'NL80211_ATTR_KEY_DEFAULT'
+table 'NL80211_ATTR_BEACON_INTERVAL'
+table 'NL80211_ATTR_DTIM_PERIOD'
+table 'NL80211_ATTR_BEACON_HEAD'
+table 'NL80211_ATTR_BEACON_TAIL'
+table 'NL80211_ATTR_STA_AID'
+table 'NL80211_ATTR_STA_FLAGS'
+table 'NL80211_ATTR_STA_LISTEN_INTERVAL'
+table 'NL80211_ATTR_STA_SUPPORTED_RATES'
+table 'NL80211_ATTR_STA_VLAN'
+table 'NL80211_ATTR_STA_INFO'
+table 'NL80211_ATTR_WIPHY_BANDS'
+table 'NL80211_ATTR_MNTR_FLAGS'
+table 'NL80211_ATTR_MESH_ID'
+table 'NL80211_ATTR_STA_PLINK_ACTION'
+table 'NL80211_ATTR_MPATH_NEXT_HOP'
+table 'NL80211_ATTR_MPATH_INFO'
+table 'NL80211_ATTR_BSS_CTS_PROT'
+table 'NL80211_ATTR_BSS_SHORT_PREAMBLE'
+table 'NL80211_ATTR_BSS_SHORT_SLOT_TIME'
+table 'NL80211_ATTR_HT_CAPABILITY'
+table 'NL80211_ATTR_SUPPORTED_IFTYPES'
+table 'NL80211_ATTR_REG_ALPHA2'
+table 'NL80211_ATTR_REG_RULES'
+table 'NL80211_ATTR_MESH_CONFIG'
+table 'NL80211_ATTR_BSS_BASIC_RATES'
+table 'NL80211_ATTR_WIPHY_TXQ_PARAMS'
+table 'NL80211_ATTR_WIPHY_FREQ'
+table 'NL80211_ATTR_WIPHY_CHANNEL_TYPE'
+table 'NL80211_ATTR_KEY_DEFAULT_MGMT'
+table 'NL80211_ATTR_MGMT_SUBTYPE'
+table 'NL80211_ATTR_IE'
+table 'NL80211_ATTR_MAX_NUM_SCAN_SSIDS'
+table 'NL80211_ATTR_SCAN_FREQUENCIES'
+table 'NL80211_ATTR_SCAN_SSIDS'
+table 'NL80211_ATTR_GENERATION'
+table 'NL80211_ATTR_BSS'
+table 'NL80211_ATTR_REG_INITIATOR'
+table 'NL80211_ATTR_REG_TYPE'
+table 'NL80211_ATTR_SUPPORTED_COMMANDS'
+table 'NL80211_ATTR_FRAME'
+table 'NL80211_ATTR_SSID'
+table 'NL80211_ATTR_AUTH_TYPE'
+table 'NL80211_ATTR_REASON_CODE'
+table 'NL80211_ATTR_KEY_TYPE'
+table 'NL80211_ATTR_MAX_SCAN_IE_LEN'
+table 'NL80211_ATTR_CIPHER_SUITES'
+table 'NL80211_ATTR_FREQ_BEFORE'
+table 'NL80211_ATTR_FREQ_AFTER'
+table 'NL80211_ATTR_FREQ_FIXED'
+table 'NL80211_ATTR_WIPHY_RETRY_SHORT'
+table 'NL80211_ATTR_WIPHY_RETRY_LONG'
+table 'NL80211_ATTR_WIPHY_FRAG_THRESHOLD'
+text 'NL80211_ATTR_UNKNOWN'
+call sub_9768
+
+### _ZN9WifiEvent3logEv
+call _ZN9WifiEvent5parseEv
+call genlmsg_attrdata
+call genlmsg_attrlen
+call _ZN9WifiEvent13get_cmdStringEv
+text 'WifiHAL'
+text 'cmd = %s, len = %d'
+call __android_log_print
+  cbz
+call nla_get_u32
+  cbz
+call nla_get_u32
+text 'WifiHAL'
+text 'vendor_id = %04x, vendor_subcmd = %d'
+call __android_log_print
+compare r6, #0
+text '%02x'
+call _Z9appendFmtPcRiPKcz
+compare sl, #0x10
+text ' %02x'
+compare r5, #2
+call _Z9appendFmtPcRiPKcz
+compare sl, #0xf
+text '   '
+call _Z9appendFmtPcRiPKcz
+compare r6, #0xf
+text '  '
+call _Z9appendFmtPcRiPKcz
+compare sl, #1
+text '%c'
+text '  '
+call _Z9appendFmtPcRiPKcz
+text '%c'
+call isprint
+  cbz
+call _Z9appendFmtPcRiPKcz
+call _Z9appendFmtPcRiPKcz
+text 'WifiHAL'
+text '%s'
+call __android_log_print
+text 'WifiHAL'
+text 'found attribute %s'
+  cbz
+call _Z17attributeToStringi
+call __android_log_print
+compare r4, #0x100
+  bne
+text 'WifiHAL'
+text '-- End of message --'
+call __android_log_print
+call __stack_chk_fail
+
+### _ZN9WifiEvent5parseEv
+  cbz
+call nlmsg_hdr
+call nlmsg_data
+call genlmsg_attrdata
+call genlmsg_attrlen
+call nla_parse
+
+### _ZN9WifiEvent13get_cmdStringEv
+compare r0, #0x68
+table 'NL80211_CMD_UNSPEC'
+table 'NL80211_CMD_GET_WIPHY'
+table 'NL80211_CMD_SET_WIPHY'
+table 'NL80211_CMD_NEW_WIPHY'
+table 'NL80211_CMD_DEL_WIPHY'
+table 'NL80211_CMD_GET_INTERFACE'
+table 'NL80211_CMD_SET_INTERFACE'
+table 'NL80211_CMD_NEW_INTERFACE'
+table 'NL80211_CMD_DEL_INTERFACE'
+table 'NL80211_CMD_GET_KEY'
+table 'NL80211_CMD_SET_KEY'
+table 'NL80211_CMD_NEW_KEY'
+table 'NL80211_CMD_DEL_KEY'
+table 'NL80211_CMD_GET_BEACON'
+table 'NL80211_CMD_SET_BEACON'
+table 'NL80211_CMD_START_AP'
+table 'NL80211_CMD_STOP_AP'
+table 'NL80211_CMD_GET_STATION'
+table 'NL80211_CMD_SET_STATION'
+table 'NL80211_CMD_NEW_STATION'
+table 'NL80211_CMD_DEL_STATION'
+table 'NL80211_CMD_GET_MPATH'
+table 'NL80211_CMD_SET_MPATH'
+table 'NL80211_CMD_NEW_MPATH'
+table 'NL80211_CMD_DEL_MPATH'
+table 'NL80211_CMD_SET_BSS'
+table 'NL80211_CMD_SET_REG'
+table 'NL80211_CMD_REQ_SET_REG'
+table 'NL80211_CMD_GET_MESH_CONFIG'
+table 'NL80211_CMD_SET_MESH_CONFIG'
+table 'NL80211_CMD_SET_MGMT_EXTRA_IE'
+table 'NL80211_CMD_GET_REG'
+table 'NL80211_CMD_GET_SCAN'
+table 'NL80211_CMD_TRIGGER_SCAN'
+table 'NL80211_CMD_NEW_SCAN_RESULTS'
+table 'NL80211_CMD_SCAN_ABORTED'
+table 'NL80211_CMD_REG_CHANGE'
+table 'NL80211_CMD_AUTHENTICATE'
+table 'NL80211_CMD_ASSOCIATE'
+table 'NL80211_CMD_DEAUTHENTICATE'
+table 'NL80211_CMD_DISASSOCIATE'
+table 'NL80211_CMD_MICHAEL_MIC_FAILURE'
+table 'NL80211_CMD_REG_BEACON_HINT'
+table 'NL80211_CMD_JOIN_IBSS'
+table 'NL80211_CMD_LEAVE_IBSS'
+table 'NL80211_CMD_TESTMODE'
+table 'NL80211_CMD_CONNECT'
+table 'NL80211_CMD_ROAM'
+table 'NL80211_CMD_DISCONNECT'
+table 'NL80211_CMD_SET_WIPHY_NETNS'
+table 'NL80211_CMD_GET_SURVEY'
+table 'NL80211_CMD_NEW_SURVEY_RESULTS'
+table 'NL80211_CMD_SET_PMKSA'
+table 'NL80211_CMD_DEL_PMKSA'
+table 'NL80211_CMD_FLUSH_PMKSA'
+table 'NL80211_CMD_REMAIN_ON_CHANNEL'
+table 'NL80211_CMD_CANCEL_REMAIN_ON_CHANNEL'
+table 'NL80211_CMD_SET_TX_BITRATE_MASK'
+table 'NL80211_CMD_REGISTER_FRAME'
+table 'NL80211_CMD_FRAME'
+table 'NL80211_CMD_FRAME_TX_STATUS'
+table 'NL80211_CMD_SET_POWER_SAVE'
+table 'NL80211_CMD_GET_POWER_SAVE'
+table 'NL80211_CMD_SET_CQM'
+text 'NL80211_CMD_UNKNOWN'
+  cbz
+call sub_9b18
+
+### _ZN11WifiRequest6createEihii
+  cbz
+call nlmsg_free
+call nlmsg_alloc
+compare r0, #0
+  beq
+call genlmsg_put
+
+### _ZN11WifiRequest6createEji
+call _ZN11WifiRequest6createEihii
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+  beq
+call nla_put
+call __stack_chk_fail
+
+### _ZN11WifiCommand15requestResponseEv
+compare r0, #0
+call sub_11700
+
+### _ZN11WifiCommand15requestResponseER11WifiRequest
+call nl_cb_alloc
+compare r5, #0
+  beq
+call nl_send_auto_complete
+compare r0, #0
+call nl_cb_set
+call nl_cb_err
+call nl_cb_set
+call nl_cb_set
+call nl_cb_set
+compare r0, #1
+text 'WifiHAL'
+text 'nl80211: %s->nl_recvmsgs failed: %d'
+text 'requestResponse'
+call nl_recvmsgs
+  cbz
+call __android_log_print
+compare r0, #0
+call nl_cb_put
+call __stack_chk_fail
+
+### _ZN11WifiCommand16response_handlerEP6nl_msgPv
+call __aeabi_memclr4
+call _ZN9WifiEvent5parseEv
+compare r3, #-1
+text 'WifiHAL'
+text 'Failed to parse reply message = %d'
+call __android_log_print
+call __stack_chk_fail
+
+### _ZN11WifiCommand12requestEventEi
+text 'WifiHAL'
+text 'requesting event %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z21wifi_register_handlerP9wifi_infoiPFiP6nl_msgPvES3_
+compare r6, #0
+compare r6, #0
+text 'WifiHAL'
+text 'waiting for response %d'
+call __android_log_print
+call nl_send_auto_complete
+compare r6, #0
+text 'WifiHAL'
+text 'waiting for event %d'
+call __android_log_print
+call pthread_cond_wait
+call _Z13getWifiHandleP8hal_info
+call _Z23wifi_unregister_handlerP9wifi_infoi
+
+### _ZN11WifiCommand13event_handlerEP6nl_msgPv
+call __aeabi_memclr4
+call _ZN9WifiEvent5parseEv
+compare r3, #-1
+text 'WifiHAL'
+text 'Failed to parse event = %d'
+call __android_log_print
+call pthread_cond_signal
+call __stack_chk_fail
+call sub_a3c8
+call sub_a334
+
+### _ZN11WifiCommand18requestVendorEventEji
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+compare r7, #0
+compare r7, #0
+call nl_send_auto_complete
+compare r7, #0
+call pthread_cond_wait
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+
+### _Z21convert_to_hal_resultP16wifi_scan_resultP17wifi_gscan_result
+call __aeabi_memcpy
+
+### wifi_get_gscan_capabilities
+text 'GetGscanCapabilitiesCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+call sub_a26c
+call sub_a45c
+call sub_a1e8
+
+### wifi_get_valid_channels
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+text 'GetChannelListCommand'
+call sub_7d84
+call __aeabi_memclr
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+call sub_a234
+call sub_a3bc
+call sub_a140
+
+### _Z20createFeatureRequestR11WifiRequestii
+call _ZN11WifiRequest6createEji
+compare r0, #0
+call nla_nest_start
+call nla_put
+compare r0, #0
+call nla_nest_end
+call __stack_chk_fail
+call sub_a124
+call _ZN9WifiEvent5parseEv
+
+### wifi_start_gscan
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'ScanCommand'
+call sub_7d84
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbnz
+call sub_a7bc
+  cbz
+call _Z19wifi_unregister_cmdP9wifi_infoi
+call sub_a2c0
+
+### sub_a7bc
+call sub_b7f8
+  cbz
+text 'WifiHAL'
+text 'failed to create setup request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to configure setup; result = %d'
+  cbz
+call nlmsg_free
+call sub_b9dc
+  cbz
+text 'WifiHAL'
+text 'failed to create scan config request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to configure scan; result = %d'
+call _Z20createFeatureRequestR11WifiRequestii
+  cbz
+text 'WifiHAL'
+text 'failed to create start request; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to start scan; result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call sub_a13c
+call sub_a1a0
+call sub_b01c
+
+### wifi_stop_gscan
+call _Z13getWifiHandleP19wifi_interface_info
+  beq
+  beq.w
+call __stack_chk_fail
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'ScanCommand'
+call sub_7d84
+call sub_b6bc
+call __stack_chk_fail
+call sub_aee4
+call sub_aeb4
+call sub_b068
+call sub_adf4
+
+### _Z29wifi_enable_full_scan_resultsiP19wifi_interface_info24wifi_scan_result_handler
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'FullScanResultsCommand'
+call sub_7d84
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbnz
+call sub_aa84
+  cbz
+call _Z19wifi_unregister_cmdP9wifi_infoi
+call sub_afe4
+
+### sub_aa84
+call sub_bb48
+  cbz
+text 'WifiHAL'
+text 'failed to create request; result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to enable full scan results; result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+call sub_adbc
+call sub_af14
+call sub_acb8
+
+### _Z27wifi_handle_full_scan_eventiR9WifiEvent24wifi_scan_result_handler
+  cbz
+call nla_len
+compare r5, #0x5f
+text 'WifiHAL'
+text 'Full scan results: No scan results found'
+call __android_log_print
+call nla_data
+compare r7, #0x800
+text 'WifiHAL'
+text 'BAD event data, len %d ie_len %d fixed length %d!\n'
+call __android_log_print
+call malloc
+  cbz
+call _Z21convert_to_hal_resultP16wifi_scan_resultP17wifi_gscan_result
+call __aeabi_memcpy
+  cbz
+call free
+text 'WifiHAL'
+text "Full scan results: Can't malloc!\n"
+
+### _Z30wifi_disable_full_scan_resultsiP19wifi_interface_info
+call _Z13getWifiHandleP19wifi_interface_info
+  beq
+call sub_116a0
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'FullScanResultsCommand'
+call sub_7d84
+call sub_ba74
+call sub_adb8
+
+### wifi_get_cached_gscan_results
+call _Znwj
+text 'GetScanResultsCommand'
+call sub_7d84
+call sub_acd0
+call sub_ad80
+
+### sub_acd0
+call sub_be54
+compare r6, #-1
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbnz
+  beq
+  cbnz
+  cbz
+call nlmsg_free
+compare r7, #9
+text 'WifiHAL'
+text 'failed to create request'
+call __android_log_print
+text 'WifiHAL'
+text 'failed to retrieve scan results; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### wifi_set_bssid_hotlist
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'BssidHotlistCommand'
+call sub_7d84
+call __aeabi_memcpy4
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbnz
+call sub_ae44
+  cbz
+call _Z19wifi_unregister_cmdP9wifi_infoi
+
+### sub_ae44
+text 'WifiHAL'
+text 'Executing hotlist setup request, num = %d'
+call __android_log_print
+call sub_c0f4
+compare r5, #0
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r5, #-1
+text 'WifiHAL'
+text 'Successfully set %d APs in the hotlist '
+call __android_log_print
+call _Z20createFeatureRequestR11WifiRequestii
+compare r5, #0
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r5, #-1
+text 'WifiHAL'
+text 'successfully restarted the scan'
+call __android_log_print
+text 'WifiHAL'
+text 'Failed to execute hotlist setup request, result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### wifi_reset_bssid_hotlist
+call sub_116a0
+
+### wifi_set_significant_change_handler
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'SignificantWifiChangeCommand'
+call sub_7d84
+call __aeabi_memcpy4
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbnz
+call sub_b014
+  cbz
+call _Z19wifi_unregister_cmdP9wifi_infoi
+
+### sub_b014
+text 'WifiHAL'
+text 'Set significant wifi change config'
+call __android_log_print
+call sub_c420
+compare r5, #0
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r5, #-1
+text 'WifiHAL'
+text 'successfully set significant wifi change config'
+call __android_log_print
+call _Z20createFeatureRequestR11WifiRequestii
+compare r5, #0
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r5, #-1
+text 'WifiHAL'
+text 'successfully restarted the scan'
+call __android_log_print
+text 'WifiHAL'
+text 'failed to set significant wifi change config %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### wifi_reset_significant_change_handler
+call sub_116a0
+
+### wifi_reset_epno_list
+  beq
+call sub_116a0
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'ePNOCommand'
+call sub_7d84
+call __aeabi_memclr
+call sub_c5a0
+
+### sub_b194
+text 'ePNOCommand'
+call sub_7d84
+compare r5, #0
+  beq
+call __aeabi_memcpy
+call __aeabi_memclr
+
+### wifi_set_epno_list
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+call sub_b194
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbnz
+call sub_b240
+  cbz
+call _Z19wifi_unregister_cmdP9wifi_infoi
+
+### sub_b240
+text 'WifiHAL'
+text 'Executing ePNO setup request, num = %d'
+call __android_log_print
+call sub_c7a8
+compare r4, #0
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r4, #-1
+text 'WifiHAL'
+text 'Successfully set %d SSIDs for ePNO'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+text 'successfully restarted the scan'
+call __android_log_print
+text 'WifiHAL'
+text 'Failed to execute ePNO setup request, result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### wifi_set_passpoint_list
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'AnqpoConfigureCommand'
+call sub_7d84
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbnz
+call sub_b3b0
+  cbz
+call _Z19wifi_unregister_cmdP9wifi_infoi
+
+### sub_b3b0
+call sub_cbdc
+  cbz
+text 'WifiHAL'
+text 'failed to create request; result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to set ANQPO networks; result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### wifi_reset_passpoint_list
+call sub_116a0
+call sub_116d0
+
+### sub_b48c
+compare r3, #0x67
+  bne
+  cbz
+call nla_get_u32
+  cbz
+call nla_get_u32
+  cbz
+call nla_data
+  cbz
+call nla_len
+compare r2, #0x2f
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+call __aeabi_memcpy
+
+### sub_b4fc
+call _ZN11WifiRequest6createEji
+compare r5, #0
+call nla_nest_start
+call nla_put
+compare r5, #0
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_b56c
+compare r3, #0x67
+  bne
+  cbz
+call nla_get_u32
+  cbz
+call nla_get_u32
+compare r5, #0
+  beq
+call nla_len
+compare r0, #0
+  beq
+call nla_data
+call nla_len
+call nla_ok
+compare r0, #0
+  beq
+text 'WifiHAL'
+text 'Got channel list with %d channels'
+compare sb, #0x24
+  bne
+call nla_get_u32
+call __android_log_print
+  cbz
+compare sb, #0x25
+  bne
+call nla_data
+call __aeabi_memcpy
+call nla_len
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d'
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  bne
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'no vendor data in GetChannelList response; ignoring it'
+call __android_log_print
+call __stack_chk_fail
+
+### sub_b6bc
+call _Z20createFeatureRequestR11WifiRequestii
+  cbz
+text 'WifiHAL'
+text 'failed to create stop request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to stop scan; result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_b77c
+  cbz
+call nla_len
+  cbz
+call nla_get_u32
+compare r0, #7
+  beq
+compare r0, #5
+  beq
+compare r0, #4
+  bne
+  cbz
+compare r7, #4
+  bne
+  cbz
+call nla_get_u32
+call _Z27wifi_handle_full_scan_eventiR9WifiEvent24wifi_scan_result_handler
+text 'WifiHAL'
+text 'Bad event data!'
+call __android_log_print
+  cbz
+
+### sub_b7f8
+call _ZN11WifiRequest6createEji
+compare r0, #0
+call nla_nest_start
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+compare r1, #1
+call nla_nest_start
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+  cbz
+call nla_nest_start
+compare r1, #1
+call nla_put
+compare r0, #0
+call nla_nest_end
+call nla_nest_end
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_b9dc
+call _ZN11WifiRequest6createEji
+compare r0, #0
+call nla_nest_start
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_nest_end
+call __stack_chk_fail
+  bne
+  bne
+
+### sub_ba74
+call sub_bb48
+  cbz
+text 'WifiHAL'
+text 'failed to create request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to disable full scan results;result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+  bne
+  beq
+
+### sub_bb18
+text 'WifiHAL'
+text 'Request complete!'
+call __android_log_print
+
+### sub_bb34
+call _Z27wifi_handle_full_scan_eventiR9WifiEvent24wifi_scan_result_handler
+
+### sub_bb48
+call _ZN11WifiRequest6createEji
+compare r0, #0
+call nla_nest_start
+call nla_put
+compare r0, #0
+call nla_nest_end
+call __stack_chk_fail
+  beq
+  beq
+
+### sub_bbac
+compare r3, #0x67
+  bne.w
+  cbz
+call nla_get_u32
+  cbz
+call nla_get_u32
+compare r5, #0
+  beq.w
+call nla_len
+compare r0, #0
+  beq.w
+call nla_data
+call nla_len
+call nla_ok
+compare r0, #0
+  beq.w
+  cbz
+compare r5, #0x20
+  beq
+compare r5, #0x15
+  bne.w
+call nla_get_u8
+call nla_data
+call nla_len
+call nla_ok
+compare r0, #0
+  beq.w
+compare r2, #8
+call nla_get_u32
+compare r7, #0
+  beq
+compare r1, #0x20
+  bne
+call nla_len
+compare r7, r1, lsr #6
+call nla_len
+call nla_data
+compare r7, #0x20
+compare r7, #1
+call _Z21convert_to_hal_resultP16wifi_scan_resultP17wifi_gscan_result
+call nla_get_u32
+call nla_get_u8
+call nla_get_u32
+text 'WifiHAL'
+text 'retrieved scan_ch_bucket_mask: %x'
+call nla_len
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d'
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  bne.w
+call nla_len
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d'
+call __android_log_print
+call nla_next
+call nla_ok
+  cbz
+text 'WifiHAL'
+text 'Stored %d scans, ignoring excess results'
+call __android_log_print
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'no vendor data in GetScanResults response; ignoring it'
+call __android_log_print
+call __stack_chk_fail
+  beq
+
+### sub_be54
+call _ZN11WifiRequest6createEji
+compare r0, #0
+call nla_nest_start
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_bed4
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call sub_c074
+compare r5, #0
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r5, #0
+text 'WifiHAL'
+text 'Successfully reset APs in current hotlist'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_bf74
+text 'Hotlist AP event'
+text 'WifiHAL'
+call __android_log_print
+  cbz
+call nla_get_u32
+  cbz
+call nla_len
+  cbz
+call __aeabi_memclr
+compare r0, #0
+  beq
+call nla_data
+text 'WifiHAL'
+text 'No scan results found'
+call __android_log_print
+compare r6, #0x40
+compare r6, #1
+call _Z21convert_to_hal_resultP16wifi_scan_resultP17wifi_gscan_result
+compare sl, #3
+  beq
+compare sl, #8
+  bne
+text 'WifiHAL'
+text 'LOST %d hotlist APs'
+call __android_log_print
+text 'WifiHAL'
+text 'FOUND %d hotlist APs'
+call __android_log_print
+  cbz
+
+### sub_c074
+call _ZN11WifiRequest6createEji
+compare r5, #0
+call nla_nest_start
+call nla_put
+compare r5, #0
+call nla_nest_start
+call nla_nest_end
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_c0f4
+call _ZN11WifiRequest6createEji
+compare r7, #0
+call nla_nest_start
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_nest_start
+compare r1, #1
+call nla_nest_start
+  cbz
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_nest_end
+call nla_nest_end
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_c22c
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call sub_c3b0
+compare r4, #0
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r4, #0
+text 'WifiHAL'
+text 'successfully reset significant wifi change config'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_c2bc
+  cbz
+call nla_len
+  cbz
+compare r0, #0x480
+compare r1, #0
+  beq
+call nla_data
+text 'WifiHAL'
+text 'No scan results found'
+compare r8, #0
+  beq
+compare r8, #0
+  beq
+text 'WifiHAL'
+text 'No significant change reported'
+call __android_log_print
+
+### sub_c3b0
+call _ZN11WifiRequest6createEji
+compare r5, #0
+call nla_nest_start
+call nla_put
+compare r5, #0
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_c420
+call _ZN11WifiRequest6createEji
+compare r7, #0
+call nla_nest_start
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+compare r0, #0
+  beq
+call nla_nest_start
+compare r8, #0
+  beq
+compare r1, #1
+call nla_nest_start
+compare fp, #0
+  beq
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_nest_end
+call nla_nest_end
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_c5a0
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call sub_c738
+compare r4, #0
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+compare r4, #0
+text 'WifiHAL'
+text 'Successfully reset APs in current hotlist'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_c630
+text 'ePNO event'
+text 'WifiHAL'
+call __android_log_print
+  cbz
+call nla_get_u32
+  cbz
+call nla_len
+  cbz
+call __aeabi_memclr
+compare r2, #0x40
+compare r0, #0
+  beq
+call nla_data
+text 'WifiHAL'
+text 'No scan results found'
+call __android_log_print
+  cbz
+compare r0, #1
+  bne
+call __aeabi_memcpy
+  cbz
+
+### sub_c738
+call _ZN11WifiRequest6createEji
+compare r5, #0
+call nla_nest_start
+call nla_put
+compare r5, #0
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_c7a8
+compare r3, #0x41
+text 'WifiHAL'
+text 'wrong epno num_networks:%d'
+call __android_log_print
+call _ZN11WifiRequest6createEji
+compare r7, #0
+call nla_nest_start
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_nest_start
+compare r1, #1
+call nla_nest_start
+compare r0, #0
+  beq
+call nla_put
+text 'PNO network: SSID %s flags %x auth %x'
+text 'WifiHAL'
+call __android_log_print
+compare r7, #0
+call strlen
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_nest_end
+call nla_nest_end
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_c9e0
+call sub_cbdc
+  cbz
+text 'WifiHAL'
+text 'failed to create request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to reset ANQPO networks;result = %d'
+call __android_log_print
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_ca80
+text 'ANQPO hotspot matched event!'
+text 'WifiHAL'
+call __android_log_print
+  cbz
+call nla_len
+compare r0, #0x57
+text 'WifiHAL'
+text 'No scan results found'
+call __android_log_print
+call malloc
+compare r0, #0
+  beq
+  cbz
+call nla_data
+call _Z21convert_to_hal_resultP16wifi_scan_resultP17wifi_gscan_result
+text 'WifiHAL'
+text '%-32s\t'
+call __android_log_print
+text '%02x:%02x:%02x:%02x:%02x:%02x '
+call __android_log_print
+text '%d\t'
+call __android_log_print
+call __android_log_print
+text '%lld\t'
+call __android_log_print
+call __android_log_print
+text '%lld\n'
+call __android_log_print
+  cbz
+call free
+
+### sub_cbdc
+call _ZN11WifiRequest6createEji
+call nla_put
+compare r0, #0
+call nla_nest_start
+call nla_nest_start
+compare r1, #1
+call nla_nest_start
+compare r6, #0
+  beq
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_put
+compare r0, #0
+call nla_nest_end
+call nla_nest_end
+call nla_nest_end
+call __stack_chk_fail
+
+### wifi_get_link_stats
+text 'GetLinkStatsCommand'
+call sub_7d84
+call _ZN11WifiCommand15requestResponseEv
+call sub_7adc
+call __stack_chk_fail
+
+### wifi_clear_link_stats
+call _ZN11WifiRequest6createEji
+compare r4, #-1
+text 'WifiHAL'
+text 'Failed to create %x - %d'
+call __android_log_print
+
+### sub_cd9c
+compare r3, #0x67
+  bne
+  cbz
+call nla_get_u32
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+  cbz
+call nla_get_u32
+  cbz
+call nla_data
+  cbz
+call nla_len
+call sub_cf44
+compare r4, #0
+  beq
+compare r3, #0xc
+text 'WifiHAL'
+text 'Incorrect number of channels = %d'
+call __android_log_print
+text 'radio: = %d'
+call __android_log_print
+text 'on_time: = %d'
+call __android_log_print
+text 'tx_time: = %d'
+call __android_log_print
+text 'rx_time: = %d'
+call __android_log_print
+text 'on_time_scan: = %d'
+call __android_log_print
+text 'on_time_nbd: = %d'
+call __android_log_print
+text 'on_time_gscan: = %d'
+call __android_log_print
+text 'on_time_pno_scan: = %d'
+call __android_log_print
+text 'on_time_hs20: = %d'
+call __android_log_print
+call free
+text 'WifiHAL'
+text 'Invalid stats pointer received'
+call __android_log_print
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+  cbz
+call free
+text 'WifiHAL'
+text '*mHandler.on_link_stats_results is NULL'
+call __android_log_print
+
+### sub_cf44
+  cbz
+call malloc
+  cbz
+compare r7, #0
+  beq
+call __aeabi_memcpy
+
+### wifi_get_firmware_version
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+compare r4, #0
+  beq
+compare r5, #1
+call _Znwj
+text 'DebugCommand'
+call sub_7d84
+call __aeabi_memclr
+call sub_d0cc
+call _Znwj
+text 'RTK_FIRMWARE_VERSION'
+call _ZdlPv
+call __stack_chk_fail
+text 'WifiHAL'
+text 'FW version buffer NULL'
+call __android_log_print
+  cbnz
+
+### sub_d0cc
+call sub_de5c
+  cbz
+text 'WifiHAL'
+text 'Failed to create debug request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'Failed to register debug response; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+  cbnz
+
+### wifi_get_driver_version
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+compare r4, #0
+  beq
+compare r5, #1
+call _Znwj
+text 'DebugCommand'
+call sub_7d84
+call __aeabi_memclr
+call sub_d0cc
+call _Znwj
+text 'RTK_DRIVER_VERSION'
+call __aeabi_memcpy
+call _ZdlPv
+call __stack_chk_fail
+text 'WifiHAL'
+text 'Driver version buffer NULL'
+call __android_log_print
+  cbnz
+  cbnz
+
+### wifi_get_ring_data
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+call _Znwj
+text 'DebugCommand'
+call sub_7d84
+call sub_d0cc
+
+### wifi_get_ring_buffers_status
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+  cbz
+  cbz
+call _Znwj
+call sub_d3dc
+call sub_d0cc
+call _Znwj
+text 'RTK_RING_BUFFER'
+call __strlen_chk
+call __aeabi_memcpy
+call _ZdlPv
+text 'WifiHAL'
+text 'Ring status buffer NULL'
+call __android_log_print
+
+### sub_d3dc
+text 'DebugCommand'
+call sub_7d84
+call __aeabi_memclr
+  cbnz
+
+### wifi_get_logger_supported_feature_set
+  cbz
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+call _Znwj
+text 'DebugCommand'
+call sub_7d84
+call sub_d0cc
+text 'WifiHAL'
+text 'Get support buffer NULL'
+call __android_log_print
+
+### wifi_start_logging
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+compare sb, #0
+  beq
+call _Znwj
+text 'DebugCommand'
+call sub_7d84
+call sub_d0cc
+text 'WifiHAL'
+text 'Ring name NULL'
+call __android_log_print
+
+### wifi_set_log_handler
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'SetLogHandler'
+call sub_7d84
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbz
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+
+### wifi_reset_log_handler
+call _Z13getWifiHandleP19wifi_interface_info
+  beq
+call sub_116a0
+call _Znwj
+text 'SetLogHandler'
+call sub_7d84
+call sub_e124
+
+### wifi_set_alert_handler
+call _Z13getWifiHandleP19wifi_interface_info
+call _Znwj
+text 'SetAlertHandler'
+call sub_7d84
+call _Z17wifi_register_cmdP9wifi_infoiP11WifiCommand
+  cbz
+call _Z13getWifiHandleP8hal_info
+call _Z28wifi_register_vendor_handlerP9wifi_infojiPFiP6nl_msgPvES3_
+
+### wifi_reset_alert_handler
+call _Z13getWifiHandleP19wifi_interface_info
+  beq
+call sub_116a0
+call _Znwj
+text 'SetAlertHandler'
+call sub_7d84
+call sub_e348
+
+### wifi_get_firmware_memory_dump
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'bcm43569'
+call strcmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+call _Znwj
+text 'MemoryDumpCommand'
+call sub_7d84
+call sub_d7e8
+
+### sub_d7e8
+text 'WifiHAL'
+text 'Start memory dump command'
+call __android_log_print
+call _ZN11WifiRequest6createEji
+  cbz
+text 'WifiHAL'
+text 'Failed to create trigger fw memory dump request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'Failed to register trigger memory dump response; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+  cbz
+  cbz
+
+### wifi_start_pkt_fate_monitoring
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+call _Znwj
+text 'PacketFateCommand'
+call sub_7d84
+call sub_d91c
+
+### sub_d91c
+text 'WifiHAL'
+text 'Start get packet fate command\n'
+call __android_log_print
+call sub_ebbc
+compare r4, #-1
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'Failed to register get pkt fate response; result = %d\n'
+text 'WifiHAL'
+text 'Failed to create get pkt fate request; result = %d\n'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### wifi_get_tx_pkt_fates
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+call _Znwj
+text 'PacketFateCommand'
+call sub_7d84
+call sub_d91c
+
+### wifi_get_rx_pkt_fates
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+call _Znwj
+text 'PacketFateCommand'
+call sub_7d84
+call sub_d91c
+
+### _Z26wifi_get_wake_reason_statsP19wifi_interface_infoP29wlan_driver_wake_reason_cnt_t
+call _Z13get_wifi_namev
+text 'rtl'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'mtk'
+call strncmp
+  cbz
+call _Z13get_wifi_namev
+text 'qca'
+call strncmp
+  cbz
+call _Znwj
+text 'GetWakeReasonCountCommand'
+call sub_7d84
+call sub_db78
+  cbz
+
+### sub_db78
+text 'WifiHAL'
+text 'Start get wake stats command\n'
+call __android_log_print
+call sub_ef98
+compare r4, #-1
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'Failed to register wake stats  response; result = %d\n'
+text 'WifiHAL'
+text 'Failed to create request result = %d\n'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+
+### sub_dc24
+text 'In DebugCommand::handleResponse'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne
+compare r1, #5
+compare r0, #0
+  beq
+call nla_data
+compare r0, #0
+  beq
+call nla_len
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'Unknown Debug command'
+call __android_log_print
+compare r6, #0
+  beq
+call nla_len
+compare r0, #0
+  beq
+call nla_data
+call nla_len
+compare r3, #0xc
+  bne
+call nla_get_u32
+text 'WifiHAL'
+text 'Not enough status buffers provided, available: %d required: %d'
+call __android_log_print
+  cbz
+call nla_data
+  cbz
+call nla_len
+text 'WifiHAL'
+text 'len = %d, expected len = %d'
+call __android_log_print
+call __aeabi_memcpy
+text 'WifiHAL'
+text 'No Debug data found'
+call __android_log_print
+text 'WifiHAL'
+text 'len = %d, expected len = %d'
+call __android_log_print
+call __stack_chk_fail
+text 'WifiHAL'
+text 'Unknown attribute: %d expecting %d'
+call nla_next
+call nla_ok
+compare r0, #0
+  beq
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d'
+compare r7, #0xb
+  bne
+call nla_data
+call __aeabi_memcpy
+call nla_len
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  bne
+
+### sub_de5c
+compare r0, #5
+call _ZN11WifiRequest6createEji
+compare r4, #0
+  beq
+text 'WifiHAL'
+text 'Failed to create get fw version request; result = %d'
+text 'WifiHAL'
+text 'Unknown Debug command'
+call __android_log_print
+call _ZN11WifiRequest6createEji
+compare r4, #0
+  beq
+text 'WifiHAL'
+text 'Failed to create get drv version request; result = %d'
+call _ZN11WifiRequest6createEji
+compare r4, #0
+  beq
+text 'WifiHAL'
+text 'Failed to create get ring data request; result = %d'
+call _ZN11WifiRequest6createEji
+compare r4, #0
+  beq
+text 'WifiHAL'
+text 'Failed to create get ring status request; result = %d'
+call _ZN11WifiRequest6createEji
+compare r4, #0
+  beq
+text 'WifiHAL'
+text 'Failed to create get feature request; result = %d'
+call sub_dff8
+call nla_nest_start
+call nla_put
+  cbz
+text 'WifiHAL'
+text 'Failed to put get fw version request; result = %d'
+call nla_nest_start
+call nla_put
+  cbz
+text 'WifiHAL'
+text 'Failed to put get drv version request; result = %d'
+call nla_nest_start
+call sub_7d34
+  cbz
+text 'WifiHAL'
+text 'Failed to put ring data request; result = %d'
+call __android_log_print
+call nla_nest_end
+
+### sub_dff8
+call _ZN11WifiRequest6createEji
+  cbz
+text 'WifiHAL'
+text 'Failed to create start ring logger request; result = %d'
+call nla_nest_start
+call nla_put
+  cbz
+text 'WifiHAL'
+text 'Failed to put log level; result = %d'
+call nla_put
+  cbz
+text 'WifiHAL'
+text 'Failed to put ring flags; result = %d'
+call nla_put
+  cbz
+text 'WifiHAL'
+text 'Failed to put log time interval; result = %d'
+call nla_put
+  cbz
+text 'WifiHAL'
+text 'Failed to put min data size; result = %d'
+call sub_7d34
+  cbz
+text 'WifiHAL'
+text 'Failed to put ringbuffer name; result = %d'
+call __android_log_print
+call __stack_chk_fail
+call nla_nest_end
+
+### sub_e124
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call _ZN11WifiRequest6createEji
+  cbz
+text 'WifiHAL'
+text 'failed to create reset request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'failed to request reset; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+text 'WifiHAL'
+text 'Success to clear loghandler'
+call __android_log_print
+
+### sub_e1e4
+  cbz
+call nla_len
+  cbz
+call nla_get_u32
+compare r4, #0
+  beq
+compare r5, #0
+  beq
+compare r0, #0xa
+  bne
+call nla_data
+call nla_len
+call nla_ok
+compare r0, #0
+  beq
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d'
+compare r8, #0xa
+  beq
+compare r8, #0xb
+  bne
+call nla_data
+call __aeabi_memcpy
+call nla_len
+call nla_data
+call nla_len
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  bne
+text 'WifiHAL'
+text 'No Debug data found'
+text 'WifiHAL'
+text 'Unknown Event'
+call __android_log_print
+  cbz
+call __stack_chk_fail
+
+### sub_e348
+call _Z13getWifiHandleP8hal_info
+call _Z30wifi_unregister_vendor_handlerP9wifi_infoji
+call _Z13getWifiHandleP8hal_info
+call _Z19wifi_unregister_cmdP9wifi_infoi
+text 'WifiHAL'
+text 'Success to clear alerthandler'
+call __android_log_print
+
+### sub_e384
+text 'In SetAlertHandler::handleResponse'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne
+compare r5, #0
+  beq
+call nla_len
+text 'WifiHAL'
+text 'len = %d'
+call __android_log_print
+compare r6, #0
+  beq
+call nla_data
+call nla_len
+call nla_ok
+  cbz
+text 'WifiHAL'
+text 'Initiating alert callback'
+compare r0, #9
+  bne
+call __android_log_print
+  cbz
+  cbz
+call free
+call nla_next
+call nla_ok
+compare r0, #0
+  bne
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'len = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'no vendor data in memory dump response; ignoring it'
+call __android_log_print
+call __stack_chk_fail
+
+### sub_e4c8
+  cbz
+call nla_len
+  cbz
+call nla_get_u32
+text 'WifiHAL'
+text 'Got event: %d'
+call __android_log_print
+compare r5, #0
+  beq
+compare r4, #0
+  beq
+compare r6, #0xb
+  bne
+call nla_data
+call nla_len
+call nla_ok
+  cbz
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d'
+compare r5, #0xa
+  beq
+compare r5, #8
+  bne
+call nla_get_u32
+call nla_len
+call nla_data
+call nla_len
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  bne
+text 'WifiHAL'
+text 'No Debug data found'
+call __android_log_print
+  cbz
+text 'WifiHAL'
+text 'dump size: %d meta data size: %d'
+call __android_log_print
+  cbz
+call free
+call malloc
+compare r0, #0
+  beq
+call __aeabi_memcpy
+call _ZN11WifiRequest6createEji
+  cbz
+text 'WifiHAL'
+text 'Failed to create get memory dump request; result = %d'
+call __android_log_print
+call free
+text 'WifiHAL'
+text 'dump event missing dump length attribute'
+text 'WifiHAL'
+text 'Buffer allocation failed'
+call nla_nest_start
+call nla_put
+  cbz
+text 'WifiHAL'
+text 'Failed to put get memory dump request; result = %d'
+call nla_put
+  cbz
+text 'WifiHAL'
+text 'Failed to put get memory dump request; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+compare r4, #0
+call __stack_chk_fail
+call nla_nest_end
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'Failed to register get momory dump response; result = %d'
+call __android_log_print
+
+### sub_e758
+text 'In MemoryDumpCommand::handleResponse'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne.w
+compare r5, #0
+  beq.w
+call nla_len
+text 'WifiHAL'
+text 'len = %d'
+call __android_log_print
+compare r6, #0
+  beq.w
+call nla_data
+call nla_len
+call nla_ok
+compare r0, #0
+  beq.w
+compare r7, #9
+  beq
+compare r7, #8
+  bne
+call nla_get_u32
+  cbz
+call free
+call malloc
+compare r0, #0
+  beq.w
+call _ZN11WifiRequest6createEji
+  cbz
+text 'WifiHAL'
+text 'Failed to create get memory dump request; result = %d'
+call __android_log_print
+call free
+text 'WifiHAL'
+text 'Initiating memory dump callback'
+call __android_log_print
+  cbz
+  cbz
+call free
+call nla_len
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d'
+call __android_log_print
+call nla_nest_start
+call nla_put
+compare fp, #0
+  beq
+text 'WifiHAL'
+text 'Failed to put get memory dump request; result = %d'
+call nla_put
+compare fp, #0
+  beq
+text 'WifiHAL'
+text 'Failed to put get memory dump request; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+  cbnz
+call nla_next
+call nla_ok
+  cbz
+call nla_nest_end
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'Failed to register get momory dump response; result = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'len = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'no vendor data in memory dump response; ignoring it'
+call __android_log_print
+call __stack_chk_fail
+text 'WifiHAL'
+text 'Buffer allocation failed'
+
+### sub_e9f0
+text 'In GetPktFateCommand::handleResponse\n'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne
+  cbz
+call nla_get_u32
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+  cbz
+call nla_get_u32
+  cbz
+call nla_len
+text 'WifiHAL'
+text 'Id = %0x, subcmd = %d, len = %d'
+call __android_log_print
+  cbz
+compare r0, #2
+  beq
+compare r0, #1
+  bne
+text 'WifiHAL'
+text 'Response recieved for get TX pkt fate command\n'
+text 'WifiHAL'
+text 'Response recieved for monitor pkt fate command\n'
+call __android_log_print
+text 'WifiHAL'
+text 'Response recieved for get RX pkt fate command\n'
+call __android_log_print
+compare r5, #0
+  beq
+compare r6, #0
+  beq
+call nla_data
+call nla_len
+call nla_ok
+  cbz
+text 'WifiHAL'
+text 'No: of pkt fates provided is %d\n'
+text 'WifiHAL'
+text 'Ignoring invalid attribute type = %d, size = %d\n'
+compare r7, #0xf
+  bne
+call nla_get_u32
+call nla_len
+call __android_log_print
+call nla_next
+call nla_ok
+compare r0, #0
+  bne
+text 'WifiHAL'
+text 'Response recieved for unknown pkt fate command\n'
+text 'WifiHAL'
+text 'no vendor data in GetPktFateCommand response; ignoring it\n'
+call __android_log_print
+call __stack_chk_fail
+
+### sub_ebbc
+  cbz
+compare r0, #2
+  beq
+compare r0, #1
+  bne
+text 'WifiHAL'
+text '%s Get Tx packet fate request\n'
+text 'createRequest'
+call __android_log_print
+call sub_ec70
+text 'WifiHAL'
+text '%s Monitor packet fate request\n'
+text 'createRequest'
+call __android_log_print
+call sub_eda0
+text 'WifiHAL'
+text '%s Get Rx packet fate request\n'
+text 'createRequest'
+call __android_log_print
+call sub_ed08
+text 'WifiHAL'
+text '%s Unknown packet fate request\n'
+text 'createRequest'
+call __android_log_print
+
+### sub_ec70
+call _ZN11WifiRequest6createEji
+compare r7, #0
+call __aeabi_memclr
+call nla_nest_start
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_ed08
+call _ZN11WifiRequest6createEji
+compare r7, #0
+call __aeabi_memclr
+call nla_nest_start
+call nla_put
+compare r7, #0
+call nla_put
+compare r7, #0
+call nla_nest_end
+call __stack_chk_fail
+
+### sub_eda0
+call _ZN11WifiRequest6createEji
+compare r5, #0
+call nla_nest_start
+call nla_nest_end
+
+### sub_edcc
+text 'In GetWakeReasonCountCommand::handleResponse'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne.w
+  cbz
+call nla_get_u32
+  cbz
+call nla_get_u32
+compare r5, #0
+  beq.w
+call nla_len
+compare r0, #0
+  beq.w
+call nla_data
+call nla_len
+call nla_ok
+compare r0, #0
+  beq.w
+compare r0, #0x13
+compare r0, #0x22
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_data
+call __aeabi_memcpy
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_get_u32
+call nla_next
+call nla_ok
+compare r0, #0
+  bne.w
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'no vendor data in GetGetWakeReasonCountCommand response; ignoring it'
+call __android_log_print
+call __stack_chk_fail
+
+### sub_ef98
+text 'Start create wake stats command\n'
+text 'WifiHAL'
+call __android_log_print
+call _ZN11WifiRequest6createEji
+compare r0, #0
+call nla_nest_start
+call nla_nest_end
+
+### wifi_start_sending_offloaded_packet
+compare r4, #0x100
+  cbz
+compare sb, #0
+  beq
+compare sl, #0
+  bne
+text 'WifiHAL'
+text 'Invalid mkeep_alive parameters'
+call __android_log_print
+call _Znwj
+text 'MKeepAliveCommand'
+call sub_7d84
+call sub_f088
+
+### sub_f088
+text 'WifiHAL'
+text 'Start mkeep_alive command'
+call __android_log_print
+call sub_f1fc
+  cbz
+text 'WifiHAL'
+text 'Failed to create keep alive request; result = %d'
+call _ZN11WifiCommand15requestResponseER11WifiRequest
+  cbz
+text 'WifiHAL'
+text 'Failed to register keep alive response; result = %d'
+call __android_log_print
+  cbz
+call nlmsg_free
+call __stack_chk_fail
+compare r7, #0xd6
+compare r7, #0xa6
+compare r7, #0x90
+
+### wifi_stop_sending_offloaded_packet
+compare r0, #2
+call _Znwj
+text 'MKeepAliveCommand'
+call sub_7d84
+call sub_f088
+text 'WifiHAL'
+text 'Invalid mkeep_alive parameters'
+call __android_log_print
+compare r6, #0xf0
+
+### sub_f19c
+text 'In MKeepAliveCommand::handleResponse'
+text 'WifiHAL'
+call __android_log_print
+compare r3, #0x67
+  bne
+compare r0, #2
+text 'WifiHAL'
+text 'Unknown mkeep_alive command'
+call __android_log_print
+text 'WifiHAL'
+text 'Ignoring reply with cmd = %d'
+call __android_log_print
+compare r6, #0xc2
+compare r6, #0x96
+compare r6, #0xa8
+
+### sub_f1fc
+compare r0, #1
+  beq
+  cbnz
+call _ZN11WifiRequest6createEji
+  cbz
+text 'WifiHAL'
+text 'Failed to create start keep alive request; result = %d'
+call _ZN11WifiRequest6createEji
+compare r4, #0
+  beq
+text 'WifiHAL'
+text 'Failed to create stop keep alive request; result = %d'
+call __android_log_print
+text 'WifiHAL'
+text 'Unknown wifi keep alive command'
+call __android_log_print
+call nla_nest_start
+call nla_put
+compare r4, #-1
+call nla_put
+compare r4, #-1
+call nla_put
+compare r4, #-1
+call nla_put
+compare r4, #-1
+call nla_put
+compare r4, #-1
+call nla_put
+compare r4, #-1
+text 'WifiHAL'
+text 'Failed to put period request; result = %d'
+call nla_nest_start
+call nla_put
+compare r4, #-1
+call nla_nest_end
+call __stack_chk_fail
+text 'WifiHAL'
+text 'Failed to put id request; result = %d'
+text 'WifiHAL'
+text 'Failed to put id request; result = %d'
+text 'WifiHAL'
+text 'Failed to put ip pkt len request; result = %d'
+text 'WifiHAL'
+text 'Failed to put ip pkt request; result = %d'
+text 'WifiHAL'
+text 'Failed to put src mac address request; result = %d'
+text 'WifiHAL'
+text 'Failed to put dst mac address request; result = %d'
+compare r6, #0x22
+compare r5, #8
+compare r6, #0x40
+compare r5, #0x64
+compare r4, #0xe0
+compare r4, #0xea
+compare r4, #0xf4
+compare r4, #0xfe
+compare r5, #0x12
+compare r6, #0xe
+
+### _Z22init_multi_wifi_handlev
+compare r4, #0
+  bne
+text 'libwifi-hal-common-ext.so'
+call dlopen
+compare r4, #0
+  bne
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __stack_chk_fail
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/wifi_hal_common.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Unable to get multi wifi so'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### sub_f49e
+call dlclose
+
+### _Z20wifi_load_driver_extv
+call _Z22init_multi_wifi_handlev
+  cbz
+text '_Z20wifi_load_driver_extv'
+call dlsym
+  cbz
+  bne
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __stack_chk_fail
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/wifi_hal_common.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Unable to get multi wifi wifi_load_driver_ext function'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### _Z22wifi_unload_driver_extv
+call _Z22init_multi_wifi_handlev
+  cbz
+text '_Z22wifi_unload_driver_extv'
+call dlsym
+  cbz
+  cbz
+call dlclose
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __stack_chk_fail
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/wifi_hal_common.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Unable to get multi wifi wifi_unload_driver_ext function'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### _Z20wifi_get_fw_path_exti
+call _Z22init_multi_wifi_handlev
+  cbz
+text '_Z20wifi_get_fw_path_exti'
+call dlsym
+  cbz
+  bne
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __stack_chk_fail
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/wifi_hal_common.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Unable to get multi wifi wifi_get_fw_path_ext function'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### _Z23wifi_change_fw_path_extPKc
+call _Z22init_multi_wifi_handlev
+  cbz
+text '_Z23wifi_change_fw_path_extPKc'
+call dlsym
+  cbz
+  bne
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __stack_chk_fail
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/wifi_hal_common.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Unable to get multi wifi wifi_get_fw_path_ext function'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### _Z20get_wifi_vendor_namev
+call _Z22init_multi_wifi_handlev
+  cbz
+text '_Z20get_wifi_vendor_namev'
+call dlsym
+  cbz
+  bne
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #4
+call __stack_chk_fail
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/wifi_hal_common.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Unable to get multi wifi get_wifi_vendor_name function'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### is_wifi_driver_loaded
+text 'wlan.driver.status'
+call property_get
+  cbz
+text 'ok'
+call strcmp
+  cbnz
+text '/proc/modules'
+call fopen
+  cbz
+call __fgets_chk
+  cbz
+text 'dhd '
+call strncmp
+  cbz
+call __fgets_chk
+compare r0, #0
+  bne
+call fclose
+text 'wlan.driver.status'
+text 'unloaded'
+call _ZN7android4base21GetMinimumLogSeverityEv
+compare r0, #3
+text 'wlan.driver.status'
+text 'unloaded'
+call property_set
+call __stack_chk_fail
+call fclose
+call __errno
+text 'frameworks/opt/net/wifi/libwifi_hal/wifi_hal_common.cpp'
+call _ZN7android4base10LogMessageC1EPKcjNS0_5LogIdENS0_11LogSeverityES3_i
+call _ZN7android4base10LogMessage6streamEv
+text 'Could not open '
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+text '/proc/modules'
+call _ZNSt3__124__put_character_sequenceIcNS_11char_traitsIcEEEERNS_13basic_ostreamIT_T0_EES7_PKS4_j
+call _ZN7android4base10LogMessageD1Ev
+
+### wifi_load_driver
+call _Z20wifi_load_driver_extv
+  cbz
+call _Z20get_wifi_vendor_namev
+text 'bcm'
+call strncmp
+  cbnz
+text 'wlan.driver.status'
+text 'ok'
+call property_set
+
+### wifi_unload_driver
+call _Z22wifi_unload_driver_extv
+text 'wlan.driver.status'
+text 'unloaded'
+call property_set
+
+### wifi_get_fw_path
+call sub_11710
+
+### wifi_change_fw_path
+call sub_11720
+
+### decode_eht_entry
+compare r3, #0
+compare ip, #0
+  beq
+compare ip, #3
+
+### _Unwind_VRS_Interpret
+compare r0, #0xf
+  beq.w
+call unw_get_reg
+call unw_get_reg
+compare r0, #0
+  beq
+compare r1, #7
+compare sl, #0
+  beq.w
+  bne.w
+call unw_get_reg
+compare r0, #0
+  beq.w
+compare r0, #0xc8
+  bne.w
+compare sl, #0xc8
+compare r2, #0x1f
+call _Unwind_VRS_Pop
+  beq
+call unw_set_reg
+compare r6, #0xd
+compare r0, #0
+  bne.w
+compare r6, #0x10
+  bne.w
+call unw_set_reg
+  beq
+call unw_set_reg
+compare r6, #0xd
+compare r0, #0
+  bne.w
+compare r6, #0x10
+  bne.w
+call unw_set_reg
+  beq
+call _Unwind_VRS_Pop
+call unw_get_reg
+  beq
+call unw_set_reg
+compare r6, #0xd
+compare r0, #0
+  bne.w
+compare r6, #0x10
+  bne.w
+call unw_set_reg
+  bne
+call unw_get_reg
+  bne
+compare r0, #5
+compare r8, #0
+  beq
+call unw_get_reg
+compare r0, #0
+  beq.w
+call unw_set_reg
+  bne
+call unw_get_reg
+call unw_set_reg
+call __stack_chk_fail
+
+### _Unwind_VRS_Get
+compare r1, #1
+  beq
+  cbnz
+compare r5, #0xf
+  cbnz
+call unw_get_reg
+compare r0, #5
+  bne
+compare r3, #1
+  bne
+compare r5, #0xf
+call unw_save_vfp_as_X
+compare r5, #0x1f
+call unw_get_fpreg
+compare r0, #0
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Get_Internal'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Set
+compare r1, #1
+  beq
+  cbnz
+compare r4, #0xf
+  cbnz
+call unw_set_reg
+compare r0, #5
+  bne
+compare r3, #1
+  bne
+compare r4, #0xf
+call unw_save_vfp_as_X
+compare r4, #0x1f
+call unw_set_fpreg
+compare r0, #0
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Set'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### _Unwind_VRS_Pop
+compare r1, #1
+  beq
+compare r1, #0
+  bne
+  cbnz
+call unw_get_reg
+  cbnz
+  beq
+call unw_set_reg
+compare r6, #0xd
+  cbnz
+compare r6, #0x10
+  beq
+compare r0, #5
+  bne
+call unw_get_reg
+  cbz
+call __stack_chk_fail
+  cbz
+call _Unwind_VRS_Set
+compare r0, #0
+  bne
+compare r6, #1
+  bne
+call unw_set_reg
+compare r0, #0
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_VRS_Pop'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'unsupported register class'
+call fprintf
+call fflush
+call abort
+
+### __aeabi_unwind_cpp_pr0
+call unw_get_proc_info
+  bne
+  cbz
+call unw_step
+compare r1, #1
+call __stack_chk_fail
+
+### __aeabi_unwind_cpp_pr1
+call unw_get_proc_info
+  bne
+  cbz
+call unw_step
+compare r1, #1
+call __stack_chk_fail
+
+### __aeabi_unwind_cpp_pr2
+call unw_get_proc_info
+  bne
+  cbz
+call unw_step
+compare r1, #1
+call __stack_chk_fail
+
+### _Unwind_RaiseException
+call unw_getcontext
+call unw_init_local
+call unw_get_proc_info
+  cbnz
+  cbz
+compare r0, #8
+  bne
+call unw_get_proc_info
+compare r0, #0
+  beq
+call __stack_chk_fail
+compare r0, #6
+  beq
+compare r0, #9
+  bne
+call sub_101c8
+
+### sub_101c8
+call unw_init_local
+  beq
+  cbnz
+call unw_set_reg
+call unw_get_reg
+call unw_get_proc_info
+  cbnz
+compare r3, #0
+  beq
+compare r0, #7
+  beq
+compare r0, #8
+  bne
+  bne
+text 'libunwind: %s %s:%d - %s\n'
+text 'unwind_phase2'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text 'during phase1 personality function said it would stop here, but now in phase2 it did not stop here'
+call fprintf
+call fflush
+call abort
+compare r0, #9
+  bne
+call abort
+call unw_get_reg
+call unw_resume
+call __stack_chk_fail
+
+### _Unwind_Resume
+call unw_getcontext
+call sub_101c8
+text 'libunwind: %s %s:%d - %s\n'
+text '_Unwind_Resume'
+text 'external/libunwind_llvm/src/Unwind-EHABI.cpp'
+text "_Unwind_Resume() can't return"
+call fprintf
+call fflush
+call abort
+
+### _Unwind_GetLanguageSpecificData
+call unw_get_proc_info
+compare r1, #0
+call __stack_chk_fail
+
+### _Unwind_GetRegionStart
+call unw_get_proc_info
+compare r1, #0
+call __stack_chk_fail
+
+### _Unwind_DeleteException
+compare r2, #0
+
+### __gnu_unwind_frame
+call unw_step
+compare r0, #1
+
+### unw_init_local
+call __aeabi_memclr
+
+### unw_get_proc_info
+compare r1, #0
+
+### unw_get_proc_name
+compare r0, #0
+
+### unw_save_vfp_as_X
+compare r2, #0x11
+compare r1, #0xc
+
+### sub_1066e
+text 'libunwind: %s %s:%d - %s\n'
+text 'getRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare ip, #0x11
+compare r1, #0xc
+
+### sub_106f0
+text 'libunwind: %s %s:%d - %s\n'
+text 'setRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'unsupported arm register'
+call fprintf
+call fflush
+call abort
+compare r1, #0x100
+
+### sub_1074c
+compare r0, #0x110
+  beq
+compare r0, #0x100
+  bne
+  cbnz
+  cbz
+call sub_103f8
+  cbnz
+call sub_10400
+call sub_103f0
+text 'libunwind: %s %s:%d - %s\n'
+text 'getFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+
+### sub_107f8
+compare r0, #0x110
+  beq
+compare r0, #0x100
+  bne
+  cbnz
+  cbz
+call sub_103f8
+  cbnz
+call sub_10400
+call sub_103f0
+text 'libunwind: %s %s:%d - %s\n'
+text 'setFloatRegister'
+text 'external/libunwind_llvm/src/Registers.hpp'
+text 'Unknown ARM float register'
+call fprintf
+call fflush
+call abort
+
+### sub_108a4
+  cbnz
+call decode_eht_entry
+call _Unwind_VRS_Interpret
+compare r0, #8
+  bne
+  cbz
+  cbz
+call __stack_chk_fail
+
+### sub_1095c
+  cbz
+  cbz
+call sub_112cc
+call sub_112c4
+compare r0, #0
+call sub_11730
+
+### sub_109a0
+call dladdr
+  cbz
+  cbz
+call sub_10a90
+call __stack_chk_fail
+
+### sub_10a04
+call dl_iterate_phdr
+compare r0, #0
+  bne
+call __stack_chk_fail
+call sub_10ad8
+compare r0, #0
+  beq
+call sub_10d34
+
+### sub_10a90
+text '%s'
+call __vsnprintf_chk
+call __stack_chk_fail
+
+### sub_10ad8
+compare r3, r7, lsr #3
+  beq
+compare r4, #0
+  bne
+  cbz
+  bne
+  bne
+  beq
+compare r7, #1
+  bne
+compare r7, #0
+compare r7, #-1
+compare r5, #2
+  beq
+compare r5, #1
+  beq
+  cbnz
+compare r8, #0
+compare r4, #0
+compare r7, #1
+  beq
+compare r6, #0
+compare r8, #0
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'unknown personality routine'
+text 'libunwind: %s %s:%d - %s\n'
+text 'getInfoFromEHABISection'
+text 'external/libunwind_llvm/src/UnwindCursor.hpp'
+text 'index inlined table detected but pr function requires extra words'
+call fprintf
+call fflush
+call abort
+
+### sub_10cac
+compare sb, #0
+  beq
+  beq
+compare r7, #1
+  bne
+compare r0, #0x90
+text 'pc'
+text 'sp'
+text 'r0'
+text 'r1'
+text 'r2'
+text 'r3'
+text 'r4'
+text 'r5'
+text 'r6'
+text 'r7'
+text 'r8'
+text 'r9'
+text 'r10'
+text 'r11'
+text 'r12'
+text 'lr'
+text 'unknown register'
+text 's0'
+text 's1'
+text 's2'
+text 's3'
+text 's4'
+text 's5'
+text 's6'
+text 's7'
+text 's8'
+text 's9'
+text 's10'
+text 's11'
+text 's12'
+text 's13'
+text 's14'
+text 's15'
+text 's16'
+text 's17'
+text 's18'
+text 's19'
+text 's20'
+text 's21'
+text 's22'
+text 's23'
+text 's24'
+text 's25'
+text 's26'
+text 's27'
+text 's28'
+text 's29'
+text 's30'
+text 's31'
+text 'd0'
+text 'd1'
+text 'd2'
+text 'd3'
+text 'd4'
+text 'd5'
+text 'd6'
+text 'd7'
+text 'd8'
+text 'd9'
+text 'd10'
+text 'd11'
+text 'd12'
+text 'd13'
+text 'd14'
+text 'd15'
+text 'd16'
+text 'd17'
+text 'd18'
+text 'd19'
+text 'd20'
+text 'd21'
+text 'd22'
+text 'd23'
+text 'd24'
+text 'd25'
+text 'd26'
+text 'd27'
+text 'd28'
+text 'd29'
+text 'd30'
+text 'd31'
+call sub_115f6
+call sub_11338
+call sub_1152c
+call sub_11534
+call sub_1153c
+
+### __aeabi_uldivmod
+compare r3, #0
+  bne
+compare r1, #0
+call __aeabi_ldiv0
+
+### sub_11302
+call sub_10e48
+  beq
+call sub_1182c
+call sub_11578
+
+### __aeabi_ldiv0
+call raise
+
+### __gnu_ldivmod_helper
+call __divdi3
+
+### __gnu_uldivmod_helper
+call __udivdi3
+
+### __divdi3
+compare r1, #0
+
+### sub_113aa
+call sub_116f2
+call sub_118a6
+call sub_11b8a
+call sub_11990
+call sub_11712
+call sub_11716
+call sub_11a80
+call sub_118c6
+call sub_117a6
+call sub_119b0
+call sub_1172e
+call sub_11732
+call sub_116ae
+call sub_1173a
+call sub_11742
+call sub_11746
+call sub_1174a
+call sub_11ad2
+call sub_11ad4
+call sub_10f58
+call sub_11782
+call sub_116f4
+call sub_1178e
+call sub_11796
+call sub_117aa
+call sub_115f8
+call sub_11bb2
+call sub_11bb6
+  bne
+call sub_117be
+call sub_117c2
+call sub_11b32
+call sub_117ee
+call sub_117d2
+call sub_1153e
+call sub_11624
+call sub_115ce
+call sub_115f4
+call sub_119d6
+call sub_119fc
+call sub_115d6
+call sub_115fc
+call sub_11760
+call sub_11972
+call sub_1180a
+call sub_1180e
+call sub_115f6
+call sub_11014
+call sub_11620
+  bne
+call sub_11020
+  bne
+call sub_1159e
+call sub_11684
+call sub_11a24
+call sub_11c3a
+call sub_119e2
+call sub_11ac8
+call sub_1154e
+call sub_1162e
+call sub_11558
+call sub_11658
+  beq
+call sub_11a34
+
+### sub_11526
+call sub_1186e
+call sub_11872
+call sub_11be0
+call sub_11bec
+call sub_1189a
+call sub_118a2
+call sub_118a6
+call sub_118aa
+  bne
+call sub_11820
+call sub_118b6
+call sub_118be
+call sub_1163a
+call sub_11cd2
+call sub_11cd6
+call sub_118da
+call sub_1172c
+  bne
+call sub_11c4e
+call sub_1190e
+call sub_118f2
+call sub_11662
+call sub_11748
+call sub_116ee
+call sub_11714
+call sub_11af6
+call sub_11b1c
+call sub_116fa
+call sub_11720
+call sub_11884
+call sub_11a8e
+call sub_1192a
+call sub_1192e
+call sub_11726
+call sub_1193a
+call sub_11750
+call sub_11942
+call sub_11946
+  bne
+call sub_1194e
+  bne
+call sub_116ca
+call sub_117b0
+call sub_11d62
+call sub_11d66
+
