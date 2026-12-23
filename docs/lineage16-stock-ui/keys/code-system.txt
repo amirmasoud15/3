@@ -1960,6 +1960,57 @@
   141 goto 146
   146 return v1
 
+### Lcom/android/server/policy/PhoneWindowManager; doStartApplicationWithPackageName(Ljava/lang/String;)V
+    0 v0 = 0
+    2 v2 = 0
+    3 get v3 PhoneWindowManager.mContext
+    5 call Context.getPackageManager(v3)
+    8 v3 = result
+    9 call PackageManager.getPackageInfo(v3,v10,v2)
+   12 v3 = result
+   14 goto 19
+   16 call PackageManager$NameNotFoundException.printStackTrace(v3)
+   19 if v1 ne 0 goto 22
+   21 return
+   22 v3 = new Landroid/content/Intent;
+   24 v4 = 'android.intent.action.MAIN'
+   26 call Intent.<init>(v3,v4,v0)
+   30 v3 = 'android.intent.category.LAUNCHER'
+   32 call Intent.addCategory(v0,v3)
+   35 get v3 PackageInfo.packageName
+   37 call Intent.setPackage(v0,v3)
+   40 get v3 PhoneWindowManager.mContext
+   42 call Context.getPackageManager(v3)
+   45 v3 = result
+   46 call PackageManager.queryIntentActivities(v3,v0,v2)
+   49 v2 = result
+   50 call List.iterator(v2)
+   53 v3 = result
+   54 call Iterator.next(v3)
+   57 v3 = result
+   60 if v3 eq 0 goto 107
+   62 get v4 ResolveInfo.activityInfo
+   64 get v4 ActivityInfo.packageName
+   66 get v5 ResolveInfo.activityInfo
+   68 get v5 ActivityInfo.name
+   70 v6 = new Landroid/content/Intent;
+   72 v7 = 'android.intent.action.MAIN'
+   74 call Intent.<init>(v6,v7)
+   77 v7 = 'android.intent.category.LAUNCHER'
+   79 call Intent.addCategory(v6,v7)
+   82 v7 = new Landroid/content/ComponentName;
+   84 call ComponentName.<init>(v7,v4,v5)
+   87 call Intent.setComponent(v6,v7)
+   90 get v8 PhoneWindowManager.mContext
+   92 call Context.getPackageManager(v8)
+   95 v8 = result
+   96 call Intent.resolveActivity(v6,v8)
+   99 v8 = result
+  100 if v8 eq 0 goto 107
+  102 get v8 UserHandle.CURRENT_OR_SELF
+  104 call PhoneWindowManager.startActivityAsUser(v9,v6,v8)
+  107 return
+
 ### Lcom/android/server/policy/PhoneWindowManager; enableKeyguard(Z)V
     0 get v0 PhoneWindowManager.mKeyguardDelegate
     2 if v0 eq 0 goto 9
@@ -3702,6 +3753,26 @@
    35 call PhoneWindowManager.sendSystemKeyToStatusBarAsync(v2,v0)
    38 return
 
+### Lcom/android/server/policy/PhoneWindowManager; isAvilible(Landroid/content/Context;Ljava/lang/String;)Z
+    0 call Context.getPackageManager(v6)
+    3 v0 = result
+    4 v1 = 0
+    5 call PackageManager.getInstalledPackages(v0,v1)
+    8 v2 = result
+   10 call List.size(v2)
+   13 v4 = result
+   14 if v3 ge v4 goto 35
+   16 call List.get(v2,v3)
+   19 v4 = result
+   22 get v4 PackageInfo.packageName
+   24 call String.equalsIgnoreCase(v4,v7)
+   27 v4 = result
+   28 if v4 eq 0 goto 32
+   30 v1 = 1
+   31 return v1
+   34 goto 10
+   35 return v1
+
 ### Lcom/android/server/policy/PhoneWindowManager; isKeyguardDrawnLw()Z
     0 get v0 PhoneWindowManager.mLock
     3 get v1 PhoneWindowManager.mKeyguardDrawnOnce
@@ -4182,6 +4253,22 @@
   136 goto 138
   137 goto 139
   139 return v1
+
+### Lcom/android/server/policy/PhoneWindowManager; starfirstbt()V
+    0 v0 = new Landroid/content/Intent;
+    2 call Intent.<init>(v0)
+    5 v1 = new Landroid/content/ComponentName;
+    7 v2 = 'com.hcy.myapplication'
+    9 v3 = 'com.hcy.myapplication.PairActivity'
+   11 call ComponentName.<init>(v1,v2,v3)
+   14 call Intent.setComponent(v0,v1)
+   17 get v1 UserHandle.CURRENT_OR_SELF
+   19 call PhoneWindowManager.startActivityAsUser(v4,v0,v1)
+   22 goto 24
+   24 v0 = 'WindowManager'
+   26 v1 = 'usloy start tv app key down!'
+   29 call Log.e(v0,v1)
+   32 return
 
 ### Lcom/android/server/policy/PhoneWindowManager; startActivityAsUser(Landroid/content/Intent;Landroid/os/UserHandle;)V
     0 call PhoneWindowManager.isUserSetupComplete(v3)

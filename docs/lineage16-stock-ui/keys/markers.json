@@ -1,0 +1,74 @@
+{
+ "system": {
+  "/framework/arm/boot-framework.art": [
+   ".packageName"
+  ],
+  "/framework/boot-framework.vdex": [
+   ".packageName",
+   "KEYCODE_SETTINGS",
+   "KEYCODE_YOUTUBE"
+  ],
+  "/framework/oat/arm/services.vdex": [
+   ".packageName",
+   "com.android.tv.settings.MainSettings"
+  ],
+  "/preinstall/APKPure3.20.49.apk": [
+   ".packageName"
+  ],
+  "/preinstall/AirScreen2.14.1.apk": [
+   ".packageName"
+  ],
+  "/preinstall/primevideo3.0.410.457_32.apk": [
+   ".packageName"
+  ],
+  "/priv-app/BtyFirst/BtyFirst.apk": [
+   "com.android.tv.settings.MainSettings"
+  ],
+  "/priv-app/PrebuiltGmsCorePano/PrebuiltGmsCorePano.apk": [
+   ".packageName"
+  ],
+  "/priv-app/Tubesky/Tubesky.apk": [
+   ".packageName"
+  ],
+  "/priv-app/TvSettings/TvSettings.apk": [
+   "com.android.tv.settings.MainSettings"
+  ]
+ },
+ "vendor": {
+  "/build.prop": [
+   "persist.f7",
+   "persist.f10",
+   ".packageName"
+  ],
+  "/etc/selinux/vendor_file_contexts": [
+   "/usr/keylayout"
+  ],
+  "/preinstall/chrome.apk": [
+   ".packageName"
+  ]
+ },
+ "product": {},
+ "odm": {},
+ "lineage": {
+  "/bin/rw-system.sh": [
+   "/usr/keylayout"
+  ],
+  "/framework/arm/boot-framework.art": [
+   ".packageName"
+  ],
+  "/framework/boot-framework.vdex": [
+   ".packageName",
+   "KEYCODE_SETTINGS"
+  ],
+  "/framework/framework.jar": [
+   ".packageName",
+   "KEYCODE_SETTINGS"
+  ],
+  "/framework/oat/arm/services.vdex": [
+   ".packageName"
+  ],
+  "/framework/services.jar": [
+   ".packageName"
+  ]
+ }
+}

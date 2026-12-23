@@ -1,5 +1,8 @@
 {
  "Lcom/android/server/policy/PhoneWindowManager;": [
+  "doStartApplicationWithPackageName(Ljava/lang/String;)V",
+  "isAvilible(Landroid/content/Context;Ljava/lang/String;)Z",
+  "starfirstbt()V",
   "startApp(Ljava/lang/String;Ljava/lang/String;)V",
   "startKodiApp()V",
   "startTvApp()V",
